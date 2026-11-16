@@ -208,15 +208,75 @@ export function BandPaths({
   );
 }
 
+/**
+ * ⛔ **The uprights behind a face's plot**: a faint line up from each mark of the ruler that
+ * keeps its words, so the plot reads as a graph. One drawing for every scale across (time,
+ * frequency, a level in).
+ */
+export function Uprights({
+  xs,
+  x0,
+  height,
+  testId = 'look-uprights',
+}: {
+  xs: readonly number[];
+  x0: number;
+  height: number;
+  testId?: string;
+}) {
+  return (
+    <g className="wavelyne-look-grid" data-axis="time" data-testid={testId}>
+      {xs.map((x, at) => (
+        <line key={`${String(x)}-${String(at)}`} x1={x0 + x} y1={0} x2={x0 + x} y2={height} />
+      ))}
+    </g>
+  );
+}
+
 /** The time grid behind a face's plot: a faint line up from each tick that carries its words. */
 export function TimeGrid({ axis, x0, height }: { axis: TimeAxis; x0: number; height: number }) {
   return (
-    <g className="wavelyne-look-grid" data-axis="time" data-testid="look-time-grid">
-      {axis.ticks
-        .filter((tick) => tick.labelled && tick.x > 0.5)
-        .map((tick) => (
-          <line key={String(tick.seconds)} x1={x0 + tick.x} y1={0} x2={x0 + tick.x} y2={height} />
-        ))}
+    <Uprights
+      xs={axis.ticks.filter((tick) => tick.labelled && tick.x > 0.5).map((tick) => tick.x)}
+      x0={x0}
+      height={height}
+      testId="look-time-grid"
+    />
+  );
+}
+
+/**
+ * ⛔ **The rows across a face's plot and their figures in the gutter** — one line a row, the
+ * line of no change (`zero`) solid. One drawing for every scale up (decibels, a level out).
+ */
+export function Rows({
+  rows,
+  x0,
+  width,
+  gutter,
+}: {
+  rows: readonly { readonly y: number; readonly text: string; readonly zero: boolean }[];
+  x0: number;
+  width: number;
+  gutter: number;
+}) {
+  return (
+    <g className="wavelyne-look-grid" data-testid="look-rows">
+      {rows.map((row) => (
+        <g key={row.text}>
+          <line x1={x0} y1={row.y} x2={x0 + width} y2={row.y} data-zero={row.zero} />
+          {gutter > 0 && (
+            <text
+              x={gutter - 6}
+              y={row.y + 4}
+              textAnchor="end"
+              className="wavelyne-look-grid-text"
+            >
+              {row.text}
+            </text>
+          )}
+        </g>
+      ))}
     </g>
   );
 }
@@ -238,7 +298,43 @@ export function BandLegend() {
   );
 }
 
-/** The ruler under a face's plot: each tick, and the words of the ones that keep them. */
+/**
+ * ⛔ **A ruler under a face's plot**: each mark, and the words of the ones that keep them. One
+ * drawing for every scale across — seconds, hertz, a level in.
+ */
+export function ScaleRuler({
+  marks,
+  x0,
+  y,
+  width,
+}: {
+  marks: readonly { readonly x: number; readonly text: string; readonly labelled: boolean }[];
+  x0: number;
+  y: number;
+  width: number;
+}) {
+  return (
+    <g data-testid="look-ruler">
+      <line x1={x0} y1={y} x2={x0 + width} y2={y} className="wavelyne-look-ruler-base" />
+      {marks.map((mark, at) => {
+        const x = x0 + mark.x;
+        const anchor = at === 0 ? 'start' : x >= x0 + width - 24 ? 'end' : 'middle';
+        return (
+          <g key={`${mark.text}-${String(at)}`}>
+            <line x1={x} y1={y} x2={x} y2={y + 4} className="wavelyne-look-ruler-tick" />
+            {mark.labelled && (
+              <text x={x} y={y + 16} textAnchor={anchor} className="wavelyne-look-ruler-text">
+                {mark.text}
+              </text>
+            )}
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
+/** The time ruler under a face's plot: each tick, and the words of the ones that keep them. */
 export function Ruler({
   axis,
   x0,
@@ -250,25 +346,17 @@ export function Ruler({
   y: number;
   width: number;
 }) {
-  const ticks = axis.ticks;
   return (
-    <g data-testid="look-ruler">
-      <line x1={x0} y1={y} x2={x0 + width} y2={y} className="wavelyne-look-ruler-base" />
-      {ticks.map((tick, at) => {
-        const x = x0 + tick.x;
-        const anchor = at === 0 ? 'start' : x >= x0 + width - 24 ? 'end' : 'middle';
-        return (
-          <g key={`${String(tick.seconds)}-${String(at)}`}>
-            <line x1={x} y1={y} x2={x} y2={y + 4} className="wavelyne-look-ruler-tick" />
-            {tick.labelled && (
-              <text x={x} y={y + 16} textAnchor={anchor} className="wavelyne-look-ruler-text">
-                {timeText(tick.seconds)}
-              </text>
-            )}
-          </g>
-        );
-      })}
-    </g>
+    <ScaleRuler
+      marks={axis.ticks.map((tick) => ({
+        x: tick.x,
+        text: timeText(tick.seconds),
+        labelled: tick.labelled,
+      }))}
+      x0={x0}
+      y={y}
+      width={width}
+    />
   );
 }
 
@@ -325,7 +413,7 @@ export function LevelGrid({
  * A level meter, live: `db` dBFS on 0 … −60, beside the plot — a ladder of cells, lit from the
  * foot, the top two the ones that warn.
  */
-function Meter({ x, height, db }: { x: number; height: number; db: number | null }) {
+export function Meter({ x, height, db }: { x: number; height: number; db: number | null }) {
   const { count, lit } = meterCells(height, db);
   return (
     <g data-testid="look-meter" data-lit={lit}>
@@ -430,6 +518,9 @@ export function ReverbPicture({
   size,
   readouts,
   testId,
+  family = 'space',
+  title,
+  label: words,
 }: {
   readonly view: TimeView | null;
   /** The RT60 the tank runs now, seconds — a reading. */
@@ -440,17 +531,24 @@ export function ReverbPicture({
   readonly size: PictureSize;
   readonly readouts?: readonly ScreenReadout[] | undefined;
   readonly testId?: string;
+  /**
+   * ⚠ The family it is drawn in, its title and its sentence, where the device is no reverb: any
+   * audio effect's answer to a hit that repeats nothing is drawn this way (`HitPicture`).
+   */
+  readonly family?: Family;
+  readonly title?: string;
+  readonly label?: string;
 }) {
   const { t } = useTranslation();
   const inks = usePlotInks();
   const box = BOX[size];
   const plotW = box.w - box.gutter - box.meter;
-  const label = t('look.reverbPicture');
+  const label = words ?? t('look.reverbPicture');
   const screen = (children: ReactNode) => (
     <Screen
-      family="space"
+      family={family}
       size={size}
-      title={t('look.reverbTitle')}
+      title={title ?? t('look.reverbTitle')}
       readouts={readouts}
       legend={size === 'face' ? <BandLegend /> : undefined}
       frozen={frozen}
@@ -605,6 +703,9 @@ export function DelayPicture({
   size,
   readouts,
   testId,
+  family = 'time',
+  title,
+  label: words,
 }: {
   readonly view: TimeView | null;
   /** Where each line reads now, seconds — readings; `null` before the engine has run a block. */
@@ -615,6 +716,10 @@ export function DelayPicture({
   readonly size: PictureSize;
   readonly readouts?: readonly ScreenReadout[] | undefined;
   readonly testId?: string;
+  /** ⚠ As [[ReverbPicture]]'s: any audio effect whose answer to a hit repeats is drawn this way. */
+  readonly family?: Family;
+  readonly title?: string;
+  readonly label?: string;
 }) {
   const { t } = useTranslation();
   const inks = usePlotInks();
@@ -622,13 +727,13 @@ export function DelayPicture({
   const plotW = box.w - box.gutter - box.meter;
   const screen = (children: ReactNode) => (
     <Screen
-      family="time"
+      family={family}
       size={size}
-      title={t('look.delayTitle')}
+      title={title ?? t('look.delayTitle')}
       readouts={readouts}
       legend={size === 'face' ? <BandLegend /> : undefined}
       frozen={frozen}
-      label={t('look.delayPicture')}
+      label={words ?? t('look.delayPicture')}
       {...(testId === undefined ? {} : { testId })}
     >
       {children}

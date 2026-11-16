@@ -9785,7 +9785,10 @@
       "character": "キャラクター",
       "taps": "タップ",
       "chop": "チョップ",
-      "modulation": "モジュレーション"
+      "modulation": "モジュレーション",
+      "controls": "コントロール",
+      "more": "その他",
+      "units": "ユニット"
     },
     "clusters": {
       "decay": "減衰",
@@ -9818,7 +9821,8 @@
       "pitch": "ピッチ",
       "pattern": "パターン",
       "tapTone": "タップの音色",
-      "chop": "チョップ"
+      "chop": "チョップ",
+      "controls": "コントロール"
     },
     "pages": {
       "decayBand": "減衰バンド",
@@ -9829,7 +9833,14 @@
       "follower": "フォロワー",
       "midi": "MIDI",
       "macro": "マクロ",
-      "slot": "スロット"
+      "slot": "スロット",
+      "band": "バンド",
+      "voice": "ボイス",
+      "mic": "マイク",
+      "chain": "チェーン",
+      "sub": "サブ",
+      "dynamics": "ダイナミクス",
+      "unit": "ユニット"
     },
     "edited": "編集済み",
     "presetSearch": "プリセットを検索",
@@ -9838,6 +9849,19 @@
     "noteTitle": "ノート",
     "notePicture": "音源の表示：1 つのノートのレベルの時間変化（鳴り始めからリリース後まで）",
     "noteSilent": "まだ音がありません",
-    "release": "リリース"
+    "release": "リリース",
+    "curveTitle": "周波数特性",
+    "hitTitle": "インパルス応答",
+    "curvePicture": "カーブの画像：20 Hz から 20 kHz まで、各周波数でデバイスが行う処理",
+    "transferPicture": "伝達の画像：入力に対する出力と、変化なしの基準線",
+    "levelsPicture": "レベルの画像：入力レベルに対する出力レベルと、変化なしの基準線",
+    "hitPicture": "応答の画像：1 回の打音に対するデバイスの応答を時間軸上に、3つの帯域で",
+    "transferTitle": "伝達カーブ",
+    "levelsTitle": "入力レベルと出力レベル",
+    "peak": "ピーク",
+    "at": "位置",
+    "change": "変化量",
+    "reduction": "リダクション",
+    "in": "入力"
   }
 }

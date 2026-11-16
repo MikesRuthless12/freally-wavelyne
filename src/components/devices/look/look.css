@@ -75,6 +75,10 @@
   /* ⛔ Its own width, whatever the window: the chain scrolls sideways rather than squeeze it, and
      a window too short for it scrolls the panel rather than cut its foot off. */
   flex: none;
+  /* ⛔ And as wide as its face, whatever width the device declared for the plain grid
+     (`devices.css`: a compact panel is held to 18 rem, a wide one to 44): a note device's face
+     was drawn 26 rem wide in an 18 rem panel, its head and main row cut off at the edge. */
+  max-inline-size: none;
   max-block-size: 100%;
   overflow-y: auto;
   border-color: var(--color-ctl-line);
@@ -90,6 +94,34 @@
 
 .wavelyne-device:has(.wavelyne-look-face[data-family='time']) {
   --look-panel-accent: var(--family-time);
+}
+
+.wavelyne-device:has(.wavelyne-look-face[data-family='dynamics']) {
+  --look-panel-accent: var(--family-dynamics);
+}
+
+.wavelyne-device:has(.wavelyne-look-face[data-family='tone']) {
+  --look-panel-accent: var(--family-tone);
+}
+
+.wavelyne-device:has(.wavelyne-look-face[data-family='colour']) {
+  --look-panel-accent: var(--family-colour);
+}
+
+.wavelyne-device:has(.wavelyne-look-face[data-family='motion']) {
+  --look-panel-accent: var(--family-motion);
+}
+
+.wavelyne-device:has(.wavelyne-look-face[data-family='instrument']) {
+  --look-panel-accent: var(--family-instrument);
+}
+
+.wavelyne-device:has(.wavelyne-look-face[data-family='note']) {
+  --look-panel-accent: var(--family-note);
+}
+
+.wavelyne-device:has(.wavelyne-look-face[data-family='utility']) {
+  --look-panel-accent: var(--family-utility);
 }
 
 .wavelyne-device-body:has(> .wavelyne-look-face) {
@@ -124,6 +156,17 @@
   inline-size: clamp(44rem, calc(100cqi - 2px), 60rem);
   box-sizing: border-box;
   padding: var(--space-3) var(--space-4) var(--space-2);
+}
+
+/* ⚠ A device that draws no picture (a note device) has no figures to keep readable: its face is
+   as narrow as its few controls let it be, never a wide panel around a handful of knobs. */
+.wavelyne-look-face[data-pictured='false'] {
+  inline-size: clamp(26rem, calc(100cqi - 2px), 44rem);
+}
+
+/* ⚠ A card whose device has no picture to draw (the engine answered none) keeps no room for one. */
+.wavelyne-device-card-picture:empty {
+  display: none;
 }
 
 /* The head: what the device is at the start, its switches at the end. ⚠ In a narrower face its
@@ -638,6 +681,37 @@
 .wavelyne-look-fade[data-kind='up'][data-at='foot'],
 .wavelyne-look-fade[data-kind='down'][data-at='foot'] {
   stop-opacity: 0;
+}
+
+/* ⛔ **The swing ink** (`ShapePictures.tsx`): light that grows away from the line of no change,
+   both ways — a boost glows up from 0 dB, a cut down from it, each stronger the further it
+   reaches; nothing at the line itself. */
+.wavelyne-look-fade[data-kind='swing'][data-at='top'] {
+  stop-opacity: 0.66;
+}
+
+.wavelyne-look-fade[data-kind='swing'][data-at='zero'] {
+  stop-opacity: 0.04;
+}
+
+/* The soft swing: a wave's own mass, under the light of what the device changes. */
+.wavelyne-look-fade[data-kind='sway'][data-at='top'] {
+  stop-opacity: 0.2;
+}
+
+.wavelyne-look-fade[data-kind='sway'][data-at='zero'] {
+  stop-opacity: 0.02;
+}
+
+/* ⛔ The line of no change behind a transfer or a level curve: what goes in comes out. Dashed,
+   in the display's label tone, so the device's own line is the one that is lit. */
+.wavelyne-look-unity {
+  fill: none;
+  stroke: var(--color-display-label);
+  stroke-dasharray: 4 4;
+  stroke-linecap: round;
+  stroke-opacity: 0.5;
+  stroke-width: 1;
 }
 
 /* ⛔ The bands: the low a soft fill, the middle filled and lined, the high a dotted line — told

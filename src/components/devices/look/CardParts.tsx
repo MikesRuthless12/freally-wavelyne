@@ -7,20 +7,24 @@
  *   again after. ⚠ A device whose library is not written yet says so on a disabled menu, never an
  *   empty list that opens.
  * - **The picture in small**: the face's own drawing at the card's size, from the same engine
- *   answer (`time_view`), asked again when the device's controls move.
- * - **An instrument's picture** (the owner's note on the samples, 2026-11-15: *an instrument card
- *   with no picture leaves its body empty — instruments need a picture too*): the note it plays,
- *   as it sounds now (`note_view`), on every stock instrument's card.
+ *   answer, asked again when the device's controls move. ⛔ Every stock instrument and every
+ *   stock audio effect has one (the owner, 2026-11-15: *an instrument card with no picture leaves
+ *   its body empty*; 2026-11-16: *"can you create the face and UI cards of all of them"*): which
+ *   is the one rule's (`pictureRule.ts`), and the drawing `DevicePicture`'s.
  */
 
+import type { Visual } from '../../../bindings/Visual';
 import type { Found } from '../m13b/controls';
 
-import { NotePicture } from './NotePicture';
-import { PICTURES, cardIsPictured } from './registry';
-import { useNoteView, useTimeView } from './useDeviceView';
+import { DevicePicture } from './DevicePicture';
+import { cardIsPictured } from './pictureRule';
 
 interface CardPictureInput {
   readonly typeId: string;
+  /** The card's: `note`, `instrument` or `audio`. */
+  readonly domain: string;
+  /** The picture the device declares (`Face.visual`). */
+  readonly visual: Visual;
   readonly track: string;
   readonly device: string;
   readonly found: ReadonlyMap<string, Found>;
@@ -29,42 +33,19 @@ interface CardPictureInput {
 }
 
 /**
- * ⛔ **The card's picture in small** — a look device's own drawing at the card's size, else an
- * instrument's note. ⚠ Two components under one door, so each asks only its own command.
+ * ⛔ **The card's picture in small** — the device's own, by the one rule; nothing for a device
+ * that draws none (a note device).
  */
-export function CardPicture({ domain, ...input }: CardPictureInput & { readonly domain: string }) {
-  if (!cardIsPictured(input.typeId, domain)) return null;
-  return PICTURES[input.typeId] !== undefined ? (
-    <LookCardPicture {...input} />
-  ) : (
-    <NoteCardPicture {...input} />
-  );
-}
-
-/** A look device's picture: its own answer to one hit. */
-function LookCardPicture({ typeId, track, device, found, revision }: CardPictureInput) {
-  const view = useTimeView(track, device, revision);
-  const Picture = PICTURES[typeId];
-  if (Picture === undefined) return null;
+export function CardPicture(input: CardPictureInput) {
+  if (!cardIsPictured(input.typeId, input.domain, input.visual)) return null;
   return (
     <div className="wavelyne-device-card-picture">
-      <Picture
-        view={view}
+      <DevicePicture
+        {...input}
         readings={null}
-        found={found}
         size="card"
-        testId={`device-picture-${device}`}
+        testId={`device-picture-${input.device}`}
       />
-    </div>
-  );
-}
-
-/** An instrument's picture: the note it plays, as it sounds now. */
-function NoteCardPicture({ track, device, revision }: CardPictureInput) {
-  const view = useNoteView(track, device, revision);
-  return (
-    <div className="wavelyne-device-card-picture">
-      <NotePicture view={view} size="card" testId={`device-picture-${device}`} />
     </div>
   );
 }

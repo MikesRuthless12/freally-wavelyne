@@ -9825,7 +9825,10 @@
       "character": "Caractère",
       "taps": "Têtes",
       "chop": "Hachage",
-      "modulation": "Modulation"
+      "modulation": "Modulation",
+      "controls": "Réglages",
+      "more": "Plus",
+      "units": "Unités"
     },
     "clusters": {
       "decay": "Décroissance",
@@ -9858,7 +9861,8 @@
       "pitch": "Hauteur",
       "pattern": "Motif",
       "tapTone": "Timbre des têtes",
-      "chop": "Hachage"
+      "chop": "Hachage",
+      "controls": "Réglages"
     },
     "pages": {
       "decayBand": "Bande de décroissance",
@@ -9869,7 +9873,14 @@
       "follower": "Suiveur",
       "midi": "MIDI",
       "macro": "Macro",
-      "slot": "Emplacement"
+      "slot": "Emplacement",
+      "band": "Bande",
+      "voice": "Voix",
+      "mic": "Micro",
+      "chain": "Chaîne",
+      "sub": "Sub",
+      "dynamics": "Dynamique",
+      "unit": "Unité"
     },
     "edited": "modifié",
     "presetSearch": "Chercher un préréglage",
@@ -9878,6 +9889,19 @@
     "noteTitle": "Note",
     "notePicture": "Image de l’instrument : le niveau d’une note dans le temps, de son début jusqu’après son relâchement",
     "noteSilent": "Pas encore de son",
-    "release": "Relâche"
+    "release": "Relâche",
+    "curveTitle": "Réponse en fréquence",
+    "hitTitle": "Réponse impulsionnelle",
+    "curvePicture": "Image de la courbe : ce que fait l’appareil à chaque fréquence, de 20 Hz à 20 kHz",
+    "transferPicture": "Image du transfert : ce qui sort face à ce qui entre, avec la ligne sans changement",
+    "levelsPicture": "Image du niveau : le niveau sortant face au niveau entrant, avec la ligne sans changement",
+    "hitPicture": "Image de la réponse : la réponse de l’appareil à une frappe dans le temps, sur trois bandes",
+    "transferTitle": "Courbe de transfert",
+    "levelsTitle": "Niveau entrant face au niveau sortant",
+    "peak": "Crête",
+    "at": "À",
+    "change": "Variation",
+    "reduction": "Réduction",
+    "in": "Entrée"
   }
 }

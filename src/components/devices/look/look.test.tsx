@@ -70,7 +70,8 @@ const DEVICE = 'dev-1';
 
 /** The engine's own picture of each device at its defaults. */
 function viewOf(device: Device): TimeView {
-  return fixture[device].view;
+  // ⚠ The fixture's `kind` is read from JSON as any word; the engine writes one of three.
+  return fixture[device].view as TimeView;
 }
 
 /** A device's controls as the panel holds them, each at its default unless `over` says. */
@@ -675,7 +676,12 @@ describe('⛔ every other card takes the same form', () => {
     const article = screen.getByTestId(`device-card-${card.id}`);
     expect(article).toHaveAttribute('data-family', 'utility');
     expect(article.querySelector('.wavelyne-look-name')?.textContent).not.toBe('');
-    expect(screen.queryByTestId(`device-picture-${card.id}`)).toBeNull();
+    // ⛔ And it draws its picture, in its family's accent, as every stock effect does now
+    // (`shape.test.tsx`): the screen is there, waiting for the engine.
+    expect(screen.getByTestId(`device-picture-${card.id}`)).toHaveAttribute(
+      'data-family',
+      'utility',
+    );
   });
 
   it('a hosted plugin’s card has no family, no preset menu and no picture', () => {
@@ -971,14 +977,13 @@ describe('⛔ an instrument’s card draws the note it plays', () => {
     expect(screen.getByTestId('note-whole').querySelectorAll('path')).toHaveLength(2);
   });
 
-  it('an effect with no look of its own asks for no picture and draws none', async () => {
+  it('an effect is never played a note: its picture is its own (`shape.test.tsx`)', async () => {
     answers = { factory_presets: [] };
     const card = instrumentCard({ name: 'Wavelyne EQ', domain: 'audio', typeId: 'eq' });
     showCard(card);
     await settle();
-    expect(screen.queryByTestId(`device-picture-${card.id}`)).toBeNull();
     expect(callBackend).not.toHaveBeenCalledWith('note_view', expect.anything());
-    expect(callBackend).not.toHaveBeenCalledWith('time_view', expect.anything());
+    expect(screen.getByTestId(`device-picture-${card.id}`)).toHaveAttribute('data-family', 'tone');
   });
 
   it('a hosted instrument is the vendor’s: no picture of ours is drawn over it', async () => {

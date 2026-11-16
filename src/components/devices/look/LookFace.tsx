@@ -16,23 +16,22 @@
  * the one door (`onParam`), and every picture is the engine's.
  */
 
-import { useMemo, type ComponentType, type ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useLiveFace } from '../../../state/faces';
 import { byId, isOn, revisionOf, type Found } from '../m13b/controls';
 import { HoldSwitch } from '../HoldSwitch';
 import { ImpulseMatch } from '../m13b/ImpulseMatch';
-import { READINGS, readingAt, useReadings } from '../m13b/readings';
+import { readingAt, useReadings } from '../m13b/readings';
 
 import { Cell, CellName, Cells, SyncedCell } from './Cell';
-import { dbText, peakText, readoutTime } from './geometry';
+import { DevicePicture } from './DevicePicture';
 import { DELAY, REVERB, type Look } from './layouts';
-import { DELAY_READINGS, type LookFaceProps, type PictureInput, type ScreenReadout } from './parts';
-import { DelayPicture, ReverbPicture } from './Pictures';
+import { DELAY_READINGS, type LookFaceProps } from './parts';
+import { pictureAsked } from './pictureRule';
 import { PresetMenu } from './PresetMenu';
 import { Sections } from './Sections';
-import { useTimeView } from './useDeviceView';
 
 import './look.css';
 
@@ -40,75 +39,6 @@ import './look.css';
 function at(readings: readonly number[] | null, slot: number): number | null {
   return readings === null ? null : readingAt(readings, slot);
 }
-
-/** ⛔ **Wavelyne Reverb's picture**, its live figures on a face's bar. */
-export function ReverbPictureFor({ view, readings, found, size, testId }: PictureInput) {
-  const { t } = useTranslation();
-  const slot = READINGS.reverb;
-  const rt60 = at(readings, slot.rt60);
-  const taken = at(readings, slot.dynamicsDb);
-  const readouts: ScreenReadout[] = [
-    { key: 'rt60', label: t('look.rt60'), value: readoutTime(rt60) },
-    {
-      key: 'duck',
-      label: t('look.duck'),
-      value: dbText(taken === null || Math.abs(taken) < 0.05 ? null : -Math.abs(taken)),
-    },
-    { key: 'out', label: t('look.out'), value: peakText(at(readings, slot.outPeak)) },
-  ];
-  return (
-    <ReverbPicture
-      view={view}
-      rt60={rt60}
-      outPeak={at(readings, slot.outPeak)}
-      frozen={isOn(found.get('freeze')?.param)}
-      size={size}
-      readouts={readouts}
-      testId={testId}
-    />
-  );
-}
-
-/** ⛔ **Wavelyne Delay's picture**, its live figures on a face's bar. */
-export function DelayPictureFor({ view, readings, found, size, testId }: PictureInput) {
-  const { t } = useTranslation();
-  const slot = DELAY_READINGS;
-  const line1 = at(readings, slot.line1S);
-  const line2 = at(readings, slot.line2S);
-  const feed = at(readings, slot.feed1);
-  const duck = at(readings, slot.duckDb);
-  const readouts: ScreenReadout[] = [
-    { key: 'left', label: t('look.left'), value: readoutTime(line1) },
-    { key: 'right', label: t('look.right'), value: readoutTime(line2) },
-    {
-      key: 'feedback',
-      label: t('look.feedback'),
-      value: feed === null || !Number.isFinite(feed) ? '—' : `${String(Math.round(feed * 100))} %`,
-    },
-    {
-      key: 'duck',
-      label: t('look.duck'),
-      value: dbText(duck === null || duck < 0.05 ? null : -duck),
-    },
-  ];
-  return (
-    <DelayPicture
-      view={view}
-      lines={[line1, line2]}
-      outPeak={at(readings, slot.echoPeak)}
-      frozen={isOn(found.get('freeze')?.param)}
-      size={size}
-      readouts={readouts}
-      testId={testId}
-    />
-  );
-}
-
-/** ⛔ A look device's picture, by its type. */
-const PICTURE_OF: Readonly<Record<string, ComponentType<PictureInput>>> = {
-  reverb: ReverbPictureFor,
-  delay: DelayPictureFor,
-};
 
 /** ⛔ The main row's cells: a knob, or a knob with its tempo choice under it. */
 export function MainRow({
@@ -175,6 +105,8 @@ export function LookFace({
   params,
   onParam: send,
   extras,
+  domain = 'audio',
+  visual = 'scope',
 }: LookFaceProps & {
   readonly look: Look;
   /** What a section carries beside its controls (the reverb's impulse match). */
@@ -186,15 +118,14 @@ export function LookFace({
   // edited is the door's answer (the project's record, `presetMark.ts`).
   const onParam = send;
   // ⛔ Shown to the engine while mounted, so it copies the device's readings each block.
-  useLiveFace(device, 0);
+  const live = useLiveFace(device, 0);
   const readings = useReadings(device);
-  const view = useTimeView(track, device, revisionOf(params));
-  const Picture = PICTURE_OF[look.type];
   const freeze = found.get('freeze');
   return (
     <div
       className="wavelyne-look-face"
       data-family={look.family}
+      data-pictured={pictureAsked(look.type, domain, visual) === 'none' ? 'false' : 'true'}
       data-testid={`face-${look.type}`}
     >
       <div className="wavelyne-look-head" data-testid={`${look.type}-head`}>
@@ -235,23 +166,33 @@ export function LookFace({
           )}
         </div>
       </div>
-      {Picture !== undefined && (
-        <Picture
-          view={view}
-          readings={readings}
-          found={found}
-          size="face"
-          testId={`${look.type}-picture`}
-        />
+      {/* ⛔ The device's own picture, large: by the one rule (`pictureRule.ts`), asked again as
+          a control moves; the level coming out now beside it. */}
+      <DevicePicture
+        typeId={look.type}
+        domain={domain}
+        visual={visual}
+        track={track}
+        device={device}
+        found={found}
+        readings={readings}
+        outLevel={live?.latest?.levelOut ?? null}
+        revision={revisionOf(params)}
+        size="face"
+        testId={`${look.type}-picture`}
+      />
+      {/* ⚠ A device with no knob among its controls (every one a choice) has no main row: an
+          empty group named *Main controls* would be a place that holds nothing. */}
+      {look.main.length > 0 && (
+        <div
+          className="wavelyne-look-main"
+          role="group"
+          aria-label={t('look.mainControls')}
+          data-testid={`${look.type}-main`}
+        >
+          <MainRow look={look} found={found} onParam={onParam} size="main" readings={readings} />
+        </div>
       )}
-      <div
-        className="wavelyne-look-main"
-        role="group"
-        aria-label={t('look.mainControls')}
-        data-testid={`${look.type}-main`}
-      >
-        <MainRow look={look} found={found} onParam={onParam} size="main" readings={readings} />
-      </div>
       <Sections look={look} found={found} onParam={onParam} extras={extras ?? {}} />
     </div>
   );

@@ -8,7 +8,7 @@
 
 use wavelyne_app::lookview::{self, TimeView};
 use wavelyne_app::noteview::{self, NoteView};
-use wavelyne_app::shapeview::{self, ShapeView};
+use wavelyne_app::shapeview::{self, DeviceShapeView};
 
 use crate::{parse_device, parse_track, session_rate, track_in, with_session, Audio, Project};
 
@@ -61,7 +61,7 @@ pub fn shape_view(
     project: tauri::State<'_, Project>,
     track: String,
     device: String,
-) -> Result<Option<ShapeView>, String> {
+) -> Result<Option<DeviceShapeView>, String> {
     let (track_id, device_id) = (parse_track(&track)?, parse_device(&device)?);
     let rate = session_rate(&audio);
     let held = with_session(&project, |session| {

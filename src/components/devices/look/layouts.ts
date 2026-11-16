@@ -40,6 +40,11 @@ export interface Pages {
   readonly key: string;
   readonly count: number;
   readonly patterns: readonly string[];
+  /**
+   * ⚠ The first unit's number, where it is not 1: a cabinet's first microphone is `mic_…` and
+   * its others `mic2_…` to `mic5_…`, a run of four that starts at 2.
+   */
+  readonly first?: number;
 }
 
 /** A section behind the tab rail. Its name is `look.sections.<key>`. */
@@ -68,7 +73,8 @@ export interface Look {
 
 /** Unit `unit`'s (1-based) control ids of `pages`. */
 export function unitIds(pages: Pages, unit: number): readonly string[] {
-  return pages.patterns.map((pattern) => pattern.replace('#', String(unit)));
+  const number = String((pages.first ?? 1) + unit - 1);
+  return pages.patterns.map((pattern) => pattern.replace('#', number));
 }
 
 /** ⛔ **Every control a section places**, in the order a producer meets them. */

@@ -199,24 +199,29 @@ export function Sections({
   const shown = look.sections.find((section) => section.key === chosen) ?? look.sections[0];
   const panelId = `${id}-section`;
   if (shown === undefined) return null;
+  // ⚠ One section needs no rail to choose it by: a lone tab is a control that does nothing.
+  const railed = look.sections.length > 1;
   return (
     <div className="wavelyne-look-sections" data-testid={`${look.type}-sections`}>
-      <Tabs
-        label={t('look.sectionsLabel')}
-        value={shown.key}
-        tabs={look.sections.map((section) => ({
-          value: section.key,
-          label: t(`look.sections.${section.key}`),
-          panelId,
-          id: `${panelId}-${section.key}`,
-        }))}
-        onChange={setChosen}
-        testId={`${look.type}-tabs`}
-      />
+      {railed && (
+        <Tabs
+          label={t('look.sectionsLabel')}
+          value={shown.key}
+          tabs={look.sections.map((section) => ({
+            value: section.key,
+            label: t(`look.sections.${section.key}`),
+            panelId,
+            id: `${panelId}-${section.key}`,
+          }))}
+          onChange={setChosen}
+          testId={`${look.type}-tabs`}
+        />
+      )}
       <div
         id={panelId}
-        role="tabpanel"
-        aria-labelledby={`${panelId}-${shown.key}`}
+        {...(railed
+          ? { role: 'tabpanel', 'aria-labelledby': `${panelId}-${shown.key}` }
+          : { role: 'group', 'aria-label': t(`look.sections.${shown.key}`) })}
         className="wavelyne-look-section"
         data-section={shown.key}
         data-testid={`${look.type}-section-${shown.key}`}

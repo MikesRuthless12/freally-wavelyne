@@ -89,7 +89,11 @@ export function niceStep(span: number, most: number): number {
  * ⛔ **Labels that do not touch.** Each tick keeps its words only if they would stand `gap` px
  * clear of the last labelled one's; the ruler's last word never runs off its end.
  */
-function spaced(ticks: readonly { x: number; seconds: number }[], width: number, gap: number) {
+export function spaced<Mark extends { readonly x: number }>(
+  ticks: readonly Mark[],
+  width: number,
+  gap: number,
+): (Mark & { labelled: boolean })[] {
   let last = -Infinity;
   return ticks.map((tick) => {
     const labelled = tick.x - last >= gap && tick.x <= width - gap / 2;

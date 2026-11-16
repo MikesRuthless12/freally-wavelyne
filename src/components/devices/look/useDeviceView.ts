@@ -2,14 +2,16 @@
  * ⛔ **A device's picture, asked of the device** — TASK-679C: the look's rule is that the picture
  * is the engine's own answer, so a face or a card asks for it by command and draws what comes back.
  *
- * - `time_view`: a time device built with the producer's controls and sent one hit
+ * - `time_view`: an audio effect built with the producer's controls and sent one hit
  *   (`wavelyne_app::lookview`);
  * - `note_view`: an instrument built as the rack builds it and played its own note
- *   (`wavelyne_app::noteview`).
+ *   (`wavelyne_app::noteview`);
+ * - `shape_view`: the picture an effect declares, measured — the curve it applies over
+ *   frequency, what it does to a signal, its levels (`wavelyne_app::shapeview`).
  *
  * ⚠ Asked again when a control moves — one question in flight, the newest settings asked next —
- * so a turning knob redraws as fast as the device answers and no faster. `null` until it answers,
- * and with no engine: the picture then draws nothing.
+ * so a turning knob redraws as fast as the device answers and no faster. Nothing until it
+ * answers, and with no engine: the picture then draws nothing.
  *
  * ⛔ One hook for every picture command: the asking, the one-in-flight rule and the unmount guard
  * are written once.
@@ -17,6 +19,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 
+import type { DeviceShapeView } from '../../../bindings/DeviceShapeView';
 import type { NoteView } from '../../../bindings/NoteView';
 import type { TimeView } from '../../../bindings/TimeView';
 import { callBackend } from '../../../lib/backend';
@@ -25,16 +28,33 @@ import { callBackend } from '../../../lib/backend';
 interface PictureAnswers {
   time_view: TimeView;
   note_view: NoteView;
+  shape_view: DeviceShapeView;
 }
 
-export function useDeviceView<Command extends keyof PictureAnswers>(
+/**
+ * ⛔ **What a picture command has said so far** — `answered` false until the engine answers;
+ * then `view`, or `null` where the engine has no such picture for this device (a hosted plugin,
+ * a device this build does not make). ⚠ The two are told apart: *not answered yet* is the
+ * screen's waiting line, *answered: none* is no picture at all.
+ */
+export interface DeviceAnswer<View> {
+  readonly answered: boolean;
+  readonly view: View | null;
+}
+
+/**
+ * ⛔ **One picture command's answer for `device` on `track`**, asked again as `revision` moves.
+ * ⚠ With `track` undefined nothing is asked — how a picture that is not needed yet (a device's
+ * hit, while its declared picture has not said whether it has anything to draw) costs nothing.
+ */
+export function useDeviceAnswer<Command extends keyof PictureAnswers>(
   command: Command,
   track: string | undefined,
   device: string,
   revision: string,
-): PictureAnswers[Command] | null {
+): DeviceAnswer<PictureAnswers[Command]> {
   type Answer = PictureAnswers[Command];
-  const [view, setView] = useState<Answer | null>(null);
+  const [answer, setAnswer] = useState<DeviceAnswer<Answer>>({ answered: false, view: null });
   const asked = useRef({ command, track, device });
   const flight = useRef({ asking: false, again: false, live: true });
   useEffect(() => {
@@ -57,10 +77,10 @@ export function useDeviceView<Command extends keyof PictureAnswers>(
         return;
       }
       state.asking = true;
-      void callBackend<Answer | null>(which, { track: on, device: of }).then((answer) => {
+      void callBackend<Answer | null>(which, { track: on, device: of }).then((said) => {
         state.asking = false;
         if (!state.live) return;
-        if (answer !== undefined) setView(answer);
+        if (said !== undefined) setAnswer({ answered: true, view: said });
         if (state.again) {
           state.again = false;
           ask();
@@ -69,10 +89,20 @@ export function useDeviceView<Command extends keyof PictureAnswers>(
     };
     ask();
   }, [command, track, device, revision]);
-  return view;
+  return answer;
 }
 
-/** A time device's picture: its own answer to one hit. */
+/** One picture command's view, or `null` until it answers (and where it answers none). */
+export function useDeviceView<Command extends keyof PictureAnswers>(
+  command: Command,
+  track: string | undefined,
+  device: string,
+  revision: string,
+): PictureAnswers[Command] | null {
+  return useDeviceAnswer(command, track, device, revision).view;
+}
+
+/** An audio effect's picture: its own answer to one hit. */
 export function useTimeView(
   track: string | undefined,
   device: string,

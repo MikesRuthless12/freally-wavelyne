@@ -12,13 +12,17 @@
 use serde::Serialize;
 use ts_rs::TS;
 
-use wavelyne_dsp::devices::{time_picture, Bands, Picture, FINE_S, SPLITS_HZ, STEP_S};
+use wavelyne_dsp::devices::{
+    time_picture, Bands, Picture, PictureKind, FINE_S, SPLITS_HZ, STEP_S,
+};
 use wavelyne_project::id::DeviceId;
 use wavelyne_project::track::{DeviceKind, Track};
 
+use crate::panel::CurvePoint;
 use crate::plugins::device_in;
 
-/// ⛔ **The devices drawn this way**: the time and space family. Any other is `None`.
+/// ⛔ **The devices the picture was built for**: the time and space family, whose answer to a
+/// hit is their whole character. ⚠ Not the gate: [`draws_time`] is.
 pub const TIME_DEVICES: [&str; 8] = [
     "reverb",
     "plate",
@@ -30,29 +34,23 @@ pub const TIME_DEVICES: [&str; 8] = [
     "pitch_delay",
 ];
 
-/// ⛔⛔ **Whether `type_id` is drawn by its own answer to a hit** — TASK-990 to 992 (the owner,
-/// 2026-11-16: *"make all my plugins look that good for the ui card and the main ui"*).
+/// ⛔⛔ **Whether `type_id` can be drawn by its own answer to a hit** — TASK-990 to 992 (the
+/// owner, 2026-11-16: *"make all my plugins look that good for the ui card and the main ui"*):
+/// **every stock audio effect.** Sound goes in and sound comes out of each, so each can be sent
+/// one hit and measured — the picture it can ALWAYS draw, from its stored controls.
 ///
-/// - the time devices the picture was built for ([`TIME_DEVICES`]);
-/// - **and every other audio effect whose declared picture is LIVE** — a scope, a stereo field,
-///   a spectrum (`wavelyne_dsp::face::Visual`). A live picture shows what is playing, so on a
-///   rack card, and on a face while nothing plays, it had nothing to show. The device's own
-///   answer to one hit is the picture it can ALWAYS draw, from its stored controls.
-///
-/// ⚠ A device that declares a curve, a transfer or its levels answers those instead
-/// (`crate::shapeview`); an instrument its note (`crate::noteview`).
+/// ▶ **Which picture a card draws is one rule, the page's** (`look/registry.ts`): an instrument
+/// its note (`crate::noteview`); an audio effect the picture it declares where its engine
+/// answers one — a curve, a transfer, its levels (`crate::shapeview`) — **else its hit**. So a
+/// device whose declared picture is live (a scope, a stereo field, a spectrum: nothing to show on
+/// a card, or on a face while nothing plays), one that declares none (Wavelyne Utility), and
+/// one whose declared picture its engine cannot answer alone (Wavelyne Ducker's levels need a
+/// key; an amp's curve is not its engine's) all still draw. The time devices the picture was
+/// built for ([`TIME_DEVICES`]) are simply the ones whose hit says the most.
 #[must_use]
 pub fn draws_time(type_id: &str) -> bool {
-    use wavelyne_dsp::device::Domain;
-    use wavelyne_dsp::face::Visual;
-    TIME_DEVICES.contains(&type_id)
-        || wavelyne_dsp::registry::find(type_id).is_some_and(|spec| {
-            spec.domain == Domain::Audio
-                && matches!(
-                    spec.face.visual,
-                    Visual::Scope | Visual::StereoField | Visual::Spectrum
-                )
-        })
+    wavelyne_dsp::registry::find(type_id)
+        .is_some_and(|spec| spec.domain == wavelyne_dsp::device::Domain::Audio)
 }
 
 /// One side's energy in three bands, dB re the hit, a value per bin.
@@ -96,11 +94,33 @@ pub struct EarlyTapView {
     pub side: u8,
 }
 
-/// ⛔⛔ **A time device's picture, as its face draws it.**
+/// ⛔⛔ **How a device's answer to a hit is best drawn** — the engine's word
+/// (`wavelyne_dsp::devices::PictureKind`), so no face works it out a second way.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, TS)]
+#[ts(export, export_to = "../../../src/bindings/")]
+#[serde(rename_all = "camelCase")]
+pub enum TimeKind {
+    /// Discrete repeats: a delay's time line.
+    Echoes,
+    /// Energy that rings on: its three bands over time.
+    Tail,
+    /// Over in a blink: what it does at each frequency (`TimeView::response`).
+    Response,
+}
+
+/// ⛔⛔ **A device's own answer to a hit, as its face draws it.**
 #[derive(Clone, Debug, PartialEq, Serialize, TS)]
 #[ts(export, export_to = "../../../src/bindings/")]
 #[serde(rename_all = "camelCase")]
 pub struct TimeView {
+    /// ⛔ How the answer is best drawn.
+    pub kind: TimeKind,
+    /// How long the answer rings, seconds — its latency left out.
+    pub rings_s: f32,
+    /// ⛔ **What a short answer does at each frequency**, dB re the hit, on the axis every curve
+    /// in the product is drawn on — a phaser's notches, a flanger's comb, a gain's level. Empty
+    /// unless `kind` is `response`.
+    pub response: Vec<CurvePoint>,
     /// What `coarse` spans, seconds.
     pub span_s: f32,
     /// What `fine` spans, seconds — a millisecond a bin.
@@ -134,6 +154,17 @@ fn bands_view(bands: &Bands) -> BandsView {
 #[allow(clippy::cast_possible_truncation)]
 fn view_of(picture: &Picture, tempo_bpm: f64) -> TimeView {
     TimeView {
+        kind: match picture.kind {
+            PictureKind::Echoes => TimeKind::Echoes,
+            PictureKind::Tail => TimeKind::Tail,
+            PictureKind::Response => TimeKind::Response,
+        },
+        rings_s: picture.rings_s as f32,
+        response: picture
+            .response
+            .iter()
+            .map(|(hz, db)| CurvePoint { hz: *hz, db: *db })
+            .collect(),
         span_s: picture.span_s as f32,
         fine_s: FINE_S as f32,
         fine: picture.fine.iter().map(bands_view).collect(),
@@ -163,8 +194,9 @@ fn view_of(picture: &Picture, tempo_bpm: f64) -> TimeView {
     }
 }
 
-/// ⛔ **`device`'s type and stored controls, if it is a time device** — what the lock is held
-/// for: a copy, nothing built. `Ok(None)` for a device of another family or a hosted plugin.
+/// ⛔ **`device`'s type and stored controls, if it is a stock audio effect** — what the lock is
+/// held for: a copy, nothing built. `Ok(None)` for an instrument, a note device or a hosted
+/// plugin.
 ///
 /// # Errors
 ///
@@ -179,9 +211,10 @@ pub fn time_params(track: &Track, device: DeviceId) -> Result<Option<(String, Ve
     })
 }
 
-/// ⛔⛔ **The time device `type_id` with `params` its stored controls, drawn at `tempo_bpm`** —
+/// ⛔⛔ **The audio effect `type_id` with `params` its stored controls, drawn at `tempo_bpm`** —
 /// the device built and sent a hit. ⚠ Off the session's lock: it allocates a device and renders
-/// seconds of sound.
+/// seconds of sound. `None` for a device that is no audio effect, or that this build declares
+/// and does not make yet.
 #[must_use]
 pub fn time_view_of(type_id: &str, params: &[f64], tempo_bpm: f64) -> Option<TimeView> {
     if !draws_time(type_id) {
@@ -196,28 +229,65 @@ mod tests {
     use crate::plugins::stock_device;
     use wavelyne_project::track::TrackKind;
 
-    /// ⛔ A delay on a track is drawn; an EQ is not a time device; another track's id is refused.
+    /// ⛔ A delay on a track is drawn, and so is any audio effect (an EQ answers a hit too); an
+    /// instrument is not (its card draws its note); another track's id is refused.
     #[test]
-    fn a_time_device_is_drawn_and_another_is_not() {
-        let mut track = Track::new(TrackKind::Audio, "Vocal");
+    fn an_audio_effect_is_drawn_and_an_instrument_is_not() {
+        let mut track = Track::new(TrackKind::Midi, "Keys");
         let delay = stock_device("delay").expect("on the roster");
         let delay_id = delay.id;
         let eq = stock_device("eq").expect("on the roster");
         let eq_id = eq.id;
+        let synth = stock_device("modelled_synth").expect("on the roster");
+        let synth_id = synth.id;
+        track.chain.devices.push(synth);
         track.chain.devices.push(delay);
         track.chain.devices.push(eq);
         let (type_id, params) = time_params(&track, delay_id)
             .expect("on the track")
-            .expect("a time device");
+            .expect("an audio effect");
         assert_eq!(type_id, "delay");
         let view = time_view_of(&type_id, &params, 120.0).expect("drawn");
         assert_eq!(view.coarse.len(), 2);
         assert_eq!(view.fine.len(), 2);
         assert!(!view.echoes.is_empty(), "a delay at its defaults echoes");
         assert!(view.echoes.iter().all(|echo| echo.bands_db.len() == 3));
-        assert_eq!(time_params(&track, eq_id).expect("on the track"), None);
-        assert!(time_view_of("eq", &[], 120.0).is_none());
+        // ⚠ Only the echo devices answer echoes: an EQ's hit is its ringing, nothing repeated.
+        let (eq_type, eq_params) = time_params(&track, eq_id)
+            .expect("on the track")
+            .expect("an audio effect");
+        let ring = time_view_of(&eq_type, &eq_params, 120.0).expect("drawn");
+        assert!(ring.echoes.is_empty() && ring.early.is_empty());
+        assert!(ring.span_s > 0.0);
+        assert_eq!(time_params(&track, synth_id).expect("on the track"), None);
+        assert!(time_view_of("modelled_synth", &[], 120.0).is_none());
         assert!(time_params(&track, DeviceId::new()).is_err());
+    }
+
+    /// ⛔ **What a stock device's card draws at its defaults** — the page's one rule
+    /// (`look/registry.ts`), said here for the roster so the page's tests hold every device to
+    /// it: an instrument its note; an audio effect the picture it declares where its engine
+    /// answers one, else its hit; a note device, and a device this build does not make, none.
+    fn picture_of(
+        spec: &wavelyne_dsp::device::DeviceSpec,
+        device: &wavelyne_project::track::Device,
+    ) -> &'static str {
+        use wavelyne_dsp::device::Domain;
+        match spec.domain {
+            Domain::Instrument => "note",
+            Domain::Note => "none",
+            Domain::Audio => {
+                if wavelyne_dsp::registry::build(spec.type_id, 48_000.0, 512).is_none() {
+                    "none"
+                } else if crate::shapeview::shape_view_of(device, 48_000)
+                    .is_some_and(|shape| shape.drawn)
+                {
+                    "shape"
+                } else {
+                    "time"
+                }
+            }
+        }
     }
 
     /// The look samples' test fixture: each device's panel controls at their defaults, as the
@@ -263,7 +333,7 @@ mod tests {
                     }),
                     "face": serde_json::to_value(spec.face).expect("serialised"),
                     "built": wavelyne_dsp::registry::build(spec.type_id, 48_000.0, 512).is_some(),
-                    "drawsTime": draws_time(spec.type_id),
+                    "picture": picture_of(spec, &device),
                     "params": serde_json::to_value(&panel.params).expect("serialised"),
                 }),
             );
@@ -306,7 +376,7 @@ mod tests {
     #[test]
     #[ignore = "writes the preview page's gallery"]
     fn write_the_look_gallery() {
-        let index = crate::plugins::PluginIndex::default();
+        let index = wavelyne_host::scan::PluginIndex::default();
         let mut devices = serde_json::Map::new();
         for spec in wavelyne_dsp::registry::ALL {
             let Some(device) = stock_device(spec.type_id) else {
@@ -337,14 +407,14 @@ mod tests {
         std::fs::write(path, text).expect("written");
     }
 
-    /// ⛔ Every audio effect answers a picture of some kind from its stored controls: a curve,
-    /// a transfer or its levels where it declares one, else its own answer to a hit. A card
-    /// that could ask for nothing is the empty body the owner sent back.
+    /// ⛔ Every audio effect this build makes answers a picture from its stored controls: the
+    /// one it declares where its engine answers one, else its own answer to a hit — and EVERY
+    /// one answers its hit, whatever it declares. A card that could ask for nothing is the
+    /// empty body the owner sent back.
     #[test]
     fn every_audio_effect_answers_a_picture() {
         use wavelyne_dsp::device::Domain;
-        use wavelyne_dsp::face::Visual;
-        let mut silent = Vec::new();
+        let (mut shaped, mut hit) = (0, 0);
         for spec in wavelyne_dsp::registry::ALL
             .iter()
             .filter(|spec| spec.domain == Domain::Audio)
@@ -354,45 +424,51 @@ mod tests {
             };
             // ⚠ A device this build declares and does not make yet has nothing to answer with.
             if wavelyne_dsp::registry::build(spec.type_id, 48_000.0, 512).is_none() {
+                assert_eq!(picture_of(spec, &device), "none", "{}", spec.type_id);
                 continue;
             }
-            match spec.face.visual {
-                Visual::EqCurve | Visual::TransferCurve | Visual::GainReduction => {
-                    assert!(!draws_time(spec.type_id), "{}", spec.type_id);
-                    let shape = crate::shapeview::shape_view_of(&device, 48_000)
-                        .unwrap_or_else(|| panic!("{} has no shape", spec.type_id));
-                    let drawn = !shape.curve.is_empty()
-                        || !shape.transfer.is_empty()
-                        || !shape.levels.is_empty();
-                    // ⚠ An amp declares a curve its engine does not answer (`curve_db_at`): it
-                    // is named here, so its card can be given its hit instead.
-                    if !drawn {
-                        silent.push(spec.type_id);
-                    }
-                }
-                _ => {
-                    assert!(draws_time(spec.type_id), "{} answers no picture", spec.type_id);
-                    let view = time_view_of(spec.type_id, &device.params, 120.0)
-                        .unwrap_or_else(|| panic!("{} did not answer its hit", spec.type_id));
-                    assert!(view.span_s > 0.0, "{}", spec.type_id);
-                    for side in &view.coarse {
-                        assert!(
-                            side.mid.iter().all(|level| level.is_finite()),
-                            "{}",
-                            spec.type_id
-                        );
-                    }
+            assert!(draws_time(spec.type_id), "{}", spec.type_id);
+            let view = time_view_of(spec.type_id, &device.params, 120.0)
+                .unwrap_or_else(|| panic!("{} did not answer its hit", spec.type_id));
+            assert!(view.span_s > 0.0, "{}", spec.type_id);
+            for side in view.coarse.iter().chain(&view.fine) {
+                for band in [&side.low, &side.mid, &side.high] {
+                    assert!(
+                        band.iter().all(|level| level.is_finite()),
+                        "{}",
+                        spec.type_id
+                    );
                 }
             }
+            match picture_of(spec, &device) {
+                "shape" => shaped += 1,
+                "time" => hit += 1,
+                other => panic!("{} draws {other}", spec.type_id),
+            }
         }
+        // ⚠ Both halves of the rule are in use: a rule that sent every device one way would
+        // pass the loop above and be the wrong rule.
         assert!(
-            silent.is_empty(),
-            "these declare a curve, a transfer or levels and answer none: {silent:?}"
+            shaped > 10 && hit > 10,
+            "{shaped} draw their shape, {hit} their hit"
         );
+        // ⛔ And no device of another kind is sent a hit.
+        for spec in wavelyne_dsp::registry::ALL
+            .iter()
+            .filter(|spec| spec.domain != Domain::Audio)
+        {
+            assert!(!draws_time(spec.type_id), "{}", spec.type_id);
+        }
     }
 
     /// The notes the fixture carries: its key, and the factory instrument drawn.
     const NOTES: [(&str, &str); 2] = [("piano", "Grand Piano"), ("pad", "Warm Pad")];
+
+    /// The declared pictures the fixture carries, by device.
+    const SHAPES: [&str; 5] = ["cabinet", "filter", "drive", "compressor", "ducker"];
+
+    /// The answers to a hit the fixture carries, by device.
+    const HITS: [&str; 5] = ["ducker", "phaser", "flanger", "tape_echo", "spring"];
 
     /// The fixture as it should be now.
     fn fixture_now() -> serde_json::Value {
@@ -428,6 +504,32 @@ mod tests {
             );
         }
         out.insert("note".to_owned(), serde_json::Value::Object(notes));
+        // ⛔ The pictures an effect declares, as its card draws them (`crate::shapeview`): a
+        // curve that boosts and cuts, a filter's skirt, a transfer, a level curve — and one
+        // whose declared picture has nothing to draw.
+        let mut shapes = serde_json::Map::new();
+        for type_id in SHAPES {
+            let device = stock_device(type_id).expect("on the roster");
+            let shape = crate::shapeview::shape_view_of(&device, 48_000).expect("a panel");
+            shapes.insert(
+                type_id.to_owned(),
+                serde_json::to_value(&shape).expect("serialised"),
+            );
+        }
+        out.insert("shape".to_owned(), serde_json::Value::Object(shapes));
+        // ⛔ Any effect's answer to a hit, one of each kind the engine names: a device over in
+        // a blink (its spectrum), two with notches or a comb in it, one that repeats, one that
+        // rings on.
+        let mut hits = serde_json::Map::new();
+        for type_id in HITS {
+            let device = stock_device(type_id).expect("on the roster");
+            let view = time_view_of(type_id, &device.params, 120.0).expect("drawn");
+            hits.insert(
+                type_id.to_owned(),
+                serde_json::to_value(&view).expect("serialised"),
+            );
+        }
+        out.insert("hit".to_owned(), serde_json::Value::Object(hits));
         out.insert(
             "delayReadings".to_owned(),
             serde_json::json!({
@@ -489,6 +591,23 @@ mod tests {
                 worst <= 0.5,
                 "{name}'s note moved by {worst}: write the fixture again"
             );
+        }
+        for (section, devices) in [("shape", &SHAPES[..]), ("hit", &HITS[..])] {
+            for type_id in devices {
+                let mut worst = 0.0_f64;
+                assert!(
+                    close(
+                        &held[section][*type_id],
+                        &now[section][*type_id],
+                        &mut worst
+                    ),
+                    "{type_id}'s {section} changed shape: write the fixture again"
+                );
+                assert!(
+                    worst <= 0.5,
+                    "{type_id}'s {section} moved by {worst}: write the fixture again"
+                );
+            }
         }
         assert_eq!(held["delayReadings"], now["delayReadings"]);
     }

@@ -9805,7 +9805,10 @@
       "character": "Karakter",
       "taps": "Tikken",
       "chop": "Hakken",
-      "modulation": "Modulatie"
+      "modulation": "Modulatie",
+      "controls": "Regelaars",
+      "more": "Meer",
+      "units": "Eenheden"
     },
     "clusters": {
       "decay": "Uitsterving",
@@ -9838,7 +9841,8 @@
       "pitch": "Toonhoogte",
       "pattern": "Patroon",
       "tapTone": "Tikklank",
-      "chop": "Hakken"
+      "chop": "Hakken",
+      "controls": "Regelaars"
     },
     "pages": {
       "decayBand": "Uitstervingsband",
@@ -9849,7 +9853,14 @@
       "follower": "Volger",
       "midi": "MIDI",
       "macro": "Macro",
-      "slot": "Sleuf"
+      "slot": "Sleuf",
+      "band": "Frequentieband",
+      "voice": "Stem",
+      "mic": "Microfoon",
+      "chain": "Keten",
+      "sub": "Sub",
+      "dynamics": "Dynamiek",
+      "unit": "Eenheid"
     },
     "edited": "bewerkt",
     "presetSearch": "Presets zoeken",
@@ -9858,6 +9869,19 @@
     "noteTitle": "Noot",
     "notePicture": "Instrumentbeeld: het niveau van één noot in de tijd, van het begin tot na het loslaten",
     "noteSilent": "Nog geen geluid",
-    "release": "Release"
+    "release": "Release",
+    "curveTitle": "Frequentierespons",
+    "hitTitle": "Impulsrespons",
+    "curvePicture": "Krommebeeld: wat het apparaat bij elke frequentie doet, van 20 Hz tot 20 kHz",
+    "transferPicture": "Overdrachtsbeeld: wat eruit komt tegen wat erin gaat, met de lijn zonder verandering",
+    "levelsPicture": "Niveaubeeld: het uitgangsniveau tegen het ingangsniveau, met de lijn zonder verandering",
+    "hitPicture": "Responsbeeld: het antwoord van het apparaat op één aanslag in de tijd, in drie banden",
+    "transferTitle": "Overdrachtskromme",
+    "levelsTitle": "Ingangsniveau tegen uitgangsniveau",
+    "peak": "Piek",
+    "at": "Bij",
+    "change": "Verandering",
+    "reduction": "Reductie",
+    "in": "Ingang"
   }
 }

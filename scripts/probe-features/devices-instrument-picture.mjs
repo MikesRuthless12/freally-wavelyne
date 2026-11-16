@@ -12,15 +12,8 @@ import { mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 import { pageOf } from '../perf-app.mjs';
-import {
-  firstRun,
-  freshProfile,
-  invoke,
-  poll,
-  selectTrack,
-  shows,
-  windowOf,
-} from '../lib/probe-window.mjs';
+import { cardShown, trackWith } from '../lib/probe-rack.mjs';
+import { firstRun, freshProfile, invoke, poll, shows } from '../lib/probe-window.mjs';
 import { driveShippedApp, wavelyneIsRunning, shippedExe } from '../lib/shipped-app.mjs';
 
 const OUT = resolve(
@@ -42,56 +35,6 @@ const check = (name, ok, why = '') => {
   if (!ok) red += 1;
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${why ? `: ${why}` : ''}`);
 };
-
-/** A track of `kind` named `name` with stock device `type` on it. Answers `{ track, device }`. */
-async function trackWith(win, kind, name, type) {
-  const seam = await invoke(win, 'mixer_add_track', { kind, name });
-  const made = seam.arrangement.tracks.filter((each) => each.name === name).at(-1);
-  if (made === undefined) throw new Error(`no ${name} track was made`);
-  const before = new Set(
-    (await invoke(win, 'device_rack', { track: made.id })).cards.map((card) => card.id),
-  );
-  await invoke(win, 'device_add', { track: made.id, uid: type, at: before.size });
-  const rack = await poll(
-    () => invoke(win, 'device_rack', { track: made.id }),
-    (view) => view.cards.some((card) => !before.has(card.id)),
-    30_000,
-  );
-  const card = rack.cards.find((each) => !before.has(each.id));
-  if (card === undefined) throw new Error(`${type} did not land`);
-  return { track: made.id, device: card.id, card };
-}
-
-/** Wherever the Editor is: its own window, or docked in the main one. */
-async function editorPage(win) {
-  const find = async () => {
-    const own = await windowOf(win, 'editor');
-    if (own !== null) return own.page;
-    const docked = win.getByTestId('region-editor');
-    return (await docked.count()) > 0 && (await docked.first().isVisible()) ? win : null;
-  };
-  const already = await find();
-  if (already !== null) return already;
-  for (let press = 0; press < 3; press += 1) {
-    await win
-      .getByTestId('panel-button-editor')
-      .click({ timeout: 10_000 })
-      .catch(() => {});
-    const page = await poll(find, (each) => each !== null, press === 0 ? 25_000 : 12_000);
-    if (page !== null) return page;
-  }
-  return null;
-}
-
-/** The rack of `track` shown, and `device`'s card on it. Answers the page, or `null`. */
-async function cardShown(win, track, device) {
-  await selectTrack(win, track).catch(() => false);
-  const page = await editorPage(win);
-  if (page === null) return null;
-  const tab = page.getByTestId('editor-tab-rack');
-  if (await shows(tab, 'visible', 10_000)) await tab.click({ timeout: 10_000 }).catch(() => {});
-  return (await shows(page.getByTestId(`device-card-${device}`), 'visible', 15_000)) ? page : null;
-}
 
 /** The card's drawn line, as the page holds it: the note's shape. */
 const shapeOf = (page, device) =>

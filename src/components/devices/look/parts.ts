@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 import type { FactoryEntry } from '../../../bindings/FactoryEntry';
 import type { PanelParam } from '../../../bindings/PanelParam';
 import type { TimeView } from '../../../bindings/TimeView';
+import type { Visual } from '../../../bindings/Visual';
 import { callBackend } from '../../../lib/backend';
 import type { Found } from '../m13b/controls';
 
@@ -64,6 +65,13 @@ export interface LookFaceProps {
   readonly name?: string;
   readonly params: readonly PanelParam[];
   readonly onParam: (index: number, value: number) => void;
+  /**
+   * ⛔ What the device is, for the one rule that chooses its picture (`pictureRule.ts`): the
+   * card's domain and the picture the device declares. ⚠ Left out, an audio effect drawn by its
+   * hit: what the two samples the look was built on are.
+   */
+  readonly domain?: string;
+  readonly visual?: Visual;
 }
 
 /** What a picture is given: the view, the live readings, the controls. */

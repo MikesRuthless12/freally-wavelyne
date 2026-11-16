@@ -9825,7 +9825,10 @@
       "character": "Carattere",
       "taps": "Prese",
       "chop": "Sminuzzatura",
-      "modulation": "Modulazione"
+      "modulation": "Modulazione",
+      "controls": "Controlli",
+      "more": "Altro",
+      "units": "Unità"
     },
     "clusters": {
       "decay": "Decadimento",
@@ -9858,7 +9861,8 @@
       "pitch": "Intonazione",
       "pattern": "Pattern",
       "tapTone": "Timbro delle prese",
-      "chop": "Sminuzzatura"
+      "chop": "Sminuzzatura",
+      "controls": "Controlli"
     },
     "pages": {
       "decayBand": "Banda di decadimento",
@@ -9869,7 +9873,14 @@
       "follower": "Inseguitore",
       "midi": "MIDI",
       "macro": "Macro",
-      "slot": "Slot"
+      "slot": "Slot",
+      "band": "Banda",
+      "voice": "Voce",
+      "mic": "Microfono",
+      "chain": "Catena",
+      "sub": "Sub",
+      "dynamics": "Dinamica",
+      "unit": "Unità"
     },
     "edited": "modificato",
     "presetSearch": "Cerca preset",
@@ -9878,6 +9889,19 @@
     "noteTitle": "Nota",
     "notePicture": "Immagine dello strumento: il livello di una nota nel tempo, dall’inizio a dopo il rilascio",
     "noteSilent": "Ancora nessun suono",
-    "release": "Rilascio"
+    "release": "Rilascio",
+    "curveTitle": "Risposta in frequenza",
+    "hitTitle": "Risposta all’impulso",
+    "curvePicture": "Immagine della curva: ciò che fa il dispositivo a ogni frequenza, da 20 Hz a 20 kHz",
+    "transferPicture": "Immagine del trasferimento: ciò che esce contro ciò che entra, con la linea senza variazione",
+    "levelsPicture": "Immagine del livello: il livello in uscita contro il livello in ingresso, con la linea senza variazione",
+    "hitPicture": "Immagine della risposta: la risposta del dispositivo a un colpo nel tempo, in tre bande",
+    "transferTitle": "Curva di trasferimento",
+    "levelsTitle": "Livello in ingresso contro livello in uscita",
+    "peak": "Picco",
+    "at": "A",
+    "change": "Variazione",
+    "reduction": "Riduzione",
+    "in": "Ingresso"
   }
 }

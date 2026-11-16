@@ -76,6 +76,7 @@ import { M13B_FACES } from './m13b';
 import { EchoReverbFace } from './echoreverb';
 import { LookPanelFace } from './look/LookPanelFace';
 import { LOOK_FACES } from './look/registry';
+import { wearsTheLook } from './look/wears';
 import { revisionOf } from './m13b/controls';
 import { SirenFace } from './SirenFace';
 import { ShaperFace } from './shaper/ShaperFace';
@@ -588,13 +589,17 @@ export function DeviceRack() {
                         }
                       : undefined
                   }
-                  // ⛔⛔ TASK-679C: a look device's face IS the panel's body.
-                  {...(LOOK_FACES[panel.typeId] === undefined
-                    ? {}
-                    : {
+                  // ⛔⛔ TASK-679C, TASK-992: the look face IS the panel's body, for every
+                  // stock device that draws no face of its own (`ownControls.ts`): no device
+                  // draws the plain grid. ⚠ One with no controls has nothing to lay out.
+                  {...(wearsTheLook(panel.typeId) && panel.params.length > 0
+                    ? {
                         own: (
                           <LookPanelFace
                             typeId={panel.typeId}
+                            headline={panel.face.headline}
+                            domain={card.domain}
+                            visual={panel.face.visual}
                             track={on}
                             device={card.id}
                             name={panel.name}
@@ -602,7 +607,8 @@ export function DeviceRack() {
                             onParam={(at, value) => void setDeviceParam(on, card.id, at, value)}
                           />
                         ),
-                      })}
+                      }
+                    : {})}
                 />
                 {LOOK_FACES[panel.typeId] === undefined && (
                   <DeviceFace track={on} device={card.id} panel={panel} />

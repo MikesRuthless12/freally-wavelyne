@@ -9845,7 +9845,10 @@
       "character": "Charakter",
       "taps": "Odczepy",
       "chop": "Siekanie",
-      "modulation": "Modulacja"
+      "modulation": "Modulacja",
+      "controls": "Regulatory",
+      "more": "Więcej",
+      "units": "Jednostki"
     },
     "clusters": {
       "decay": "Wybrzmiewanie",
@@ -9878,7 +9881,8 @@
       "pitch": "Wysokość",
       "pattern": "Wzór",
       "tapTone": "Barwa odczepów",
-      "chop": "Siekanie"
+      "chop": "Siekanie",
+      "controls": "Regulatory"
     },
     "pages": {
       "decayBand": "Pasmo wybrzmiewania",
@@ -9889,7 +9893,14 @@
       "follower": "Śledzenie",
       "midi": "MIDI",
       "macro": "Makro",
-      "slot": "Gniazdo"
+      "slot": "Gniazdo",
+      "band": "Pasmo",
+      "voice": "Głos",
+      "mic": "Mikrofon",
+      "chain": "Łańcuch",
+      "sub": "Sub",
+      "dynamics": "Dynamika",
+      "unit": "Jednostka"
     },
     "edited": "zmieniony",
     "presetSearch": "Szukaj presetów",
@@ -9898,6 +9909,19 @@
     "noteTitle": "Nuta",
     "notePicture": "Obraz instrumentu: poziom jednej nuty w czasie, od początku do chwili po jej puszczeniu",
     "noteSilent": "Jeszcze brak dźwięku",
-    "release": "Zwolnienie"
+    "release": "Zwolnienie",
+    "curveTitle": "Charakterystyka częstotliwościowa",
+    "hitTitle": "Odpowiedź impulsowa",
+    "curvePicture": "Obraz krzywej: co urządzenie robi przy każdej częstotliwości, od 20 Hz do 20 kHz",
+    "transferPicture": "Obraz charakterystyki: to, co wychodzi, względem tego, co wchodzi, z linią bez zmiany",
+    "levelsPicture": "Obraz poziomu: poziom wyjściowy względem wejściowego, z linią bez zmiany",
+    "hitPicture": "Obraz odpowiedzi: odpowiedź urządzenia na jedno uderzenie w czasie, w trzech pasmach",
+    "transferTitle": "Charakterystyka przejściowa",
+    "levelsTitle": "Poziom wejściowy względem wyjściowego",
+    "peak": "Szczyt",
+    "at": "Przy",
+    "change": "Zmiana",
+    "reduction": "Redukcja",
+    "in": "Wejście"
   }
 }

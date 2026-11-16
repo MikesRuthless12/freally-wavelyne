@@ -9785,7 +9785,10 @@
       "character": "Tính cách",
       "taps": "Nhịp gõ",
       "chop": "Cắt nhỏ",
-      "modulation": "Điều biến"
+      "modulation": "Điều biến",
+      "controls": "Điều khiển",
+      "more": "Thêm",
+      "units": "Đơn vị"
     },
     "clusters": {
       "decay": "Tắt dần",
@@ -9818,7 +9821,8 @@
       "pitch": "Cao độ",
       "pattern": "Mẫu",
       "tapTone": "Âm sắc nhịp gõ",
-      "chop": "Cắt nhỏ"
+      "chop": "Cắt nhỏ",
+      "controls": "Điều khiển"
     },
     "pages": {
       "decayBand": "Dải tắt dần",
@@ -9829,7 +9833,14 @@
       "follower": "Bộ bám",
       "midi": "MIDI",
       "macro": "Macro",
-      "slot": "Khe"
+      "slot": "Khe",
+      "band": "Dải",
+      "voice": "Giọng",
+      "mic": "Micro",
+      "chain": "Chuỗi",
+      "sub": "Sub",
+      "dynamics": "Động",
+      "unit": "Đơn vị"
     },
     "edited": "đã sửa",
     "presetSearch": "Tìm thiết lập sẵn",
@@ -9838,6 +9849,19 @@
     "noteTitle": "Nốt",
     "notePicture": "Hình của nhạc cụ: mức của một nốt theo thời gian, từ lúc bắt đầu đến sau khi nhả",
     "noteSilent": "Chưa có âm thanh",
-    "release": "Nhả"
+    "release": "Nhả",
+    "curveTitle": "Đáp ứng tần số",
+    "hitTitle": "Đáp ứng xung",
+    "curvePicture": "Hình đường cong: thiết bị làm gì ở từng tần số, từ 20 Hz đến 20 kHz",
+    "transferPicture": "Hình truyền đạt: tín hiệu ra so với tín hiệu vào, cùng đường không thay đổi",
+    "levelsPicture": "Hình mức: mức ra so với mức vào, cùng đường không thay đổi",
+    "hitPicture": "Hình đáp ứng: phản hồi của thiết bị với một cú gõ theo thời gian, trong ba dải",
+    "transferTitle": "Đường cong truyền đạt",
+    "levelsTitle": "Mức vào so với mức ra",
+    "peak": "Đỉnh",
+    "at": "Tại",
+    "change": "Thay đổi",
+    "reduction": "Mức giảm",
+    "in": "Vào"
   }
 }

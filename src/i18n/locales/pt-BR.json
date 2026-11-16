@@ -9825,7 +9825,10 @@
       "character": "Caráter",
       "taps": "Derivações",
       "chop": "Picotado",
-      "modulation": "Modulação"
+      "modulation": "Modulação",
+      "controls": "Controles",
+      "more": "Mais",
+      "units": "Unidades"
     },
     "clusters": {
       "decay": "Decaimento",
@@ -9858,7 +9861,8 @@
       "pitch": "Afinação",
       "pattern": "Padrão",
       "tapTone": "Timbre das derivações",
-      "chop": "Picotado"
+      "chop": "Picotado",
+      "controls": "Controles"
     },
     "pages": {
       "decayBand": "Banda de decaimento",
@@ -9869,7 +9873,14 @@
       "follower": "Seguidor",
       "midi": "MIDI",
       "macro": "Macro",
-      "slot": "Slot"
+      "slot": "Slot",
+      "band": "Banda",
+      "voice": "Voz",
+      "mic": "Microfone",
+      "chain": "Cadeia",
+      "sub": "Sub",
+      "dynamics": "Dinâmica",
+      "unit": "Unidade"
     },
     "edited": "editado",
     "presetSearch": "Buscar presets",
@@ -9878,6 +9889,19 @@
     "noteTitle": "Nota",
     "notePicture": "Imagem do instrumento: o nível de uma nota ao longo do tempo, do início até depois de soltá-la",
     "noteSilent": "Ainda sem som",
-    "release": "Liberação"
+    "release": "Liberação",
+    "curveTitle": "Resposta em frequência",
+    "hitTitle": "Resposta ao impulso",
+    "curvePicture": "Imagem da curva: o que o dispositivo faz em cada frequência, de 20 Hz a 20 kHz",
+    "transferPicture": "Imagem da transferência: o que sai contra o que entra, com a linha sem variação",
+    "levelsPicture": "Imagem do nível: o nível de saída contra o nível de entrada, com a linha sem variação",
+    "hitPicture": "Imagem da resposta: a resposta do dispositivo a uma batida no tempo, em três bandas",
+    "transferTitle": "Curva de transferência",
+    "levelsTitle": "Nível de entrada contra nível de saída",
+    "peak": "Pico",
+    "at": "Em",
+    "change": "Variação",
+    "reduction": "Redução",
+    "in": "Entrada"
   }
 }

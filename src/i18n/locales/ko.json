@@ -9785,7 +9785,10 @@
       "character": "캐릭터",
       "taps": "탭",
       "chop": "잘게 썰기",
-      "modulation": "모듈레이션"
+      "modulation": "모듈레이션",
+      "controls": "컨트롤",
+      "more": "더 보기",
+      "units": "유닛"
     },
     "clusters": {
       "decay": "감쇠",
@@ -9818,7 +9821,8 @@
       "pitch": "피치",
       "pattern": "패턴",
       "tapTone": "탭 음색",
-      "chop": "잘게 썰기"
+      "chop": "잘게 썰기",
+      "controls": "컨트롤"
     },
     "pages": {
       "decayBand": "감쇠 밴드",
@@ -9829,7 +9833,14 @@
       "follower": "팔로워",
       "midi": "MIDI",
       "macro": "매크로",
-      "slot": "슬롯"
+      "slot": "슬롯",
+      "band": "밴드",
+      "voice": "보이스",
+      "mic": "마이크",
+      "chain": "체인",
+      "sub": "서브",
+      "dynamics": "다이내믹스",
+      "unit": "유닛"
     },
     "edited": "편집됨",
     "presetSearch": "프리셋 검색",
@@ -9838,6 +9849,19 @@
     "noteTitle": "노트",
     "notePicture": "악기 그림: 한 노트의 레벨이 시작부터 릴리스 이후까지 시간에 따라 변하는 모습",
     "noteSilent": "아직 소리가 없습니다",
-    "release": "릴리스"
+    "release": "릴리스",
+    "curveTitle": "주파수 응답",
+    "hitTitle": "임펄스 응답",
+    "curvePicture": "곡선 그림: 20 Hz부터 20 kHz까지 각 주파수에서 디바이스가 하는 일",
+    "transferPicture": "전달 그림: 입력 대비 출력, 그리고 변화 없음을 나타내는 기준선",
+    "levelsPicture": "레벨 그림: 입력 레벨 대비 출력 레벨, 그리고 변화 없음을 나타내는 기준선",
+    "hitPicture": "응답 그림: 한 번의 타격에 대한 디바이스의 응답을 시간 축에, 세 대역으로",
+    "transferTitle": "전달 곡선",
+    "levelsTitle": "입력 레벨 대 출력 레벨",
+    "peak": "피크",
+    "at": "위치",
+    "change": "변화량",
+    "reduction": "리덕션",
+    "in": "입력"
   }
 }

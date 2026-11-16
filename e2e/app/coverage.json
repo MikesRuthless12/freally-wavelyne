@@ -3931,6 +3931,18 @@
       "tasks": ["TASK-679C"]
     },
     {
+      "id": "devices.cards.effect-picture",
+      "name": "Every stock audio effect's card draws its own picture, measured from the engine: the curve it declares over frequency, its transfer or its levels against the line of no change, else its own answer to a hit (its echoes, its tail, or the spectrum of an answer over in a blink); redrawn when a control moves; an instrument is sent no hit",
+      "specs": [],
+      "tasks": ["TASK-679C", "TASK-990"]
+    },
+    {
+      "id": "devices.no-plain-grid",
+      "name": "No stock device draws the plain control grid: every one without a face of its own wears the look face worked out from its own controls (what it is at its head, its picture, its headline knobs large, every other control in its detail, a run of alike units one at a time), every control on it and reaching the device",
+      "specs": [],
+      "tasks": ["TASK-991", "TASK-992"]
+    },
+    {
       "id": "devices.preset-worn",
       "name": "The factory preset a device wears is the project's own record: its name under the card's and on the face, marked edited once a control moves and unmarked when it is put back, kept by a save, taken back by undo (one step for the preset and its name)",
       "specs": [],

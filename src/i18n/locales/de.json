@@ -9805,7 +9805,10 @@
       "character": "Charakter",
       "taps": "Abgriffe",
       "chop": "Zerhacken",
-      "modulation": "Modulation"
+      "modulation": "Modulation",
+      "controls": "Regler",
+      "more": "Mehr",
+      "units": "Einheiten"
     },
     "clusters": {
       "decay": "Abklingen",
@@ -9838,7 +9841,8 @@
       "pitch": "Tonhöhe",
       "pattern": "Muster",
       "tapTone": "Abgriff-Klang",
-      "chop": "Zerhacken"
+      "chop": "Zerhacken",
+      "controls": "Regler"
     },
     "pages": {
       "decayBand": "Abklingband",
@@ -9849,7 +9853,14 @@
       "follower": "Hüllkurvenfolger",
       "midi": "MIDI",
       "macro": "Makro",
-      "slot": "Slot"
+      "slot": "Slot",
+      "band": "Frequenzband",
+      "voice": "Stimme",
+      "mic": "Mikrofon",
+      "chain": "Kette",
+      "sub": "Sub",
+      "dynamics": "Dynamik",
+      "unit": "Einheit"
     },
     "edited": "bearbeitet",
     "presetSearch": "Presets durchsuchen",
@@ -9858,6 +9869,19 @@
     "noteTitle": "Note",
     "notePicture": "Instrumentenbild: der Pegel einer Note über die Zeit, vom Anschlag bis nach dem Loslassen",
     "noteSilent": "Noch kein Klang",
-    "release": "Release"
+    "release": "Release",
+    "curveTitle": "Frequenzgang",
+    "hitTitle": "Impulsantwort",
+    "curvePicture": "Kurvenbild: was das Gerät bei jeder Frequenz tut, von 20 Hz bis 20 kHz",
+    "transferPicture": "Kennlinienbild: was herauskommt gegen das, was hineingeht, mit der Linie ohne Änderung",
+    "levelsPicture": "Pegelbild: der Ausgangspegel gegen den Eingangspegel, mit der Linie ohne Änderung",
+    "hitPicture": "Antwortbild: die Antwort des Geräts auf einen Anschlag über die Zeit, in drei Bändern",
+    "transferTitle": "Kennlinie",
+    "levelsTitle": "Eingangspegel gegen Ausgangspegel",
+    "peak": "Spitze",
+    "at": "Bei",
+    "change": "Änderung",
+    "reduction": "Reduktion",
+    "in": "Eingang"
   }
 }

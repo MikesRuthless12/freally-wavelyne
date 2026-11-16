@@ -18,10 +18,21 @@
 //! (frozen, nothing new enters a reverb or a delay, so a hit would draw nothing — the face says
 //! FROZEN over the space it holds instead). The bypass, where a device has one, is set aside too.
 //!
+//! ▶ **And every stock audio effect is asked, not only the time devices** — TASK-990 to 992 (the
+//! owner, 2026-11-16: *"now can you have the rest of my stock plugins look that good? and can you
+//! create the face and UI cards of all of them"*). A chorus, a phaser or a width control answers a
+//! hit in a few milliseconds: on a time line that is one spike at its left edge, the same spike
+//! for every one of them (the first photographs of the cards showed twenty). What such a device
+//! DOES is in the answer's **spectrum** — a phaser's notches, a flanger's comb, a gain's level —
+//! so a short answer carries it ([`Picture::response`]), and the engine says which way each
+//! answer is best drawn ([`Kind`]): its echoes, its tail, or its response over frequency.
+//!
 //! ⛔ Off the audio thread: it allocates a device and renders seconds of sound. A face asks again
 //! when a control moves, one question in flight (`wavelyne_app`'s view command).
 
+use crate::complex::Complex;
 use crate::device::{Block, Context, StockDevice, CHANNELS};
+use crate::fft::{axis_hz, transform, AXIS_HIGH_HZ, AXIS_LOW_HZ, AXIS_POINTS};
 use crate::filter::{Band, Svf};
 use crate::registry;
 
@@ -54,6 +65,20 @@ const PEAK_REACH: usize = 3;
 pub const SPLITS_HZ: [f64; 2] = [250.0, 4_000.0];
 /// The silence a device is warmed with before the hit, samples.
 const WARM: usize = 4_096;
+/// ⛔ How many samples of the answer are kept for its spectrum, each side — the largest
+/// transform this crate plans (`fft::SIZES`): a third of a second at the picture's rate.
+const HEARD: usize = 16_384;
+/// ⛔ **An answer that rings for less than this is over before a time line could show it**,
+/// seconds: what the device does is in its spectrum ([`Kind::Response`]).
+///
+/// ▶ Measured over the whole roster at its defaults (2026-11-16): every audio effect rings for
+/// 0.12 s or less (a chorus 13 ms, a phaser 15 ms, a cabinet 110 ms, Wavelyne Flanger 120 ms)
+/// or for over 1.4 s (a spring, a room, a resonator); nothing in between but a delay, whose
+/// answer is echoes. So the line is drawn in the gap, and the flanger's comb is its picture.
+/// ⚠ Inside [`HEARD`] with room for a device's own latency (a look-ahead of 85 ms and a ring
+/// of 0.25 s end at 0.335 s of the 0.341 kept): a short answer's spectrum is of the WHOLE
+/// answer, never a cut of it.
+pub const SHORT_S: f64 = 0.25;
 
 /// ⛔ **Whether a device's answer is echoes** — a delay's discrete repeats, each found and
 /// measured; a reverb's is a dense tail, drawn as its energy alone.
@@ -122,6 +147,28 @@ pub struct Picture {
     pub echoes: Vec<Echo>,
     /// The early reflections the device designed — a reverb's; empty for the rest.
     pub early: Vec<EarlyTap>,
+    /// ⛔ How the answer is best drawn: the engine's word, so no face works it out a second way.
+    pub kind: Kind,
+    /// How long the answer rings, seconds: from its first moment within 60 dB of its loudest
+    /// to its last. ⚠ Not from the hit: a device's own latency is not ringing.
+    pub rings_s: f64,
+    /// ⛔ **What a short answer does at each frequency** — `(hz, dB re the hit)` on the drawn
+    /// axis (`fft::axis_hz`), each point the mean power of the band it stands for, both sides.
+    /// A device that changes nothing reads 0 dB at every point. ⚠ Empty unless
+    /// [`Kind::Response`]: a tail cut at a third of a second has no spectrum worth the name.
+    pub response: Vec<(f64, f64)>,
+}
+
+/// ⛔⛔ **How a device's answer to a hit is best drawn.**
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Kind {
+    /// Discrete repeats, each found and measured: a delay's time line.
+    Echoes,
+    /// Energy that rings on (a reverb, a resonator, anything past [`SHORT_S`]): its three bands
+    /// over time.
+    Tail,
+    /// Over in a blink: its spectrum, what it does at each frequency.
+    Response,
 }
 
 /// Energy as decibels re the hit's, floored.
@@ -171,6 +218,8 @@ struct Steps {
     whole: [Vec<f64>; CHANNELS],
     /// `[side][band][step]`.
     bands: [[Vec<f64>; 3]; CHANNELS],
+    /// `[side]`: the answer's first [`HEARD`] samples, for its spectrum.
+    heard: [Vec<f64>; CHANNELS],
 }
 
 impl Steps {
@@ -209,6 +258,77 @@ fn span_for(steps: &Steps, longest: f64) -> f64 {
     #[allow(clippy::cast_precision_loss)]
     let heard = (last + 1) as f64 * STEP_S * 1.1;
     nice_span(heard, longest)
+}
+
+/// ⛔ **How long the answer rings**, seconds: from the first step within 60 dB of the loudest
+/// to the last, either side. Nothing heard, nothing rung.
+fn rings_for(steps: &Steps) -> f64 {
+    let loudest = steps.loudest();
+    if loudest <= 0.0 {
+        return 0.0;
+    }
+    let floor = loudest * 1e-6;
+    let heard = |at: usize| steps.whole.iter().any(|side| side[at] > floor);
+    let first = (0..steps.len()).find(|&at| heard(at));
+    let last = (0..steps.len()).rev().find(|&at| heard(at));
+    match (first, last) {
+        #[allow(clippy::cast_precision_loss)]
+        (Some(first), Some(last)) => (last - first + 1) as f64 * STEP_S,
+        _ => 0.0,
+    }
+}
+
+/// ⛔⛔ **The answer's spectrum on the drawn axis** — the power of its first [`HEARD`] samples,
+/// both sides' mean (never their sum: a widener's two sides in opposite phase would cancel to
+/// nothing), each drawn point the MEAN POWER of the band it stands for.
+///
+/// ▶ **A band's mean, never a point's sample.** The drawn axis is logarithmic: at 10 kHz one
+/// point stands for 270 Hz. A flanger's comb has a tooth every 200 Hz there, so sampling the
+/// spectrum at the points drew whichever teeth they happened to land on — a moiré of the comb
+/// against the axis, different at every setting and true at none. The mean over the band is what
+/// the ear's own bands do with it. ⚠ At the low end a band is narrower than one bin of the
+/// transform: there the power is read between the two bins beside the point.
+fn response_of(steps: &Steps) -> Vec<(f64, f64)> {
+    let mut power = vec![0.0_f64; HEARD / 2 + 1];
+    for side in &steps.heard {
+        let mut data: Vec<Complex> = (0..HEARD)
+            .map(|at| Complex::new(side.get(at).copied().unwrap_or(0.0), 0.0))
+            .collect();
+        transform(&mut data);
+        for (slot, bin) in power.iter_mut().zip(&data) {
+            #[allow(clippy::cast_precision_loss)]
+            let share = bin.re.mul_add(bin.re, bin.im * bin.im) / CHANNELS as f64;
+            *slot += share;
+        }
+    }
+    #[allow(clippy::cast_precision_loss)]
+    let bin_hz = RATE / HEARD as f64;
+    #[allow(clippy::cast_precision_loss)]
+    let half_step = (AXIS_HIGH_HZ / AXIS_LOW_HZ).powf(0.5 / (AXIS_POINTS - 1) as f64);
+    let top = power.len() - 1;
+    (0..AXIS_POINTS)
+        .map(|index| {
+            let hz = axis_hz(index);
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            let (from, to) = (
+                (hz / half_step / bin_hz).ceil() as usize,
+                ((hz * half_step / bin_hz).floor() as usize).min(top),
+            );
+            let mean = if from <= to {
+                #[allow(clippy::cast_precision_loss)]
+                let bins = (to - from + 1) as f64;
+                power[from..=to].iter().sum::<f64>() / bins
+            } else {
+                let at = hz / bin_hz;
+                #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+                let under = (at.floor() as usize).min(top - 1);
+                #[allow(clippy::cast_precision_loss)]
+                let share = (at - under as f64).clamp(0.0, 1.0);
+                power[under].mul_add(1.0 - share, power[under + 1] * share)
+            };
+            (hz, db_of(mean))
+        })
+        .collect()
 }
 
 /// ⛔ **`heard` seconds rounded up to a figure a ruler reads**, never past `longest` — one
@@ -352,6 +472,9 @@ fn render(device: &mut dyn StockDevice, tempo_bpm: f64, longest: f64) -> Steps {
             for side in 0..CHANNELS {
                 let sample = buffer[side * BLOCK + frame];
                 let sample = if sample.is_finite() { sample } else { 0.0 };
+                if steps.heard[side].len() < HEARD {
+                    steps.heard[side].push(sample);
+                }
                 step[side] = sample.mul_add(sample, step[side]);
                 for (band, part) in splitters[side].split(sample).into_iter().enumerate() {
                     step_bands[side][band] = part.mul_add(part, step_bands[side][band]);
@@ -444,16 +567,34 @@ pub fn time_picture(type_id: &str, values: &[f64], tempo_bpm: f64) -> Option<Pic
         all.sort_by(|a, b| a.at_s.total_cmp(&b.at_s));
         all
     });
+    let echoes = if echoes(type_id) {
+        echoes_of(&steps)
+    } else {
+        Vec::new()
+    };
+    let rings_s = rings_for(&steps);
+    // ⛔ One rule for how the answer is drawn: its echoes where it repeats; its spectrum where
+    // it is over before a time line could show it; else its tail.
+    let kind = if !echoes.is_empty() {
+        Kind::Echoes
+    } else if rings_s < SHORT_S {
+        Kind::Response
+    } else {
+        Kind::Tail
+    };
     Some(Picture {
         span_s,
         fine,
         coarse,
-        echoes: if echoes(type_id) {
-            echoes_of(&steps)
+        echoes,
+        early,
+        kind,
+        rings_s,
+        response: if kind == Kind::Response {
+            response_of(&steps)
         } else {
             Vec::new()
         },
-        early,
     })
 }
 
@@ -608,6 +749,154 @@ mod tests {
     #[test]
     fn a_device_off_the_roster_has_no_picture() {
         assert!(time_picture("no such device", &[], 120.0).is_none());
+    }
+
+    /// Steps that heard `left` and `right` and nothing else.
+    fn heard(left: &[(usize, f64)], right: &[(usize, f64)]) -> Steps {
+        let mut steps = Steps::default();
+        for (side, taps) in [left, right].into_iter().enumerate() {
+            steps.heard[side] = vec![0.0; HEARD];
+            for (at, level) in taps {
+                steps.heard[side][*at] = *level;
+            }
+        }
+        steps
+    }
+
+    /// ⛔ **The spectrum is calibrated**: the hit itself, unchanged, reads 0 dB at every drawn
+    /// frequency; half as loud reads 6 dB under; late (a device's latency) reads the same.
+    #[test]
+    fn a_hit_passed_unchanged_reads_nought_at_every_frequency() {
+        let same = response_of(&heard(&[(0, HIT)], &[(0, HIT)]));
+        assert_eq!(same.len(), AXIS_POINTS);
+        assert!((same[0].0 - AXIS_LOW_HZ).abs() < 1e-9);
+        assert!((same[AXIS_POINTS - 1].0 - AXIS_HIGH_HZ).abs() < 1e-6);
+        for (hz, db) in &same {
+            assert!(db.abs() < 1e-9, "{db} dB at {hz} Hz");
+        }
+        let half = response_of(&heard(&[(0, HIT / 2.0)], &[(0, HIT / 2.0)]));
+        for (hz, db) in &half {
+            assert!((db + 6.0206).abs() < 1e-3, "{db} dB at {hz} Hz");
+        }
+        let late = response_of(&heard(&[(4_000, HIT)], &[(4_000, HIT)]));
+        for (hz, db) in &late {
+            assert!(db.abs() < 1e-9, "{db} dB at {hz} Hz");
+        }
+    }
+
+    /// ⛔ **Two sides in opposite phase are not silence**: a widener's answer is as loud as it
+    /// is. A sum of the sides would cancel it to nothing; the mean of their powers does not.
+    #[test]
+    fn two_sides_in_opposite_phase_are_as_loud_as_they_are() {
+        let wide = response_of(&heard(&[(0, HIT)], &[(0, -HIT)]));
+        for (hz, db) in &wide {
+            assert!(db.abs() < 1e-9, "{db} dB at {hz} Hz");
+        }
+    }
+
+    /// ⛔ **A comb is drawn where its teeth are, and averaged where they are finer than the
+    /// axis.** A copy a millisecond late: nulls at 500 Hz and every 1 kHz after, peaks 6 dB up
+    /// between them. Low on the axis each tooth is drawn; high on it, where a point stands for
+    /// more than a tooth, the band's mean power (+3 dB for two equal copies) — never a moiré.
+    #[test]
+    fn a_comb_is_drawn_tooth_by_tooth_low_and_as_its_mean_high() {
+        let delay = 48; // a millisecond at the picture's rate
+        let comb = response_of(&heard(&[(0, HIT), (delay, HIT)], &[(0, HIT), (delay, HIT)]));
+        let near = |wanted: f64| {
+            comb.iter()
+                .min_by(|a, b| (a.0 - wanted).abs().total_cmp(&(b.0 - wanted).abs()))
+                .copied()
+                .expect("a point")
+        };
+        // ⚠ The first null, at 500 Hz, and the peak at 1 kHz.
+        assert!(near(500.0).1 < -15.0, "{:?}", near(500.0));
+        assert!((near(1_000.0).1 - 6.02).abs() < 1.0, "{:?}", near(1_000.0));
+        // ⚠ Far under the first null two equal copies simply add: +6 dB.
+        assert!((near(30.0).1 - 6.02).abs() < 0.2, "{:?}", near(30.0));
+        // ⛔ No point claims more than the two copies can make.
+        for (hz, db) in &comb {
+            assert!(*db <= 6.03, "{db} dB at {hz} Hz");
+        }
+    }
+
+    /// ⛔ **Every answer says how it is best drawn**: a delay its echoes, a reverb its tail, a
+    /// device over in a blink its spectrum — and only that one carries a spectrum.
+    #[test]
+    fn each_answer_says_how_it_is_best_drawn() {
+        let delay = time_picture("delay", &defaults("delay"), 120.0).expect("a picture");
+        assert_eq!(delay.kind, Kind::Echoes);
+        assert!(delay.response.is_empty());
+
+        let reverb = time_picture("reverb", &defaults("reverb"), 120.0).expect("a picture");
+        assert_eq!(reverb.kind, Kind::Tail);
+        assert!(reverb.rings_s > 1.0, "{} s", reverb.rings_s);
+        assert!(reverb.response.is_empty());
+
+        // ⚠ A gain control at its defaults passes a hit unchanged: over in a step, and flat.
+        let utility = time_picture("utility", &defaults("utility"), 120.0).expect("a picture");
+        assert_eq!(utility.kind, Kind::Response);
+        assert!(utility.rings_s < SHORT_S, "{} s", utility.rings_s);
+        assert_eq!(utility.response.len(), AXIS_POINTS);
+        for (hz, db) in &utility.response {
+            assert!(db.abs() < 0.5, "{db} dB at {hz} Hz");
+        }
+        // ⛔ And its gain is in the picture: 6 dB up is 6 dB up at every frequency.
+        let mut louder = defaults("utility");
+        louder[index_of("utility", "gain")] = 6.0;
+        let utility = time_picture("utility", &louder, 120.0).expect("a picture");
+        for (hz, db) in &utility.response {
+            assert!((db - 6.0).abs() < 0.5, "{db} dB at {hz} Hz");
+        }
+    }
+
+    /// ⛔ **A phaser's notches and a flanger's comb are in their pictures**: each one's answer
+    /// to a hit is short, and its spectrum is not flat — it dips somewhere by more than a few
+    /// decibels.
+    #[test]
+    fn a_phasers_notches_and_a_flangers_comb_are_in_their_pictures() {
+        for type_id in ["phaser", "flanger"] {
+            let picture = time_picture(type_id, &defaults(type_id), 120.0).expect("a picture");
+            assert_eq!(
+                picture.kind,
+                Kind::Response,
+                "{type_id} rings {} s",
+                picture.rings_s
+            );
+            let (low, high) = picture
+                .response
+                .iter()
+                .fold((f64::MAX, f64::MIN), |(low, high), (_, db)| {
+                    (low.min(*db), high.max(*db))
+                });
+            assert!(
+                high - low > 3.0,
+                "{type_id}: {low:.1} to {high:.1} dB is a flat line"
+            );
+        }
+    }
+
+    /// ⛔ **The line between a short answer and a tail stands in the roster's own gap**: no
+    /// stock audio effect at its defaults rings for a time near it, so no device's picture
+    /// flips between its spectrum and its tail as a knob is nudged.
+    #[test]
+    fn no_devices_answer_rings_for_a_time_near_the_line() {
+        for spec in registry::ALL
+            .iter()
+            .filter(|spec| spec.domain == crate::device::Domain::Audio)
+        {
+            let Some(picture) = time_picture(spec.type_id, &spec.defaults(), 120.0) else {
+                continue;
+            };
+            if picture.kind == Kind::Echoes {
+                continue;
+            }
+            assert!(
+                picture.rings_s < SHORT_S * 0.6 || picture.rings_s > SHORT_S * 2.0,
+                "{} rings {:.3} s, beside the line at {SHORT_S} s",
+                spec.type_id,
+                picture.rings_s
+            );
+        }
     }
 
     /// ⛔ **The delay's live readings sit where its face reads them**: each line's time and

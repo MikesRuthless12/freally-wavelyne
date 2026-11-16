@@ -36,9 +36,15 @@ use crate::plugins::device_in;
 #[derive(Clone, Debug, PartialEq, Serialize, TS)]
 #[ts(export, export_to = "../../../src/bindings/")]
 #[serde(rename_all = "camelCase")]
-pub struct ShapeView {
+pub struct DeviceShapeView {
     /// The picture the device declares.
     pub visual: Visual,
+    /// ⛔ **Whether the picture it declares has anything to draw** — the list that picture is
+    /// drawn from holds a measurement. ⚠ `false` for a device whose declared picture is live or
+    /// none, and for one whose engine cannot answer its own alone (Wavelyne Ducker's levels
+    /// need a key; an amp's curve is not its engine's): the page then asks for its hit
+    /// (`crate::lookview`). One rule, said here, so the page never works it out a second way.
+    pub drawn: bool,
     /// What it does at each frequency, in decibels — where it declares a curve.
     pub curve: Vec<CurvePoint>,
     /// What goes in against what comes out — where it declares a transfer.
@@ -62,13 +68,21 @@ pub fn shape_ask(track: &Track, device: DeviceId) -> Result<Option<Device>, Stri
 /// ⛔⛔ **`device`'s picture, measured** — the panel's own measurements at `sample_rate`. `None`
 /// for a device this build has no panel for (a hosted plugin, a stock device with no controls).
 #[must_use]
-pub fn shape_view_of(device: &Device, sample_rate: u32) -> Option<ShapeView> {
+pub fn shape_view_of(device: &Device, sample_rate: u32) -> Option<DeviceShapeView> {
     let panel = device_panel(device, sample_rate)?;
-    Some(ShapeView {
+    let levels = panel.levels.unwrap_or_default();
+    let drawn = match panel.face.visual {
+        Visual::EqCurve => !panel.curve.is_empty(),
+        Visual::TransferCurve => !panel.transfer.is_empty(),
+        Visual::GainReduction => !levels.is_empty(),
+        _ => false,
+    };
+    Some(DeviceShapeView {
         visual: panel.face.visual,
+        drawn,
         curve: panel.curve,
         transfer: panel.transfer,
-        levels: panel.levels.unwrap_or_default(),
+        levels,
         envelopes: panel.envelopes.unwrap_or_default(),
     })
 }
@@ -80,7 +94,7 @@ mod tests {
     use wavelyne_dsp::device::Domain;
     use wavelyne_project::track::TrackKind;
 
-    fn view(type_id: &str) -> ShapeView {
+    fn view(type_id: &str) -> DeviceShapeView {
         let device = stock_device(type_id).unwrap_or_else(|| panic!("{type_id} is on the roster"));
         shape_view_of(&device, 48_000).unwrap_or_else(|| panic!("{type_id} has a panel"))
     }
@@ -90,6 +104,7 @@ mod tests {
         // ▶ A card asks this for any stock device; what comes back is what the device declares.
         let eq = view("eq");
         assert_eq!(eq.visual, Visual::EqCurve);
+        assert!(eq.drawn, "an EQ's curve is there to draw");
         assert!(eq.curve.len() > 16, "an EQ answers its curve");
         assert!(eq.curve.windows(2).all(|pair| pair[0].hz < pair[1].hz));
         assert!(eq.transfer.is_empty() && eq.levels.is_empty() && eq.envelopes.is_empty());
@@ -101,7 +116,10 @@ mod tests {
 
         let compressor = view("compressor");
         assert_eq!(compressor.visual, Visual::GainReduction);
-        assert!(compressor.levels.len() > 4, "a compressor answers its levels");
+        assert!(
+            compressor.levels.len() > 4,
+            "a compressor answers its levels"
+        );
         assert!(compressor
             .levels
             .windows(2)
@@ -110,6 +128,14 @@ mod tests {
         let synth = view("modelled_synth");
         assert_eq!(synth.visual, Visual::Envelope);
         assert!(!synth.envelopes.is_empty(), "a synth answers its envelopes");
+        // ⚠ An instrument's card draws its note (`crate::noteview`), never this.
+        assert!(!synth.drawn);
+
+        // ⛔ A ducker declares its levels and a steady tone moves nothing in it (it needs a
+        // key): nothing to draw here, so its card is given its hit.
+        let ducker = view("ducker");
+        assert_eq!(ducker.visual, Visual::GainReduction);
+        assert!(ducker.levels.is_empty() && !ducker.drawn);
     }
 
     #[test]
@@ -124,7 +150,10 @@ mod tests {
         let spec = wavelyne_dsp::registry::find("eq").expect("on the roster");
         device.params = spec.params.iter().map(|param| param.max).collect();
         let moved = shape_view_of(&device, 48_000).expect("a panel");
-        assert_ne!(moved.curve, shape.curve, "the curve did not follow the controls");
+        assert_ne!(
+            moved.curve, shape.curve,
+            "the curve did not follow the controls"
+        );
     }
 
     #[test]
@@ -140,19 +169,34 @@ mod tests {
             let shape = shape_view_of(&device, 48_000)
                 .unwrap_or_else(|| panic!("{} has controls and no picture view", spec.type_id));
             assert_eq!(shape.visual, spec.face.visual, "{}", spec.type_id);
-            // ⛔ A declared curve, transfer or level picture is never empty: a card that
-            // declared one and drew nothing is the empty body the owner sent back.
-            match spec.face.visual {
-                Visual::TransferCurve => {
-                    assert!(!shape.transfer.is_empty(), "{}: no transfer", spec.type_id);
-                }
-                Visual::GainReduction if spec.domain == Domain::Audio => {
-                    assert!(!shape.levels.is_empty(), "{}: no levels", spec.type_id);
-                }
-                _ => {}
+            // ⛔ `drawn` says whether the declared picture's own list holds a measurement, and
+            // nothing else does.
+            let held = match spec.face.visual {
+                Visual::EqCurve => !shape.curve.is_empty(),
+                Visual::TransferCurve => !shape.transfer.is_empty(),
+                Visual::GainReduction => !shape.levels.is_empty(),
+                _ => false,
+            };
+            assert_eq!(shape.drawn, held, "{}", spec.type_id);
+            // ⛔ An audio effect whose declared picture has nothing to draw still draws: its
+            // own answer to a hit. A card that declared a picture and drew nothing is the
+            // empty body the owner sent back.
+            if spec.domain == Domain::Audio
+                && !shape.drawn
+                && wavelyne_dsp::registry::build(spec.type_id, 48_000.0, 512).is_some()
+            {
+                assert!(
+                    crate::lookview::time_view_of(spec.type_id, &device.params, 120.0).is_some(),
+                    "{} draws neither its declared picture nor its hit",
+                    spec.type_id
+                );
             }
             for point in &shape.curve {
-                assert!(point.hz.is_finite() && point.db.is_finite(), "{}", spec.type_id);
+                assert!(
+                    point.hz.is_finite() && point.db.is_finite(),
+                    "{}",
+                    spec.type_id
+                );
             }
             answered += 1;
         }

@@ -601,6 +601,10 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   'look.pages.slot': ['de', 'id', 'it', 'pt-BR'],
   'look.pages.macro': ['es', 'fr', 'it', 'nl', 'pt-BR', 'vi'],
   'look.pages.envelope': ['pt-BR'],
+  // ⚠ TASK-992: a low-end device's *Sub* is the studio's word in most languages, as the control
+  // choices write it (`controlChoices.sub`); Indonesian's word for a unit is *Unit*.
+  'look.pages.sub': ['ar', 'de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'look.pages.unit': ['id'],
   // ── Final check's layout (TASK-437C) ─────────────────────────────────────
   //
   // "Masters" is the studio's word in French, Dutch and Brazilian Portuguese (les masters, de
@@ -3874,6 +3878,10 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
     'taps',
     'chop',
     'modulation',
+    // ⛔ TASK-992, the look worked out from a device's own controls (`auto.ts`).
+    'controls',
+    'more',
+    'units',
   ],
   'look.clusters': [
     'decay',
@@ -3907,6 +3915,7 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
     'pattern',
     'tapTone',
     'chop',
+    'controls',
   ],
   'look.pages': [
     'decayBand',
@@ -3918,6 +3927,13 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
     'midi',
     'macro',
     'slot',
+    'band',
+    'voice',
+    'mic',
+    'chain',
+    'sub',
+    'dynamics',
+    'unit',
   ],
   // ⛔ TASK-638: Settings ▸ Appearance's switch for each of the performance
   // meter's three figures, and its line (`AppearanceSection.tsx`).

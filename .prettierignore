@@ -105,3 +105,7 @@ src/score/test/ipc-lessons.json
 # controls and pictures, as the engine answers them), and held to the roster by
 # `the_look_fixture_is_the_rosters`.
 src/components/devices/look/look.fixture.json
+# ⛔ Written by `wavelyne-app`'s `lookview::write_the_look_roster` (TASK-679C: every stock device as
+# the page's tests meet it, 90 devices and every control of each on ONE line) and held to the
+# registry by `the_look_roster_is_the_registrys`. Formatted, it is 134,000 lines.
+src/components/devices/look/roster.json

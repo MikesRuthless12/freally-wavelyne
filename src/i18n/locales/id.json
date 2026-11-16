@@ -9785,7 +9785,10 @@
       "character": "Karakter",
       "taps": "Ketukan",
       "chop": "Potongan",
-      "modulation": "Modulasi"
+      "modulation": "Modulasi",
+      "controls": "Kontrol",
+      "more": "Lainnya",
+      "units": "Unit"
     },
     "clusters": {
       "decay": "Peluruhan",
@@ -9818,7 +9821,8 @@
       "pitch": "Nada",
       "pattern": "Pola",
       "tapTone": "Warna ketukan",
-      "chop": "Potongan"
+      "chop": "Potongan",
+      "controls": "Kontrol"
     },
     "pages": {
       "decayBand": "Pita peluruhan",
@@ -9829,7 +9833,14 @@
       "follower": "Pengikut",
       "midi": "MIDI",
       "macro": "Makro",
-      "slot": "Slot"
+      "slot": "Slot",
+      "band": "Pita",
+      "voice": "Suara",
+      "mic": "Mikrofon",
+      "chain": "Rantai",
+      "sub": "Sub",
+      "dynamics": "Dinamika",
+      "unit": "Unit"
     },
     "edited": "diubah",
     "presetSearch": "Cari preset",
@@ -9838,6 +9849,19 @@
     "noteTitle": "Not",
     "notePicture": "Gambar instrumen: level satu not sepanjang waktu, dari awal hingga setelah dilepas",
     "noteSilent": "Belum ada suara",
-    "release": "Lepas"
+    "release": "Lepas",
+    "curveTitle": "Respons frekuensi",
+    "hitTitle": "Respons impuls",
+    "curvePicture": "Gambar kurva: apa yang dilakukan perangkat pada tiap frekuensi, dari 20 Hz hingga 20 kHz",
+    "transferPicture": "Gambar transfer: yang keluar terhadap yang masuk, dengan garis tanpa perubahan",
+    "levelsPicture": "Gambar level: level keluar terhadap level masuk, dengan garis tanpa perubahan",
+    "hitPicture": "Gambar respons: jawaban perangkat atas satu pukulan dari waktu ke waktu, dalam tiga pita",
+    "transferTitle": "Kurva transfer",
+    "levelsTitle": "Level masuk terhadap level keluar",
+    "peak": "Puncak",
+    "at": "Di",
+    "change": "Perubahan",
+    "reduction": "Reduksi",
+    "in": "Masuk"
   }
 }

@@ -133,6 +133,22 @@ export const FEATURE_PROBES = [
     runs: [['run']],
     ran: null,
   },
+  {
+    file: 'devices-effect-picture.mjs',
+    ids: ['devices.cards.effect-picture'],
+    task: 'TASK-990',
+    what: "Every stock effect's card draws its own picture from the engine: its curve, transfer or levels, else its answer to a hit (echoes, a tail, or a short answer's spectrum)",
+    runs: [['run']],
+    ran: null,
+  },
+  {
+    file: 'devices-no-plain-grid.mjs',
+    ids: ['devices.no-plain-grid'],
+    task: 'TASK-992',
+    what: 'No stock device draws the plain grid: each without a face of its own wears the look face, every control on it, a main knob reaching the device',
+    runs: [['run']],
+    ran: null,
+  },
 ];
 
 /** Every coverage id a feature probe names. */

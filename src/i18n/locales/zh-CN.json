@@ -9785,7 +9785,10 @@
       "character": "特性",
       "taps": "抽头",
       "chop": "切片",
-      "modulation": "调制"
+      "modulation": "调制",
+      "controls": "控件",
+      "more": "更多",
+      "units": "单元"
     },
     "clusters": {
       "decay": "衰减",
@@ -9818,7 +9821,8 @@
       "pitch": "音高",
       "pattern": "图案",
       "tapTone": "抽头音色",
-      "chop": "切片"
+      "chop": "切片",
+      "controls": "控件"
     },
     "pages": {
       "decayBand": "衰减频段",
@@ -9829,7 +9833,14 @@
       "follower": "跟随器",
       "midi": "MIDI",
       "macro": "宏",
-      "slot": "槽位"
+      "slot": "槽位",
+      "band": "频段",
+      "voice": "声部",
+      "mic": "话筒",
+      "chain": "效果链",
+      "sub": "次低音",
+      "dynamics": "动态",
+      "unit": "单元"
     },
     "edited": "已编辑",
     "presetSearch": "搜索预设",
@@ -9838,6 +9849,19 @@
     "noteTitle": "音符",
     "notePicture": "乐器图像：一个音符的电平随时间的变化，从起音到释放之后",
     "noteSilent": "尚无声音",
-    "release": "释放"
+    "release": "释放",
+    "curveTitle": "频率响应",
+    "hitTitle": "脉冲响应",
+    "curvePicture": "曲线图：设备在每个频率上的作用，从 20 Hz 到 20 kHz",
+    "transferPicture": "传输图：输出对输入，并附无变化基准线",
+    "levelsPicture": "电平图：输出电平对输入电平，并附无变化基准线",
+    "hitPicture": "响应图：设备对一次敲击的响应随时间排列，分三个频段",
+    "transferTitle": "传输曲线",
+    "levelsTitle": "输入电平对输出电平",
+    "peak": "峰值",
+    "at": "位于",
+    "change": "变化量",
+    "reduction": "衰减量",
+    "in": "输入"
   }
 }

@@ -9805,7 +9805,10 @@
       "character": "Karakter",
       "taps": "Vuruşlar",
       "chop": "Doğrama",
-      "modulation": "Modülasyon"
+      "modulation": "Modülasyon",
+      "controls": "Kontroller",
+      "more": "Daha fazla",
+      "units": "Birimler"
     },
     "clusters": {
       "decay": "Sönüm",
@@ -9838,7 +9841,8 @@
       "pitch": "Perde",
       "pattern": "Desen",
       "tapTone": "Vuruş tınısı",
-      "chop": "Doğrama"
+      "chop": "Doğrama",
+      "controls": "Kontroller"
     },
     "pages": {
       "decayBand": "Sönüm bandı",
@@ -9849,7 +9853,14 @@
       "follower": "Takipçi",
       "midi": "MIDI",
       "macro": "Makro",
-      "slot": "Yuva"
+      "slot": "Yuva",
+      "band": "Bant",
+      "voice": "Ses",
+      "mic": "Mikrofon",
+      "chain": "Zincir",
+      "sub": "Sub",
+      "dynamics": "Dinamik",
+      "unit": "Birim"
     },
     "edited": "düzenlendi",
     "presetSearch": "Ön ayar ara",
@@ -9858,6 +9869,19 @@
     "noteTitle": "Nota",
     "notePicture": "Enstrüman görüntüsü: tek bir notanın zaman içindeki seviyesi, başlangıcından bırakıldıktan sonrasına kadar",
     "noteSilent": "Henüz ses yok",
-    "release": "Bırakma"
+    "release": "Bırakma",
+    "curveTitle": "Frekans yanıtı",
+    "hitTitle": "Dürtü yanıtı",
+    "curvePicture": "Eğri resmi: aygıtın her frekansta yaptığı, 20 Hz ile 20 kHz arasında",
+    "transferPicture": "Transfer resmi: girene karşı çıkan, değişimin olmadığı çizgiyle birlikte",
+    "levelsPicture": "Seviye resmi: giriş seviyesine karşı çıkış seviyesi, değişimin olmadığı çizgiyle birlikte",
+    "hitPicture": "Yanıt resmi: aygıtın tek bir vuruşa yanıtı zaman içinde, üç bantta",
+    "transferTitle": "Transfer eğrisi",
+    "levelsTitle": "Giriş seviyesine karşı çıkış seviyesi",
+    "peak": "Tepe",
+    "at": "Konum",
+    "change": "Değişim",
+    "reduction": "Azaltma",
+    "in": "Giriş"
   }
 }

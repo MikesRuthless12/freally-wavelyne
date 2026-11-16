@@ -22,6 +22,10 @@ export default tseslint.config(
       'src-tauri/target',
       'playwright-report',
       'test-results',
+      // ⚠ Scratch pages and their builds (`/scratch/` is git-ignored, never part of the tree):
+      // the look's preview page built there (2026-11-16) and `npm run lint` read its minified
+      // bundles as source, 722 errors that are nobody's code.
+      'scratch',
       'src/assets/credits.generated.json',
       // ⛔ The Freally site kit, copied byte-identical from `Freally Bugs/site-kit`
       // and refused by its own manifest check if edited here: linted at home,

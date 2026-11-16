@@ -9805,7 +9805,10 @@
       "character": "Character",
       "taps": "Taps",
       "chop": "Chop",
-      "modulation": "Modulation"
+      "modulation": "Modulation",
+      "controls": "Controls",
+      "more": "More",
+      "units": "Units"
     },
     "clusters": {
       "decay": "Decay",
@@ -9838,7 +9841,8 @@
       "pitch": "Pitch",
       "pattern": "Pattern",
       "tapTone": "Tap tone",
-      "chop": "Chop"
+      "chop": "Chop",
+      "controls": "Controls"
     },
     "pages": {
       "decayBand": "Decay band",
@@ -9849,7 +9853,14 @@
       "follower": "Follower",
       "midi": "MIDI",
       "macro": "Macro",
-      "slot": "Slot"
+      "slot": "Slot",
+      "band": "Band",
+      "voice": "Voice",
+      "mic": "Microphone",
+      "chain": "Chain",
+      "sub": "Sub",
+      "dynamics": "Dynamics",
+      "unit": "Unit"
     },
     "edited": "edited",
     "presetSearch": "Search presets",
@@ -9858,6 +9869,19 @@
     "noteTitle": "Note",
     "notePicture": "Instrument picture: the level of one note over time, from its start past its release",
     "noteSilent": "No sound yet",
-    "release": "Release"
+    "release": "Release",
+    "curveTitle": "Frequency response",
+    "hitTitle": "Impulse response",
+    "curvePicture": "Curve picture: what the device does at each frequency, from 20 Hz to 20 kHz",
+    "transferPicture": "Transfer picture: what comes out against what goes in, with the line of no change",
+    "levelsPicture": "Level picture: the level out against the level in, with the line of no change",
+    "hitPicture": "Response picture: the device's answer to one hit over time, in three bands",
+    "transferTitle": "Transfer curve",
+    "levelsTitle": "Level in against level out",
+    "peak": "Peak",
+    "at": "At",
+    "change": "Change",
+    "reduction": "Reduction",
+    "in": "In"
   }
 }

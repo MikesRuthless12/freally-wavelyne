@@ -138,8 +138,8 @@ pub use m13b_curves::{readings as m13b_readings, space_curves, voice_changer_sca
 /// tail and walls, a delay's echoes (TASK-679C).
 mod picture;
 pub use picture::{
-    delay_readings, time_picture, Bands, EarlyTap, Echo, Picture, COARSE_BINS, FINE_S, FLOOR_DB,
-    SPLITS_HZ, STEP_S,
+    delay_readings, time_picture, Bands, EarlyTap, Echo, Kind as PictureKind, Picture, COARSE_BINS,
+    FINE_S, FLOOR_DB, SHORT_S, SPLITS_HZ, STEP_S,
 };
 /// ⛔ What an instrument draws: the note it plays, as it sounds now (TASK-679C, the owner's
 /// note on the look's samples: instruments need a picture too).
