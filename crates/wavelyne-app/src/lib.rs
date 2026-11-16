@@ -111,6 +111,7 @@ pub mod mixer;
 pub mod motionstate;
 pub mod notecapture;
 pub mod noteview;
+pub mod shapeview;
 /// ⛔ A worker that sleeps until a command gives it work — TASK-679D.
 pub mod pacing;
 /// ⛔ PACK — up to 25 one-shots from any of the 1,648 instruments, auditioned,

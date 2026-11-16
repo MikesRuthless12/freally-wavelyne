@@ -30,6 +30,31 @@ pub const TIME_DEVICES: [&str; 8] = [
     "pitch_delay",
 ];
 
+/// ⛔⛔ **Whether `type_id` is drawn by its own answer to a hit** — TASK-990 to 992 (the owner,
+/// 2026-11-16: *"make all my plugins look that good for the ui card and the main ui"*).
+///
+/// - the time devices the picture was built for ([`TIME_DEVICES`]);
+/// - **and every other audio effect whose declared picture is LIVE** — a scope, a stereo field,
+///   a spectrum (`wavelyne_dsp::face::Visual`). A live picture shows what is playing, so on a
+///   rack card, and on a face while nothing plays, it had nothing to show. The device's own
+///   answer to one hit is the picture it can ALWAYS draw, from its stored controls.
+///
+/// ⚠ A device that declares a curve, a transfer or its levels answers those instead
+/// (`crate::shapeview`); an instrument its note (`crate::noteview`).
+#[must_use]
+pub fn draws_time(type_id: &str) -> bool {
+    use wavelyne_dsp::device::Domain;
+    use wavelyne_dsp::face::Visual;
+    TIME_DEVICES.contains(&type_id)
+        || wavelyne_dsp::registry::find(type_id).is_some_and(|spec| {
+            spec.domain == Domain::Audio
+                && matches!(
+                    spec.face.visual,
+                    Visual::Scope | Visual::StereoField | Visual::Spectrum
+                )
+        })
+}
+
 /// One side's energy in three bands, dB re the hit, a value per bin.
 #[derive(Clone, Debug, PartialEq, Serialize, TS)]
 #[ts(export, export_to = "../../../src/bindings/")]
@@ -147,7 +172,7 @@ fn view_of(picture: &Picture, tempo_bpm: f64) -> TimeView {
 pub fn time_params(track: &Track, device: DeviceId) -> Result<Option<(String, Vec<f64>)>, String> {
     let held = device_in(track, device)?;
     Ok(match &held.kind {
-        DeviceKind::Stock { type_id } if TIME_DEVICES.contains(&type_id.as_str()) => {
+        DeviceKind::Stock { type_id } if draws_time(type_id) => {
             Some((type_id.clone(), held.params.clone()))
         }
         _ => None,
@@ -159,7 +184,7 @@ pub fn time_params(track: &Track, device: DeviceId) -> Result<Option<(String, Ve
 /// seconds of sound.
 #[must_use]
 pub fn time_view_of(type_id: &str, params: &[f64], tempo_bpm: f64) -> Option<TimeView> {
-    if !TIME_DEVICES.contains(&type_id) {
+    if !draws_time(type_id) {
         return None;
     }
     time_picture(type_id, params, tempo_bpm).map(|picture| view_of(&picture, tempo_bpm))
@@ -201,6 +226,169 @@ mod tests {
     fn fixture_path() -> std::path::PathBuf {
         std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("../../src/components/devices/look/look.fixture.json")
+    }
+
+    /// ⛔ The look's roster (`src/components/devices/look/roster.json`): every stock device as
+    /// the page's tests meet it — its type, name, domain, the picture and the headline it
+    /// declares, whether this build makes it, and its controls at their defaults exactly as its
+    /// panel hands them over. So a layout is held to every device's own controls, and a face is
+    /// drawn in a test from what the app would draw it from.
+    fn roster_path() -> std::path::PathBuf {
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../src/components/devices/look/roster.json")
+    }
+
+    /// The roster as it should be now, by device type (the registry's order kept in `order`).
+    fn roster_now() -> serde_json::Value {
+        let mut devices = serde_json::Map::new();
+        let mut order = Vec::new();
+        for spec in wavelyne_dsp::registry::ALL {
+            let Some(device) = stock_device(spec.type_id) else {
+                continue;
+            };
+            let Some(panel) = crate::panel::device_panel(&device, 48_000) else {
+                continue;
+            };
+            order.push(serde_json::Value::String(spec.type_id.to_owned()));
+            devices.insert(
+                spec.type_id.to_owned(),
+                serde_json::json!({
+                    "name": spec.name,
+                    "domain": crate::plugins::domain_name(match spec.domain {
+                        wavelyne_dsp::device::Domain::Note => wavelyne_project::track::Domain::Note,
+                        wavelyne_dsp::device::Domain::Instrument => {
+                            wavelyne_project::track::Domain::Instrument
+                        }
+                        wavelyne_dsp::device::Domain::Audio => wavelyne_project::track::Domain::Audio,
+                    }),
+                    "face": serde_json::to_value(spec.face).expect("serialised"),
+                    "built": wavelyne_dsp::registry::build(spec.type_id, 48_000.0, 512).is_some(),
+                    "drawsTime": draws_time(spec.type_id),
+                    "params": serde_json::to_value(&panel.params).expect("serialised"),
+                }),
+            );
+        }
+        serde_json::json!({ "order": order, "devices": devices })
+    }
+
+    /// ⚠ Writes the roster. Run by hand when a device joins, leaves or changes its controls:
+    /// `cargo test -p wavelyne-app --lib lookview::tests::write_the_look_roster -- --ignored`.
+    #[test]
+    #[ignore = "writes the look's roster"]
+    fn write_the_look_roster() {
+        let text = serde_json::to_string(&rounded(&roster_now())).expect("serialised");
+        std::fs::write(roster_path(), format!("{text}\n")).expect("written");
+    }
+
+    /// ⛔ The look's roster is the registry's: every device, and every control of each, in order.
+    #[test]
+    fn the_look_roster_is_the_registrys() {
+        let text = std::fs::read_to_string(roster_path()).expect("the roster");
+        let held = rounded(&serde_json::from_str::<serde_json::Value>(&text).expect("JSON"));
+        let now = rounded(&roster_now());
+        assert_eq!(
+            held["order"], now["order"],
+            "a device joined or left the roster: write the look's roster again"
+        );
+        for type_id in now["order"].as_array().expect("a list") {
+            let type_id = type_id.as_str().expect("a type");
+            assert_eq!(
+                held["devices"][type_id], now["devices"][type_id],
+                "{type_id} changed: write the look's roster again"
+            );
+        }
+    }
+
+    /// ⚠ Writes the gallery (`scratch/look-preview/gallery.json`, never committed): every stock
+    /// device's panel, card and pictures at its defaults, for the preview page that photographs
+    /// each face and card for the owner without a release build.
+    /// `cargo test -p wavelyne-app --lib lookview::tests::write_the_look_gallery -- --ignored`.
+    #[test]
+    #[ignore = "writes the preview page's gallery"]
+    fn write_the_look_gallery() {
+        let index = crate::plugins::PluginIndex::default();
+        let mut devices = serde_json::Map::new();
+        for spec in wavelyne_dsp::registry::ALL {
+            let Some(device) = stock_device(spec.type_id) else {
+                continue;
+            };
+            let Some(panel) = crate::panel::device_panel(&device, 48_000) else {
+                continue;
+            };
+            let card = crate::plugins::card(&device, &index, 48_000);
+            let time = time_view_of(spec.type_id, &device.params, 120.0);
+            let shape = crate::shapeview::shape_view_of(&device, 48_000);
+            let note = crate::noteview::NoteAsk::of(&device, Vec::new())
+                .map(|ask| crate::noteview::note_view_of(&ask));
+            devices.insert(
+                spec.type_id.to_owned(),
+                rounded(&serde_json::json!({
+                    "panel": serde_json::to_value(&panel).expect("serialised"),
+                    "card": serde_json::to_value(&card).expect("serialised"),
+                    "time": serde_json::to_value(&time).expect("serialised"),
+                    "shape": serde_json::to_value(&shape).expect("serialised"),
+                    "note": serde_json::to_value(&note).expect("serialised"),
+                })),
+            );
+        }
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../scratch/look-preview/gallery.json");
+        let text = serde_json::to_string(&serde_json::Value::Object(devices)).expect("serialised");
+        std::fs::write(path, text).expect("written");
+    }
+
+    /// ⛔ Every audio effect answers a picture of some kind from its stored controls: a curve,
+    /// a transfer or its levels where it declares one, else its own answer to a hit. A card
+    /// that could ask for nothing is the empty body the owner sent back.
+    #[test]
+    fn every_audio_effect_answers_a_picture() {
+        use wavelyne_dsp::device::Domain;
+        use wavelyne_dsp::face::Visual;
+        let mut silent = Vec::new();
+        for spec in wavelyne_dsp::registry::ALL
+            .iter()
+            .filter(|spec| spec.domain == Domain::Audio)
+        {
+            let Some(device) = stock_device(spec.type_id) else {
+                continue;
+            };
+            // ⚠ A device this build declares and does not make yet has nothing to answer with.
+            if wavelyne_dsp::registry::build(spec.type_id, 48_000.0, 512).is_none() {
+                continue;
+            }
+            match spec.face.visual {
+                Visual::EqCurve | Visual::TransferCurve | Visual::GainReduction => {
+                    assert!(!draws_time(spec.type_id), "{}", spec.type_id);
+                    let shape = crate::shapeview::shape_view_of(&device, 48_000)
+                        .unwrap_or_else(|| panic!("{} has no shape", spec.type_id));
+                    let drawn = !shape.curve.is_empty()
+                        || !shape.transfer.is_empty()
+                        || !shape.levels.is_empty();
+                    // ⚠ An amp declares a curve its engine does not answer (`curve_db_at`): it
+                    // is named here, so its card can be given its hit instead.
+                    if !drawn {
+                        silent.push(spec.type_id);
+                    }
+                }
+                _ => {
+                    assert!(draws_time(spec.type_id), "{} answers no picture", spec.type_id);
+                    let view = time_view_of(spec.type_id, &device.params, 120.0)
+                        .unwrap_or_else(|| panic!("{} did not answer its hit", spec.type_id));
+                    assert!(view.span_s > 0.0, "{}", spec.type_id);
+                    for side in &view.coarse {
+                        assert!(
+                            side.mid.iter().all(|level| level.is_finite()),
+                            "{}",
+                            spec.type_id
+                        );
+                    }
+                }
+            }
+        }
+        assert!(
+            silent.is_empty(),
+            "these declare a curve, a transfer or levels and answer none: {silent:?}"
+        );
     }
 
     /// The notes the fixture carries: its key, and the factory instrument drawn.
