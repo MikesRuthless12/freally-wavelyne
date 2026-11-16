@@ -2089,6 +2089,12 @@
       "tasks": ["TASK-437Q"]
     },
     {
+      "id": "arrange.erase-drag-restores",
+      "name": "An erase drag puts clips back as it returns (TASK-903), MIDI Master's way: with the erase tool, or the right button with the paint or erase tool, what goes is the span from where the press began to where the pointer is now (the rectangle between the two corners, across lanes), worked out again at every move, so dragging back draws again what the span let go; nothing is written until the button comes up (one edit, one undo); back where it began nothing is erased and no edit is sent; a press that never left its clip still erases it",
+      "specs": [],
+      "tasks": ["TASK-903"]
+    },
+    {
       "id": "arrange.mute-tool",
       "name": "The Mute tool: a stroke mutes or unmutes every clip it crosses",
       "specs": [],

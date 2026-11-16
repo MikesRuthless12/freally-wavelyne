@@ -78,6 +78,7 @@ import {
   rowAt,
   rowsIn,
   rowsOf,
+  tickToX,
   xToTick,
   type Hit,
   type Row,
@@ -103,7 +104,16 @@ type Gesture =
   // ⛔ **THE SWEEP** — TASK-437O/437Q. A right-drag with the paint tool, or any
   // drag with the erase tool, takes away every clip it crosses; the mute tool
   // mutes them (or unmutes, the opposite of the first it touched). One edit.
-  | { kind: 'sweep'; mode: 'erase' | 'mute'; ids: readonly string[]; muted: boolean }
+  // ⛔ `origin` (TASK-903): where an ERASE sweep began — `ids` is the span from
+  // there to the pointer, worked out again at every move (see `sweptTo`). The
+  // mute stroke has none: it is still the trail it was.
+  | {
+      kind: 'sweep';
+      mode: 'erase' | 'mute';
+      ids: readonly string[];
+      muted: boolean;
+      origin: SweepOrigin | null;
+    }
   // ⛔ **SLIP** — TASK-437Q. The content slides inside the clip, its edges held.
   | { kind: 'slip'; clip: ArrangementClip; fromTick: number; deltaTicks: number }
   // ⛔ **AUDITION** — TASK-437S (FL's playback tool): the pressed clip sounds until the release.
@@ -433,6 +443,84 @@ function withGroup(clip: ArrangementClip, clips: readonly ArrangementClip[]): st
       .filter((other) => other.group === clip.group && other.id !== clip.id)
       .map((other) => other.id),
   ];
+}
+
+/**
+ * ⛔ **Where an erase sweep began** (TASK-903) — in the song's own terms (a tick,
+ * and a height from the top of the tracks), so a scroll under a held button
+ * leaves the corner where the hand put it.
+ */
+interface SweepOrigin {
+  readonly tick: number;
+  /** Canvas y plus the scroll: where on the stack of tracks. */
+  readonly y: number;
+  /** The clip pressed, or `null` on empty ground. */
+  readonly clip: string | null;
+  /**
+   * ⛔ Whether the pointer has LEFT what it pressed — and it stays so. Coming
+   * back is not the same as never having moved: a press that never left its
+   * clip is a click and erases it; one that left and came back erases nothing.
+   */
+  readonly left: boolean;
+}
+
+/**
+ * ⛔⛔ **WHAT AN ERASE SWEEP TAKES, WITH THE POINTER AT (x, y)** — TASK-903 (the
+ * owner, 2026-11-16: *"when you click and drag to erase and then go back to the
+ * original spot, that it readds the one's that were erased … like it does for
+ * the patterns in MIDI Master, the same exact way"*).
+ *
+ * ▶ It was a trail that only grew: every clip the pointer touched joined the
+ * sweep and nothing left it, so going back over your own path took nothing
+ * back — and a clip the pointer jumped over between two moves was never taken.
+ *
+ * ⛔ **MIDI Master's way** (`DrumGrid.tsx`, the right-drag wipe), and the three
+ * rules are its three:
+ *
+ * 1. **A span from the origin, not a trail.** The set is worked out again from
+ *    *where the press began → here* at every move — the rectangle between the
+ *    two corners, across lanes (`clipsInMarquee`, the box a marquee selects by)
+ *    — so dragging back SHRINKS it and what it lets go is drawn again. Nothing
+ *    was removed: nothing is written until the button comes up.
+ * 2. **Back at the start means nothing is erased** — the clip it began on
+ *    included (MIDI Master: *"it draws those same notes back in"*, all of them).
+ * 3. **Having left is sticky.** Until the pointer leaves what it pressed, this
+ *    is a click: the pressed clip (and its group) goes, as it always has.
+ *
+ * ⚠ A grouped clip still brings its group (TASK-437S), wherever the rest of it is.
+ */
+function sweptTo(
+  g: Extract<Gesture, { kind: 'sweep' }>,
+  origin: SweepOrigin,
+  at: { x: number; y: number },
+  clips: readonly ArrangementClip[],
+  rows: readonly Row[],
+  scrollTicks: number,
+  scrollY: number,
+  pixelsPerTick: number,
+): Extract<Gesture, { kind: 'sweep' }> {
+  const x0 = tickToX(origin.tick, scrollTicks, pixelsPerTick);
+  const y0 = origin.y - scrollY;
+  const over = hitTest(clips, rows, at.x, at.y, scrollTicks, scrollY, pixelsPerTick);
+  const onPressed = origin.clip !== null && over?.clip.id === origin.clip;
+  const left =
+    origin.left ||
+    (origin.clip !== null ? !onPressed : Math.hypot(at.x - x0, at.y - y0) >= THRESHOLD_PX);
+  // ⚠ Not left yet: still the click it began as.
+  if (!left) return g;
+
+  const ids: string[] = [];
+  // ⛔ Back on the clip it began on: nothing goes, that clip included.
+  if (!onPressed) {
+    const byId = new Map(clips.map((clip) => [clip.id, clip]));
+    const box = { x0, y0, x1: at.x, y1: at.y };
+    for (const id of clipsInMarquee(clips, rows, box, scrollTicks, scrollY, pixelsPerTick)) {
+      const clip = byId.get(id);
+      if (clip === undefined) continue;
+      for (const member of withGroup(clip, clips)) if (!ids.includes(member)) ids.push(member);
+    }
+  }
+  return { ...g, ids, origin: { ...origin, left: true } };
 }
 
 /** ⛔ The snap cell a press falls in: its start, as a paint drops there. */
@@ -817,6 +905,14 @@ export function Timeline() {
     return { x: event.clientX - rect.left, y: event.clientY - rect.top };
   };
 
+  /** ⛔ Where an erase sweep begins (TASK-903): the press, kept in ticks and track height. */
+  const sweepFrom = (x: number, y: number, hit: Hit | null): SweepOrigin => ({
+    tick: xToTick(x, scrollTicks, pixelsPerTick),
+    y: y + scrollY,
+    clip: hit === null ? null : hit.clip.id,
+    left: false,
+  });
+
   /** ⚠ Says why a press did nothing: a press that does nothing is a tool that looks broken. */
   const say = (problem: string): void => {
     useArrangement.setState({ problem });
@@ -893,6 +989,7 @@ export function Timeline() {
         // ⛔ R2-7 (488.2): a grouped clip brings its group, as the left button's erase does.
         ids: hit === null ? [] : withGroup(hit.clip, clips),
         muted: false,
+        origin: sweepFrom(x, y, hit),
       });
       return;
     }
@@ -912,6 +1009,8 @@ export function Timeline() {
         // ⛔ A grouped clip brings its group (TASK-437S).
         ids: hit === null ? [] : withGroup(hit.clip, clips),
         muted: hit === null ? true : !hit.clip.muted,
+        // ⛔ TASK-903: the erase sweep is a span from here; the mute stroke a trail.
+        origin: tool === 'erase' ? sweepFrom(x, y, hit) : null,
       });
       return;
     }
@@ -1078,6 +1177,21 @@ export function Timeline() {
       return;
     }
     if (g.kind === 'sweep') {
+      // ⛔ TASK-903: an erase sweep is the span from its origin to here.
+      if (g.origin !== null) {
+        const next = sweptTo(
+          g,
+          g.origin,
+          { x, y },
+          clips,
+          rows,
+          scrollTicks,
+          scrollY,
+          pixelsPerTick,
+        );
+        if (next !== g) setGesture(next);
+        return;
+      }
       const crossed = hitTest(clips, rows, x, y, scrollTicks, scrollY, pixelsPerTick);
       if (crossed !== null && !g.ids.includes(crossed.clip.id)) {
         const joining = withGroup(crossed.clip, clips).filter((id) => !g.ids.includes(id));
