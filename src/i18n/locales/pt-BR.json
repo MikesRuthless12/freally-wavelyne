@@ -51,6 +51,9 @@
     "pickerBars": "Compassos: {{bars}}",
     "paintMidiOnly": "Um padrão só pode ser pintado em uma faixa MIDI.",
     "paintAudioOnly": "Um clipe de áudio só pode ser pintado em uma faixa de áudio.",
+    "paintNothingPicked": "Nada foi escolhido para desenhar. Escolha um padrão no Rack de padrões ou um item da lista ao lado das faixas.",
+    "paintNoRows": "Este padrão ainda não tem faixas. Adicione uma faixa a ele no Rack de padrões e depois desenhe.",
+    "paintNoRoom": "Não há espaço para ele aqui: há um clipe no caminho.",
     "importWhy": "selecione antes uma faixa de áudio",
     "arrange": {
       "menu": "Arranjar",

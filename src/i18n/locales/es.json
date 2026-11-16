@@ -51,6 +51,9 @@
     "pickerBars": "Compases: {{bars}}",
     "paintMidiOnly": "Un patrón solo se puede pintar en una pista MIDI.",
     "paintAudioOnly": "Un clip de audio solo se puede pintar en una pista de audio.",
+    "paintNothingPicked": "No hay nada elegido para dibujar. Elige un patrón en el Rack de patrones o una entrada de la lista junto a las pistas.",
+    "paintNoRows": "Este patrón aún no tiene pistas. Añádele una pista en el Rack de patrones y luego dibújalo.",
+    "paintNoRoom": "Aquí no hay sitio para él: hay un clip en medio.",
     "importWhy": "selecciona primero una pista de audio",
     "arrange": {
       "menu": "Arreglar",

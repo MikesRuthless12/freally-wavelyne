@@ -2065,6 +2065,12 @@
       "tasks": ["TASK-437O", "TASK-437Q"]
     },
     {
+      "id": "arrange.paint-picked-pattern",
+      "name": "A picked pattern can always be drawn (TASK-901): the pattern New pattern makes in the Pattern Rack, and any pattern pressed in the rack's list, is the pick, in this window and every other (a rack in a window of its own picks for the arrangement in the main one); the Draw tool places one copy a press on any row that can take it (a drag on an audio row still draws a blank clip), the Paint tool a stroke; the pick survives a tool change, a list read that had not caught up, and undo then redo; and where nothing is picked, the pattern has no rows, the row is the wrong kind or a clip is in the way, the status line says why",
+      "specs": [],
+      "tasks": ["TASK-901"]
+    },
+    {
       "id": "arrange.zoom-bar",
       "name": "The zoom bar above the arrangement: drag the thumb to scroll, either end to zoom, the wheel to zoom in and out, double-click to fit",
       "specs": [],

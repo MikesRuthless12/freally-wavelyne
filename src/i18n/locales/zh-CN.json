@@ -49,6 +49,9 @@
     "pickerBars": "小节：{{bars}}",
     "paintMidiOnly": "模式只能绘制在 MIDI 轨上。",
     "paintAudioOnly": "音频片段只能绘制在音频轨上。",
+    "paintNothingPicked": "尚未选择要绘制的内容。请在样式机架中选择一个模式，或在音轨旁的列表中选择一项。",
+    "paintNoRows": "此模式还没有音轨。请在样式机架中为它添加一条音轨，然后再绘制。",
+    "paintNoRoom": "这里没有空间放置它：有片段挡住了。",
     "importWhy": "请先选择一条音频轨",
     "arrange": {
       "menu": "编排",

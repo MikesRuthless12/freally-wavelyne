@@ -51,6 +51,9 @@
     "pickerBars": "Battute: {{bars}}",
     "paintMidiOnly": "Un pattern si può dipingere solo su una traccia MIDI.",
     "paintAudioOnly": "Una clip audio si può dipingere solo su una traccia audio.",
+    "paintNothingPicked": "Non è stato scelto nulla da disegnare. Scegli un pattern nel Rack dei pattern, o una voce dell’elenco accanto alle tracce.",
+    "paintNoRows": "Questo pattern non ha ancora tracce. Aggiungigli una traccia nel Rack dei pattern, poi disegnalo.",
+    "paintNoRoom": "Qui non c’è spazio: c’è una clip di mezzo.",
     "importWhy": "seleziona prima una traccia audio",
     "arrange": {
       "menu": "Arrangia",

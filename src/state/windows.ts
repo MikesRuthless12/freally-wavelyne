@@ -211,15 +211,23 @@ export async function followTheProject(): Promise<void> {
 }
 
 /**
- * ⛔ **Whether the attention moved only by a lyric ask** — a new ask, the same selection and the
- * same clip (F2R6; see where it is asked).
+ * ⛔ **Whether the attention moved only by a lyric ask or a pick to paint** — a new ask or a new
+ * pick, the same selection and the same clip (F2R6; see where it is asked). ⚠ TASK-901: a
+ * pattern picked in any window moves this counter too (`state/picker.ts`), and is no look
+ * moved either: applied again, the open clip went back through the routing rule and raised a
+ * detached editor over the arrangement the producer was about to draw in.
  */
 function onlyAnAsk(before: Attention, now: Attention): boolean {
   return (
-    askOf(now) !== askOf(before) &&
+    (askOf(now) !== askOf(before) || pickOf(now) !== pickOf(before)) &&
     now.selected === before.selected &&
     sameClip(now.clip, before.clip)
   );
+}
+
+/** The paint pick's count an attention carries — `undefined` from a Rust that keeps none. */
+function pickOf(attention: Attention): number | undefined {
+  return (attention as { readonly paint?: { readonly picked?: number } }).paint?.picked;
 }
 
 /** The lyric ask's count an attention carries — `undefined` from a Rust that keeps none. */

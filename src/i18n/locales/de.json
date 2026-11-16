@@ -50,6 +50,9 @@
     "pickerBars": "Takte: {{bars}}",
     "paintMidiOnly": "Ein Pattern lässt sich nur auf eine MIDI-Spur malen.",
     "paintAudioOnly": "Ein Audioclip lässt sich nur auf eine Audiospur malen.",
+    "paintNothingPicked": "Zum Zeichnen ist nichts ausgewählt. Wähle ein Pattern im Pattern-Rack oder einen Eintrag in der Liste neben den Spuren.",
+    "paintNoRows": "Dieses Pattern hat noch keine Spuren. Füge ihm im Pattern-Rack eine Spur hinzu, dann zeichne es.",
+    "paintNoRoom": "Hier ist kein Platz dafür: Ein Clip ist im Weg.",
     "importWhy": "zuerst eine Audiospur auswählen",
     "arrange": {
       "menu": "Arrangieren",

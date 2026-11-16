@@ -52,6 +52,9 @@
     "pickerBars": "Takty: {{bars}}",
     "paintMidiOnly": "Wzór można malować tylko na ścieżce MIDI.",
     "paintAudioOnly": "Klip audio można malować tylko na ścieżce audio.",
+    "paintNothingPicked": "Nic nie jest wybrane do narysowania. Wybierz wzór w Racku patternów albo pozycję z listy obok ścieżek.",
+    "paintNoRows": "Ten wzór nie ma jeszcze ścieżek. Dodaj do niego ścieżkę w Racku patternów, a potem go narysuj.",
+    "paintNoRoom": "Nie ma tu na niego miejsca: przeszkadza klip.",
     "importWhy": "najpierw zaznacz ścieżkę audio",
     "arrange": {
       "menu": "Aranżuj",

@@ -50,6 +50,9 @@
     "pickerBars": "Ölçü: {{bars}}",
     "paintMidiOnly": "Bir desen yalnızca MIDI kanalına boyanabilir.",
     "paintAudioOnly": "Bir ses klibi yalnızca ses kanalına boyanabilir.",
+    "paintNothingPicked": "Çizilecek bir şey seçilmedi. Pattern rafında bir desen ya da kanalların yanındaki listeden bir öğe seçin.",
+    "paintNoRows": "Bu desenin henüz kanalı yok. Pattern rafında ona bir kanal ekleyin, sonra çizin.",
+    "paintNoRoom": "Burada ona yer yok: yolda bir klip var.",
     "importWhy": "önce bir ses kanalı seçin",
     "arrange": {
       "menu": "Düzenle",

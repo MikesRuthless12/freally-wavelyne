@@ -49,6 +49,9 @@
     "pickerBars": "Birama: {{bars}}",
     "paintMidiOnly": "Pola hanya bisa dilukis di trek MIDI.",
     "paintAudioOnly": "Klip audio hanya bisa dilukis di trek audio.",
+    "paintNothingPicked": "Belum ada yang dipilih untuk digambar. Pilih pola di Rak pola, atau entri di daftar di samping trek.",
+    "paintNoRows": "Pola ini belum punya trek. Tambahkan trek ke pola ini di Rak pola, lalu gambar.",
+    "paintNoRoom": "Tidak ada ruang untuknya di sini: ada klip yang menghalangi.",
     "importWhy": "pilih trek audio dulu",
     "arrange": {
       "menu": "Atur",

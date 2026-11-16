@@ -50,6 +50,9 @@
     "pickerBars": "Maten: {{bars}}",
     "paintMidiOnly": "Een patroon kan alleen op een MIDI-spoor worden geschilderd.",
     "paintAudioOnly": "Een audioclip kan alleen op een audiospoor worden geschilderd.",
+    "paintNothingPicked": "Er is niets gekozen om te tekenen. Kies een patroon in het Patroonrek, of een item in de lijst naast de sporen.",
+    "paintNoRows": "Dit patroon heeft nog geen sporen. Voeg er in het Patroonrek een spoor aan toe en teken het dan.",
+    "paintNoRoom": "Hier is geen ruimte voor: er staat een clip in de weg.",
     "importWhy": "kies eerst een audiospoor",
     "arrange": {
       "menu": "Arrangeren",

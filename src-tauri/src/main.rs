@@ -6251,6 +6251,27 @@ fn lyric_lane_ask(project: tauri::State<'_, Project>, flow: bool) -> Result<u32,
     Ok(asked)
 }
 
+/// ⛔⛔ **WHAT THE ARRANGEMENT'S TOOLS PAINT, FOR EVERY WINDOW** — TASK-901 (the owner,
+/// 2026-11-16: a pattern added or pressed in the pattern list can always be drawn).
+///
+/// ▶ The pick was the picking window's store alone (`src/state/picker.ts`), so a pattern
+/// pressed in a Pattern Rack in a window of its own was never what the arrangement in the
+/// main window drew. ⚠ Kept beside the attention and carried on its counter, as a lesson's
+/// lyric ask is (`wavelyne_app::editor::PaintPick`). Answers the pick's number, so the
+/// picking window knows its own when it comes back.
+#[tauri::command]
+fn paint_pick(project: tauri::State<'_, Project>, key: Option<String>) -> Result<u32, String> {
+    let mut held = project
+        .attention
+        .lock()
+        .map_err(|_| "the session is in an unknown state after an earlier failure".to_owned())?;
+    let picked = held.pick_to_paint(key)?;
+    if let Ok(mut signals) = project.signals.lock() {
+        signals.attention = signals.attention.wrapping_add(1);
+    }
+    Ok(picked)
+}
+
 /// ⛔ **Where the producer is looking**, for a window that saw the counter move.
 #[tauri::command]
 fn attention(
@@ -15094,6 +15115,8 @@ fn main() {
             attention,
             // ⛔ A lesson's ask for the Lyric Lane, for every window (425.2, F2R6).
             lyric_lane_ask,
+            // ⛔ What the arrangement's tools paint, for every window (TASK-901).
+            paint_pick,
             session_moments,
             session_rewind,
             session_branch,

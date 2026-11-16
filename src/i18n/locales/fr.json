@@ -51,6 +51,9 @@
     "pickerBars": "Mesures : {{bars}}",
     "paintMidiOnly": "Un motif ne peut être peint que sur une piste MIDI.",
     "paintAudioOnly": "Un clip audio ne peut être peint que sur une piste audio.",
+    "paintNothingPicked": "Rien n’est choisi à dessiner. Choisissez un motif dans le Rack de motifs, ou une entrée de la liste à côté des pistes.",
+    "paintNoRows": "Ce motif n’a pas encore de pistes. Ajoutez-lui une piste dans le Rack de motifs, puis dessinez-le.",
+    "paintNoRoom": "Il n’y a pas la place ici : un clip gêne.",
     "importWhy": "sélectionnez d'abord une piste audio",
     "arrange": {
       "menu": "Arranger",

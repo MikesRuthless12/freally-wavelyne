@@ -68,10 +68,12 @@ import { useResting } from '../editors/drumgrid/resting';
 import {
   addPattern,
   editPatternRack,
+  onPatternOpened,
   openPattern,
   refreshPatternRack,
   usePatternRack,
 } from '../../state/patternrack';
+import { pickPattern } from '../../state/picker';
 import { Knob } from '../controls/Knob';
 import { HardButton } from '../hardware/HardButton';
 import { RackAddKey } from './RackAddKey';
@@ -842,6 +844,15 @@ export function PatternRack() {
   useEffect(() => {
     void refreshPatternRack();
   }, [summary]);
+
+  // ⛔⛔ **THE PATTERN OPENED HERE IS THE ONE THE ARRANGEMENT DRAWS** — TASK-901
+  // (the owner, 2026-11-16: *"when you add a pattern, that when you click it in
+  // the history, that you can always click to draw it in the arrangement
+  // view"*). ▶ The rack opened patterns and made them, and the arrangement's
+  // picker never heard: *New pattern*, the Draw tool and a click placed nothing.
+  // ⚠ Only a producer's open (`onPatternOpened`), never a read's fallback to the
+  // first pattern (R6C-1): the rack opening by itself picks nothing.
+  useEffect(() => onPatternOpened(pickPattern), []);
 
   // ⛔ **The four states, each drawn as itself** — Build Philosophy §9, and the
   // lesson TASK-142 recorded: a read still in flight and a project with no

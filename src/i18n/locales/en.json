@@ -50,6 +50,9 @@
     "pickerBars": "Bars: {{bars}}",
     "paintMidiOnly": "A pattern can only be painted on a MIDI track.",
     "paintAudioOnly": "An audio clip can only be painted on an audio track.",
+    "paintNothingPicked": "Nothing is picked to draw. Pick a pattern in the Pattern Rack, or one in the list beside the tracks.",
+    "paintNoRows": "This pattern has no tracks yet. Add a track to it in the Pattern Rack, then draw it.",
+    "paintNoRoom": "There is no room for it here: a clip is in the way.",
     "importWhy": "select an audio track first",
     "arrange": {
       "menu": "Arrange",

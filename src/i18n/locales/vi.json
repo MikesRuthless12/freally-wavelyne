@@ -49,6 +49,9 @@
     "pickerBars": "Ô nhịp: {{bars}}",
     "paintMidiOnly": "Mẫu chỉ có thể vẽ lên track MIDI.",
     "paintAudioOnly": "Clip âm thanh chỉ có thể vẽ lên track âm thanh.",
+    "paintNothingPicked": "Chưa chọn gì để vẽ. Hãy chọn một mẫu trong Giá pattern, hoặc một mục trong danh sách bên cạnh các track.",
+    "paintNoRows": "Mẫu này chưa có track nào. Hãy thêm một track cho nó trong Giá pattern rồi vẽ.",
+    "paintNoRoom": "Không còn chỗ cho nó ở đây: có một clip chắn đường.",
     "importWhy": "hãy chọn một track âm thanh trước",
     "arrange": {
       "menu": "Sắp xếp",
