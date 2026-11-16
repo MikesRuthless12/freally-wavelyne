@@ -957,6 +957,41 @@ fn three_bands_at_a_level_curve_sum_back_to_the_input() {
     }
 }
 
+/// ⛔⛔ **AT EVERY SLOPE THE THREE BANDS SUM BACK FLAT — AT THEIR CORNERS TOO** (row 72 of the
+/// M12–M14 run: the Shaper's splitter onto the crate's one crossover tree).
+///
+/// ▶ The test above reads 6 dB/oct to the sample and 24 dB/oct away from the corners. Nothing
+/// read 12 dB/oct, and nothing read a corner: the splitter the Shaper had of its own made its
+/// 12 dB/oct halves from one Butterworth section each, which is not a Linkwitz–Riley pair, and
+/// two such halves sum 3 dB up at their corner. `crate::crossover::Tree` is the pair at every
+/// slope, so a flat curve over three bands is the input's level everywhere.
+#[test]
+fn three_bands_sum_back_flat_at_every_slope_and_at_their_corners() {
+    // The band corners as the device starts with them, and tones at, between and beyond them.
+    let (low_corner, high_corner) = (200.0, 2_500.0);
+    for (slope, name) in [(0.0, "6 dB/oct"), (1.0, "12 dB/oct"), (2.0, "24 dB/oct")] {
+        for freq in [60.0, low_corner, 700.0, high_corner, 9_000.0] {
+            let tone = sine(freq, 0.5, 24_000, RATE);
+            let mut device = shaper(&[
+                ("volume_on", 1.0),
+                ("volume_bands", 1.0),
+                ("volume_crossover_1", low_corner),
+                ("volume_crossover_2", high_corner),
+                ("volume_band_slope", slope),
+            ]);
+            load(device.as_mut(), &drawn(kind::VOLUME, Curve::flat(1.0)));
+            let (out, _) = render(device.as_mut(), &tone, &tone, 512, &[], None);
+            let level = magnitude_at(&out[12_000..], freq, RATE)
+                / magnitude_at(&tone[12_000..], freq, RATE);
+            assert!(
+                db(level).abs() < 0.1,
+                "{name}: {freq} Hz came out {:.3} dB",
+                db(level)
+            );
+        }
+    }
+}
+
 #[test]
 fn each_band_plays_its_own_curve() {
     let mut state = ShaperState::default();
