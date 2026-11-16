@@ -714,6 +714,53 @@ pub struct RecordStatus {
     pub placement_problem: Option<String>,
 }
 
+/// ⛔⛔ **THE SHAPE OF THE TAKE BEING WRITTEN** — TASK-900 (the owner,
+/// 2026-11-16: *"ensure that when you record a vocal take, that it shows the
+/// waveform as it is recording it, not waiting until after the vocal take is
+/// done recording"*).
+///
+/// ▶ The peaks of what has been recorded so far, folded from the take's own
+/// samples by the rule a finished file is scanned by
+/// (`wavelyne_explorer::peaks::Fold`), and where they stand on the timeline by
+/// the sum a finished take's clip is placed by
+/// (`wavelyne_project::Project::ticks_covered`) — so the clip that lands at
+/// Stop is the picture that was already there.
+///
+/// ⚠ **Asked for in pieces.** The page keeps the pairs it has and asks from
+/// [`Self::closed`]; only what is new crosses the seam, a few bytes a read.
+#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize, ts_rs::TS)]
+#[ts(export, export_to = "../../../src/bindings/")]
+#[serde(rename_all = "camelCase")]
+pub struct TakeShape {
+    /// How many frames each pair covers.
+    pub frames_per_peak: u32,
+    /// The rate the take is written at.
+    pub sample_rate: u32,
+    /// How many frames of the take the shape covers so far.
+    #[ts(type = "number")]
+    pub frames: u64,
+    /// Where the take begins, in ticks.
+    #[ts(type = "number")]
+    pub start_tick: u64,
+    /// How many ticks [`Self::frames`] cover from there — where the last pair
+    /// ends on the timeline.
+    #[ts(type = "number")]
+    pub length_ticks: u64,
+    /// ⛔ How many pairs are finished and will not change: the next read asks
+    /// from here.
+    pub closed: u32,
+    /// Which pair `low[0]` and `high[0]` are.
+    pub from: u32,
+    /// The quietest sample in each bucket from `from` on, as 0…255 over
+    /// −1.0…1.0. ⚠ The last is the bucket still filling whenever it holds a
+    /// frame: provisional, and sent again by the next read.
+    #[ts(type = "number[]")]
+    pub low: Vec<u8>,
+    /// The loudest sample in each bucket.
+    #[ts(type = "number[]")]
+    pub high: Vec<u8>,
+}
+
 /// ⛔⛔ **ONE OF THIS MACHINE'S SAMPLE PACKS, AND WHETHER THE ROOM ALSO HAS IT**
 /// — TASK-106C.
 ///

@@ -1441,6 +1441,37 @@ impl Project {
         crate::timeline::seconds_at(tick, self.ppq, &self.tempo_map)
     }
 
+    /// ⛔⛔ **HOW MANY TICKS `frames` OF AUDIO AT `sample_rate` COVER FROM
+    /// `start_tick`** — on this project's grid, through its tempo map: the
+    /// seconds the audio lasts, laid from where it starts, turned back into
+    /// ticks. So a file dropped into a 174 BPM project covers the bars it
+    /// actually covers.
+    ///
+    /// ⛔ **One sum, and two things stand on it** (TASK-900): the clip a
+    /// finished take becomes, and the shape of that take drawn while it is
+    /// still being written — which is why the finished clip lands exactly where
+    /// the growing one stood.
+    ///
+    /// ⚠ Never zero: a clip of no length is refused by `apply`, and audio
+    /// shorter than one tick is a click, not an error. A rate of zero is no
+    /// audio at all, and covers the one tick.
+    #[must_use]
+    pub fn ticks_covered(&self, start_tick: u64, frames: u64, sample_rate: u32) -> u64 {
+        #[allow(clippy::cast_precision_loss)]
+        let seconds = if sample_rate == 0 {
+            0.0
+        } else {
+            frames as f64 / f64::from(sample_rate)
+        };
+        crate::timeline::tick_at(
+            self.seconds_at(start_tick) + seconds,
+            self.ppq,
+            &self.tempo_map,
+        )
+        .saturating_sub(start_tick)
+        .max(1)
+    }
+
     /// ⛔ **Rebuilds the derived clip index.**
     ///
     /// ⚠ `pub(crate)`, deliberately: it changes no project content — every
@@ -7372,6 +7403,31 @@ mod identity_tests {
     /// untrusted, and a hostile file could. The result would be a track that
     /// draws, plays, and that no later operation can touch, because every
     /// operation addresses by the id the entity carries.
+    /// ⛔⛔ TASK-900: **audio covers the ticks its seconds last, from where it starts** — the
+    /// one sum a finished take's clip and its live shape both stand on.
+    #[test]
+    fn audio_covers_the_ticks_its_seconds_last_from_where_it_starts() {
+        let project = Project::new(AuthorId::new(), "Take", 0);
+        let ppq = u64::from(project.ppq());
+        let rate = 48_000_u32;
+        // ⚠ Two beats of audio, at whatever tempo a new project has.
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let frames = (project.seconds_at(ppq * 2) * f64::from(rate)).round() as u64;
+        for start in [0, ppq * 3, ppq * 64 + 17] {
+            let covered = project.ticks_covered(start, frames, rate);
+            assert!(
+                covered.abs_diff(ppq * 2) <= 1,
+                "two beats of audio from tick {start} cover {covered} ticks, not {}",
+                ppq * 2
+            );
+        }
+        // ⚠ Twice the audio, twice the ticks: the live shape grows as the clip will stand.
+        assert!(project.ticks_covered(0, frames * 2, rate).abs_diff(ppq * 4) <= 1);
+        // ⚠ Never zero: nothing recorded yet, or no rate at all, is the one tick.
+        assert_eq!(project.ticks_covered(ppq, 0, rate), 1);
+        assert_eq!(project.ticks_covered(ppq, frames, 0), 1);
+    }
+
     #[test]
     fn a_track_filed_under_an_id_it_does_not_carry_is_refused() {
         let author = AuthorId::new();

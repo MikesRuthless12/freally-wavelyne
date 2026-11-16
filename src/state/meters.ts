@@ -39,7 +39,6 @@ import {
 import { wakeFrameLoops } from '../lib/paintGate';
 import { readClock } from '../lib/readClock';
 import { isPanelAwake } from './panels';
-import { pushTakePeak } from './takeScope';
 import { cancelFrame, requestFrame } from '../lib/frameClock';
 
 interface MeterState {
@@ -48,33 +47,6 @@ interface MeterState {
 }
 
 export const useMeterState = create<MeterState>(() => ({ snapshot: null }));
-
-/**
- * Which channel's peak the take's envelope is being fed from.
- *
- * ⚠ **Set by the recorder, not worked out here.** Whether a take is open and
- * which channel is armed are the transport's answers; this module only knows how
- * to read a snapshot. A meters module that sniffed the mixer for an armed strip
- * would be a second opinion about what is being recorded.
- */
-let recordingSlot: { slot: number } | null = null;
-
-/**
- * Tells the poller to collect an envelope for a take. ⚠ `null` stops it.
- *
- * ⛔ Called when a take opens and when it closes — see `state/transport.ts`.
- */
-export function collectTakeEnvelope(into: { slot: number } | null): void {
-  recordingSlot = into;
-}
-
-/** Appends this snapshot's reading to the open take's envelope, if there is one. */
-function feedTakeEnvelope(snapshot: MeterSnapshot): void {
-  if (recordingSlot === null) return;
-  const reading = snapshot.channels[recordingSlot.slot];
-  if (reading === undefined) return;
-  pushTakePeak(reading.peak);
-}
 
 /** ⛔ TASK-679D: snapshots in a row that said nothing new before the poller slows. */
 export const QUIET_FRAMES = 30;
@@ -130,7 +102,7 @@ function sameSignals(a: Signals, b: Signals): boolean {
  * reads at frame rate.
  */
 export function quietSince(now: MeterSnapshot, before: MeterSnapshot | null): boolean {
-  if (before === null || recordingSlot !== null) return false;
+  if (before === null) return false;
   const { transport, signals, channels } = now;
   if (
     transport.state !== 'stopped' ||
@@ -242,11 +214,6 @@ export function publishSnapshot(snapshot: MeterSnapshot): void {
   if (!quietSince(snapshot, published)) wakeFrameLoops();
   published = snapshot;
   useMeterState.setState({ snapshot });
-  // ⛔ **The take's envelope is fed HERE**, from the snapshot the engine just
-  // published, and nowhere else. It is the same accumulator-drained peak the
-  // meters draw, so the waveform a producer watches while they sing and the
-  // level they see on the strip cannot disagree. See `state/takeScope.ts`.
-  feedTakeEnvelope(snapshot);
   // ⚠ After the state, so a listener that reads the store sees this snapshot
   // rather than the one before it.
   for (const listener of listeners) listener(snapshot);

@@ -425,6 +425,111 @@ fn read_data(
     Ok(Some(hasher.finalize().into()))
 }
 
+/// ⛔⛔ **THE ONE RULE SAMPLES ARE FOLDED INTO PEAKS BY** — TASK-900 (the owner,
+/// 2026-11-16: *"ensure that when you record a vocal take, that it shows the
+/// waveform as it is recording it, not waiting until after the vocal take is
+/// done"*).
+///
+/// ▶ [`scan`] folded a finished file, and a take still being written had no
+/// shape at all until it was one: the arrangement drew a level borrowed from
+/// the track's meter, which is silence unless the track monitors its input. So
+/// the fold is a thing of its own: `scan` pushes a file's frames through it,
+/// and the take's writer pushes each frame as it is written — the same buckets
+/// ([`PEAK_FRAMES`]), the same bytes, so the finished clip's waveform is the
+/// one that was drawn while it was sung.
+///
+/// ⚠ One frame at a time, already mixed to one value (the mean of its
+/// channels). Never more than [`MAX_PEAKS`] pairs.
+#[derive(Clone, Debug)]
+pub struct Fold {
+    low: Vec<u8>,
+    high: Vec<u8>,
+    /// The bucket still filling: how many frames it holds, and their extremes.
+    bucket_frames: u32,
+    bucket_low: f32,
+    bucket_high: f32,
+    /// Every frame taken.
+    frames: u64,
+}
+
+impl Default for Fold {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl Fold {
+    /// A fold that has taken nothing.
+    #[must_use]
+    pub const fn new() -> Self {
+        Self {
+            low: Vec::new(),
+            high: Vec::new(),
+            bucket_frames: 0,
+            bucket_low: f32::MAX,
+            bucket_high: f32::MIN,
+            frames: 0,
+        }
+    }
+
+    /// ⛔ **One frame's mix.** Answers `false` once it holds [`MAX_PEAKS`]
+    /// pairs: nothing more is taken, and a caller reading a file stops there.
+    pub fn push(&mut self, mixed: f32) -> bool {
+        if self.low.len() >= MAX_PEAKS {
+            return false;
+        }
+        // ⛔ **A non-finite sample is not a peak.** `f32::min` and `f32::max`
+        // both *ignore* a `NaN` operand, so an all-`NaN` file would leave the
+        // accumulators at their sentinels and draw as a full-height block — the
+        // loudest thing in the session, from a corrupt file. Reading it as
+        // silence is the honest answer.
+        let mixed = if mixed.is_finite() { mixed } else { 0.0 };
+        self.bucket_low = self.bucket_low.min(mixed);
+        self.bucket_high = self.bucket_high.max(mixed);
+        self.bucket_frames += 1;
+        self.frames += 1;
+        if self.bucket_frames >= PEAK_FRAMES {
+            self.low.push(encode(self.bucket_low));
+            self.high.push(encode(self.bucket_high));
+            self.bucket_frames = 0;
+            self.bucket_low = f32::MAX;
+            self.bucket_high = f32::MIN;
+        }
+        self.low.len() < MAX_PEAKS
+    }
+
+    /// How many frames it has taken.
+    #[must_use]
+    pub const fn frames(&self) -> u64 {
+        self.frames
+    }
+
+    /// ⛔ **How many pairs are finished** — whole buckets, which will never
+    /// change again. ⚠ The bucket still filling is not one of them: see
+    /// [`Self::since`].
+    #[must_use]
+    pub fn closed(&self) -> usize {
+        self.low.len()
+    }
+
+    /// ⛔ **The pairs from `from` on, `(low, high)`, the bucket still filling as
+    /// the last** — the tail [`scan`] draws for a file that ends inside a
+    /// bucket, so a take shorter than one bucket is still a shape. ⚠ That last
+    /// pair is provisional: a reader keeps the [`Self::closed`] ones and asks
+    /// again from there.
+    #[must_use]
+    pub fn since(&self, from: usize) -> (Vec<u8>, Vec<u8>) {
+        let from = from.min(self.low.len());
+        let mut low = self.low[from..].to_vec();
+        let mut high = self.high[from..].to_vec();
+        if self.bucket_frames > 0 && self.low.len() < MAX_PEAKS {
+            low.push(encode(self.bucket_low));
+            high.push(encode(self.bucket_high));
+        }
+        (low, high)
+    }
+}
+
 /// ⛔ **Reads a `.wav` and computes its drawn shape.**
 ///
 /// ⚠ **Never call this on the UI thread or on the audio thread.** It reads a
@@ -444,11 +549,8 @@ pub fn scan(path: impl AsRef<Path>) -> Result<Peaks, PeakError> {
     let bytes_per_frame = bytes_per_sample * channels;
     let frames = spec.data_bytes / bytes_per_frame;
 
-    let mut low: Vec<u8> = Vec::new();
-    let mut high: Vec<u8> = Vec::new();
-    let mut bucket_frames = 0_u32;
-    let mut bucket_low = f32::MAX;
-    let mut bucket_high = f32::MIN;
+    // ⛔ TASK-900: folded by the one rule a take being written is folded by.
+    let mut fold = Fold::new();
 
     // ⛔ A file that ends early is not a panic and not a refusal: the peaks
     // computed so far are the shape of the audio that is there, and the read
@@ -461,25 +563,8 @@ pub fn scan(path: impl AsRef<Path>) -> Result<Peaks, PeakError> {
             }
             // ⚠ The mix, scaled by the channel count so a stereo file does not
             // draw at twice the height of the same audio in mono.
-            let mixed = sum / channels as f32;
-            // ⛔ **A non-finite sample is not a peak.** `f32::min` and `f32::max`
-            // both *ignore* a `NaN` operand, so an all-`NaN` file would leave
-            // the accumulators at their sentinels and draw as a full-height
-            // block — the loudest thing in the session, from a corrupt file.
-            // Reading it as silence is the honest answer.
-            let mixed = if mixed.is_finite() { mixed } else { 0.0 };
-            bucket_low = bucket_low.min(mixed);
-            bucket_high = bucket_high.max(mixed);
-            bucket_frames += 1;
-            if bucket_frames >= PEAK_FRAMES {
-                low.push(encode(bucket_low));
-                high.push(encode(bucket_high));
-                bucket_frames = 0;
-                bucket_low = f32::MAX;
-                bucket_high = f32::MIN;
-                if low.len() >= MAX_PEAKS {
-                    return ControlFlow::Break(());
-                }
+            if !fold.push(sum / channels as f32) {
+                return ControlFlow::Break(());
             }
         }
         ControlFlow::Continue(())
@@ -488,12 +573,9 @@ pub fn scan(path: impl AsRef<Path>) -> Result<Peaks, PeakError> {
     // scan reached [`MAX_PEAKS`].
     let truncated = hash.is_none();
 
-    // ⚠ The tail. Without this the last fraction of a bucket is dropped, and a
-    // clip shorter than one bucket draws as nothing at all.
-    if bucket_frames > 0 && low.len() < MAX_PEAKS {
-        low.push(encode(bucket_low));
-        high.push(encode(bucket_high));
-    }
+    // ⚠ With the tail. Without it the last fraction of a bucket is dropped, and
+    // a clip shorter than one bucket draws as nothing at all.
+    let (low, high) = fold.since(0);
 
     Ok(Peaks {
         frames_per_peak: PEAK_FRAMES,
@@ -777,6 +859,71 @@ mod tests {
         let dir = std::env::temp_dir().join("wavelyne-peaks-tests");
         std::fs::create_dir_all(&dir).unwrap();
         dir.join(name)
+    }
+
+    /// ⛔⛔ TASK-900: **a take folded as it is written is the file's own scan** — the same
+    /// pairs, byte for byte, so the finished clip's waveform is the one drawn while it was
+    /// sung. A ramp with a burst in it, a bucket and a half long, so the tail counts.
+    #[test]
+    fn frames_folded_one_at_a_time_are_the_scan_of_their_file() {
+        let path = temp("fold-is-scan");
+        let frames = PEAK_FRAMES as usize * 3 + PEAK_FRAMES as usize / 2;
+        let samples: Vec<f32> = (0..frames)
+            .map(|at| {
+                let ramp = at as f32 / frames as f32 - 0.5;
+                if at % 700 < 40 {
+                    0.9
+                } else {
+                    ramp
+                }
+            })
+            .collect();
+        write_wav(&path, 1, 48_000, &samples);
+        let scanned = scan(&path).expect("scans");
+        let mut fold = Fold::new();
+        for sample in &samples {
+            assert!(fold.push(*sample));
+        }
+        assert_eq!(fold.frames(), frames as u64);
+        assert_eq!(fold.closed(), 3, "three whole buckets are finished");
+        let (low, high) = fold.since(0);
+        assert_eq!(low, scanned.low, "⛔ the live fold and the scan part");
+        assert_eq!(high, scanned.high);
+        assert_eq!(low.len(), 4, "and the half bucket is its tail");
+        let _ = std::fs::remove_file(&path);
+    }
+
+    /// ⛔ The bucket still filling is the last pair, and it is provisional: asked again from
+    /// the finished ones, a reader gets it as it now stands and whatever closed since.
+    #[test]
+    fn a_fold_answers_from_where_it_is_asked_with_the_open_bucket_last() {
+        let mut fold = Fold::new();
+        assert_eq!(
+            fold.since(0),
+            (Vec::new(), Vec::new()),
+            "nothing taken, nothing drawn"
+        );
+        for _ in 0..10 {
+            fold.push(0.25);
+        }
+        // ⚠ Ten frames: no bucket is finished, and the take is already a shape.
+        assert_eq!(fold.closed(), 0);
+        assert_eq!(fold.since(0), (vec![encode(0.25)], vec![encode(0.25)]));
+        for _ in 0..PEAK_FRAMES {
+            fold.push(-0.5);
+        }
+        assert_eq!(fold.closed(), 1);
+        // The first bucket closed with both levels in it; ten frames of the second are open.
+        assert_eq!(
+            fold.since(0),
+            (
+                vec![encode(-0.5), encode(-0.5)],
+                vec![encode(0.25), encode(-0.5)]
+            )
+        );
+        assert_eq!(fold.since(1), (vec![encode(-0.5)], vec![encode(-0.5)]));
+        // ⚠ Asked from past the end, it answers the open bucket alone.
+        assert_eq!(fold.since(99), (vec![encode(-0.5)], vec![encode(-0.5)]));
     }
 
     #[test]

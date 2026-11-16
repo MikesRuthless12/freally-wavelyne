@@ -1,75 +1,221 @@
 /**
- * The take's live envelope.
+ * ⛔⛔ **THE TAKE'S LIVE SHAPE** — TASK-900 (the owner, 2026-11-16: *"ensure that
+ * when you record a vocal take, that it shows the waveform as it is recording it,
+ * not waiting until after the vocal take is done recording"*).
  *
- * ⛔ **Owner's requirement, asked for four times on 2026-08-26:** the waveform
- * has to draw *while* they are singing, not when Stop is pressed — *"I want to
- * see what my vocal levels are as I am recording."*
- *
- * ⚠ The claims worth testing are the ones that make it usable over a long take
- * rather than over a five-second demo: that it is **bounded**, that a second
- * take does not continue the first one's shape, and that a clipped channel
- * cannot draw outside the clip it is drawn in.
+ * ⚠ What is held here is the claim he made twice: the take's own peaks are on
+ * the page BEFORE the take ends, whether or not the track monitors its input —
+ * and the things that keep that cheap over a long take: only what is new is
+ * asked for, nothing is asked for with nobody drawing it, and nothing is kept
+ * once the take is on the track.
  */
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { MAX_COLUMNS, clearTakeEnvelope, pushTakePeak, takeEnvelope } from './takeScope';
+import type { TakeShape } from '../bindings/TakeShape';
 
-afterEach(() => {
-  clearTakeEnvelope();
+/** What the backend holds of the take: every pair so far, and how many are finished. */
+const backend = {
+  low: [] as number[],
+  high: [] as number[],
+  closed: 0,
+  frames: 0,
+  asked: [] as number[],
+};
+
+/** `record_shape`, as the recorder answers it. */
+function answer(from: number): TakeShape {
+  const start = Math.min(from, backend.closed);
+  return {
+    framesPerPeak: 512,
+    sampleRate: 48_000,
+    frames: backend.frames,
+    startTick: 3_840,
+    lengthTicks: Math.max(1, Math.round(backend.frames / 25)),
+    closed: backend.closed,
+    from: start,
+    low: backend.low.slice(start),
+    high: backend.high.slice(start),
+  };
+}
+
+const callBackend = vi.fn((name: string, args: { from: number }) => {
+  if (name !== 'record_shape') return Promise.resolve(undefined);
+  backend.asked.push(args.from);
+  return Promise.resolve(answer(args.from));
 });
 
-describe('the take envelope', () => {
-  it('collects the level as it arrives', () => {
-    pushTakePeak(0.25);
-    pushTakePeak(0.5);
-    expect(takeEnvelope().map((column) => column.peak)).toEqual([0.25, 0.5]);
+vi.mock('../lib/backend', () => ({ callBackend, hasBackend: () => true }));
+
+const {
+  TAKE_SHAPE_POLL_MS,
+  followTake,
+  forgetTake,
+  leaveTake,
+  liveTake,
+  liveTakeSerial,
+  resetLiveTakeForTest,
+  takeIn,
+  watchLiveTake,
+} = await import('./takeScope');
+
+/** The recorder wrote `buckets` more whole buckets, and `open` frames of the next. */
+function sing(buckets: number, open: number, level = 200): void {
+  // ⚠ The bucket that was still filling is finished first, as the fold finishes it.
+  backend.low.length = backend.closed;
+  backend.high.length = backend.closed;
+  for (let at = 0; at < buckets; at += 1) {
+    backend.low.push(255 - level);
+    backend.high.push(level);
+  }
+  backend.closed += buckets;
+  if (open > 0) {
+    backend.low.push(120);
+    backend.high.push(136);
+  }
+  backend.frames = backend.closed * 512 + open;
+}
+
+/** Lets the reads that are due happen. */
+async function pass(ms: number): Promise<void> {
+  await vi.advanceTimersByTimeAsync(ms);
+}
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  resetLiveTakeForTest();
+  backend.low = [];
+  backend.high = [];
+  backend.closed = 0;
+  backend.frames = 0;
+  backend.asked = [];
+  callBackend.mockClear();
+});
+
+afterEach(() => {
+  resetLiveTakeForTest();
+  vi.useRealTimers();
+});
+
+describe('⛔ the take, drawn as it is written', () => {
+  it('⛔ holds the take’s own peaks before the take has ended', async () => {
+    const release = watchLiveTake();
+    followTake();
+    sing(3, 100);
+    await pass(TAKE_SHAPE_POLL_MS);
+    const take = liveTake();
+    // ⚠ Three whole buckets and the one still filling: a shape, with the take still open.
+    expect(take?.high).toEqual([200, 200, 200, 136]);
+    expect(take?.low).toEqual([55, 55, 55, 120]);
+    expect(take?.frames).toBe(3 * 512 + 100);
+    expect(take?.startTick).toBe(3_840);
+    expect(take?.lengthTicks).toBeGreaterThan(0);
+    release();
   });
 
-  it('⛔ is bounded, so a long take does not make the session slower the longer you sing', () => {
-    // ⛔ Two hours at 60 Hz is 432 000 columns. A growing array behind a canvas
-    // that redraws every frame is a take that gets more expensive to watch the
-    // longer it goes on — which is exactly backwards.
-    for (let index = 0; index < MAX_COLUMNS + 500; index += 1) {
-      pushTakePeak(index / (MAX_COLUMNS + 500));
-    }
-    expect(takeEnvelope()).toHaveLength(MAX_COLUMNS);
-    // ⚠ The *front* is dropped, so what is kept is the most recent audio.
-    expect(takeEnvelope()[MAX_COLUMNS - 1]?.peak).toBeCloseTo(
-      (MAX_COLUMNS + 499) / (MAX_COLUMNS + 500),
-      5,
-    );
+  it('⛔ asks only for what is new, and the bucket that was filling is taken again', async () => {
+    const release = watchLiveTake();
+    followTake();
+    sing(2, 300);
+    await pass(TAKE_SHAPE_POLL_MS);
+    expect(liveTake()?.high).toEqual([200, 200, 136]);
+    sing(2, 0, 230);
+    await pass(TAKE_SHAPE_POLL_MS);
+    // ⚠ The open bucket's pair was provisional: the finished one stands in its place.
+    expect(liveTake()?.high).toEqual([200, 200, 230, 230]);
+    // ⛔ And the second read asked from the two that were finished, not from the start.
+    expect(backend.asked.at(-1)).toBe(2);
+    sing(1, 7, 240);
+    await pass(TAKE_SHAPE_POLL_MS);
+    expect(backend.asked.at(-1)).toBe(4);
+    expect(liveTake()?.high).toEqual([200, 200, 230, 230, 240, 136]);
+    release();
   });
 
-  it('⛔ starts clean for a second take, and the CALLER is what resets it', () => {
-    // ⛔ Otherwise every take is drawn with the loudest thing you ever sang
-    // still in it, and the second one looks like a performance it was not.
-    //
-    // ⛔ **The reset belongs to whoever knows a take began**, which is
-    // `state/transport.ts` on the edge of `writing`. Keying it here on the
-    // take's file path was the first version and it had a hole: the recorder
-    // only reports a path once a take has *finished*, so the very first take of
-    // a session had none — collection never started and the waveform appeared
-    // only at Stop. Owner's report, 2026-08-27.
-    pushTakePeak(0.9);
-    pushTakePeak(0.8);
-    clearTakeEnvelope();
-    pushTakePeak(0.1);
-    expect(takeEnvelope().map((column) => column.peak)).toEqual([0.1]);
+  it('⚠ moves its serial with every read that brought something, for the canvas’s gate', async () => {
+    const release = watchLiveTake();
+    followTake();
+    const before = liveTakeSerial();
+    sing(1, 0);
+    await pass(TAKE_SHAPE_POLL_MS);
+    expect(liveTakeSerial()).toBeGreaterThan(before);
+    release();
   });
 
-  it('⚠ clamps a clipped channel, so the drawing stays inside its clip', () => {
-    // ⚠ A channel past unity reports past 1.0. The envelope is drawn as a
-    // fraction of the clip's height, so an unclamped value paints over the row
-    // above it.
-    pushTakePeak(4.2);
-    pushTakePeak(-0.3);
-    expect(takeEnvelope().map((column) => column.peak)).toEqual([1, 0]);
+  it('⛔ asks for nothing with nobody drawing it, and nothing before a take opens', async () => {
+    followTake();
+    sing(4, 0);
+    await pass(TAKE_SHAPE_POLL_MS * 5);
+    expect(callBackend).not.toHaveBeenCalled();
+    forgetTake();
+    const release = watchLiveTake();
+    await pass(TAKE_SHAPE_POLL_MS * 5);
+    // ⚠ Watched, and no take open: still nothing.
+    expect(callBackend).not.toHaveBeenCalled();
+    release();
   });
 
-  it('is empty once the take is forgotten', () => {
-    pushTakePeak(0.5);
-    clearTakeEnvelope();
-    expect(takeEnvelope()).toHaveLength(0);
+  it('⛔ keeps what it read when the take closes, takes the tail, and then asks no more', async () => {
+    const release = watchLiveTake();
+    followTake();
+    sing(2, 0);
+    await pass(TAKE_SHAPE_POLL_MS);
+    // ⚠ Stop: the writer drains its tail after the press.
+    leaveTake();
+    sing(1, 40);
+    await pass(400);
+    expect(liveTake()?.high).toEqual([200, 200, 200, 136]);
+    const asked = callBackend.mock.calls.length;
+    await pass(TAKE_SHAPE_POLL_MS * 20);
+    expect(callBackend.mock.calls.length).toBe(asked);
+    release();
+  });
+
+  it('⛔ keeps nothing once the take is on the track', async () => {
+    const release = watchLiveTake();
+    followTake();
+    sing(3, 0);
+    await pass(TAKE_SHAPE_POLL_MS);
+    expect(liveTake()).not.toBeNull();
+    forgetTake();
+    expect(liveTake()).toBeNull();
+    release();
+  });
+
+  it('⛔ starts clean for a second take: none of the first is in it', async () => {
+    const release = watchLiveTake();
+    followTake();
+    sing(3, 0, 250);
+    await pass(TAKE_SHAPE_POLL_MS);
+    // ⚠ The recorder empties its fold when the next take opens.
+    backend.low = [];
+    backend.high = [];
+    backend.closed = 0;
+    backend.frames = 0;
+    followTake();
+    expect(liveTake()).toBeNull();
+    sing(1, 0, 140);
+    await pass(TAKE_SHAPE_POLL_MS);
+    expect(liveTake()?.high).toEqual([140]);
+    expect(backend.asked.at(-1)).toBe(0);
+    release();
+  });
+
+  it('⚠ drops an answer that belongs to a take since forgotten', async () => {
+    const release = watchLiveTake();
+    followTake();
+    sing(2, 0);
+    // The read is out; the take is forgotten before it comes back.
+    const late = vi.advanceTimersByTimeAsync(0);
+    forgetTake();
+    await late;
+    await pass(1);
+    expect(liveTake()).toBeNull();
+    release();
+  });
+
+  it('⚠ leaves out an answer that starts past what is held', () => {
+    takeIn({ ...answer(0), from: 5, low: [1], high: [2], closed: 6 });
+    expect(liveTake()).toBeNull();
   });
 });

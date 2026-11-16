@@ -327,6 +327,12 @@ struct Audio {
     take_ring: Arc<SampleRing>,
     /// The take being written, if one is.
     take: Mutex<Option<TakeSession>>,
+    /// ⛔⛔ TASK-900: **the shape of the take being written** — its own samples
+    /// folded into peaks by the take's writer thread as it writes them
+    /// (`TakeSession::start_heard`), read by `record_shape`. ⚠ Emptied when a
+    /// take opens and kept after it closes: the page draws it until the clip
+    /// has landed, and asks for nothing after.
+    take_shape: Arc<Mutex<wavelyne_explorer::peaks::Fold>>,
     /// ⛔⛔ **The track Record was pressed on** — R2, the M4 code review
     /// (398.2, 2026-11-02). ▶ Record is refused at the press on a locked
     /// track, so this one was unlocked then; its take lands on it at Stop past
@@ -1691,6 +1697,7 @@ fn start_audio() -> Audio {
         arm,
         take_ring,
         take: Mutex::new(None),
+        take_shape: Arc::new(Mutex::new(wavelyne_explorer::peaks::Fold::new())),
         take_track: Mutex::new(None),
         last_take: Arc::new(Mutex::new(wavelyne_app::RecordStatus::default())),
         finishing: Arc::new(AtomicBool::new(false)),
@@ -3919,6 +3926,10 @@ fn start_take(audio: &Audio) -> Result<String, String> {
     // take stopped would otherwise be the first thing written to this one — a
     // fragment of the previous performance at the top of every take.
     audio.take_ring.clear();
+    // ⛔ TASK-900: and the last take's shape with it.
+    if let Ok(mut shape) = audio.take_shape.lock() {
+        *shape = wavelyne_explorer::peaks::Fold::new();
+    }
 
     // ⛔ **A clock for the human, a COUNTER for uniqueness.** The comment here
     // used to claim a monotonic counter and the code used a millisecond clock,
@@ -3949,7 +3960,18 @@ fn start_take(audio: &Audio) -> Result<String, String> {
     for _ in 0..64 {
         let seq = audio.take_seq.fetch_add(1, Ordering::Relaxed);
         let candidate = dir.join(format!("take-{stamp}-{seq:04}.wav"));
-        match TakeSession::start(&candidate, 1, rate, Arc::clone(&audio.take_ring)) {
+        // ⛔ TASK-900: the writer hands on what it writes, and it is folded into
+        // the shape the arrangement draws while the take grows. ⚠ One lane, so a
+        // sample is a frame; a poisoned lock skips a run rather than the take.
+        let shape = Arc::clone(&audio.take_shape);
+        let heard = move |samples: &[f32]| {
+            if let Ok(mut fold) = shape.lock() {
+                for sample in samples {
+                    fold.push(*sample);
+                }
+            }
+        };
+        match TakeSession::start_heard(&candidate, 1, rate, Arc::clone(&audio.take_ring), heard) {
             Ok(session) => {
                 opened = Some((candidate, session));
                 break;
@@ -3966,6 +3988,28 @@ fn start_take(audio: &Audio) -> Result<String, String> {
     };
     *slot = Some(session);
     Ok(path.to_string_lossy().into_owned())
+}
+
+/// ⛔⛔ **WHERE THE TAKE BEING WRITTEN BEGINS, IN TICKS** — where Record was
+/// pressed, or the punch-in where that is later.
+///
+/// ⛔ **A PUNCH MOVES THE START, and getting this wrong silently misaligns the
+/// take.** `record::should_write` refuses every frame outside the punch, so the
+/// FILE begins at the punch-in — not at `record_from`. A clip placed at
+/// `record_from` would put the first sample of the take wherever Record was
+/// pressed and slide the whole performance late by the distance between the
+/// two. ⚠ **The later of the two**, because a producer who presses Record
+/// inside a drawn span starts writing there rather than at its beginning.
+///
+/// ⛔ **One answer for three askers** (TASK-900): the clip the finished take
+/// becomes, the growing clip drawn while it is written, and the live waveform
+/// inside it. They used to be two sums, and a punched take grew from where
+/// Record was pressed and landed at the punch-in.
+fn take_start_tick(audio: &Audio) -> u64 {
+    let punch_start = audio.arm.punch().map_or(0, |range| {
+        range.start / wavelyne_audio::transport::SUBTICKS_PER_TICK
+    });
+    (audio.controls.record_from() / wavelyne_audio::transport::SUBTICKS_PER_TICK).max(punch_start)
 }
 
 /// The body of `record_stop`, over a plain `&Audio`. ⚠ See [`start_take`].
@@ -4003,22 +4047,9 @@ fn stop_take(app: &tauri::AppHandle, audio: &Audio) -> Result<(), String> {
     // count-in rolled backwards, and not where it stopped. ⚠ And read before
     // the worker runs, because a producer who presses Record again straight away
     // moves it: owner's requirement, each take is its own clip.
-    //
-    // ⛔⛔ **A PUNCH MOVES THE START, and getting this wrong silently
-    // misaligns the take.** `record::should_write` refuses every frame outside
-    // the punch, so the FILE begins at the punch-in — not at `record_from`. A
-    // clip placed at `record_from` would put the first sample of the take
-    // wherever Record was pressed and slide the whole performance late by the
-    // distance between the two.
-    //
-    // ⚠ **The later of the two**, because a producer who presses Record inside
-    // a drawn span starts writing there rather than at its beginning.
+    let start_tick = take_start_tick(audio);
+    // ⚠ And the punch itself, for the notes the take keeps (below).
     let punch = audio.arm.punch();
-    let punch_start = punch.map_or(0, |range| {
-        range.start / wavelyne_audio::transport::SUBTICKS_PER_TICK
-    });
-    let start_tick = (audio.controls.record_from() / wavelyne_audio::transport::SUBTICKS_PER_TICK)
-        .max(punch_start);
     let track = with_session(&app.state::<Project>(), |session| {
         wavelyne_app::mixer::armed_track(session.project())
     })
@@ -4268,6 +4299,44 @@ fn record_status(audio: tauri::State<'_, Audio>) -> wavelyne_app::RecordStatus {
     record_status_of(&audio)
 }
 
+/// ⛔⛔ **THE SHAPE OF THE TAKE BEING WRITTEN, FROM PAIR `from` ON** — TASK-900,
+/// `wavelyne_app::TakeShape`. The page asks a dozen times a second while a
+/// take is open and gets only what is new.
+#[tauri::command]
+fn record_shape(
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+    from: u32,
+) -> Result<wavelyne_app::TakeShape, String> {
+    let rate = session_rate(&audio);
+    let (frames, closed, low, high) = {
+        let Ok(fold) = audio.take_shape.lock() else {
+            return Err("the recorder is busy".to_owned());
+        };
+        let (low, high) = fold.since(from as usize);
+        (fold.frames(), fold.closed(), low, high)
+    };
+    // ⚠ Where the take being written begins — the tick `record_status` reports.
+    let start_tick = take_start_tick(&audio);
+    // ⛔ The sum the finished take's clip is placed by (`place_recording`).
+    let length_ticks = with_session(&project, |session| {
+        session.project().ticks_covered(start_tick, frames, rate)
+    })?;
+    let closed = u32::try_from(closed).unwrap_or(u32::MAX);
+    Ok(wavelyne_app::TakeShape {
+        frames_per_peak: wavelyne_explorer::peaks::PEAK_FRAMES,
+        sample_rate: rate,
+        frames,
+        start_tick,
+        length_ticks,
+        closed,
+        // ⚠ Asked from past the end, it answers from the end.
+        from: from.min(closed),
+        low,
+        high,
+    })
+}
+
 /// The body of `record_status`, over a plain `&Audio`.
 fn record_status_of(audio: &Audio) -> wavelyne_app::RecordStatus {
     let writing = audio
@@ -4284,8 +4353,8 @@ fn record_status_of(audio: &Audio) -> wavelyne_app::RecordStatus {
     status.writing = writing;
     // ⚠ Live, because the take being written is the one the arrangement is
     // drawing — a stale value here draws the growing clip in the wrong bar.
-    status.record_from_tick =
-        audio.controls.record_from() / wavelyne_audio::transport::SUBTICKS_PER_TICK;
+    // ⛔ TASK-900: the punch-in where that is later, as the finished clip is.
+    status.record_from_tick = take_start_tick(audio);
     // ⛔ **The clip does not exist until the worker has placed it.** `writing`
     // goes false the instant Stop is pressed, because the take is handed to a
     // thread — a front end that refreshed on `writing` alone would ask for the
@@ -6869,26 +6938,12 @@ fn place_recording(
         recorded: matches!(provenance, Provenance::Recorded { .. }),
     };
 
-    // ⚠ How long the file is, on the project's grid. Seconds are derived from
-    // the tempo map — `wavelyne_project::timeline` — and then turned back into
-    // ticks, so a file dropped into a 174 BPM project covers the bars it
-    // actually covers.
+    // ⚠ How long the file is, on the project's grid — `Project::ticks_covered`,
+    // ⛔ the one sum the take's live shape stands on too (TASK-900).
     let length_ticks = with_session(project, |session| {
-        let seconds = if peaks.sample_rate == 0 {
-            0.0
-        } else {
-            peaks.frames as f64 / f64::from(peaks.sample_rate)
-        };
-        let at_start = session.project().seconds_at(start_tick);
-        wavelyne_project::timeline::tick_at(
-            at_start + seconds,
-            session.project().ppq(),
-            session.project().tempo_map(),
-        )
-        .saturating_sub(start_tick)
-        // ⚠ Never zero: a clip of no length is refused by `apply`, and a file
-        // shorter than one tick is a click, not an error.
-        .max(1)
+        session
+            .project()
+            .ticks_covered(start_tick, peaks.frames, peaks.sample_rate)
     })?;
 
     // ⛔ **A TAKE LANDS ON ITS OWN LANE, AND THE COMP CHOOSES IT** — TASK-059.
@@ -15055,6 +15110,7 @@ fn main() {
             arrangement_drop,
             record_arm,
             record_status,
+            record_shape,
             takes_open_folder,
             meter_clear_clip,
             project_summary,

@@ -571,6 +571,12 @@
       "tasks": ["TASK-033"]
     },
     {
+      "id": "record.live-waveform",
+      "name": "A take's waveform drawn while it records (TASK-900): the growing clip on the armed track carries the take's own peaks as they are written (folded from the samples by the rule a finished file is scanned by), monitoring or not, from the punch-in or the count-in's handover; when the take lands the clip stands where it stood, the same peaks at the same height",
+      "specs": [],
+      "tasks": ["TASK-900"]
+    },
+    {
       "id": "record.punch",
       "name": "Punch in and out",
       "specs": [],

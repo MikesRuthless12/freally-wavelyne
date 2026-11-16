@@ -38,12 +38,11 @@ import {
   useFollowPlayhead,
   visibleTickSpan,
 } from './arrangement';
-import { collectTakeEnvelope, playheadNow } from './meters';
+import { playheadNow } from './meters';
 import { beginPass, passStart, resetPassForTest } from './passmark';
 import { flushJournal } from './project';
 import { commitSeam } from './commit';
-import { useMixer } from './seam';
-import { clearTakeEnvelope } from './takeScope';
+import { followTake, forgetTake, leaveTake } from './takeScope';
 import { useAudioStatus } from './audio';
 
 /** ⛔ What a producer just asked the transport to do. */
@@ -92,11 +91,12 @@ export async function refreshRecord(): Promise<void> {
     status.placedOn !== null &&
     (before?.placedOn !== status.placedOn || before?.lastTake !== status.lastTake);
   if (landed) {
-    // ⚠ **Cleared only once the real clip exists.** The finished clip redraws
-    // from `peaks::scan` at full resolution; holding the envelope past that
-    // would draw the same take twice, and dropping it any earlier would leave a
-    // gap where the take was while the worker is still placing it.
-    clearTakeEnvelope();
+    // ⚠ **Forgotten only once the real clip exists.** The finished clip draws
+    // from its own scan — the same peaks, in the same place (TASK-900); holding
+    // the live shape past that would draw the same take twice, and dropping it
+    // any earlier would leave a gap where the take was while the worker is
+    // still placing it.
+    forgetTake();
     // ⛔ **And the journal is flushed now** — SS4, 2026-09-24. The take's
     // placement is the operation a crash must not lose, and `takeFinished` was
     // never sent. ⚠ On the same edge as the refresh, so once per take.
@@ -106,19 +106,24 @@ export async function refreshRecord(): Promise<void> {
 }
 
 /**
- * ⛔ **Starts and stops the take's live envelope, on the EDGE.**
+ * ⛔ **Starts and stops the take's live shape, on the EDGE** — TASK-900.
  *
- * While a take is open the meter poller appends the armed channel's peak every
- * frame, and that is what the arrangement draws inside the growing clip —
- * owner's requirement: *"I want to see what my vocal levels are as I am
- * recording."*
+ * While a take is open its own samples are folded into peaks by the recorder's
+ * writer thread, and `state/takeScope.ts` reads what is new a dozen times a
+ * second: that is what the arrangement draws inside the growing clip — the
+ * owner's requirement, asked for again on 2026-11-16: *"it shows the waveform as
+ * it is recording it, not waiting until after the vocal take is done"*.
  *
  * ⛔ **It keys on the take STARTING, not on a take having finished before.**
  * The first version asked `record_status` for `lastTake`, which the recorder
  * only fills in once a take has been *closed* — so on the first take of a
  * session there was no path yet, collection never began, and the waveform
- * appeared only when Stop was pressed. The second take drew live, because by
- * then a path existed. Owner's report, 2026-08-27.
+ * appeared only when Stop was pressed. Owner's report, 2026-08-27.
+ *
+ * ⛔ **And it no longer asks which strip is armed.** The version before this one
+ * read the armed strip's METER — what the track sounds — which is silence
+ * unless the track monitors its input, so an unmonitored take grew as a flat
+ * line. The shape is the take's own now, whatever the strip does.
  *
  * ⚠ **Called from every path a transport answer arrives on**, because a press
  * answers through `absorb` and a poll answers through `refreshRecord`, and the
@@ -128,14 +133,12 @@ function syncTakeEnvelope(before: RecordStatus | null, now: RecordStatus): void 
   const was = before?.writing === true;
   if (now.writing === was) return;
   if (now.writing) {
-    clearTakeEnvelope();
-    const slot = useMixer.getState().strips.find((strip) => strip.armed)?.meter ?? null;
-    collectTakeEnvelope(slot === null ? null : { slot });
+    followTake();
     return;
   }
-  // ⚠ Stop appending, but keep what was collected: the clip is still on
-  // screen while the worker closes the file and places it.
-  collectTakeEnvelope(null);
+  // ⚠ Stop reading, but keep what was read: the clip is still on screen while
+  // the worker closes the file and places it.
+  leaveTake();
 }
 
 /**

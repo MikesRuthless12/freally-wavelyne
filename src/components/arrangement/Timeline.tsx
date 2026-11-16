@@ -46,7 +46,7 @@ import { openEditorFor } from '../editors/routing';
 import { showPanel } from '../../state/layout';
 import { playheadNow } from '../../state/meters';
 import { dismissDrop, dragNow, takeDrop } from '../../state/drop';
-import { takeEnvelope } from '../../state/takeScope';
+import { liveTake, liveTakeSerial, watchLiveTake } from '../../state/takeScope';
 import { selectStrip } from '../../state/mixer';
 import { useArrangement, useMixer } from '../../state/seam';
 import { useTransport } from '../../state/transport';
@@ -439,6 +439,9 @@ export function Timeline() {
   const gesture = useRef<Gesture>({ kind: 'none' });
   // ⛔ TASK-679D: the canvas paints when its picture changed — see the key below.
   const gate = usePaintGate();
+  // ⛔ TASK-900: while this arrangement is on screen, an open take's own waveform is read as
+  // it is written (`state/takeScope.ts`); a window that draws no arrangement asks for nothing.
+  useEffect(() => watchLiveTake(), []);
 
   /**
    * ⛔⛔ **THE ONLY DOOR TO `gesture.current`, AND THAT IS THE WHOLE POINT.**
@@ -632,7 +635,7 @@ export function Timeline() {
     const g = gesture.current;
 
     const drag = dragNow();
-    const envelope = takeEnvelope();
+    const shape = liveTake();
     // ⛔⛔ **PAINTED ONLY WHEN THE PICTURE CHANGED** — TASK-679D. ▶ This painted
     // every bar, clip and waveform sixty times a second with the transport
     // stopped and nothing under the pointer. Everything the paint reads that is
@@ -648,8 +651,8 @@ export function Timeline() {
         g,
         now?.position ?? null,
         drag,
-        envelope,
-        envelope.length,
+        // ⛔ TASK-900: the take's live shape, by the number that moves when it does.
+        liveTakeSerial(),
       ])
     ) {
       return;
@@ -724,9 +727,9 @@ export function Timeline() {
               // ⚠ The playhead the engine actually reached — this frame's one
               // read, so the drawn take cannot end anywhere but under the line.
               endTick: now === null ? take.recordFromTick : now.position / SUBTICKS_PER_TICK,
-              // ⚠ Read in the frame, like the playhead. It grows sixty times a
+              // ⚠ Read in the frame, like the playhead: it grows a dozen times a
               // second and only the canvas draws it.
-              envelope,
+              shape,
             }
           : null,
     };
