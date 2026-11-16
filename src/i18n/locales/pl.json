@@ -4558,6 +4558,12 @@
     },
     "meters": "Mierniki",
     "metersHint": "Co pokazuje miernik każdego kanału: drabinkę szczytów, wskazówkę VU albo jedno i drugie.",
+    "view": "Widok",
+    "viewHint": "Prosty pokazuje na każdym kanale suwak, panoramę, wyciszenie, solo, uzbrojenie i miernik poziomu na węższym kanale. Pełny pokazuje każdą kontrolkę. Zapisywany z projektem.",
+    "viewStyle": {
+      "simple": "Prosty",
+      "full": "Pełny"
+    },
     "meterStyle": {
       "peak": "Szczyt",
       "vu": "VU",

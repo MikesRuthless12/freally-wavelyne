@@ -399,6 +399,14 @@
   box-shadow: var(--chassis-shadow);
 }
 
+/* ⛔⛔ TASK-866: **the simple view's strip is narrower** (the owner, 2026-11-14:
+ * *"just faders and regular meters"*). Its three keys, solo, mute and arm, sit
+ * in one row with nothing to spare: 3 × `--strip-key-size` and two gaps inside
+ * the padding and the border (`strip.fits.test.ts` does the sum). */
+.wavelyne-mixer[data-view='simple'] .wavelyne-strip {
+  width: 104px;
+}
+
 /* ⛔ **Dimmed, not hidden, and not by `mute`.** The engine works out whether a
  * channel can actually be heard — solo, a muted group, a soloed descendant —
  * and this draws that answer. A strip nobody can hear must still be visible and

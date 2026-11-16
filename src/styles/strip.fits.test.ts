@@ -138,6 +138,24 @@ describe('the channel strip fits its own controls', () => {
     ).toBeGreaterThanOrEqual(floor);
   });
 
+  it('⛔ the simple view’s strip is narrower, and still holds its three keys in one row', () => {
+    // ⛔ TASK-866 (the owner, 2026-11-14: *"just faders and regular meters"*). The simple
+    // view draws solo, mute and arm, three keys, on a narrower strip: narrower than the
+    // full one, and never so narrow that a key is pushed onto a second row or out of it.
+    const simple = resolve(rule(".wavelyne-mixer[data-view='simple'] .wavelyne-strip", 'width'));
+    const full = resolve(rule('.wavelyne-strip', 'width'));
+    expect(simple, 'the simple strip is not narrower than the full one').toBeLessThan(full);
+
+    const [, horizontal] = rule('.wavelyne-strip', 'padding').split(/\s+/);
+    const content = simple - resolve(horizontal ?? '0px') * 2 - 2;
+    const gap = resolve(rule('.wavelyne-strip-buttons', 'gap'));
+    const keys = 3;
+    expect(
+      keys * key() + (keys - 1) * gap,
+      `solo, mute and arm need more than the ${content}px a ${simple}px strip has`,
+    ).toBeLessThanOrEqual(content);
+  });
+
   it('wraps the button row, because the buttons do not fit on one line', () => {
     // ⛔ **The actual bug.** Four buttons at the floor need 108px and the strip
     // has 62px. Without `flex-wrap`, a flex row does not shrink past its items'

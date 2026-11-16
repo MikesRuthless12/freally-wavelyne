@@ -4547,6 +4547,12 @@
     },
     "meters": "Indicateurs",
     "metersHint": "Ce qu’affiche l’indicateur de chaque tranche : l’échelle de crête, une aiguille VU, ou les deux.",
+    "view": "Vue",
+    "viewHint": "Simple montre pour chaque tranche le curseur, le panoramique, la sourdine, le solo, l’armement et l’indicateur de niveau sur une tranche plus étroite. Complète montre toutes les commandes. Conservée avec le projet.",
+    "viewStyle": {
+      "simple": "Simple",
+      "full": "Complète"
+    },
     "meterStyle": {
       "peak": "Crête",
       "vu": "VU",

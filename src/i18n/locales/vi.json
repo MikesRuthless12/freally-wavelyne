@@ -4525,6 +4525,12 @@
     },
     "meters": "Đồng hồ đo",
     "metersHint": "Đồng hồ đo của mỗi kênh hiển thị gì: thang đỉnh, kim VU, hoặc cả hai.",
+    "view": "Kiểu xem",
+    "viewHint": "Đơn giản hiển thị fader, pan, tắt tiếng, solo, sẵn sàng thu và đồng hồ đo mức của mỗi kênh trên một kênh hẹp hơn. Đầy đủ hiển thị mọi điều khiển. Được lưu cùng dự án.",
+    "viewStyle": {
+      "simple": "Đơn giản",
+      "full": "Đầy đủ"
+    },
     "meterStyle": {
       "peak": "Đỉnh",
       "vu": "VU",

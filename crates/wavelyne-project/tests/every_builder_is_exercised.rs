@@ -212,6 +212,8 @@ fn every_project_builder_reaches_the_project() {
         // ⛔ The seed rides in the same whole-entity write, so a re-roll cannot
         // turn snapping off on its way past.
         seed: 0x0BAD_C0DE,
+        // ⚠ TASK-866: and the mixer's view, in the same whole-entity write.
+        mixer_view: "simple".to_owned(),
     };
     commit(&mut f.project, ops::set_settings(settings.clone()), 16);
     assert_eq!(f.project.settings(), &settings);

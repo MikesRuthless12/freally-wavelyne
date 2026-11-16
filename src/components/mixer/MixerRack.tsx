@@ -22,13 +22,14 @@
  * a master that is not connected to anything.
  */
 
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { PointerDrag } from '../../lib/pointerDrag';
 import { enableLoudness, useLoudness } from '../../state/loudness';
 import { enableMasking, useMasking } from '../../state/masking';
 import { watchMeters } from '../../state/meters';
+import { MIXER_VIEWS, setMixerView, useMixerView } from '../../state/mixerView';
 import { METER_STYLES, VU_REFERENCE_DB, usePreferences } from '../../state/preferences';
 import {
   addTrack,
@@ -41,6 +42,7 @@ import { isTyping } from '../../lib/shortcuts';
 import { useMixer } from '../../state/seam';
 
 import { ChannelStripView } from './ChannelStrip';
+import { holdStrip, leadingStrip, type Anchor } from './scrollAnchor';
 import { freshTrackName } from './trackName';
 
 /** What *Add track* offers. ⚠ Audio and MIDI are different things to a project. */
@@ -90,6 +92,23 @@ export function MixerRack() {
   const meterStyle = usePreferences((state) => state.mixerMeters);
   const vuReferenceDb = usePreferences((state) => state.vuReferenceDb);
   const updatePreferences = usePreferences((state) => state.update);
+
+  // ⛔⛔ **SIMPLE OR FULL** — TASK-866 (the owner, 2026-11-14: *"complex & simple
+  // view of mixer - everything (knobs and view meter), or just faders and
+  // regular meters"*). The project's own setting (`state/mixerView.ts`).
+  const view = useMixerView();
+
+  // ⛔ **Switching keeps the scroll** — the two views draw strips of two widths,
+  // so the same scroll offset is a different place. The strip at the row's
+  // leading edge is noted as the row scrolls, and put back there once the new
+  // widths are laid out (`scrollAnchor.ts`). ⚠ Noted as it scrolls rather than
+  // at the press, because the view also changes by an undo and by a peer.
+  const stripRow = useRef<HTMLDivElement>(null);
+  const leading = useRef<Anchor | null>(null);
+  useLayoutEffect(() => {
+    const row = stripRow.current;
+    if (row !== null && leading.current !== null) holdStrip(row, leading.current);
+  }, [view]);
 
   if (!loaded) {
     return (
@@ -160,6 +179,8 @@ export function MixerRack() {
     <div
       className="wavelyne-mixer"
       data-testid="mixer-rack"
+      // ⛔ TASK-866: the stylesheet draws the simple view's strips narrower.
+      data-view={view}
       // ⛔ **Delete removes the selected track** — owner's requirement,
       // TASK-045C. On the rack rather than on each strip, because a strip that
       // owned the key would need focus, and a producer who selected a strip by
@@ -186,7 +207,14 @@ export function MixerRack() {
     >
       {/* ⛔ `data-fluid-row`: the rack must meet the panel's trailing edge at
           every width, which `resize.spec.ts` sweeps at eight of them. */}
-      <div data-fluid-row className="wavelyne-mixer-strips">
+      <div
+        data-fluid-row
+        className="wavelyne-mixer-strips"
+        ref={stripRow}
+        onScroll={(event) => {
+          leading.current = leadingStrip(event.currentTarget);
+        }}
+      >
         {strips.map((strip) => (
           <Fragment key={strip.id}>
             {/* ⛔ Freally Flipcopy's master stands alone at the far end of the
@@ -264,57 +292,82 @@ export function MixerRack() {
         <VRule />
 
         <Group label={t('mixer.layout.show')}>
-          {/* ⛔⛔ **WHAT THE METERS ARE** — TASK-865 (the owner, 2026-11-14:
+          {/* ⛔⛔ **SIMPLE OR FULL** — TASK-866 (the owner, 2026-11-14: *"complex &
+              simple view of mixer"*). Simple is faders, pan, mute, solo, arm and
+              plain meters on narrower strips; Full is every control of every
+              strip. ⚠ The project's, so a press is one project operation: one
+              undo press, and every window and every peer on the same view. */}
+          <Segmented
+            label={t('mixer.view')}
+            value={view}
+            options={MIXER_VIEWS.map((each) => ({
+              value: each,
+              label: t(`mixer.viewStyle.${each}`),
+            }))}
+            onChange={(next) => {
+              void setMixerView(next);
+            }}
+            hint={t('mixer.viewHint')}
+            tip={t('mixer.viewHint')}
+            testId="mixer-view"
+          />
+          {/* ⚠ The Meters key, its reference level and the Knobs key act on what
+              only the full view draws: in Simple they are put away with it. */}
+          {view === 'full' && (
+            <>
+              {/* ⛔⛔ **WHAT THE METERS ARE** — TASK-865 (the owner, 2026-11-14:
               *"view meters for built in"*): the peak ladder beside each fader,
               a VU needle over each strip, or both. One switch for every strip
               and the master, remembered (`Preferences.mixerMeters`). */}
-          <Segmented
-            label={t('mixer.meters')}
-            value={meterStyle}
-            options={METER_STYLES.map((style) => ({
-              value: style,
-              label: t(`mixer.meterStyle.${style}`),
-            }))}
-            onChange={(next) => {
-              updatePreferences({ mixerMeters: next });
-            }}
-            hint={t('mixer.metersHint')}
-            tip={t('mixer.metersHint')}
-            testId="mixer-meters"
-          />
-          {/* ⚠ The level 0 VU stands for: only while a needle is shown. */}
-          {meterStyle !== 'peak' && (
-            <NumberField
-              label={t('mixer.vuReference')}
-              value={vuReferenceDb}
-              min={VU_REFERENCE_DB.min}
-              max={VU_REFERENCE_DB.max}
-              unit="dBFS"
-              hint={t('mixer.vuReferenceHint')}
-              width="4.5rem"
-              testId="mixer-vu-reference"
-              onCommit={(next) => {
-                updatePreferences({ vuReferenceDb: next });
-              }}
-            />
-          )}
-          {/* ⛔⛔ **THE KNOB GRIDS' KEY** (owner, 2026-10-10: *"do i really need all
+              <Segmented
+                label={t('mixer.meters')}
+                value={meterStyle}
+                options={METER_STYLES.map((style) => ({
+                  value: style,
+                  label: t(`mixer.meterStyle.${style}`),
+                }))}
+                onChange={(next) => {
+                  updatePreferences({ mixerMeters: next });
+                }}
+                hint={t('mixer.metersHint')}
+                tip={t('mixer.metersHint')}
+                testId="mixer-meters"
+              />
+              {/* ⚠ The level 0 VU stands for: only while a needle is shown. */}
+              {meterStyle !== 'peak' && (
+                <NumberField
+                  label={t('mixer.vuReference')}
+                  value={vuReferenceDb}
+                  min={VU_REFERENCE_DB.min}
+                  max={VU_REFERENCE_DB.max}
+                  unit="dBFS"
+                  hint={t('mixer.vuReferenceHint')}
+                  width="4.5rem"
+                  testId="mixer-vu-reference"
+                  onCommit={(next) => {
+                    updatePreferences({ vuReferenceDb: next });
+                  }}
+                />
+              )}
+              {/* ⛔⛔ **THE KNOB GRIDS' KEY** (owner, 2026-10-10: *"do i really need all
               these knobs here on the mixer panels … that's taking up a lot of room
               for my actual app"*). One toggle for every strip's Low, Mid, High,
               Room, Echo, Heat and Pitch Mod: off by default, so the rack is faders
               and meters, and remembered (`Preferences.mixerKnobs`). Folded, the
               effects keep sounding and following their automation. */}
-          <IconToggle
-            glyph="knobs"
-            label={t('mixer.knobs')}
-            description={t('mixer.knobsHint')}
-            data-hint={t('mixer.knobsHint')}
-            on={knobsShown}
-            testId="mixer-knobs"
-            onChange={(next) => {
-              updatePreferences({ mixerKnobs: next });
-            }}
-          />
+              <IconToggle
+                glyph="knobs"
+                label={t('mixer.knobs')}
+                description={t('mixer.knobsHint')}
+                data-hint={t('mixer.knobsHint')}
+                on={knobsShown}
+                testId="mixer-knobs"
+                onChange={(next) => {
+                  updatePreferences({ mixerKnobs: next });
+                }}
+              />
+            </>
+          )}
 
           {/* ⛔⛔ **THE LOUDNESS PANEL'S AFFORDANCE** — TASK-124, § F-17's
               "Master strip → Loudness". ⚠ Disabled with no master slot rather than

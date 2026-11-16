@@ -50,6 +50,7 @@ export function emptyView(over: Partial<ArrangementView> = {}): ArrangementView 
       scale: { root: 0, kind: 'major' },
       scaleLock: false,
       seed: 0,
+      mixerView: 'full',
     },
     lengthSeconds: 80,
     ...over,

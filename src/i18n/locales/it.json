@@ -4547,6 +4547,12 @@
     },
     "meters": "Misuratori",
     "metersHint": "Cosa mostra il misuratore di ogni canale: la scala dei picchi, un ago VU o entrambi.",
+    "view": "Vista",
+    "viewHint": "Semplice mostra per ogni canale fader, panorama, muto, solo, armamento e misuratore di livello su un canale più stretto. Completa mostra ogni controllo. Salvata con il progetto.",
+    "viewStyle": {
+      "simple": "Semplice",
+      "full": "Completa"
+    },
     "meterStyle": {
       "peak": "Picco",
       "vu": "VU",

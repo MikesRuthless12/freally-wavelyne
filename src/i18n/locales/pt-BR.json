@@ -4547,6 +4547,12 @@
     },
     "meters": "Medidores",
     "metersHint": "O que o medidor de cada canal mostra: a escala de picos, um ponteiro de VU ou ambos.",
+    "view": "Visão",
+    "viewHint": "Simples mostra em cada canal o fader, o pan, mudo, solo, armar e o medidor de nível em um canal mais estreito. Completa mostra todos os controles. Guardada com o projeto.",
+    "viewStyle": {
+      "simple": "Simples",
+      "full": "Completa"
+    },
     "meterStyle": {
       "peak": "Pico",
       "vu": "VU",

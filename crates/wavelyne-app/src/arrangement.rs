@@ -758,6 +758,14 @@ pub enum ArrangementEdit {
         /// Whether it clicks.
         on: bool,
     },
+    /// ⛔⛔ **WHICH VIEW THE MIXER SHOWS** — TASK-866 (the owner, 2026-11-14:
+    /// *"complex & simple view of mixer"*). The project's own setting
+    /// (`ProjectSettings::mixer_view`), written like the snap mode: one settings
+    /// write, one undo press, every window and every peer on the same view.
+    SetMixerView {
+        /// The view, as its token: one of `wavelyne_project::project::MIXER_VIEWS`.
+        view: String,
+    },
 }
 
 /// Where one clip lands.
@@ -1081,7 +1089,23 @@ pub fn gesture(
             metronome: *on,
             ..project.settings().clone()
         })),
+        ArrangementEdit::SetMixerView { view } => {
+            // ⚠ Only a view there is: a command can arrive from anywhere, and a
+            // token nothing reads would be saved into the project for good.
+            if !mixer_view_known(view) {
+                return Err("that is not a view the mixer has".to_owned());
+            }
+            Ok(ops::set_settings(ProjectSettings {
+                mixer_view: view.clone(),
+                ..project.settings().clone()
+            }))
+        }
     }
+}
+
+/// ⛔ Whether `view` is one of the mixer's views (TASK-866).
+fn mixer_view_known(view: &str) -> bool {
+    wavelyne_project::project::MIXER_VIEWS.contains(&view)
 }
 
 /// A name for a new pattern that says which one it is.
@@ -1641,6 +1665,73 @@ mod tests {
             .commit(gesture, at)
             .expect("and the gesture applies")
             .expect("and it changed something");
+    }
+
+    /// ⛔⛔ **THE MIXER'S VIEW IS THE PROJECT'S, AND ONE PRESS OF UNDO** — TASK-866
+    /// (the owner, 2026-11-14: *"complex & simple view of mixer - everything
+    /// (knobs and view meter), or just faders and regular meters"*). Kept by the
+    /// project like its snap mode: set, undone, redone, and saved with it.
+    #[test]
+    fn the_mixer_view_is_a_project_setting_one_undo_press() {
+        let mut session = crate::session::Session::new(
+            wavelyne_project::id::AuthorId::new(),
+            &wavelyne_project::template::Template::factory(),
+            0,
+            None,
+        );
+        // ⚠ The factory project opens on the full view, as the mixer always has.
+        assert_eq!(session.project().settings().mixer_view, "full");
+        let before = session.project().settings().clone();
+        let simple = gesture(
+            session.project(),
+            &ArrangementEdit::SetMixerView {
+                view: "simple".to_owned(),
+            },
+        )
+        .expect("a view the mixer has");
+        session.commit(simple, 10).expect("it lands");
+        assert_eq!(session.project().settings().mixer_view, "simple");
+        assert_eq!(
+            ProjectSettings {
+                mixer_view: before.mixer_view.clone(),
+                ..session.project().settings().clone()
+            },
+            before,
+            "⛔ choosing a view moved another setting"
+        );
+        // One press of undo puts the view back; redo brings it again.
+        session.undo(11).expect("one undo");
+        assert_eq!(session.project().settings(), &before);
+        session.redo(12).expect("one redo");
+        assert_eq!(session.project().settings().mixer_view, "simple");
+    }
+
+    /// ⛔ **Only a view the mixer has is kept**: a token nothing reads would be saved
+    /// into the project for good, and a command can arrive from anywhere.
+    #[test]
+    fn a_mixer_view_the_mixer_does_not_have_is_refused() {
+        let (project, _, _, _) = session();
+        for wrong in ["", "Simple", "FULL", "narrow", "simple ", "full\u{0}"] {
+            assert!(
+                gesture(
+                    &project,
+                    &ArrangementEdit::SetMixerView {
+                        view: wrong.to_owned(),
+                    },
+                )
+                .is_err(),
+                "⛔ {wrong:?} was taken as a mixer view"
+            );
+        }
+        for right in wavelyne_project::project::MIXER_VIEWS {
+            assert!(gesture(
+                &project,
+                &ArrangementEdit::SetMixerView {
+                    view: right.to_owned(),
+                },
+            )
+            .is_ok());
+        }
     }
 
     /// ⛔⛔ **CRPA6 — DELETING A CLIP IN THE ARRANGEMENT CLEARS THE PATTERN ROW

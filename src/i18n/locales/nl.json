@@ -4536,6 +4536,12 @@
     },
     "meters": "Meters",
     "metersHint": "Wat de meter van elke kanaalstrip toont: de piekladder, een VU-naald of beide.",
+    "view": "Weergave",
+    "viewHint": "Eenvoudig toont per kanaal de fader, pan, dempen, solo, opnameklaar en de niveaumeter op een smaller kanaal. Volledig toont elke bediening. Wordt met het project bewaard.",
+    "viewStyle": {
+      "simple": "Eenvoudig",
+      "full": "Volledig"
+    },
     "meterStyle": {
       "peak": "Piek",
       "vu": "VU",

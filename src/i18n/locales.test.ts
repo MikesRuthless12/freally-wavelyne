@@ -289,6 +289,8 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   // A Dutch mixer's *meters* are *meters* (its own `mixer.knobsHint` says
   // *faders en meters*).
   'mixer.meters': ['nl'],
+  // ⚠ TASK-866: *Simple* is the Spanish and the French word for the mixer's simple view.
+  'mixer.viewStyle.simple': ['es', 'fr'],
   'mixer.character.clip': ['pt-BR'],
   // ── Phase M12's band and gate faces (TASK-635) ───────────────────────────
   //
@@ -4154,6 +4156,8 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
   ],
   // ⛔ TASK-865: what the mixer's meters are (`preferences.ts`'s `METER_STYLES`).
   'mixer.meterStyle': ['peak', 'vu', 'both'],
+  // ⛔ TASK-866: the mixer's two views (`state/mixerView.ts`'s `MIXER_VIEWS`).
+  'mixer.viewStyle': ['simple', 'full'],
   // ⛔ TASK-864: what the strip's Heat is made of (`stripFx.ts`'s `HEAT_CHARACTERS`).
   'mixer.character': ['heat', 'tape', 'tube', 'soft', 'clip'],
   // ⛔ The strip's knob grid (Freally Flipcopy's, owner 2026-10-06): each knob's

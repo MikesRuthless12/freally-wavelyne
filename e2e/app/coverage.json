@@ -3055,6 +3055,12 @@
       "tasks": ["TASK-865"]
     },
     {
+      "id": "mixer.simple-full-view",
+      "name": "The mixer's simple and full views (TASK-866): a Simple | Full switch in the rack's Show group, kept with the project (one operation, one undo press, every window on the same view); Simple draws each strip as its name, pan, fader, plain level meter, solo, mute and arm on a narrower strip and puts the Meters and Knobs keys away; Full draws every control; switching keeps the selected strip and the strip at the row's leading edge; worked from the keyboard; both themes",
+      "specs": [],
+      "tasks": ["TASK-866"]
+    },
+    {
       "id": "mixsir.pair",
       "name": "MixSir paired (TASK-437, FR-131): Send to my phone in the Room panel renders the mix and a part per track with the producer's own plugins at 48 kHz (file N of M on the export bar), starts the wavelyne-mixsir sidecar on the LAN with a one-session token, and shows the QR (dark on white, a four-module quiet zone, both themes), the address to copy, the parts and an LED word (Rendering…, Ready on your network, Stopped); the phone's page downloads the mix and the stems as WAV and MP3 that play off the network, mixes them (gain, pan, mute, solo) and exports locally; Listen at the desk streams the mix as Ogg Opus, nothing saved; Stop, pairing again, five bad tokens and the main window closing each end it; every refusal a sentence with no path (an empty song, no network, the port taken); the page says nothing of generating (TASK-437N)",
       "specs": [],

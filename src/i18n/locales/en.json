@@ -4536,6 +4536,12 @@
     },
     "meters": "Meters",
     "metersHint": "What every strip’s meter shows: the peak ladder, a VU needle, or both.",
+    "view": "View",
+    "viewHint": "Simple shows each strip’s fader, pan, mute, solo, arm and level meter on a narrower strip. Full shows every control. Kept with the project.",
+    "viewStyle": {
+      "simple": "Simple",
+      "full": "Full"
+    },
     "meterStyle": {
       "peak": "Peak",
       "vu": "VU",

@@ -4536,6 +4536,12 @@
     },
     "meters": "Anzeigen",
     "metersHint": "Was die Anzeige jedes Kanalzugs zeigt: die Spitzenwert-Leiter, eine VU-Nadel oder beides.",
+    "view": "Ansicht",
+    "viewHint": "Einfach zeigt je Kanalzug Regler, Panorama, Stumm, Solo, Aufnahmebereitschaft und Pegelanzeige auf einem schmaleren Zug. Voll zeigt jedes Bedienelement. Wird mit dem Projekt gespeichert.",
+    "viewStyle": {
+      "simple": "Einfach",
+      "full": "Voll"
+    },
     "meterStyle": {
       "peak": "Spitze",
       "vu": "VU",

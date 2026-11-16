@@ -90,6 +90,7 @@ function view(name: string): ArrangementView {
       scale: { root: 0, kind: 'major' },
       scaleLock: false,
       seed: 0,
+      mixerView: 'full',
     },
     lengthSeconds: 20,
   });

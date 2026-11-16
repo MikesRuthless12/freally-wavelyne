@@ -4536,6 +4536,12 @@
     },
     "meters": "Göstergeler",
     "metersHint": "Her kanal şeridinin göstergesinin gösterdiği şey: tepe merdiveni, bir VU ibresi veya ikisi.",
+    "view": "Görünüm",
+    "viewHint": "Basit, her kanalda sürgüyü, panı, sessizi, soloyu, kayda hazırı ve seviye göstergesini daha dar bir kanalda gösterir. Tam, tüm denetimleri gösterir. Projeyle birlikte saklanır.",
+    "viewStyle": {
+      "simple": "Basit",
+      "full": "Tam"
+    },
     "meterStyle": {
       "peak": "Tepe",
       "vu": "VU",

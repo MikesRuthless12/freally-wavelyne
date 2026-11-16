@@ -535,7 +535,25 @@ pub struct ProjectSettings {
     #[serde(default)]
     #[ts(type = "number")]
     pub seed: u64,
+    /// ⛔⛔ **WHICH VIEW THE MIXER SHOWS: FULL OR SIMPLE** — TASK-866 (the owner,
+    /// 2026-11-14: *"complex & simple view of mixer - everything (knobs and view
+    /// meter), or just faders and regular meters"*).
+    ///
+    /// ⚠ **The project's, not the machine's**: a mix in progress is opened on
+    /// its full strips and a sketch on its faders, whichever the producer left
+    /// each on. Written like the snap mode beside it — one settings write, one
+    /// undo press — and for the snap mode's reasons a **token**: one of
+    /// [`MIXER_VIEWS`]. ⚠ `serde(default)`: a `.wavelyne` written before this
+    /// opens with the empty string, which is no view, and the reader
+    /// (`src/state/mixerView.ts`) shows anything it does not know as the full
+    /// view — every strip as it was drawn before there was a choice.
+    #[serde(default)]
+    pub mixer_view: String,
 }
+
+/// ⛔ **The mixer's views, as their tokens** (TASK-866): every control of every
+/// strip, or faders, pan, mute, solo, arm and plain meters on narrower strips.
+pub const MIXER_VIEWS: [&str; 2] = ["full", "simple"];
 
 /// Why an operation could not be applied.
 ///

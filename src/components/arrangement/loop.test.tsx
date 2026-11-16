@@ -54,6 +54,7 @@ function view(overrides: Partial<ArrangementView> = {}): ArrangementView {
       scaleLock: false,
       scale: { root: 0, kind: 'major' },
       seed: 0,
+      mixerView: 'full',
     },
     ...overrides,
   });

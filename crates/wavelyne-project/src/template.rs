@@ -152,6 +152,8 @@ impl Template {
                 // default: two producers who have chosen nothing get the same
                 // sound, and a re-roll is the deliberate act that changes it.
                 seed: 0,
+                // ⚠ TASK-866: every strip whole, as the mixer has always opened.
+                mixer_view: "full".to_owned(),
             },
             tracks: vec![
                 plain(TrackKind::Audio, "Vocal", 0x00C8_5A5A),
@@ -528,6 +530,8 @@ mod tests {
             // ⚠ B5-9's lock ON, so a template that carries one is exercised.
             scale_lock: true,
             seed: 0xDEAD_BEEF,
+            // ⚠ TASK-866: the view that is not the default, so it is carried.
+            mixer_view: "simple".to_owned(),
         };
         template.master_chain = DeviceChain {
             devices: vec![crate::track::Device {

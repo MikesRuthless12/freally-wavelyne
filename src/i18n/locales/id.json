@@ -4525,6 +4525,12 @@
     },
     "meters": "Meter",
     "metersHint": "Yang ditampilkan meter setiap strip: tangga puncak, jarum VU, atau keduanya.",
+    "view": "Tampilan",
+    "viewHint": "Sederhana menampilkan fader, pan, bisu, solo, siap rekam, dan meter level tiap strip pada strip yang lebih sempit. Lengkap menampilkan semua kontrol. Disimpan bersama proyek.",
+    "viewStyle": {
+      "simple": "Sederhana",
+      "full": "Lengkap"
+    },
     "meterStyle": {
       "peak": "Puncak",
       "vu": "VU",

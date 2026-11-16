@@ -352,4 +352,8 @@ mode: string, } | { "do": "setMetronome",
 /**
  * Whether it clicks.
  */
-on: boolean, };
+on: boolean, } | { "do": "setMixerView", 
+/**
+ * The view, as its token: one of `wavelyne_project::project::MIXER_VIEWS`.
+ */
+view: string, };
