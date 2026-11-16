@@ -101,4 +101,20 @@ compressorMakeupDb: number,
  * it is saved, undone, shared and automated by the one path every knob
  * takes; the engine rounds it and holds it to the list.
  */
-heatCharacter: number, };
+heatCharacter: number, 
+/**
+ * ⛔ **What the strip compressor is compressing** (TASK-867, the owner's
+ * *"comp has general, vocal, guitar, bass, synthesizer, drums"*): 0 General
+ * (the strip compressor as it always was, and the default, so a file
+ * written before it sounds the same), 1 Vocal, 2 Guitar, 3 Bass, 4 Synth,
+ * 5 Drums — `wavelyne_dsp::strip::Source`. ⚠ A choice kept as a number,
+ * as Heat's character is.
+ */
+compressorSource: number, 
+/**
+ * ⛔ **Tame** (TASK-867, the owner's *"tame - resonator for harsh
+ * frequencies"*), 0 to 1: how much of a ringing resonance is taken off, by
+ * `Wavelyne Resonance`'s own engine on the strip. Zero is off, and the
+ * default.
+ */
+tame: number, };

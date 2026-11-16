@@ -3969,7 +3969,9 @@
       "compressorAttackMs": "コンプレッサーのアタック",
       "compressorReleaseMs": "コンプレッサーのリリース",
       "compressorMakeupDb": "コンプレッサーのメイクアップ",
-      "heatCharacter": "ヒートのキャラクター"
+      "heatCharacter": "ヒートのキャラクター",
+      "compressorSource": "コンプレッサーのソース",
+      "tame": "テイム"
     },
     "pitchCents": "セント",
     "pitchClear": "ピッチ移動を消去",
@@ -4496,7 +4498,8 @@
       "heat": "ヒート",
       "pitchMod": "ピッチ変調",
       "granular": "グラニュラー",
-      "pan": "パン"
+      "pan": "パン",
+      "tame": "テイム"
     },
     "comp": {
       "on": "{{channel}}: コンプレッサーのオン/オフ",
@@ -4505,7 +4508,9 @@
       "ratio": "レシオ",
       "attack": "アタック",
       "release": "リリース",
-      "makeup": "メイクアップ"
+      "makeup": "メイクアップ",
+      "source": "ソース",
+      "sourceFor": "{{channel}} のコンプレッサーのソース"
     },
     "knobFor": "{{channel}}の{{knob}}",
     "knobs": "ノブ",
@@ -4540,7 +4545,15 @@
     "vuReferenceHint": "0 VU が表すレベル（dBFS）。このピークのサイン波が 0 VU を指します。",
     "vuFor": "{{channel}} の VU メーター",
     "vuReading": "{{value}} VU",
-    "vuUnder": "−20 VU 未満"
+    "vuUnder": "−20 VU 未満",
+    "compSource": {
+      "general": "一般",
+      "vocal": "ボーカル",
+      "guitar": "ギター",
+      "bass": "ベース",
+      "synth": "シンセ",
+      "drums": "ドラム"
+    }
   },
   "op": {
     "addClip": "クリップ追加",

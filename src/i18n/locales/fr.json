@@ -3981,7 +3981,9 @@
       "compressorAttackMs": "Attaque du compresseur",
       "compressorReleaseMs": "Relâche du compresseur",
       "compressorMakeupDb": "Rattrapage du compresseur",
-      "heatCharacter": "Caractère de la chaleur"
+      "heatCharacter": "Caractère de la chaleur",
+      "compressorSource": "Source du compresseur",
+      "tame": "Dompter"
     },
     "pitchCents": "Centièmes",
     "pitchClear": "Effacer les changements de hauteur",
@@ -4518,7 +4520,8 @@
       "heat": "Chaleur",
       "pitchMod": "Mod. hauteur",
       "granular": "Granulaire",
-      "pan": "Panoramique"
+      "pan": "Panoramique",
+      "tame": "Dompter"
     },
     "comp": {
       "on": "{{channel}} : compresseur activé ou non",
@@ -4527,7 +4530,9 @@
       "ratio": "Ratio",
       "attack": "Attaque",
       "release": "Relâche",
-      "makeup": "Rattrapage"
+      "makeup": "Rattrapage",
+      "source": "Source",
+      "sourceFor": "Source du compresseur de {{channel}}"
     },
     "knobFor": "{{knob}} de {{channel}}",
     "knobs": "Potentiomètres",
@@ -4562,7 +4567,15 @@
     "vuReferenceHint": "Le niveau que représente 0 VU, en dBFS : une sinusoïde dont la crête l’atteint indique 0 VU.",
     "vuFor": "Vumètre de {{channel}}",
     "vuReading": "{{value}} VU",
-    "vuUnder": "Sous −20 VU"
+    "vuUnder": "Sous −20 VU",
+    "compSource": {
+      "general": "Général",
+      "vocal": "Voix",
+      "guitar": "Guitare",
+      "bass": "Basse",
+      "synth": "Synthé",
+      "drums": "Batterie"
+    }
   },
   "op": {
     "addClip": "Ajouter un clip",

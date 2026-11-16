@@ -21,4 +21,4 @@ device: DeviceId,
 /**
  * Which of its parameters, by the plugin's own index.
  */
-parameter: number, } | { "on": "eqLowDb" } | { "on": "eqMidDb" } | { "on": "eqHighDb" } | { "on": "room" } | { "on": "echo" } | { "on": "heat" } | { "on": "pitchMod" } | { "on": "granular" } | { "on": "compressorOn" } | { "on": "compressorThresholdDb" } | { "on": "compressorRatio" } | { "on": "compressorAttackMs" } | { "on": "compressorReleaseMs" } | { "on": "compressorMakeupDb" } | { "on": "heatCharacter" };
+parameter: number, } | { "on": "eqLowDb" } | { "on": "eqMidDb" } | { "on": "eqHighDb" } | { "on": "room" } | { "on": "echo" } | { "on": "heat" } | { "on": "pitchMod" } | { "on": "granular" } | { "on": "compressorOn" } | { "on": "compressorThresholdDb" } | { "on": "compressorRatio" } | { "on": "compressorAttackMs" } | { "on": "compressorReleaseMs" } | { "on": "compressorMakeupDb" } | { "on": "heatCharacter" } | { "on": "compressorSource" } | { "on": "tame" };

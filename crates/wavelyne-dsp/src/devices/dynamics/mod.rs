@@ -46,7 +46,10 @@ pub use bus_compressor::reading as bus_compressor_reading;
 pub(crate) use bus_compressor::BusCompressor;
 /// ⛔ Wavelyne Compressor's face side: its readings and the transfer curve it draws.
 pub use compressor::face as compressor_face;
+/// ⛔ The mixer strip's compressor by source (TASK-867): each a style's law.
+pub(crate) use compressor::strip_source as compressor_strip_source;
 pub(crate) use compressor::Compressor;
+pub(crate) use compressor::StripSource as CompressorStripSource;
 pub(crate) use de_esser::DeEsser;
 /// ⛔ Where each of Wavelyne Gate's live readings sits.
 pub(crate) use gate::reading as gate_reading;

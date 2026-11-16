@@ -3981,7 +3981,9 @@
       "compressorAttackMs": "Ataque do compressor",
       "compressorReleaseMs": "Liberação do compressor",
       "compressorMakeupDb": "Compensação do compressor",
-      "heatCharacter": "Caráter do calor"
+      "heatCharacter": "Caráter do calor",
+      "compressorSource": "Fonte do compressor",
+      "tame": "Domar"
     },
     "pitchCents": "Centésimos",
     "pitchClear": "Limpar mudanças de afinação",
@@ -4518,7 +4520,8 @@
       "heat": "Calor",
       "pitchMod": "Mod. de altura",
       "granular": "Granular",
-      "pan": "Panorâmica"
+      "pan": "Panorâmica",
+      "tame": "Domar"
     },
     "comp": {
       "on": "{{channel}}: compressor ligado ou desligado",
@@ -4527,7 +4530,9 @@
       "ratio": "Razão",
       "attack": "Ataque",
       "release": "Liberação",
-      "makeup": "Compensação"
+      "makeup": "Compensação",
+      "source": "Fonte",
+      "sourceFor": "Fonte do compressor de {{channel}}"
     },
     "knobFor": "{{knob}} de {{channel}}",
     "knobs": "Potenciômetros",
@@ -4562,7 +4567,15 @@
     "vuReferenceHint": "O nível que 0 VU representa, em dBFS: um tom senoidal com esse pico marca 0 VU.",
     "vuFor": "Medidor VU de {{channel}}",
     "vuReading": "{{value}} VU",
-    "vuUnder": "Abaixo de −20 VU"
+    "vuUnder": "Abaixo de −20 VU",
+    "compSource": {
+      "general": "Geral",
+      "vocal": "Voz",
+      "guitar": "Violão",
+      "bass": "Baixo",
+      "synth": "Sintetizador",
+      "drums": "Bateria"
+    }
   },
   "op": {
     "addClip": "Adicionar clipe",

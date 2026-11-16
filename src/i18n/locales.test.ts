@@ -292,6 +292,18 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   // ⚠ TASK-866: *Simple* is the Spanish and the French word for the mixer's simple view.
   'mixer.viewStyle.simple': ['es', 'fr'],
   'mixer.character.clip': ['pt-BR'],
+  // ── The strip compressor's sources (TASK-867) ────────────────────────────
+  //
+  // Each language's own word for the source, taken from its catalogue (`controlChoices.general`,
+  // `.guitar` and `.drums`, `suggest.role.bass`, `wavetable.matrix.source`), each excused there
+  // the same way; and a Vietnamese producer's synthesizer is a *synth*, as their guitar is a
+  // *guitar*.
+  'mixer.compSource.general': ['es'],
+  'mixer.compSource.guitar': ['vi'],
+  'mixer.compSource.bass': ['de', 'id', 'vi'],
+  'mixer.compSource.synth': ['vi'],
+  'mixer.compSource.drums': ['de', 'nl'],
+  'mixer.comp.source': ['fr'],
   // ── Phase M12's band and gate faces (TASK-635) ───────────────────────────
   //
   // *Band* is the word in German, Dutch, Turkish and Indonesian studios (their catalogues' own
@@ -4153,6 +4165,9 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
     'compressorMakeupDb',
     // ⛔ TASK-864: Heat's character's lane.
     'heatCharacter',
+    // ⛔ TASK-867: the compressor's source's lane, and Tame's.
+    'compressorSource',
+    'tame',
   ],
   // ⛔ TASK-865: what the mixer's meters are (`preferences.ts`'s `METER_STYLES`).
   'mixer.meterStyle': ['peak', 'vu', 'both'],
@@ -4160,6 +4175,9 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
   'mixer.viewStyle': ['simple', 'full'],
   // ⛔ TASK-864: what the strip's Heat is made of (`stripFx.ts`'s `HEAT_CHARACTERS`).
   'mixer.character': ['heat', 'tape', 'tube', 'soft', 'clip'],
+  // ⛔ TASK-867: what the strip compressor is compressing (`stripFx.ts`'s
+  // `COMPRESSOR_SOURCES`).
+  'mixer.compSource': ['general', 'vocal', 'guitar', 'bass', 'synth', 'drums'],
   // ⛔ The strip's knob grid (Freally Flipcopy's, owner 2026-10-06): each knob's
   // name under its cap, `ChannelStrip.tsx`'s `STRIP_FX` and its pan — and
   // Handscore's Granular since TASK-423.

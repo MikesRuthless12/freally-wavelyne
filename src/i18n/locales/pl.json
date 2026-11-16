@@ -3987,7 +3987,9 @@
       "compressorAttackMs": "Atak kompresora",
       "compressorReleaseMs": "Zwolnienie kompresora",
       "compressorMakeupDb": "Wyrównanie kompresora",
-      "heatCharacter": "Charakter ciepła"
+      "heatCharacter": "Charakter ciepła",
+      "compressorSource": "Źródło kompresora",
+      "tame": "Poskrom"
     },
     "pitchCents": "Centy",
     "pitchClear": "Usuń przesunięcia wysokości",
@@ -4529,7 +4531,8 @@
       "heat": "Ciepło",
       "pitchMod": "Mod. wysokości",
       "granular": "Granular",
-      "pan": "Panorama"
+      "pan": "Panorama",
+      "tame": "Poskrom"
     },
     "comp": {
       "on": "{{channel}}: kompresor włączony lub wyłączony",
@@ -4538,7 +4541,9 @@
       "ratio": "Stosunek",
       "attack": "Atak",
       "release": "Zwolnienie",
-      "makeup": "Wyrównanie"
+      "makeup": "Wyrównanie",
+      "source": "Źródło",
+      "sourceFor": "Źródło kompresora ścieżki {{channel}}"
     },
     "knobFor": "{{knob}} – {{channel}}",
     "knobs": "Pokrętła",
@@ -4573,7 +4578,15 @@
     "vuReferenceHint": "Poziom, który oznacza 0 VU, w dBFS: ton sinusoidalny o takim szczycie wskazuje 0 VU.",
     "vuFor": "Miernik VU ścieżki {{channel}}",
     "vuReading": "{{value}} VU",
-    "vuUnder": "Poniżej −20 VU"
+    "vuUnder": "Poniżej −20 VU",
+    "compSource": {
+      "general": "Ogólny",
+      "vocal": "Wokal",
+      "guitar": "Gitara",
+      "bass": "Bas",
+      "synth": "Syntezator",
+      "drums": "Perkusja"
+    }
   },
   "op": {
     "addClip": "Dodaj klip",

@@ -3975,7 +3975,9 @@
       "compressorAttackMs": "कंप्रेसर अटैक",
       "compressorReleaseMs": "कंप्रेसर रिलीज़",
       "compressorMakeupDb": "कंप्रेसर मेकअप",
-      "heatCharacter": "ताप का कैरेक्टर"
+      "heatCharacter": "ताप का कैरेक्टर",
+      "compressorSource": "कंप्रेसर का स्रोत",
+      "tame": "शमन"
     },
     "pitchCents": "सेंट",
     "pitchClear": "पिच बदलाव हटाएँ",
@@ -4507,7 +4509,8 @@
       "heat": "ताप",
       "pitchMod": "पिच मॉड",
       "granular": "ग्रैन्युलर",
-      "pan": "पैन"
+      "pan": "पैन",
+      "tame": "शमन"
     },
     "comp": {
       "on": "{{channel}}: कंप्रेसर चालू या बंद",
@@ -4516,7 +4519,9 @@
       "ratio": "रेशियो",
       "attack": "अटैक",
       "release": "रिलीज़",
-      "makeup": "मेकअप"
+      "makeup": "मेकअप",
+      "source": "स्रोत",
+      "sourceFor": "{{channel}} के कंप्रेसर का स्रोत"
     },
     "knobFor": "{{channel}} का {{knob}}",
     "knobs": "नॉब",
@@ -4551,7 +4556,15 @@
     "vuReferenceHint": "वह स्तर जिसे 0 VU दर्शाता है, dBFS में: इस पीक वाली साइन टोन 0 VU पढ़ती है।",
     "vuFor": "{{channel}} का VU मीटर",
     "vuReading": "{{value}} VU",
-    "vuUnder": "−20 VU से कम"
+    "vuUnder": "−20 VU से कम",
+    "compSource": {
+      "general": "सामान्य",
+      "vocal": "वोकल",
+      "guitar": "गिटार",
+      "bass": "बेस",
+      "synth": "सिंथ",
+      "drums": "ड्रम्स"
+    }
   },
   "op": {
     "addClip": "क्लिप जोड़ना",

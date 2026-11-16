@@ -3969,7 +3969,9 @@
       "compressorAttackMs": "压缩器启动",
       "compressorReleaseMs": "压缩器释放",
       "compressorMakeupDb": "压缩器补偿",
-      "heatCharacter": "热度特性"
+      "heatCharacter": "热度特性",
+      "compressorSource": "压缩器的源",
+      "tame": "驯服"
     },
     "pitchCents": "音分",
     "pitchClear": "清除音高移动",
@@ -4496,7 +4498,8 @@
       "heat": "热度",
       "pitchMod": "音高调制",
       "granular": "颗粒",
-      "pan": "声像"
+      "pan": "声像",
+      "tame": "驯服"
     },
     "comp": {
       "on": "{{channel}}：压缩器开或关",
@@ -4505,7 +4508,9 @@
       "ratio": "比率",
       "attack": "启动",
       "release": "释放",
-      "makeup": "补偿"
+      "makeup": "补偿",
+      "source": "源",
+      "sourceFor": "{{channel}} 的压缩器的源"
     },
     "knobFor": "{{channel}}的{{knob}}",
     "knobs": "旋钮",
@@ -4540,7 +4545,15 @@
     "vuReferenceHint": "0 VU 所代表的电平，单位 dBFS：峰值在此的正弦音读数为 0 VU。",
     "vuFor": "{{channel}} 的 VU 表",
     "vuReading": "{{value}} VU",
-    "vuUnder": "低于 −20 VU"
+    "vuUnder": "低于 −20 VU",
+    "compSource": {
+      "general": "通用",
+      "vocal": "人声",
+      "guitar": "吉他",
+      "bass": "贝斯",
+      "synth": "合成器",
+      "drums": "鼓组"
+    }
   },
   "op": {
     "addClip": "添加片段",

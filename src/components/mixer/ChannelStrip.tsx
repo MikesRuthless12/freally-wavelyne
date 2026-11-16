@@ -65,10 +65,13 @@ import { MeterBar } from './MeterBar';
 import { formatGain, formatPan, PAN_TYPED } from './pan';
 import {
   COMPRESSOR_FX,
+  COMPRESSOR_SOURCES,
   HEAT_CHARACTERS,
   MASTER_FX,
   STRIP_FX,
   compressorIsOn,
+  TAME_FX,
+  compressorSourceAt,
   heatCharacterAt,
   reductionLit,
   type StripFxKnob,
@@ -358,9 +361,43 @@ export function ChannelStripView({
               testId={`strip-gr-${strip.id}`}
             />
           </div>
+          {/* ⛔⛔ TASK-867: **what it is compressing** — the owner's *"comp has
+              general, vocal, guitar, bass, synthesizer, drums"*. The one
+              compressor, listening and moving the way that source needs:
+              General is the compressor it always was. */}
+          <label className="wavelyne-strip-input">
+            <span className="wavelyne-strip-input-label">{t('mixer.comp.source')}</span>
+            <select
+              value={String(compressorSourceAt(strip.fx.compressorSource))}
+              aria-label={t('mixer.comp.sourceFor', { channel: strip.name })}
+              data-testid={`strip-compressorSource-${strip.id}`}
+              onChange={(event) => {
+                void setStripFx(track, 'compressorSource', Number(event.target.value));
+              }}
+            >
+              {COMPRESSOR_SOURCES.map((name, index) => (
+                <option key={name} value={String(index)}>
+                  {t(`mixer.compSource.${name}`)}
+                </option>
+              ))}
+            </select>
+          </label>
           <div className="wavelyne-strip-fx">
             {COMPRESSOR_FX.map((knob) => fxKnob(knob, t(`mixer.comp.${knob.label}`)))}
           </div>
+        </div>
+      )}
+
+      {/* ⛔⛔ TASK-867: **Tame** — the owner's *"tame - resonator for harsh
+          frequencies"*: `Wavelyne Resonance`'s own engine, last on the strip.
+          A row of its own, because the compressor's switch does not govern it.
+          Folded with the grid by the Knobs key; the master has none. */}
+      {knobsShown && !simple && strip.fx !== undefined && !isMaster && track !== null && (
+        <div
+          className="wavelyne-strip-fx wavelyne-strip-tame"
+          data-testid={`strip-tame-row-${strip.id}`}
+        >
+          {fxKnob(TAME_FX, t('mixer.knob.tame'))}
         </div>
       )}
 

@@ -3975,7 +3975,9 @@
       "compressorAttackMs": "Compressor Attack",
       "compressorReleaseMs": "Compressor Release",
       "compressorMakeupDb": "Compressor Makeup",
-      "heatCharacter": "Heat Character"
+      "heatCharacter": "Heat Character",
+      "compressorSource": "Compressor Source",
+      "tame": "Tame"
     },
     "pitchCents": "Cents",
     "pitchClear": "Clear pitch moves",
@@ -4507,7 +4509,8 @@
       "heat": "Heat",
       "pitchMod": "Pitch Mod",
       "granular": "Granular",
-      "pan": "Pan"
+      "pan": "Pan",
+      "tame": "Tame"
     },
     "comp": {
       "on": "{{channel}}: the compressor on or off",
@@ -4516,7 +4519,9 @@
       "ratio": "Ratio",
       "attack": "Attack",
       "release": "Release",
-      "makeup": "Makeup"
+      "makeup": "Makeup",
+      "source": "Source",
+      "sourceFor": "{{channel}} compressor source"
     },
     "knobFor": "{{knob}} on {{channel}}",
     "knobs": "Knobs",
@@ -4551,7 +4556,15 @@
     "vuReferenceHint": "The level 0 VU stands for, in dBFS: a sine tone peaking there reads 0 VU.",
     "vuFor": "{{channel}} VU meter",
     "vuReading": "{{value}} VU",
-    "vuUnder": "Under −20 VU"
+    "vuUnder": "Under −20 VU",
+    "compSource": {
+      "general": "General",
+      "vocal": "Vocal",
+      "guitar": "Guitar",
+      "bass": "Bass",
+      "synth": "Synth",
+      "drums": "Drums"
+    }
   },
   "op": {
     "addClip": "Add clip",

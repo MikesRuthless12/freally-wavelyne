@@ -3975,7 +3975,9 @@
       "compressorAttackMs": "Kompresör atağı",
       "compressorReleaseMs": "Kompresör bırakması",
       "compressorMakeupDb": "Kompresör telafisi",
-      "heatCharacter": "Sıcaklık karakteri"
+      "heatCharacter": "Sıcaklık karakteri",
+      "compressorSource": "Kompresör kaynağı",
+      "tame": "Yatıştır"
     },
     "pitchCents": "Sent",
     "pitchClear": "Perde kaydırmalarını temizle",
@@ -4507,7 +4509,8 @@
       "heat": "Sıcaklık",
       "pitchMod": "Perde mod.",
       "granular": "Granüler",
-      "pan": "Denge"
+      "pan": "Denge",
+      "tame": "Yatıştır"
     },
     "comp": {
       "on": "{{channel}}: kompresör açık ya da kapalı",
@@ -4516,7 +4519,9 @@
       "ratio": "Oran",
       "attack": "Atak",
       "release": "Bırakma",
-      "makeup": "Telafi"
+      "makeup": "Telafi",
+      "source": "Kaynak",
+      "sourceFor": "{{channel}} kompresör kaynağı"
     },
     "knobFor": "{{channel}} {{knob}}",
     "knobs": "Düğmeler",
@@ -4551,7 +4556,15 @@
     "vuReferenceHint": "0 VU’nun karşılık geldiği seviye, dBFS olarak: tepesi bu olan bir sinüs tonu 0 VU gösterir.",
     "vuFor": "{{channel}} VU göstergesi",
     "vuReading": "{{value}} VU",
-    "vuUnder": "−20 VU’nun altında"
+    "vuUnder": "−20 VU’nun altında",
+    "compSource": {
+      "general": "Genel",
+      "vocal": "Vokal",
+      "guitar": "Gitar",
+      "bass": "Bas",
+      "synth": "Sentezleyici",
+      "drums": "Davul"
+    }
   },
   "op": {
     "addClip": "Klip ekle",

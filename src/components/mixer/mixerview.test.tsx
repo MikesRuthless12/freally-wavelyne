@@ -83,6 +83,8 @@ function strip(overrides: Partial<Strip> = {}): Strip {
       release: 120,
       makeup: 0,
       heatCharacter: 0,
+      compressorSource: 0,
+      tame: 0,
     } as never,
     ...overrides,
   };
@@ -130,6 +132,9 @@ const FULL_ONLY = [
   'fx',
   'heatCharacter',
   'comp',
+  // ⛔ TASK-867: the compressor's source and Tame are the full view's too.
+  'compressorSource',
+  'tame',
   'monitor',
   'notes-from',
   'input',

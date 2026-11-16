@@ -3969,7 +3969,9 @@
       "compressorAttackMs": "Khởi bộ nén",
       "compressorReleaseMs": "Nhả bộ nén",
       "compressorMakeupDb": "Bù bộ nén",
-      "heatCharacter": "Tính chất nhiệt"
+      "heatCharacter": "Tính chất nhiệt",
+      "compressorSource": "Nguồn của bộ nén",
+      "tame": "Thuần hóa"
     },
     "pitchCents": "Cent",
     "pitchClear": "Xóa các lần dời cao độ",
@@ -4496,7 +4498,8 @@
       "heat": "Nhiệt",
       "pitchMod": "Điều biến cao độ",
       "granular": "Hạt",
-      "pan": "Cân bằng"
+      "pan": "Cân bằng",
+      "tame": "Thuần hóa"
     },
     "comp": {
       "on": "{{channel}}: bật hoặc tắt bộ nén",
@@ -4505,7 +4508,9 @@
       "ratio": "Tỉ lệ",
       "attack": "Khởi",
       "release": "Nhả",
-      "makeup": "Bù"
+      "makeup": "Bù",
+      "source": "Nguồn",
+      "sourceFor": "Nguồn của bộ nén trên {{channel}}"
     },
     "knobFor": "{{knob}} của {{channel}}",
     "knobs": "Núm xoay",
@@ -4540,7 +4545,15 @@
     "vuReferenceHint": "Mức mà 0 VU biểu thị, tính bằng dBFS: một âm sin có đỉnh tại đó sẽ chỉ 0 VU.",
     "vuFor": "Đồng hồ VU của {{channel}}",
     "vuReading": "{{value}} VU",
-    "vuUnder": "Dưới −20 VU"
+    "vuUnder": "Dưới −20 VU",
+    "compSource": {
+      "general": "Chung",
+      "vocal": "Giọng hát",
+      "guitar": "Guitar",
+      "bass": "Bass",
+      "synth": "Synth",
+      "drums": "Trống"
+    }
   },
   "op": {
     "addClip": "Thêm clip",

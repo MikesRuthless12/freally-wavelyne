@@ -98,6 +98,11 @@ pub enum AutomationTarget {
     /// order. A lane's travel is the five characters, switched where it crosses
     /// from one to the next.
     HeatCharacter,
+    /// ⛔ The strip compressor's source — TASK-867, appended. A lane's travel is
+    /// the six sources, switched where it crosses from one to the next.
+    CompressorSource,
+    /// ⛔ Tame — TASK-867, appended.
+    Tame,
 }
 
 impl AutomationTarget {
@@ -121,6 +126,8 @@ impl AutomationTarget {
             Self::CompressorReleaseMs => Some(StripFxField::CompressorReleaseMs),
             Self::CompressorMakeupDb => Some(StripFxField::CompressorMakeupDb),
             Self::HeatCharacter => Some(StripFxField::HeatCharacter),
+            Self::CompressorSource => Some(StripFxField::CompressorSource),
+            Self::Tame => Some(StripFxField::Tame),
             Self::Volume | Self::Pan | Self::Mute | Self::Send { .. } | Self::Device { .. } => None,
         }
     }
@@ -145,6 +152,8 @@ impl AutomationTarget {
             StripFxField::CompressorReleaseMs => Self::CompressorReleaseMs,
             StripFxField::CompressorMakeupDb => Self::CompressorMakeupDb,
             StripFxField::HeatCharacter => Self::HeatCharacter,
+            StripFxField::CompressorSource => Self::CompressorSource,
+            StripFxField::Tame => Self::Tame,
         }
     }
 }

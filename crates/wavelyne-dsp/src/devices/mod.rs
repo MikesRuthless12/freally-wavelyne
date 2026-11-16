@@ -92,6 +92,11 @@ pub(crate) mod mod_matrix;
 pub(crate) mod strip_voicing {
     pub(crate) use super::amp::tape_strip_voicing as tape;
     pub(crate) use super::drive::{clipper_strip_voicing as clip, tube_strip_voicing as tube};
+    /// ⛔ TASK-867: the strip compressor's sources, each one of `Wavelyne Compressor`'s
+    /// styles; and how the strip's Tame drives `Wavelyne Resonance`.
+    pub(crate) use super::dynamics::compressor_strip_source as compressor;
+    pub(crate) use super::dynamics::CompressorStripSource as CompressorVoicing;
+    pub(crate) use super::resonance::strip_voicing as tame;
 }
 /// ⛔ `Wavelyne Delay`'s choice lists, which the registry spells its controls from (TASK-642).
 pub(crate) mod delay_controls {

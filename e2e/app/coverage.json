@@ -3061,6 +3061,18 @@
       "tasks": ["TASK-866"]
     },
     {
+      "id": "mixer.strip-comp-sources",
+      "name": "The strip compressor by source (TASK-867, the owner's comp has general, vocal, guitar, bass, synthesizer, drums): a Source picker in each strip's compressor block makes the one strip compressor listen and move the way that source needs (how the level is heard, how the attack and the release follow their knobs, the knee, how much of the ratio, where the detector is high-passed), each a style of Wavelyne Compressor's; General is the compressor it always was, to the bit; a source chosen while it is reducing never clicks; the choice is one project operation, one undo press, saved, shared and automatable",
+      "specs": [],
+      "tasks": ["TASK-867"]
+    },
+    {
+      "id": "mixer.strip-tame",
+      "name": "Tame on the strip (TASK-867, the owner's tame, a resonator for harsh frequencies): a Tame knob on each strip, on a row of its own under the compressor, puts Wavelyne Resonance's own engine last on the strip (its Smooth mode, the knob its Amount from nothing to 100 %), the strip as late as that device and compensated; off at rest, when the strip holds no engine and is no later; turned to zero the strip passes the dry sound and the engine is not run; turned up again it never drops out; the turn is one project operation, saved, undone, shared and automatable",
+      "specs": [],
+      "tasks": ["TASK-867"]
+    },
+    {
       "id": "mixsir.pair",
       "name": "MixSir paired (TASK-437, FR-131): Send to my phone in the Room panel renders the mix and a part per track with the producer's own plugins at 48 kHz (file N of M on the export bar), starts the wavelyne-mixsir sidecar on the LAN with a one-session token, and shows the QR (dark on white, a four-module quiet zone, both themes), the address to copy, the parts and an LED word (Rendering…, Ready on your network, Stopped); the phone's page downloads the mix and the stems as WAV and MP3 that play off the network, mixes them (gain, pan, mute, solo) and exports locally; Listen at the desk streams the mix as Ogg Opus, nothing saved; Stop, pairing again, five bad tokens and the main window closing each end it; every refusal a sentence with no path (an empty song, no network, the port taken); the page says nothing of generating (TASK-437N)",
       "specs": [],

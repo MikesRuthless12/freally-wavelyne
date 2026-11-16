@@ -3999,7 +3999,9 @@
       "compressorAttackMs": "هجوم الضاغط",
       "compressorReleaseMs": "تحرير الضاغط",
       "compressorMakeupDb": "تعويض الضاغط",
-      "heatCharacter": "طابع الحرارة"
+      "heatCharacter": "طابع الحرارة",
+      "compressorSource": "مصدر الضاغط",
+      "tame": "ترويض"
     },
     "pitchCents": "سنتات",
     "pitchClear": "امسح نقلات الطبقة",
@@ -4551,7 +4553,8 @@
       "heat": "حرارة",
       "pitchMod": "تعديل الطبقة",
       "granular": "حُبيبي",
-      "pan": "توزيع"
+      "pan": "توزيع",
+      "tame": "ترويض"
     },
     "comp": {
       "on": "{{channel}}: تشغيل الضاغط أو إيقافه",
@@ -4560,7 +4563,9 @@
       "ratio": "النسبة",
       "attack": "الهجوم",
       "release": "التحرير",
-      "makeup": "التعويض"
+      "makeup": "التعويض",
+      "source": "المصدر",
+      "sourceFor": "مصدر ضاغط {{channel}}"
     },
     "knobFor": "{{knob}} في {{channel}}",
     "knobs": "المقابض",
@@ -4595,7 +4600,15 @@
     "vuReferenceHint": "المستوى الذي يمثّله 0 VU بوحدة dBFS: نغمة جيبية تبلغ ذروتها عنده تُقرأ 0 VU.",
     "vuFor": "مقياس VU لـ {{channel}}",
     "vuReading": "{{value}} VU",
-    "vuUnder": "أقل من −20 VU"
+    "vuUnder": "أقل من −20 VU",
+    "compSource": {
+      "general": "عام",
+      "vocal": "صوتي",
+      "guitar": "غيتار",
+      "bass": "باص",
+      "synth": "سينث",
+      "drums": "طبول"
+    }
   },
   "op": {
     "addClip": "إضافة مقطع",

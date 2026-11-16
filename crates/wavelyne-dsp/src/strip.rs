@@ -96,6 +96,7 @@
 
 use synth::pitch_fx::PitchFx;
 
+use crate::devices::strip_voicing::CompressorVoicing;
 use crate::devices::{DryPath, Narrowed};
 use crate::envelope::{Detection, Follower};
 use crate::granular::{seed_for, Granular};
@@ -119,8 +120,9 @@ use crate::shaper::{Curve, Shaper};
 pub const TYPE_ID: &str = "strip";
 
 /// How many controls the strip has: the seven, Granular, the compressor's
-/// switch and five settings (TASK-423), and Heat's character (TASK-864).
-pub const KNOBS: usize = 15;
+/// switch and five settings (TASK-423), Heat's character (TASK-864), and the
+/// compressor's source and Tame (TASK-867).
+pub const KNOBS: usize = 17;
 
 /// ⛔ **How many of them are effect knobs whose zero is the stage out of the
 /// path** — the seven and Granular. The compressor's settings are not: its
@@ -164,6 +166,15 @@ pub const COMPRESSOR_MAKEUP: usize = 13;
 /// the same, and never moved on the audio thread
 /// ([`StockDevice::param_is_realtime`]).
 pub const HEAT_CHARACTER: usize = 14;
+/// ⛔ What the strip compressor is compressing (TASK-867) — see [`Source`]. ⚠
+/// Appended, as every control since the first seven has been.
+pub const COMPRESSOR_SOURCE: usize = 15;
+/// ⛔ Tame (TASK-867): how much of a ringing resonance `Wavelyne Resonance`'s
+/// engine takes off, 0 to 1. ⚠ Its first move off zero builds that engine, so
+/// the graph makes that one move by building the strip fresh
+/// ([`StockDevice::param_is_realtime`]); with the engine here it is a knob like
+/// any other.
+pub const TAME: usize = 16;
 
 /// ⛔⛔ **WHAT THE STRIP'S HEAT IS MADE OF** — TASK-864, the owner's *"tape,
 /// tube, soft, clip for built-in"* (2026-11-14).
@@ -251,6 +262,103 @@ impl Character {
         }
     }
 }
+
+/// ⛔⛔ **WHAT THE STRIP COMPRESSOR IS COMPRESSING** — TASK-867, the owner's
+/// *"comp has general, vocal, guitar, bass, synthesizer, drums"* (2026-11-14).
+///
+/// The strip has one compressor, and a source is how it listens and moves:
+/// how its level is heard, how its attack and its release follow their knobs,
+/// its knee, how much of the ratio knob it applies and where its detector is
+/// high-passed. Each is one of `Wavelyne Compressor`'s styles, whose law is
+/// where the numbers come from (`crate::devices::strip_voicing::compressor`).
+///
+/// - **General** is the strip compressor as it always was, and the default,
+///   so every project written before the sources sounds the same to the bit.
+/// - **Vocal**, **Guitar**, **Bass**, **Synth** and **Drums** are that
+///   device's Gentle, optical, slow optical, Pure and FET styles.
+///
+/// ⚠ A control like any other: it moves on a running strip. Its detector and
+/// its high-pass change at once, behind the follower's own attack and release;
+/// its knee, its threshold's offset and its share of the ratio glide, so a
+/// source chosen while the compressor is reducing never steps the gain.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Source {
+    /// The strip compressor as it always was.
+    #[default]
+    General,
+    /// A voice: levelled, never grabbed.
+    Vocal,
+    /// A guitar: the pick kept.
+    Guitar,
+    /// A bass: the pluck through, the body held.
+    Bass,
+    /// A synthesizer: plucks and sweeps held tight.
+    Synth,
+    /// Drums: peaks caught at once and let go fast.
+    Drums,
+}
+
+impl Source {
+    /// Every source, in the control's order.
+    pub const ALL: [Self; 6] = [
+        Self::General,
+        Self::Vocal,
+        Self::Guitar,
+        Self::Bass,
+        Self::Synth,
+        Self::Drums,
+    ];
+
+    /// The source a control value names. ⚠ Rounded and held in range, as
+    /// [`Character::at`] is.
+    #[must_use]
+    pub fn at(value: f64) -> Self {
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let index = PARAMS[COMPRESSOR_SOURCE].clamp(value) as usize;
+        Self::ALL.get(index).copied().unwrap_or_default()
+    }
+
+    /// The control value that names this source.
+    #[must_use]
+    pub fn value(self) -> f64 {
+        f64::from(self as u8)
+    }
+
+    /// ⛔ **How the compressor listens and moves for it.** General's is the
+    /// strip's own constants; the others are written in `Wavelyne Compressor`,
+    /// beside the styles they are.
+    fn voicing(self) -> CompressorVoicing {
+        crate::devices::strip_voicing::compressor(self as usize).unwrap_or(GENERAL)
+    }
+}
+
+/// ⛔ **General**: the strip compressor's own listening, as it has always been.
+const GENERAL: CompressorVoicing = CompressorVoicing {
+    detection: Detection::Hybrid,
+    attack: 1.0,
+    release: 1.0,
+    knee_db: COMPRESSOR_KNEE_DB,
+    ratio: 1.0,
+    sidechain_hz: COMPRESSOR_SIDECHAIN_HZ,
+    threshold_offset_db: 0.0,
+};
+
+/// Where a source's knee sits in `StripFx::compressor_voice`, its three
+/// gliding numbers.
+const VOICE_KNEE: usize = 0;
+/// Its threshold's offset.
+const VOICE_OFFSET: usize = 1;
+/// Its share of the ratio.
+const VOICE_RATIO: usize = 2;
+
+/// ⛔ **The device Tame runs** (TASK-867), by its id on the roster.
+const TAME_DEVICE: &str = "resonance";
+
+/// ⛔ **How much of Tame's travel fades that device in from the dry sound**
+/// (TASK-867): its first hundredth, as a character's is ([`ENGINE_FADE_IN`]).
+/// At zero the strip passes what came in, to the bit; past the knob's first
+/// notch it passes the device alone, to the bit.
+const TAME_FADE_IN: f64 = 0.01;
 
 /// ⛔ **How many frames a character's device runs at a time** (TASK-864). ⚠ A
 /// device reads its controls once a block, and `Wavelyne Tube Saturator` and
@@ -388,6 +496,14 @@ pub const PARAMS: &[ParamSpec] = &[
         &["Heat", "Tape", "Tube", "Soft", "Clip"],
         0.0,
     ),
+    // ⛔ TASK-867, appended. In [`Source::ALL`]'s order.
+    ParamSpec::choice(
+        "compressorSource",
+        "Source",
+        &["General", "Vocal", "Guitar", "Bass", "Synth", "Drums"],
+        0.0,
+    ),
+    ParamSpec::new("tame", "Tame", Unit::None, 0.0, 1.0, 0.0, Taper::Linear, 2),
 ];
 
 /// ⛔ **What the rack is told this device is** — see [`TYPE_ID`] for why it is
@@ -395,7 +511,8 @@ pub const PARAMS: &[ParamSpec] = &[
 pub static SPEC: DeviceSpec = DeviceSpec {
     type_id: TYPE_ID,
     name: "Strip Effects",
-    what_it_is: "the channel strip's own EQ, room, echo, heat, pitch mod, granular and compressor",
+    what_it_is:
+        "the channel strip's own EQ, room, echo, heat, pitch mod, granular, compressor and tame",
     domain: Domain::Audio,
     category: Category::CoreEffect,
     status: Status::Built,
@@ -441,6 +558,10 @@ pub struct StripKnobs {
     pub compressor_makeup_db: f64,
     /// ⛔ Heat's character, as [`Character::value`] — TASK-864.
     pub heat_character: f64,
+    /// ⛔ The compressor's source, as [`Source::value`] — TASK-867.
+    pub compressor_source: f64,
+    /// ⛔ Tame, 0 to 1 — TASK-867.
+    pub tame: f64,
 }
 
 impl Default for StripKnobs {
@@ -474,13 +595,15 @@ impl StripKnobs {
             self.compressor_release_ms,
             self.compressor_makeup_db,
             self.heat_character,
+            self.compressor_source,
+            self.tame,
         ]
     }
 
     /// The inverse of [`Self::params`].
     #[must_use]
     pub const fn from_params(params: [f64; KNOBS]) -> Self {
-        let [eq_low_db, eq_mid_db, eq_high_db, room, echo, heat, pitch_mod, granular, compressor_on, compressor_threshold_db, compressor_ratio, compressor_attack_ms, compressor_release_ms, compressor_makeup_db, heat_character] =
+        let [eq_low_db, eq_mid_db, eq_high_db, room, echo, heat, pitch_mod, granular, compressor_on, compressor_threshold_db, compressor_ratio, compressor_attack_ms, compressor_release_ms, compressor_makeup_db, heat_character, compressor_source, tame] =
             params;
         Self {
             eq_low_db,
@@ -498,6 +621,8 @@ impl StripKnobs {
             compressor_release_ms,
             compressor_makeup_db,
             heat_character,
+            compressor_source,
+            tame,
         }
     }
 
@@ -510,13 +635,15 @@ impl StripKnobs {
     /// in the family: a knob nudged to 0.001 is a knob a producer touched, and
     /// it is heard. `-0.0` is zero. ⚠ The compressor's settings do not count
     /// while it is off: they change nothing then (TASK-423). ⚠ Nor does Heat's
-    /// character (TASK-864): with Heat at zero it shapes nothing.
+    /// character (TASK-864): with Heat at zero it shapes nothing. ⛔ Tame
+    /// (TASK-867) counts: off zero, it is in the path.
     #[must_use]
     pub fn is_bypass(&self) -> bool {
         self.params()[..EFFECT_KNOBS]
             .iter()
             .all(|value| *value == 0.0)
             && !compressor_switched_on(self.compressor_on)
+            && self.tame == 0.0
     }
 }
 
@@ -795,6 +922,37 @@ pub struct StripFx {
     compressor_follower: Follower,
     /// The deepest gain reduction of the last block, dB (zero or negative).
     compressor_reduction_db: f64,
+    /// ⛔ **What it is compressing** (TASK-867): the source its detector, its
+    /// high-pass and its times were last set for — see [`Source`].
+    compressor_source: Source,
+    /// How that source's attack and release follow their knobs.
+    compressor_times: (f64, f64),
+    /// ⛔ That source's knee, its threshold's offset and its share of the
+    /// ratio ([`VOICE_KNEE`], [`VOICE_OFFSET`], [`VOICE_RATIO`]), each gliding
+    /// to it as a knob does, so a source chosen mid-reduction steps nothing.
+    compressor_voice: [Glide; 3],
+
+    /// ⛔ **Tame's engine** (TASK-867): `Wavelyne Resonance`, built when the
+    /// strip is given a Tame off zero and at no other time, so a strip that
+    /// never tamed holds none of its memory (TASK-679D's rule). ⚠ While it is
+    /// here the strip is as late as it is, whatever the knob does: at zero it
+    /// passes its own dry side, late by the same amount.
+    tame: Option<Box<dyn StockDevice>>,
+    /// The Tame that engine was last voiced at; `NAN` before its first.
+    tame_at: f64,
+    /// ⛔ The sound ahead of that engine, as late as it is — what Tame at zero
+    /// passes, and what the engine fades in against.
+    tame_dry: [DryPath; 2],
+    /// How much of the engine is heard, `0.0 ..= 1.0`, where the last chunk
+    /// left it — see [`TAME_FADE_IN`].
+    tame_blend: f64,
+    /// ⛔ The engine has gone unfed while Tame sat at zero, so what it holds is
+    /// not the strip's last frames: it starts from empty when Tame next moves.
+    tame_cold: bool,
+    /// ⛔ How many frames the engine must still be fed before it is heard: as
+    /// many as it is late after it starts from empty mid-stream, when what it
+    /// hands back first is its own silence and not the part.
+    tame_warming: usize,
 
     /// ⚠ How many times [`StripFx::engage`] has emptied a stage's buffers on
     /// the audio thread — for the test that holds it to the ones that hold
@@ -886,8 +1044,30 @@ impl StripFx {
                 Band::high_pass(COMPRESSOR_SIDECHAIN_HZ, core::f64::consts::FRAC_1_SQRT_2),
                 sample_rate,
             ); 2],
-            compressor_follower: Follower::new(Detection::Hybrid, 0.01, 0.15, sample_rate),
+            compressor_follower: Follower::new(GENERAL.detection, 0.01, 0.15, sample_rate),
             compressor_reduction_db: 0.0,
+            compressor_source: Source::General,
+            compressor_times: (GENERAL.attack, GENERAL.release),
+            compressor_voice: [
+                Glide {
+                    value: GENERAL.knee_db,
+                    target: GENERAL.knee_db,
+                },
+                Glide {
+                    value: GENERAL.threshold_offset_db,
+                    target: GENERAL.threshold_offset_db,
+                },
+                Glide {
+                    value: GENERAL.ratio,
+                    target: GENERAL.ratio,
+                },
+            ],
+            tame: None,
+            tame_at: f64::NAN,
+            tame_dry: [DryPath::default(), DryPath::default()],
+            tame_blend: 0.0,
+            tame_cold: false,
+            tame_warming: 0,
             #[cfg(test)]
             clears: 0,
         }
@@ -912,10 +1092,11 @@ impl StripFx {
     /// stage out of the path. The block is left exactly as it arrived. ⚠
     /// Granular's ring still listens to it (425.2, DR4): read, never written.
     ///
-    /// ⚠ Never with a character's engine (TASK-864): the strip is as late as
-    /// the engine is, so every block goes through it.
+    /// ⚠ Never with a character's engine (TASK-864) or Tame's (TASK-867): the
+    /// strip is as late as the engine is, so every block goes through it.
     fn idle(&self) -> bool {
         self.engine.is_none()
+            && self.tame.is_none()
             && self.knobs[..EFFECT_KNOBS].iter().all(|knob| knob.at_rest())
             && !compressor_switched_on(self.knobs[COMPRESSOR_ON].target)
             && !self.compressor_on
@@ -1338,6 +1519,8 @@ impl StripFx {
                 filter.reset();
             }
             self.compressor_follower.reset();
+            // ⛔ TASK-867: and at its source, with nothing left to glide.
+            self.source_compressor(true);
             self.compressor_on = true;
         }
         // ⛔⛔ 425.2 (DR4): **Granular coming back KEEPS what it heard.** It
@@ -1470,9 +1653,17 @@ impl StripFx {
     /// click. ⚠ Fully in, it is the expression it always was, so a compressor
     /// held on renders the bits it always did; fully out, it leaves the path
     /// (`disengage`).
+    ///
+    /// ⛔ TASK-867: **by its source** ([`Source`]). ⚠ General's numbers are the
+    /// ones this was written with — times by one, the same knee, nothing added
+    /// to the threshold and the whole of the ratio — so a compressor on General
+    /// renders the bits it always did.
     fn compressor_block(&mut self, left: &mut [f64], right: &mut [f64]) {
-        let attack_s = self.knobs[COMPRESSOR_ATTACK].target / 1_000.0;
-        let release_s = self.knobs[COMPRESSOR_RELEASE].target / 1_000.0;
+        self.source_compressor(false);
+        let (attack, release) = self.compressor_times;
+        // ⚠ Times one is the same bits.
+        let attack_s = self.knobs[COMPRESSOR_ATTACK].target / 1_000.0 * attack;
+        let release_s = self.knobs[COMPRESSOR_RELEASE].target / 1_000.0 * release;
         self.compressor_follower
             .set_times(attack_s, release_s, self.sample_rate);
         let glide = self.glide;
@@ -1490,8 +1681,22 @@ impl StripFx {
                 .abs()
                 .max(self.compressor_high_pass[1].process(*r).abs());
             let level_db = crate::level::to_db(self.compressor_follower.process(sensed));
-            let reduction =
-                crate::devices::gain_reduction_db(level_db, threshold, ratio, COMPRESSOR_KNEE_DB);
+            let knee = self.compressor_voice[VOICE_KNEE].step(glide);
+            let offset = self.compressor_voice[VOICE_OFFSET].step(glide);
+            let share = self.compressor_voice[VOICE_RATIO].step(glide);
+            // ⚠ General adds nothing and takes the whole ratio: the knobs' own
+            // bits, with no sum made to get there.
+            let threshold = if offset == 0.0 {
+                threshold
+            } else {
+                threshold + offset
+            };
+            let ratio = if share == 1.0 {
+                ratio
+            } else {
+                (ratio - 1.0).mul_add(share, 1.0)
+            };
+            let reduction = crate::devices::gain_reduction_db(level_db, threshold, ratio, knee);
             let total = reduction + makeup;
             if mix == 1.0 {
                 deepest = deepest.min(reduction);
@@ -1516,6 +1721,152 @@ impl StripFx {
             deepest = deepest.min(crate::level::to_db(faded_least));
         }
         self.compressor_reduction_db = deepest;
+    }
+
+    /// ⛔ **The compressor brought to its source** (TASK-867): how it hears,
+    /// where its detector is high-passed and how its times follow their knobs,
+    /// set once when the source changes — a `tan` and a few stores, what a
+    /// turned EQ band costs. ⚠ Its knee, its threshold's offset and its share
+    /// of the ratio glide there (`compressor_block`); `land` puts them there
+    /// at once, for a compressor coming into the path or a strip settled.
+    fn source_compressor(&mut self, land: bool) {
+        let source = Source::at(self.knobs[COMPRESSOR_SOURCE].target);
+        if source != self.compressor_source {
+            let voicing = source.voicing();
+            self.compressor_follower.set_detection(voicing.detection);
+            let coefficients =
+                Band::high_pass(voicing.sidechain_hz, core::f64::consts::FRAC_1_SQRT_2)
+                    .coefficients(self.sample_rate);
+            for filter in &mut self.compressor_high_pass {
+                filter.set_coefficients(coefficients);
+            }
+            self.compressor_times = (voicing.attack, voicing.release);
+            self.compressor_voice[VOICE_KNEE].target = voicing.knee_db;
+            self.compressor_voice[VOICE_OFFSET].target = voicing.threshold_offset_db;
+            self.compressor_voice[VOICE_RATIO].target = voicing.ratio;
+            self.compressor_source = source;
+        }
+        if land {
+            for glide in &mut self.compressor_voice {
+                glide.value = glide.target;
+            }
+        }
+    }
+
+    /// ⛔⛔ **TAME'S ENGINE, BUILT — OFF THE AUDIO THREAD, ALWAYS** (TASK-867).
+    /// It allocates: `Wavelyne Resonance` as the strip runs it, at zero and
+    /// settled there, with a dry path as late as the device is. ⚠ The graph
+    /// never makes Tame's first move off zero on a running strip
+    /// ([`StockDevice::param_is_realtime`]): it builds the strip fresh, which is
+    /// what brings this here.
+    fn build_tame(&mut self) {
+        self.tame = crate::registry::build_with(
+            TAME_DEVICE,
+            &crate::devices::strip_voicing::tame(0.0),
+            self.sample_rate,
+            self.max_block.max(ENGINE_CHUNK),
+        );
+        self.tame_at = 0.0;
+        self.tame_blend = 0.0;
+        self.tame_cold = false;
+        self.tame_warming = 0;
+        let late = self
+            .tame
+            .as_ref()
+            .map_or(0, |engine| engine.latency_samples() as usize);
+        self.tame_dry = [DryPath::delayed(late), DryPath::delayed(late)];
+    }
+
+    /// ⛔ **Where Tame stands, told to its engine** (TASK-867): the controls
+    /// its voicing names, each a clamp and a store in the device — this runs on
+    /// the audio thread. ⚠ Only when Tame has moved.
+    fn voice_tame(&mut self, engine: &mut dyn StockDevice, tame: f64) {
+        if tame.to_bits() == self.tame_at.to_bits() {
+            return;
+        }
+        for (index, value) in crate::devices::strip_voicing::tame(tame) {
+            engine.set_param(index, value);
+        }
+        self.tame_at = tame;
+    }
+
+    /// ⛔⛔ **TAME, OVER THE BLOCK** (TASK-867) — `Wavelyne Resonance`'s own
+    /// engine, last on the strip, [`ENGINE_CHUNK`] frames at a time so a turned
+    /// knob reaches it in small steps.
+    ///
+    /// ⚠ **Faded in against the dry sound, as late as the device is**
+    /// ([`TAME_FADE_IN`]), as a character's engine is: at zero the strip passes
+    /// what came in, to the bit, late by the latency it declared; past the
+    /// knob's first notch it passes the device alone, to the bit.
+    ///
+    /// ⛔ **At zero, its fade landed, the device is not run.** It is a spectrum
+    /// a frame, and a knob left at zero pays for none of it: the strip passes
+    /// its dry side, still as late as it declared. Turned up again the device
+    /// starts from empty, and it is heard only once it has been fed as many
+    /// frames as it is late (`tame_warming`) — until then what it hands back is
+    /// its own silence, not the part, and a fade into that is a dropout.
+    fn tame_block(&mut self, engine: &mut dyn StockDevice, block: &mut Block<'_>) {
+        let context = block.context;
+        let glide = self.glide;
+        let [left, right] = &mut block.lanes;
+        for (left, right) in left
+            .chunks_mut(ENGINE_CHUNK)
+            .zip(right.chunks_mut(ENGINE_CHUNK))
+        {
+            let frames = left.len();
+            let mut dry = [[0.0_f64; ENGINE_CHUNK]; 2];
+            for (at, (l, r)) in left.iter().zip(right.iter()).enumerate() {
+                let _ = self.knobs[TAME].step(glide);
+                dry[0][at] = self.tame_dry[0].tick(sane(*l));
+                dry[1][at] = self.tame_dry[1].tick(sane(*r));
+            }
+            if self.knobs[TAME].at_rest() && self.tame_blend == 0.0 {
+                left.copy_from_slice(&dry[0][..frames]);
+                right.copy_from_slice(&dry[1][..frames]);
+                self.tame_cold = true;
+                continue;
+            }
+            if self.tame_cold {
+                engine.reset();
+                self.tame_cold = false;
+                self.tame_warming = engine.latency_samples() as usize;
+            }
+            let tame = self.knobs[TAME].value;
+            self.voice_tame(engine, tame);
+            let mut chunk = Block {
+                lanes: [&mut *left, &mut *right],
+                notes: &[],
+                context,
+            };
+            engine.process(&mut chunk);
+            let arrives = if self.tame_warming > 0 {
+                0.0
+            } else {
+                (tame / TAME_FADE_IN).min(1.0)
+            };
+            self.tame_warming = self.tame_warming.saturating_sub(frames);
+            // ⚠ A straight line from where the last chunk left the blend to
+            // where Tame puts it now: never a step.
+            #[allow(clippy::cast_precision_loss)]
+            let step = (arrives - self.tame_blend) / frames.max(1) as f64;
+            for (at, (l, r)) in left.iter_mut().zip(right.iter_mut()).enumerate() {
+                self.tame_blend += step;
+                let blend = self.tame_blend;
+                for (side, sample) in [l, r].into_iter().enumerate() {
+                    // ⚠ All of one side is that side's own bits, never a sum.
+                    let wet = sane(*sample);
+                    *sample = if blend <= 0.0 {
+                        dry[side][at]
+                    } else if blend < 1.0 {
+                        blend.mul_add(wet - dry[side][at], dry[side][at])
+                    } else {
+                        wet
+                    };
+                }
+            }
+            // ⚠ Where it was going, exactly: the line's last step is a sum.
+            self.tame_blend = arrives;
+        }
     }
 
     /// ⛔ **Nothing in the echo lines can come out again** — CRR-3: quiet, in
@@ -1553,12 +1904,17 @@ impl StockDevice for StripFx {
         // tank, a line and a filter designed at the wrong rate are at the wrong
         // size, length and frequency.
         let (knobs, salt, character) = (self.knobs, self.granular_salt, self.character);
+        let tamed = self.tame.is_some();
         *self = Self::at(sanitise_rate(sample_rate), max_block);
         self.knobs = knobs;
         self.granular_salt = salt;
         // ⛔ TASK-864: the character's engine, at the new rate too.
         if character != Character::Heat {
             self.choose(character);
+        }
+        // ⛔ TASK-867: and Tame's.
+        if tamed {
+            self.build_tame();
         }
     }
 
@@ -1578,12 +1934,25 @@ impl StockDevice for StripFx {
                 self.choose(character);
             }
         }
+        // ⛔ TASK-867: Tame's first move off zero builds its engine — a move
+        // the swap never makes (`param_is_realtime`), so this is off the audio
+        // thread. With the engine here it is the clamp and the store above.
+        if index == TAME && self.tame.is_none() && self.knobs[TAME].target > 0.0 {
+            self.build_tame();
+        }
     }
 
     fn param_is_realtime(&self, index: usize) -> bool {
-        // ⛔ TASK-864: Heat's character builds or lets go a device, so the graph
-        // moves it by building the strip fresh, off the audio thread.
-        index != HEAT_CHARACTER
+        match index {
+            // ⛔ TASK-864: Heat's character builds or lets go a device, so the
+            // graph moves it by building the strip fresh, off the audio thread.
+            HEAT_CHARACTER => false,
+            // ⛔ TASK-867: so does Tame's first move off zero. A strip that
+            // already has the engine turns it like any knob, down to zero and
+            // back, and holds the engine until it is next built.
+            TAME => self.tame.is_some(),
+            _ => true,
+        }
     }
 
     fn param(&self, index: usize) -> f64 {
@@ -1603,6 +1972,16 @@ impl StockDevice for StripFx {
             self.engine = Some(engine);
             self.engine_blend = (heat / ENGINE_FADE_IN).min(1.0);
         }
+        // ⛔ TASK-867: the compressor is at its source, and Tame's engine where
+        // Tame is, as much of it heard as Tame says.
+        self.source_compressor(true);
+        if let Some(mut engine) = self.tame.take() {
+            let tame = self.knobs[TAME].target;
+            self.voice_tame(engine.as_mut(), tame);
+            engine.settle();
+            self.tame = Some(engine);
+            self.tame_blend = (tame / TAME_FADE_IN).min(1.0);
+        }
     }
 
     fn latency_samples(&self) -> u32 {
@@ -1611,9 +1990,12 @@ impl StockDevice for StripFx {
         // too (TASK-423), so PDC never moves for them. ⛔ A character's engine
         // (TASK-864) is as late as its device says, whatever the knobs do, and
         // it changes only when the character does, which builds a fresh strip.
-        self.engine
-            .as_ref()
-            .map_or(0, |engine| engine.latency_samples())
+        // ⛔ So is Tame's (TASK-867), and it arrives the same way.
+        [&self.engine, &self.tame]
+            .into_iter()
+            .flatten()
+            .map(|engine| engine.latency_samples())
+            .fold(0, u32::saturating_add)
     }
 
     fn reduction_db(&self) -> Option<f64> {
@@ -1642,6 +2024,16 @@ impl StockDevice for StripFx {
             for dry in &mut self.engine_dry {
                 dry.reset();
             }
+        }
+        // ⛔ TASK-867: and Tame's, with its dry side: both start from empty
+        // together, so neither is ahead of the other.
+        if let Some(engine) = &mut self.tame {
+            engine.reset();
+            for dry in &mut self.tame_dry {
+                dry.reset();
+            }
+            self.tame_cold = false;
+            self.tame_warming = 0;
         }
         // ⛔ TASK-423: the compressor starts from rest when it is next in the
         // path. ⚠ 425.2 (DR6): its crossfade lands where its switch is — a
@@ -1702,6 +2094,12 @@ impl StockDevice for StripFx {
         self.granular_block(left, right, seed);
         if self.compressor_on {
             self.compressor_block(left, right);
+        }
+        // ⛔ TASK-867: Tame, last. ⚠ Taken out and put back, as a character's
+        // engine is.
+        if let Some(mut engine) = self.tame.take() {
+            self.tame_block(engine.as_mut(), block);
+            self.tame = Some(engine);
         }
         self.disengage(echo_target, room_peak);
     }
@@ -2174,6 +2572,8 @@ mod tests {
                 compressor_release_ms: 5.0,
                 compressor_makeup_db: 24.0,
                 heat_character: character.value(),
+                compressor_source: Source::Drums.value(),
+                tame: 1.0,
             },
             StripKnobs {
                 eq_low_db: -EQ_RANGE_DB,
@@ -2191,6 +2591,8 @@ mod tests {
                 compressor_release_ms: 3_000.0,
                 compressor_makeup_db: -12.0,
                 heat_character: character.value(),
+                compressor_source: Source::Bass.value(),
+                tame: 1.0,
             },
         ] {
             let mut fx = strip(knobs);
@@ -2885,14 +3287,16 @@ mod tests {
 
     /// ⛔ **The character is never moved on the audio thread**: it builds or
     /// lets go a device, so the graph builds the strip fresh (the rack reads
-    /// this answer). Every other control still moves live.
+    /// this answer). Every other control still moves live — but Tame's first
+    /// move off zero (TASK-867), which builds its engine
+    /// (`only_tames_first_move_off_zero_is_made_off_the_audio_thread`).
     #[test]
     fn the_character_is_chosen_off_the_audio_thread_and_nothing_else_is() {
         let fx = StripFx::new(RATE, BLOCK);
         for (index, spec) in PARAMS.iter().enumerate() {
             assert_eq!(
                 fx.param_is_realtime(index),
-                index != HEAT_CHARACTER,
+                index != HEAT_CHARACTER && index != TAME,
                 "{}",
                 spec.id
             );
@@ -2947,6 +3351,458 @@ mod tests {
                     "{character:?} names {type_id}, which is not built"
                 );
             }
+        }
+    }
+
+    // ── TASK-867: the compressor's sources, and Tame ────────────────────
+
+    /// The strip compressor written out, with a source's numbers: one
+    /// detector across the pair, each side high-passed first, the knee's gain
+    /// computer, the makeup after. ⚠ Settled knobs: nothing glides.
+    fn written_out_compressor(
+        voicing: CompressorVoicing,
+        knobs: &StripKnobs,
+        left: &[f64],
+        right: &[f64],
+    ) -> (Vec<f64>, Vec<f64>) {
+        let band = Band::high_pass(voicing.sidechain_hz, core::f64::consts::FRAC_1_SQRT_2);
+        let mut high_pass = [Svf::new(band, RATE); 2];
+        let mut follower = Follower::new(
+            voicing.detection,
+            knobs.compressor_attack_ms / 1_000.0 * voicing.attack,
+            knobs.compressor_release_ms / 1_000.0 * voicing.release,
+            RATE,
+        );
+        let threshold = knobs.compressor_threshold_db + voicing.threshold_offset_db;
+        let ratio = (knobs.compressor_ratio - 1.0).mul_add(voicing.ratio, 1.0);
+        left.iter()
+            .zip(right)
+            .map(|(l, r)| {
+                let sensed = high_pass[0]
+                    .process(*l)
+                    .abs()
+                    .max(high_pass[1].process(*r).abs());
+                let level_db = crate::level::to_db(follower.process(sensed));
+                let total =
+                    crate::devices::gain_reduction_db(level_db, threshold, ratio, voicing.knee_db)
+                        + knobs.compressor_makeup_db;
+                let gain = if total == 0.0 {
+                    1.0
+                } else {
+                    crate::level::from_db(total)
+                };
+                (l * gain, r * gain)
+            })
+            .unzip()
+    }
+
+    fn same_bits(got: (&[f64], &[f64]), want: (&[f64], &[f64])) -> bool {
+        got.0.len() == want.0.len()
+            && got
+                .0
+                .iter()
+                .zip(want.0)
+                .chain(got.1.iter().zip(want.1))
+                .all(|(got, want)| got.to_bits() == want.to_bits())
+    }
+
+    /// ⛔⛔ **GENERAL IS THE STRIP COMPRESSOR AS IT ALWAYS WAS, TO THE BIT** —
+    /// the roadmap's *General nulls against an old project*. A list written
+    /// before the sources (fifteen controls, no source, no Tame) and one that
+    /// names General both render the compressor written out with the numbers
+    /// it has always had — spelled here, never read from the engine's own.
+    #[test]
+    fn general_is_the_compressor_it_always_was_to_the_bit() {
+        let input = music(1.0);
+        let other: Vec<f64> = input.iter().map(|x| -0.7 * x).collect();
+        let mut knobs = compressor(-30.0, 4.0);
+        knobs.compressor_makeup_db = 3.0;
+        let always = CompressorVoicing {
+            detection: Detection::Hybrid,
+            attack: 1.0,
+            release: 1.0,
+            knee_db: 6.0,
+            ratio: 1.0,
+            sidechain_hz: 20.0,
+            threshold_offset_db: 0.0,
+        };
+        assert_eq!(Source::General.voicing(), always);
+        let (want_l, want_r) = written_out_compressor(always, &knobs, &input, &other);
+        // A project from before: the fifteen controls it knew.
+        let mut old = StripFx::new(RATE, BLOCK);
+        for (index, value) in knobs.params()[..15].iter().enumerate() {
+            old.set_param(index, *value);
+        }
+        old.settle();
+        let (l, r) = run(&mut old, &input, &other);
+        assert!(
+            same_bits((&l, &r), (&want_l, &want_r)),
+            "⛔ an old project's strip compressor moved a sample"
+        );
+        assert!(old.tame.is_none());
+        assert_eq!(old.latency_samples(), 0);
+        // And General, named.
+        knobs.compressor_source = Source::General.value();
+        let (l, r, _) = compressed(knobs, &input, &other);
+        assert!(
+            same_bits((&l, &r), (&want_l, &want_r)),
+            "⛔ General is not the compressor it always was"
+        );
+        // ⚠ It compressed: this is not a comparison of two dry sounds.
+        assert!(rms(&l) < 0.8 * rms(&input));
+    }
+
+    /// ⛔ **Each source's settings reach the engine**: the strip on a source is
+    /// the compressor written out with that source's numbers, to the bit; no
+    /// two sources have the same numbers; and none sounds as General does.
+    #[test]
+    fn each_source_reaches_the_compressor_with_its_own_numbers() {
+        let input = music(1.0);
+        let other: Vec<f64> = input.iter().map(|x| -0.7 * x).collect();
+        let knobs = compressor(-30.0, 4.0);
+        let (general_l, ..) = compressed(knobs, &input, &other);
+        let mut seen = vec![Source::General.voicing()];
+        for source in Source::ALL.into_iter().skip(1) {
+            let voicing = source.voicing();
+            assert!(
+                !seen.contains(&voicing),
+                "⛔ {source:?} has another source's numbers"
+            );
+            seen.push(voicing);
+            let mut sourced = knobs;
+            sourced.compressor_source = source.value();
+            let (l, r, reduction) = compressed(sourced, &input, &other);
+            let (want_l, want_r) = written_out_compressor(voicing, &sourced, &input, &other);
+            assert!(
+                same_bits((&l, &r), (&want_l, &want_r)),
+                "⛔ {source:?}'s numbers did not reach the compressor"
+            );
+            assert!(
+                l.iter().zip(&general_l).any(|(a, b)| a != b),
+                "⛔ {source:?} sounds as General does"
+            );
+            assert!(reduction.is_some_and(|db| db < -1.0), "{source:?}");
+        }
+    }
+
+    /// ⛔ **What each source is for, measured.** Drums catches a hit sooner
+    /// than General and Bass lets the pluck through; Vocal's detector does not
+    /// hear the rumble under a voice; and Bass holds a steady note more firmly
+    /// than the knob reads, Vocal more gently.
+    #[test]
+    fn the_sources_move_as_their_styles_do() {
+        let sourced = |source: Source, attack_ms: f64| {
+            let mut knobs = compressor(-30.0, 4.0);
+            knobs.compressor_attack_ms = attack_ms;
+            knobs.compressor_source = source.value();
+            knobs
+        };
+        let peak = |signal: &[f64]| signal.iter().fold(0.0_f64, |most, x| most.max(x.abs()));
+        // The gain 5 ms into a tone, over one of its periods.
+        let onset = |source: Source| {
+            let tone = sine(1_000.0, 0.5, 0.5);
+            let (l, ..) = compressed(sourced(source, 20.0), &tone, &tone);
+            crate::level::to_db(peak(&l[240..288]) / peak(&tone[240..288]))
+        };
+        let (drums, general, bass) = (
+            onset(Source::Drums),
+            onset(Source::General),
+            onset(Source::Bass),
+        );
+        assert!(
+            drums < general - 1.0,
+            "Drums took {drums:.2} dB at 5 ms, General {general:.2}"
+        );
+        assert!(
+            bass > general + 1.0,
+            "Bass took {bass:.2} dB at 5 ms, General {general:.2}"
+        );
+        // The gain on a steady tone, settled.
+        let steady = |source: Source, hz: f64| {
+            let tone = sine(hz, 1.5, 0.5);
+            let (l, ..) = compressed(sourced(source, 1.0), &tone, &tone);
+            let half = l.len() / 2;
+            crate::level::to_db(rms(&l[half..]) / rms(&tone[half..]))
+        };
+        let (vocal, general) = (steady(Source::Vocal, 40.0), steady(Source::General, 40.0));
+        assert!(
+            vocal > general + 6.0,
+            "a 40 Hz rumble took {vocal:.2} dB off a voice, {general:.2} off General"
+        );
+        let (bass, general, vocal) = (
+            steady(Source::Bass, 1_000.0),
+            steady(Source::General, 1_000.0),
+            steady(Source::Vocal, 1_000.0),
+        );
+        assert!(
+            bass < general - 0.5 && vocal > general + 0.5,
+            "at 4:1 Bass took {bass:.2} dB, General {general:.2}, Vocal {vocal:.2}"
+        );
+    }
+
+    /// ⛔ **A source chosen while the compressor is reducing never clicks**:
+    /// its knee, its threshold and its ratio glide to the new source, and its
+    /// detector changes behind its own attack and release. The choice is made
+    /// at the sine's peak, and no sample after it steps further than the
+    /// sine's own steepest step.
+    #[test]
+    fn a_source_chosen_while_reducing_never_clicks() {
+        let (input, steepest) = hundred_hertz();
+        let at = 24_120;
+        for source in Source::ALL.into_iter().skip(1) {
+            let mut fx = strip(compressor(-30.0, 8.0));
+            let (mut out, _) = run(&mut fx, &input[..at], &input[..at]);
+            let reducing = fx.reduction_db().unwrap_or(0.0);
+            assert!(reducing < -10.0, "it was not reducing: {reducing:.2} dB");
+            fx.set_param(COMPRESSOR_SOURCE, source.value());
+            out.extend(run(&mut fx, &input[at..], &input[at..]).0);
+            let worst = largest_step_from(&out, at);
+            assert!(
+                worst <= steepest,
+                "⛔ {source:?} chosen: a sample stepped {worst:.4}; the sine never steps more than {steepest:.4}"
+            );
+            assert_eq!(fx.compressor_source, source);
+        }
+    }
+
+    /// ⛔ A value from a file or a lane names a source that is there.
+    #[test]
+    fn a_source_out_of_range_is_held_to_the_list() {
+        assert_eq!(Source::at(-3.0), Source::General);
+        assert_eq!(Source::at(f64::NAN), Source::General);
+        assert_eq!(Source::at(1.4), Source::Vocal);
+        assert_eq!(Source::at(99.0), Source::Drums);
+        for (index, source) in Source::ALL.iter().enumerate() {
+            #[allow(clippy::cast_precision_loss)]
+            let value = index as f64;
+            assert_eq!(Source::at(value), *source);
+            assert_eq!(source.value(), value);
+        }
+        assert_eq!(PARAMS[COMPRESSOR_SOURCE].choices.len(), Source::ALL.len());
+        assert_eq!(PARAMS.len(), KNOBS);
+    }
+
+    /// A strip with Tame at `tame` and nothing else touched, arrived.
+    fn tamed(tame: f64) -> StripFx {
+        strip(StripKnobs {
+            tame,
+            ..StripKnobs::default()
+        })
+    }
+
+    /// Music with a resonance ringing over it: a loud narrow tone at 3.1 kHz.
+    fn ringing(seconds: f64) -> Vec<f64> {
+        music(seconds)
+            .iter()
+            .zip(sine(3_100.0, seconds, 0.4))
+            .map(|(music, ring)| music + ring)
+            .collect()
+    }
+
+    /// `Wavelyne Resonance` as the strip builds it and runs it: at rest, then
+    /// told where Tame is, then arrived, `ENGINE_CHUNK` frames at a time.
+    fn resonance_at(tame: f64) -> Box<dyn StockDevice> {
+        use crate::devices::strip_voicing;
+        let mut device =
+            crate::registry::build_with(TAME_DEVICE, &strip_voicing::tame(0.0), RATE, BLOCK)
+                .expect("built");
+        for (index, value) in strip_voicing::tame(tame) {
+            device.set_param(index, value);
+        }
+        device.settle();
+        device
+    }
+
+    /// ⛔⛔ **TAME IS WAVELYNE RESONANCE'S OWN ENGINE** — never a second: past
+    /// the knob's first notch the strip's output is that device's at the same
+    /// settings, to the bit (the roadmap asks for −90 dB), and the strip is as
+    /// late as the device says. And it tames: a resonance ringing over the
+    /// music comes out lower.
+    #[test]
+    fn tame_is_wavelyne_resonances_own_engine_at_the_same_settings() {
+        let input = ringing(1.0);
+        let other: Vec<f64> = input.iter().map(|x| -0.7 * x).collect();
+        for tame in [0.05, 0.5, 1.0] {
+            let mut fx = tamed(tame);
+            let (l, r) = run(&mut fx, &input, &other);
+            let mut device = resonance_at(tame);
+            let (want_l, want_r) = run_in(device.as_mut(), &input, &other, ENGINE_CHUNK);
+            assert!(
+                same_bits((&l, &r), (&want_l, &want_r)),
+                "⛔ Tame at {tame} is not Wavelyne Resonance at the same settings"
+            );
+            assert_eq!(fx.latency_samples(), device.latency_samples());
+            assert!(fx.latency_samples() > 0);
+        }
+        let mut fx = tamed(1.0);
+        let late = fx.latency_samples() as usize;
+        let (l, _) = run(&mut fx, &input, &other);
+        let half = input.len() / 2;
+        let (before, after) = (
+            energy_at(&input[half - late..input.len() - late], 3_100.0),
+            energy_at(&l[half..], 3_100.0),
+        );
+        assert!(
+            crate::level::to_db(after / before) < -3.0,
+            "⛔ Tame at full left the ringing where it was: {:.2} dB",
+            crate::level::to_db(after / before)
+        );
+    }
+
+    /// ⛔ **The engine's memory is held only by a strip that tames**
+    /// (TASK-679D's rule): a strip whose Tame was never off zero has none, and
+    /// is no later than it was.
+    #[test]
+    fn only_a_strip_that_tames_holds_the_engine() {
+        for fx in [
+            StripFx::new(RATE, BLOCK),
+            strip(StripKnobs::default()),
+            strip(with(ROOM, 0.5)),
+            strip(compressor(-30.0, 4.0)),
+        ] {
+            assert!(fx.tame.is_none());
+            assert_eq!(fx.latency_samples(), 0);
+        }
+        let fx = tamed(0.3);
+        assert!(fx.tame.is_some());
+        assert!(fx.param(TAME) == 0.3);
+        // ⚠ Off zero it is in the path; a source alone is not.
+        assert!(!StripKnobs {
+            tame: 0.2,
+            ..StripKnobs::default()
+        }
+        .is_bypass());
+        assert!(StripKnobs {
+            compressor_source: Source::Bass.value(),
+            ..StripKnobs::default()
+        }
+        .is_bypass());
+        // ⚠ A new rate builds the engine again, at that rate.
+        let before = fx.latency_samples();
+        let mut fx = tamed(0.3);
+        fx.prepare(96_000.0, BLOCK);
+        assert!(fx.tame.is_some());
+        assert!(fx.param(TAME) == 0.3);
+        assert!(fx.latency_samples() > before);
+        // ⚠ And beside a character's engine, the strip is as late as both.
+        let both = strip(StripKnobs {
+            tame: 0.3,
+            heat: 0.5,
+            heat_character: Character::Clip.value(),
+            ..StripKnobs::default()
+        });
+        assert_eq!(
+            both.latency_samples(),
+            before + heated(Character::Clip, 0.5).latency_samples()
+        );
+    }
+
+    /// ⛔ **Only Tame's first move off zero is kept off the audio thread** — it
+    /// builds the engine, so the graph builds the strip fresh (the rack reads
+    /// this answer). With the engine here Tame turns like any knob, down to
+    /// zero and back, and the strip keeps the engine and its latency.
+    #[test]
+    fn only_tames_first_move_off_zero_is_made_off_the_audio_thread() {
+        let fresh = StripFx::new(RATE, BLOCK);
+        assert!(!fresh.param_is_realtime(TAME));
+        assert!(fresh.param_is_realtime(COMPRESSOR_SOURCE));
+        let mut fx = tamed(0.3);
+        let late = fx.latency_samples();
+        assert!(fx.param_is_realtime(TAME));
+        fx.set_param(TAME, 0.0);
+        assert!(fx.param_is_realtime(TAME));
+        assert!(fx.tame.is_some());
+        assert_eq!(fx.latency_samples(), late);
+    }
+
+    /// Runs `fx` a block at a time until Tame's fade has landed at zero, and
+    /// answers where in `input` that was and what came out on the way.
+    fn until_tame_rests(fx: &mut StripFx, input: &[f64], from: usize) -> (usize, Vec<f64>) {
+        let mut at = from;
+        let mut out = Vec::new();
+        while !(fx.knobs[TAME].at_rest() && fx.tame_blend == 0.0) {
+            let end = at + BLOCK;
+            out.extend(run(fx, &input[at..end], &input[at..end]).0);
+            at = end;
+            assert!(
+                at < from + 24_000,
+                "Tame was still heard half a second after it was turned to 0"
+            );
+        }
+        (at, out)
+    }
+
+    /// ⛔ **Turned to zero, Tame passes the dry sound to the bit, as late as
+    /// the strip declared — and its engine is not run**: a knob left at zero
+    /// pays for no spectrum.
+    #[test]
+    fn tame_at_zero_on_its_engine_is_the_dry_sound_and_runs_nothing() {
+        let input = ringing(1.5);
+        let mut fx = tamed(0.5);
+        let late = fx.latency_samples() as usize;
+        let split = 12_000;
+        let _ = run(&mut fx, &input[..split], &input[..split]);
+        fx.set_param(TAME, 0.0);
+        let (landed, _) = until_tame_rests(&mut fx, &input, split);
+        // ⚠ One more block, so every chunk of what is compared was at rest.
+        let from = landed + BLOCK;
+        let _ = run(&mut fx, &input[landed..from], &input[landed..from]);
+        let (l, r) = run(&mut fx, &input[from..], &input[from..]);
+        assert!(l.len() > 24_000, "too little was compared");
+        for (n, (got_l, got_r)) in l.iter().zip(&r).enumerate() {
+            let dry = input[from + n - late];
+            assert!(
+                got_l.to_bits() == dry.to_bits() && got_r.to_bits() == dry.to_bits(),
+                "⛔ Tame at zero is not the dry sound, {late} late"
+            );
+        }
+        assert!(fx.tame_cold, "⛔ at zero, the engine was still run");
+        assert_eq!(fx.latency_samples() as usize, late);
+    }
+
+    /// ⛔ **Tame turned — up, to zero, and up again from zero — never clicks
+    /// and never drops out.** ▶ Turned up from zero its engine starts from
+    /// empty, and what a spectral device hands back first is its own silence:
+    /// faded into at once, the part went away for as long as the device is
+    /// late (43 ms). It is heard only once it has been fed that long.
+    #[test]
+    fn tame_turned_never_clicks_or_drops_out() {
+        let input = sine(100.0, 3.5, 0.5);
+        let steepest = 0.5 * core::f64::consts::TAU * 100.0 / RATE;
+        let mut fx = tamed(0.2);
+        let late = fx.latency_samples() as usize;
+        let first = 24_120;
+        let (mut out, _) = run(&mut fx, &input[..first], &input[..first]);
+        fx.set_param(TAME, 1.0);
+        let second = 48_120;
+        out.extend(run(&mut fx, &input[first..second], &input[first..second]).0);
+        fx.set_param(TAME, 0.0);
+        let (landed, fading) = until_tame_rests(&mut fx, &input, second);
+        out.extend(fading);
+        let third = landed + 24_000;
+        out.extend(run(&mut fx, &input[landed..third], &input[landed..third]).0);
+        assert!(fx.tame_cold);
+        fx.set_param(TAME, 0.8);
+        out.extend(run(&mut fx, &input[third..], &input[third..]).0);
+        assert!(!fx.tame_cold);
+        assert!(fx.tame_blend == 1.0, "turned up again, it was never heard");
+        // ⚠ Every step, from where the strip's own latency has passed.
+        let worst = largest_step_from(&out, late + 1);
+        assert!(
+            worst <= 1.5 * steepest,
+            "⛔ Tame turned: a sample stepped {worst:.4}; the sine never steps more than {steepest:.4}"
+        );
+        // ⚠ And the part never went away. A sine is one resonance, so Tame
+        // brings it down, steadily, to where it leaves it; a period quieter
+        // than that is the part gone.
+        let periods: Vec<f64> = out[third..].chunks_exact(480).map(rms).collect();
+        let settled = *periods.last().expect("it ran");
+        assert!(settled > 0.01, "nothing was left of the sine: {settled:.4}");
+        for (index, level) in periods.iter().enumerate() {
+            assert!(
+                *level > 0.9 * settled,
+                "⛔ turned up from zero, the part dropped out: {level:.4} in period {index}, {settled:.4} once settled"
+            );
         }
     }
 

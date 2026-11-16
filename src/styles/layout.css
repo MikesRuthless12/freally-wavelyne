@@ -555,6 +555,25 @@
   border-top: 1px solid var(--chassis-edge);
 }
 
+/* ⛔ TASK-867: the compressor's Source picker sits as the strip's other pickers
+ * do (Heat's character, the input): in the middle, as wide as its own list.
+ * The block stretches what it holds, so without this it was as wide as the
+ * strip (`strip.fits.test.ts`). */
+.wavelyne-strip-comp > .wavelyne-strip-input {
+  align-self: center;
+}
+
+/* ⛔ TASK-867: Tame, under the compressor — a stage of its own, so a row of
+ * its own with the same rule above it, its one knob in the middle. */
+.wavelyne-strip-tame {
+  padding-top: var(--space-1);
+  border-top: 1px solid var(--chassis-edge);
+}
+
+.wavelyne-strip-tame > * {
+  grid-column: 1 / -1;
+}
+
 .wavelyne-strip-comp-head {
   display: flex;
   align-items: center;

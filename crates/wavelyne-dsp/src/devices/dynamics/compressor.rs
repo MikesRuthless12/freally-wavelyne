@@ -515,6 +515,87 @@ fn up_and_down_band(threshold_db: f64, ratio: f64, knee_db: f64) -> BandConfig {
     BandsConfig::up_and_down(threshold_db, ratio, knee_db, 0.0, 0.0).band[0]
 }
 
+/// ⛔⛔ **THE MIXER STRIP'S COMPRESSOR, BY WHAT IT IS COMPRESSING** — TASK-867 (the owner,
+/// 2026-11-14: *"comp has general, vocal, guitar, bass, synthesizer, drums"*).
+///
+/// The strip keeps its one compressor (`crate::strip`); a source is a way that compressor
+/// listens and moves, and each is one of this device's styles — its [`law`] is where the
+/// detection, the attack and the release come from, and the floor of the knee, so a style
+/// retuned here is retuned on the strip:
+///
+/// | source | this device's style | from its law |
+/// |---|---|---|
+/// | Vocal | Gentle | RMS; the attack and the release half as long again; a knee of 6 dB or more |
+/// | Guitar | the optical cell | the attack a quarter longer |
+/// | Bass | the slow optical cell | RMS; the attack three times as long; a knee of 18 dB |
+/// | Synth | Pure | RMS with peak safety; the knobs' own times |
+/// | Drums | the FET | a quarter of the attack; the release 0.7 as long |
+///
+/// Beside the law, each source has three numbers of its own: its knee (never under its
+/// style's floor), how much of the ratio knob it applies, and where its detector is
+/// high-passed, so what is not the instrument does not move the gain. ⚠ A source that hears
+/// RMS has its threshold lowered by what a sine's RMS sits under its peak (3.01 dB), so the
+/// same tone meets the same knob at the same place whatever the source.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct StripSource {
+    /// How the level is heard.
+    pub detection: Detection,
+    /// The attack, times the knob.
+    pub attack: f64,
+    /// The release, times the knob.
+    pub release: f64,
+    /// The knee, dB.
+    pub knee_db: f64,
+    /// The ratio knob's excess over 1:1, times this: under one is gentler than the knob
+    /// reads, over one is firmer.
+    pub ratio: f64,
+    /// Where the detector is high-passed, Hz.
+    pub sidechain_hz: f64,
+    /// Added to the threshold knob, dB.
+    pub threshold_offset_db: f64,
+}
+
+/// ⛔ What a sine's RMS sits under its peak, dB: `20·log10(1/√2)`.
+const RMS_UNDER_PEAK_DB: f64 = -3.010_299_956_639_812;
+
+/// ⛔ **The strip compressor's voicing for `source`** (1 Vocal, 2 Guitar, 3 Bass, 4 Synth,
+/// 5 Drums) — `None` for General and for anything else, which is the strip's own compressor
+/// as it always was.
+#[must_use]
+pub(crate) fn strip_source(source: usize) -> Option<StripSource> {
+    // (the style whose law it is; how it hears where the law leaves that to a control; its
+    // knee; how much of the ratio; where its detector is high-passed)
+    let (style, heard, knee_db, ratio, sidechain_hz) = match source {
+        // Levelled, never grabbed: slow, soft and a little gentler than the knob.
+        1 => (Style::Gentle, Detection::Rms, 9.0, 0.75, 120.0),
+        // The cell's slower attack keeps the pick.
+        2 => (Style::Opto, Detection::Rms, 6.0, 1.0, 80.0),
+        // The pluck gets through, the body is held firmly, and only the sub-bass under
+        // the lowest string is kept from the detector.
+        3 => (Style::SlowOpto, Detection::Rms, 18.0, 1.5, 30.0),
+        // A tight hold on plucks and sweeps: a hard knee, a little firmer.
+        4 => (Style::Pure, Detection::Hybrid, 3.0, 1.25, 40.0),
+        // Peaks caught at once and let go fast, on a hard knee: the punch.
+        5 => (Style::Fet, Detection::Peak, 2.0, 1.5, 60.0),
+        _ => return None,
+    };
+    let law = law(style, false);
+    let detection = law.detection.unwrap_or(heard);
+    Some(StripSource {
+        detection,
+        attack: law.attack,
+        release: law.release,
+        knee_db: f64::max(knee_db, law.min_knee),
+        ratio,
+        sidechain_hz,
+        threshold_offset_db: if matches!(detection, Detection::Rms) {
+            RMS_UNDER_PEAK_DB
+        } else {
+            0.0
+        },
+    })
+}
+
 /// ⛔ **The Voice style's ratio**, from the threshold: 2:1 at −18 dB, a step of 1 every 6 dB
 /// lower, between 1.5:1 and 8:1.
 #[must_use]

@@ -23,7 +23,12 @@ import { REDUCTION_REACH_DB } from '../devices/liveReadings';
 
 import { toDecibels } from './decibels';
 import { MixerRack } from './MixerRack';
-import { HEAT_CHARACTERS, heatCharacterAt } from './stripFx';
+import {
+  COMPRESSOR_SOURCES,
+  HEAT_CHARACTERS,
+  compressorSourceAt,
+  heatCharacterAt,
+} from './stripFx';
 
 import { idleSnapshot } from '../../test/snapshot';
 
@@ -462,6 +467,8 @@ describe('the knob grid folds away', () => {
     compressorReleaseMs: 150,
     compressorMakeupDb: 0,
     heatCharacter: 0,
+    compressorSource: 0,
+    tame: 0,
   };
 
   beforeEach(() => {
@@ -528,6 +535,8 @@ describe("the strip's knob grid", () => {
     compressorReleaseMs: 150,
     compressorMakeupDb: 0,
     heatCharacter: 0,
+    compressorSource: 0,
+    tame: 0,
   };
 
   it('draws the knobs, in order, each from the strip’s own value — Granular eighth (TASK-423)', () => {
@@ -551,9 +560,10 @@ describe("the strip's knob grid", () => {
     expect(screen.getByTestId('strip-granular-4')).toHaveAttribute('aria-valuetext', '50%');
     // its name at rest, under the cap, as Flipcopy's knob shows it
     expect(grid).toHaveTextContent(/Low.*Mid.*High.*Room.*Echo.*Heat.*Pitch Mod.*Granular/s);
-    // ⛔ Nine knobs on the strip with its pan, and the compressor's five under them.
+    // ⛔ Nine knobs on the strip with its pan, the compressor's five under
+    // them, and Tame under those (TASK-867).
     const strip4 = screen.getByTestId('strip-fx-4').closest('.wavelyne-strip');
-    expect(strip4?.querySelectorAll('.wavelyne-strip-fx [role="slider"]')).toHaveLength(13);
+    expect(strip4?.querySelectorAll('.wavelyne-strip-fx [role="slider"]')).toHaveLength(14);
     expect(screen.getByTestId('strip-pan-4')).toBeInTheDocument();
   });
 
@@ -687,6 +697,93 @@ describe("the strip's knob grid", () => {
     render(<MixerRack />);
     seed([strip({ id: 4, fx: { ...FX, heatCharacter: 99 } })]);
     expect(screen.getByTestId('strip-heatCharacter-4')).toHaveValue('4');
+  });
+
+  it('⛔ shows what the strip compressor is compressing, and posts a choice as a PROJECT operation (TASK-867)', async () => {
+    render(<MixerRack />);
+    seed([strip({ id: 4, fx: { ...FX, compressorSource: 3 } })]);
+    const picker = screen.getByTestId('strip-compressorSource-4');
+    // ⛔ The six, in the engine's order, and the strip's own one chosen.
+    expect([...picker.querySelectorAll('option')].map((option) => option.textContent)).toEqual([
+      'General',
+      'Vocal',
+      'Guitar',
+      'Bass',
+      'Synth',
+      'Drums',
+    ]);
+    expect(picker).toHaveValue('3');
+    expect(picker).toHaveAccessibleName(/compressor source/i);
+    // ⛔ It is the compressor's: in its block, under its switch, with a word
+    // above it a producer can read.
+    const block = screen.getByTestId('strip-comp-4');
+    expect(block).toContainElement(picker);
+    expect(block).toHaveTextContent(/Source/);
+    fireEvent.change(picker, { target: { value: '5' } });
+    await waitFor(() => {
+      expect(callBackend).toHaveBeenCalledWith(
+        'mixer_set_fx',
+        expect.objectContaining({ track: TRACK_A, field: 'compressorSource', value: 5 }),
+      );
+    });
+  });
+
+  it('⛔ names a source that is there, whatever value a project or a lane holds (TASK-867)', () => {
+    // ⚠ The engine's rule: rounded, and held to the list. A strip from before
+    // the sources has none, and is on General.
+    expect(COMPRESSOR_SOURCES).toHaveLength(6);
+    expect(compressorSourceAt(undefined)).toBe(0);
+    expect(compressorSourceAt(Number.NaN)).toBe(0);
+    expect(compressorSourceAt(-3)).toBe(0);
+    expect(compressorSourceAt(1.4)).toBe(1);
+    expect(compressorSourceAt(99)).toBe(5);
+    render(<MixerRack />);
+    seed([strip({ id: 4, fx: { ...FX, compressorSource: 99 } })]);
+    expect(screen.getByTestId('strip-compressorSource-4')).toHaveValue('5');
+  });
+
+  it('⛔ has a Tame knob of its own, off at rest, and posts a turn as a PROJECT operation (TASK-867)', async () => {
+    render(<MixerRack />);
+    seed([strip({ id: 4, name: 'Vox', fx: { ...FX, tame: 0.4 } })]);
+    const tame = screen.getByTestId('strip-tame-4');
+    expect(tame).toHaveAttribute('role', 'slider');
+    expect(tame).toHaveAccessibleName('Tame on Vox');
+    expect(tame).toHaveAttribute('aria-valuemin', '0');
+    expect(tame).toHaveAttribute('aria-valuemax', '1');
+    expect(tame).toHaveAttribute('aria-valuetext', '40%');
+    // ⛔ Its own row: not one of the compressor's knobs, whose switch does not
+    // govern it, and not in the effect grid, which it runs after.
+    expect(screen.getByTestId('strip-comp-4')).not.toContainElement(tame);
+    expect(screen.getByTestId('strip-fx-4')).not.toContainElement(tame);
+    expect(screen.getByTestId('strip-tame-row-4')).toHaveTextContent('Tame');
+    tame.focus();
+    fireEvent.keyDown(tame, { key: 'ArrowUp' });
+    await waitFor(() => {
+      expect(callBackend).toHaveBeenCalledWith(
+        'mixer_set_fx',
+        expect.objectContaining({ track: TRACK_A, field: 'tame' }),
+      );
+    });
+    const turn = callBackend.mock.calls.find(
+      ([command, args]) =>
+        command === 'mixer_set_fx' && (args as { field: string }).field === 'tame',
+    );
+    expect((turn?.[1] as { value: number }).value).toBeCloseTo(0.41, 5);
+  });
+
+  it('⛔ gives the master no source and no Tame: it has no compressor of its own (TASK-867)', () => {
+    render(<MixerRack />);
+    seed([strip({ id: 0, trackId: null, name: 'Master', kind: 'master', fx: FX })]);
+    expect(screen.queryByTestId('strip-compressorSource-0')).toBeNull();
+    expect(screen.queryByTestId('strip-tame-0')).toBeNull();
+  });
+
+  it('⛔ folds the source and Tame away with the knobs (TASK-867)', () => {
+    usePreferences.getState().update({ mixerKnobs: false });
+    render(<MixerRack />);
+    seed([strip({ id: 4, fx: FX })]);
+    expect(screen.queryByTestId('strip-compressorSource-4')).toBeNull();
+    expect(screen.queryByTestId('strip-tame-4')).toBeNull();
   });
 
   it('⛔ folds the character picker away with the knobs (TASK-864)', () => {

@@ -3987,7 +3987,9 @@
       "compressorAttackMs": "Атака компресора",
       "compressorReleaseMs": "Відновлення компресора",
       "compressorMakeupDb": "Компенсація компресора",
-      "heatCharacter": "Характер жару"
+      "heatCharacter": "Характер жару",
+      "compressorSource": "Джерело компресора",
+      "tame": "Приборкання"
     },
     "pitchCents": "Центи",
     "pitchClear": "Прибрати зсуви висоти",
@@ -4529,7 +4531,8 @@
       "heat": "Жар",
       "pitchMod": "Мод. висоти",
       "granular": "Гранули",
-      "pan": "Панорама"
+      "pan": "Панорама",
+      "tame": "Приборкання"
     },
     "comp": {
       "on": "{{channel}}: компресор увімк. або вимк.",
@@ -4538,7 +4541,9 @@
       "ratio": "Співвідношення",
       "attack": "Атака",
       "release": "Відновлення",
-      "makeup": "Компенсація"
+      "makeup": "Компенсація",
+      "source": "Джерело",
+      "sourceFor": "Джерело компресора доріжки {{channel}}"
     },
     "knobFor": "{{knob}} — {{channel}}",
     "knobs": "Ручки",
@@ -4573,7 +4578,15 @@
     "vuReferenceHint": "Рівень, якому відповідає 0 VU, у dBFS: синусоїдальний тон із таким піком показує 0 VU.",
     "vuFor": "Індикатор VU доріжки {{channel}}",
     "vuReading": "{{value}} VU",
-    "vuUnder": "Нижче −20 VU"
+    "vuUnder": "Нижче −20 VU",
+    "compSource": {
+      "general": "Загальний",
+      "vocal": "Вокал",
+      "guitar": "Гітара",
+      "bass": "Бас",
+      "synth": "Синтезатор",
+      "drums": "Ударні"
+    }
   },
   "op": {
     "addClip": "Додавання кліпу",

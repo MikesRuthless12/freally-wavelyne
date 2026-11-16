@@ -3969,7 +3969,9 @@
       "compressorAttackMs": "컴프레서 어택",
       "compressorReleaseMs": "컴프레서 릴리스",
       "compressorMakeupDb": "컴프레서 메이크업",
-      "heatCharacter": "히트 캐릭터"
+      "heatCharacter": "히트 캐릭터",
+      "compressorSource": "컴프레서 소스",
+      "tame": "테임"
     },
     "pitchCents": "센트",
     "pitchClear": "피치 이동 지우기",
@@ -4496,7 +4498,8 @@
       "heat": "히트",
       "pitchMod": "피치 모드",
       "granular": "그래뉼러",
-      "pan": "팬"
+      "pan": "팬",
+      "tame": "테임"
     },
     "comp": {
       "on": "{{channel}}: 컴프레서 켜기/끄기",
@@ -4505,7 +4508,9 @@
       "ratio": "레이쇼",
       "attack": "어택",
       "release": "릴리스",
-      "makeup": "메이크업"
+      "makeup": "메이크업",
+      "source": "소스",
+      "sourceFor": "{{channel}} 컴프레서 소스"
     },
     "knobFor": "{{channel}}의 {{knob}}",
     "knobs": "노브",
@@ -4540,7 +4545,15 @@
     "vuReferenceHint": "0 VU가 나타내는 레벨(dBFS)입니다. 피크가 이 값인 사인파가 0 VU를 가리킵니다.",
     "vuFor": "{{channel}} VU 미터",
     "vuReading": "{{value}} VU",
-    "vuUnder": "−20 VU 미만"
+    "vuUnder": "−20 VU 미만",
+    "compSource": {
+      "general": "일반",
+      "vocal": "보컬",
+      "guitar": "기타",
+      "bass": "베이스",
+      "synth": "신스",
+      "drums": "드럼"
+    }
   },
   "op": {
     "addClip": "클립 추가",

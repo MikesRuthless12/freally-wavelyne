@@ -3969,7 +3969,9 @@
       "compressorAttackMs": "Serangan kompresor",
       "compressorReleaseMs": "Lepas kompresor",
       "compressorMakeupDb": "Kompensasi kompresor",
-      "heatCharacter": "Karakter panas"
+      "heatCharacter": "Karakter panas",
+      "compressorSource": "Sumber kompresor",
+      "tame": "Jinakkan"
     },
     "pitchCents": "Sen",
     "pitchClear": "Hapus pergeseran nada",
@@ -4496,7 +4498,8 @@
       "heat": "Panas",
       "pitchMod": "Mod. nada",
       "granular": "Granular",
-      "pan": "Panorama"
+      "pan": "Panorama",
+      "tame": "Jinakkan"
     },
     "comp": {
       "on": "{{channel}}: kompresor nyala atau mati",
@@ -4505,7 +4508,9 @@
       "ratio": "Rasio",
       "attack": "Serangan",
       "release": "Lepas",
-      "makeup": "Kompensasi"
+      "makeup": "Kompensasi",
+      "source": "Sumber",
+      "sourceFor": "Sumber kompresor {{channel}}"
     },
     "knobFor": "{{knob}} untuk {{channel}}",
     "knobs": "Kenop",
@@ -4540,7 +4545,15 @@
     "vuReferenceHint": "Level yang diwakili 0 VU, dalam dBFS: nada sinus dengan puncak di sana terbaca 0 VU.",
     "vuFor": "Meter VU {{channel}}",
     "vuReading": "{{value}} VU",
-    "vuUnder": "Di bawah −20 VU"
+    "vuUnder": "Di bawah −20 VU",
+    "compSource": {
+      "general": "Umum",
+      "vocal": "Vokal",
+      "guitar": "Gitar",
+      "bass": "Bass",
+      "synth": "Synthesizer",
+      "drums": "Drum"
+    }
   },
   "op": {
     "addClip": "Tambah klip",

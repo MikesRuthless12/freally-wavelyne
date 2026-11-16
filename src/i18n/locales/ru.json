@@ -3987,7 +3987,9 @@
       "compressorAttackMs": "Атака компрессора",
       "compressorReleaseMs": "Восстановление компрессора",
       "compressorMakeupDb": "Компенсация компрессора",
-      "heatCharacter": "Характер жара"
+      "heatCharacter": "Характер жара",
+      "compressorSource": "Источник компрессора",
+      "tame": "Усмирение"
     },
     "pitchCents": "Центы",
     "pitchClear": "Убрать сдвиги высоты",
@@ -4529,7 +4531,8 @@
       "heat": "Жар",
       "pitchMod": "Мод. высоты",
       "granular": "Гранулы",
-      "pan": "Панорама"
+      "pan": "Панорама",
+      "tame": "Усмирение"
     },
     "comp": {
       "on": "{{channel}}: компрессор вкл. или выкл.",
@@ -4538,7 +4541,9 @@
       "ratio": "Отношение",
       "attack": "Атака",
       "release": "Восстановление",
-      "makeup": "Компенсация"
+      "makeup": "Компенсация",
+      "source": "Источник",
+      "sourceFor": "Источник компрессора дорожки {{channel}}"
     },
     "knobFor": "{{knob}} — {{channel}}",
     "knobs": "Ручки",
@@ -4573,7 +4578,15 @@
     "vuReferenceHint": "Уровень, которому соответствует 0 VU, в dBFS: синусоидальный тон с таким пиком показывает 0 VU.",
     "vuFor": "Индикатор VU дорожки {{channel}}",
     "vuReading": "{{value}} VU",
-    "vuUnder": "Ниже −20 VU"
+    "vuUnder": "Ниже −20 VU",
+    "compSource": {
+      "general": "Общий",
+      "vocal": "Вокал",
+      "guitar": "Гитара",
+      "bass": "Бас",
+      "synth": "Синтезатор",
+      "drums": "Ударные"
+    }
   },
   "op": {
     "addClip": "Добавление клипа",

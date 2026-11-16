@@ -3346,11 +3346,19 @@ fn the_interface_sounds_allocate_nothing_and_free_nothing() {
 /// control the swap never moves (`param_is_realtime`), since choosing Tape,
 /// Tube or Clip builds that device. Chosen off the thread, every block
 /// through the device and every Heat move after it is under the counter too.
+///
+/// ⛔ **And Tame's** (TASK-867): its first move off zero builds `Wavelyne
+/// Resonance`, so that one move is the swap's to refuse too. Built off the
+/// thread, every block through it is under the counter: Tame turned, left at
+/// zero until its engine rests, turned up again from cold, and a reset.
 #[test]
 fn the_strip_effects_allocate_nothing_on_the_audio_thread() {
     use wavelyne_audio::mixer::{ChannelKind, Mixer};
     use wavelyne_dsp::device::{Block as DeviceBlock, Context, StockDevice};
-    use wavelyne_dsp::strip::{Character, StripFx, StripKnobs, HEAT, HEAT_CHARACTER, PARAMS};
+    use wavelyne_dsp::strip::{
+        Character, StripFx, StripKnobs, COMPRESSOR_ON, COMPRESSOR_SOURCE, HEAT, HEAT_CHARACTER,
+        PARAMS, TAME,
+    };
 
     // ── A knob, moved where the swap moves it ───────────────────────────────
     let mut strip = StripFx::new(48_000.0, 512);
@@ -3358,11 +3366,12 @@ fn the_strip_effects_allocate_nothing_on_the_audio_thread() {
         .filter(|&index| strip.param_is_realtime(index))
         .collect();
     assert_eq!(
-        live.len() + 1,
+        live.len() + 2,
         PARAMS.len(),
-        "only Heat's character stays off the audio thread"
+        "only Heat's character and Tame's first move off zero stay off the audio thread"
     );
     assert!(!strip.param_is_realtime(HEAT_CHARACTER));
+    assert!(!strip.param_is_realtime(TAME));
     let ((), counted) = armed(|| {
         for &index in &live {
             let param = &PARAMS[index];
@@ -3461,6 +3470,59 @@ fn the_strip_effects_allocate_nothing_on_the_audio_thread() {
         assert!(
             counted.is_clean(),
             "⛔ {character:?}: the strip's engine allocated {} and freed {} on the audio thread",
+            counted.allocations,
+            counted.deallocations
+        );
+    }
+
+    // ── TASK-867: Tame's engine, built off the thread ───────────────────────
+    {
+        let mut strip = StripFx::new(48_000.0, 512);
+        // ⚠ Here, uncounted: Tame's first move off zero is where the graph
+        // builds a strip, and it builds the device.
+        strip.set_param(TAME, 0.4);
+        strip.settle();
+        assert!(strip.latency_samples() > 0, "Tame built no device");
+        assert!(
+            strip.param_is_realtime(TAME),
+            "with its engine here, Tame is a knob like any other"
+        );
+        let mut samples = vec![0.25_f64; 512 * 2];
+        let mut blocks = |strip: &mut StripFx, count: usize| {
+            for _ in 0..count {
+                samples.fill(0.25);
+                process(strip, &mut samples);
+            }
+        };
+        let ((), counted) = armed(|| {
+            blocks(&mut strip, 8);
+            for &index in &live {
+                let param = &PARAMS[index];
+                for value in [param.min, param.max, param.default, f64::NAN] {
+                    strip.set_param(index, value);
+                }
+            }
+            // Every source chosen on a compressor that is running.
+            strip.set_param(COMPRESSOR_ON, 1.0);
+            for source in 0..6 {
+                strip.set_param(COMPRESSOR_SOURCE, f64::from(source));
+                blocks(&mut strip, 2);
+            }
+            // Tame up, down to zero until its engine rests, and up from cold.
+            strip.set_param(TAME, 1.0);
+            blocks(&mut strip, 16);
+            strip.set_param(TAME, 0.0);
+            blocks(&mut strip, 64);
+            strip.set_param(TAME, 0.6);
+            blocks(&mut strip, 16);
+            strip.reset();
+            strip.set_param(TAME, 1.0);
+            blocks(&mut strip, 4);
+            let _ = strip.latency_samples();
+        });
+        assert!(
+            counted.is_clean(),
+            "⛔ Tame's engine allocated {} and freed {} on the audio thread",
             counted.allocations,
             counted.deallocations
         );

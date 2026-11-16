@@ -3975,7 +3975,9 @@
       "compressorAttackMs": "Compressor-attack",
       "compressorReleaseMs": "Compressor-release",
       "compressorMakeupDb": "Compressorcompensatie",
-      "heatCharacter": "Hittekarakter"
+      "heatCharacter": "Hittekarakter",
+      "compressorSource": "Compressorbron",
+      "tame": "Temmen"
     },
     "pitchCents": "Cent",
     "pitchClear": "Toonhoogteverschuivingen wissen",
@@ -4507,7 +4509,8 @@
       "heat": "Hitte",
       "pitchMod": "Toonhoogtemod.",
       "granular": "Granulair",
-      "pan": "Balans"
+      "pan": "Balans",
+      "tame": "Temmen"
     },
     "comp": {
       "on": "{{channel}}: compressor aan of uit",
@@ -4516,7 +4519,9 @@
       "ratio": "Ratio",
       "attack": "Attack",
       "release": "Release",
-      "makeup": "Compensatie"
+      "makeup": "Compensatie",
+      "source": "Bron",
+      "sourceFor": "Compressorbron van {{channel}}"
     },
     "knobFor": "{{knob}} van {{channel}}",
     "knobs": "Knoppen",
@@ -4551,7 +4556,15 @@
     "vuReferenceHint": "Het niveau waar 0 VU voor staat, in dBFS: een sinustoon met die piek wijst 0 VU aan.",
     "vuFor": "VU-meter van {{channel}}",
     "vuReading": "{{value}} VU",
-    "vuUnder": "Onder −20 VU"
+    "vuUnder": "Onder −20 VU",
+    "compSource": {
+      "general": "Algemeen",
+      "vocal": "Vocaal",
+      "guitar": "Gitaar",
+      "bass": "Bas",
+      "synth": "Synthesizer",
+      "drums": "Drums"
+    }
   },
   "op": {
     "addClip": "Clip toevoegen",

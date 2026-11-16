@@ -124,6 +124,19 @@ pub(crate) mod controls {
     pub(crate) const COUNT: usize = BYPASS + 1;
 }
 
+/// ⛔⛔ **THE DEVICE AS THE MIXER STRIP'S TAME RUNS IT** — TASK-867 (the owner, 2026-11-14:
+/// *"tame - resonator for harsh frequencies"*): this device in its **Smooth** mode, at its
+/// defaults, cutting as much of a ringing resonance as the strip's knob says — its whole
+/// travel is Amount from nothing to 100 %. ⚠ The Mix stays all the way in: the strip fades
+/// the device in and out against its own dry side, as late as the device is
+/// (`StripFx::tame_block`).
+pub(crate) fn strip_voicing(tame: f64) -> [(usize, f64); 2] {
+    [
+        (controls::MODE, 0.0),
+        (controls::AMOUNT, 100.0 * tame.clamp(0.0, 1.0)),
+    ]
+}
+
 /// ⛔⛔ **WHERE EACH OF RESONANCE'S READINGS SITS** in the eight [`StockDevice::readings`] hands
 /// over — the one place their order is written, for the face (TASK-635) to read by name.
 pub mod reading {

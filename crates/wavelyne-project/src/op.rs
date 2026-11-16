@@ -392,6 +392,11 @@ pub enum TrackField {
     /// ⛔ Heat's character, 0 to 4 — TASK-864. ⚠ A choice, not a drag: one undo
     /// press per choice, never coalesced.
     HeatCharacter,
+    /// The strip compressor's source, 0 to 5 (TASK-867). A choice, as Heat's
+    /// character is.
+    CompressorSource,
+    /// Tame, 0 to 1 (TASK-867).
+    Tame,
 }
 
 impl TrackField {
@@ -416,6 +421,8 @@ impl TrackField {
             Self::CompressorReleaseMs => Some(StripFxField::CompressorReleaseMs),
             Self::CompressorMakeupDb => Some(StripFxField::CompressorMakeupDb),
             Self::HeatCharacter => Some(StripFxField::HeatCharacter),
+            Self::CompressorSource => Some(StripFxField::CompressorSource),
+            Self::Tame => Some(StripFxField::Tame),
             Self::Name
             | Self::Color
             | Self::Height
@@ -457,6 +464,8 @@ impl crate::track::StripFxField {
             Self::CompressorReleaseMs => TrackField::CompressorReleaseMs,
             Self::CompressorMakeupDb => TrackField::CompressorMakeupDb,
             Self::HeatCharacter => TrackField::HeatCharacter,
+            Self::CompressorSource => TrackField::CompressorSource,
+            Self::Tame => TrackField::Tame,
         }
     }
 }
@@ -909,7 +918,10 @@ impl Target {
                     | TrackField::CompressorRatio
                     | TrackField::CompressorAttackMs
                     | TrackField::CompressorReleaseMs
-                    | TrackField::CompressorMakeupDb,
+                    | TrackField::CompressorMakeupDb
+                    // ⛔ TASK-867: Tame is a knob. The compressor's source is a
+                    // choice, like Heat's character: each its own undo step.
+                    | TrackField::Tame,
                 ..
             } | Self::DeviceParam { .. }
                 // ⚠ R3: only ever the first frame of a knob drag — see the variant.

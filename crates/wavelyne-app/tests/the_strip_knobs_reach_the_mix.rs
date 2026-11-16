@@ -198,6 +198,12 @@ fn every_knob_lands_on_the_engines_index_for_it() {
             StripFxField::HeatCharacter,
             wavelyne_dsp::strip::HEAT_CHARACTER,
         ),
+        // ⛔ TASK-867: the compressor's source, and Tame.
+        (
+            StripFxField::CompressorSource,
+            wavelyne_dsp::strip::COMPRESSOR_SOURCE,
+        ),
+        (StripFxField::Tame, wavelyne_dsp::strip::TAME),
     ] {
         let mut fx = StripFx::default();
         *knob.slot(&mut fx) = 0.5;

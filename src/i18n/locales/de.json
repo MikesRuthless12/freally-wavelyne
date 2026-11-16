@@ -3975,7 +3975,9 @@
       "compressorAttackMs": "Kompressor-Attack",
       "compressorReleaseMs": "Kompressor-Release",
       "compressorMakeupDb": "Kompressor-Aufholen",
-      "heatCharacter": "Hitze-Charakter"
+      "heatCharacter": "Hitze-Charakter",
+      "compressorSource": "Kompressor-Quelle",
+      "tame": "Zähmen"
     },
     "pitchCents": "Cent",
     "pitchClear": "Tonhöhenänderungen entfernen",
@@ -4507,7 +4509,8 @@
       "heat": "Hitze",
       "pitchMod": "Tonhöhenmod.",
       "granular": "Granular",
-      "pan": "Panorama"
+      "pan": "Panorama",
+      "tame": "Zähmen"
     },
     "comp": {
       "on": "{{channel}}: Kompressor an oder aus",
@@ -4516,7 +4519,9 @@
       "ratio": "Ratio",
       "attack": "Attack",
       "release": "Release",
-      "makeup": "Aufholen"
+      "makeup": "Aufholen",
+      "source": "Quelle",
+      "sourceFor": "Kompressor-Quelle von {{channel}}"
     },
     "knobFor": "{{knob}} für {{channel}}",
     "knobs": "Regler",
@@ -4551,7 +4556,15 @@
     "vuReferenceHint": "Der Pegel, für den 0 VU steht, in dBFS: Ein Sinuston mit diesem Spitzenpegel zeigt 0 VU.",
     "vuFor": "VU-Anzeige von {{channel}}",
     "vuReading": "{{value}} VU",
-    "vuUnder": "Unter −20 VU"
+    "vuUnder": "Unter −20 VU",
+    "compSource": {
+      "general": "Allgemein",
+      "vocal": "Gesang",
+      "guitar": "Gitarre",
+      "bass": "Bass",
+      "synth": "Synthesizer",
+      "drums": "Drums"
+    }
   },
   "op": {
     "addClip": "Clip hinzufügen",

@@ -59,12 +59,13 @@ fn fx(project: &Project, track: TrackId) -> StripFx {
     }
 }
 
-/// ⛔ **The two that are pressed, not dragged**: the compressor's switch
-/// (TASK-423) and Heat's character (TASK-864). Each press is its own decision.
+/// ⛔ **The three that are pressed, not dragged**: the compressor's switch
+/// (TASK-423), Heat's character (TASK-864) and the compressor's source
+/// (TASK-867). Each press is its own decision.
 fn pressed(knob: StripFxField) -> bool {
     matches!(
         knob,
-        StripFxField::CompressorOn | StripFxField::HeatCharacter
+        StripFxField::CompressorOn | StripFxField::HeatCharacter | StripFxField::CompressorSource
     )
 }
 
@@ -199,6 +200,80 @@ fn the_compressor_switch_is_one_press_a_press() {
     assert!(fx(&project, track).compressor_on == 0.0, "one press undone");
     let _ = history.undo(&mut project, author, 21);
     assert!((fx(&project, track).compressor_on - 1.0).abs() < f32::EPSILON);
+}
+
+/// ⛔ **The compressor's source: each choice its own undo step** — TASK-867.
+/// Vocal, then Drums, then Bass is three choices, and three presses of undo
+/// take them back one at a time, to the General every strip starts on. It
+/// lands on its own field, and it survives a save.
+#[test]
+fn the_compressors_source_is_one_press_a_choice() {
+    let (mut project, mut history, author, track) = a_session();
+    assert!(
+        fx(&project, track).compressor_source == 0.0,
+        "a new strip's compressor is on General"
+    );
+    for (at, value) in [(10, 1.0), (11, 5.0), (12, 3.0)] {
+        history.observe(&commit(
+            &mut project,
+            ops::set_track_fx(track, StripFxField::CompressorSource, value),
+            at,
+        ));
+    }
+    let held = fx(&project, track);
+    assert!((held.compressor_source - 3.0).abs() < f32::EPSILON);
+    for other in StripFxField::ALL
+        .iter()
+        .filter(|other| **other != StripFxField::CompressorSource)
+    {
+        assert!(
+            other.get(&held) == other.default_value(),
+            "the source also moved {other:?}"
+        );
+    }
+    assert_eq!(history.undo_depth(author), 4, "the add and three choices");
+
+    // ⚠ Saved and read back as chosen.
+    let bytes = file::to_bytes(&project, &serde_json::Map::new());
+    let reopened = match file::from_bytes(&bytes) {
+        Ok(opened) => opened,
+        Err(error) => panic!("the saved project did not open: {error}"),
+    };
+    assert!((fx(&reopened.project, track).compressor_source - 3.0).abs() < f32::EPSILON);
+
+    let _ = history.undo(&mut project, author, 20);
+    assert!((fx(&project, track).compressor_source - 5.0).abs() < f32::EPSILON);
+    let _ = history.undo(&mut project, author, 21);
+    assert!((fx(&project, track).compressor_source - 1.0).abs() < f32::EPSILON);
+    let _ = history.undo(&mut project, author, 22);
+    assert!(fx(&project, track).compressor_source == 0.0);
+}
+
+/// ⛔ **A strip written before the sources and Tame opens on General with Tame
+/// off** — TASK-867, the roadmap's *General nulls against an old project*: the
+/// two fields are absent from every file written before them, and absent
+/// means the compressor it always was and no engine.
+#[test]
+fn a_strip_from_before_the_sources_opens_on_general_with_tame_off() {
+    let mut written = match serde_json::to_value(StripFx {
+        compressor_on: 1.0,
+        heat: 0.4,
+        ..StripFx::default()
+    }) {
+        Ok(serde_json::Value::Object(fields)) => fields,
+        other => panic!("a strip is written as an object: {other:?}"),
+    };
+    assert!(written.remove("compressorSource").is_some());
+    assert!(written.remove("tame").is_some());
+    let old: StripFx = match serde_json::from_value(serde_json::Value::Object(written)) {
+        Ok(fx) => fx,
+        Err(error) => panic!("an old strip did not open: {error}"),
+    };
+    assert!(old.compressor_source == 0.0 && old.tame == 0.0);
+    assert!(old.compressor_on == 1.0 && (old.heat - 0.4).abs() < f32::EPSILON);
+    // ⚠ And the travel is the six sources, and Tame's whole knob.
+    assert_eq!(StripFxField::CompressorSource.range(), (0.0, 5.0));
+    assert_eq!(StripFxField::Tame.range(), (0.0, 1.0));
 }
 
 /// ⛔ **Heat's character: each choice its own undo step** — TASK-864. Tape,

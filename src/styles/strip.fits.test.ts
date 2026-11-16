@@ -221,4 +221,13 @@ describe('the channel strip fits its own controls', () => {
         `${widest}px of ${content}px used`,
     );
   });
+
+  it('⛔ sits the compressor’s Source picker as the strip’s other pickers sit: in the middle, at its own width (TASK-867)', () => {
+    // ⚠ The strip centres what it holds, which is how Heat's character and the
+    // input picker sit. The compressor's block stretches what it holds, so a
+    // picker in it was as wide as the strip while the two beside it were not
+    // (seen in the release window, build 9).
+    expect(rule('.wavelyne-strip', 'align-items')).toBe('center');
+    expect(rule('.wavelyne-strip-comp > .wavelyne-strip-input', 'align-self')).toBe('center');
+  });
 });
