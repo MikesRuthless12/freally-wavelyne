@@ -10,8 +10,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '../../i18n';
 
 import { callBackend } from '../../lib/backend';
+import { resetFaceAsks } from '../../state/faceAsk';
+import { resetFaces } from '../../state/faces';
 import { usePanels } from '../../state/panels';
 import { panelParam } from '../../test/devices';
+import { pass, startFacesClock, stopFacesClock } from '../../test/facesClock';
 import { multibandBands, octavesOf, shaperBands, UP_AND_DOWN_CORNERS } from './bandLayout';
 import { BandMap, FaceControl, LevelMeter } from './faceParts';
 import { dbText, READINGS_POLL_MS, readingAt, useDeviceReadings } from './faceReadings';
@@ -33,8 +36,10 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  resetFaceAsks();
+  resetFaces();
   vi.clearAllMocks();
-  vi.useRealTimers();
+  stopFacesClock();
 });
 
 describe('⛔ FaceControl: each control drawn as what it is', () => {
@@ -149,19 +154,20 @@ describe('⛔ FaceControl: each control drawn as what it is', () => {
 
 describe('⛔ the device’s own readings', () => {
   it('reads `device_readings` while shown, again every poll, and is nothing until answered', async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
+    // ⚠ The readings ride the faces' one loop (`state/faceAsk.ts`, TASK-679D), so the clock a
+    // poll waits on is the loop's.
+    startFacesClock();
     let answer: unknown = undefined;
     vi.mocked(callBackend).mockImplementation(() => Promise.resolve(answer as never));
     const { result } = renderHook(() => useDeviceReadings('dev1'));
     await settle();
     expect(callBackend).toHaveBeenCalledWith('device_readings', { device: 'dev1' });
     expect(result.current).toBeNull();
+    const asked = vi.mocked(callBackend).mock.calls.length;
     answer = [-3, null, 1];
-    await act(async () => {
-      vi.advanceTimersByTime(READINGS_POLL_MS);
-      await Promise.resolve();
-    });
-    await settle();
+    // ⚠ One poll and the frame it rides.
+    await pass(READINGS_POLL_MS + 34);
+    expect(vi.mocked(callBackend).mock.calls.length).toBeGreaterThan(asked);
     expect(result.current?.[0]).toBe(-3);
     // ⚠ A value the engine could not make a number of is nothing, never a zero.
     expect(Number.isNaN(result.current?.[1])).toBe(true);

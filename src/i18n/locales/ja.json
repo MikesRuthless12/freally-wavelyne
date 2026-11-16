@@ -5064,7 +5064,11 @@
       "cpuDescription": "Wavelyne が使うプロセッサの割合と、マシン全体の割合。",
       "ram": "メモリの値",
       "ramDescription": "Wavelyne のメモリと、マシンの使用中・搭載メモリ。"
-    }
+    },
+    "frameRate": "フレームレート",
+    "frameRateDescription": "メーター、針、再生ヘッドを描き直す頻度です。60 fps は高速なディスプレイで負荷が軽くなり、「ディスプレイのレート」は画面に合わせます。",
+    "frameRateSixty": "60 fps",
+    "frameRateDisplay": "ディスプレイのレート"
   },
   "shortcuts": {
     "app": {

@@ -5064,7 +5064,11 @@
       "cpuDescription": "Wavelyne 占用的处理器份额，与整台机器相比。",
       "ram": "内存数值",
       "ramDescription": "Wavelyne 的内存，与机器已用和已安装的内存相比。"
-    }
+    },
+    "frameRate": "帧率",
+    "frameRateDescription": "电平表、指针和播放头重绘的频率。60 fps 在高刷新率屏幕上更省资源；“屏幕刷新率”跟随你的屏幕。",
+    "frameRateSixty": "60 fps",
+    "frameRateDisplay": "屏幕刷新率"
   },
   "shortcuts": {
     "app": {

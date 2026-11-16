@@ -14,7 +14,7 @@ import { useEffect } from 'react';
 import { create } from 'zustand';
 
 import type { ShaperPoint } from '../../../bindings/ShaperPoint';
-import { callBackend } from '../../../lib/backend';
+import { watchAnswer } from '../../../state/faceAsk';
 import { showFace } from '../../../state/faces';
 
 /** ⛔ Where each reading sits — `shaper::reading`. */
@@ -69,32 +69,57 @@ function hold(device: string, live: ShaperLive | null): void {
   });
 }
 
+/** ⚠ When each device's readings last landed (`performance.now()`), for the scope's gaps. */
+const landedAt = new Map<string, number>();
+
+/**
+ * ⛔ **The scope's past with one more answer on it.** The scope is a strip of time, one point
+ * each [[READ_EVERY_MS]]. ⛔ TASK-679D: a still session is asked once a second, not twenty times,
+ * so an answer can land a second after the last; the points between are the last reading again
+ * (it was not changing, or the ask would have been back at its rate), and the strip stays a strip
+ * of time.
+ */
+export function scopeAfter(
+  held: ShaperLive | undefined,
+  next: readonly number[],
+  elapsedMs: number,
+): readonly (readonly number[])[] {
+  if (held === undefined) return [next];
+  const missed = Math.min(SCOPE_KEPT, Math.max(0, Math.round(elapsedMs / READ_EVERY_MS) - 1));
+  const gap = Array.from({ length: missed }, () => held.now);
+  return [...held.past, ...gap, next].slice(-SCOPE_KEPT);
+}
+
 /**
  * ⛔ **Reads `device`'s readings while the face is mounted** into [[useShaperLive]]. ⚠ Subscribes
  * to nothing itself, so the face that mounts it is not drawn again by it.
+ *
+ * ⛔ TASK-679D: asked through `state/faceAsk.ts` (the one ask every face shares), every
+ * [[READ_EVERY_MS]] while the readings change and once a second while they do not, never in a
+ * hidden window. It hears each answer, the same or not: the scope is a trace of time.
  */
 export function useShaperReadings(device: string): void {
   useEffect(() => {
-    let current = true;
-    let asking = false;
     // ⚠ Shown for as long as this face is — the engine copies a device's readings only then.
     const release = showFace(device, 0);
-    const read = () => {
-      if (asking) return;
-      asking = true;
-      void callBackend<number[] | null>('device_readings', { device }).then((next) => {
-        asking = false;
-        if (!current || next === undefined || next === null) return;
+    const stop = watchAnswer<number[]>(
+      'device_readings',
+      { device },
+      READ_EVERY_MS,
+      (next) => {
+        if (next === null) return;
+        const now = performance.now();
         const held = useShaperLive.getState().byDevice[device];
-        hold(device, { now: next, past: [...(held?.past ?? []), next].slice(-SCOPE_KEPT) });
-      });
-    };
-    read();
-    const timer = setInterval(read, READ_EVERY_MS);
+        const past = scopeAfter(held, next, now - (landedAt.get(device) ?? now));
+        landedAt.set(device, now);
+        hold(device, { now: next, past });
+      },
+      { each: true },
+    );
     return () => {
-      current = false;
-      clearInterval(timer);
+      stop();
       release();
+      landedAt.delete(device);
       hold(device, null);
     };
   }, [device]);

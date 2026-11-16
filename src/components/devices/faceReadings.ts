@@ -5,56 +5,37 @@
  * face writes a level. ⚠ Apart from the components, so each is tested alone.
  */
 
-import { useEffect, useState } from 'react';
+import { useMemo } from 'react';
 
-import { callBackend } from '../../lib/backend';
-import { isPanelAwake } from '../../state/panels';
+import { useAnswer } from '../../state/faceAsk';
 
 /** ⛔ How often a shown face reads its device's own readings, in milliseconds. */
 export const READINGS_POLL_MS = 100;
 
-/** ⚠ Two readings the same, so a face that hears nothing new is not drawn again. */
-function same(a: readonly number[] | null, b: readonly number[] | null): boolean {
-  if (a === null || b === null) return a === b;
-  return a.length === b.length && a.every((value, at) => Object.is(value, b[at]));
-}
-
 /**
- * ⛔⛔ **THE DEVICE'S OWN READINGS, LIVE** — `device_readings`, every [[READINGS_POLL_MS]] while
- * the face is mounted and its window awake. `null` until the engine answers, with no engine, and
- * while the device's face is not shown: the face then draws nothing from them. ⚠ A value the
- * engine could not make a number of arrives as `NaN`, which every face draws as nothing.
+ * ⛔⛔ **THE DEVICE'S OWN READINGS, LIVE** — `device_readings` while the face is mounted and its
+ * window awake, asked through `state/faceAsk.ts` (TASK-679D): every `everyMs` while they change,
+ * once a second while they do not, one ask for however many faces show the device, and a face
+ * drawn again only when they differ. `null` until the engine answers, with no engine, and while
+ * the device's face is not shown: the face then draws nothing from them. ⚠ A value the engine
+ * could not make a number of arrives as `NaN`, which every face draws as nothing.
  */
-export function useDeviceReadings(device: string | undefined): readonly number[] | null {
-  const [readings, setReadings] = useState<readonly number[] | null>(null);
-  useEffect(() => {
-    setReadings(null);
-    if (device === undefined) return undefined;
-    let current = true;
-    let asking = false;
-    const read = () => {
-      if (asking || !isPanelAwake()) return;
-      asking = true;
-      void callBackend<readonly (number | null)[] | null>('device_readings', { device }).then(
-        (next) => {
-          asking = false;
-          if (!current || next === undefined) return;
-          const values =
-            next === null
-              ? null
-              : next.map((value) => (typeof value === 'number' ? value : Number.NaN));
-          setReadings((before) => (same(before, values) ? before : values));
-        },
-      );
-    };
-    read();
-    const timer = setInterval(read, READINGS_POLL_MS);
-    return () => {
-      current = false;
-      clearInterval(timer);
-    };
-  }, [device]);
-  return readings;
+export function useDeviceReadings(
+  device: string | undefined,
+  everyMs: number = READINGS_POLL_MS,
+): readonly number[] | null {
+  const answer = useAnswer<readonly (number | null)[]>(
+    'device_readings',
+    device === undefined ? null : { device },
+    everyMs,
+  );
+  return useMemo(
+    () =>
+      answer === null
+        ? null
+        : answer.map((value) => (typeof value === 'number' ? value : Number.NaN)),
+    [answer],
+  );
 }
 
 /** One reading by its slot, or `null` for none (no readings yet, or not a number). */

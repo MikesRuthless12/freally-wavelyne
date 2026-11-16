@@ -40,6 +40,7 @@ import { wakeFrameLoops } from '../lib/paintGate';
 import { readClock } from '../lib/readClock';
 import { isPanelAwake } from './panels';
 import { pushTakePeak } from './takeScope';
+import { cancelFrame, requestFrame } from '../lib/frameClock';
 
 interface MeterState {
   /** The most recent snapshot, or `null` before the first read succeeds. */
@@ -160,7 +161,7 @@ export function quietSince(now: MeterSnapshot, before: MeterSnapshot | null): bo
 /** ⚠ The next read: on a frame, or — a quiet session — on the slow timer. */
 function schedule(): void {
   if (quiet >= QUIET_FRAMES) slow = setTimeout(tick, IDLE_POLL_MS);
-  else frame = requestAnimationFrame(tick);
+  else frame = requestFrame(tick);
 }
 
 /**
@@ -172,13 +173,13 @@ function wake(): void {
   if (watchers <= 0 || slow === undefined) return;
   clearTimeout(slow);
   slow = undefined;
-  if (frame === undefined) frame = requestAnimationFrame(tick);
+  if (frame === undefined) frame = requestFrame(tick);
 }
 
 /** ⛔ Quiet long enough: the frame already asked for becomes the slow timer. */
 function slowDown(): void {
   if (watchers <= 0 || frame === undefined) return;
-  cancelAnimationFrame(frame);
+  cancelFrame(frame);
   frame = undefined;
   slow = setTimeout(tick, IDLE_POLL_MS);
 }
@@ -265,7 +266,7 @@ export function watchMeters(): () => void {
     for (const type of INPUTS)
       window.addEventListener(type, wake, { capture: true, passive: true });
   }
-  if (frame === undefined && slow === undefined) frame = requestAnimationFrame(tick);
+  if (frame === undefined && slow === undefined) frame = requestFrame(tick);
   return () => {
     watchers -= 1;
     if (watchers <= 0) {
@@ -277,7 +278,7 @@ export function watchMeters(): () => void {
 
 /** ⚠ Every read and every listener let go — the last watcher left. */
 function stopPolling(): void {
-  if (frame !== undefined) cancelAnimationFrame(frame);
+  if (frame !== undefined) cancelFrame(frame);
   if (slow !== undefined) clearTimeout(slow);
   frame = undefined;
   slow = undefined;

@@ -5081,7 +5081,11 @@
       "cpuDescription": "Het aandeel van Wavelyne in de processor, tegenover dat van de hele machine.",
       "ram": "Geheugenwaarde",
       "ramDescription": "Het geheugen van Wavelyne, tegenover wat de machine in gebruik en geïnstalleerd heeft."
-    }
+    },
+    "frameRate": "Beeldsnelheid",
+    "frameRateDescription": "Hoe vaak meters, naalden en de afspeelkop opnieuw worden getekend. 60 fps is lichter op snelle schermen; ‘Schermsnelheid’ volgt je scherm.",
+    "frameRateSixty": "60 fps",
+    "frameRateDisplay": "Schermsnelheid"
   },
   "shortcuts": {
     "app": {

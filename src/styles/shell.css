@@ -362,6 +362,14 @@
   }
 }
 
+/* ⛔⛔ **THE TURN SAID IN STEPS STANDS THIS ONE DOWN** — TASK-679D. On a fast display the CSS
+ * turn above runs at the display's rate (240 a second on the owner's), which was the idle
+ * window's whole cost. `SpinningWordmark.tsx` says the same turn sixty times a second through
+ * `Element.animate` and marks the element; two turns at once would fight over one transform. */
+.wavelyne-wordmark__spin[data-turn='stepped'] {
+  animation: none;
+}
+
 /* ⛔⛔ **PERPETUAL MOTION IS EXACTLY WHAT THIS QUERY IS FOR.** A turning mark
  * runs for as long as the application is open, and for somebody with a
  * vestibular disorder that is not decoration, it is a reason to close the

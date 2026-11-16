@@ -101,6 +101,10 @@ thread_local! {
     /// and it is the one people forget — dropping a `Box` is a free and nothing
     /// in the source says "allocate".
     static DEALLOCATIONS: Cell<usize> = const { Cell::new(0) };
+
+    /// Bytes this thread holds that it took while armed: what was allocated less
+    /// what was freed. ⚠ Signed: a window may free what was taken before it.
+    static HELD: Cell<isize> = const { Cell::new(0) };
 }
 
 /// Adds one to a thread-local counter, from inside the allocator hook.
@@ -111,6 +115,13 @@ thread_local! {
 /// point anyway; what matters is that the allocation still happens.
 fn bump(counter: &'static std::thread::LocalKey<Cell<usize>>) {
     let _ = counter.try_with(|cell| cell.set(cell.get() + 1));
+}
+
+/// Adds `bytes` taken (or, negative, given back) to what this thread holds. ⚠
+/// `try_with`, for the reason [`bump`] gives.
+fn weigh(taken: usize, given: usize) {
+    let signed = |bytes: usize| isize::try_from(bytes).unwrap_or(isize::MAX);
+    let _ = HELD.try_with(|cell| cell.set(cell.get() + signed(taken) - signed(given)));
 }
 
 /// Is this thread armed? ⚠ `false` if the thread-local is gone, for the same
@@ -128,6 +139,7 @@ unsafe impl GlobalAlloc for CountingAllocator {
     unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
         if is_armed() {
             bump(&ALLOCATIONS);
+            weigh(layout.size(), 0);
         }
         unsafe { System.alloc(layout) }
     }
@@ -135,6 +147,7 @@ unsafe impl GlobalAlloc for CountingAllocator {
     unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
         if is_armed() {
             bump(&DEALLOCATIONS);
+            weigh(0, layout.size());
         }
         unsafe { System.dealloc(ptr, layout) }
     }
@@ -147,6 +160,7 @@ unsafe impl GlobalAlloc for CountingAllocator {
     unsafe fn realloc(&self, ptr: *mut u8, layout: Layout, new_size: usize) -> *mut u8 {
         if is_armed() {
             bump(&ALLOCATIONS);
+            weigh(new_size, layout.size());
         }
         unsafe { System.realloc(ptr, layout, new_size) }
     }
@@ -154,6 +168,7 @@ unsafe impl GlobalAlloc for CountingAllocator {
     unsafe fn alloc_zeroed(&self, layout: Layout) -> *mut u8 {
         if is_armed() {
             bump(&ALLOCATIONS);
+            weigh(layout.size(), 0);
         }
         unsafe { System.alloc_zeroed(layout) }
     }
@@ -195,6 +210,17 @@ fn armed<T>(body: impl FnOnce() -> T) -> (T, Counted) {
             deallocations: DEALLOCATIONS.with(Cell::get),
         },
     )
+}
+
+/// Runs `body` with the counter armed, and reports the bytes it left held: what
+/// it allocated less what it freed. ⚠ What it ASKED the allocator for, which is
+/// what the process commits; a page never written is not yet in its working set.
+fn weighed<T>(body: impl FnOnce() -> T) -> (T, isize) {
+    HELD.with(|cell| cell.set(0));
+    ARMED.with(|flag| flag.set(true));
+    let value = body();
+    ARMED.with(|flag| flag.set(false));
+    (value, HELD.with(Cell::get))
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -9207,5 +9233,74 @@ fn an_effect_hearing_its_tracks_notes_allocates_nothing() {
     assert!(
         heard.load(Ordering::Relaxed) > before + 10,
         "the hosted effect was handed no notes inside the window, so this measured nothing"
+    );
+}
+
+/// ⛔⛔ **WHAT EACH DEVICE HOLDS ONCE BUILT** — TASK-679D (the owner, 2026-11-14:
+/// *"i want this project to be fast and nimble, not slow and hogging the ram"*).
+///
+/// ▶ The release app, measured: a session of eight tracks and twenty-four
+/// devices took the app from 55 MB to 311 MB. A device's memory is taken when it
+/// is built (`prepare`), all of it, so that the audio thread never allocates;
+/// what it takes there is what a rack costs. This builds every stock device as
+/// the app does, twice, and weighs both: the second build is what ONE MORE of it
+/// holds, and what the first took beyond that is taken once for every instance
+/// (a kit's samples, a table shared behind an `Arc`).
+///
+/// ⚠ Printed, heaviest first (`-- --nocapture`), and held to a ceiling: a device
+/// that learns to take more than [`CEILING`] for each instance fails here, with
+/// its name. ⚠ What it ASKS for, which is what the process commits: a line it
+/// has not yet written to is not in the working set until it is.
+#[test]
+fn no_device_holds_more_than_its_ceiling() {
+    use wavelyne_dsp::device::Status;
+    use wavelyne_dsp::registry;
+
+    /// ⛔ The most one more of any device may hold, built at 48 kHz for a block
+    /// of 512: a little over what the heaviest holds today (Wavelyne Stutter,
+    /// its four bars at the slowest tempo), so none can grow past it unseen.
+    const CEILING: isize = 112 * 1024 * 1024;
+
+    // `(the device, what one more holds, what the first took once)`.
+    let mut held: Vec<(&str, isize, isize)> = Vec::new();
+    for spec in registry::ALL
+        .iter()
+        .filter(|spec| spec.status == Status::Built)
+    {
+        let (first, with_shared) = weighed(|| registry::build(spec.type_id, 48_000.0, 512));
+        let (second, alone) = weighed(|| registry::build(spec.type_id, 48_000.0, 512));
+        if first.is_some() && second.is_some() {
+            held.push((spec.type_id, alone, with_shared - alone));
+        }
+        drop(second);
+        drop(first);
+    }
+    held.sort_by_key(|(_, alone, _)| std::cmp::Reverse(*alone));
+    let each: isize = held.iter().map(|(_, alone, _)| *alone).sum();
+    let once: isize = held.iter().map(|(_, _, once)| *once).sum();
+    println!(
+        "{} devices: one of each holds {} KiB, and {} KiB more is taken once",
+        held.len(),
+        each / 1024,
+        once / 1024
+    );
+    for (type_id, alone, once) in &held {
+        println!(
+            "{:>10} KiB  {type_id}  (+{} KiB once)",
+            alone / 1024,
+            once / 1024
+        );
+    }
+    assert!(held.len() > 80, "the roster built {} devices", held.len());
+    let over: Vec<String> = held
+        .iter()
+        .filter(|(_, alone, _)| *alone > CEILING)
+        .map(|(type_id, alone, _)| format!("{type_id} ({} KiB)", alone / 1024))
+        .collect();
+    assert!(
+        over.is_empty(),
+        "⛔ over the {} KiB one more of a device may hold once built: {}",
+        CEILING / 1024,
+        over.join(", ")
     );
 }

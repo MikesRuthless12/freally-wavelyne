@@ -10,12 +10,10 @@
  * `null` until the engine has measured something, and the face then draws nothing from them.
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 
-import { callBackend } from '../../../lib/backend';
 import { showFace } from '../../../state/faces';
-import { isPanelAwake } from '../../../state/panels';
-import { readingAt } from '../faceReadings';
+import { readingAt, useDeviceReadings } from '../faceReadings';
 
 /** ⛔ How often a shown face reads its device's readings, in milliseconds. */
 export const READINGS_POLL_MS = 100;
@@ -38,53 +36,19 @@ export const GROUP = 4;
 /** How many energy readings there are: one for each four lines. */
 export const GROUPS = LINES / GROUP;
 
-/** ⚠ Two readings the same, so a face that hears nothing new is not drawn again. */
-function same(a: readonly number[] | null, b: readonly number[] | null): boolean {
-  if (a === null || b === null) return a === b;
-  return a.length === b.length && a.every((value, at) => Object.is(value, b[at]));
-}
-
 /**
- * ⛔⛔ **THE DEVICE'S OWN READINGS, LIVE** — `device_readings`, every `every` ms while the face is
- * mounted and its window awake; the face held shown for as long (the engine copies a device's
- * readings only then). `null` until the engine answers, with no engine, and for a device that
- * reports none. ⚠ A value the engine could not make a number of arrives as `null`, read here as
- * `NaN`, which the face draws as nothing.
+ * ⛔⛔ **THE DEVICE'S OWN READINGS, LIVE** — `device_readings` while the face is mounted and its
+ * window awake: the one reader every face shares (`../faceReadings`, TASK-679D), at `every` ms
+ * while they change; the face held shown for as long (the engine copies a device's readings only
+ * then). `null` until the engine answers, with no engine, and for a device that reports none. ⚠ A
+ * value the engine could not make a number of is `NaN`, which the face draws as nothing.
  */
 export function useEchoReadings(
   device: string,
   every: number = READINGS_POLL_MS,
 ): readonly number[] | null {
-  const [readings, setReadings] = useState<readonly number[] | null>(null);
-  useEffect(() => {
-    setReadings(null);
-    let current = true;
-    let asking = false;
-    const release = showFace(device, 0);
-    const read = () => {
-      if (asking || !isPanelAwake()) return;
-      asking = true;
-      void callBackend<readonly (number | null)[] | null>('device_readings', { device }).then(
-        (next) => {
-          asking = false;
-          if (!current || next === undefined) return;
-          const values =
-            next === null
-              ? null
-              : next.map((value) => (typeof value === 'number' ? value : Number.NaN));
-          setReadings((before) => (same(before, values) ? before : values));
-        },
-      );
-    };
-    read();
-    const timer = setInterval(read, every);
-    return () => {
-      current = false;
-      clearInterval(timer);
-      release();
-    };
-  }, [device, every]);
-  return readings;
+  useEffect(() => showFace(device, 0), [device]);
+  return useDeviceReadings(device, every);
 }
 
 /** ⛔ The reading in `slot`, or `null` — the one copy, `../faceReadings`. */

@@ -5081,7 +5081,11 @@
       "cpuDescription": "Wavelyne'in işlemci payı, tüm makineninkine karşı.",
       "ram": "Bellek değeri",
       "ramDescription": "Wavelyne'in belleği, makinenin kullandığı ve takılı belleğe karşı."
-    }
+    },
+    "frameRate": "Kare hızı",
+    "frameRateDescription": "Göstergelerin, ibrelerin ve çalma kafasının ne sıklıkla yeniden çizildiği. 60 fps hızlı ekranlarda daha hafiftir; “Ekran hızı” ekranınızı izler.",
+    "frameRateSixty": "60 fps",
+    "frameRateDisplay": "Ekran hızı"
   },
   "shortcuts": {
     "app": {

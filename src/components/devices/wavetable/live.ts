@@ -16,7 +16,7 @@ import { useEffect } from 'react';
 import { create } from 'zustand';
 
 import type { WavetableLive } from '../../../bindings/WavetableLive';
-import { callBackend } from '../../../lib/backend';
+import { watchAnswer } from '../../../state/faceAsk';
 import { useLiveFace } from '../../../state/faces';
 
 /** How often the glance is read while the face is shown, ms. */
@@ -47,17 +47,19 @@ export function useWavetableLivePoll(device: string): void {
   // ⛔ The watch: the engine copies this device's readings while the face is mounted.
   useLiveFace(device, 0);
   useEffect(() => {
-    let current = true;
-    const read = () => {
-      void callBackend<WavetableLive | null>('wavetable_live', { device }).then((glance) => {
-        if (current && glance !== undefined) publishLive(device, glance);
-      });
-    };
-    read();
-    const timer = setInterval(read, LIVE_POLL_MS);
+    // ⛔ TASK-679D: the one ask every face shares (`state/faceAsk.ts`): every [[LIVE_POLL_MS]]
+    // while the glance changes, once a second while it does not, never in a hidden window, and
+    // published only when it differs.
+    const stop = watchAnswer<WavetableLive>(
+      'wavetable_live',
+      { device },
+      LIVE_POLL_MS,
+      (glance) => {
+        publishLive(device, glance);
+      },
+    );
     return () => {
-      current = false;
-      clearInterval(timer);
+      stop();
       publishLive(device, null);
     };
   }, [device]);

@@ -5098,7 +5098,11 @@
       "cpuDescription": "La parte del procesador que usa Wavelyne, frente a la de toda la máquina.",
       "ram": "Cifra de memoria",
       "ramDescription": "La memoria de Wavelyne, frente a lo que la máquina usa y tiene instalado."
-    }
+    },
+    "frameRate": "Velocidad de fotogramas",
+    "frameRateDescription": "Con qué frecuencia se redibujan los medidores, las agujas y el cabezal. 60 fps es más ligero en pantallas rápidas; «Frecuencia de la pantalla» sigue a tu pantalla.",
+    "frameRateSixty": "60 fps",
+    "frameRateDisplay": "Frecuencia de la pantalla"
   },
   "shortcuts": {
     "app": {

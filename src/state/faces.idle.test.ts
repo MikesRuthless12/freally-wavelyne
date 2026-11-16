@@ -162,6 +162,23 @@ describe('⛔ a silent face with the transport stopped', () => {
     release();
   });
 
+  it('⛔ but a reduction that stays where it is is not: a gate held shut over silence rests', async () => {
+    // ▶ Measured on the release build (2026-11-16): Wavelyne Gate's and Smart Gate's faces were
+    // read sixty times a second and drawn 240, stopped and silent, for as long as they were open
+    // — a shut gate reduces by its whole range, and any reduction at all was called news.
+    answer = () => reading(blocks(0, 60));
+    const release = await quietFace();
+    expect(asked.size, 'no frame asked for once quiet').toBe(0);
+    readFaces.mockClear();
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(readFaces.mock.calls.length).toBeLessThanOrEqual(11);
+    // ⚠ And the gate opening is news again.
+    answer = () => reading(blocks(0, 12));
+    await vi.advanceTimersByTimeAsync(IDLE_FACES_MS);
+    expect(asked.size).toBe(1);
+    release();
+  });
+
   it('⛔ a transport that rolls brings it back at the next read', async () => {
     const release = await quietFace();
     transport('playing');

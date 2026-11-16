@@ -79,6 +79,9 @@ let handle = 0;
 /** One display frame at `hz`: the clock moves, the frames asked for run, their reads land. */
 async function frame(hz: number): Promise<void> {
   clock += 1_000 / hz;
+  // ⚠ The page's frame clock waits out a fast display's frames in between on a timer
+  // (`lib/frameClock.ts`): the timers move with the display.
+  vi.advanceTimersByTime(1_000 / hz);
   const due = [...asked.values()];
   asked.clear();
   for (const run of due) run(clock);
@@ -99,6 +102,7 @@ beforeEach(() => {
   resetPanelsForTest();
   resetMetersForTest();
   resetFaces();
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   vi.spyOn(performance, 'now').mockImplementation(() => clock);
   vi.stubGlobal('requestAnimationFrame', (run: FrameRequestCallback) => {
     handle += 1;
@@ -115,6 +119,7 @@ afterEach(() => {
   resetFaces();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
+  vi.useRealTimers();
 });
 
 describe('⛔ the meters', () => {

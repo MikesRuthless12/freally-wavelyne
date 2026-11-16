@@ -248,6 +248,15 @@ unsafe_code = "warn"          # ⚠ not "forbid". Every site allows it with a
                               #     nothing else. Rust has no safe way to reach
                               #     either register. Approved by the owner as a
                               #     new site, 2026-09-24.
+                              #   • `crates/wavelyne-audio/src/priority.rs` —
+                              #     the render threads' scheduling class
+                              #     (TASK-679D): `AvSetMmThreadCharacteristicsW`
+                              #     and its revert, which put the calling thread
+                              #     in Windows' *Pro Audio* class and take it
+                              #     out. The stream's render thread made the two
+                              #     calls inline in `wasapi.rs`; the pool's
+                              #     workers hold the same guard now. Approved by
+                              #     the owner as a new site, 2026-11-16.
                               #   • `crates/wavelyne-host/src/hostwindow.rs` — the
                               #     sandbox's own window and its message pump,
                               #     so a plugin's editor has somewhere to draw

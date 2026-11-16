@@ -25,6 +25,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
+import { decodeGif, encodeGif } from './lib/gif.mjs';
 import { decodePng, encodePng, resize } from './lib/png.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -32,7 +33,7 @@ const SOURCE = join(ROOT, 'images', 'icon-main.png');
 const OUT = join(ROOT, 'src', 'assets', 'splash');
 
 /**
- * ⛔⛔ **THE TWO ANIMATIONS, COPIED HERE RATHER THAN BY HAND.**
+ * ⛔⛔ **THE TWO ANIMATIONS, MADE HERE RATHER THAN BY HAND.**
  *
  * ▶ The owner supplied both GIFs and they were dragged into `src/assets/` on
  * 2026-09-17. ⛔ A hand copy is the drift this project writes gates against,
@@ -40,17 +41,30 @@ const OUT = join(ROOT, 'src', 'assets', 'splash');
  * byte-identical to `src/assets/status/logo.gif` and imported by nothing —
  * 1.4 MB of bundle for a file the product did not know existed.
  *
- * ⚠ **Copied, not transformed.** Both play at the size the owner drew them,
- * and there is no GIF downscaler in this repository. See
- * `cold_start_budget.rs`, which bounds what the copy is allowed to cost.
+ * ⚠ **The splash is copied, not transformed**: it plays at the size the owner
+ * drew it. See `cold_start_budget.rs`, which bounds what the copy may cost.
+ *
+ * ⛔⛔ **THE STATUS BAR'S LOGO IS MADE AT THE SIZE IT IS DRAWN** — TASK-679D
+ * (the owner, 2026-11-16, with the release build's measurements in hand:
+ * *"Shrink the file"*). It was the same 300×300, 39-frame animation, drawn in
+ * a 16 px box and replaying all session in every window: 1.4 MB shipped, about
+ * 14 MB of decoded frames held per window, 90,000 pixels decoded and uploaded
+ * twenty times a second to draw 256. Now `lib/gif.mjs` reads it, `lib/png.mjs`'s
+ * box filter brings each frame to [`STATUS_SIDE`], and it is written again:
+ * the same frames, the same timing, replaying as it did.
  */
-const ANIMATIONS = [
-  { from: join(ROOT, 'images', 'freally-logo-gif.gif'), to: join(OUT, 'splash.gif') },
-  {
-    from: join(ROOT, 'images', 'freally-logo-gif-2.gif'),
-    to: join(ROOT, 'src', 'assets', 'status', 'logo.gif'),
-  },
-];
+const SPLASH = { from: join(ROOT, 'images', 'freally-logo-gif.gif'), to: join(OUT, 'splash.gif') };
+const STATUS = {
+  from: join(ROOT, 'images', 'freally-logo-gif-2.gif'),
+  to: join(ROOT, 'src', 'assets', 'status', 'logo.gif'),
+};
+
+/**
+ * ⛔ **The status logo's side, in pixels**: three times the 16 px it is drawn
+ * at (`shell.css` › `.wavelyne-status-logo`), so it is sharp on a display
+ * scaled to 300 % and nothing is decoded that no screen shows.
+ */
+const STATUS_SIDE = 48;
 
 /**
  * ⛔ **The GIF's own size**, so the still and the animation occupy exactly the
@@ -65,22 +79,37 @@ const still = resize(source, SIDE, SIDE);
 const bytes = encodePng(still);
 writeFileSync(join(OUT, 'splash-still.png'), bytes);
 
-let copied = '';
-for (const { from, to } of ANIMATIONS) {
-  mkdirSync(dirname(to), { recursive: true });
-  const gif = readFileSync(from);
-  writeFileSync(to, gif);
-  copied +=
-    `   ${to.replace(ROOT, '.')}  ${(gif.length / 1024).toFixed(0)} kB` +
-    `  <- ${from.replace(ROOT, '.')}
-`;
-}
+mkdirSync(dirname(SPLASH.to), { recursive: true });
+const splash = readFileSync(SPLASH.from);
+writeFileSync(SPLASH.to, splash);
 
+const logo = decodeGif(readFileSync(STATUS.from));
+const status = encodeGif({
+  width: STATUS_SIDE,
+  height: STATUS_SIDE,
+  loop: logo.loop,
+  frames: logo.frames.map(({ delayMs, data }) => ({
+    delayMs,
+    data: resize({ width: logo.width, height: logo.height, data }, STATUS_SIDE, STATUS_SIDE).data,
+  })),
+});
+mkdirSync(dirname(STATUS.to), { recursive: true });
+writeFileSync(STATUS.to, status);
+
+const kB = (bytes) => `${(bytes / 1024).toFixed(0)} kB`;
+const local = (path) => path.replace(ROOT, '.');
 process.stdout.write(
-  `✔ splash still from ${SOURCE.replace(ROOT, '.')}
+  `✔ splash still from ${local(SOURCE)}
 ` +
-    `   splash-still.png  ${SIDE}x${SIDE}  ${(bytes.length / 1024).toFixed(0)} kB
+    `   splash-still.png  ${SIDE}x${SIDE}  ${kB(bytes.length)}
 ` +
-    `✔ animations copied in unchanged
-${copied}`,
+    `✔ the splash copied in unchanged
+` +
+    `   ${local(SPLASH.to)}  ${kB(splash.length)}  <- ${local(SPLASH.from)}
+` +
+    `✔ the status logo at the size it is drawn
+` +
+    `   ${local(STATUS.to)}  ${STATUS_SIDE}x${STATUS_SIDE}, ${logo.frames.length} frames, ${kB(status.length)}` +
+    `  <- ${local(STATUS.from)}  ${logo.width}x${logo.height}, ${kB(readFileSync(STATUS.from).length)}
+`,
 );

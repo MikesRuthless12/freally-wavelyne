@@ -42,6 +42,8 @@ pub mod player;
 /// ⛔ The threads a block's lanes render on — TASK-384A.
 pub mod pool;
 pub mod preview;
+/// ⛔ TASK-679D: the render threads' scheduling class — Windows' *Pro Audio*.
+pub mod priority;
 /// ⛔ Where the audio thread's time goes, track by track, while the detail is
 /// open — TASK-638.
 pub mod profile;

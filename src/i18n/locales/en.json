@@ -5081,7 +5081,11 @@
       "cpuDescription": "Wavelyne's share of the processor, against the whole machine's.",
       "ram": "Memory figure",
       "ramDescription": "Wavelyne's memory, against what the machine has in use and installed."
-    }
+    },
+    "frameRate": "Frame rate",
+    "frameRateDescription": "How often meters, needles and the playhead are redrawn. 60 fps is lighter on fast screens; Display rate follows your screen.",
+    "frameRateSixty": "60 fps",
+    "frameRateDisplay": "Display rate"
   },
   "shortcuts": {
     "app": {

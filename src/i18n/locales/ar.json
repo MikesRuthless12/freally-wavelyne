@@ -5149,7 +5149,11 @@
       "cpuDescription": "حصة Wavelyne من المعالج، مقابل حصة الجهاز كله.",
       "ram": "رقم الذاكرة",
       "ramDescription": "ذاكرة Wavelyne، مقابل ما يستخدمه الجهاز وما هو مثبت فيه."
-    }
+    },
+    "frameRate": "معدل الإطارات",
+    "frameRateDescription": "عدد مرات إعادة رسم المقاييس والإبر ورأس التشغيل. ‏60 fps أخف على الشاشات السريعة؛ «معدل الشاشة» يتبع شاشتك.",
+    "frameRateSixty": "60 fps",
+    "frameRateDisplay": "معدل الشاشة"
   },
   "shortcuts": {
     "app": {

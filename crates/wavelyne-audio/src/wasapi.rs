@@ -183,7 +183,6 @@ mod windows_impl {
     use std::sync::atomic::{AtomicBool, Ordering};
     use std::sync::Arc;
 
-    use windows::core::w;
     use windows::Win32::Devices::FunctionDiscovery::PKEY_Device_FriendlyName;
     use windows::Win32::Foundation::{CloseHandle, HANDLE, WAIT_OBJECT_0};
     use windows::Win32::Media::Audio::{
@@ -202,8 +201,7 @@ mod windows_impl {
         STGM_READ,
     };
     use windows::Win32::System::Threading::{
-        AvRevertMmThreadCharacteristics, AvSetMmThreadCharacteristicsW, CreateEventW, SetEvent,
-        WaitForSingleObject, INFINITE,
+        CreateEventW, SetEvent, WaitForSingleObject, INFINITE,
     };
 
     /// ⛔ **`WAVE_FORMAT_EXTENSIBLE`** — what the WASAPI shared mix format
@@ -425,8 +423,10 @@ mod windows_impl {
                 // ⚠ **Failure is survivable and deliberately unhandled.** The
                 // stream still runs at normal priority; it will glitch under
                 // load rather than go silent, which is the better of the two.
-                let mut task = 0_u32;
-                let mmcss = unsafe { AvSetMmThreadCharacteristicsW(w!("Pro Audio"), &mut task) };
+                // ⛔ TASK-679D: the one guard (`crate::priority`), which the
+                // pool's workers hold too; it hands the class back when this
+                // thread's work ends.
+                let mmcss = crate::priority::ProAudio::join();
 
                 let owned = owned;
                 // ⚠ Interleaved, sized for the whole buffer rather than the
@@ -508,9 +508,7 @@ mod windows_impl {
                     // registrations are per-thread and the OS reclaims them on
                     // exit anyway — reverting is the documented order, and it
                     // costs nothing to be correct about a scarce resource.
-                    if let Ok(handle) = mmcss {
-                        let _ = AvRevertMmThreadCharacteristics(handle);
-                    }
+                    drop(mmcss);
                 }
             })
             .ok();

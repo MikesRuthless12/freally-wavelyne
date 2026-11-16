@@ -43,6 +43,7 @@ import {
   vuReading,
   type VuState,
 } from './vuBallistics';
+import { cancelFrame, requestFrame } from '../../lib/frameClock';
 
 /** The reading as it is said: a tenth of a VU, with its sign. */
 function said(vu: number): string {
@@ -107,7 +108,7 @@ export function VuMeter({
         root.current?.setAttribute('data-moving', 'false');
         return;
       }
-      frame = requestAnimationFrame(tick);
+      frame = requestFrame(tick);
     };
 
     const wake = (): void => {
@@ -116,7 +117,7 @@ export function VuMeter({
       // ⚠ Said on the element, written exactly where the loop starts and ends:
       // `false` is this meter asking for no frames at all.
       root.current?.setAttribute('data-moving', 'true');
-      frame = requestAnimationFrame(tick);
+      frame = requestFrame(tick);
     };
 
     draw();
@@ -129,7 +130,7 @@ export function VuMeter({
     });
     return () => {
       release();
-      if (frame !== 0) cancelAnimationFrame(frame);
+      if (frame !== 0) cancelFrame(frame);
     };
     // ⚠ `t` is one function per language, so a language change says the reading again.
   }, [slot, referenceDb, reduced, t]);

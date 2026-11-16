@@ -1,58 +1,35 @@
 /**
  * ⛔ **THE FLAGSHIP FACES' LIVE READS AND THEIR DRAWING ARITHMETIC** — TASK-635.
  *
- * - [[usePolled]]: a face's own view command (`eq_view`, `compressor_view` …) asked every few
- *   frames while the face is mounted — the way Wavelyne Sub's `sub_view` is — and only the
- *   newest answer lands.
+ * - [[usePolled]]: a face's own view command (`eq_view`, `compressor_view` …) asked while the
+ *   face is mounted, on the faces' one loop — the way Wavelyne Sub's `sub_view` is.
  * - The plots' arithmetic: a spectrum or curve of N points across the drawn axis (20 Hz–20 kHz,
  *   log, the panel's own), a level down a box, a path through them. ⚠ No DSP here: every value
  *   drawn arrives from the engine.
  */
 
-import { useEffect, useRef, useState } from 'react';
-
-import { callBackend } from '../../../lib/backend';
 import { pitchName } from '../../../lib/notes';
+import { useAnswer } from '../../../state/faceAsk';
 import { AXIS_HIGH_HZ, AXIS_LOW_HZ } from '../liveReadings';
 
 /** How often a face's view is asked while shown, ms. */
 export const POLL_MS = 100;
 
 /**
- * ⛔ **A face's view, asked now and every `everyMs` while mounted** — `null` until the first
- * answer, and whenever the backend answers nothing (a face not shown, no engine). `args` `null`
- * asks nothing. ⚠ Re-asked at once when `args` changes (its JSON is the key).
+ * ⛔ **A face's view, asked while mounted** — `null` until the first answer, and whenever the
+ * backend answers nothing (a face not shown, no engine). `args` `null` asks nothing. ⚠ Re-asked
+ * at once when `args` changes (its JSON is the key).
+ *
+ * ⛔ TASK-679D: the one ask every face shares (`state/faceAsk.ts`): every `everyMs` while the
+ * answer changes, once a second while it does not, never in a hidden window, and the face drawn
+ * again only when the answer differs.
  */
 export function usePolled<T>(
   command: string,
   args: Record<string, unknown> | null,
   everyMs: number = POLL_MS,
 ): T | null {
-  const [view, setView] = useState<T | null>(null);
-  const ticket = useRef(0);
-  const key = args === null ? null : JSON.stringify(args);
-  useEffect(() => {
-    if (key === null) {
-      setView(null);
-      return undefined;
-    }
-    const asked = JSON.parse(key) as Record<string, unknown>;
-    let current = true;
-    const read = () => {
-      ticket.current += 1;
-      const mine = ticket.current;
-      void callBackend<T | null>(command, asked).then((answer) => {
-        if (current && mine === ticket.current) setView(answer ?? null);
-      });
-    };
-    read();
-    const timer = setInterval(read, everyMs);
-    return () => {
-      current = false;
-      clearInterval(timer);
-    };
-  }, [command, key, everyMs]);
-  return view;
+  return useAnswer<T>(command, args, everyMs);
 }
 
 /** ⛔ Where point `at` of `count` sits across a box `width` wide (the drawn axis, log). */

@@ -25,7 +25,7 @@ import { loadPreferences, usePreferences } from './state/preferences';
 import { rememberOpenWindows } from './state/reopen';
 import { checkAtLaunch } from './state/updates';
 import { applyTheme } from './state/theme';
-import { applyMotion, reducedMotion } from './state/motion';
+import { applyFrameRate, applyMotion, reducedMotion } from './state/motion';
 import { guardDisabled } from './state/disabled';
 import { TooltipLayer } from './components/kit/Tooltip';
 // ⛔ Imported for its registration: another window's language reaches this one.
@@ -79,11 +79,13 @@ void loadPreferences().then(async () => {
   // correcting once the file arrives is a visible flash of the wrong theme on
   // every launch — and on a light machine whose user chose dark, it is a white
   // flash in a dark room, which is the worst version of it.
-  const { theme, locale, motion } = usePreferences.getState();
+  const { theme, locale, motion, frameRate } = usePreferences.getState();
   applyTheme(theme);
   // ⚠ The motion pair rides with the theme, for the same reason: a producer
   // who chose Reduce must never see the title turn for the first frames.
   applyMotion(motion);
+  // ⛔ TASK-679D: and the frame rate, before the first loop asks for a frame.
+  applyFrameRate(frameRate);
   // ⚠ Same reason as the theme: correcting the language after the first paint
   // is a visible flash of English on every launch for anybody who is not
   // reading it.

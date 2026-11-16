@@ -5064,7 +5064,11 @@
       "cpuDescription": "Bagian prosesor yang dipakai Wavelyne, dibandingkan seluruh mesin.",
       "ram": "Angka memori",
       "ramDescription": "Memori Wavelyne, dibandingkan yang dipakai dan terpasang di mesin."
-    }
+    },
+    "frameRate": "Laju bingkai",
+    "frameRateDescription": "Seberapa sering meter, jarum, dan kepala putar digambar ulang. 60 fps lebih ringan di layar cepat; “Laju layar” mengikuti layar Anda.",
+    "frameRateSixty": "60 fps",
+    "frameRateDisplay": "Laju layar"
   },
   "shortcuts": {
     "app": {

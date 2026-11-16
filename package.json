@@ -38,6 +38,7 @@
     "icons:installer": "node scripts/make-installer-art.mjs",
     "probe:webview": "node scripts/probe-webview.mjs",
     "probe:consent": "node scripts/probe-consent.mjs",
+    "probe:perf": "node scripts/perf-app.mjs target/perf-app --check",
     "showcase": "node scripts/showcase.mjs",
     "promo": "node scripts/promo.mjs",
     "check:denylist": "node scripts/check-denylist.mjs",

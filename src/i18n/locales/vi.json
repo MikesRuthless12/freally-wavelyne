@@ -5064,7 +5064,11 @@
       "cpuDescription": "Phần bộ xử lý Wavelyne dùng, so với cả máy.",
       "ram": "Con số bộ nhớ",
       "ramDescription": "Bộ nhớ của Wavelyne, so với phần máy đang dùng và đã lắp."
-    }
+    },
+    "frameRate": "Tốc độ khung hình",
+    "frameRateDescription": "Tần suất vẽ lại đồng hồ đo, kim và đầu phát. 60 fps nhẹ hơn trên màn hình nhanh; “Tốc độ màn hình” theo màn hình của bạn.",
+    "frameRateSixty": "60 fps",
+    "frameRateDisplay": "Tốc độ màn hình"
   },
   "shortcuts": {
     "app": {

@@ -552,6 +552,16 @@ export interface Preferences {
    */
   readonly motion: MotionPrefs;
   /**
+   * ⛔⛔ **HOW OFTEN WHAT MOVES IS DRAWN** — TASK-679D (the owner, 2026-11-16, of his
+   * 240 Hz screen, with the release build's baseline in hand: *"60 fps
+   * everywhere"*). `'sixty'`: every loop that draws is given about sixty frames a
+   * second whatever the display (`lib/frameClock.ts`), a quarter of the drawing on
+   * his. `'display'`: the display's own rate, for anyone who wants it. Settings ▸
+   * Appearance ▸ Frame rate. ⚠ Its own key, beside the family's motion pair and
+   * not inside it: `MotionPrefs` is Freally Flipcopy's shape, field for field.
+   */
+  readonly frameRate: FrameRate;
+  /**
    * ⛔⛔ **THE ROOM'S NETWORK SETTINGS** — TASK-103 and TASK-104.
    *
    * ▶ § F-07: the STUN list is *"user-substitutable in Settings"* and ⛔ *"which
@@ -781,6 +791,10 @@ export interface MotionPrefs {
 
 /** Every speed, in the order Settings lists them. */
 export const MOTION_SPEEDS: readonly MotionSpeed[] = ['normal', 'quick'];
+
+/** ⛔ TASK-679D: how often what moves is drawn — about sixty a second, or the display's own rate. */
+export const FRAME_RATES = ['sixty', 'display'] as const;
+export type FrameRate = (typeof FRAME_RATES)[number];
 
 /** Every reduced-motion choice, in the order Settings lists them. */
 export const MOTION_REDUCES: readonly MotionReduce[] = ['followSystem', 'reduce'];
@@ -1087,6 +1101,8 @@ export const DEFAULTS: Preferences = {
   interfaceSounds: true,
   // ⚠ **Normal, and the system decides**, as Freally Flipcopy ships it.
   motion: { speed: 'normal', reduce: 'followSystem' },
+  // ⛔ TASK-679D: sixty a second on any display — the owner's answer.
+  frameRate: 'sixty',
   // ⚠ **The shipped STUN list, no relay, no handle.** An empty handle is drawn
   // as the peer's own short id — see `RoomPanel` — rather than as "Anonymous",
   // which would look like an account somebody chose not to make.
@@ -1300,6 +1316,8 @@ export function parsePreferences(raw: unknown): Preferences {
     // the engine cannot read one document two ways.
     interfaceSounds: source.interfaceSounds !== false,
     motion: readMotion(source.motion),
+    // ⚠ Against its list: an unknown value draws at sixty, never at a rate nobody chose.
+    frameRate: FRAME_RATES.find((rate) => rate === source.frameRate) ?? 'sixty',
     collaboration: readCollaboration(source.collaboration),
     prompter: readPrompter(source.prompter),
     // ⛔⛔ **`=== true`, and the safe direction is the one that contacts

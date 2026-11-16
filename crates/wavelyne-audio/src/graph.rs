@@ -3959,6 +3959,16 @@ impl RenderPlan {
                 frames,
             };
             if let Some(pool) = pool {
+                // ⛔ TASK-679D: how many lanes are held back for a later wave,
+                // said before the first goes out — a worker with nothing to take
+                // spins for those, and only for those (`RenderPool::expect`).
+                pool.expect(
+                    waves
+                        .pending
+                        .iter()
+                        .filter(|&&pending| pending != 0)
+                        .count(),
+                );
                 // ⛔ TASK-424: only the lanes that wait for none go out now;
                 // each of the rest goes as the last lane it reads comes home.
                 for (at, slot) in lanes.iter_mut().enumerate() {
@@ -4441,6 +4451,9 @@ fn release(
                 }
             }
         }
+        // ⛔ TASK-679D: one lane fewer held back, wherever it renders — said
+        // once it is on the queue, so a worker spinning for it finds it there.
+        pool.expect_one_fewer();
     }
 }
 

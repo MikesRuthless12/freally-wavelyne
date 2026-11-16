@@ -971,6 +971,12 @@ impl StockDevice for Siren {
         self.params.spec()
     }
 
+    /// ⛔ TASK-679D: a siren is switched on by its own controls and sweeps through silence
+    /// by itself — so it is never rested.
+    fn sounds_alone(&self) -> bool {
+        true
+    }
+
     /// ⛔ TASK-437T: a note's own pressure moves its voice; it has no timbre to move.
     fn note_axes(&self) -> crate::device::NoteAxes {
         crate::device::NoteAxes {

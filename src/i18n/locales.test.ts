@@ -57,6 +57,8 @@ const PRESERVED = new Set<string>([
   // ⛔ TASK-865: *VU* is the meter's name in every language, and a reading is
   // its number beside it (`{{value}} VU`): nothing in either is a word.
   'mixer.meterStyle.vu',
+  // ⚠ A unit, like VU: sixty frames a second is written `60 fps` in every language.
+  'settings.frameRateSixty',
   'mixer.vuReading',
   // ⛔ Wavelyne Shaper's slot line is only its three names joined by middle dots
   // (`{{name}} · {{lane}} · {{band}}`): nothing in it is a word to translate.

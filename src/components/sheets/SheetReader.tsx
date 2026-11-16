@@ -45,6 +45,7 @@ import { IconMenu } from '../kit/IconMenu';
 import { VRule } from '../kit/Panel';
 import type { Engraving } from './engraving';
 import { soundingAtTick } from './sounding';
+import { cancelFrame, requestFrame } from '../../lib/frameClock';
 
 /** The share of the reader's height above the line being played, once it has scrolled to it. */
 const LINE_AT = 0.2;
@@ -273,7 +274,7 @@ export function SheetReader({
     /** The measure being played, kept while the playhead stays inside it. */
     let measure: MeasureBox | undefined;
     const step = () => {
-      frame = window.requestAnimationFrame(step);
+      frame = requestFrame(step);
       const now = performance.now();
       const tick = scoreClock.tick(now);
       const pages = repainted.current;
@@ -335,9 +336,9 @@ export function SheetReader({
         behavior: reduceMotion ? 'instant' : 'smooth',
       });
     };
-    frame = window.requestAnimationFrame(step);
+    frame = requestFrame(step);
     return () => {
-      window.cancelAnimationFrame(frame);
+      cancelFrame(frame);
       deaf();
     };
   }, [engraving, desk, sections, reduceMotion]);

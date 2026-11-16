@@ -5098,7 +5098,11 @@
       "cpuDescription": "A parte do processador usada pelo Wavelyne, contra a da máquina inteira.",
       "ram": "Valor de memória",
       "ramDescription": "A memória do Wavelyne, contra o que a máquina tem em uso e instalado."
-    }
+    },
+    "frameRate": "Taxa de quadros",
+    "frameRateDescription": "Com que frequência os medidores, as agulhas e o cursor de reprodução são redesenhados. 60 fps é mais leve em telas rápidas; “Taxa da tela” acompanha a sua tela.",
+    "frameRateSixty": "60 fps",
+    "frameRateDisplay": "Taxa da tela"
   },
   "shortcuts": {
     "app": {

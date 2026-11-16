@@ -5115,7 +5115,11 @@
       "cpuDescription": "Udział Wavelyne w procesorze wobec całego komputera.",
       "ram": "Wartość pamięci",
       "ramDescription": "Pamięć Wavelyne wobec tego, co komputer ma w użyciu i zainstalowane."
-    }
+    },
+    "frameRate": "Liczba klatek",
+    "frameRateDescription": "Jak często przerysowywane są mierniki, wskazówki i głowica odtwarzania. 60 fps mniej obciąża szybkie ekrany; „Częstotliwość ekranu” podąża za ekranem.",
+    "frameRateSixty": "60 fps",
+    "frameRateDisplay": "Częstotliwość ekranu"
   },
   "shortcuts": {
     "app": {

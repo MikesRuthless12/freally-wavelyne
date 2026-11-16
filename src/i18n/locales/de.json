@@ -5081,7 +5081,11 @@
       "cpuDescription": "Oscillates Anteil am Prozessor, gegenüber dem des ganzen Rechners.",
       "ram": "Speicherwert",
       "ramDescription": "Oscillates Arbeitsspeicher, gegenüber dem, was der Rechner belegt und eingebaut hat."
-    }
+    },
+    "frameRate": "Bildrate",
+    "frameRateDescription": "Wie oft Anzeigen, Nadeln und der Abspielkopf neu gezeichnet werden. 60 fps schont schnelle Bildschirme; „Bildschirmrate“ folgt deinem Bildschirm.",
+    "frameRateSixty": "60 fps",
+    "frameRateDisplay": "Bildschirmrate"
   },
   "shortcuts": {
     "app": {

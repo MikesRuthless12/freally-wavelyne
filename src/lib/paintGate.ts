@@ -42,6 +42,7 @@
  */
 
 import { useEffect, useState } from 'react';
+import { cancelFrame, requestFrame } from './frameClock';
 
 /** ⚠ The longest an unchanged picture goes without being painted again (ms). */
 export const HEARTBEAT_MS = 1_000;
@@ -195,7 +196,7 @@ export function useFrameLoop(frame: () => void, gate: PaintGate): void {
     let beat: ReturnType<typeof setTimeout> | undefined;
     let stopped = false;
     const ask = (): void => {
-      if (!stopped && handle === undefined) handle = requestAnimationFrame(tick);
+      if (!stopped && handle === undefined) handle = requestFrame(tick);
     };
     const wake = (): void => {
       sleepers.delete(wake);
@@ -220,7 +221,7 @@ export function useFrameLoop(frame: () => void, gate: PaintGate): void {
       stopped = true;
       sleepers.delete(wake);
       if (beat !== undefined) clearTimeout(beat);
-      if (handle !== undefined) cancelAnimationFrame(handle);
+      if (handle !== undefined) cancelFrame(handle);
     };
   }, [frame, gate]);
 }

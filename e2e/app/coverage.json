@@ -1873,6 +1873,12 @@
       "tasks": ["TASK-019"]
     },
     {
+      "id": "shell.frame-rate",
+      "name": "About 60 frames a second on any display (TASK-679D): everything the app steps itself (the meters, the faces, the stage, the playhead, the wordmark’s turn) paced to about 60 a second by an even division of the display’s own rate, never the 240 a fast screen offers; Settings → Appearance → Frame rate raises it to the display’s own, kept across a restart",
+      "specs": [],
+      "tasks": ["TASK-679D"]
+    },
+    {
       "id": "shell.settings-language",
       "name": "Settings → Language",
       "specs": [],

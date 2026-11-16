@@ -38,6 +38,7 @@ import { isTyping } from '../../lib/shortcuts';
 import { readOn, useLessons } from '../../score/state/lessons';
 import { Toggle } from '../controls/Toggle';
 import { Range } from '../hardware/Range';
+import { cancelFrame, requestFrame } from '../../lib/frameClock';
 
 /** ⛔ The lessons are written in English until the merged beta (owner, 2026-11-04). */
 const LESSON_LANG = 'en';
@@ -124,9 +125,9 @@ export function ReadAloud({ text }: { text: string }) {
           setReader('scrubbing');
           setWord(scrubTo(text, h.from, dir, held, pace));
         }
-        h.raf = requestAnimationFrame(tick);
+        h.raf = requestFrame(tick);
       };
-      h.raf = requestAnimationFrame(tick);
+      h.raf = requestFrame(tick);
       hold.current = h;
     },
     [pace, setReader, setWord, text],
@@ -144,7 +145,7 @@ export function ReadAloud({ text }: { text: string }) {
     const h = hold.current;
     if (!h) return;
     hold.current = null;
-    cancelAnimationFrame(h.raf);
+    cancelFrame(h.raf);
     const held = performance.now() - h.since;
     land(
       held < CLICK_MS
@@ -194,7 +195,7 @@ export function ReadAloud({ text }: { text: string }) {
       window.removeEventListener('keydown', down, true);
       window.removeEventListener('keyup', up, true);
       // Switched off or gone mid-hold: the scrub stops with it.
-      if (hold.current) cancelAnimationFrame(hold.current.raf);
+      if (hold.current) cancelFrame(hold.current.raf);
       hold.current = null;
       if (reread.current !== null) window.clearTimeout(reread.current);
     };

@@ -120,6 +120,7 @@ import type { SheetKind } from '../sheets/engrave';
 import type { SheetView } from '../sheets/highlight';
 import { silencesOthers, soundingAt, type Plays } from './sounding';
 import { msAt, songMsAt, stageTick } from './time';
+import { cancelFrame, requestFrame } from '../lib/frameClock';
 
 /**
  * ⛔ The focus ring the canvas draws (TASK-385), in CSS pixels: the page's ring — the kit's 2 px of
@@ -1903,7 +1904,7 @@ export class Stage {
   }
 
   private pause(): void {
-    cancelAnimationFrame(this.frame);
+    cancelFrame(this.frame);
     this.running = false;
     this.scheduled = false;
   }
@@ -1918,7 +1919,7 @@ export class Stage {
     this.echo = false;
     if (this.running && !this.scheduled) {
       this.scheduled = true;
-      this.frame = requestAnimationFrame(this.tick);
+      this.frame = requestFrame(this.tick);
     }
   }
 

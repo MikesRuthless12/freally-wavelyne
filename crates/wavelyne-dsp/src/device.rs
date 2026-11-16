@@ -1987,6 +1987,20 @@ pub trait StockDevice: Send {
     /// ⛔ **One block. The audio thread. No allocation, no lock, no `String`.**
     fn process(&mut self, block: &mut Block<'_>);
 
+    /// ⛔⛔ **WHETHER IT MAY SOUND AGAIN WITH NOTHING COMING IN** — TASK-679D.
+    ///
+    /// ▶ With the transport stopped, the live stream rests a device that has been handed
+    /// silence and no notes, and has answered silence, for a minute (`wavelyne-audio`'s
+    /// `rack::REST_AFTER_SECONDS`): it is not run again until sound, a note, a moved control or
+    /// the transport wakes it. That is right for anything whose sound is an answer to what
+    /// comes in, and for a generator that never falls silent (it is never rested: it is
+    /// heard). ⛔ **It is wrong for one that falls silent and then sounds again by itself** —
+    /// a storm between two thunderclaps — so such a device answers `true` and is always run.
+    /// ⚠ The default: `false`.
+    fn sounds_alone(&self) -> bool {
+        false
+    }
+
     /// ⛔⛔ **WHETHER IT HAS A SIDE-CHAIN INPUT** — TASK-416, the ducker keyed by
     /// another track.
     ///

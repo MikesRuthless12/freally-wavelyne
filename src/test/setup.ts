@@ -14,6 +14,7 @@
  */
 
 import '@testing-library/jest-dom/vitest';
+import { resetFrameClockForTest } from '../lib/frameClock';
 import { resetReflowForTest } from '../lib/uiScale';
 import { afterEach, vi } from 'vitest';
 import { cleanup } from '@testing-library/react';
@@ -83,6 +84,9 @@ if (typeof elementPrototype.setPointerCapture !== 'function') {
 
 afterEach(() => {
   cleanup();
+  // ⚠ The frame clock is the page's one (`lib/frameClock.ts`): a frame a test left asked for
+  // would be the frame the next test waits on, from a display the next test never made.
+  resetFrameClockForTest();
   // ⚠ The drag flag lives on `<body>`, which jsdom does not reset between
   // tests — a test that leaves it set makes the next one think a drag is in
   // progress and silently disables reflow.

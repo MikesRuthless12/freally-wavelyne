@@ -5064,7 +5064,11 @@
       "cpuDescription": "Wavelyne가 쓰는 프로세서 비율과 기기 전체의 비율.",
       "ram": "메모리 값",
       "ramDescription": "Wavelyne의 메모리와 기기에서 사용 중이거나 설치된 메모리."
-    }
+    },
+    "frameRate": "프레임 속도",
+    "frameRateDescription": "미터, 바늘, 재생 헤드를 다시 그리는 빈도입니다. 60 fps는 빠른 화면에서 더 가볍고, ‘화면 주사율’은 화면을 따릅니다.",
+    "frameRateSixty": "60 fps",
+    "frameRateDisplay": "화면 주사율"
   },
   "shortcuts": {
     "app": {

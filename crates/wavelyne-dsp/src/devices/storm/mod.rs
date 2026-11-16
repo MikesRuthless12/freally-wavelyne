@@ -1729,6 +1729,12 @@ impl StockDevice for Storm {
         self.params.spec()
     }
 
+    /// ⛔ TASK-679D: weather sounds by itself, and falls quiet between two thunderclaps for
+    /// longer than a stopped, silent device is left running — so it is never rested.
+    fn sounds_alone(&self) -> bool {
+        true
+    }
+
     fn prepare(&mut self, sample_rate: f64, _max_block: usize) {
         self.rate = crate::devices::usable_rate(sample_rate);
         for smoothed in [

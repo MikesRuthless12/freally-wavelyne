@@ -13,12 +13,14 @@
 import { useTranslation } from 'react-i18next';
 
 import { useViewport } from '../../state/layout';
-import { setMotion } from '../../state/motion';
+import { setFrameRate, setMotion } from '../../state/motion';
 import {
+  FRAME_RATES,
   MOTION_REDUCES,
   MOTION_SPEEDS,
   PERF_FIGURES,
   usePreferences,
+  type FrameRate,
   type MotionReduce,
   type MotionSpeed,
 } from '../../state/preferences';
@@ -33,6 +35,7 @@ export function AppearanceSection() {
   const width = useViewport((state) => state.width);
   const scale = scaleFor(width);
   const motion = usePreferences((state) => state.motion);
+  const frameRate = usePreferences((state) => state.frameRate);
   const perfMeter = usePreferences((state) => state.perfMeter);
   const update = usePreferences((state) => state.update);
 
@@ -78,6 +81,21 @@ export function AppearanceSection() {
         onChange={(reduce) => {
           setMotion({ ...motion, reduce });
         }}
+      />
+
+      {/* ⛔⛔ **HOW OFTEN WHAT MOVES IS DRAWN** — TASK-679D (the owner, 2026-11-16, of his
+          240 Hz screen: *"60 fps everywhere"*): about sixty frames a second on any display
+          (`lib/frameClock.ts`), or the display's own rate for anyone who wants it. */}
+      <Selector<FrameRate>
+        label={t('settings.frameRate')}
+        description={t('settings.frameRateDescription')}
+        value={frameRate}
+        testId="settings-frame-rate"
+        options={FRAME_RATES.map((rate) => ({
+          value: rate,
+          label: rate === 'display' ? t('settings.frameRateDisplay') : t('settings.frameRateSixty'),
+        }))}
+        onChange={setFrameRate}
       />
 
       {/* ⛔⛔ **THE TITLEBAR'S PERFORMANCE METER** — TASK-638: hidden, or which

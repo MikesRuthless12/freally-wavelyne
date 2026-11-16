@@ -42,6 +42,7 @@ import {
   settle,
   type MeterState,
 } from './ballistics';
+import { cancelFrame, requestFrame } from '../../lib/frameClock';
 
 /**
  * ⛔⛔ **Freally Flipcopy's LED meter** (owner, 2026-10-06: *"i want the same led
@@ -135,16 +136,16 @@ export function Meter({
         frame = 0;
         return;
       }
-      frame = requestAnimationFrame(tick);
+      frame = requestFrame(tick);
     };
     wake.current = () => {
       if (frame !== 0) return;
       previous = performance.now();
-      frame = requestAnimationFrame(tick);
+      frame = requestFrame(tick);
     };
     wake.current();
     return () => {
-      cancelAnimationFrame(frame);
+      cancelFrame(frame);
       frame = 0;
       wake.current = () => undefined;
     };

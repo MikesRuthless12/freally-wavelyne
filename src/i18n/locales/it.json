@@ -5098,7 +5098,11 @@
       "cpuDescription": "La quota di processore di Wavelyne, contro quella dell'intera macchina.",
       "ram": "Valore memoria",
       "ramDescription": "La memoria di Wavelyne, contro quella che la macchina usa e ha installata."
-    }
+    },
+    "frameRate": "Frequenza dei fotogrammi",
+    "frameRateDescription": "Quante volte al secondo vengono ridisegnati i misuratori, gli aghi e la testina. 60 fps è più leggero sugli schermi veloci; «Frequenza dello schermo» segue il tuo schermo.",
+    "frameRateSixty": "60 fps",
+    "frameRateDisplay": "Frequenza dello schermo"
   },
   "shortcuts": {
     "app": {

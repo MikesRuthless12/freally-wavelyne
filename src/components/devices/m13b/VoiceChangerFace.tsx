@@ -37,11 +37,10 @@ import {
   semitonesText,
   useReadings,
 } from './readings';
+import { TRACE_LENGTH, traceAfter, type Point } from './voiceTrace';
 
 /** ⛔ How often the voice is read for its trace, ms: fine enough for a syllable's glide. */
 const TRACE_POLL_MS = 50;
-/** How many readings the trace holds: six seconds. */
-const TRACE_LENGTH = 120;
 /** The trace's box, in its own units. */
 const TRACE_WIDTH = 320;
 const TRACE_HEIGHT = 96;
@@ -51,11 +50,6 @@ const LEAST_SPAN = 12;
 const SNAP = 1;
 
 const SLOT = READINGS.voice_changer;
-
-interface Point {
-  readonly heard: number | null;
-  readonly sung: number | null;
-}
 
 /**
  * ⛔ **The last seconds of the voice, read**: the pitch heard and the pitch sung at each poll,
@@ -79,7 +73,7 @@ function useTrace(readings: readonly number[] | null, keep: boolean): readonly P
         heard: voiced ? noteOfHz(readingAt(now, SLOT.heardHz)) : null,
         sung: voiced ? noteOfHz(readingAt(now, SLOT.sungHz)) : null,
       };
-      setPoints((before) => [...before, point].slice(-TRACE_LENGTH));
+      setPoints((before) => traceAfter(before, point));
     }, TRACE_POLL_MS);
     return () => {
       clearInterval(timer);

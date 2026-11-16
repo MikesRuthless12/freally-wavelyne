@@ -3,8 +3,9 @@
  * drill passes through, drawn live — and the drill itself, dragged or moved by the keys.
  *
  * - **Where the engine may animate** (`paints3d()`: WebView2 with 3D compositing), WebGL2 draws
- *   it every frame, the grains glinting with the level the engine measured coming out of the
- *   device (`useLiveFace`).
+ *   it every frame while it sounds, the grains glinting with the level the engine measured
+ *   coming out of the device (`useLiveFace`). ⛔ Silent, it settles and rests (TASK-679D): no
+ *   frame is asked for until a level comes, a control moves or the column changes.
  * - ⛔ **Where it must stand still** — every WebKit (WKWebView, WebKitGTK), the fleet's rule, and
  *   under reduced motion — Canvas2D draws it once for each change, and says so. Its glints there
  *   show where the grains come from, not how loud they are: a still picture cannot carry a level.
@@ -29,13 +30,16 @@ import {
   drillAt,
   glPainter,
   paintStill,
+  REST_AFTER_FRAMES,
   ROCK_TOKENS,
   scene,
+  SILENT_LEVEL,
   type GlPainter,
   type Ink,
   type Look,
 } from './scene';
 import type { Section } from './section';
+import { cancelFrame, requestFrame } from '../../../lib/frameClock';
 
 export interface CrossSectionProps {
   readonly section: Section;
@@ -110,6 +114,8 @@ export function CrossSection({ section, look, device, drill, onDrill }: CrossSec
   const dragging = useRef(false);
   const stillId = useId();
   const painter = useRef<GlPainter | null>(null);
+  /** ⛔ TASK-679D: starts the live picture's loop again when it has come to rest. */
+  const wake = useRef<(() => void) | null>(null);
   const [glFailed, setGlFailed] = useState(false);
 
   // ⛔ The live picture: WebGL2, a frame for every moment, while it may animate.
@@ -123,6 +129,10 @@ export function CrossSection({ section, look, device, drill, onDrill }: CrossSec
     }
     painter.current = made;
     let frame = 0;
+    // ⛔ TASK-679D: how many frames in a row nothing has sounded. The glints twinkle with the
+    // level, so a silent column is one picture; once it has settled the loop ends here, and a
+    // level, a control or a new column starts it again (`wake`, below).
+    let quiet = 0;
     const draw = (now: number) => {
       const seen: Look = { ...lookNow.current, level: levelNow.current, time: now / 1000 };
       made.paint(
@@ -132,15 +142,27 @@ export function CrossSection({ section, look, device, drill, onDrill }: CrossSec
         element.width,
         element.height,
       );
-      frame = requestAnimationFrame(draw);
+      quiet = levelNow.current < SILENT_LEVEL ? quiet + 1 : 0;
+      frame = quiet >= REST_AFTER_FRAMES ? 0 : requestFrame(draw);
     };
-    frame = requestAnimationFrame(draw);
+    wake.current = () => {
+      quiet = 0;
+      if (frame === 0) frame = requestFrame(draw);
+    };
+    frame = requestFrame(draw);
     return () => {
-      cancelAnimationFrame(frame);
+      wake.current = null;
+      if (frame !== 0) cancelFrame(frame);
       made.dispose();
       painter.current = null;
     };
   }, [still, glFailed]);
+
+  // ⛔ TASK-679D: what a resting picture wakes for — a level out of the device, a control of
+  // the picture's that moved, a column that changed.
+  useEffect(() => {
+    wake.current?.();
+  }, [level, section, look]);
 
   // ⛔ The still picture: drawn once for each change, never on a clock.
   useEffect(() => {
