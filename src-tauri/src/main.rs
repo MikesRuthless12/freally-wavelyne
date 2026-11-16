@@ -42,6 +42,8 @@ mod grain_layers;
 /// correction every live plan is given.
 mod headphones;
 mod hosting;
+// ⛔⛔ The look samples' pictures — a time device's own answer to a hit, TASK-679C.
+mod look_faces;
 // ⛔⛔ The low-end pair — Wavelyne Sub and Wavelyne Width linked, their factory libraries and
 // Sub's live face, TASK-607, TASK-610–612.
 mod lowend_pair;
@@ -15307,6 +15309,8 @@ fn main() {
             m13c_faces::lo_fi_edit,
             m13c_faces::pitch_delay_morph,
             m13c_faces::pitch_delay_edit,
+            // ⛔ TASK-679C: the look samples' pictures (Wavelyne Reverb's, Wavelyne Delay's).
+            look_faces::time_view,
             // ⛔ Wavelyne Grain Layers' layers (TASK-466).
             grain_layers::grain_layers_view,
             grain_layers::grain_layers_pick,

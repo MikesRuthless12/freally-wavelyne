@@ -50,6 +50,7 @@ mod test_util;
 /// ⛔ TASK-643: `Wavelyne Reverb`'s modes and colour eras.
 mod voicing;
 
+pub(crate) use early::EARLY_TAPS;
 pub(crate) use plate::Plate;
 pub(crate) use reverb_device::Reverb;
 pub(crate) use spring::SpringDevice;

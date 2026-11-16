@@ -27,6 +27,7 @@
  *   disappears — a device that vanishes takes its automation's meaning with it.
  */
 
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { DeviceCard as DeviceCardData } from '../../bindings/DeviceCard';
@@ -37,7 +38,15 @@ import { HardToggle } from '../hardware/HardButton';
 import { IconButton } from '../kit/IconButton';
 import { TrackSourcePicker } from '../mixer/TrackSourcePicker';
 import type { TrackSource } from '../mixer/trackSources';
-import { ParamKnob } from './ParamKnob';
+import { CardPicture } from './look/CardParts';
+import { Cell } from './look/Cell';
+import { familyOf } from './look/families';
+import { LOOKS } from './look/layouts';
+import { MainRow } from './look/LookFace';
+import { PresetMenu } from './look/PresetMenu';
+import { markEdited, usePresetMark, usePresetRefusal } from './look/presetMark';
+import { PICTURES } from './look/registry';
+import type { Found } from './m13b/controls';
 
 /**
  * ⛔⛔ **WHETHER OPENING THIS DEVICE SHOWS MORE THAN THE CARD ALREADY DOES.**
@@ -153,6 +162,17 @@ interface DeviceCardProps {
    * side-chain input (`card.sidechain`); absent, the card draws no picker.
    */
   readonly sidechain?: SidechainChoice;
+  /**
+   * ⛔ **The track the card is on** — TASK-679C: its picture in small and its preset menu ask the
+   * engine about this device on this track. ⚠ Optional: a card drawn alone (a test, a story) draws
+   * neither, rather than asking about a device nobody can find.
+   */
+  readonly track?: string;
+  /**
+   * ⚠ What the device's controls read now, where the rack knows more of them than the card
+   * carries (its open panel): the card's picture is asked again when it moves.
+   */
+  readonly revision?: string;
 }
 
 /** ⛔ What the card's *Sidechain from* picker reads and writes — TASK-361H. */
@@ -182,8 +202,32 @@ export function DeviceCardView({
   reorder,
   dragging,
   sidechain,
+  track,
+  revision,
 }: DeviceCardProps) {
   const { t } = useTranslation();
+  const stock = card.badge === 'STOCK';
+  const typeId = stock ? card.typeId : undefined;
+  // ⛔ TASK-679C: the family's accent on the card's top edge; its face's layout and picture.
+  const family = familyOf(typeId, card.domain);
+  const look = typeId === undefined ? undefined : LOOKS[typeId];
+  const pictured = typeId !== undefined && PICTURES[typeId] !== undefined;
+  /** The card's controls by id, at the index each addresses on the device. */
+  const found = useMemo(
+    () =>
+      new Map<string, Found>(card.knobs.map(({ at, param }) => [param.id, { param, index: at }])),
+    [card.knobs],
+  );
+  // ⛔ A card knob's move marks the device's preset edited, as the face's do.
+  const onCardParam = (at: number, value: number) => {
+    markEdited(card.id);
+    onParam(card.id, at, value);
+  };
+  /** The preset this device wears (and whether it has moved since), or a refusal's sentence. */
+  const mark = usePresetMark(card.id);
+  const refused = usePresetRefusal(card.id);
+  const knobRevision =
+    revision ?? card.knobs.map(({ param }) => `${param.id}=${String(param.value)}`).join(',');
 
   return (
     // ⚠ **An `<article>`, not an `<li>`.** The rack already wraps each card in
@@ -199,6 +243,8 @@ export function DeviceCardView({
       data-enabled={card.enabled ? 'true' : 'false'}
       data-missing={card.missing ? 'true' : 'false'}
       data-hosted={card.badge === 'STOCK' ? 'false' : 'true'}
+      data-family={family}
+      data-look={look === undefined ? 'false' : 'true'}
       /* ⛔⛔ **THE WIDTH THIS DEVICE DECLARED** — TASK-101.
         ▶ Owner, 2026-09-04: *"you cannot have the same type of UI card for
         every Audio Effect/MIDI effect."* An analyser and a note effect are not
@@ -253,18 +299,49 @@ export function DeviceCardView({
         />
         {/* ⛔ Untranslated: "VST3" and "CLAP" are names of formats, not English
             words. A localised badge would be a different name for one thing in
-            eighteen catalogues. */}
-        <span className="wavelyne-device-badge" data-format={card.badge}>
-          {card.badge}
-        </span>
-        <span className="wavelyne-device-name" title={card.vendor}>
-          {card.name}
+            eighteen catalogues. ⚠ TASK-679C: a stock card's badge sits on its foot,
+            so its head is the switch, the name and the preset menu. */}
+        {stock ? null : (
+          <span className="wavelyne-device-badge" data-format={card.badge}>
+            {card.badge}
+          </span>
+        )}
+        <span className="wavelyne-device-titles">
+          <span
+            className="wavelyne-device-name"
+            title={card.vendor === '' ? card.name : card.vendor}
+          >
+            {card.name}
+          </span>
+          {/* ⚠ **The preset under the name** — the one this card put on, or a refusal's
+              sentence, or the plugin's own (TASK-679C). */}
+          {refused !== undefined || mark !== undefined ? (
+            <span
+              className="wavelyne-device-preset"
+              data-refused={refused === undefined ? 'false' : 'true'}
+              data-edited={mark?.edited === true ? 'true' : 'false'}
+              data-testid={`device-preset-said-${card.id}`}
+            >
+              {refused ?? mark?.name}
+              {refused === undefined && mark?.edited === true ? ` · ${t('look.edited')}` : ''}
+            </span>
+          ) : card.presetName !== null && card.presetName !== '' ? (
+            <span className="wavelyne-device-preset">{card.presetName}</span>
+          ) : null}
         </span>
         {/* ⚠ **The maker, quietly.** It is what tells two plugins both called
             "Compressor" apart, and a hosted card has little else of its own. */}
         {card.vendor === '' ? null : <span className="wavelyne-device-vendor">{card.vendor}</span>}
-        {card.presetName !== null && card.presetName !== '' ? (
-          <span className="wavelyne-device-preset">{card.presetName}</span>
+        {/* ⛔⛔ TASK-679C: **the preset menu**, a stock device's factory library on its head. */}
+        {typeId !== undefined && !card.missing ? (
+          <PresetMenu
+            typeId={typeId}
+            track={track}
+            device={card.id}
+            deviceName={card.name}
+            size="card"
+            testId={`device-presets-${card.id}`}
+          />
         ) : null}
       </div>
 
@@ -385,105 +462,140 @@ export function DeviceCardView({
           <SidechainPicker card={card} sidechain={sidechain} />
         ) : null}
 
+        {/* ⛔⛔ TASK-679C: **the picture in small** — the face's own drawing, from the
+            same engine answer, on a device that has one. */}
+        {pictured && typeId !== undefined && track !== undefined && !card.missing ? (
+          <CardPicture
+            typeId={typeId}
+            track={track}
+            device={card.id}
+            found={found}
+            revision={knobRevision}
+          />
+        ) : null}
+
         {card.knobs.length > 0 && !card.missing ? (
           <div className="wavelyne-device-card-knobs" data-testid={`device-knobs-${card.id}`}>
-            {card.knobs.map(({ at, param }) => (
-              // ⛔⛔ **The same knob `DevicePanel` draws** — in travel, with the
-              //     backend's readouts; see `ParamKnob`.
-              <ParamKnob
-                key={param.id}
-                param={param}
-                testId={`device-knob-${card.id}-${param.id}`}
-                onChange={(value) => {
-                  // ⛔⛔ **`at`, WHICH IS THE DEVICE'S OWN INDEX** — not this
-                  //     knob's position on the card. The first draft used the map
-                  //     index, and on any device whose panel opens with a mode
-                  //     selector (`Wavelyne EQ` does) every knob moved the parameter
-                  //     above the one it was labelled with. The backend carries the
-                  //     index for exactly this reason; see `CardKnob`.
-                  onParam(card.id, at, value);
-                }}
+            {look === undefined ? (
+              card.knobs.map(({ at, param }) => (
+                // ⛔⛔ **The same knob `DevicePanel` draws** — in travel, with the backend's
+                //     readouts (`ParamKnob`) — named, its value in its window (TASK-679C).
+                //     ⛔⛔ **`at`, WHICH IS THE DEVICE'S OWN INDEX** — not this knob's position
+                //     on the card: on any device whose panel opens with a mode selector every
+                //     knob moved the parameter above it. See `CardKnob`.
+                <Cell
+                  key={param.id}
+                  found={{ param, index: at }}
+                  onParam={onCardParam}
+                  size="card"
+                  testId={`device-knob-${card.id}-${param.id}`}
+                />
+              ))
+            ) : (
+              // ⛔ A look device's card carries its face's main knobs (the backend's
+              //   `CARD_CONTROLS`), a delay's Sync riding with its Time as on the face.
+              <MainRow
+                look={look}
+                found={found}
+                onParam={onCardParam}
+                size="card"
+                readings={null}
+                ids={card.knobs.map(({ param }) => param.id)}
+                testIdOf={(id) => `device-knob-${card.id}-${id}`}
               />
-            ))}
+            )}
           </div>
         ) : null}
 
         {/* ⛔ **The delay this device costs, and nobody else shows it well.**
           Both numbers, because samples is what the graph compensates and
           milliseconds is what a producer feels. */}
-        <p className="wavelyne-device-latency" data-testid={`device-latency-${card.id}`}>
-          {t('devices.latency', {
-            samples: card.latencySamples,
-            ms: card.latencyMs.toFixed(1),
-          })}
-        </p>
+        <div className="wavelyne-device-card-foot">
+          {/* ⚠ A stock card's badge is said, not drawn: its family's edge and its preset menu
+              already show it is Wavelyne's own, and the foot keeps its room for the latency in
+              samples and milliseconds. */}
+          {stock ? (
+            <span
+              className="wavelyne-device-badge wavelyne-visually-hidden"
+              data-format={card.badge}
+            >
+              {card.badge}
+            </span>
+          ) : null}
+          <p className="wavelyne-device-latency" data-testid={`device-latency-${card.id}`}>
+            {t('devices.latency', {
+              samples: card.latencySamples,
+              ms: card.latencyMs.toFixed(1),
+            })}
+          </p>
 
-        {/* ⛔ **No `Bypass` here any more** — the dot in the head is the whole
+          {/* ⛔ **No `Bypass` here any more** — the dot in the head is the whole
             switch; see its note. What is left in this row are the three acts
             that are NOT the switch: open it, start it again, take it off. */}
-        {/* ⛔⛔ THE LAYOUT PASS (TASK-437I): the acts are small icons, each
+          {/* ⛔⛔ THE LAYOUT PASS (TASK-437I): the acts are small icons, each
             named and with its tooltip, the sentence that was its \`title\` its
             description. ⚠ A hosted plugin's *Open* stays a worded button the
             width of the card: on a VST 3's card it is the way into the real
             interface, and the owner asked for it to look like one. */}
-        <div className="wavelyne-device-card-actions">
-          {card.missing ? (
-            <IconButton
-              glyph="folder"
-              size="sm"
-              label={t('devices.locate')}
-              testId={`device-locate-${card.id}`}
-              onClick={() => onLocate(card.id)}
-            />
-          ) : (
-            <>
-              {/* ⛔⛔ **ONLY WHERE OPENING SHOWS MORE THAN THIS CARD** — see
+          <div className="wavelyne-device-card-actions">
+            {card.missing ? (
+              <IconButton
+                glyph="folder"
+                size="sm"
+                label={t('devices.locate')}
+                testId={`device-locate-${card.id}`}
+                onClick={() => onLocate(card.id)}
+              />
+            ) : (
+              <>
+                {/* ⛔⛔ **ONLY WHERE OPENING SHOWS MORE THAN THIS CARD** — see
                   `opensToMore`. ⚠ **Not drawn disabled**: § F-34 asks a disabled
                   control to explain itself, and the owner's answer is that a
                   device you cannot expand should not carry the label at all —
                   *"it should only have the 'Open' there if you can expand it to
                   a bigger view"*. A greyed button is still a label. */}
-              {opensToMore(card) ? (
-                card.badge === 'STOCK' ? (
-                  <IconButton
-                    glyph="open"
-                    size="sm"
-                    label={t('devices.open')}
-                    testId={`device-open-${card.id}`}
-                    onClick={() => onOpenEditor(card.id)}
-                  />
-                ) : (
-                  <button
-                    type="button"
-                    className="wavelyne-textbutton"
-                    data-testid={`device-open-${card.id}`}
-                    onClick={() => onOpenEditor(card.id)}
-                  >
-                    <Glyph name="open" size={16} />
-                    {t('devices.open')}
-                  </button>
-                )
-              ) : null}
-              <IconButton
-                glyph="refresh"
-                size="sm"
-                label={t('devices.reload')}
-                description={t('devices.reloadWhy')}
-                testId={`device-reload-${card.id}`}
-                onClick={() => onReload(card.id)}
-              />
-            </>
-          )}
+                {opensToMore(card) ? (
+                  card.badge === 'STOCK' ? (
+                    <IconButton
+                      glyph="open"
+                      size="sm"
+                      label={t('devices.open')}
+                      testId={`device-open-${card.id}`}
+                      onClick={() => onOpenEditor(card.id)}
+                    />
+                  ) : (
+                    <button
+                      type="button"
+                      className="wavelyne-textbutton"
+                      data-testid={`device-open-${card.id}`}
+                      onClick={() => onOpenEditor(card.id)}
+                    >
+                      <Glyph name="open" size={16} />
+                      {t('devices.open')}
+                    </button>
+                  )
+                ) : null}
+                <IconButton
+                  glyph="refresh"
+                  size="sm"
+                  label={t('devices.reload')}
+                  description={t('devices.reloadWhy')}
+                  testId={`device-reload-${card.id}`}
+                  onClick={() => onReload(card.id)}
+                />
+              </>
+            )}
 
-          <IconButton
-            glyph="trash"
-            size="sm"
-            data-role="remove"
-            label={t('devices.remove')}
-            description={t('devices.removeWhy')}
-            testId={`device-remove-${card.id}`}
-            onClick={() => onRemove(card.id)}
-          />
+            <IconButton
+              glyph="trash"
+              size="sm"
+              data-role="remove"
+              label={t('devices.remove')}
+              description={t('devices.removeWhy')}
+              testId={`device-remove-${card.id}`}
+              onClick={() => onRemove(card.id)}
+            />
+          </div>
         </div>
       </div>
     </article>

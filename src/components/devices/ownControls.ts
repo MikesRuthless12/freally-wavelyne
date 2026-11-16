@@ -23,6 +23,8 @@
  *   shaper and the rest behind tabs, the shown shaper's at a time.
  * - `pitch_delay`, `lo_fi`, `stutter` — Wavelyne Pitch Delay, Lo-Fi and Stutter (TASK-654,
  *   `m13c/`): the main controls large, the rest a section at a time.
+ * - `delay` (and `reverb`, now drawn by it) — TASK-679C's look (`look/`): the picture from the
+ *   engine, the main row, every other control in titled sections.
  */
 export const OWN_CONTROLS: ReadonlySet<string> = new Set([
   'grain_layers',
@@ -52,6 +54,7 @@ export const OWN_CONTROLS: ReadonlySet<string> = new Set([
   'pitch_delay',
   'lo_fi',
   'stutter',
+  'delay',
 ]);
 
 /**

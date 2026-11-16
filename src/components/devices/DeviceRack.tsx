@@ -74,6 +74,9 @@ import { FLAGSHIP_FACES } from './flagship';
 import { GrainLayersFace } from './grainlayers/GrainLayersFace';
 import { M13B_FACES } from './m13b';
 import { EchoReverbFace } from './echoreverb';
+import { LookPanelFace } from './look/LookPanelFace';
+import { LOOK_FACES } from './look/registry';
+import { revisionOf } from './m13b/controls';
 import { SirenFace } from './SirenFace';
 import { ShaperFace } from './shaper/ShaperFace';
 import { StormFace } from './StormFace';
@@ -522,6 +525,12 @@ export function DeviceRack() {
                   onParam={(id, at, value) => void setDeviceParam(on, id, at, value)}
                   // ⛔ TASK-361H — the track's key, on every card that can hear
                   // one; the card decides whether to draw it.
+                  // ⛔ TASK-679C: the card's picture in small and its preset menu are this
+                  // track's device's; its picture is asked again as the open panel moves.
+                  track={on}
+                  {...(panel !== undefined && panelFor === card.id
+                    ? { revision: revisionOf(panel.params) }
+                    : {})}
                   sidechain={{
                     from: view.keyFrom ?? null,
                     sources: keySources,
@@ -561,8 +570,25 @@ export function DeviceRack() {
                         }
                       : undefined
                   }
+                  // ⛔⛔ TASK-679C: a look device's face IS the panel's body.
+                  {...(LOOK_FACES[panel.typeId] === undefined
+                    ? {}
+                    : {
+                        own: (
+                          <LookPanelFace
+                            typeId={panel.typeId}
+                            track={on}
+                            device={card.id}
+                            name={panel.name}
+                            params={panel.params}
+                            onParam={(at, value) => void setDeviceParam(on, card.id, at, value)}
+                          />
+                        ),
+                      })}
                 />
-                <DeviceFace track={on} device={card.id} panel={panel} />
+                {LOOK_FACES[panel.typeId] === undefined && (
+                  <DeviceFace track={on} device={card.id} panel={panel} />
+                )}
               </>
             ) : null}
             <ChainDropTarget

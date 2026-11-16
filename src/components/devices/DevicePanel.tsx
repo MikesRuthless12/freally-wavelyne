@@ -23,6 +23,7 @@
  * numbers would be a second answer to a question that already has one.
  */
 
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { DevicePanelView } from '../../bindings/DevicePanelView';
@@ -68,6 +69,12 @@ export interface DevicePanelProps {
    * own is measured, so an instrument's or a note device's panel has none.
    */
   readonly suggest?: Pick<SuggestionKeyProps, 'measure' | 'apply'> | undefined;
+  /**
+   * ⛔⛔ **The device's own face, drawn as the panel's body** — TASK-679C (the look): its picture,
+   * its main row and its sections. ⚠ The generic picture and grid stand aside for it — one panel,
+   * one picture, every control once.
+   */
+  readonly own?: ReactNode;
 }
 
 /** One control, drawn as whatever kind of control it is. */
@@ -176,6 +183,7 @@ export function DevicePanel({
   recipe,
   onDraw,
   suggest,
+  own,
 }: DevicePanelProps) {
   const { t } = useTranslation();
   return (
@@ -197,26 +205,28 @@ export function DevicePanel({
           at and the knobs are what they reach for afterwards. ⚠ A device with
           no curve draws nothing at all rather than an empty box — see
           `DeviceCurve`. ⛔ TASK-635: a device whose own face draws its picture
-          (`OWN_PICTURE`) is not drawn twice. */}
-      {OWN_PICTURE.has(panel.typeId) ? null : (
-        <DeviceFace
-          face={panel.face}
-          name={panel.name}
-          curve={panel.curve}
-          reductionDb={panel.reductionDb}
-          correlation={panel.correlation}
-          transfer={panel.transfer}
-          bands={bandsOf(panel.params)}
-          onParam={onParam}
-          envelopes={panel.envelopes}
-          /* ⛔⛔ TASK-414: **drawn live while this panel is open** — the engine
-           copies this device's sound for as long as the face is mounted, and
-           not a block longer. */
-          device={panel.id}
-          levels={panel.levels}
-          params={panel.params}
-        />
-      )}
+          (`OWN_PICTURE`) is not drawn twice. ⛔ TASK-679C: a device the look draws whole
+          (`own`) has that here instead. */}
+      {own ??
+        (OWN_PICTURE.has(panel.typeId) ? null : (
+          <DeviceFace
+            face={panel.face}
+            name={panel.name}
+            curve={panel.curve}
+            reductionDb={panel.reductionDb}
+            correlation={panel.correlation}
+            transfer={panel.transfer}
+            bands={bandsOf(panel.params)}
+            onParam={onParam}
+            envelopes={panel.envelopes}
+            /* ⛔⛔ TASK-414: **drawn live while this panel is open** — the engine
+             copies this device's sound for as long as the face is mounted, and
+             not a block longer. */
+            device={panel.id}
+            levels={panel.levels}
+            params={panel.params}
+          />
+        ))}
       {/* ⛔⛔ **The envelopes to draw by hand, under their traces** — TASK-378,
           stage 2. ⚠ The face above is the runtime's run of them; this is
           where they are changed. */}
@@ -255,7 +265,7 @@ export function DevicePanel({
       )}
       {panel.params.length === 0 ? (
         <p className="wavelyne-region-empty">{t('devices.noControls')}</p>
-      ) : OWN_CONTROLS.has(panel.typeId) ? null : (
+      ) : OWN_CONTROLS.has(panel.typeId) || own !== undefined ? null : (
         <div className="wavelyne-device-grid">
           {panel.params.map((param, index) => (
             <GridCell key={param.id} param={param} index={index} onParam={onParam} />

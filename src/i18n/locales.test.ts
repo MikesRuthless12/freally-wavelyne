@@ -162,6 +162,11 @@ const PRESERVED = new Set<string>([
   // ⛔ TASK-654: the faces of Wavelyne Reverb, Plate and Room. **RT60 is the measure's own name**
   // (the time a sound takes to fall sixty decibels), written so in every studio and every standard.
   'm13bFaces.rt60',
+  // ⛔ TASK-679C, the look samples: **RT60** as above, and **LFO** and **MIDI**, the names every
+  // studio in every language writes for a low-frequency oscillator and the instrument protocol.
+  'look.rt60',
+  'look.pages.lfo',
+  'look.pages.midi',
   // ⛔ TASK-481: **Wavelyne Retro Record is a product name**, the same in all eighteen — the
   // panel's title, its menu item (the title and an ellipsis) and the tray icon's tooltip.
   'retro.title',
@@ -565,6 +570,34 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   //
   // An equaliser's *Band* is the German studio word, as `controlLabels.band1Gain` writes it.
   'm13bFaces.band': ['de'],
+  // ── The look samples (TASK-679C) ─────────────────────────────────────────
+  //
+  // Each a studio's own word in that language, as the control labels already write it: *L* and
+  // *R* (German, Dutch; Polish *L* for lewy), *Feedback*, *Presets*, *EQ*, *Modulation*,
+  // *Stereo*, *Balance*, *Gate*, *Bypass*, *Filter*, *Slot*, *Taps*, *Macro*, *Sections*,
+  // *Pre-delay*, *Pattern*, *Timing* and *Envelope* where the studio says them so.
+  'look.left': ['de', 'nl', 'pl'],
+  'look.right': ['de', 'nl'],
+  'look.feedback': ['de'],
+  'look.presets': ['de', 'es', 'nl', 'pt-BR'],
+  'look.presetsOf': ['de', 'es', 'nl', 'pt-BR'],
+  'look.sections.eq': ['de', 'es', 'nl'],
+  'look.sections.modulation': ['de', 'fr'],
+  'look.sections.taps': ['es'],
+  'look.sections.filters': ['nl'],
+  'look.sectionsLabel': ['fr'],
+  'look.clusters.stereo': ['de', 'id', 'pl', 'tr'],
+  'look.clusters.balance': ['de', 'es', 'fr'],
+  'look.clusters.gate': ['de', 'it', 'nl', 'pt-BR'],
+  'look.clusters.bypass': ['de', 'es', 'pt-BR'],
+  'look.clusters.feedback': ['de'],
+  'look.clusters.gap': ['it'],
+  'look.clusters.pattern': ['it'],
+  'look.clusters.timing': ['nl'],
+  'look.pages.filter': ['de', 'id', 'nl'],
+  'look.pages.slot': ['de', 'id', 'it', 'pt-BR'],
+  'look.pages.macro': ['es', 'fr', 'it', 'nl', 'pt-BR', 'vi'],
+  'look.pages.envelope': ['pt-BR'],
   // ── Final check's layout (TASK-437C) ─────────────────────────────────────
   //
   // "Masters" is the studio's word in French, Dutch and Brazilian Portuguese (les masters, de
@@ -3821,6 +3854,68 @@ const CHOICE_KEYS: readonly string[] = Object.keys(
  * a prefix on its own cannot.
  */
 const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
+  // ⛔ TASK-679C, the look samples (`devices/look/`): a picture's bands, and a look face's
+  // sections, their clusters and its runs of alike units (`layouts.ts`).
+  'look.band': ['low', 'mid', 'high'],
+  'look.sections': [
+    'space',
+    'early',
+    'colour',
+    'dynamics',
+    'echoes',
+    'filters',
+    'eq',
+    'output',
+    'lines',
+    'character',
+    'taps',
+    'chop',
+    'modulation',
+  ],
+  'look.clusters': [
+    'decay',
+    'density',
+    'lowEnd',
+    'stereo',
+    'balance',
+    'walls',
+    'character',
+    'movement',
+    'grit',
+    'duck',
+    'squeeze',
+    'gate',
+    'tailShape',
+    'gap',
+    'inputEchoes',
+    'outputEchoes',
+    'cuts',
+    'sweep',
+    'post',
+    'trim',
+    'image',
+    'bypass',
+    'link',
+    'lineTwo',
+    'timing',
+    'feedback',
+    'filterPath',
+    'pitch',
+    'pattern',
+    'tapTone',
+    'chop',
+  ],
+  'look.pages': [
+    'decayBand',
+    'postBand',
+    'filter',
+    'lfo',
+    'envelope',
+    'follower',
+    'midi',
+    'macro',
+    'slot',
+  ],
   // ⛔ TASK-638: Settings ▸ Appearance's switch for each of the performance
   // meter's three figures, and its line (`AppearanceSection.tsx`).
   'settings.perfFigures': [

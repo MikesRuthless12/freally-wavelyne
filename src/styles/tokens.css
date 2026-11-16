@@ -74,6 +74,18 @@
   --light-peer-2: #0e7490;
   --light-peer-3: #b45309;
   --light-peer-4: #15803d;
+  /* ⛔ TASK-679C: each device family's accent, light half (see `--family-*` below). */
+  --light-family-space: #2b3fae;
+  --light-family-time: #7f4700;
+  --light-family-dynamics: #0a6553;
+  --light-family-tone: #0a587f;
+  --light-family-colour: #a1311a;
+  --light-family-motion: #93195c;
+  --light-family-instrument: #6f5200;
+  --light-family-note: #5d2cb3;
+  --light-family-utility: #475160;
+  /* ⚠ No glow on the light theme's LCD: a reflective screen does not shine. */
+  --light-look-glow: 0%;
   --light-blade: #14161c;
 }
 
@@ -213,6 +225,30 @@
   --peer-3: #fbbf24;
   --peer-4: #4ade80;
 
+  /* ⛔⛔ **ONE ACCENT PER DEVICE FAMILY** — TASK-679C, the look samples (owner, 2026-11-14:
+   * *"i want my plugins to look \"REALLY GOOD\""*). A face's picture is drawn in its family's
+   * accent, and its card carries the same colour on its top edge — so a reverb reads as a
+   * reverb across the rack before a word is read. ⚠ An accent is a picture's ink and a card's
+   * edge, never a control's: knobs keep the fleet's green pointer and arc, toggles their four
+   * looks (green when on), focus its green ring. Each clears 4.5:1 on every ground and display
+   * window in both themes (`tokens.contrast.test.ts`, `kit.contrast.test.ts`), so it may be a
+   * figure as well as a line. */
+  --family-space: #8fa8ff; /* the reverbs and rooms */
+  --family-time: #f2a93b; /* the delays and echoes */
+  --family-dynamics: #4fd1b0; /* the compressors, limiters, gates and duckers */
+  --family-tone: #5cc8ff; /* the EQs and filters */
+  --family-colour: #ff7a59; /* the saturators, tape, amps and lo-fi */
+  --family-motion: #ff8fd0; /* the chorus, phaser, flanger and voice */
+  --family-instrument: #ffcf5a; /* the instruments */
+  --family-note: #b48cff; /* the note devices */
+  --family-utility: #b7c0cc; /* the utilities, width and sub */
+  /* ⛔ The accent a look face, screen or card is drawn in — its family's, set per family by
+   * `look.css` — and a look panel's top edge. */
+  --look-accent: var(--family-utility);
+  --look-panel-accent: var(--color-ctl-line);
+  /* How strongly a picture's lines glow on the screen: the dark glass's soft light. */
+  --look-glow: 55%;
+
   /* The cut wipe's leading edge. */
   --blade: #e8eaf0;
 
@@ -327,8 +363,14 @@
    * different thing that happens to have a similar name. A card that width fits
    * a title and nothing else.
    *
-   * ⚠ Wide enough for four knobs across at 56px each plus the padding. */
-  --device-card: 15rem;
+   * ⚠ Wide enough for four knobs across at 56px each plus the padding.
+   * ⚠ TASK-679C: 16rem, so four named cells (3.5rem each) sit across a card with their names
+   * whole, and the card's head carries its switch, its name and its preset menu. */
+  --device-card: 16rem;
+
+  /* ⛔ **One height per row of cards** — TASK-679C (the owner's card: the face in small). Its
+   * head, its picture, its main knobs and its foot fit with room for a sidechain picker. */
+  --device-card-h: 16.5rem;
 
   /* What a card shrinks to when it is folded — title bar only, read sideways. */
   --device-card-folded: 2.25rem;
@@ -619,6 +661,16 @@
   --peer-2: var(--light-peer-2);
   --peer-3: var(--light-peer-3);
   --peer-4: var(--light-peer-4);
+  --family-space: var(--light-family-space);
+  --family-time: var(--light-family-time);
+  --family-dynamics: var(--light-family-dynamics);
+  --family-tone: var(--light-family-tone);
+  --family-colour: var(--light-family-colour);
+  --family-motion: var(--light-family-motion);
+  --family-instrument: var(--light-family-instrument);
+  --family-note: var(--light-family-note);
+  --family-utility: var(--light-family-utility);
+  --look-glow: var(--light-look-glow);
   --blade: var(--light-blade);
   --hw-art-button_atlas: var(--light-hw-art-button_atlas);
   --hw-art-fader_cap: var(--light-hw-art-fader_cap);

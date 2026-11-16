@@ -101,3 +101,7 @@ src/sheets/test/ipc-song.json
 # ⛔ A cut of Handscore's lesson golden (`src/lib/ipc-lessons.json` at `7949472`), written compact as
 # the plugin's own test wrote it: the lessons page's tests read its maps and Days (Phase M5).
 src/score/test/ipc-lessons.json
+# ⛔ Written by `wavelyne-app`'s `lookview::write_the_look_fixture` (TASK-679C: the look samples'
+# controls and pictures, as the engine answers them), and held to the roster by
+# `the_look_fixture_is_the_rosters`.
+src/components/devices/look/look.fixture.json

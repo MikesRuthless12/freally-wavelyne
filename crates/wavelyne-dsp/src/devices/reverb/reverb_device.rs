@@ -356,6 +356,9 @@ pub(crate) struct Reverb {
     /// level, the most the tail's dynamics took off (dB), the auto gate's
     /// gain, the input and output peaks, the mode and the era.
     readings: [f32; READINGS],
+    /// ⛔ TASK-679C: where the last block placed the early field — the pre-delay it is read
+    /// behind (s) and its Early Size — for [`Self::early_taps`].
+    early_place: (f64, f64),
 }
 
 impl Reverb {
@@ -410,6 +413,7 @@ impl Reverb {
             analog_tone: [Svf::default(); CHANNELS],
             post: PostEq::new(),
             readings: [0.0; READINGS],
+            early_place: (0.0, 1.0),
         }
     }
 
@@ -497,6 +501,21 @@ impl Reverb {
         let samples = (self.params.get(reverb_device::DRY_DELAY) / 1_000.0 * self.sample_rate)
             .round() as usize;
         samples
+    }
+
+    /// ⛔ TASK-679C, **the early reflections as the last block played them** — each one's
+    /// arrival after the hit (s) and its gain, per side, the mode's level, Early Level, Distance
+    /// and Character in it. The count written: none while the early field is off.
+    pub(crate) fn early_taps(
+        &self,
+        out: &mut [[(f64, f64); super::EARLY_TAPS]; CHANNELS],
+    ) -> usize {
+        let level = self.early_target();
+        if level <= 0.0 {
+            return 0;
+        }
+        let (base_s, size) = self.early_place;
+        self.early.taps(base_s, size, level, out)
     }
 
     /// ⛔ TASK-654, **what the face draws at `freq_hz`**, as the last block set the device: how
@@ -750,6 +769,7 @@ impl StockDevice for Reverb {
         let early_tone_on = self.params.get(EARLY_TONE) != 0.0;
         let line_room = self.channels[0].predelay.max_delay();
         let early_base = predelay.min(line_room - LONGEST_PATTERN_S * 4.0 * rate);
+        self.early_place = (early_base / rate, early_size);
 
         let shaped_length = if voicing.shaped {
             self.shaped.draw(

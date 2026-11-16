@@ -610,6 +610,12 @@ pub struct DeviceCard {
     #[ts(optional)]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sidechain: Option<bool>,
+    /// ⛔⛔ **Which of Wavelyne's own devices it is** — TASK-679C: the card draws a device's
+    /// picture in small and lists its factory library, and both are the type's. `None` for a
+    /// hosted plugin.
+    #[ts(optional)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub type_id: Option<String>,
 }
 
 /// ⛔⛔ **ONE KNOB ON A CARD, WITH THE INDEX THAT ADDRESSES IT.**
@@ -649,6 +655,19 @@ pub struct CardKnob {
 /// ⚠ **Choices are skipped.** A dropdown is not a knob, and a card with a mode
 /// selector on it is a card that has become a panel.
 const CARD_KNOBS: usize = 4;
+
+/// ⛔⛔ **THE CONTROLS A LOOK DEVICE'S CARD CARRIES, NAMED BY ITS FACE** — TASK-679C (the look
+/// samples). ▶ The owner, 2026-11-14: the card is *the face in small*, so it carries the face's
+/// main controls, not whatever its list starts with (Wavelyne Reverb's starts Size, Decay,
+/// Pre-Delay, Diffusion — and its Mix, the knob a card is turned for, is twelfth). Each entry
+/// the device's own ids, in the card's order; a choice among them rides with the knob before it
+/// (the Delay's Sync under its Time). ⚠ The face's `look/layouts.ts` draws the same ids;
+/// `a_look_device_carries_its_faces_main_controls` holds this list to the device.
+/// Every other device's card takes its headline, as before.
+pub const CARD_CONTROLS: &[(&str, &[&str])] = &[
+    ("reverb", &["size", "decay", "predelay", "mix"]),
+    ("delay", &["time", "sync", "feedback", "high_cut", "mix"]),
+];
 
 /// ⛔ **One gap in the chain, and whether a device may be dropped into it.**
 ///
@@ -845,6 +864,10 @@ pub fn card(device: &Device, index: &PluginIndex, sample_rate: u32) -> DeviceCar
         // ⚠ A hosted plugin's is the running plugin's answer, filled by the
         // application; a stock device's is the roster's — see the field.
         sidechain: takes_key(&device.kind).then_some(true),
+        type_id: match &device.kind {
+            DeviceKind::Stock { type_id } => Some(type_id.clone()),
+            _ => None,
+        },
     }
 }
 
@@ -902,6 +925,21 @@ fn card_knobs(device: &Device) -> Vec<CardKnob> {
     // whatever happened to be third in its list. ⚠ Bounded by `CARD_KNOBS` all
     // the same: `headline` is a claim about layout, and a card that filled a
     // rack row with eleven knobs would be a claim about the rack.
+    // ⛔ TASK-679C: a look device's card carries its face's main controls, by id.
+    if let Some((_, ids)) = CARD_CONTROLS.iter().find(|(id, _)| id == type_id) {
+        return ids
+            .iter()
+            .filter_map(|id| {
+                let index = spec.params.iter().position(|param| param.id == *id)?;
+                let param = &spec.params[index];
+                let value = device.params.get(index).copied().unwrap_or(param.default);
+                Some(CardKnob {
+                    at: u32::try_from(index).unwrap_or(u32::MAX),
+                    param: crate::panel::panel_param(param, value),
+                })
+            })
+            .collect();
+    }
     let headline = usize::from(spec.face.headline).min(CARD_KNOBS);
     // ⚠ A device whose parameters were never written reads its defaults,
     // which is what a device a producer has not touched actually is.
@@ -1795,6 +1833,34 @@ mod tests {
             ..clap.clone()
         };
         assert_eq!(card(&stock, &index_of(vec![]), 48_000).badge, "STOCK");
+    }
+
+    /// ⛔ TASK-679C: **a look device's card carries its face's main controls**, by id, each at
+    /// the index that addresses it, and names its type; a hosted plugin's names none.
+    #[test]
+    fn a_look_device_carries_its_faces_main_controls() {
+        for (type_id, ids) in CARD_CONTROLS {
+            let spec = wavelyne_dsp::registry::find(type_id).expect("on the roster");
+            let device = stock_device(type_id).expect("built");
+            let made = card(&device, &index_of(vec![]), 48_000);
+            assert_eq!(made.type_id.as_deref(), Some(*type_id));
+            let carried: Vec<&str> = made
+                .knobs
+                .iter()
+                .map(|knob| knob.param.id.as_str())
+                .collect();
+            assert_eq!(&carried, ids, "{type_id}'s card");
+            for knob in &made.knobs {
+                let at = usize::try_from(knob.at).expect("an index");
+                assert_eq!(
+                    spec.params[at].id, knob.param.id,
+                    "{type_id}: {} at {at}",
+                    knob.param.id
+                );
+            }
+        }
+        let hosted = hosted("Supermassive", "com.valhalla.super", 0);
+        assert_eq!(card(&hosted, &index_of(vec![]), 48_000).type_id, None);
     }
 
     #[test]

@@ -26,7 +26,7 @@ pub(crate) use filters::{
 pub(crate) use taps::{CHOP_SHAPES, TAP_FEEDBACK};
 
 use crate::delay::{DelayLine, LagrangeKernel, SincKernel};
-use crate::device::{Block, Context, DeviceSpec, StockDevice};
+use crate::device::{Block, Context, DeviceSpec, StockDevice, READINGS};
 use crate::devices::echo_kit::{
     feedback_pair, note_beats, polarity, size_scale, widen, Diffuser, Routing, SatKind, SatTimes,
     Saturator, TimeChange, TimeHead, GRAIN_S,
@@ -493,6 +493,12 @@ pub(crate) struct Delay {
     peaks: [f64; 2],
     /// The rate it was prepared at.
     sample_rate: f64,
+    /// ⛔ TASK-679C: **what its face reads live** — each line's time and feedback now, the duck,
+    /// the peaks in and of the echoes, the freeze (`crate::devices::delay_readings`). ⚠ Written
+    /// at the end of each block, never allocated.
+    readings: [f32; READINGS],
+    /// This block's input peak, its echoes' peak and the duck's deepest, for the readings.
+    heard: (f64, f64, f64),
 }
 
 impl Delay {
@@ -513,6 +519,8 @@ impl Delay {
             quiet_for: 0.0,
             peaks: [0.0; 2],
             sample_rate: 48_000.0,
+            readings: [0.0; READINGS],
+            heard: (0.0, 0.0, 0.0),
         }
     }
 
@@ -739,6 +747,8 @@ impl StockDevice for Delay {
         self.chop.reset();
         self.quiet_for = 0.0;
         self.peaks = [0.0; 2];
+        self.readings = [0.0; READINGS];
+        self.heard = (0.0, 0.0, 0.0);
     }
 
     fn load_state(&mut self, state: &[u8]) -> bool {
@@ -761,6 +771,9 @@ impl StockDevice for Delay {
         let frames = block.frames();
         let context = block.context;
         let modulated = Modulation::active(&self.params, &LAYOUT);
+        self.heard = (0.0, 0.0, 0.0);
+        let mut last = [0.0_f64; 2];
+        let mut feeds = [0.0_f64; 2];
         for note in block.notes {
             self.modulation.hear(note.message);
         }
@@ -815,8 +828,34 @@ impl StockDevice for Delay {
             let targets = [set.times[0] - base_times[0], set.times[1] - base_times[1]];
             self.run(block, start, length, &set, targets);
             self.offsets = targets;
+            feeds = set.feeds;
+            last = [
+                self.heads[0].now() + targets[0],
+                self.heads[1].now() + targets[1],
+            ];
             start += length;
         }
+        // ⛔ TASK-679C: the face's readings, as this block left the device.
+        let rate = self.sample_rate.max(1.0);
+        let (input, echoes, duck) = self.heard;
+        #[allow(clippy::cast_possible_truncation)]
+        {
+            self.readings = [
+                (last[0].max(0.0) / rate) as f32,
+                (last[1].max(0.0) / rate) as f32,
+                feeds[0] as f32,
+                feeds[1] as f32,
+                duck as f32,
+                input as f32,
+                echoes as f32,
+                if self.params.on(FREEZE) { 1.0 } else { 0.0 },
+            ];
+        }
+    }
+
+    fn readings(&self, out: &mut [f32; READINGS]) -> bool {
+        *out = self.readings;
+        true
     }
 }
 
@@ -895,6 +934,10 @@ impl Delay {
             } else {
                 1.0
             };
+            self.heard.0 = self.heard.0.max(loudest);
+            if set.duck_db > 0.0 {
+                self.heard.2 = self.heard.2.max(set.duck_db * envelope.min(1.0));
+            }
             // ── What goes in: the input level and pan, the channels, the dynamics ──
             let finite = |sample: f64| if sample.is_finite() { sample } else { 0.0 };
             let mut into = [finite(inputs[0]), finite(inputs[1])];
@@ -1036,6 +1079,7 @@ impl Delay {
                 }
             }
             self.peaks[1] = self.peaks[1].max(wets[0].abs()).max(wets[1].abs());
+            self.heard.1 = self.heard.1.max(self.peaks[1]);
             // ── The tap pattern: the extra taps panned, smeared, joined by the last ──
             let mut heard = wets;
             if extra > 0 {

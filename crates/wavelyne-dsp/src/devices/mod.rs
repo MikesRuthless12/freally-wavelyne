@@ -134,6 +134,13 @@ mod kick_carve;
 /// decay and tone curves, the scale, the readings' places (TASK-654).
 mod m13b_curves;
 pub use m13b_curves::{readings as m13b_readings, space_curves, voice_changer_scale, SpaceCurves};
+/// ⛔ What the look samples' time devices draw: each one's own answer to a hit — a reverb's
+/// tail and walls, a delay's echoes (TASK-679C).
+mod picture;
+pub use picture::{
+    delay_readings, time_picture, Bands, EarlyTap, Echo, Picture, COARSE_BINS, FINE_S, FLOOR_DB,
+    SPLITS_HZ, STEP_S,
+};
 // ⛔ TASK-644/645: the modulation source `Wavelyne Phaser` and `Wavelyne
 // Filter` share.
 pub(crate) mod motion;
