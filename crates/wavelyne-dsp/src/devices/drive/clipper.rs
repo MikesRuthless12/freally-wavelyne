@@ -68,6 +68,15 @@ pub(super) const HIGH_CUT: usize = 16;
 /// How far Slam's two channels share one gain reduction.
 pub(super) const CHANNEL_LINK: usize = 17;
 
+/// ⛔ **The curve as the mixer strip's Clip character runs it** (TASK-864): this device at its
+/// defaults, driven as hard as the strip's Heat says. Drive runs from 0 to +24 dB into the 0 dB
+/// ceiling, and the Output comes down by the strip's own Heat law (`1 / (1 + heat)`, 6 dB at
+/// full). ⚠ The Mix stays all the way in: the strip fades the curve in and out against its own
+/// dry side (`StripFx::through_engine`).
+pub(crate) fn strip_voicing(heat: f64) -> [(usize, f64); 2] {
+    [(DRIVE, 24.0 * heat), (OUTPUT, -20.0 * (1.0 + heat).log10())]
+}
+
 /// ⛔ **Where `Wavelyne Clipper` hands a face its live numbers.**
 pub mod reading {
     /// The level into the curve this block, in dBFS — the input-drive meter.

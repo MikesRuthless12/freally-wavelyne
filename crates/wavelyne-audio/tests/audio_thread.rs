@@ -3310,21 +3310,36 @@ fn the_interface_sounds_allocate_nothing_and_free_nothing() {
 /// on every mixer strip.
 ///
 /// ▶ Three things the strip does on the audio thread, each under the counter:
-/// a knob moved by the swap (`set_param`, every control at both ends, its
-/// default and a NaN); a block through every stage as it ENGAGES, runs and
-/// DISENGAGES (an engage empties a delay line and a tank, which must be a fill
-/// and never a fresh buffer); and a swap that carries a running strip whose
-/// knobs moved, then renders through it.
+/// a knob moved by the swap (`set_param`, every control the swap may move at
+/// both ends, its default and a NaN); a block through every stage as it
+/// ENGAGES, runs and DISENGAGES (an engage empties a delay line and a tank,
+/// which must be a fill and never a fresh buffer); and a swap that carries a
+/// running strip whose knobs moved, then renders through it.
+///
+/// ⛔ **And a character's engine** (TASK-864): Heat's character is the one
+/// control the swap never moves (`param_is_realtime`), since choosing Tape,
+/// Tube or Clip builds that device. Chosen off the thread, every block
+/// through the device and every Heat move after it is under the counter too.
 #[test]
 fn the_strip_effects_allocate_nothing_on_the_audio_thread() {
     use wavelyne_audio::mixer::{ChannelKind, Mixer};
     use wavelyne_dsp::device::{Block as DeviceBlock, Context, StockDevice};
-    use wavelyne_dsp::strip::{StripFx, StripKnobs, KNOBS, PARAMS};
+    use wavelyne_dsp::strip::{Character, StripFx, StripKnobs, HEAT, HEAT_CHARACTER, PARAMS};
 
     // ── A knob, moved where the swap moves it ───────────────────────────────
     let mut strip = StripFx::new(48_000.0, 512);
+    let live: Vec<usize> = (0..PARAMS.len())
+        .filter(|&index| strip.param_is_realtime(index))
+        .collect();
+    assert_eq!(
+        live.len() + 1,
+        PARAMS.len(),
+        "only Heat's character stays off the audio thread"
+    );
+    assert!(!strip.param_is_realtime(HEAT_CHARACTER));
     let ((), counted) = armed(|| {
-        for (index, param) in PARAMS.iter().enumerate() {
+        for &index in &live {
+            let param = &PARAMS[index];
             for value in [param.min, param.max, param.default, f64::NAN] {
                 strip.set_param(index, value);
             }
@@ -3343,13 +3358,14 @@ fn the_strip_effects_allocate_nothing_on_the_audio_thread() {
         strip.process(&mut block);
     };
     let ((), counted) = armed(|| {
-        for (index, param) in PARAMS.iter().enumerate() {
+        for &index in &live {
+            let param = &PARAMS[index];
             strip.set_param(index, param.max * 0.5 + param.min * 0.25);
         }
         for _ in 0..16 {
             process(&mut strip, &mut samples);
         }
-        for index in 0..KNOBS {
+        for &index in &live {
             strip.set_param(index, 0.0);
         }
         // ⚠ Long enough for the glides to arrive and the echo to ring out;
@@ -3376,6 +3392,53 @@ fn the_strip_effects_allocate_nothing_on_the_audio_thread() {
         counted.allocations,
         counted.deallocations
     );
+
+    // ── TASK-864: a character's engine, chosen off the thread ───────────────
+    for character in [Character::Tape, Character::Tube, Character::Clip] {
+        let mut strip = StripFx::new(48_000.0, 512);
+        // ⚠ Here, uncounted: this is where the graph builds a strip, and it
+        // builds the device.
+        strip.set_param(HEAT_CHARACTER, character.value());
+        strip.settle();
+        assert!(strip.latency_samples() > 0, "{character:?} built no device");
+        let mut samples = vec![0.25_f64; 512 * 2];
+        let ((), counted) = armed(|| {
+            // Heat at zero: the dry side, as late as the device.
+            for _ in 0..4 {
+                process(&mut strip, &mut samples);
+            }
+            for &index in &live {
+                let param = &PARAMS[index];
+                for value in [param.min, param.max, param.default, f64::NAN] {
+                    strip.set_param(index, value);
+                }
+            }
+            // Heat coming up, held, and going back to zero.
+            strip.set_param(HEAT, 0.7);
+            for _ in 0..16 {
+                samples.fill(0.25);
+                process(&mut strip, &mut samples);
+            }
+            strip.set_param(HEAT, 0.0);
+            for _ in 0..16 {
+                samples.fill(0.25);
+                process(&mut strip, &mut samples);
+            }
+            strip.reset();
+            strip.set_param(HEAT, 1.0);
+            for _ in 0..4 {
+                samples.fill(0.25);
+                process(&mut strip, &mut samples);
+            }
+            let _ = strip.latency_samples();
+        });
+        assert!(
+            counted.is_clean(),
+            "⛔ {character:?}: the strip's engine allocated {} and freed {} on the audio thread",
+            counted.allocations,
+            counted.deallocations
+        );
+    }
 
     // ── A swap that carries a running strip whose knobs moved ───────────────
     let mut mixer = Mixer::new();

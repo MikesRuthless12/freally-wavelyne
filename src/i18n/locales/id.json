@@ -3965,7 +3965,8 @@
       "compressorRatio": "Rasio kompresor",
       "compressorAttackMs": "Serangan kompresor",
       "compressorReleaseMs": "Lepas kompresor",
-      "compressorMakeupDb": "Kompensasi kompresor"
+      "compressorMakeupDb": "Kompensasi kompresor",
+      "heatCharacter": "Karakter panas"
     },
     "pitchCents": "Sen",
     "pitchClear": "Hapus pergeseran nada",
@@ -4509,6 +4510,15 @@
     "layout": {
       "tracks": "Trek",
       "show": "Tampilkan"
+    },
+    "heatCharacter": "Karakter",
+    "heatCharacterFor": "Karakter panas {{channel}}",
+    "character": {
+      "heat": "Panas",
+      "tape": "Pita kaset",
+      "tube": "Tabung",
+      "soft": "Empuk",
+      "clip": "Potong"
     }
   },
   "op": {

@@ -23,6 +23,7 @@ import { REDUCTION_REACH_DB } from '../devices/liveReadings';
 
 import { toDecibels } from './decibels';
 import { MixerRack } from './MixerRack';
+import { HEAT_CHARACTERS, heatCharacterAt } from './stripFx';
 
 import { idleSnapshot } from '../../test/snapshot';
 
@@ -460,6 +461,7 @@ describe('the knob grid folds away', () => {
     compressorAttackMs: 10,
     compressorReleaseMs: 150,
     compressorMakeupDb: 0,
+    heatCharacter: 0,
   };
 
   beforeEach(() => {
@@ -525,6 +527,7 @@ describe("the strip's knob grid", () => {
     compressorAttackMs: 10,
     compressorReleaseMs: 150,
     compressorMakeupDb: 0,
+    heatCharacter: 0,
   };
 
   it('draws the knobs, in order, each from the strip’s own value — Granular eighth (TASK-423)', () => {
@@ -647,6 +650,50 @@ describe("the strip's knob grid", () => {
         expect.objectContaining({ track: TRACK_A, field: 'compressorThresholdDb' }),
       );
     });
+  });
+
+  it('⛔ shows what the strip’s Heat is made of, and posts a choice as a PROJECT operation (TASK-864)', async () => {
+    render(<MixerRack />);
+    seed([strip({ id: 4, fx: { ...FX, heatCharacter: 2 } })]);
+    const picker = screen.getByTestId('strip-heatCharacter-4');
+    // ⛔ The five, in the engine's order, and the strip's own one chosen.
+    expect([...picker.querySelectorAll('option')].map((option) => option.textContent)).toEqual([
+      'Heat',
+      'Tape',
+      'Tube',
+      'Soft',
+      'Clip',
+    ]);
+    expect(picker).toHaveValue('2');
+    expect(picker).toHaveAccessibleName(/heat character/i);
+    fireEvent.change(picker, { target: { value: '1' } });
+    await waitFor(() => {
+      expect(callBackend).toHaveBeenCalledWith(
+        'mixer_set_fx',
+        expect.objectContaining({ track: TRACK_A, field: 'heatCharacter', value: 1 }),
+      );
+    });
+  });
+
+  it('⛔ names a character that is there, whatever value a project or a lane holds (TASK-864)', () => {
+    // ⚠ The engine's rule: rounded, and held to the list. A strip from before
+    // the characters has none, and is on Heat.
+    expect(heatCharacterAt(undefined)).toBe(0);
+    expect(heatCharacterAt(Number.NaN)).toBe(0);
+    expect(heatCharacterAt(-3)).toBe(0);
+    expect(heatCharacterAt(1.4)).toBe(1);
+    expect(heatCharacterAt(2.5)).toBe(3);
+    expect(heatCharacterAt(99)).toBe(HEAT_CHARACTERS.length - 1);
+    render(<MixerRack />);
+    seed([strip({ id: 4, fx: { ...FX, heatCharacter: 99 } })]);
+    expect(screen.getByTestId('strip-heatCharacter-4')).toHaveValue('4');
+  });
+
+  it('⛔ folds the character picker away with the knobs (TASK-864)', () => {
+    usePreferences.getState().update({ mixerKnobs: false });
+    render(<MixerRack />);
+    seed([strip({ id: 4, fx: FX })]);
+    expect(screen.queryByTestId('strip-heatCharacter-4')).toBeNull();
   });
 
   it('⛔ posts a turn as a PROJECT operation, naming the track and the knob', async () => {

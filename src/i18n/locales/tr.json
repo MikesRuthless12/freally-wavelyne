@@ -3971,7 +3971,8 @@
       "compressorRatio": "Kompresör oranı",
       "compressorAttackMs": "Kompresör atağı",
       "compressorReleaseMs": "Kompresör bırakması",
-      "compressorMakeupDb": "Kompresör telafisi"
+      "compressorMakeupDb": "Kompresör telafisi",
+      "heatCharacter": "Sıcaklık karakteri"
     },
     "pitchCents": "Sent",
     "pitchClear": "Perde kaydırmalarını temizle",
@@ -4520,6 +4521,15 @@
     "layout": {
       "tracks": "Parçalar",
       "show": "Göster"
+    },
+    "heatCharacter": "Karakter",
+    "heatCharacterFor": "{{channel}} sıcaklık karakteri",
+    "character": {
+      "heat": "Sıcaklık",
+      "tape": "Bant",
+      "tube": "Lamba",
+      "soft": "Yumuşak",
+      "clip": "Kırpma"
     }
   },
   "op": {

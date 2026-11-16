@@ -3971,7 +3971,8 @@
       "compressorRatio": "Compressorratio",
       "compressorAttackMs": "Compressor-attack",
       "compressorReleaseMs": "Compressor-release",
-      "compressorMakeupDb": "Compressorcompensatie"
+      "compressorMakeupDb": "Compressorcompensatie",
+      "heatCharacter": "Hittekarakter"
     },
     "pitchCents": "Cent",
     "pitchClear": "Toonhoogteverschuivingen wissen",
@@ -4520,6 +4521,15 @@
     "layout": {
       "tracks": "Sporen",
       "show": "Tonen"
+    },
+    "heatCharacter": "Karakter",
+    "heatCharacterFor": "Hittekarakter van {{channel}}",
+    "character": {
+      "heat": "Hitte",
+      "tape": "Tape",
+      "tube": "Buis",
+      "soft": "Zacht",
+      "clip": "Clippen"
     }
   },
   "op": {

@@ -63,9 +63,11 @@ import { MeterBar } from './MeterBar';
 import { formatGain, formatPan, PAN_TYPED } from './pan';
 import {
   COMPRESSOR_FX,
+  HEAT_CHARACTERS,
   MASTER_FX,
   STRIP_FX,
   compressorIsOn,
+  heatCharacterAt,
   reductionLit,
   type StripFxKnob,
 } from './stripFx';
@@ -273,6 +275,30 @@ export function ChannelStripView({
             fxKnob(knob, t(`mixer.knob.${knob.label}`), knob.min < 0 ? 0 : undefined),
           )}
         </div>
+      )}
+
+      {/* ⛔⛔ TASK-864: **what the strip's Heat is made of** — the owner's
+          *"tape, tube, soft, clip for built-in"*. The Heat knob above drives
+          the engine picked here: the strip's own drive, or a device's. Folded
+          with the grid by the Knobs key; the master has no Heat, so none. */}
+      {knobsShown && strip.fx !== undefined && !isMaster && track !== null && (
+        <label className="wavelyne-strip-input">
+          <span className="wavelyne-strip-input-label">{t('mixer.heatCharacter')}</span>
+          <select
+            value={String(heatCharacterAt(strip.fx.heatCharacter))}
+            aria-label={t('mixer.heatCharacterFor', { channel: strip.name })}
+            data-testid={`strip-heatCharacter-${strip.id}`}
+            onChange={(event) => {
+              void setStripFx(track, 'heatCharacter', Number(event.target.value));
+            }}
+          >
+            {HEAT_CHARACTERS.map((name, index) => (
+              <option key={name} value={String(index)}>
+                {t(`mixer.character.${name}`)}
+              </option>
+            ))}
+          </select>
+        </label>
       )}
 
       {/* ⛔⛔ TASK-423: **Handscore's strip compressor** — its switch, its

@@ -226,6 +226,14 @@ pub(super) const TREBLE: usize = 12;
 /// ⛔ Auto Gain: the output held at the input's loudness (appended 2026-11-15).
 pub(super) const AUTO_GAIN: usize = 13;
 
+/// ⛔ **The stage as the mixer strip's Tube character runs it** (TASK-864): this device at its
+/// defaults, driven as hard as the strip's Heat says. Drive runs from 0 to +24 dB with Auto Gain
+/// on, so the knob adds valve and not level. ⚠ The Mix stays all the way in: the strip fades the
+/// stage in and out against its own dry side (`StripFx::through_engine`).
+pub(crate) fn strip_voicing(heat: f64) -> [(usize, f64); 2] {
+    [(DRIVE, 24.0 * heat), (AUTO_GAIN, 1.0)]
+}
+
 /// ⛔ **The tone stack's bass at `db`**: a sloping shelf when it lifts, a broader one reaching
 /// higher when it cuts — the reference's two curves.
 fn bass_band(db: f64) -> Band {

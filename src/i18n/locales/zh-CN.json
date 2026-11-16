@@ -3965,7 +3965,8 @@
       "compressorRatio": "压缩器比率",
       "compressorAttackMs": "压缩器启动",
       "compressorReleaseMs": "压缩器释放",
-      "compressorMakeupDb": "压缩器补偿"
+      "compressorMakeupDb": "压缩器补偿",
+      "heatCharacter": "热度特性"
     },
     "pitchCents": "音分",
     "pitchClear": "清除音高移动",
@@ -4509,6 +4510,15 @@
     "layout": {
       "tracks": "音轨",
       "show": "显示"
+    },
+    "heatCharacter": "特性",
+    "heatCharacterFor": "{{channel}} 的热度特性",
+    "character": {
+      "heat": "热度",
+      "tape": "磁带",
+      "tube": "电子管",
+      "soft": "柔",
+      "clip": "削波"
     }
   },
   "op": {

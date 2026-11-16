@@ -27,6 +27,13 @@
  * 150 ms, 0 dB) rather than zero. ⚠ A `.wavelyne` written before them opens
  * with Granular at zero and the compressor off at those settings — exactly
  * what it sounded like.
+ *
+ * ⛔⛔ **AND SINCE TASK-864, WHAT HEAT IS MADE OF** — the owner's *"tape, tube,
+ * soft, clip for built-in"* (2026-11-14). [`Self::heat_character`] chooses the
+ * engine the Heat knob drives: the strip's own drive (0, the default, so a
+ * file written before it sounds as it did), `Wavelyne Tape`'s machine (1),
+ * `Wavelyne Tube Saturator`'s stage (2), the shared shaper's soft knee (3) or
+ * `Wavelyne Clipper`'s curve (4) — `wavelyne_dsp::strip::Character`.
  */
 export type StripFx = { 
 /**
@@ -87,4 +94,11 @@ compressorReleaseMs: number,
 /**
  * Its makeup, −12 to +24 dB (0).
  */
-compressorMakeupDb: number, };
+compressorMakeupDb: number, 
+/**
+ * ⛔ **Heat's character** (TASK-864): 0 Heat, 1 Tape, 2 Tube, 3 Soft,
+ * 4 Clip. ⚠ A choice kept as a number, as the compressor's switch is, so
+ * it is saved, undone, shared and automated by the one path every knob
+ * takes; the engine rounds it and holds it to the list.
+ */
+heatCharacter: number, };

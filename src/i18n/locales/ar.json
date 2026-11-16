@@ -3995,7 +3995,8 @@
       "compressorRatio": "نسبة الضاغط",
       "compressorAttackMs": "هجوم الضاغط",
       "compressorReleaseMs": "تحرير الضاغط",
-      "compressorMakeupDb": "تعويض الضاغط"
+      "compressorMakeupDb": "تعويض الضاغط",
+      "heatCharacter": "طابع الحرارة"
     },
     "pitchCents": "سنتات",
     "pitchClear": "امسح نقلات الطبقة",
@@ -4564,6 +4565,15 @@
     "layout": {
       "tracks": "المسارات",
       "show": "عرض"
+    },
+    "heatCharacter": "الطابع",
+    "heatCharacterFor": "طابع حرارة {{channel}}",
+    "character": {
+      "heat": "حرارة",
+      "tape": "شريط",
+      "tube": "صمام",
+      "soft": "ليّن",
+      "clip": "قص"
     }
   },
   "op": {

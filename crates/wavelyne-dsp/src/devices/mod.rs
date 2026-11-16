@@ -87,6 +87,12 @@ mod echo_kit;
 /// ⛔ The modulation matrix a flagship effect carries (TASK-642): `Wavelyne Delay`'s, laid
 /// anywhere in a device's controls.
 pub(crate) mod mod_matrix;
+/// ⛔ **The mixer strip's characters** (TASK-864): how the strip's Heat drives each device whose
+/// engine it runs. Each is written in its own device, beside the controls it names.
+pub(crate) mod strip_voicing {
+    pub(crate) use super::amp::tape_strip_voicing as tape;
+    pub(crate) use super::drive::{clipper_strip_voicing as clip, tube_strip_voicing as tube};
+}
 /// ⛔ `Wavelyne Delay`'s choice lists, which the registry spells its controls from (TASK-642).
 pub(crate) mod delay_controls {
     pub(crate) use super::time::{

@@ -3977,7 +3977,8 @@
       "compressorRatio": "Rapporto del compressore",
       "compressorAttackMs": "Attacco del compressore",
       "compressorReleaseMs": "Rilascio del compressore",
-      "compressorMakeupDb": "Recupero del compressore"
+      "compressorMakeupDb": "Recupero del compressore",
+      "heatCharacter": "Carattere del calore"
     },
     "pitchCents": "Centesimi",
     "pitchClear": "Rimuovi gli spostamenti di intonazione",
@@ -4531,6 +4532,15 @@
     "layout": {
       "tracks": "Tracce",
       "show": "Mostra"
+    },
+    "heatCharacter": "Carattere",
+    "heatCharacterFor": "Carattere del calore di {{channel}}",
+    "character": {
+      "heat": "Calore",
+      "tape": "Nastro",
+      "tube": "Valvola",
+      "soft": "Morbido",
+      "clip": "Clipping"
     }
   },
   "op": {

@@ -3977,7 +3977,8 @@
       "compressorRatio": "Ratio du compresseur",
       "compressorAttackMs": "Attaque du compresseur",
       "compressorReleaseMs": "Relâche du compresseur",
-      "compressorMakeupDb": "Rattrapage du compresseur"
+      "compressorMakeupDb": "Rattrapage du compresseur",
+      "heatCharacter": "Caractère de la chaleur"
     },
     "pitchCents": "Centièmes",
     "pitchClear": "Effacer les changements de hauteur",
@@ -4531,6 +4532,15 @@
     "layout": {
       "tracks": "Pistes",
       "show": "Afficher"
+    },
+    "heatCharacter": "Caractère",
+    "heatCharacterFor": "Caractère de la chaleur de {{channel}}",
+    "character": {
+      "heat": "Chaleur",
+      "tape": "Bande",
+      "tube": "Lampe",
+      "soft": "Mou",
+      "clip": "Écrêtage"
     }
   },
   "op": {

@@ -3983,7 +3983,8 @@
       "compressorRatio": "Stosunek kompresora",
       "compressorAttackMs": "Atak kompresora",
       "compressorReleaseMs": "Zwolnienie kompresora",
-      "compressorMakeupDb": "Wyrównanie kompresora"
+      "compressorMakeupDb": "Wyrównanie kompresora",
+      "heatCharacter": "Charakter ciepła"
     },
     "pitchCents": "Centy",
     "pitchClear": "Usuń przesunięcia wysokości",
@@ -4542,6 +4543,15 @@
     "layout": {
       "tracks": "Ścieżki",
       "show": "Pokaż"
+    },
+    "heatCharacter": "Charakter",
+    "heatCharacterFor": "Charakter ciepła ścieżki {{channel}}",
+    "character": {
+      "heat": "Ciepło",
+      "tape": "Taśma",
+      "tube": "Lampa",
+      "soft": "Miękki",
+      "clip": "Obcinanie"
     }
   },
   "op": {

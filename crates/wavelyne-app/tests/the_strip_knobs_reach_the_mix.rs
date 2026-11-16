@@ -193,6 +193,11 @@ fn every_knob_lands_on_the_engines_index_for_it() {
             StripFxField::CompressorMakeupDb,
             wavelyne_dsp::strip::COMPRESSOR_MAKEUP,
         ),
+        // ⛔ TASK-864: Heat's character.
+        (
+            StripFxField::HeatCharacter,
+            wavelyne_dsp::strip::HEAT_CHARACTER,
+        ),
     ] {
         let mut fx = StripFx::default();
         *knob.slot(&mut fx) = 0.5;

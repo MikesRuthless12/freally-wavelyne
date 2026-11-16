@@ -3965,7 +3965,8 @@
       "compressorRatio": "コンプレッサーのレシオ",
       "compressorAttackMs": "コンプレッサーのアタック",
       "compressorReleaseMs": "コンプレッサーのリリース",
-      "compressorMakeupDb": "コンプレッサーのメイクアップ"
+      "compressorMakeupDb": "コンプレッサーのメイクアップ",
+      "heatCharacter": "ヒートのキャラクター"
     },
     "pitchCents": "セント",
     "pitchClear": "ピッチ移動を消去",
@@ -4509,6 +4510,15 @@
     "layout": {
       "tracks": "トラック",
       "show": "表示"
+    },
+    "heatCharacter": "キャラクター",
+    "heatCharacterFor": "{{channel}} のヒートのキャラクター",
+    "character": {
+      "heat": "ヒート",
+      "tape": "テープ",
+      "tube": "真空管",
+      "soft": "ソフト",
+      "clip": "クリップ"
     }
   },
   "op": {

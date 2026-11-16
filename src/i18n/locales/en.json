@@ -3971,7 +3971,8 @@
       "compressorRatio": "Compressor Ratio",
       "compressorAttackMs": "Compressor Attack",
       "compressorReleaseMs": "Compressor Release",
-      "compressorMakeupDb": "Compressor Makeup"
+      "compressorMakeupDb": "Compressor Makeup",
+      "heatCharacter": "Heat Character"
     },
     "pitchCents": "Cents",
     "pitchClear": "Clear pitch moves",
@@ -4520,6 +4521,15 @@
     "layout": {
       "tracks": "Tracks",
       "show": "Show"
+    },
+    "heatCharacter": "Character",
+    "heatCharacterFor": "{{channel}} heat character",
+    "character": {
+      "heat": "Heat",
+      "tape": "Tape",
+      "tube": "Tube",
+      "soft": "Soft",
+      "clip": "Clip"
     }
   },
   "op": {

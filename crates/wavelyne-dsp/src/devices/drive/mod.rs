@@ -31,9 +31,9 @@ pub(crate) mod kernels;
 mod tube_saturator;
 mod wavefolder;
 
-pub(crate) use clipper::Clipper;
+pub(crate) use clipper::{strip_voicing as clipper_strip_voicing, Clipper};
 pub(crate) use drive_device::Drive;
-pub(crate) use tube_saturator::TubeSaturator;
+pub(crate) use tube_saturator::{strip_voicing as tube_strip_voicing, TubeSaturator};
 pub(crate) use wavefolder::Wavefolder;
 
 use crate::devices::DryPath;

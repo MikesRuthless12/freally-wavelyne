@@ -3977,7 +3977,8 @@
       "compressorRatio": "Relación del compresor",
       "compressorAttackMs": "Ataque del compresor",
       "compressorReleaseMs": "Liberación del compresor",
-      "compressorMakeupDb": "Compensación del compresor"
+      "compressorMakeupDb": "Compensación del compresor",
+      "heatCharacter": "Carácter del calor"
     },
     "pitchCents": "Centésimas",
     "pitchClear": "Quitar cambios de tono",
@@ -4531,6 +4532,15 @@
     "layout": {
       "tracks": "Pistas",
       "show": "Mostrar"
+    },
+    "heatCharacter": "Carácter",
+    "heatCharacterFor": "Carácter del calor de {{channel}}",
+    "character": {
+      "heat": "Calor",
+      "tape": "Cinta",
+      "tube": "Válvula",
+      "soft": "Blando",
+      "clip": "Recorte"
     }
   },
   "op": {

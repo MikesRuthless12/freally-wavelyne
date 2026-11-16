@@ -113,6 +113,14 @@ pub(super) const STOP_TIME: usize = 44;
 #[cfg(test)]
 pub(super) const COUNT: usize = STOP_TIME + 1;
 
+/// ⛔ **The machine as the mixer strip's Tape character runs it** (TASK-864): this device at its
+/// defaults, hit as hard as the strip's Heat says. Input runs from 0 to +18 dB with Auto Gain on,
+/// so the knob adds tape and not level. ⚠ The Mix stays all the way in: the strip fades the
+/// machine in and out against its own dry side (`StripFx::through_engine`).
+pub(crate) fn strip_voicing(heat: f64) -> [(usize, f64); 2] {
+    [(INPUT, 18.0 * heat), (AUTO_GAIN, 1.0)]
+}
+
 /// ⛔ **Where `Wavelyne Tape` hands a face its live numbers** — see
 /// [`StockDevice::readings`].
 pub mod reading {

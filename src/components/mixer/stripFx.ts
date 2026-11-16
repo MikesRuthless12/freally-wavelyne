@@ -113,6 +113,27 @@ export const COMPRESSOR_FX: readonly StripFxKnob[] = [
   },
 ];
 
+/**
+ * ⛔⛔ **What the strip's Heat is made of** (TASK-864, the owner's *"tape, tube,
+ * soft, clip for built-in"*, 2026-11-14), in the engine's order
+ * (`wavelyne_dsp::strip::Character`): the strip's own drive, `Wavelyne Tape`'s
+ * machine, `Wavelyne Tube Saturator`'s stage, the shared shaper's soft knee and
+ * `Wavelyne Clipper`'s curve. The strip keeps the choice as its place in this
+ * list (`heatCharacter`), saved and undone like every knob.
+ */
+export const HEAT_CHARACTERS = ['heat', 'tape', 'tube', 'soft', 'clip'] as const;
+
+/**
+ * ⛔ The place in {@link HEAT_CHARACTERS} a strip's value names — the engine's
+ * rule: rounded, and held to the list, so a value from a file or a lane always
+ * names a character that is there.
+ */
+export const heatCharacterAt = (value: number | undefined): number => {
+  const index = Math.round(value ?? 0);
+  if (!Number.isFinite(index)) return 0;
+  return Math.min(Math.max(index, 0), HEAT_CHARACTERS.length - 1);
+};
+
 /** ⛔ Whether a compressor switch value reads on — the engine's rule: a half or more. */
 export const compressorIsOn = (value: number | undefined): boolean => (value ?? 0) >= 0.5;
 

@@ -389,6 +389,9 @@ pub enum TrackField {
     CompressorReleaseMs,
     /// Its makeup, dB.
     CompressorMakeupDb,
+    /// ⛔ Heat's character, 0 to 4 — TASK-864. ⚠ A choice, not a drag: one undo
+    /// press per choice, never coalesced.
+    HeatCharacter,
 }
 
 impl TrackField {
@@ -412,6 +415,7 @@ impl TrackField {
             Self::CompressorAttackMs => Some(StripFxField::CompressorAttackMs),
             Self::CompressorReleaseMs => Some(StripFxField::CompressorReleaseMs),
             Self::CompressorMakeupDb => Some(StripFxField::CompressorMakeupDb),
+            Self::HeatCharacter => Some(StripFxField::HeatCharacter),
             Self::Name
             | Self::Color
             | Self::Height
@@ -452,6 +456,7 @@ impl crate::track::StripFxField {
             Self::CompressorAttackMs => TrackField::CompressorAttackMs,
             Self::CompressorReleaseMs => TrackField::CompressorReleaseMs,
             Self::CompressorMakeupDb => TrackField::CompressorMakeupDb,
+            Self::HeatCharacter => TrackField::HeatCharacter,
         }
     }
 }

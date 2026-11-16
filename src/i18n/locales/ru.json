@@ -3983,7 +3983,8 @@
       "compressorRatio": "Отношение компрессора",
       "compressorAttackMs": "Атака компрессора",
       "compressorReleaseMs": "Восстановление компрессора",
-      "compressorMakeupDb": "Компенсация компрессора"
+      "compressorMakeupDb": "Компенсация компрессора",
+      "heatCharacter": "Характер жара"
     },
     "pitchCents": "Центы",
     "pitchClear": "Убрать сдвиги высоты",
@@ -4542,6 +4543,15 @@
     "layout": {
       "tracks": "Дорожки",
       "show": "Показать"
+    },
+    "heatCharacter": "Характер",
+    "heatCharacterFor": "Характер жара дорожки {{channel}}",
+    "character": {
+      "heat": "Жар",
+      "tape": "Лента",
+      "tube": "Лампа",
+      "soft": "Мягкий",
+      "clip": "Клиппинг"
     }
   },
   "op": {

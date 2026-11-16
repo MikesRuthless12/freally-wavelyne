@@ -3013,6 +3013,12 @@
       "tasks": ["TASK-420", "TASK-425"]
     },
     {
+      "id": "mixer.strip-character",
+      "name": "What the strip's Heat is made of (TASK-864, the owner's tape, tube, soft, clip): a picker under each strip's knob grid sets its Heat to the strip's own drive, Wavelyne Tape's machine, Wavelyne Tube Saturator's stage, the shared shaper's soft knee or Wavelyne Clipper's curve — each the device's own engine at the same drive, to the bit, oversampled as the device is, the strip as late as it and compensated; Heat at zero is the dry sound; Heat turned never clicks; the default is the Heat it always was, so an old project is the same to the bit; only a strip that chose a device holds its memory; saved, undone a choice a press, shared in a room and a lane",
+      "specs": [],
+      "tasks": ["TASK-864"]
+    },
+    {
       "id": "mixsir.pair",
       "name": "MixSir paired (TASK-437, FR-131): Send to my phone in the Room panel renders the mix and a part per track with the producer's own plugins at 48 kHz (file N of M on the export bar), starts the wavelyne-mixsir sidecar on the LAN with a one-session token, and shows the QR (dark on white, a four-module quiet zone, both themes), the address to copy, the parts and an LED word (Rendering…, Ready on your network, Stopped); the phone's page downloads the mix and the stems as WAV and MP3 that play off the network, mixes them (gain, pan, mute, solo) and exports locally; Listen at the desk streams the mix as Ogg Opus, nothing saved; Stop, pairing again, five bad tokens and the main window closing each end it; every refusal a sentence with no path (an empty song, no network, the port taken); the page says nothing of generating (TASK-437N)",
       "specs": [],

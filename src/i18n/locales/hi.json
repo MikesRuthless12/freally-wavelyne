@@ -3971,7 +3971,8 @@
       "compressorRatio": "कंप्रेसर रेशियो",
       "compressorAttackMs": "कंप्रेसर अटैक",
       "compressorReleaseMs": "कंप्रेसर रिलीज़",
-      "compressorMakeupDb": "कंप्रेसर मेकअप"
+      "compressorMakeupDb": "कंप्रेसर मेकअप",
+      "heatCharacter": "ताप का कैरेक्टर"
     },
     "pitchCents": "सेंट",
     "pitchClear": "पिच बदलाव हटाएँ",
@@ -4520,6 +4521,15 @@
     "layout": {
       "tracks": "ट्रैक",
       "show": "दिखाएँ"
+    },
+    "heatCharacter": "कैरेक्टर",
+    "heatCharacterFor": "{{channel}} के ताप का कैरेक्टर",
+    "character": {
+      "heat": "ताप",
+      "tape": "टेप",
+      "tube": "ट्यूब",
+      "soft": "मुलायम",
+      "clip": "क्लिप"
     }
   },
   "op": {

@@ -3965,7 +3965,8 @@
       "compressorRatio": "컴프레서 레이쇼",
       "compressorAttackMs": "컴프레서 어택",
       "compressorReleaseMs": "컴프레서 릴리스",
-      "compressorMakeupDb": "컴프레서 메이크업"
+      "compressorMakeupDb": "컴프레서 메이크업",
+      "heatCharacter": "히트 캐릭터"
     },
     "pitchCents": "센트",
     "pitchClear": "피치 이동 지우기",
@@ -4509,6 +4510,15 @@
     "layout": {
       "tracks": "트랙",
       "show": "표시"
+    },
+    "heatCharacter": "캐릭터",
+    "heatCharacterFor": "{{channel}} 히트 캐릭터",
+    "character": {
+      "heat": "히트",
+      "tape": "테이프",
+      "tube": "진공관",
+      "soft": "소프트",
+      "clip": "클립"
     }
   },
   "op": {

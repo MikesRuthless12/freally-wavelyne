@@ -59,6 +59,15 @@ fn fx(project: &Project, track: TrackId) -> StripFx {
     }
 }
 
+/// ⛔ **The two that are pressed, not dragged**: the compressor's switch
+/// (TASK-423) and Heat's character (TASK-864). Each press is its own decision.
+fn pressed(knob: StripFxField) -> bool {
+    matches!(
+        knob,
+        StripFxField::CompressorOn | StripFxField::HeatCharacter
+    )
+}
+
 /// Somewhere inside each knob's travel that is not its default, three frames
 /// apart. ⚠ Across the whole travel, low to high, since TASK-423: the
 /// compressor's threshold tops out at 0 dB, where a fraction of the top is
@@ -70,14 +79,12 @@ fn a_setting(knob: StripFxField) -> [f32; 3] {
 
 /// ⛔⛔ **EVERY KNOB LANDS ON ITS OWN FIELD, AND A DRAG IS ONE UNDO PRESS.**
 /// ⚠ Every knob, Granular and the compressor's five settings included
-/// (TASK-423); the compressor's SWITCH is a press, not a drag — see
-/// `the_compressor_switch_is_one_press_a_press`.
+/// (TASK-423); the compressor's SWITCH and Heat's character (TASK-864) are
+/// presses, not drags — see `the_compressor_switch_is_one_press_a_press` and
+/// `heats_character_is_one_press_a_choice`.
 #[test]
 fn every_knob_lands_on_its_own_field_and_a_drag_is_one_undo_press() {
-    for knob in StripFxField::ALL
-        .into_iter()
-        .filter(|knob| *knob != StripFxField::CompressorOn)
-    {
+    for knob in StripFxField::ALL.into_iter().filter(|knob| !pressed(*knob)) {
         let (mut project, mut history, author, track) = a_session();
         assert!(
             fx(&project, track).is_default(),
@@ -165,8 +172,8 @@ fn every_knob_is_a_dragged_target() {
         };
         assert_eq!(
             target.is_continuous(),
-            knob != StripFxField::CompressorOn,
-            "{knob:?}: a knob is dragged and the compressor's switch is pressed"
+            !pressed(knob),
+            "{knob:?}: a knob is dragged; the compressor's switch and Heat's character are pressed"
         );
         assert_eq!(knob.track_field().strip_fx(), Some(knob));
     }
@@ -192,6 +199,53 @@ fn the_compressor_switch_is_one_press_a_press() {
     assert!(fx(&project, track).compressor_on == 0.0, "one press undone");
     let _ = history.undo(&mut project, author, 21);
     assert!((fx(&project, track).compressor_on - 1.0).abs() < f32::EPSILON);
+}
+
+/// ⛔ **Heat's character: each choice its own undo step** — TASK-864. Tape,
+/// then Clip, then Soft is three choices, and three presses of undo take them
+/// back one at a time, to the Heat every strip starts on. It lands on its own
+/// field, and it survives a save.
+#[test]
+fn heats_character_is_one_press_a_choice() {
+    let (mut project, mut history, author, track) = a_session();
+    assert!(
+        fx(&project, track).heat_character == 0.0,
+        "a new strip is on Heat"
+    );
+    for (at, value) in [(10, 1.0), (11, 4.0), (12, 3.0)] {
+        history.observe(&commit(
+            &mut project,
+            ops::set_track_fx(track, StripFxField::HeatCharacter, value),
+            at,
+        ));
+    }
+    let held = fx(&project, track);
+    assert!((held.heat_character - 3.0).abs() < f32::EPSILON);
+    for other in StripFxField::ALL
+        .iter()
+        .filter(|other| **other != StripFxField::HeatCharacter)
+    {
+        assert!(
+            other.get(&held) == other.default_value(),
+            "the character also moved {other:?}"
+        );
+    }
+    assert_eq!(history.undo_depth(author), 4, "the add and three choices");
+
+    // ⚠ Saved and read back as chosen.
+    let bytes = file::to_bytes(&project, &serde_json::Map::new());
+    let reopened = match file::from_bytes(&bytes) {
+        Ok(opened) => opened,
+        Err(error) => panic!("the saved project did not open: {error}"),
+    };
+    assert!((fx(&reopened.project, track).heat_character - 3.0).abs() < f32::EPSILON);
+
+    let _ = history.undo(&mut project, author, 20);
+    assert!((fx(&project, track).heat_character - 4.0).abs() < f32::EPSILON);
+    let _ = history.undo(&mut project, author, 21);
+    assert!((fx(&project, track).heat_character - 1.0).abs() < f32::EPSILON);
+    let _ = history.undo(&mut project, author, 22);
+    assert!(fx(&project, track).heat_character == 0.0);
 }
 
 /// ⛔⛔ **A VALUE PAST THE TRAVEL, OR NOT A NUMBER, IS REFUSED — AND DECIDES

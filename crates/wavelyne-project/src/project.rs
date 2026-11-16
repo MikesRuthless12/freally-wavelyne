@@ -6251,7 +6251,8 @@ fn check_track_field(field: TrackField, value: &Value) -> Result<(), ApplyError>
             | TrackField::CompressorRatio
             | TrackField::CompressorAttackMs
             | TrackField::CompressorReleaseMs
-            | TrackField::CompressorMakeupDb,
+            | TrackField::CompressorMakeupDb
+            | TrackField::HeatCharacter,
             Value::Real(value),
         ) => match field.strip_fx() {
             Some(knob) => check_strip_knob(knob, *value),
@@ -6504,7 +6505,8 @@ fn write_track_field(track: &mut Track, field: TrackField, after: &Value) -> Val
         | TrackField::CompressorRatio
         | TrackField::CompressorAttackMs
         | TrackField::CompressorReleaseMs
-        | TrackField::CompressorMakeupDb => match field.strip_fx() {
+        | TrackField::CompressorMakeupDb
+        | TrackField::HeatCharacter => match field.strip_fx() {
             Some(knob) => {
                 let slot = knob.slot(&mut track.fx);
                 let previous = *slot;
@@ -6688,7 +6690,8 @@ fn read_track_field(track: &Track, field: TrackField) -> Value {
         | TrackField::CompressorRatio
         | TrackField::CompressorAttackMs
         | TrackField::CompressorReleaseMs
-        | TrackField::CompressorMakeupDb => field.strip_fx().map_or(Value::Absent, |knob| {
+        | TrackField::CompressorMakeupDb
+        | TrackField::HeatCharacter => field.strip_fx().map_or(Value::Absent, |knob| {
             Value::Real(f64::from(knob.get(&track.fx)))
         }),
         TrackField::Muted => Value::Bool(track.muted),

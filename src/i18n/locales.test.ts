@@ -272,6 +272,13 @@ const PRESERVED = new Set<string>([
  * so the other sixteen are still checked.
  */
 const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
+  // ── The strip's Heat character (TASK-864) ────────────────────────────────
+  //
+  // Each language's own word for the device the character runs, taken from its
+  // `controlChoices`: a Dutch studio says *Tape*, and a Brazilian one *Clip*
+  // (`controlChoices.tape` and `controlChoices.clip` are excused the same way).
+  'mixer.character.tape': ['nl'],
+  'mixer.character.clip': ['pt-BR'],
   // ── Phase M12's band and gate faces (TASK-635) ───────────────────────────
   //
   // *Band* is the word in German, Dutch, Turkish and Indonesian studios (their catalogues' own
@@ -4131,7 +4138,11 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
     'compressorAttackMs',
     'compressorReleaseMs',
     'compressorMakeupDb',
+    // ⛔ TASK-864: Heat's character's lane.
+    'heatCharacter',
   ],
+  // ⛔ TASK-864: what the strip's Heat is made of (`stripFx.ts`'s `HEAT_CHARACTERS`).
+  'mixer.character': ['heat', 'tape', 'tube', 'soft', 'clip'],
   // ⛔ The strip's knob grid (Freally Flipcopy's, owner 2026-10-06): each knob's
   // name under its cap, `ChannelStrip.tsx`'s `STRIP_FX` and its pan — and
   // Handscore's Granular since TASK-423.

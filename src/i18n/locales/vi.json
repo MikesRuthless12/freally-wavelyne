@@ -3965,7 +3965,8 @@
       "compressorRatio": "Tỉ lệ bộ nén",
       "compressorAttackMs": "Khởi bộ nén",
       "compressorReleaseMs": "Nhả bộ nén",
-      "compressorMakeupDb": "Bù bộ nén"
+      "compressorMakeupDb": "Bù bộ nén",
+      "heatCharacter": "Tính chất nhiệt"
     },
     "pitchCents": "Cent",
     "pitchClear": "Xóa các lần dời cao độ",
@@ -4509,6 +4510,15 @@
     "layout": {
       "tracks": "Các track",
       "show": "Hiển thị"
+    },
+    "heatCharacter": "Tính chất",
+    "heatCharacterFor": "Tính chất nhiệt của {{channel}}",
+    "character": {
+      "heat": "Nhiệt",
+      "tape": "Băng từ",
+      "tube": "Đèn điện tử",
+      "soft": "Mềm",
+      "clip": "Cắt đỉnh"
     }
   },
   "op": {

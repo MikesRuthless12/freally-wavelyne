@@ -192,6 +192,96 @@ fn one(index: usize, value: f64) -> StripKnobs {
     StripKnobs::from_params(params)
 }
 
+/// How many compensation lines the plan that is playing has.
+fn delay_lines(rig: &mut Rig) -> usize {
+    rig.audio.take_pending();
+    match rig.audio.current() {
+        Some(plan) => plan
+            .steps()
+            .iter()
+            .filter(|step| matches!(step.kind, wavelyne_audio::graph::NodeKind::Delay { .. }))
+            .count(),
+        None => panic!("no plan is playing"),
+    }
+}
+
+/// ⛔⛔ **EVERY CHARACTER OF HEAT'S IS HEARD THROUGH THE REAL PLAN** — TASK-864,
+/// the owner's *"tape, tube, soft, clip for built-in"*: no two of the five are
+/// one sound, the three that run a device reach the compensation with that
+/// device's latency, and a character chosen while the strip plays is a strip
+/// built fresh that goes on playing.
+#[test]
+fn every_heat_character_is_heard_and_a_devices_latency_is_compensated() {
+    use wavelyne_dsp::strip::Character;
+
+    let input = music(1.0);
+    let heated = |character: Character| StripKnobs {
+        heat: 0.6,
+        heat_character: character.value(),
+        ..StripKnobs::default()
+    };
+
+    let mut heard: Vec<(Character, Vec<f32>)> = Vec::new();
+    for character in Character::ALL {
+        let mut rig = Rig::new(heated(character));
+        assert!(
+            rig.plan_has_a_strip(),
+            "{character:?} did not reach the plan"
+        );
+        // ⚠ A device's latency is levelled against the track beside it; the
+        // strip's own drive and Soft answer in the same sample.
+        assert_eq!(
+            delay_lines(&mut rig) > 0,
+            character.device().is_some(),
+            "⛔ {character:?}: the compensation does not follow its latency"
+        );
+        let (left, right) = rig.render(&input);
+        assert!(
+            left.iter().chain(&right).all(|sample| sample.is_finite()),
+            "{character:?} put out something that is not a number"
+        );
+        assert!(energy(&left[24_000..]) > 1.0, "{character:?} is silent");
+        heard.push((character, left));
+    }
+    for (index, (one, sound)) in heard.iter().enumerate() {
+        for (other, theirs) in &heard[index + 1..] {
+            assert!(
+                largest_difference(&sound[24_000..], &theirs[24_000..]) > 1.0e-3,
+                "⛔ {one:?} and {other:?} are the same sound"
+            );
+        }
+    }
+
+    // ── Chosen while it plays: a fresh strip, still playing ──────────────────
+    let mut rig = Rig::new(heated(Character::Heat));
+    let (before, _) = rig.render(&input);
+    assert_eq!(delay_lines(&mut rig), 0);
+    rig.vox().fx.heat_character = Character::Tape.value();
+    rig.publish();
+    assert!(rig.plan_has_a_strip());
+    assert!(
+        delay_lines(&mut rig) > 0,
+        "⛔ Tape chosen on a playing strip did not reach the compensation"
+    );
+    let (after, _) = rig.render(&input);
+    assert!(after.iter().all(|sample| sample.is_finite()));
+    assert!(
+        largest_difference(&before[24_000..], &after[24_000..]) > 1.0e-3,
+        "⛔ Tape chosen on a playing strip changed nothing"
+    );
+    // ⚠ And Heat turned on it is carried, as any knob is: the same device,
+    // gliding, never a click.
+    rig.vox().fx.heat = 0.9;
+    rig.publish();
+    let steady = tone(100.0, FRAMES * 40, 0.25);
+    let (turned, _) = rig.render(&steady);
+    assert!(
+        largest_step(&turned[FRAMES * 20..]) < 0.05,
+        "⛔ Heat turned on Tape clicked: {}",
+        largest_step(&turned[FRAMES * 20..])
+    );
+}
+
 /// ⛔⛔ **AT ZERO THERE IS NO STRIP IN THE PLAN — AND A KNOB TURNED UP AND
 /// BACK DOWN, ONCE WHAT IT LEFT RINGING HAS RUNG OUT, LEAVES THE SAME BITS AS
 /// ONE NEVER TOUCHED.**

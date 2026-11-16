@@ -94,6 +94,10 @@ pub enum AutomationTarget {
     CompressorReleaseMs,
     /// Its makeup.
     CompressorMakeupDb,
+    /// ⛔ Heat's character — TASK-864, appended, so every saved lane keeps its
+    /// order. A lane's travel is the five characters, switched where it crosses
+    /// from one to the next.
+    HeatCharacter,
 }
 
 impl AutomationTarget {
@@ -116,6 +120,7 @@ impl AutomationTarget {
             Self::CompressorAttackMs => Some(StripFxField::CompressorAttackMs),
             Self::CompressorReleaseMs => Some(StripFxField::CompressorReleaseMs),
             Self::CompressorMakeupDb => Some(StripFxField::CompressorMakeupDb),
+            Self::HeatCharacter => Some(StripFxField::HeatCharacter),
             Self::Volume | Self::Pan | Self::Mute | Self::Send { .. } | Self::Device { .. } => None,
         }
     }
@@ -139,6 +144,7 @@ impl AutomationTarget {
             StripFxField::CompressorAttackMs => Self::CompressorAttackMs,
             StripFxField::CompressorReleaseMs => Self::CompressorReleaseMs,
             StripFxField::CompressorMakeupDb => Self::CompressorMakeupDb,
+            StripFxField::HeatCharacter => Self::HeatCharacter,
         }
     }
 }

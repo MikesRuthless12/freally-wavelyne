@@ -3983,7 +3983,8 @@
       "compressorRatio": "Співвідношення компресора",
       "compressorAttackMs": "Атака компресора",
       "compressorReleaseMs": "Відновлення компресора",
-      "compressorMakeupDb": "Компенсація компресора"
+      "compressorMakeupDb": "Компенсація компресора",
+      "heatCharacter": "Характер жару"
     },
     "pitchCents": "Центи",
     "pitchClear": "Прибрати зсуви висоти",
@@ -4542,6 +4543,15 @@
     "layout": {
       "tracks": "Доріжки",
       "show": "Показати"
+    },
+    "heatCharacter": "Характер",
+    "heatCharacterFor": "Характер жару доріжки {{channel}}",
+    "character": {
+      "heat": "Жар",
+      "tape": "Стрічка",
+      "tube": "Лампа",
+      "soft": "М’який",
+      "clip": "Кліпінг"
     }
   },
   "op": {

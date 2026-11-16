@@ -82,6 +82,8 @@ const TARGETS: readonly AutomationTarget[] = [
   { on: 'compressorAttackMs' },
   { on: 'compressorReleaseMs' },
   { on: 'compressorMakeupDb' },
+  // ⛔ TASK-864: Heat's character, a lane across the five of them.
+  { on: 'heatCharacter' },
 ];
 
 /** How far a `curve` drag bends per pixel. */
