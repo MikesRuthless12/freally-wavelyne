@@ -12,6 +12,7 @@ import '../../i18n';
 import { FRAMES_PER_SECOND, frameCap } from '../../lib/frameClock';
 import { applyFrameRate } from '../../state/motion';
 import { DEFAULTS, FRAME_RATES, usePreferences } from '../../state/preferences';
+import { applySettings } from '../../state/settingsDraft';
 import { AppearanceSection } from './AppearanceSection';
 
 beforeEach(() => {
@@ -35,20 +36,25 @@ describe('⛔ Settings ▸ Appearance ▸ Frame rate', () => {
     expect(frameCap()).toBe(FRAMES_PER_SECOND);
   });
 
-  it('⛔ Display rate takes the cap off the page’s frame clock, remembers it and says so on the page', () => {
+  it('⛔ Display rate takes the cap off the page’s frame clock, remembers it and says so on the page', async () => {
     render(<AppearanceSection />);
     const control = screen.getByTestId('settings-frame-rate');
     act(() => {
       fireEvent.change(control, { target: { value: 'display' } });
     });
-    expect(usePreferences.getState().frameRate).toBe('display');
+    // ⛔ Shown on the page at once, remembered only by Apply (2026-11-17: Settings saves nothing
+    // until Apply or OK).
     expect(frameCap()).toBeNull();
     expect(document.documentElement.dataset.frames).toBe('display');
     expect(control).toHaveValue('display');
+    expect(usePreferences.getState().frameRate).toBe('sixty');
+    await act(() => applySettings());
+    expect(usePreferences.getState().frameRate).toBe('display');
     // ⚠ And back.
     act(() => {
       fireEvent.change(control, { target: { value: 'sixty' } });
     });
+    await act(() => applySettings());
     expect(usePreferences.getState().frameRate).toBe('sixty');
     expect(frameCap()).toBe(FRAMES_PER_SECOND);
     expect(document.documentElement.dataset.frames).toBe('sixty');

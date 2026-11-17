@@ -959,3 +959,11 @@ html[data-motion='reduce'] .wavelyne-hard-button[data-held='true'] .wavelyne-har
   cursor: default;
   opacity: 0.45;
 }
+
+/* ⛔ The one to press when there is one (Settings' OK, 2026-11-17): its edge in the green ink at
+   rest, as the others' is only under the pointer, and its word bold. ⚠ Not a filled key: the
+   bar's four are one row of one kind, and the default reads by its edge, as a dialog's does. */
+.wavelyne-textbutton[data-primary='true'] {
+  border-color: var(--color-primary-ink);
+  font-weight: 600;
+}

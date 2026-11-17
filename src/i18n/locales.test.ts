@@ -289,6 +289,12 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   // `controlChoices`: a Dutch studio says *Tape*, and a Brazilian one *Clip*
   // (`controlChoices.tape` and `controlChoices.clip` are excused the same way).
   'mixer.character.tape': ['nl'],
+  // ── The Settings bar's OK (2026-11-17) ───────────────────────────────────
+  //
+  // *OK* is the button's own word in each of these languages' dialogs (Windows' and macOS's
+  // own: German, French, Indonesian, Italian, Japanese, Dutch, Polish, Brazilian Portuguese
+  // and Vietnamese dialogs say *OK*).
+  'settings.ok': ['de', 'fr', 'id', 'it', 'ja', 'nl', 'pl', 'pt-BR', 'vi'],
   // ── The VU meters (TASK-865) ─────────────────────────────────────────────
   //
   // A Dutch mixer's *meters* are *meters* (its own `mixer.knobsHint` says

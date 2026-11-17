@@ -12,6 +12,7 @@ import '../../i18n';
 
 import { resetPerfForTest } from '../../state/perf';
 import { DEFAULTS, resetPreferencesForTest, usePreferences } from '../../state/preferences';
+import { applySettings } from '../../state/settingsDraft';
 
 import { PerfMeter } from '../titlebar/PerfMeter';
 import { AppearanceSection } from './AppearanceSection';
@@ -45,7 +46,8 @@ describe('the performance meter in Settings ▸ Appearance', () => {
     }
   });
 
-  it('⛔⛔ hides the meter on the bar, and the figure switches wait, disabled, until it is back', () => {
+  // ⚠ Each switch is staged and written by Apply (2026-11-17: Settings saves nothing until Apply).
+  it('⛔⛔ hides the meter on the bar, and the figure switches wait, disabled, until it is back', async () => {
     render(
       <>
         <AppearanceSection />
@@ -56,17 +58,19 @@ describe('the performance meter in Settings ▸ Appearance', () => {
     act(() => {
       fireEvent.click(screen.getByTestId('settings-perf-meter'));
     });
+    await act(() => applySettings());
     expect(usePreferences.getState().perfMeter.show).toBe(false);
     expect(screen.queryByTestId('perf-meter')).toBeNull();
     expect(screen.getByTestId('settings-perf-cpu')).toBeDisabled();
     act(() => {
       fireEvent.click(screen.getByTestId('settings-perf-meter'));
     });
+    await act(() => applySettings());
     expect(screen.getByTestId('perf-meter')).toBeInTheDocument();
     expect(screen.getByTestId('settings-perf-cpu')).toBeEnabled();
   });
 
-  it('⛔ picks which of the three show, and keeps the others as they were', () => {
+  it('⛔ picks which of the three show, and keeps the others as they were', async () => {
     render(
       <>
         <AppearanceSection />
@@ -76,6 +80,7 @@ describe('the performance meter in Settings ▸ Appearance', () => {
     act(() => {
       fireEvent.click(screen.getByTestId('settings-perf-cpu'));
     });
+    await act(() => applySettings());
     expect(usePreferences.getState().perfMeter).toEqual({
       ...DEFAULTS.perfMeter,
       figures: { audio: true, cpu: false, ram: true },
@@ -86,6 +91,7 @@ describe('the performance meter in Settings ▸ Appearance', () => {
     act(() => {
       fireEvent.click(screen.getByTestId('settings-perf-ram'));
     });
+    await act(() => applySettings());
     expect(screen.queryByTestId('perf-ram')).toBeNull();
     expect(usePreferences.getState().perfMeter.figures).toEqual({
       audio: true,

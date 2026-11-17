@@ -493,6 +493,17 @@
   gap: 2px;
 }
 
+/* ⛔ A tab's mark (Settings' panels with unsaved changes, 2026-11-17): a dot after its name, in
+   the warning's ink, its meaning said to a screen reader inside it. */
+.wavelyne-kit-tab-mark {
+  inline-size: 6px;
+  block-size: 6px;
+  flex: none;
+  margin-inline-start: auto;
+  border-radius: 50%;
+  background: var(--color-warning);
+}
+
 .wavelyne-kit-tabs[aria-orientation='vertical'] > .wavelyne-kit-tab {
   justify-content: flex-start;
   min-block-size: 30px;

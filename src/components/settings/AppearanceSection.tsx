@@ -13,31 +13,86 @@
 import { useTranslation } from 'react-i18next';
 
 import { useViewport } from '../../state/layout';
-import { setFrameRate, setMotion } from '../../state/motion';
+import { applyFrameRate, applyMotion } from '../../state/motion';
 import {
+  DEFAULTS,
   FRAME_RATES,
   MOTION_REDUCES,
   MOTION_SPEEDS,
   PERF_FIGURES,
   usePreferences,
   type FrameRate,
+  type MotionPrefs,
   type MotionReduce,
   type MotionSpeed,
 } from '../../state/preferences';
-import { THEME_CHOICES, setThemeChoice, useThemeChoice, type ThemeChoice } from '../../state/theme';
+import {
+  stagePreference,
+  useDraft,
+  usePreferenceDraft,
+  useRestoreDefaults,
+} from '../../state/settingsDraft';
+import { THEME_CHOICES, applyTheme, useThemeChoice, type ThemeChoice } from '../../state/theme';
 import { scaleFor, typeScaleFor } from '../../lib/uiScale';
 import { Selector } from '../controls/Selector';
 import { Toggle } from '../controls/Toggle';
 
+/**
+ * ⛔ The three looks are shown on the page while chosen and written only by Apply; Cancel puts
+ * back what is in effect (the owner, 2026-11-17: Settings saves nothing until Apply or OK).
+ */
+function stageTheme(choice: ThemeChoice): void {
+  stagePreference('appearance', 'theme', choice, {
+    preview: () => {
+      applyTheme(choice);
+    },
+    revert: () => {
+      applyTheme(usePreferences.getState().theme);
+    },
+  });
+}
+
+function stageMotion(motion: MotionPrefs): void {
+  stagePreference('appearance', 'motion', motion, {
+    preview: () => {
+      applyMotion(motion);
+    },
+    revert: () => {
+      applyMotion(usePreferences.getState().motion);
+    },
+  });
+}
+
+function stageFrameRate(rate: FrameRate): void {
+  stagePreference('appearance', 'frameRate', rate, {
+    preview: () => {
+      applyFrameRate(rate);
+    },
+    revert: () => {
+      applyFrameRate(usePreferences.getState().frameRate);
+    },
+  });
+}
+
 export function AppearanceSection() {
   const { t } = useTranslation();
-  const theme = useThemeChoice();
+  const theme = useDraft('pref.theme', useThemeChoice());
   const width = useViewport((state) => state.width);
   const scale = scaleFor(width);
-  const motion = usePreferences((state) => state.motion);
-  const frameRate = usePreferences((state) => state.frameRate);
-  const perfMeter = usePreferences((state) => state.perfMeter);
-  const update = usePreferences((state) => state.update);
+  const motion = useDraft(
+    'pref.motion',
+    usePreferences((state) => state.motion),
+  );
+  const frameRate = useDraft(
+    'pref.frameRate',
+    usePreferences((state) => state.frameRate),
+  );
+  const [perfMeter, setPerfMeter] = usePreferenceDraft('appearance', 'perfMeter');
+  useRestoreDefaults('appearance', ['perfMeter'], () => {
+    stageTheme(DEFAULTS.theme);
+    stageMotion(DEFAULTS.motion);
+    stageFrameRate(DEFAULTS.frameRate);
+  });
 
   return (
     <div className="wavelyne-settings-group">
@@ -47,7 +102,7 @@ export function AppearanceSection() {
         value={theme}
         testId="settings-theme"
         options={THEME_CHOICES.map((choice) => ({ value: choice, label: t(`theme.${choice}`) }))}
-        onChange={setThemeChoice}
+        onChange={stageTheme}
       />
 
       {/* ⛔⛔ **SPEED AND REDUCED MOTION** — the Freally family's pair, as Freally
@@ -65,7 +120,7 @@ export function AppearanceSection() {
           label: speed === 'quick' ? t('settings.speedQuick') : t('settings.speedNormal'),
         }))}
         onChange={(speed) => {
-          setMotion({ ...motion, speed });
+          stageMotion({ ...motion, speed });
         }}
       />
 
@@ -79,7 +134,7 @@ export function AppearanceSection() {
           label: reduce === 'reduce' ? t('settings.reduceOn') : t('settings.reduceFollow'),
         }))}
         onChange={(reduce) => {
-          setMotion({ ...motion, reduce });
+          stageMotion({ ...motion, reduce });
         }}
       />
 
@@ -95,7 +150,7 @@ export function AppearanceSection() {
           value: rate,
           label: rate === 'display' ? t('settings.frameRateDisplay') : t('settings.frameRateSixty'),
         }))}
-        onChange={setFrameRate}
+        onChange={stageFrameRate}
       />
 
       {/* ⛔⛔ **THE TITLEBAR'S PERFORMANCE METER** — TASK-638: hidden, or which
@@ -108,7 +163,7 @@ export function AppearanceSection() {
         checked={perfMeter.show}
         testId="settings-perf-meter"
         onChange={(show) => {
-          update({ perfMeter: { ...perfMeter, show } });
+          setPerfMeter({ ...perfMeter, show });
         }}
       />
       {PERF_FIGURES.map((figure) => (
@@ -120,9 +175,7 @@ export function AppearanceSection() {
           disabled={!perfMeter.show}
           testId={`settings-perf-${figure}`}
           onChange={(on) => {
-            update({
-              perfMeter: { ...perfMeter, figures: { ...perfMeter.figures, [figure]: on } },
-            });
+            setPerfMeter({ ...perfMeter, figures: { ...perfMeter.figures, [figure]: on } });
           }}
         />
       ))}

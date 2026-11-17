@@ -25,6 +25,7 @@ import { useTranslation } from 'react-i18next';
 import type { CrashReport } from '../../bindings/CrashReport';
 import { callBackend, hasBackend } from '../../lib/backend';
 import { usePreferences } from '../../state/preferences';
+import { usePreferenceDraft, useRestoreDefaults } from '../../state/settingsDraft';
 
 import { Toggle } from '../controls/Toggle';
 import { IconButton } from '../kit/IconButton';
@@ -33,9 +34,11 @@ export function GeneralSection() {
   const { t } = useTranslation();
   const [reports, setReports] = useState<CrashReport[] | null>(null);
   const dismissed = usePreferences((state) => state.dismissedCrash);
-  const skipSplash = usePreferences((state) => state.skipSplash);
-  const interfaceSounds = usePreferences((state) => state.interfaceSounds);
   const update = usePreferences((state) => state.update);
+  // ⛔ Staged, written by Apply or OK (the owner, 2026-11-17: Settings saves nothing until then).
+  const [skipSplash, setSkipSplash] = usePreferenceDraft('general', 'skipSplash');
+  const [interfaceSounds, setInterfaceSounds] = usePreferenceDraft('general', 'interfaceSounds');
+  useRestoreDefaults('general', ['skipSplash', 'interfaceSounds']);
 
   useEffect(() => {
     let cancelled = false;
@@ -63,9 +66,7 @@ export function GeneralSection() {
         description={t('settings.skipSplashDescription')}
         checked={skipSplash}
         testId="settings-skip-splash"
-        onChange={(next) => {
-          update({ skipSplash: next });
-        }}
+        onChange={setSkipSplash}
       />
 
       {/* ⛔⛔ **THE INTERFACE SOUNDS' ON/OFF** — owner, 2026-10-06: *"ensure that
@@ -80,9 +81,7 @@ export function GeneralSection() {
         description={t('settings.interfaceSoundsDescription')}
         checked={interfaceSounds}
         testId="settings-sounds-interface"
-        onChange={(next) => {
-          update({ interfaceSounds: next });
-        }}
+        onChange={setInterfaceSounds}
       />
 
       {/* ⛔ The claim the whole feature rests on, said where the reports are —
