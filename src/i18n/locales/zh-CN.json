@@ -4172,15 +4172,16 @@
     }
   },
   "eula": {
-    "agree": "同意",
+    "agree": "我同意",
     "decline": "拒绝",
     "declinedBody": "什么都没有丢失。你可以随时重新阅读协议并接受。",
     "declinedTitle": "Freally Wavelyne 未在运行",
     "readAgain": "重新阅读协议",
-    "readIt": "你已读完整份协议。",
-    "scrollToEnd": "请读到最后再继续。",
-    "title": "许可协议",
-    "readAgainHint": "重新阅读协议"
+    "readIt": "感谢阅读。",
+    "scrollToEnd": "滚动到底部以启用\"我同意\"。",
+    "title": "最终用户许可协议",
+    "readAgainHint": "重新阅读协议",
+    "intro": "请阅读以下协议。使用 Freally Wavelyne 前必须先接受。"
   },
   "explorer": {
     "back": "后退",

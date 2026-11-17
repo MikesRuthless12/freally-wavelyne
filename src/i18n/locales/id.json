@@ -4172,15 +4172,16 @@
     }
   },
   "eula": {
-    "agree": "Setuju",
+    "agree": "Saya Setuju",
     "decline": "Tolak",
     "declinedBody": "Tidak ada yang hilang. Baca lagi perjanjiannya dan setujui kapan saja.",
     "declinedTitle": "Freally Wavelyne tidak berjalan",
     "readAgain": "Baca perjanjian lagi",
-    "readIt": "Anda telah membaca seluruh perjanjian.",
-    "scrollToEnd": "Baca sampai akhir untuk melanjutkan.",
-    "title": "Perjanjian lisensi",
-    "readAgainHint": "Baca perjanjian lagi"
+    "readIt": "Terima kasih telah membaca.",
+    "scrollToEnd": "Gulir sampai akhir untuk mengaktifkan \"Saya Setuju\".",
+    "title": "Perjanjian Lisensi Pengguna Akhir",
+    "readAgainHint": "Baca perjanjian lagi",
+    "intro": "Harap tinjau perjanjian di bawah ini. Anda harus menyetujuinya sebelum menggunakan Freally Wavelyne."
   },
   "explorer": {
     "back": "Kembali",

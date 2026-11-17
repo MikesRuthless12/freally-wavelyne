@@ -4186,15 +4186,16 @@
     }
   },
   "eula": {
-    "agree": "Accepter",
+    "agree": "J'accepte",
     "decline": "Refuser",
     "declinedBody": "Rien n’a été perdu. Relisez le contrat et acceptez-le quand vous voulez.",
     "declinedTitle": "Freally Wavelyne ne fonctionne pas",
     "readAgain": "Relire le contrat",
-    "readIt": "Vous avez lu tout le contrat.",
-    "scrollToEnd": "Lisez jusqu’à la fin pour continuer.",
-    "title": "Contrat de licence",
-    "readAgainHint": "Relire le contrat"
+    "readIt": "Merci de votre lecture.",
+    "scrollToEnd": "Faites défiler jusqu'à la fin pour activer « J'accepte ».",
+    "title": "Contrat de licence utilisateur final",
+    "readAgainHint": "Relire le contrat",
+    "intro": "Veuillez lire le contrat ci-dessous. Vous devez l'accepter avant d'utiliser Freally Wavelyne."
   },
   "explorer": {
     "back": "Retour",

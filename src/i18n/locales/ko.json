@@ -4172,15 +4172,16 @@
     }
   },
   "eula": {
-    "agree": "동의",
+    "agree": "동의함",
     "decline": "거부",
     "declinedBody": "잃어버린 것은 없습니다. 언제든 계약을 다시 읽고 동의할 수 있습니다.",
     "declinedTitle": "Freally Wavelyne 이(가) 실행되고 있지 않습니다",
     "readAgain": "계약 다시 읽기",
-    "readIt": "계약 전문을 읽으셨습니다.",
-    "scrollToEnd": "계속하려면 끝까지 읽으세요.",
-    "title": "라이선스 계약",
-    "readAgainHint": "계약 다시 읽기"
+    "readIt": "읽어 주셔서 감사합니다.",
+    "scrollToEnd": "끝까지 스크롤하면 \"동의함\"이 활성화됩니다.",
+    "title": "최종 사용자 라이선스 계약",
+    "readAgainHint": "계약 다시 읽기",
+    "intro": "아래 계약을 검토하세요. Freally Wavelyne를 사용하려면 먼저 동의해야 합니다."
   },
   "explorer": {
     "back": "뒤로",

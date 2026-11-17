@@ -43,7 +43,7 @@ test.describe('the first-run agreement', () => {
     await page.goto('/');
     await expect(page.getByTestId('eula')).toBeVisible();
     // ⛔ The frame renders behind it, and the scrim is what makes it a gate.
-    await expect(page.getByTestId('eula-scrim')).toBeVisible();
+    await expect(page.getByTestId('eula-gate')).toBeVisible();
   });
 
   test('shows the text of EULA.md rather than a copy of it', async ({ page }) => {
@@ -110,10 +110,10 @@ test.describe('the first-run agreement', () => {
     // agreement reopenable, and accepting later makes it usable immediately.
     await firstRun(page);
     await page.getByTestId('eula-decline').click();
-    await expect(page.getByTestId('eula-declined')).toBeVisible();
+    await expect(page.getByTestId('eula-notice')).toBeVisible();
     await expect(page.getByTestId('eula')).toHaveCount(0);
 
-    await page.getByTestId('eula-reopen').click();
+    await page.getByTestId('eula-notice-action').click();
     await expect(page.getByTestId('eula')).toBeVisible();
   });
 

@@ -4172,15 +4172,16 @@
     }
   },
   "eula": {
-    "agree": "Đồng ý",
+    "agree": "Tôi đồng ý",
     "decline": "Từ chối",
     "declinedBody": "Không có gì bị mất. Hãy đọc lại thoả thuận và chấp nhận bất cứ lúc nào.",
     "declinedTitle": "Freally Wavelyne chưa chạy",
     "readAgain": "Đọc lại thoả thuận",
-    "readIt": "Bạn đã đọc toàn bộ thoả thuận.",
-    "scrollToEnd": "Đọc đến hết để tiếp tục.",
-    "title": "Thoả thuận cấp phép",
-    "readAgainHint": "Đọc lại thoả thuận"
+    "readIt": "Cảm ơn bạn đã đọc.",
+    "scrollToEnd": "Cuộn đến cuối để bật \"Tôi đồng ý\".",
+    "title": "Thỏa thuận cấp phép người dùng cuối",
+    "readAgainHint": "Đọc lại thoả thuận",
+    "intro": "Vui lòng xem thỏa thuận bên dưới. Bạn phải chấp nhận trước khi sử dụng Freally Wavelyne."
   },
   "explorer": {
     "back": "Quay lại",

@@ -343,7 +343,7 @@ jobs:
         # Master, Flipcopy and Takelight the installer carries. It reads
         # `bundled-plugins.lock` alone — none of the three repositories, no
         # stage — so it runs here as it runs in `ci:local`.
-        run: node scripts/ci-local.mjs --only=names,private-docs,commands,app-coverage,clean-room,listen-private,relay-kinds,denylist,licences,bundled-pins,hardware-art,meter-art,ui-kit,cursor-kit,plot-kit,intro-kit,ui-sfx,licence,docs-site,npm-audit,cargo-deny,advisories,parity
+        run: node scripts/ci-local.mjs --only=names,private-docs,commands,app-coverage,clean-room,listen-private,relay-kinds,denylist,licences,bundled-pins,hardware-art,meter-art,ui-kit,cursor-kit,plot-kit,intro-kit,eula-kit,ui-sfx,licence,docs-site,npm-audit,cargo-deny,advisories,parity
 
   # ── macos ──────────────────────────────────────────────────────────────────
   # ── gates · macos ──────────────────────────────────────────────────────────

@@ -16,6 +16,9 @@
 /* ⛔ The fleet's pen (TASK-679I): its `--plot-*` properties and `plot-` classes, synced byte
    for byte from `Freally Bugs/plot-kit` (`check-plot-kit.mjs`). After the tokens it reads. */
 @import '../plot-kit/css/plot.css';
+/* ⛔ The fleet's EULA form (TASK-679L): Freally File Manager's look, its `eula-` classes, synced
+   byte for byte from `Freally Bugs/eula-kit` (`check-eula-kit.mjs`). After the tokens it reads. */
+@import '../eula-kit/css/eula.css';
 @import 'tailwindcss';
 @import './motion.css';
 @import './shell.css';

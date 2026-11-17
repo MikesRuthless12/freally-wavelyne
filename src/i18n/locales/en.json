@@ -4179,15 +4179,16 @@
     }
   },
   "eula": {
-    "agree": "Agree",
+    "agree": "I Agree",
     "decline": "Decline",
     "declinedBody": "Nothing has been lost. Read the agreement again and accept it whenever you like.",
     "declinedTitle": "Freally Wavelyne is not running",
     "readAgain": "Read the agreement again",
-    "readIt": "You have read the whole agreement.",
-    "scrollToEnd": "Read to the end to continue.",
-    "title": "Licence agreement",
-    "readAgainHint": "Read the agreement again"
+    "readIt": "Thanks for reading.",
+    "scrollToEnd": "Scroll to the end to enable \"I Agree\".",
+    "title": "End User License Agreement",
+    "readAgainHint": "Read the agreement again",
+    "intro": "Please review the agreement below. You must accept it before using Freally Wavelyne."
   },
   "explorer": {
     "back": "Back",

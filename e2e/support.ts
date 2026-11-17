@@ -192,7 +192,7 @@ export async function acceptAgreement(page: Page): Promise<void> {
   await page.getByTestId('eula-agree').click();
   // ⚠ The **scrim**, not just the dialog: the scrim is what intercepts clicks,
   // and it outlives the dialog by the length of the cut.
-  await expect(page.getByTestId('eula-scrim')).toHaveCount(0);
+  await expect(page.getByTestId('eula-gate')).toHaveCount(0);
 }
 
 /**

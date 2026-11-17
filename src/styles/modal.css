@@ -479,51 +479,11 @@ html[data-motion='reduce'] .wavelyne-modal-scrim {
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
- * The first-run agreement — § F-27.
- *
- * ⛔ Above everything, including the splash and the titlebar. It is the one
- * surface in Wavelyne that is deliberately impossible to get past: no dismiss, no
- * `Esc`, and a scrim that covers the window rather than dimming it.
+ * The first-run agreement — § F-27 — is the fleet's EULA form (TASK-679L): its look is
+ * `src/eula-kit/css/eula.css` (above everything, the window's opaque ground, no dismiss).
+ * ⚠ The two rules below stay for the problem report, which shows its text the same way.
  * ───────────────────────────────────────────────────────────────────────── */
-/* ⚠ Worn **with** `.wavelyne-modal-scrim`, which carries the six declarations the
- * two share. Only the two that differ live here — and both are deliberate. */
-.wavelyne-eula-scrim {
-  /* ⛔ Above everything, including the splash and the titlebar. */
-  z-index: 300;
-  /* ⚠ Opaque, not translucent. A first-run gate you can read the application
-   * through invites the user to try to reach it. */
-  background: var(--color-bg);
-}
-
-/* ⚠ Worn with `.wavelyne-modal`. The float's border, radius, surface and shadow
- * are the product's, not this dialog's — written out again, a change to the
- * float had to be made in two places and one of them would be missed. */
-.wavelyne-eula {
-  width: min(820px, 100%);
-  height: min(680px, 100%);
-}
-
-.wavelyne-eula-inert {
-  /* ⚠ `height` and not just `min-height`: it beats both `.wavelyne-modal`'s
-   * `min(620px, 100%)` and `.wavelyne-eula`'s, so the declined card is the size of
-   * its own words rather than a full-height dialog with three lines in it. */
-  height: auto;
-  gap: var(--space-3);
-  padding: var(--space-5);
-  text-align: center;
-}
-
-.wavelyne-eula-body {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  padding: var(--space-4) var(--space-5);
-}
-
-/* ⚠ The agreement is Markdown and it is shown as plain text on purpose:
- * rendering it would put a Markdown parser between a legal document and the
- * person agreeing to it, and any renderer bug becomes a clause nobody can
- * read. `pre-wrap` keeps the line breaks the file has and still wraps. */
+/* ⚠ The report's text, plain: `pre-wrap` keeps its line breaks and still wraps. */
 .wavelyne-eula-pre {
   margin: 0;
   color: var(--color-text-2);

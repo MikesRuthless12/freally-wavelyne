@@ -4186,15 +4186,16 @@
     }
   },
   "eula": {
-    "agree": "Concordo",
+    "agree": "Aceito",
     "decline": "Recusar",
     "declinedBody": "Nada foi perdido. Leia o contrato de novo e aceite quando quiser.",
     "declinedTitle": "O Freally Wavelyne não está em execução",
     "readAgain": "Ler o contrato de novo",
-    "readIt": "Você leu todo o contrato.",
-    "scrollToEnd": "Leia até o fim para continuar.",
-    "title": "Contrato de licença",
-    "readAgainHint": "Ler o contrato de novo"
+    "readIt": "Obrigado pela leitura.",
+    "scrollToEnd": "Role até o fim para habilitar \"Aceito\".",
+    "title": "Contrato de Licença de Usuário Final",
+    "readAgainHint": "Ler o contrato de novo",
+    "intro": "Leia o contrato abaixo. Você precisa aceitá-lo antes de usar o Freally Wavelyne."
   },
   "explorer": {
     "back": "Voltar",

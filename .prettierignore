@@ -71,6 +71,7 @@ src/ui-kit/
 src/cursor-kit/
 src/plot-kit/
 src/intro-kit/
+src/eula-kit/
 # ⚠ The cursor kit's gate is the kit's file too (its `sync-kit.mjs` writes it
 # here), formatted at the fleet's 96 columns: at this repository's 100,
 # Prettier joins one of its lines, and the next sync would undo the edit.
@@ -78,6 +79,7 @@ scripts/check-cursor-kit.mjs
 # ⚠ The plot kit's gate, the same (TASK-679I).
 scripts/check-plot-kit.mjs
 scripts/check-intro-kit.mjs
+scripts/check-eula-kit.mjs
 src/components/motion/motion.json
 
 # ⛔ `wavelyne-score`'s data and goldens (Phase M1, TASK-315, from Freally

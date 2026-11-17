@@ -4179,15 +4179,16 @@
     }
   },
   "eula": {
-    "agree": "Akkoord",
+    "agree": "Ik ga akkoord",
     "decline": "Weigeren",
     "declinedBody": "Er is niets verloren gegaan. Lees de overeenkomst opnieuw en ga akkoord wanneer u wilt.",
     "declinedTitle": "Freally Wavelyne draait niet",
     "readAgain": "Opnieuw lezen",
-    "readIt": "U hebt de hele overeenkomst gelezen.",
-    "scrollToEnd": "Lees tot het einde om verder te gaan.",
-    "title": "Licentieovereenkomst",
-    "readAgainHint": "Overeenkomst opnieuw lezen"
+    "readIt": "Bedankt voor het lezen.",
+    "scrollToEnd": "Scrol naar het einde om \"Ik ga akkoord\" in te schakelen.",
+    "title": "Licentieovereenkomst voor eindgebruikers",
+    "readAgainHint": "Overeenkomst opnieuw lezen",
+    "intro": "Lees de onderstaande overeenkomst. U moet deze accepteren voordat u Freally Wavelyne kunt gebruiken."
   },
   "explorer": {
     "back": "Terug",

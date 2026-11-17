@@ -50,6 +50,7 @@
     "check:cursor-kit": "node scripts/check-cursor-kit.mjs",
     "check:plot-kit": "node scripts/check-plot-kit.mjs",
     "check:intro-kit": "node scripts/check-intro-kit.mjs",
+    "check:eula-kit": "node scripts/check-eula-kit.mjs",
     "art:fader": "node scripts/sync-fader-art.mjs",
     "art:meters": "node scripts/sync-meter-art.mjs",
     "art:ui-sfx": "node scripts/sync-ui-sfx.mjs",

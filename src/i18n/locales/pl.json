@@ -4198,10 +4198,11 @@
     "declinedBody": "Nic nie zostało utracone. Przeczytaj umowę ponownie i zaakceptuj ją, kiedy zechcesz.",
     "declinedTitle": "Freally Wavelyne nie działa",
     "readAgain": "Otwórz umowę ponownie",
-    "readIt": "Przeczytano całą umowę.",
-    "scrollToEnd": "Przeczytaj do końca, aby kontynuować.",
-    "title": "Umowa licencyjna",
-    "readAgainHint": "Przeczytaj umowę ponownie"
+    "readIt": "Dziękujemy za przeczytanie.",
+    "scrollToEnd": "Przewiń do końca, aby włączyć „Zgadzam się\".",
+    "title": "Umowa licencyjna użytkownika końcowego",
+    "readAgainHint": "Przeczytaj umowę ponownie",
+    "intro": "Zapoznaj się z poniższą umową. Musisz ją zaakceptować przed użyciem Freally Wavelyne."
   },
   "explorer": {
     "back": "Wstecz",

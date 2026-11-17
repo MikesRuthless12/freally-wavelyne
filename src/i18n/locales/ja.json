@@ -4177,10 +4177,11 @@
     "declinedBody": "失われたものはありません。いつでも契約を読み直して同意できます。",
     "declinedTitle": "Freally Wavelyne は動作していません",
     "readAgain": "契約をもう一度読む",
-    "readIt": "契約をすべて読みました。",
-    "scrollToEnd": "続けるには最後まで読んでください。",
-    "title": "使用許諾契約",
-    "readAgainHint": "契約をもう一度読む"
+    "readIt": "お読みいただきありがとうございます。",
+    "scrollToEnd": "最後までスクロールすると「同意する」が有効になります。",
+    "title": "エンドユーザーライセンス契約",
+    "readAgainHint": "契約をもう一度読む",
+    "intro": "以下の契約をご確認ください。Freally Wavelyne を使用する前に同意が必要です。"
   },
   "explorer": {
     "back": "戻る",

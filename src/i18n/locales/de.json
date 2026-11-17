@@ -4179,15 +4179,16 @@
     }
   },
   "eula": {
-    "agree": "Zustimmen",
+    "agree": "Ich stimme zu",
     "decline": "Ablehnen",
     "declinedBody": "Es ist nichts verloren gegangen. Lesen Sie die Vereinbarung erneut und stimmen Sie zu, wann Sie möchten.",
     "declinedTitle": "Freally Wavelyne läuft nicht",
     "readAgain": "Vereinbarung neu lesen",
-    "readIt": "Sie haben die gesamte Vereinbarung gelesen.",
-    "scrollToEnd": "Bis zum Ende lesen, um fortzufahren.",
-    "title": "Lizenzvereinbarung",
-    "readAgainHint": "Vereinbarung erneut lesen"
+    "readIt": "Danke fürs Lesen.",
+    "scrollToEnd": "Zum Ende scrollen, um „Ich stimme zu\" zu aktivieren.",
+    "title": "Endbenutzer-Lizenzvereinbarung",
+    "readAgainHint": "Vereinbarung erneut lesen",
+    "intro": "Bitte lesen Sie die folgende Vereinbarung. Sie müssen ihr zustimmen, bevor Sie Freally Wavelyne verwenden können."
   },
   "explorer": {
     "back": "Zurück",

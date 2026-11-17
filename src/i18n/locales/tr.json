@@ -4179,15 +4179,16 @@
     }
   },
   "eula": {
-    "agree": "Kabul ediyorum",
+    "agree": "Kabul Ediyorum",
     "decline": "Reddet",
     "declinedBody": "Hiçbir şey kaybolmadı. Sözleşmeyi yeniden okuyup istediğiniz zaman kabul edebilirsiniz.",
     "declinedTitle": "Freally Wavelyne çalışmıyor",
     "readAgain": "Sözleşmeyi yeniden oku",
-    "readIt": "Sözleşmenin tamamını okudunuz.",
-    "scrollToEnd": "Devam etmek için sonuna kadar okuyun.",
-    "title": "Lisans sözleşmesi",
-    "readAgainHint": "Sözleşmeyi yeniden oku"
+    "readIt": "Okuduğunuz için teşekkürler.",
+    "scrollToEnd": "\"Kabul Ediyorum\" seçeneğini etkinleştirmek için sona kadar kaydırın.",
+    "title": "Son Kullanıcı Lisans Sözleşmesi",
+    "readAgainHint": "Sözleşmeyi yeniden oku",
+    "intro": "Lütfen aşağıdaki sözleşmeyi inceleyin. Freally Wavelyne'ı kullanmadan önce kabul etmeniz gerekir."
   },
   "explorer": {
     "back": "Geri",

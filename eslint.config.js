@@ -41,6 +41,8 @@ export default tseslint.config(
       'src/plot-kit/**',
       // `Freally Bugs/intro-kit`, synced here and never edited (the intro engine and this app's scene).
       'src/intro-kit/**',
+      // `Freally Bugs/eula-kit`, synced here and never edited (the EULA form, TASK-679L).
+      'src/eula-kit/**',
       // ⚠ Git-ignored session papers (`.gitignore` `/private/`), which exist on
       // one machine only. Prettier skips them by reading `.gitignore`, but a flat
       // config never does, so a local CDP script made the lint gate red there and

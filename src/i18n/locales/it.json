@@ -4191,10 +4191,11 @@
     "declinedBody": "Non è andato perso nulla. Rileggi il contratto e accettalo quando vuoi.",
     "declinedTitle": "Freally Wavelyne non è in funzione",
     "readAgain": "Rileggi il contratto",
-    "readIt": "Hai letto tutto il contratto.",
-    "scrollToEnd": "Leggi fino in fondo per continuare.",
-    "title": "Contratto di licenza",
-    "readAgainHint": "Rileggi il contratto"
+    "readIt": "Grazie per la lettura.",
+    "scrollToEnd": "Scorri fino alla fine per abilitare \"Accetto\".",
+    "title": "Contratto di licenza con l'utente finale",
+    "readAgainHint": "Rileggi il contratto",
+    "intro": "Leggi il contratto qui sotto. Devi accettarlo prima di usare Freally Wavelyne."
   },
   "explorer": {
     "back": "Indietro",

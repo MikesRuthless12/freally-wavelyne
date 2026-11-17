@@ -41,13 +41,13 @@ describe('the agreement keeps focus inside itself', () => {
 
     // ⚠ Where focus LANDS: the one control the declined card has — not
     // `<body>`, from which `Tab` walks into the titlebar behind the scrim.
-    expect(document.activeElement).toBe(screen.getByTestId('eula-reopen'));
+    expect(document.activeElement).toBe(screen.getByTestId('eula-notice-action'));
   });
 
   it('⛔ moves focus back into the agreement on "Read it again"', () => {
     render(<Eula />);
     fireEvent.click(screen.getByTestId('eula-decline'));
-    const reopen = screen.getByTestId('eula-reopen');
+    const reopen = screen.getByTestId('eula-notice-action');
     reopen.focus();
     fireEvent.click(reopen);
 
