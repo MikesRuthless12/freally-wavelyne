@@ -5,17 +5,11 @@
  * own units). Its test id is the panel's: `param-<id>`.
  */
 
-import { useTranslation } from 'react-i18next';
-import { useControlLabel } from '../controlLabel';
-
 import type { GlyphName } from '../../glyphs/geometry';
-import { Dropdown } from '../../kit/Dropdown';
-import { IconToggle } from '../../kit/IconButton';
-import { Segmented } from '../../kit/Segmented';
-import { choiceOptions } from '../choices';
-import { ParamKnob } from '../ParamKnob';
 
-import { MAIN_KNOB, choiceOf, isOn, kindOf, type Found } from './controls';
+import { Cell } from '../look/Cell';
+
+import { kindOf, type Found } from './controls';
 
 /** ⚠ A switch's glyph, where the family has one that says what it does; else the tick. */
 const GLYPHS: Readonly<Record<string, GlyphName>> = {
@@ -37,56 +31,17 @@ export function Control({
   /** One of the face's main controls: drawn larger. */
   readonly main?: boolean;
 }) {
-  const { param, index } = found;
-  const label = useControlLabel(param);
-  const { t } = useTranslation();
-  const testId = `param-${param.id}`;
-  switch (kindOf(param)) {
-    case 'toggle':
-      return (
-        <span className="wavelyne-kit-field wavelyne-m13b-switch">
-          <span className="wavelyne-kit-eng" aria-hidden="true">
-            {label}
-          </span>
-          <IconToggle
-            glyph={GLYPHS[param.id] ?? 'confirm'}
-            label={label}
-            testId={testId}
-            on={isOn(param)}
-            onChange={(on) => onParam(index, on ? 1 : 0)}
-          />
-        </span>
-      );
-    case 'segmented':
-    case 'dropdown': {
-      const choices = choiceOptions(t, param);
-      const value = String(choiceOf(param));
-      const choose = (next: string) => onParam(index, Number(next));
-      return kindOf(param) === 'segmented' ? (
-        <Segmented
-          label={label}
-          showLabel
-          tip={label}
-          testId={testId}
-          value={value}
-          options={choices}
-          onChange={choose}
-        />
-      ) : (
-        <Dropdown label={label} testId={testId} value={value} options={choices} onChange={choose} />
-      );
-    }
-    default:
-      return (
-        <ParamKnob
-          param={param}
-          label={label}
-          testId={testId}
-          onChange={(value) => onParam(index, value)}
-          {...(main ? { size: MAIN_KNOB } : {})}
-        />
-      );
-  }
+  // ⛔ TASK-679C: a cell of the look's grid — its name above, the fleet knob with its value in
+  // its window — as what this family's own room says it is.
+  return (
+    <Cell
+      found={found}
+      onParam={onParam}
+      size={main ? 'main' : 'detail'}
+      kind={kindOf(found.param)}
+      glyph={GLYPHS[found.param.id]}
+    />
+  );
 }
 
 /** ⛔ **Each of `ids` that the device has**, drawn in order. ⚠ An id it lacks draws nothing. */

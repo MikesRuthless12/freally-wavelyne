@@ -21,23 +21,19 @@ import { useTranslation } from 'react-i18next';
 
 import type { PanelParam } from '../../bindings/PanelParam';
 import type { GlyphName } from '../glyphs/geometry';
-import { Dropdown } from '../kit/Dropdown';
-import { IconToggle } from '../kit/IconButton';
 import { NumberField } from '../kit/NumberField';
-import { Segmented } from '../kit/Segmented';
 
-import { choiceOptions, SEGMENT_ROOM } from './choices';
-import { isOn, isSwitch, kindOf } from './faceControl';
+import { SEGMENT_ROOM } from './choices';
+import { isSwitch, kindOf, type ControlKind } from './faceControl';
 import { dbText } from './faceReadings';
 import { SpectrumUnder } from './LiveFace';
 import { xOfHz, type Spectrum } from './liveReadings';
-import { ParamKnob } from './ParamKnob';
+import { ParamCell } from './look/Cell';
 
 import './faceParts.css';
 
 /** A knob's cap: a face's main controls large, its detail at the knob's own size. */
 export type KnobSize = 'lg' | 'md';
-const KNOB_PX: Readonly<Record<KnobSize, number>> = { lg: 60, md: 44 };
 
 /** How one control is drawn in one place. */
 export interface ControlOptions {
@@ -83,25 +79,6 @@ export function FaceControl({
 }) {
   const { t } = useTranslation();
   const label = options.label ?? t(`controlLabels.${param.labelKey}`, { defaultValue: param.name });
-  const toggle = isSwitch(param);
-
-  if (toggle && options.as === undefined) {
-    return (
-      <span className="wavelyne-faceparts-field" data-kind="toggle">
-        <span className="wavelyne-kit-eng wavelyne-faceparts-name" aria-hidden="true">
-          {label}
-        </span>
-        <IconToggle
-          glyph={options.glyph ?? 'confirm'}
-          label={label}
-          testId={testId}
-          on={isOn(param)}
-          onChange={(on) => onParam(index, on ? 1 : 0)}
-        />
-      </span>
-    );
-  }
-
   if (options.as === 'number') {
     const step = 10 ** -Math.max(0, param.decimals);
     return (
@@ -120,61 +97,32 @@ export function FaceControl({
       </span>
     );
   }
-
-  const choices =
-    param.choices.length > 0
-      ? choiceOptions(t, param)
-      : options.as === undefined
-        ? null
-        : wholeSteps(param);
-  if (choices !== null) {
-    const value = String(Math.round(param.value));
-    // ⛔ The faces' one function, at the room these faces were built to, unless the face asked.
-    const segmented =
-      options.as === 'segmented' ||
-      (options.as === undefined && kindOf(param, SEGMENT_ROOM.m12Dynamics) === 'segmented');
-    if (segmented) {
-      return (
-        <span className="wavelyne-faceparts-field" data-kind="segmented">
-          <Segmented
-            label={label}
-            showLabel
-            tip={label}
-            testId={testId}
-            value={value}
-            options={choices}
-            onChange={(next) => onParam(index, Number(next))}
-          />
-        </span>
-      );
-    }
-    return (
-      <span className="wavelyne-faceparts-field" data-kind="dropdown">
-        <Dropdown
-          label={label}
-          testId={testId}
-          value={value}
-          options={choices}
-          onChange={(next) => onParam(index, Number(next))}
-        />
-      </span>
-    );
-  }
-
-  const size = options.size ?? 'md';
+  // ⚠ A short count asked for as a choice (*Bands*, 1–6) offers its own numbers.
+  const counted = param.choices.length === 0 && options.as !== undefined;
+  const kind: ControlKind =
+    isSwitch(param) && options.as === undefined
+      ? 'toggle'
+      : options.as !== undefined
+        ? options.as
+        : param.choices.length === 0
+          ? 'knob'
+          : kindOf(param, SEGMENT_ROOM.m12Dynamics) === 'segmented'
+            ? 'segmented'
+            : 'dropdown';
+  // ⛔ TASK-679C: a cell of the look's grid — its name above, the fleet knob with its value in
+  // its window. A large knob (`lg`) is one of the face's main controls.
   return (
-    <span className="wavelyne-faceparts-knob" data-size={size}>
-      <span className="wavelyne-kit-eng wavelyne-faceparts-name" aria-hidden="true">
-        {label}
-      </span>
-      <ParamKnob
-        param={param}
-        label={label}
-        size={KNOB_PX[size]}
-        onChange={(value) => onParam(index, value)}
-        testId={testId}
-      />
-    </span>
+    <ParamCell
+      param={param}
+      index={index}
+      onParam={onParam}
+      size={options.size === 'lg' ? 'main' : 'detail'}
+      testId={testId}
+      kind={kind}
+      glyph={options.glyph}
+      label={label}
+      choices={counted ? wholeSteps(param) : undefined}
+    />
   );
 }
 

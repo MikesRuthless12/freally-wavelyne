@@ -6,15 +6,10 @@
  * door the panel's knobs use (`onParam`).
  */
 
-import { useTranslation } from 'react-i18next';
-
 import type { PanelParam } from '../../../bindings/PanelParam';
-import { Dropdown } from '../../kit/Dropdown';
-import { IconToggle } from '../../kit/IconButton';
-import { Segmented } from '../../kit/Segmented';
-import { choiceOptions, SEGMENT_ROOM } from '../choices';
-import { isOn, kindOf } from '../faceControl';
-import { ParamKnob } from '../ParamKnob';
+import { SEGMENT_ROOM } from '../choices';
+import { kindOf } from '../faceControl';
+import { ParamCell } from '../look/Cell';
 import { ShaperIcon } from './icons';
 
 export function ShaperControl({
@@ -26,76 +21,17 @@ export function ShaperControl({
   readonly index: number;
   readonly onParam: (index: number, value: number) => void;
 }) {
-  const { t } = useTranslation();
-  const label = t(`controlLabels.${param.labelKey}`, { defaultValue: param.name });
-  const testId = `shaper-param-${param.id}`;
-  // ⛔ What it is drawn as is the faces' one function, at the room this face was built to.
-  const kind = kindOf(param, SEGMENT_ROOM.shaper);
-  if (kind === 'toggle') {
-    return (
-      <span className="wavelyne-kit-field wavelyne-shaper-switch">
-        <span className="wavelyne-kit-eng" aria-hidden="true">
-          {label}
-        </span>
-        <IconToggle
-          icon={<ShaperIcon name="power" size={16} />}
-          size="sm"
-          label={label}
-          testId={testId}
-          on={isOn(param)}
-          onChange={(on) => {
-            onParam(index, on ? 1 : 0);
-          }}
-        />
-      </span>
-    );
-  }
-  if (kind !== 'knob') {
-    // ⛔ Each choice in the producer's language (`choices.ts`), its INDEX still the value.
-    const options = choiceOptions(t, param);
-    const value = String(Math.round(param.value));
-    if (kind === 'segmented') {
-      return (
-        <Segmented
-          label={label}
-          showLabel
-          tip={label}
-          testId={testId}
-          value={value}
-          options={options}
-          onChange={(next) => {
-            onParam(index, Number(next));
-          }}
-        />
-      );
-    }
-    return (
-      <Dropdown
-        label={label}
-        testId={testId}
-        value={value}
-        options={options}
-        onChange={(next) => {
-          onParam(index, Number(next));
-        }}
-      />
-    );
-  }
-  // ⛔ Every knob named where it is seen, its value under it (the knob's own readout): the name
-  // above, in the flow, so no text ever lies over the knob or over other text.
+  // ⛔ TASK-679C: a cell of the look's grid — its name above, the fleet knob with its value in
+  // its window — as what this face's own room says it is; a switch keeps the face's own icon.
   return (
-    <span className="wavelyne-shaper-knob">
-      <span className="wavelyne-kit-eng wavelyne-shaper-knob-name" aria-hidden="true">
-        {label}
-      </span>
-      <ParamKnob
-        param={param}
-        label={label}
-        onChange={(value) => {
-          onParam(index, value);
-        }}
-        testId={testId}
-      />
-    </span>
+    <ParamCell
+      param={param}
+      index={index}
+      onParam={onParam}
+      size="detail"
+      testId={`shaper-param-${param.id}`}
+      kind={kindOf(param, SEGMENT_ROOM.shaper)}
+      icon={<ShaperIcon name="power" size={16} />}
+    />
   );
 }

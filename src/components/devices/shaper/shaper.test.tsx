@@ -456,8 +456,12 @@ describe('the fleet’s rules', () => {
       fireEvent.click(screen.getByTestId(`shaper-tabs-${tab}`));
       for (const knob of document.querySelectorAll('.wavelyne-knob[role="slider"]')) {
         knobs += 1;
-        const cell = knob.closest('.wavelyne-shaper-knob');
-        const name = cell?.querySelector('.wavelyne-shaper-knob-name')?.textContent ?? '';
+        // ⛔ TASK-679C: a cell of the look's grid; the chosen point's Bend knob, in the
+        // drawing's own toolbar, keeps the face's own box.
+        const cell = knob.closest('.wavelyne-look-cell, .wavelyne-shaper-knob');
+        const name =
+          cell?.querySelector('.wavelyne-look-name, .wavelyne-shaper-knob-name')?.textContent ??
+          '';
         const value = cell?.querySelector('.wavelyne-knob-readout')?.textContent ?? '';
         expect(name, knob.getAttribute('aria-label') ?? '').not.toBe('');
         expect(name).toBe(knob.getAttribute('aria-label'));

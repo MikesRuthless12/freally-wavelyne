@@ -35,7 +35,7 @@ import { Segmented } from '../../kit/Segmented';
 import { ParamKnob } from '../ParamKnob';
 import { travelFromValue } from '../taper';
 import { useDeviceSamples } from '../useDeviceSamples';
-import { choiceOptions } from '../choices';
+import { CellFrame, ParamCell } from '../look/Cell';
 import { kindOf, useFace } from './face';
 import { SlotFile } from './Sources';
 import { useThrottled } from './throttle';
@@ -88,47 +88,27 @@ function ModuleControl({
 }) {
   const { t } = useTranslation();
   const label = t(`controlLabels.${param.labelKey}`, { defaultValue: param.name });
-  switch (kindOf(param)) {
-    case 'toggle':
-      return (
-        <div className="wavelyne-wt-switch">
-          <IconToggle
-            glyph="confirm"
-            size="sm"
-            label={label}
-            testId={testId}
-            on={param.value >= 0.5}
-            onChange={(on) => onChange(on ? 1 : 0)}
-          />
-          <span className="wavelyne-wt-switch-name" aria-hidden="true">
-            {label}
-          </span>
-        </div>
-      );
-    case 'segmented':
-      return (
-        <Segmented
-          label={label}
-          showLabel
-          testId={testId}
-          value={String(Math.round(param.value))}
-          options={choiceOptions(t, param)}
-          onChange={(value) => onChange(Number(value))}
-        />
-      );
-    case 'dropdown':
-      return (
-        <Dropdown
-          label={label}
-          testId={testId}
-          value={String(Math.round(param.value))}
-          options={choiceOptions(t, param)}
-          onChange={(value) => onChange(Number(value))}
-        />
-      );
-    default:
-      return <DraftKnob param={param} label={label} testId={testId} onChange={onChange} />;
+  const kind = kindOf(param);
+  // ⛔ TASK-679C: a cell of the look's grid, as every other control of the face. ⚠ A unit's
+  // control is written by its own door (`onChange`), not by its place in the device's list.
+  if (kind !== 'knob') {
+    return (
+      <ParamCell
+        param={param}
+        index={0}
+        onParam={(_, value) => onChange(value)}
+        size="detail"
+        testId={testId}
+        kind={kind}
+        label={label}
+      />
+    );
   }
+  return (
+    <CellFrame control={param.id} size="detail" name={label}>
+      <DraftKnob param={param} label={label} testId={testId} onChange={onChange} />
+    </CellFrame>
+  );
 }
 
 /** ⛔ A module's knob: drawn where the hand is while its edits are on their way. */

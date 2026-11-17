@@ -150,6 +150,14 @@ export const FEATURE_PROBES = [
     ran: null,
   },
   {
+    file: 'devices-own-frame.mjs',
+    ids: ['devices.own-faces.frame'],
+    task: 'TASK-679C',
+    what: "A stock device with a face of its own is drawn in the look's frame: its face in its panel, the look's display over it, every control a named cell under its own test id, a main knob reaching the device",
+    runs: [['run']],
+    ran: null,
+  },
+  {
     file: 'devices-look-live.mjs',
     ids: ['devices.look.live'],
     task: 'TASK-679C',

@@ -21,13 +21,10 @@ import { useTranslation } from 'react-i18next';
 
 import type { MatrixSlotView } from '../../../bindings/MatrixSlotView';
 
-import { Dropdown } from '../../kit/Dropdown';
-import { IconToggle } from '../../kit/IconButton';
 import { Group } from '../../kit/Panel';
-import { Segmented } from '../../kit/Segmented';
 import type { GlyphName } from '../../glyphs/geometry';
 import { ParamKnob } from '../ParamKnob';
-import { choiceOptions } from '../choices';
+import { CellFrame, ParamCell } from '../look/Cell';
 import {
   DETAIL_KNOB,
   FaceContext,
@@ -187,7 +184,6 @@ export function Ctl({
   /** ⚠ A name of its own here, where the panel's is longer than the place needs. */
   readonly label?: string;
 }) {
-  const { t } = useTranslation();
   const { byId, onParam, destinations } = useFace();
   const held = byId.get(id);
   const named = useLabel(held?.param);
@@ -197,66 +193,44 @@ export function Ctl({
   const { param, index } = held;
   const name = label ?? named;
   const testId = `wt-param-${id}`;
-  switch (kindOf(param)) {
-    case 'toggle':
-      return (
-        <div className="wavelyne-wt-switch">
-          <IconToggle
-            glyph={glyphFor(id)}
-            label={name}
-            testId={testId}
-            size="sm"
-            on={param.value >= 0.5}
-            onChange={(on) => onParam(index, on ? 1 : 0)}
-          />
-          <span className="wavelyne-wt-switch-name" aria-hidden="true">
-            {name}
-          </span>
-        </div>
-      );
-    case 'segmented':
-      return (
-        <Segmented
-          label={name}
-          showLabel
-          tip={name}
-          testId={testId}
-          value={String(Math.round(param.value))}
-          options={choiceOptions(t, param)}
-          onChange={(next) => onParam(index, Number(next))}
-        />
-      );
-    case 'dropdown':
-      return (
-        <Dropdown
-          label={name}
-          testId={testId}
-          value={String(Math.round(param.value))}
-          options={choiceOptions(t, param)}
-          onChange={(next) => onParam(index, Number(next))}
-        />
-      );
-    default: {
-      const target = destinations.has(index);
-      return (
-        <div
-          className="wavelyne-wt-knob"
-          data-wt-dest={target ? String(index) : undefined}
-          data-over={over ? 'true' : undefined}
-          data-armed={target && dragging ? 'true' : undefined}
-        >
-          <ParamKnob
-            param={param}
-            label={name}
-            size={main ? MAIN_KNOB : DETAIL_KNOB}
-            onChange={(value) => onParam(index, value)}
-            testId={testId}
-          />
-          <ModRing index={index} label={name} />
-        </div>
-      );
-    }
+  const kind = kindOf(param);
+  // ⛔ TASK-679C: a cell of the look's grid — its name above, the fleet knob with its value in
+  // its window. ⚠ A knob keeps its own box inside the cell: the place a modulation source is
+  // dropped on, and its ring of depths under it.
+  if (kind !== 'knob') {
+    return (
+      <ParamCell
+        param={param}
+        index={index}
+        onParam={onParam}
+        size={main ? 'main' : 'detail'}
+        testId={testId}
+        kind={kind}
+        glyph={glyphFor(id)}
+        label={name}
+      />
+    );
   }
+  const target = destinations.has(index);
+  return (
+    <CellFrame control={id} size={main ? 'main' : 'detail'} name={name}>
+      <div
+        className="wavelyne-wt-knob"
+        data-wt-dest={target ? String(index) : undefined}
+        data-over={over ? 'true' : undefined}
+        data-armed={target && dragging ? 'true' : undefined}
+      >
+        <ParamKnob
+          param={param}
+          label={name}
+          size={main ? MAIN_KNOB : DETAIL_KNOB}
+          onChange={(value) => onParam(index, value)}
+          testId={testId}
+        />
+        <ModRing index={index} label={name} />
+      </div>
+    </CellFrame>
+  );
 }
 
 /** ⛔ A group of controls under its engraved label (rule 5: groups split by rules). */

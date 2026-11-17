@@ -18,6 +18,7 @@ import { pass, startFacesClock, stopFacesClock } from '../../test/facesClock';
 import { multibandBands, octavesOf, shaperBands, UP_AND_DOWN_CORNERS } from './bandLayout';
 import { BandMap, FaceControl, LevelMeter } from './faceParts';
 import { dbText, READINGS_POLL_MS, readingAt, useDeviceReadings } from './faceReadings';
+import { KNOB_PX } from './look/parts';
 
 vi.mock('../../lib/backend', () => ({
   callBackend: vi.fn(() => Promise.resolve(undefined)),
@@ -43,7 +44,7 @@ afterEach(() => {
 });
 
 describe('⛔ FaceControl: each control drawn as what it is', () => {
-  it('a continuous control is the fleet knob under its engraved name, turned in its own units', () => {
+  it('a continuous control is a cell of the look: the fleet knob under its name, turned in its own units', () => {
     const onParam = vi.fn();
     render(
       <FaceControl
@@ -56,8 +57,15 @@ describe('⛔ FaceControl: each control drawn as what it is', () => {
     );
     const knob = screen.getByRole('slider', { name: 'Threshold' });
     expect(knob.getAttribute('data-testid')).toBe('x-threshold');
-    // ⚠ The large cap: the face's main control drawn larger than its detail.
-    expect(knob.style.width).toBe('60px');
+    // ⚠ The large cap: the face's main control is one of the look's main cells (TASK-679C).
+    expect(knob.style.width).toBe(`${String(KNOB_PX.main)}px`);
+    const cell = knob.closest('.wavelyne-look-cell');
+    expect(cell?.getAttribute('data-size')).toBe('main');
+    expect(cell?.getAttribute('data-kind')).toBe('knob');
+    // ⛔ Named above its cap, by the shorter name the face gave it.
+    const name = cell?.querySelector('.wavelyne-look-name');
+    expect(name?.textContent).toBe('Threshold');
+    expect(name?.compareDocumentPosition(knob)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     fireEvent.keyDown(knob, { key: 'ArrowUp' });
     expect(onParam).toHaveBeenCalledTimes(1);
     expect(onParam.mock.calls[0]?.[0]).toBe(3);

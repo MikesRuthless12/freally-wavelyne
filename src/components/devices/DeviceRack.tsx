@@ -76,7 +76,8 @@ import { M13B_FACES } from './m13b';
 import { EchoReverbFace } from './echoreverb';
 import { LookPanelFace } from './look/LookPanelFace';
 import { LOOK_FACES } from './look/registry';
-import { wearsTheLook } from './look/wears';
+import { OwnFrame } from './look/OwnFrame';
+import { inTheFrame, wearsTheLook } from './look/wears';
 import { revisionOf } from './m13b/controls';
 import { SirenFace } from './SirenFace';
 import { ShaperFace } from './shaper/ShaperFace';
@@ -608,9 +609,28 @@ export function DeviceRack() {
                           />
                         ),
                       }
-                    : {})}
+                    : inTheFrame(panel.typeId)
+                      ? {
+                          // ⛔⛔ TASK-679C: an older face of its own is the panel's body too,
+                          // in the look's frame: under the look's display, on its chassis.
+                          own: (
+                            <OwnFrame
+                              typeId={panel.typeId}
+                              domain={card.domain}
+                              visual={panel.face.visual}
+                              track={on}
+                              device={card.id}
+                              params={panel.params}
+                            >
+                              <DeviceFace track={on} device={card.id} panel={panel} />
+                            </OwnFrame>
+                          ),
+                        }
+                      : {})}
                 />
-                {LOOK_FACES[panel.typeId] === undefined && (
+                {/* ⚠ What of a look device is not a knob (a sampler's files, a drum machine's
+                    pads) is drawn under its panel; an older face is in its panel's frame. */}
+                {LOOK_FACES[panel.typeId] === undefined && !inTheFrame(panel.typeId) && (
                   <DeviceFace track={on} device={card.id} panel={panel} />
                 )}
               </>

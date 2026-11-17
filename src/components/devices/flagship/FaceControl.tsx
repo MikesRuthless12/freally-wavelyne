@@ -14,18 +14,12 @@
  * units). ⚠ Generic: any face that draws its own controls can use it.
  */
 
-import { useTranslation } from 'react-i18next';
-
 import type { PanelParam } from '../../../bindings/PanelParam';
-import { Dropdown } from '../../kit/Dropdown';
-import { IconToggle } from '../../kit/IconButton';
 import { NumberField } from '../../kit/NumberField';
-import { Segmented } from '../../kit/Segmented';
-import { choiceOptions } from '../choices';
-import { ParamKnob } from '../ParamKnob';
+import type { ControlKind } from '../faceControl';
+import { ParamCell } from '../look/Cell';
 
 import {
-  MAIN_KNOB,
   isSegmented,
   isSwitch,
   useControlLabel,
@@ -54,28 +48,10 @@ export function FaceControl({
 }) {
   const { param, index } = found;
   const label = useControlLabel(param);
-  const { t } = useTranslation();
   const custom = options?.custom?.[param.id];
   if (custom !== undefined) return <>{custom(found)}</>;
 
-  if (isSwitch(param)) {
-    return (
-      <span className="wavelyne-kit-field wavelyne-fp-switch">
-        <span className="wavelyne-kit-eng" aria-hidden="true">
-          {label}
-        </span>
-        <IconToggle
-          glyph={options?.glyphs?.[param.id] ?? 'confirm'}
-          label={label}
-          testId={testId}
-          on={param.value >= 0.5}
-          onChange={(on) => onParam(index, on ? 1 : 0)}
-        />
-      </span>
-    );
-  }
-
-  if (options?.typed?.has(param.id) === true) {
+  if (!isSwitch(param) && options?.typed?.has(param.id) === true) {
     return (
       <NumberField
         label={label}
@@ -91,40 +67,25 @@ export function FaceControl({
     );
   }
 
-  if (param.choices.length > 0) {
-    const choices = choiceOptions(t, param);
-    const value = String(Math.round(param.value));
-    if (isSegmented(param)) {
-      return (
-        <Segmented
-          label={label}
-          showLabel
-          tip={label}
-          testId={testId}
-          value={value}
-          options={choices}
-          onChange={(next) => onParam(index, Number(next))}
-        />
-      );
-    }
-    return (
-      <Dropdown
-        label={label}
-        testId={testId}
-        value={value}
-        options={choices}
-        onChange={(next) => onParam(index, Number(next))}
-      />
-    );
-  }
-
+  // ⛔ TASK-679C: every other control is a cell of the look's grid — its name above, the fleet
+  // knob with its value in its window, an icon toggle, a segmented switch or a dropdown — as
+  // what this family's own room says it is.
+  const kind: ControlKind = isSwitch(param)
+    ? 'toggle'
+    : param.choices.length === 0
+      ? 'knob'
+      : isSegmented(param)
+        ? 'segmented'
+        : 'dropdown';
   return (
-    <ParamKnob
+    <ParamCell
       param={param}
-      label={label}
+      index={index}
+      onParam={onParam}
+      size={main ? 'main' : 'detail'}
       testId={testId}
-      onChange={(value) => onParam(index, value)}
-      {...(main ? { size: MAIN_KNOB } : {})}
+      kind={kind}
+      glyph={options?.glyphs?.[param.id]}
     />
   );
 }

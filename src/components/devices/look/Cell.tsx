@@ -22,6 +22,7 @@ import { IconToggle } from '../../kit/IconButton';
 import { Segmented } from '../../kit/Segmented';
 import { choiceOptions } from '../choices';
 import { ParamKnob } from '../ParamKnob';
+import type { ControlKind } from '../faceControl';
 import { choiceOf, isOn, kindOf, type Found } from '../m13b/controls';
 
 import { readoutTime } from './geometry';
@@ -162,29 +163,68 @@ export function SyncedCell({
   );
 }
 
-export function Cell({
-  found,
+/** What a cell may be told by the face that draws it. */
+export interface CellOptions {
+  /** ⚠ The control's test id, where it is not the panel's `param-<id>` (a card's knobs). */
+  readonly testId?: string | undefined;
+  /**
+   * ⚠ What it is drawn as, where the face that draws it decides (a family of faces built before
+   * the rule keeps its own room for a segmented switch: `choices.ts`'s `SEGMENT_ROOM`).
+   */
+  readonly kind?: ControlKind | undefined;
+  /** A toggle's glyph, where the face names one; else the family's, else the tick. */
+  readonly glyph?: GlyphName | undefined;
+  /** ⚠ A toggle's own drawing in place of a glyph (a face with icons of its own). */
+  readonly icon?: ReactNode | undefined;
+  /** ⚠ Without its name: a toggle whose group already says it (a module's own switch). */
+  readonly bare?: boolean | undefined;
+  /** ⚠ A shorter name than the control's own (a band's *Threshold*, not *Band 1 Threshold*). */
+  readonly label?: string | undefined;
+  /** ⚠ The choices offered, where they are not the control's own (a count as its numbers). */
+  readonly choices?: readonly { readonly value: string; readonly label: string }[] | undefined;
+}
+
+/**
+ * ⛔⛔ **A control as a cell of the look's grid, by itself** — the same cell for a look face and
+ * for an older face of its own (`OwnFrame`): its name above, then the fleet knob with its value
+ * in its window, an icon toggle, a segmented switch or a dropdown.
+ */
+export function ParamCell({
+  param,
+  index,
   onParam,
   size,
   testId,
-}: {
-  readonly found: Found;
+  kind: asked,
+  glyph,
+  icon,
+  bare = false,
+  label: named,
+  choices: offered,
+}: CellOptions & {
+  readonly param: PanelParam;
+  /** Its place in the device's own order: what the one door takes. */
+  readonly index: number;
   readonly onParam: (index: number, value: number) => void;
   readonly size: CellSize;
-  /** ⚠ The control's test id, where it is not the panel's `param-<id>` (a card's knobs). */
-  readonly testId?: string;
 }) {
   const { t } = useTranslation();
-  const { param, index } = found;
-  const label = useControlLabel(param);
+  const own = useControlLabel(param);
+  const label = named ?? own;
   const id = testId ?? `param-${param.id}`;
-  const kind = kindOf(param);
+  const kind = asked ?? kindOf(param);
   // ⛔ The choices in the producer's language (`choices.ts`), never `param.choices` as they come.
-  const choices = choiceOptions(t, param);
+  const choices = offered ?? choiceOptions(t, param);
   const choose = (next: string) => onParam(index, Number(next));
   return (
-    <div className="wavelyne-look-cell" data-size={size} data-kind={kind} data-control={param.id}>
-      <CellName text={label} />
+    <div
+      className="wavelyne-look-cell"
+      data-size={size}
+      data-kind={kind}
+      data-control={param.id}
+      data-bare={bare ? 'true' : undefined}
+    >
+      {!bare && <CellName text={label} />}
       {kind === 'knob' ? (
         <ParamKnob
           param={param}
@@ -195,7 +235,7 @@ export function Cell({
         />
       ) : kind === 'toggle' ? (
         <IconToggle
-          glyph={GLYPHS[param.id] ?? 'confirm'}
+          {...(icon === undefined ? { glyph: glyph ?? GLYPHS[param.id] ?? 'confirm' } : { icon })}
           label={label}
           testId={id}
           on={isOn(param)}
@@ -208,7 +248,7 @@ export function Cell({
           tip={label}
           testId={id}
           value={String(choiceOf(param))}
-          options={choices}
+          options={[...choices]}
           onChange={choose}
         />
       ) : (
@@ -217,11 +257,53 @@ export function Cell({
           hideLabel
           testId={id}
           value={String(choiceOf(param))}
-          options={choices}
+          options={[...choices]}
           onChange={choose}
         />
       )}
     </div>
+  );
+}
+
+/**
+ * ⛔ **The look's cell around a control a face draws itself** (a knob with its modulation ring, a
+ * knob whose write waits for the hand to rest): its name above, as every other cell's.
+ */
+export function CellFrame({
+  control,
+  kind = 'knob',
+  size,
+  name,
+  children,
+}: {
+  /** The control's id. */
+  readonly control: string;
+  readonly kind?: ControlKind;
+  readonly size: CellSize;
+  readonly name: string;
+  readonly children: ReactNode;
+}) {
+  return (
+    <div className="wavelyne-look-cell" data-size={size} data-kind={kind} data-control={control}>
+      <CellName text={name} />
+      {children}
+    </div>
+  );
+}
+
+/** ⛔ A control found by its id, as a cell: {@link ParamCell} at its own place. */
+export function Cell({
+  found,
+  onParam,
+  size,
+  ...options
+}: CellOptions & {
+  readonly found: Found;
+  readonly onParam: (index: number, value: number) => void;
+  readonly size: CellSize;
+}) {
+  return (
+    <ParamCell param={found.param} index={found.index} onParam={onParam} size={size} {...options} />
   );
 }
 

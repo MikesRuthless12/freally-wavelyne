@@ -10,19 +10,16 @@
  * control appended to the device later cannot move what a face draws.
  */
 
-import { useTranslation } from 'react-i18next';
-import { useControlLabel } from '../controlLabel';
-
 import type { PanelParam } from '../../../bindings/PanelParam';
 import type { GlyphName } from '../../glyphs/geometry';
-import { Dropdown } from '../../kit/Dropdown';
-import { IconToggle } from '../../kit/IconButton';
-import { Segmented } from '../../kit/Segmented';
-import { choiceOptions, SEGMENT_ROOM } from '../choices';
-import { isOn, kindOf } from '../faceControl';
-import { ParamKnob } from '../ParamKnob';
+import { SEGMENT_ROOM } from '../choices';
+import { kindOf } from '../faceControl';
+import { ParamCell } from '../look/Cell';
 
 /** What a face may ask of one control. */
+/** ⚠ A knob asked for at this size or larger, px, is drawn as a main control of the look. */
+const MAIN_FROM_PX = 52;
+
 export interface ControlLook {
   /** The knob's size, px (the fleet knob's own size by default). */
   readonly size?: number;
@@ -46,61 +43,20 @@ export function FaceControl({
   readonly testId: string;
   readonly look?: ControlLook;
 }) {
-  const label = useControlLabel(param);
-  const { t } = useTranslation();
   // ⛔ What it is drawn as is the faces' one function, at the room these faces were built to.
-  const kind = kindOf(param, SEGMENT_ROOM.m12Flagship);
-  if (kind === 'toggle') {
-    const on = isOn(param);
-    return (
-      <span className="wavelyne-flag-switch" data-on={on ? 'true' : 'false'}>
-        <IconToggle
-          glyph={look.glyph ?? 'confirm'}
-          label={label}
-          testId={testId}
-          on={on}
-          size="sm"
-          onChange={(next) => onParam(index, next ? 1 : 0)}
-        />
-        <span className="wavelyne-flag-switch-word" aria-hidden="true">
-          {label}
-        </span>
-      </span>
-    );
-  }
-  if (kind !== 'knob') {
-    const options = choiceOptions(t, param);
-    const value = String(Math.round(param.value));
-    if (look.dropdown !== true && kind === 'segmented') {
-      return (
-        <Segmented
-          label={label}
-          showLabel
-          tip={label}
-          testId={testId}
-          value={value}
-          options={options}
-          onChange={(next) => onParam(index, Number(next))}
-        />
-      );
-    }
-    return (
-      <Dropdown
-        label={label}
-        testId={testId}
-        value={value}
-        options={options}
-        onChange={(next) => onParam(index, Number(next))}
-      />
-    );
-  }
+  const own = kindOf(param, SEGMENT_ROOM.m12Flagship);
+  const kind = own === 'segmented' && look.dropdown === true ? 'dropdown' : own;
+  // ⛔ TASK-679C: a cell of the look's grid — its name above, the fleet knob with its value in
+  // its window. A knob asked for large (`look.size`) is one of the face's main controls.
   return (
-    <ParamKnob
+    <ParamCell
       param={param}
-      label={label}
-      size={look.size}
-      onChange={(value) => onParam(index, value)}
+      index={index}
+      onParam={onParam}
+      size={look.size !== undefined && look.size >= MAIN_FROM_PX ? 'main' : 'detail'}
       testId={testId}
+      kind={kind}
+      glyph={look.glyph}
     />
   );
 }

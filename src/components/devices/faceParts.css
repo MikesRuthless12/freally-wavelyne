@@ -9,8 +9,9 @@
  */
 
 /* ── One control under its name ─────────────────────────────────────────── */
-.wavelyne-faceparts-field,
-.wavelyne-faceparts-knob {
+/* ⚠ A knob, a switch and a choice are cells of the look's grid (`look/Cell.tsx`, TASK-679C):
+   only a number a producer types keeps this field. */
+.wavelyne-faceparts-field {
   display: inline-flex;
   flex-direction: column;
   align-items: center;
@@ -18,26 +19,12 @@
   min-inline-size: 0;
 }
 
-.wavelyne-faceparts-field[data-kind='dropdown'],
-.wavelyne-faceparts-field[data-kind='segmented'],
 .wavelyne-faceparts-field[data-kind='number'] {
   align-items: flex-start;
 }
 
-/* ⚠ Rule 9: wrap first — a long name in German or Russian wraps under its knob, never cut. */
-.wavelyne-faceparts-name {
-  max-inline-size: 12em;
-  white-space: normal;
-  text-align: center;
-  overflow-wrap: break-word;
-  hyphens: auto;
-}
-
 /* ⚠ A figure (*−18.0 dB*, *24 dB/oct*) reads left to right inside a right-to-left page: its own
  * direction, from its own first letter — never `dB 18.0−` in Arabic. */
-.wavelyne-faceparts-knob .wavelyne-knob-readout,
-.wavelyne-faceparts-field .wavelyne-kit-segment,
-.wavelyne-faceparts-field .wavelyne-kit-selwin-value,
 .wavelyne-faceparts-readout,
 .wavelyne-dynface .wavelyne-kit-display-value {
   unicode-bidi: plaintext;

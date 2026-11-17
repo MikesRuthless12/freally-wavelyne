@@ -227,8 +227,9 @@ describe('⛔ every control drawn once, and reached through the one door', () =>
       for (const slider of container.querySelectorAll<HTMLElement>('[role="slider"]')) {
         const id = (slider.dataset.testid ?? '').replace(/^param-/, '');
         const param = controls()[indexOf(id)];
-        const cell = slider.closest('.wavelyne-echoreverb-knob');
-        const name = cell?.querySelector('.wavelyne-echoreverb-knob-name');
+        // ⛔ TASK-679C: a cell of the look's grid.
+        const cell = slider.closest('.wavelyne-look-cell');
+        const name = cell?.querySelector('.wavelyne-look-name');
         const value = cell?.querySelector('.wavelyne-knob-readout');
         expect(param, id).toBeDefined();
         expect(name?.textContent, id).toBe(slider.getAttribute('aria-label'));
@@ -248,8 +249,14 @@ describe('⛔ every control drawn once, and reached through the one door', () =>
       check();
     }
     const css = readFileSync(join(__dirname, 'echoreverb.css'), 'utf8');
-    // ⚠ A long name wraps under its knob rather than running into its neighbour.
-    expect(css).toMatch(/\.wavelyne-echoreverb-knob-name \{[^}]*white-space: normal;/);
+    // ⚠ A long name wraps over its knob rather than running into its neighbour: the look's
+    // cell (TASK-679C) breaks it anywhere, on two lines at most, never on one cut line.
+    const look = readFileSync(join(__dirname, '..', 'look', 'look.css'), 'utf8');
+    // ⚠ The name's own rule (at a line's start), not a cell's rule that ends with its class.
+    const name = /^\.wavelyne-look-name \{([^}]*)\}/m.exec(look)?.[1] ?? '';
+    expect(name).toMatch(/overflow-wrap: anywhere;/);
+    expect(name).toMatch(/-webkit-line-clamp: 2;/);
+    expect(name).not.toMatch(/white-space: nowrap/);
     expect(css).not.toMatch(/position:\s*absolute/);
   });
 

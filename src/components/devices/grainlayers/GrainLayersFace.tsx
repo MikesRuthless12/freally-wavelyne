@@ -33,9 +33,9 @@ import { IconButton, IconToggle } from '../../kit/IconButton';
 import { Display, Group, LedWord } from '../../kit/Panel';
 import { Segmented } from '../../kit/Segmented';
 import { Tabs } from '../../kit/Tabs';
-import { choiceControlKind, choiceOptions } from '../choices';
+import { choiceControlKind } from '../choices';
 import { useControlsById } from '../faceControl';
-import { ParamKnob } from '../ParamKnob';
+import { ParamCell } from '../look/Cell';
 import { whenOpenPanelFollows } from '../openPanel';
 import { bytesText } from './bytes';
 import { CrossSection } from './CrossSection';
@@ -111,56 +111,18 @@ function Control({
   readonly index: number;
   readonly onParam: (index: number, value: number) => void;
 }) {
-  const { t } = useTranslation();
-  const label = t(`controlLabels.${param.labelKey}`, { defaultValue: param.name });
-  const testId = `grain-param-${param.id}`;
   // ⛔ What it is drawn as, by its choices in every language (`choices.ts`): a list that fits a
-  // segment in English and not in Russian is a dropdown in all 18.
-  const kind = choiceControlKind(param);
-  if (kind === 'toggle') {
-    return (
-      <IconToggle
-        glyph="blade"
-        label={label}
-        testId={testId}
-        on={param.value >= 1}
-        onChange={(on) => onParam(index, on ? 1 : 0)}
-      />
-    );
-  }
-  if (kind !== 'knob') {
-    // ⛔ Each choice in the producer's language (`choices.ts`), its INDEX still the value.
-    const options = choiceOptions(t, param);
-    const value = String(Math.round(param.value));
-    if (kind === 'segmented') {
-      return (
-        <Segmented
-          label={label}
-          showLabel
-          tip={label}
-          testId={testId}
-          value={value}
-          options={options}
-          onChange={(next) => onParam(index, Number(next))}
-        />
-      );
-    }
-    return (
-      <Dropdown
-        label={label}
-        testId={testId}
-        value={value}
-        options={options}
-        onChange={(next) => onParam(index, Number(next))}
-      />
-    );
-  }
+  // segment in English and not in Russian is a dropdown in all 18. ⛔ TASK-679C: a cell of the
+  // look's grid — its name above, the fleet knob with its value in its window.
   return (
-    <ParamKnob
+    <ParamCell
       param={param}
-      label={label}
-      onChange={(value) => onParam(index, value)}
-      testId={testId}
+      index={index}
+      onParam={onParam}
+      size="detail"
+      testId={`grain-param-${param.id}`}
+      kind={choiceControlKind(param)}
+      glyph="blade"
     />
   );
 }

@@ -5,17 +5,11 @@
  * the control's own units). Its test id is the panel's: `param-<id>`.
  */
 
-import { useTranslation } from 'react-i18next';
-import { useControlLabel } from '../controlLabel';
-
 import type { GlyphName } from '../../glyphs/geometry';
-import { Dropdown } from '../../kit/Dropdown';
-import { IconToggle } from '../../kit/IconButton';
-import { Segmented } from '../../kit/Segmented';
-import { choiceOptions } from '../choices';
-import { ParamKnob } from '../ParamKnob';
 
-import { MAIN_KNOB, choiceOf, isOn, kindOf, type Found } from './controls';
+import { Cell } from '../look/Cell';
+
+import { kindOf, type Found } from './controls';
 
 /** ⚠ A switch's glyph, from the app's own family: what it does, where the family says it. */
 const GLYPHS: Readonly<Record<string, GlyphName>> = {
@@ -35,61 +29,16 @@ export function Control({
   /** One of the face's main controls: drawn larger. */
   readonly main?: boolean;
 }) {
-  const { t } = useTranslation();
-  const { param, index } = found;
-  const label = useControlLabel(param);
-  const testId = `param-${param.id}`;
-  const kind = kindOf(param);
-  if (kind === 'toggle') {
-    return (
-      <span className="wavelyne-kit-field wavelyne-echoreverb-switch">
-        <span className="wavelyne-kit-eng" aria-hidden="true">
-          {label}
-        </span>
-        <IconToggle
-          glyph={GLYPHS[param.id] ?? 'confirm'}
-          label={label}
-          testId={testId}
-          on={isOn(param)}
-          onChange={(on) => onParam(index, on ? 1 : 0)}
-        />
-      </span>
-    );
-  }
-  if (kind === 'knob') {
-    // ⛔ Named and read at a glance (owner, 2026-11-14): its name engraved above the cap, its
-    // value under it, never one over the other or over the cap.
-    return (
-      <span className="wavelyne-kit-field wavelyne-echoreverb-knob" data-main={main}>
-        <span className="wavelyne-kit-eng wavelyne-echoreverb-knob-name" aria-hidden="true">
-          {label}
-        </span>
-        <ParamKnob
-          param={param}
-          label={label}
-          testId={testId}
-          onChange={(value) => onParam(index, value)}
-          {...(main ? { size: MAIN_KNOB } : {})}
-        />
-      </span>
-    );
-  }
-  // ⛔ Each choice in the producer's language (`choices.ts`), its INDEX still the value.
-  const choices = choiceOptions(t, param);
-  const value = String(choiceOf(param));
-  const choose = (next: string) => onParam(index, Number(next));
-  return kind === 'segmented' ? (
-    <Segmented
-      label={label}
-      showLabel
-      tip={label}
-      testId={testId}
-      value={value}
-      options={choices}
-      onChange={choose}
+  // ⛔ TASK-679C: a cell of the look's grid — named above and read at a glance (owner,
+  // 2026-11-14), its value in its window — as what this family's own room says it is.
+  return (
+    <Cell
+      found={found}
+      onParam={onParam}
+      size={main ? 'main' : 'detail'}
+      kind={kindOf(found.param)}
+      glyph={GLYPHS[found.param.id]}
     />
-  ) : (
-    <Dropdown label={label} testId={testId} value={value} options={choices} onChange={choose} />
   );
 }
 

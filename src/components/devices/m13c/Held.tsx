@@ -15,13 +15,11 @@ import { useTranslation } from 'react-i18next';
 
 import type { PanelParam } from '../../../bindings/PanelParam';
 import { useResting } from '../../editors/drumgrid/resting';
-import { Dropdown } from '../../kit/Dropdown';
-import { Segmented } from '../../kit/Segmented';
-import { ParamKnob } from '../ParamKnob';
-import { choiceLabel, choiceOptions } from '../choices';
+import { choiceLabel } from '../choices';
+import { ParamCell } from '../look/Cell';
 import { travelFromValue } from '../taper';
 
-import { DETAIL_KNOB, kindOf, useControlLabel } from './controls';
+import { kindOf, useControlLabel } from './controls';
 
 /** ⛔ How long a knob rests before its turn is written, ms — the drum grid's. */
 export const REST_MS = 250;
@@ -61,53 +59,37 @@ export function HeldControl({
   /** The value a turning knob is at, until its write is drawn. */
   const [turning, setTurning] = useState<number | null>(null);
   const kind = kindOf(param);
-
-  if (kind === 'knob') {
-    const text = turning === null ? null : turningText(param, turning, t);
-    const shown: PanelParam =
-      turning === null || text === null
-        ? param
-        : {
-            ...param,
-            value: turning,
-            travel: travelFromValue(param, turning),
-            readout: text,
-            readoutFine: text,
-          };
-    return (
-      <span className="wavelyne-m13c-control" data-kind="knob">
-        <span className="wavelyne-kit-eng wavelyne-m13c-name" aria-hidden="true">
-          {name}
-        </span>
-        <ParamKnob
-          param={shown}
-          label={name}
-          testId={testId}
-          size={DETAIL_KNOB}
-          onChange={(value) => {
-            setTurning(value);
-            resting.rest(testId, () => {
-              void onWrite(value).finally(() => setTurning((now) => (now === value ? null : now)));
-            });
-          }}
-        />
-      </span>
-    );
-  }
-  const options = choiceOptions(t, param);
-  const value = String(Math.round(param.value));
-  const choose = (next: string) => void onWrite(Number(next));
-  return kind === 'dropdown' ? (
-    <Dropdown label={name} testId={testId} value={value} options={options} onChange={choose} />
-  ) : (
-    <Segmented
-      label={name}
-      showLabel
-      tip={name}
+  const text = turning === null ? null : turningText(param, turning, t);
+  // ⚠ A turning knob shows where the hand is, until its write is drawn.
+  const shown: PanelParam =
+    kind !== 'knob' || turning === null || text === null
+      ? param
+      : {
+          ...param,
+          value: turning,
+          travel: travelFromValue(param, turning),
+          readout: text,
+          readoutFine: text,
+        };
+  // ⛔ TASK-679C: a cell of the look's grid, as every other control of the face.
+  return (
+    <ParamCell
+      param={shown}
+      index={0}
+      size="detail"
       testId={testId}
-      value={value}
-      options={options}
-      onChange={choose}
+      kind={kind}
+      label={name}
+      onParam={(_, value) => {
+        if (kind !== 'knob') {
+          void onWrite(value);
+          return;
+        }
+        setTurning(value);
+        resting.rest(testId, () => {
+          void onWrite(value).finally(() => setTurning((now) => (now === value ? null : now)));
+        });
+      }}
     />
   );
 }

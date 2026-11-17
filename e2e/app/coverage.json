@@ -3949,6 +3949,12 @@
       "tasks": ["TASK-679C"]
     },
     {
+      "id": "devices.own-faces.frame",
+      "name": "Every stock device that draws a face of its own (26 of them: the EQ, the compressors and limiter, the gates, the tape and clipper, the modulation and filter devices, the rooms, the pitch delay, lo-fi and stutter, the shaper, the wavetable and the grain layers) is drawn in the look's frame: its face in its panel's body on the look's chassis, in its family's accent, the look's display over it (the device's own picture from the engine, none over a face that draws its own), every control a cell of the look's grid (named above, a knob's value in its window) under the test id its face always had, each turned through the one door",
+      "specs": [],
+      "tasks": ["TASK-679C"]
+    },
+    {
       "id": "devices.preset-worn",
       "name": "The factory preset a device wears is the project's own record: its name under the card's and on the face, marked edited once a control moves and unmarked when it is put back, kept by a save, taken back by undo (one step for the preset and its name)",
       "specs": [],

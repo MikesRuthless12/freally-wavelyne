@@ -25,6 +25,10 @@
  *   `m13c/`): the main controls large, the rest a section at a time.
  * - `delay` (and `reverb`, now drawn by it) — TASK-679C's look (`look/`): the picture from the
  *   engine, the main row, every other control in titled sections.
+ *
+ * ⛔ TASK-679C: every one of these but the two the look draws whole is drawn in the look's frame
+ * (`look/OwnFrame.tsx`, `look/wears.ts`'s `inTheFrame`): its face in its panel's body, the look's
+ * display over it, each control a cell of the look's grid.
  */
 export const OWN_CONTROLS: ReadonlySet<string> = new Set([
   'grain_layers',

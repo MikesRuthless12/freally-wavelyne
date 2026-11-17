@@ -328,6 +328,13 @@
   inline-size: 100%;
 }
 
+/* ⚠ A choice that is a figure (*24 dB/oct*, *−12 dB*) reads from its own first letter inside a
+   right-to-left page, never `dB/oct 24` in Arabic: its own direction, in any face's cell. */
+.wavelyne-look-cell .wavelyne-kit-segment,
+.wavelyne-look-cell .wavelyne-kit-selwin-value {
+  unicode-bidi: plaintext;
+}
+
 /* ⚠ Synced, the division sits where the knob was, the time the engine reads under it. */
 .wavelyne-look-synced {
   display: flex;

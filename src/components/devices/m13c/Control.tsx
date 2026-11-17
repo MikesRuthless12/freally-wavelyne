@@ -7,24 +7,11 @@
  * own units), and its readout is the backend's. Its test id is `<type>-param-<id>`.
  */
 
-import { useTranslation } from 'react-i18next';
-
 import type { GlyphName } from '../../glyphs/geometry';
-import { Dropdown } from '../../kit/Dropdown';
-import { IconToggle } from '../../kit/IconButton';
-import { Segmented } from '../../kit/Segmented';
-import { ParamKnob } from '../ParamKnob';
 
-import { choiceOptions } from '../choices';
-import {
-  DETAIL_KNOB,
-  MAIN_KNOB,
-  choiceOf,
-  isOn,
-  kindOf,
-  useControlLabel,
-  type Found,
-} from './controls';
+import { Cell } from '../look/Cell';
+
+import { kindOf, type Found } from './controls';
 
 export function Control({
   found,
@@ -45,60 +32,19 @@ export function Control({
   /** ⚠ A toggle whose group already says its name (a Lo-Fi module's switch): no second caption. */
   readonly bare?: boolean;
 }) {
-  const { t } = useTranslation();
-  const { param, index } = found;
-  const label = useControlLabel(param);
-  const testId = `${prefix}-param-${param.id}`;
-  const kind = kindOf(param);
-  if (kind === 'toggle') {
-    return (
-      <span className="wavelyne-m13c-control" data-kind="toggle">
-        {bare ? null : (
-          <span className="wavelyne-kit-eng wavelyne-m13c-name" aria-hidden="true">
-            {label}
-          </span>
-        )}
-        <IconToggle
-          glyph={glyph ?? 'confirm'}
-          label={label}
-          testId={testId}
-          on={isOn(param)}
-          onChange={(on) => onParam(index, on ? 1 : 0)}
-        />
-      </span>
-    );
-  }
-  if (kind === 'knob') {
-    return (
-      <span className="wavelyne-m13c-control" data-kind="knob" data-main={main}>
-        <span className="wavelyne-kit-eng wavelyne-m13c-name" aria-hidden="true">
-          {label}
-        </span>
-        <ParamKnob
-          param={param}
-          label={label}
-          testId={testId}
-          onChange={(value) => onParam(index, value)}
-          size={main ? MAIN_KNOB : DETAIL_KNOB}
-        />
-      </span>
-    );
-  }
-  const options = choiceOptions(t, param);
-  const value = String(choiceOf(param));
-  const choose = (next: string) => onParam(index, Number(next));
-  return kind === 'segmented' ? (
-    <Segmented
-      label={label}
-      showLabel
-      tip={label}
-      testId={testId}
-      value={value}
-      options={options}
-      onChange={choose}
+  const kind = kindOf(found.param);
+  // ⛔ TASK-679C: a cell of the look's grid — its name above, the fleet knob with its value in
+  // its window — as what this family's own room says it is.
+  return (
+    <Cell
+      found={found}
+      onParam={onParam}
+      size={main ? 'main' : 'detail'}
+      testId={`${prefix}-param-${found.param.id}`}
+      kind={kind}
+      glyph={glyph}
+      bare={bare && kind === 'toggle'}
     />
-  ) : (
-    <Dropdown label={label} testId={testId} value={value} options={options} onChange={choose} />
   );
 }
 

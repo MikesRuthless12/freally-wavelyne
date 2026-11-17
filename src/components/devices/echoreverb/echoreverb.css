@@ -52,22 +52,8 @@
   align-items: center;
 }
 
-/* ⛔ A knob: its name above the cap, its value under it — each on its own line, wrapping in
-   eighteen languages rather than running into a neighbour. */
-.wavelyne-echoreverb-knob {
-  align-items: center;
-  max-inline-size: 96px;
-}
-
-.wavelyne-echoreverb-knob[data-main='true'] {
-  max-inline-size: 112px;
-}
-
-.wavelyne-echoreverb-knob-name {
-  overflow-wrap: anywhere;
-  text-align: center;
-  white-space: normal;
-}
+/* ⚠ A knob is a cell of the look's grid (`look/Cell.tsx`, TASK-679C): its name above the cap,
+   its value in its window under it. Nothing of it is styled here. */
 
 .wavelyne-echoreverb-live {
   display: flex;

@@ -641,7 +641,7 @@ describe('the faces’ looks', () => {
     );
   });
 
-  it('draws every switch as the kit’s icon toggle, its state in the word’s wrapper', () => {
+  it('draws every switch as the kit’s icon toggle, in a cell of the look under its name', () => {
     render(
       <CompressorFace
         track="T"
@@ -653,7 +653,13 @@ describe('the faces’ looks', () => {
     const toggle = screen.getByTestId('compressor-auto_release');
     expect(toggle.className).toBe('wavelyne-kit-cap');
     expect(toggle.getAttribute('aria-pressed')).toBe('true');
-    expect(toggle.closest('.wavelyne-flag-switch')?.getAttribute('data-on')).toBe('true');
+    // ⛔ TASK-679C: a cell of the look's grid, the switch named above it. Its state is the
+    // toggle's own (`aria-pressed`): the fleet's four looks, never a wrapper's colour.
+    const cell = toggle.closest('.wavelyne-look-cell');
+    expect(cell?.getAttribute('data-kind')).toBe('toggle');
+    expect(cell?.querySelector('.wavelyne-look-name')?.textContent).toBe(
+      toggle.getAttribute('aria-label'),
+    );
     expect(screen.getByTestId('compressor-limit').getAttribute('aria-pressed')).toBe('false');
   });
 });
