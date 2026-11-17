@@ -50,10 +50,11 @@ param(
   [int] $Parent = 0,
   [switch] $List,
   [switch] $Decide,
+  [switch] $DecideMute,
   [string] $Image = '',
   [switch] $WasMuted
 )
-if (-not $List -and -not $Decide -and ($Hold -eq '' -or $Parent -eq 0)) {
+if (-not $List -and -not $Decide -and -not $DecideMute -and ($Hold -eq '' -or $Parent -eq 0)) {
   throw 'mute-app.ps1: -Hold and -Parent are needed to mute (or -List to look)'
 }
 
@@ -170,8 +171,10 @@ namespace FreallyShowcase
         [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
         static extern bool QueryFullProcessImageNameW(IntPtr process, uint flags, StringBuilder name, ref uint size);
 
-        // Each session muted here, by its instance identifier: whether it was muted before.
+        // Each session muted here, by its instance identifier: whether it keeps its mute at the end.
         static readonly Dictionary<string, bool> Seen = new Dictionary<string, bool>();
+        // Each shared program's session seen and left alone (said once).
+        static readonly HashSet<string> Shared = new HashSet<string>();
 
         static string ImagePath(uint pid)
         {
@@ -279,7 +282,16 @@ namespace FreallyShowcase
                 its.TrimEnd('\\'), own.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
         }
 
-        // Mutes every session of `exe`'s tree; answers a line for each session newly seen.
+        // Whether a session is muted at all: only the application's own programs (beside `exe`).
+        // A shared program (the WebView2 runtime) is left alone: its mute is every app's, and a
+        // run whose app closed before the restore left it muted (2026-11-17, twice). A page is
+        // silenced by the browser's own --mute-audio switch instead, which nothing remembers.
+        public static bool Mutes(string image, string exe)
+        {
+            return KeepsItsMute(true, image, exe);
+        }
+
+        // Mutes every session of `exe`'s own programs; answers a line for each session newly seen.
         public static string[] MuteTree(string exe)
         {
             HashSet<uint> tree = Tree(exe);
@@ -289,11 +301,22 @@ namespace FreallyShowcase
             EachSession((pid, id, volume) =>
             {
                 if (!tree.Contains(pid)) return;
+                string image = ImagePath(pid);
+                if (!Mutes(image, exe))
+                {
+                    if (!Shared.Contains(id))
+                    {
+                        Shared.Add(id);
+                        said.Add("NOTE a shared program's session (" + System.IO.Path.GetFileName(image ?? "?") +
+                            ") is left alone: silence the page with --mute-audio");
+                    }
+                    return;
+                }
                 bool was;
                 if (volume.GetMute(out was) != 0) return;
                 if (!Seen.ContainsKey(id))
                 {
-                    bool keeps = KeepsItsMute(was, ImagePath(pid), exe);
+                    bool keeps = KeepsItsMute(was, image, exe);
                     // Seen holds whether the session stays muted at the end.
                     Seen[id] = keeps;
                     said.Add("MUTED " + pid + " " + id);
@@ -345,6 +368,11 @@ function Say([string] $line) {
 if ($Decide) {
   # For the tests: what the end does with a session of -Image found muted (-WasMuted) or not.
   if ([FreallyShowcase.Quiet]::KeepsItsMute($WasMuted.IsPresent, $Image, $Exe)) { Say 'keep' } else { Say 'unmute' }
+  return
+}
+if ($DecideMute) {
+  # For the tests: whether a session of -Image is muted at all.
+  if ([FreallyShowcase.Quiet]::Mutes($Image, $Exe)) { Say 'mute' } else { Say 'leave' }
   return
 }
 

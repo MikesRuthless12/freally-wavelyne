@@ -51,3 +51,41 @@ describe.skipIf(process.platform !== 'win32')('the mute helper, at its end', () 
     expect(decide(APP, false)).toBe('unmute');
   }, 60_000);
 });
+
+/** Whether the helper mutes a session of `image` at all: mute or leave. */
+function mutes(image) {
+  const run = spawnSync(
+    'powershell.exe',
+    [
+      '-NoProfile',
+      '-NonInteractive',
+      '-File',
+      MUTE_SCRIPT,
+      '-Exe',
+      APP,
+      '-DecideMute',
+      '-Image',
+      image,
+    ],
+    { encoding: 'utf8', timeout: 60_000 },
+  );
+  return `${run.stdout}${run.stderr}`.trim();
+}
+
+/**
+ * ⛔⛔ **AND A SHARED PROGRAM IS NEVER MUTED AT ALL** (2026-11-17, the second time). Restoring at
+ * the end cannot help a session that ended first: a render whose app closed under it (MIDI
+ * Master's, "Target page closed") left WebView2's runtime muted again within the hour. So the
+ * helper mutes only the app's own programs, and a page is silenced with the browser's own
+ * `--mute-audio` switch, which nothing remembers.
+ */
+describe.skipIf(process.platform !== 'win32')('the mute helper, at its start', () => {
+  it('⛔⛔ leaves the WebView2 runtime alone: its mute would be every app’s', () => {
+    expect(mutes(WEBVIEW)).toBe('leave');
+  }, 60_000);
+
+  it('mutes the app’s own programs', () => {
+    expect(mutes(APP)).toBe('mute');
+    expect(mutes('C:\\Apps\\Freally Wavelyne\\wavelyne-hostproc.exe')).toBe('mute');
+  }, 60_000);
+});

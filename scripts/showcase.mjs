@@ -71,7 +71,7 @@ import { join, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import { ROOT } from './lib/files.mjs';
-import { muteApp } from './lib/mute-app.mjs';
+import { PAGE_SILENT, muteApp } from './lib/mute-app.mjs';
 import { staleExeProblem } from './lib/release-inputs.mjs';
 
 /** ⚠ Not one the probes use (9223–9238). `SHOWCASE_CDP_PORT` moves it. */
@@ -328,7 +328,8 @@ async function film(tour, { exe, audible, lib }) {
       exe,
       profile: PROFILE,
       readySelector: null,
-      browserArgs: [...PAINT_WHEN_COVERED],
+      // ⛔ The page silenced by the browser (mute-app leaves WebView2's shared runtime alone).
+      browserArgs: [...PAINT_WHEN_COVERED, ...(audible ? [] : [PAGE_SILENT])],
     });
     win = await window.mainWindow(launch.page, BOOT_MS);
     const ears = window.listen(win);

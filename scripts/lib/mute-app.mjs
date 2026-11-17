@@ -47,6 +47,14 @@ import { fileURLToPath } from 'node:url';
 export const MUTE_SCRIPT = join(dirname(fileURLToPath(import.meta.url)), 'mute-app.ps1');
 
 /**
+ * ⛔⛔ **THE PAGE IS SILENCED BY THE BROWSER, NEVER BY WINDOWS** (2026-11-17). The WebView2 runtime
+ * is one program for every app on the machine, and a mute Windows keeps against it silenced every
+ * Freally intro, twice in an hour. `mute-app.ps1` leaves its sessions alone; a launch that must be
+ * silent passes this switch to the page (`browserArgs`), and nothing outlives the process.
+ */
+export const PAGE_SILENT = '--mute-audio';
+
+/**
  * One line of `mute-app.ps1`, read: `ready`, `muted` (`pid`, `id`), `note`
  * (`text`), `restored` (`count`), or `null` for anything else.
  *
