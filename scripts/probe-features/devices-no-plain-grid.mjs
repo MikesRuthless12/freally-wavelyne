@@ -18,7 +18,13 @@ import { mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 import { pageOf } from '../perf-app.mjs';
-import { addDevice, addTrack, cardShown, panelOpened } from '../lib/probe-rack.mjs';
+import {
+  addDevice,
+  addTrack,
+  cardShown,
+  missingControls,
+  panelOpened,
+} from '../lib/probe-rack.mjs';
 import { firstRun, freshProfile, invoke, poll, setTheme, shows } from '../lib/probe-window.mjs';
 import { driveShippedApp, wavelyneIsRunning, shippedExe } from '../lib/shipped-app.mjs';
 
@@ -41,67 +47,6 @@ const check = (name, ok, why = '') => {
   if (!ok) red += 1;
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${why ? `: ${why}` : ''}`);
 };
-
-/**
- * ⛔ Every control of `ids` found on the face `page` shows, walking the detail: each tab of the
- * rail (where there is one), each kind and each unit of a run. Answers the ids never found.
- */
-async function missingControls(page, type, ids) {
-  const wanted = new Set(ids);
-  const sweep = async () => {
-    for (const id of [...wanted]) {
-      // ⚠ A synced time's sync is on its dial as the link toggle (`param-<time>-sync`) while
-      // the time is free, and as its division (`param-<sync>`) once it is synced.
-      const found =
-        (await page.getByTestId(`param-${id}`).count()) > 0 ||
-        (await page.locator(`[data-testid^="param-"][data-testid$="-${id}"]`).count()) > 0;
-      if (found) wanted.delete(id);
-    }
-  };
-  const units = async () => {
-    const pickers = page.locator(`[data-testid^="${type}-"][data-testid$="-units"]`);
-    for (let at = 0; at < (await pickers.count()); at += 1) {
-      const picker = pickers.nth(at);
-      const kinds = picker.locator(
-        `[data-testid$="-kind"] [role="radio"], [data-testid$="-kind"] button`,
-      );
-      const kindCount = Math.max(1, await kinds.count());
-      for (let kind = 0; kind < kindCount; kind += 1) {
-        if ((await kinds.count()) > 0)
-          await kinds
-            .nth(kind)
-            .click({ timeout: 5_000 })
-            .catch(() => {});
-        const count = Number((await picker.getAttribute('data-count')) ?? '1');
-        const unit = picker.locator('[data-testid$="-unit"]');
-        for (let number = 1; number <= count; number += 1) {
-          // ⚠ A row of caps (eight units or fewer) or a dropdown (more): both take the number.
-          const cap = unit.locator(`[role="radio"]`).nth(number - 1);
-          if ((await cap.count()) > 0) await cap.click({ timeout: 5_000 }).catch(() => {});
-          else
-            await unit
-              .locator('select')
-              .selectOption(String(number))
-              .catch(() => {});
-          await sweep();
-        }
-      }
-    }
-  };
-  await sweep();
-  const tabs = page.locator(`[data-testid="${type}-tabs"] [role="tab"]`);
-  const tabCount = await tabs.count();
-  if (tabCount === 0) await units();
-  for (let tab = 0; tab < tabCount; tab += 1) {
-    await tabs
-      .nth(tab)
-      .click({ timeout: 5_000 })
-      .catch(() => {});
-    await sweep();
-    await units();
-  }
-  return [...wanted];
-}
 
 const app = await driveShippedApp(PORT, {
   exe: shippedExe(),

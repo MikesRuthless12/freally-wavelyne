@@ -3986,7 +3986,7 @@
     },
     {
       "id": "devices.cards.head",
-      "name": "A device card's head, Ableton's way: the hardware set's lamp is the device's switch (on its card, its group's bar and its open face), clicked to switch it off and on in the engine; beside it, where the card opens to more, the arrow that expands the card to its face (up) and retracts it (down, lit); a hosted plugin keeps its worded Open",
+      "name": "A device card's head, Ableton's way: the hardware set's lamp is the device's switch (on its card, its group's bar and its open face), clicked to switch it off and on in the engine; beside it, where the card opens to more, the arrow that expands the card to its face (up) and retracts it (down, lit), every stock device's face carrying every one of its controls; a hosted plugin keeps its worded Open",
       "specs": [],
       "tasks": ["TASK-102"]
     },

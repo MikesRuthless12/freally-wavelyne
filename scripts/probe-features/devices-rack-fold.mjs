@@ -22,7 +22,13 @@ import { mkdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 import { pageOf } from '../perf-app.mjs';
-import { addDevice, addTrack, cardShown, rackExpanded } from '../lib/probe-rack.mjs';
+import {
+  addDevice,
+  addTrack,
+  cardShown,
+  missingControls,
+  rackExpanded,
+} from '../lib/probe-rack.mjs';
 import { firstRun, freshProfile, invoke, poll, setTheme, shows } from '../lib/probe-window.mjs';
 import { driveShippedApp, wavelyneIsRunning, shippedExe } from '../lib/shipped-app.mjs';
 
@@ -174,6 +180,32 @@ try {
         JSON.stringify({ head: card.head, glyph: card.glyph }),
       );
       heights.push([card.name, card.height]);
+    }
+    // ── Each card expanded by its arrow: its face, with every control it has ─────────────────
+    // ⛔ The owner, 2026-11-17: *"the ui cards for the main knobs and then the expanded one's with
+    // all the knobs for all plugins"*. Each arrow pressed, the face walked (its tabs, kinds and
+    // units) for every control the engine lists, then the arrow pressed again to retract it.
+    for (const [type, made] of Object.entries(cards)) {
+      const arrow = page.getByTestId(`device-open-${made.id}`);
+      if ((await arrow.count()) === 0) {
+        check(`${type}: its card has an arrow to expand it`, false);
+        continue;
+      }
+      await arrow.scrollIntoViewIfNeeded({ timeout: 5_000 }).catch(() => {});
+      await arrow.click({ timeout: 10_000 }).catch(() => {});
+      const panel = page.getByTestId(`device-panel-${type}`);
+      const expanded = await shows(panel, 'visible', 15_000);
+      const view = await invoke(win, 'device_panel', { track, device: made.id }).catch(() => null);
+      const ids = (view?.params ?? []).map((param) => param.id);
+      const missing = expanded ? await missingControls(page, type, ids) : ids;
+      check(
+        `${type}: ⛔ its arrow expands it to its face, every one of its ${String(ids.length)} controls on it`,
+        expanded && ids.length > 0 && missing.length === 0,
+        expanded ? `missing ${missing.slice(0, 12).join(', ')}` : 'no face',
+      );
+      await arrow.scrollIntoViewIfNeeded({ timeout: 5_000 }).catch(() => {});
+      await arrow.click({ timeout: 10_000 }).catch(() => {});
+      check(`${type}: …and its arrow retracts it`, await shows(panel, 'hidden', 10_000));
     }
     // ⚠ Folded again for the next track is the rack's own: a track's rack is seeded afresh.
   }
