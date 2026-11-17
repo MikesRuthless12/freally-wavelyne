@@ -36,6 +36,9 @@ export default tseslint.config(
       // `Freally Bugs/cursor-kit` and refused by `check-cursor-kit.mjs` if edited
       // here, so a lint fix in this copy could only ever break the gate.
       'src/cursor-kit/**',
+      // ⛔ The Freally plot kit (TASK-679I), the same: synced byte for byte from
+      // `Freally Bugs/plot-kit` and refused by `check-plot-kit.mjs` if edited here.
+      'src/plot-kit/**',
       // ⚠ Git-ignored session papers (`.gitignore` `/private/`), which exist on
       // one machine only. Prettier skips them by reading `.gitignore`, but a flat
       // config never does, so a local CDP script made the lint gate red there and

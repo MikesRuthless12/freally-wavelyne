@@ -32,6 +32,9 @@ src/ui-kit/** -text
 # ⛔ The Freally cursor kit, synced from `Freally Bugs/cursor-kit` and held to it
 # byte for byte the same way (`check-cursor-kit.mjs`, TASK-339).
 src/cursor-kit/** -text
+# ⛔ The Freally plot kit, synced from `Freally Bugs/plot-kit` and held to it byte for
+# byte the same way (`check-plot-kit.mjs`, TASK-679I).
+src/plot-kit/** -text
 # ⛔ Held byte for byte to the Freally playbook by `sync-ui-sfx.mjs --check`
 # (code review, 2026-10-09): the playbook writes on Windows, and a line-ending
 # rewrite on a fresh clone would fail the gate everywhere but here.

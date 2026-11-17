@@ -307,6 +307,14 @@ const GATES = [
     command: 'node',
     args: ['scripts/check-cursor-kit.mjs'],
   },
+  // ⛔ The owner, 2026-11-16: every drawing in every Freally app with one pen, synced
+  // byte for byte from `Freally Bugs/plot-kit` (THE FLEET DISPLAY, TASK-679I).
+  {
+    id: 'plot-kit',
+    title: 'The Freally plot kit is synced, never edited',
+    command: 'node',
+    args: ['scripts/check-plot-kit.mjs'],
+  },
   {
     id: 'ui-sfx',
     title: "The interface sounds are the playbook's",

@@ -48,6 +48,7 @@
     "check:bindings": "node scripts/check-bindings.mjs",
     "check:licence": "node scripts/check-licence.mjs",
     "check:cursor-kit": "node scripts/check-cursor-kit.mjs",
+    "check:plot-kit": "node scripts/check-plot-kit.mjs",
     "art:fader": "node scripts/sync-fader-art.mjs",
     "art:meters": "node scripts/sync-meter-art.mjs",
     "art:ui-sfx": "node scripts/sync-ui-sfx.mjs",

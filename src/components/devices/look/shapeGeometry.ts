@@ -17,7 +17,28 @@ import type { CurvePoint } from '../../../bindings/CurvePoint';
 import type { LevelPoint } from '../../../bindings/LevelPoint';
 import type { TransferPoint } from '../../../bindings/TransferPoint';
 
-import { smoothThrough, spaced, type Point } from './geometry';
+import { HZ_FROM, HZ_TO, areaTo, signedText, spaced } from '../../../plot-kit/core/plot';
+
+import type { Point } from './geometry';
+
+/**
+ * ⛔ The fleet's pen (`Freally Bugs/plot-kit`, TASK-679I): the frequency scale, the figures'
+ * words, a line through points and the light under it or between it and a line of no change,
+ * a live figure held on its plot. Read back from the kit under the names they had here.
+ */
+export {
+  HZ_FROM,
+  HZ_TO,
+  areaBetween,
+  areaTo,
+  heldIn,
+  hzScale,
+  hzText,
+  levelDb,
+  lineAt,
+  lineThrough,
+  signedText,
+} from '../../../plot-kit/core/plot';
 
 /** A mark on a scale: where it stands, what it says, and whether it keeps its words. */
 export interface Mark {
@@ -33,44 +54,6 @@ export interface Row {
   readonly value: number;
   readonly text: string;
   readonly zero: boolean;
-}
-
-/** ⛔ The frequencies a curve is drawn over: what a producer hears. */
-export const HZ_FROM = 20;
-/** See [[HZ_FROM]]. */
-export const HZ_TO = 20_000;
-
-/** The frequencies a ruler names: 1, 2 and 5 of each decade. */
-const HZ_MARKS: readonly number[] = [20, 50, 100, 200, 500, 1_000, 2_000, 5_000, 10_000, 20_000];
-
-/** A frequency as a ruler says it: `50 Hz`, `2 kHz`. */
-export function hzText(hz: number): string {
-  if (!Number.isFinite(hz)) return '—';
-  return hz >= 1000 ? `${String(Math.round(hz / 100) / 10)} kHz` : `${String(Math.round(hz))} Hz`;
-}
-
-/** A signed figure as a scale says it: `+6`, `0`, `−12` (a true minus, never a hyphen). */
-export function signedText(value: number, places = 0): string {
-  const size = Math.abs(value).toFixed(places);
-  if (Number(size) === 0) return '0';
-  return `${value < 0 ? '−' : '+'}${size}`;
-}
-
-/** ⛔ **The frequency scale**: logarithmic, `HZ_FROM` at 0 and `HZ_TO` at `width`. */
-export function hzScale(
-  width: number,
-  gap = 56,
-): { readonly at: (hz: number) => number; readonly marks: readonly Mark[] } {
-  const span = Math.log(HZ_TO / HZ_FROM);
-  const at = (hz: number): number =>
-    (Math.log(Math.min(Math.max(hz, HZ_FROM), HZ_TO) / HZ_FROM) / span) * width;
-  // ⚠ The ruler's first and last marks stand at its ends, so they keep their words always.
-  const marks = spaced(
-    HZ_MARKS.map((hz) => ({ x: at(hz), value: hz, text: hzText(hz) })),
-    width + gap,
-    gap,
-  );
-  return { at, marks };
 }
 
 /** The step that puts at most `most` rows over `span`. */
@@ -171,45 +154,6 @@ export function curvePoints(
         point.hz <= HZ_TO,
     )
     .map((point) => ({ x: x(point.hz), y: y(point.db) }));
-}
-
-/** ⛔ **A line through every point**: the lit top of a shape. Empty with fewer than two. */
-export function lineThrough(points: readonly Point[]): string {
-  const first = points[0];
-  if (first === undefined || points.length < 2) return '';
-  return `M${first.x.toFixed(1)} ${first.y.toFixed(1)}${smoothThrough(points)}`;
-}
-
-/**
- * ⛔ **The light between a line and a level** — the shape closed to `level` (0 dB under a curve,
- * the plot's foot under a level curve, the centre under a transfer). Empty with fewer than two
- * points.
- */
-export function areaTo(points: readonly Point[], level: number): string {
-  const first = points[0];
-  const last = points[points.length - 1];
-  if (first === undefined || last === undefined || points.length < 2) return '';
-  const base = level.toFixed(1);
-  return `M${first.x.toFixed(1)} ${base} L${first.x.toFixed(1)} ${first.y.toFixed(1)}${smoothThrough(points)} L${last.x.toFixed(1)} ${base} Z`;
-}
-
-/**
- * ⛔ **The light between a line and the line of no change** — the shape closed along `line`
- * (a straight line: what the device would draw if it changed nothing), so what is lit IS what
- * the device does: a compressor's wedge is the level it takes off, a saturator's the part of
- * the wave it bends. Empty with fewer than two points.
- */
-export function areaBetween(points: readonly Point[], line: (x: number) => number): string {
-  const first = points[0];
-  const last = points[points.length - 1];
-  if (first === undefined || last === undefined || points.length < 2) return '';
-  return `M${first.x.toFixed(1)} ${line(first.x).toFixed(1)} L${first.x.toFixed(1)} ${first.y.toFixed(1)}${smoothThrough(points)} L${last.x.toFixed(1)} ${line(last.x).toFixed(1)} Z`;
-}
-
-/** The straight line through `from` and `to`, as a height at each `x`. */
-export function lineAt(from: Point, to: Point): (x: number) => number {
-  const slope = to.x === from.x ? 0 : (to.y - from.y) / (to.x - from.x);
-  return (x) => from.y + (x - from.x) * slope;
 }
 
 /**
@@ -328,20 +272,6 @@ export function levelScales(
 
 /** ⚠ Below this (−60 dBFS) a level is silence to every picture, as it is to every meter. */
 export const QUIET_LEVEL = 0.001;
-
-/** A linear level as dBFS; silence is `-Infinity`. */
-export function levelDb(linear: number): number {
-  return linear > 0 && Number.isFinite(linear) ? 20 * Math.log10(linear) : -Infinity;
-}
-
-/**
- * ⛔ A live figure's place up a plot, held inside it: a level past the scale's end sits on that
- * end, and silence (no finite place at all) at the foot. ⚠ A dot drawn off its plot, or at no
- * place, is a reading nobody can see.
- */
-export function heldIn(y: number, top: number, foot: number): number {
-  return Number.isFinite(y) ? Math.min(foot, Math.max(top, y)) : foot;
-}
 
 /** ⛔ How far down a live spectrum is drawn, dBFS: the engine's own floor for a band. */
 export const SPECTRUM_FLOOR_DB = -96;
