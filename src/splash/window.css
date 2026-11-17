@@ -25,7 +25,7 @@
   /* ⛔ **The intro's own length** (2026-11-17): the lead-in, four bars of the
    * hands' trap phrase at 140 BPM and the last chord's ring (`Splash.tsx`'s
    * PLAY_MS, its scene's `duration`). */
-  --play-duration: 8127ms;
+  --play-duration: 8409ms;
   --leave-duration: 420ms;
 }
 

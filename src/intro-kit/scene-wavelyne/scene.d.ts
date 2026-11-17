@@ -11,18 +11,24 @@ export interface IntroNote {
   readonly vel: number;
   readonly hand?: 'L' | 'R';
   readonly finger?: number;
+  /** A sampled voice's slide from the last note's pitch (`mix-stems.mjs`). */
+  readonly glide?: boolean;
 }
 
 export interface IntroMusic {
   readonly bpm: number;
   readonly leadInMs: number;
-  /** The last chord's beat: the camera pulls back from it. */
+  /** The last downbeat's beat: the hands hold it as the sound rings out. */
   readonly finalBeat: number;
   readonly endBeat: number;
   readonly tracks: readonly {
     readonly id: string;
     readonly name: string;
-    readonly device: string;
+    /** A library instrument, rendered through Wavelyne; or none, when the part is sampled. */
+    readonly device?: string;
+    /** A role of the local samples file `mix-stems.mjs` plays the part from. */
+    readonly sample?: string;
+    readonly play?: string;
     readonly gainDb: number;
     readonly notes: readonly IntroNote[];
   }[];

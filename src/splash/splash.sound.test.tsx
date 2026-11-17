@@ -16,7 +16,7 @@ import type * as Backend from '../lib/backend';
 const played = vi.fn<(options: { context: unknown }) => Promise<void>>(() => Promise.resolve());
 vi.mock('../intro-kit/core/intro.js', () => ({
   createIntro: () => ({
-    duration: 8127,
+    duration: 8409,
     draw: () => {},
     play: played,
     still: () => {},

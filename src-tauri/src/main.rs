@@ -9617,16 +9617,16 @@ const SKIP_SPLASH: &str = "skipSplash";
 /// The intro, plus its fade. ⛔ Must match `PLAY_MS + LEAVE_MS` in
 /// `src/splash/Splash.tsx`; `splash.window.test.ts` fails the build if they part.
 ///
-/// ▶ **8127 is the intro's own length** (2026-11-17): the hands at the piano play a four-bar
-/// dark trap phrase at 140 BPM, with its lead-in and the last chord's ring
+/// ▶ **8409 is the intro's own length** (2026-11-17): the hands at the piano play a four-bar
+/// dark trap beat at 135 BPM, with its lead-in and the next downbeat's ring
 /// (`src/intro-kit/scene-wavelyne/music.json`; the owner: *"no longer than 12 seconds though for
 /// like a 4 bar loop"*). The test measures it from the music. ⚠ It was `3900 + 420`, two loops
-/// of the old logo GIF, until then.
+/// of the old logo GIF, then `8127 + 420`, the first beat's.
 ///
 /// ⚠ Not on macOS: its splash is native and hands over at its own schedule
 /// (`splash_macos::PLAY_MS + LEAVE_MS`), so there this would be an unused constant.
 #[cfg(not(target_os = "macos"))]
-const SPLASH_MS: u64 = 8127 + 420;
+const SPLASH_MS: u64 = 8409 + 420;
 
 /// How long past the end of the animation the watchdog waits before forcing the
 /// hand-off itself.

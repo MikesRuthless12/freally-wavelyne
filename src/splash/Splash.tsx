@@ -11,9 +11,11 @@
  * it, no form, no exit button, nothing"*, 2026-09-17). In it, the fleet's intro engine
  * (`src/intro-kit`, synced from `Freally Bugs/intro-kit`, never edited here) plays Wavelyne's
  * scene: the app's icon (the hands at the piano) drawn again every frame by its shader, the hands
- * playing a four-bar dark trap phrase, keys lit, hammers striking, the camera pushing in and back.
- * The sound is that phrase as Wavelyne's own engine rendered it through the library's grand
- * piano, violin, dark strings and 808 kit (`intro.wav`), and the picture runs on its clock.
+ * playing, keys lit, hammers striking; the icon stays the same size (*"do not do a closeup"*).
+ * ▶ The sound is a dark trap beat from the owner's own samples (*"make a "a trap
+ * producer"-type beat with this 808"*): his melody loop, which the hands play note for note, his
+ * 808, a violin, and the hats and snare from his drum kit (`intro.wav`, mixed by the kit's
+ * `mix-stems.mjs`); the picture runs on its clock.
  *
  * ⚠ **Nothing starts until the face has decoded and the producer's Reduce is known**, as before:
  * a countdown begun before the picture appears closes the window part-way through.
@@ -36,11 +38,11 @@ import { callBackend } from '../lib/backend';
 import { producerReduces } from './reduce';
 
 /**
- * ⛔ **How long the intro plays, ms: its scene's own length** (the lead-in, four bars at 140 BPM
- * and the last chord's ring). `splash.window.test.ts` holds it to the scene, to the stylesheet
+ * ⛔ **How long the intro plays, ms: its scene's own length** (the lead-in, four bars at 135 BPM
+ * and the next downbeat's ring). `splash.window.test.ts` holds it to the scene, to the stylesheet
  * and to Rust's `SPLASH_MS`.
  */
-const PLAY_MS = 8127;
+const PLAY_MS = 8409;
 
 /** The fade on the way out. ⛔ Must match `--leave-duration` in `window.css`. */
 const LEAVE_MS = 420;
