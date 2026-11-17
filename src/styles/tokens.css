@@ -629,6 +629,10 @@
     0 1px 0 rgb(255 255 255 / 4%) inset, 0 8px 24px rgb(0 0 0 / 55%), 0 1px 2px rgb(0 0 0 / 60%);
   --kit-display-glow: 0 0 6px rgb(121 217 32 / 45%);
   --kit-led-glow: 0 0 6px rgb(121 217 32 / 75%), 0 0 1px rgb(121 217 32 / 100%);
+  /* ⛔ The rendered lamp's light on the panel round it (TASK-679K): the dark theme's glow; none
+     in the light, where the lamp's own lens is the light (the flat dot's ring there drew a second
+     ring round the rendered bezel). */
+  --kit-lamp-glow: 0 0 6px rgb(121 217 32 / 75%), 0 0 1px rgb(121 217 32 / 100%);
   --kit-chassis: linear-gradient(180deg, #151a15 0%, #121712 100%);
   --kit-chassis-2: linear-gradient(180deg, #1b221b 0%, #171d17 100%);
   /* ⚠ Light only: brushed aluminium, hairlines far below text contrast. */
@@ -667,6 +671,7 @@
     0 1px 2px rgb(40 52 38 / 22%);
   --light-kit-display-glow: none;
   --light-kit-led-glow: 0 0 0 1px #2d6a06, 0 0 5px rgb(108 200 26 / 65%);
+  --light-kit-lamp-glow: none;
   --light-kit-chassis: linear-gradient(180deg, #fbfcfa 0%, #f2f5ef 100%);
   --light-kit-chassis-2: linear-gradient(180deg, #eef1eb 0%, #e5e9e1 100%);
   --light-kit-brush: repeating-linear-gradient(
@@ -766,6 +771,7 @@
   --kit-raise: var(--light-kit-raise);
   --kit-display-glow: var(--light-kit-display-glow);
   --kit-led-glow: var(--light-kit-led-glow);
+  --kit-lamp-glow: var(--light-kit-lamp-glow);
   --kit-chassis: var(--light-kit-chassis);
   --kit-chassis-2: var(--light-kit-chassis-2);
   --kit-brush: var(--light-kit-brush);

@@ -556,7 +556,7 @@
 
 .wavelyne-kit-led[data-state='on'],
 .wavelyne-kit-tab[aria-selected='true'] > .wavelyne-kit-led {
-  box-shadow: var(--kit-led-glow);
+  box-shadow: var(--kit-lamp-glow);
 }
 
 .wavelyne-kit-led[data-state='on']::before,

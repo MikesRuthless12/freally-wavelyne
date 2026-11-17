@@ -14,6 +14,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import dark from '../../public/ui/fader/dark/hardware.json';
+import { declarationsIn, readTokensCss, themeDeclarations } from './tokens.parse';
 
 const KIT = readFileSync(join(__dirname, 'kit.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 
@@ -50,6 +51,18 @@ describe('⛔ the kit’s lamp', () => {
     ['stop', ".wavelyne-kit-led[data-state='stop']::before"],
   ])('lit %s, it wears that tile', (state, selector) => {
     expect(ruleOf(selector)).toContain(`var(--hw-art-lamp_${state})`);
+  });
+
+  it('⛔ lit, it glows in the dark theme and not in the light (no second ring round its bezel)', () => {
+    expect(
+      ruleOf(
+        ".wavelyne-kit-led[data-state='on'],\n.wavelyne-kit-tab[aria-selected='true'] > .wavelyne-kit-led",
+      ),
+    ).toContain('var(--kit-lamp-glow)');
+    const root = declarationsIn(readTokensCss(), ':root');
+    expect(root.get('--kit-lamp-glow')).toMatch(/^0 0 6px/);
+    expect(root.get('--light-kit-lamp-glow')).toBe('none');
+    expect(themeDeclarations('light').get('--kit-lamp-glow')).toBe('var(--light-kit-lamp-glow)');
   });
 
   it('⛔ no flat dot left under the tile: no fill, no ring of its own', () => {
