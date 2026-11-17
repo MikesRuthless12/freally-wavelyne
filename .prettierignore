@@ -77,6 +77,7 @@ src/intro-kit/
 scripts/check-cursor-kit.mjs
 # ⚠ The plot kit's gate, the same (TASK-679I).
 scripts/check-plot-kit.mjs
+scripts/check-intro-kit.mjs
 src/components/motion/motion.json
 
 # ⛔ `wavelyne-score`'s data and goldens (Phase M1, TASK-315, from Freally

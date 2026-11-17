@@ -315,6 +315,14 @@ const GATES = [
     command: 'node',
     args: ['scripts/check-plot-kit.mjs'],
   },
+  // ⛔ The owner, 2026-11-17: every app opens with its own intro, "a Freally staple": the engine
+  // and this app's scene, synced byte for byte from `Freally Bugs/intro-kit`.
+  {
+    id: 'intro-kit',
+    title: 'The Freally intro kit is synced, never edited',
+    command: 'node',
+    args: ['scripts/check-intro-kit.mjs'],
+  },
   {
     id: 'ui-sfx',
     title: "The interface sounds are the playbook's",
