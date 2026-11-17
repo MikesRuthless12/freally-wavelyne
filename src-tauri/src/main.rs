@@ -9622,6 +9622,10 @@ const SKIP_SPLASH: &str = "skipSplash";
 /// (`src/intro-kit/scene-wavelyne/music.json`; the owner: *"no longer than 12 seconds though for
 /// like a 4 bar loop"*). The test measures it from the music. ⚠ It was `3900 + 420`, two loops
 /// of the old logo GIF, until then.
+///
+/// ⚠ Not on macOS: its splash is native and hands over at its own schedule
+/// (`splash_macos::PLAY_MS + LEAVE_MS`), so there this would be an unused constant.
+#[cfg(not(target_os = "macos"))]
 const SPLASH_MS: u64 = 8127 + 420;
 
 /// How long past the end of the animation the watchdog waits before forcing the
@@ -14560,7 +14564,12 @@ fn open_splash(_app: &tauri::AppHandle) -> Option<u64> {
     // call `splash_finished` — there is no document to call it — so this timer
     // is not a watchdog behind a page, it *is* the hand-off. See
     // `SPLASH_GRACE_MS` for what adding it here cost.
-    Some(SPLASH_MS)
+    //
+    // ⛔ **The native splash's own length, not `SPLASH_MS`.** Since 2026-11-17
+    // `SPLASH_MS` is the page's intro (8.1 s of the hands at the piano), while a
+    // Mac still plays `splash.gif` twice (3.9 s): handing over at `SPLASH_MS` left
+    // four seconds of nothing between the faded logo and the app's window.
+    Some(splash_macos::PLAY_MS + splash_macos::LEAVE_MS)
 }
 
 // ⚠ **Held on the main thread, because AppKit lives there.**

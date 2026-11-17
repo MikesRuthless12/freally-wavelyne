@@ -122,6 +122,18 @@ describe('the splash window keeps one schedule', () => {
   });
 
   /**
+   * ⛔⛔ **A Mac hands over when ITS splash ends** (2026-11-17). macOS draws its splash natively and
+   * still plays the old logo (`splash_macos.rs`, 3.9 s); the page's intro is 8.1 s. Handing over at
+   * `SPLASH_MS` there left four seconds of nothing between the faded logo and the app's window.
+   */
+  it('⛔ on macOS the hand-off is the native splash’s own play and fade', () => {
+    const mac = /#\[cfg\(target_os = "macos"\)\]\s*fn open_splash[\s\S]*?\n\}\n/.exec(MAIN_RS)?.[0];
+    expect(mac, 'main.rs has no macOS open_splash').toBeDefined();
+    expect(mac).toContain('Some(splash_macos::PLAY_MS + splash_macos::LEAVE_MS)');
+    expect(mac).not.toContain('Some(SPLASH_MS)');
+  });
+
+  /**
    * ⛔ **Reduced motion is a different picture, not a faster one:** the icon's own pose, still and
    * silent (no sound is played on that path), and the stage does not fade.
    */

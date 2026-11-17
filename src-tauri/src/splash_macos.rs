@@ -126,8 +126,11 @@ unsafe extern "C" {
 /// ⛔⛔ **HOW LONG THE LOGO PLAYS, IN MILLISECONDS.**
 ///
 /// ▶ Two whole loops of `splash.gif`, which is 39 frames totalling 1.95 s.
-/// ⚠ It must equal `PLAY_MS` in `src/splash/Splash.tsx` and `--play-duration`
-/// in `window.css`; `splash.window.test.ts` fails the build if they part.
+/// ⚠ **macOS's own schedule since 2026-11-17**: the page's intro (`PLAY_MS` in
+/// `src/splash/Splash.tsx`, 8127 ms of the hands at the piano) is the scene the
+/// webview plays, and this native window still plays the old logo until the
+/// intro is ported to it. `main.rs`'s macOS `open_splash` hands over at this
+/// plus `LEAVE_MS`, never at `SPLASH_MS`; `splash.window.test.ts` holds it.
 ///
 /// ⚠ **It replaced `LEAP_HOLD_MS` and `LEAP_DURATION_MS`** on 2026-09-17. The
 /// splash used to stand still for 320 ms and then jump for 2200; a GIF has no
@@ -369,10 +372,10 @@ pub fn show(figure: &[u8]) -> Option<Splash> {
         // implementations and the gate over them are DELETED rather than
         // ported. What is left is the fade, which the GIF does not do.
 
-        // ⚠ **The exit, on the layer's opacity.** `SPLASH_MS` in `main.rs` is
-        // play + fade, and on macOS that timer is the only thing that closes
-        // this window -- so without this the logo stands at full strength and
-        // then ceases to exist.
+        // ⚠ **The exit, on the layer's opacity.** `main.rs` hands over at
+        // `PLAY_MS + LEAVE_MS`, and on macOS that timer is the only thing that
+        // closes this window -- so without this the logo stands at full strength
+        // and then ceases to exist.
         let leaving = keyframes("opacity", play, leave, |t| 1.0 - t)?;
         layer.addAnimation_forKey(&leaving, Some(&NSString::from_str("leaving")));
     }
