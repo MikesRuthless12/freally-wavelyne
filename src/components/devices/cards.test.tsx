@@ -261,6 +261,9 @@ describe('⛔ the card’s head, Ableton’s way', () => {
     expect(controls[0]).toHaveClass('wavelyne-lamp-toggle');
     expect(controls[0]).toBe(screen.getByTestId(`device-power-${ID}`));
     expect(controls[1]).toBe(screen.getByTestId(`device-open-${ID}`));
+    // ⛔ As small as the light (the owner, 2026-11-17): a ring the lamp's size, not a key.
+    expect(controls[1]).toHaveClass('wavelyne-card-arrow');
+    expect(controls[1]?.querySelector('.wavelyne-card-arrow-ring')).not.toBeNull();
   });
 
   it('⛔ small, the arrow points up and expands the card', async () => {

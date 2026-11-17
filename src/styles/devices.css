@@ -235,6 +235,51 @@
 }
 
 /*
+ * ⛔⛔ **THE ARROW BESIDE THE LIGHT, AS SMALL AS IT** (the owner, 2026-11-17: *"the down and up
+ * arrow button needs to be as small as the circle"*, with Ableton's EQ Eight). A ring the lamp's
+ * size (14 px, `controls.css`) with the arrow in it, up on the small card and down once its face is
+ * open, in a box the hit target's size (§ F-35). The fleet's toggle looks: gray off, white under
+ * the pointer, green on (with or without the pointer).
+ */
+.wavelyne-card-arrow {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--hit-target-min);
+  block-size: var(--hit-target-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-2);
+  cursor: pointer;
+}
+
+.wavelyne-card-arrow-ring {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  inline-size: 14px;
+  block-size: 14px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+
+.wavelyne-card-arrow:hover:not(:disabled) {
+  color: var(--color-text);
+}
+
+.wavelyne-card-arrow[aria-pressed='true'],
+.wavelyne-card-arrow[aria-pressed='true']:hover:not(:disabled) {
+  color: var(--color-primary-ink);
+}
+
+.wavelyne-card-arrow:focus-visible {
+  border-radius: 50%;
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+/*
  * ⛔ **The power dot** — Ableton's leftmost control, and the one a producer
  * reaches for most. Lit means the device is doing something.
  */

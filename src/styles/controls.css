@@ -740,9 +740,14 @@ html[data-motion='reduce'] .wavelyne-hard-button[data-held='true'] .wavelyne-har
   cursor: pointer;
 }
 
+/* ⛔ The light fills its circle (the owner, 2026-11-17: *"the lamp needs to fill the circle"*):
+   the set's lens is 0.54 of its tile (`LAMP_LENS_R` 0.27 of `LAMP_TILE` 1.0), so the tile is laid
+   1.9 times the circle and clipped round; the ring round the lens falls outside, the lit lens is
+   the whole circle, as Ableton's activator is. */
 .wavelyne-lamp-toggle-lamp {
   position: relative;
   display: block;
+  overflow: hidden;
   inline-size: 14px;
   block-size: 14px;
   border-radius: 50%;
@@ -750,7 +755,7 @@ html[data-motion='reduce'] .wavelyne-hard-button[data-held='true'] .wavelyne-har
 
 .wavelyne-lamp-toggle-lamp::before {
   position: absolute;
-  inset: -12.5%;
+  inset: -45%;
   background: var(--hw-art-lamp_off) center / 100% 100% no-repeat;
   content: '';
   pointer-events: none;

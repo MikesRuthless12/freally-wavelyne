@@ -35,7 +35,7 @@ import { dragMember, startPointerDrag, type PointerDrag } from '../../lib/pointe
 
 import { Glyph } from '../glyphs/Glyph';
 import { LampToggle } from '../hardware/LampToggle';
-import { IconButton, IconToggle } from '../kit/IconButton';
+import { IconButton } from '../kit/IconButton';
 import { TrackSourcePicker } from '../mixer/TrackSourcePicker';
 import type { TrackSource } from '../mixer/trackSources';
 import { CardPicture } from './look/CardParts';
@@ -316,15 +316,21 @@ export function DeviceCardView({
             where opening shows more (`opensToMore`), and only on Wavelyne's own:
             a hosted plugin's way into its own window stays the worded Open on its
             foot, the card's width. It was an Open icon on the foot. */}
+        {/* ⚠ As small as the light (2026-11-17): a ring the lamp's size, not a key. */}
         {stock && opensToMore(card) ? (
-          <IconToggle
-            glyph={opened ? 'retractCard' : 'expandCard'}
-            size="sm"
-            label={opened ? t('devices.collapse') : t('devices.expand')}
-            on={opened}
-            testId={`device-open-${card.id}`}
-            onChange={() => onOpenEditor(card.id)}
-          />
+          <button
+            type="button"
+            className="wavelyne-card-arrow"
+            aria-pressed={opened}
+            aria-label={opened ? t('devices.collapse') : t('devices.expand')}
+            title={opened ? t('devices.collapse') : t('devices.expand')}
+            data-testid={`device-open-${card.id}`}
+            onClick={() => onOpenEditor(card.id)}
+          >
+            <span className="wavelyne-card-arrow-ring" aria-hidden="true">
+              <Glyph name={opened ? 'retractCard' : 'expandCard'} size={10} />
+            </span>
+          </button>
         ) : null}
         {/* ⛔ Untranslated: "VST3" and "CLAP" are names of formats, not English
             words. A localised badge would be a different name for one thing in

@@ -119,3 +119,51 @@ describe('⛔ the light that switches a device', () => {
     ).toContain('var(--kit-lamp-glow)');
   });
 });
+
+/**
+ * ⛔ **THE LIGHT FILLS ITS CIRCLE, AND THE ARROW IS AS SMALL AS IT** — the owner, 2026-11-17, on
+ * the card's head in the release app: *"the lamp needs to fill the circle and the down and up
+ * arrow button needs to be as small as the circle"*. The lamp's lens is 0.54 of its tile (the
+ * set's `LAMP_LENS_R` 0.27 of `LAMP_TILE` 1.0), so the tile is laid about 190 % of the circle and
+ * clipped round: the lit lens is the whole circle, as Ableton's activator is. The arrow beside it
+ * is a ring the circle's size, in the same hit target.
+ */
+describe('⛔ the card’s head: the light fills its circle, the arrow is its size', () => {
+  const CONTROLS = readFileSync(join(__dirname, 'controls.css'), 'utf8').replace(
+    /\/\*[\s\S]*?\*\//g,
+    '',
+  );
+  const DEVICES = readFileSync(join(__dirname, 'devices.css'), 'utf8').replace(
+    /\/\*[\s\S]*?\*\//g,
+    '',
+  );
+  const block = (css: string, selector: string) => {
+    const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const found = new RegExp(`(?:^|})\\s*${escaped}\\s*\\{([^}]*)\\}`).exec(css);
+    if (found === null) throw new Error(`no rule for ${selector}`);
+    return found[1] ?? '';
+  };
+
+  it('⛔ the lamp is clipped round, its tile laid so the lens fills it', () => {
+    const lamp = block(CONTROLS, '.wavelyne-lamp-toggle-lamp');
+    expect(lamp).toMatch(/overflow:\s*hidden/);
+    expect(lamp).toMatch(/border-radius:\s*50%/);
+    const inset = /inset:\s*(-?[\d.]+)%/.exec(
+      block(CONTROLS, '.wavelyne-lamp-toggle-lamp::before'),
+    );
+    // ⚠ 1 / 0.54 ≈ 1.85 of the circle: an inset of 42.5 % each way or more hides the ring.
+    expect(Number(inset?.[1])).toBeLessThanOrEqual(-42.5);
+  });
+
+  it('⛔ the arrow is a ring the lamp’s size, in the hit target', () => {
+    const lampSize = /inline-size:\s*(\d+)px/.exec(
+      block(CONTROLS, '.wavelyne-lamp-toggle-lamp'),
+    )?.[1];
+    const arrow = block(DEVICES, '.wavelyne-card-arrow');
+    expect(arrow).toMatch(/inline-size:\s*var\(--hit-target-min\)/);
+    const ring = block(DEVICES, '.wavelyne-card-arrow-ring');
+    expect(ring).toMatch(new RegExp(`inline-size:\\s*${lampSize ?? 'x'}px`));
+    expect(ring).toMatch(new RegExp(`block-size:\\s*${lampSize ?? 'x'}px`));
+    expect(ring).toMatch(/border-radius:\s*50%/);
+  });
+});

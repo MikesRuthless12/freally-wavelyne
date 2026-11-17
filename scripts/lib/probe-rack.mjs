@@ -170,9 +170,13 @@ export async function missingControls(page, type, ids) {
     for (const id of [...wanted]) {
       // ⚠ A synced time's sync is on its dial as the link toggle (`param-<time>-sync`) while
       // the time is free, and as its division (`param-<sync>`) once it is synced.
+      // ⚠ An older face's control wears its face's name (`<face>-param-<id>`) or its cell's
+      // `data-control` (found 2026-11-17: the EQ's and the Transient Shaper's main knobs).
       const found =
         (await page.getByTestId(`param-${id}`).count()) > 0 ||
-        (await page.locator(`[data-testid^="param-"][data-testid$="-${id}"]`).count()) > 0;
+        (await page.locator(`[data-testid^="param-"][data-testid$="-${id}"]`).count()) > 0 ||
+        (await page.locator(`[data-testid$="-param-${id}"]`).count()) > 0 ||
+        (await page.locator(`[data-control="${id}"]`).count()) > 0;
       if (found) wanted.delete(id);
     }
   };
