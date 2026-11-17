@@ -28,6 +28,7 @@ import { useTranslation } from 'react-i18next';
 
 import type { AudioDevices } from '../../bindings/AudioDevices';
 import { callBackend } from '../../lib/backend';
+import { stageSetting, useDraft, useRestoreDefaults } from '../../state/settingsDraft';
 import { Selector } from '../controls/Selector';
 
 /** ⛔ The three rungs, in the order the ladder tries them. */
@@ -93,23 +94,46 @@ export function AudioSection() {
 
   useEffect(refresh, [refresh]);
 
+  /**
+   * ⛔⛔ **Staged: the device opens on Apply, never on a pick** (the owner, 2026-11-17: Settings
+   * saves nothing until Apply or OK). A pick shows on the pickers; Apply reopens the stream once,
+   * with the device and the mode together; Cancel opens nothing.
+   */
   const choose = useCallback(
     (device: string | null, mode: string) => {
-      setBusy(true);
-      // ⛔ **`finally`, not `then`.** `audio_set_device` rejects when the
-      // settings document cannot be written — a read-only or full config folder
-      // — and clearing `busy` only in `then` left both pickers permanently
-      // disabled with no message. ⚠ Found by `/code-review`.
-      void callBackend('audio_set_device', { device, mode }).finally(() => {
-        // ⚠ **Re-read after the reopen**, because what was granted may not be
-        // what was asked: a driver too slow for the low-latency rung falls back,
-        // and the panel has to say so rather than showing the request.
-        setBusy(false);
-        refresh();
-      });
+      stageSetting(
+        'audio',
+        'audio.output',
+        { device, mode },
+        {
+          live: state?.settings ?? EMPTY.settings,
+          commit: () => {
+            setBusy(true);
+            // ⛔ **`finally`, not `then`.** `audio_set_device` rejects when the
+            // settings document cannot be written — a read-only or full config folder
+            // — and clearing `busy` only in `then` left both pickers permanently
+            // disabled with no message. ⚠ Found by `/code-review`.
+            return callBackend('audio_set_device', { device, mode }).finally(() => {
+              // ⚠ **Re-read after the reopen**, because what was granted may not be
+              // what was asked: a driver too slow for the low-latency rung falls back,
+              // and the panel has to say so rather than showing the request.
+              setBusy(false);
+              refresh();
+            });
+          },
+        },
+      );
     },
-    [refresh],
+    [refresh, state],
   );
+  const chosen = useDraft<{ device: string | null; mode: string }>(
+    'audio.output',
+    state?.settings ?? EMPTY.settings,
+  );
+  // ⚠ The system's device, in the polite default mode (`wavelyne_app::audio::AudioSettings`).
+  useRestoreDefaults('audio', [], () => {
+    choose(null, EMPTY.settings.mode);
+  });
 
   // ⚠ **Only the very first frame**, before the answer arrives. It cannot
   // stick: every path through `refresh` sets state — see the note there.
@@ -163,7 +187,7 @@ export function AudioSection() {
       <Selector
         label={t('audio.output')}
         description={t('audio.outputDescription')}
-        value={state.settings.device ?? ''}
+        value={chosen.device ?? ''}
         disabled={busy}
         testId="audio-device"
         options={[
@@ -172,20 +196,20 @@ export function AudioSection() {
           { value: '', label: t('audio.systemDefault') },
           ...state.outputs.map((device) => ({ value: device.name, label: device.name })),
         ]}
-        onChange={(chosen) => {
-          choose(chosen === '' ? null : chosen, state.settings.mode);
+        onChange={(picked) => {
+          choose(picked === '' ? null : picked, chosen.mode);
         }}
       />
 
       <Selector
         label={t('audio.mode')}
         description={t('audio.modeDescription')}
-        value={state.settings.mode}
+        value={chosen.mode}
         disabled={busy}
         testId="audio-mode"
         options={MODES.map((mode) => ({ value: mode, label: t(`audio.modes.${mode}`) }))}
-        onChange={(chosen) => {
-          choose(state.settings.device ?? null, chosen);
+        onChange={(picked) => {
+          choose(chosen.device, picked);
         }}
       />
 

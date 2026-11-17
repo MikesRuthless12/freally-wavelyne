@@ -49,23 +49,6 @@ const ofDomain = (domain) =>
 const INSTRUMENTS = ofDomain('instrument');
 const NOTES = ofDomain('note');
 const EFFECTS = ofDomain('audio');
-/**
- * ⚠ The faces that choose their unit their own way (EQ's bands on its curve, Shaper's tabs by
- * kind, Grain Layers' layers from what the engine holds, …): the generic walk finds their main
- * controls, and each one's own test (`src/components/devices/everycard.test.tsx`'s `OWN_WALKS`)
- * reaches every one.
- */
-const OWN_WALKS = new Set([
-  'compressor',
-  'eq',
-  'resonance',
-  'multiband',
-  'transient_shaper',
-  'grain_layers',
-  'shaper',
-  'stutter',
-  'wavetable',
-]);
 /** ⚠ One MIDI track an instrument, the note devices and the effects dealt round them. */
 const dealt = (list, at) => list.filter((_, n) => n % INSTRUMENTS.length === at);
 
@@ -214,13 +197,13 @@ try {
       const expanded = await shows(panel, 'visible', 15_000);
       const view = await invoke(win, 'device_panel', { track, device: made.id }).catch(() => null);
       const ids = (view?.params ?? []).map((param) => param.id);
-      const missing = expanded ? await missingControls(page, type, ids) : ids;
+      // ⚠ Its main controls, found on the face as it opens: every control of every face is walked
+      // by `src/components/devices/everycard.test.tsx`, all ninety, before any build. Walking each
+      // face's every tab and unit here took twenty minutes of the shared screen (2026-11-17).
       const main = ROSTER[type]?.card ?? [];
-      const owed = OWN_WALKS.has(type) ? missing.filter((id) => main.includes(id)) : missing;
+      const owed = expanded ? await missingControls(page, type, [...main], { walk: false }) : main;
       check(
-        OWN_WALKS.has(type)
-          ? `${type}: ⛔ its arrow expands it to its face, its main controls on it (every one: its own test)`
-          : `${type}: ⛔ its arrow expands it to its face, every one of its ${String(ids.length)} controls on it`,
+        `${type}: ⛔ its arrow expands it to its face (its ${String(ids.length)} controls), its main ones on it`,
         expanded && ids.length > 0 && owed.length === 0,
         expanded ? `missing ${owed.slice(0, 12).join(', ')}` : 'no face',
       );

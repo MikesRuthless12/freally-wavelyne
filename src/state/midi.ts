@@ -23,6 +23,7 @@
  */
 
 import { create } from 'zustand';
+import { stageSetting } from './settingsDraft';
 
 import type { MidiPads } from '../bindings/MidiPads';
 import type { MidiPlaying } from '../bindings/MidiPlaying';
@@ -133,6 +134,14 @@ export function playMidiAs(playing: MidiPlaying): Promise<void> {
  */
 export function setMidiPads(pads: MidiPads): Promise<void> {
   return chooseSetting('midi_input_pads', { pads });
+}
+
+/**
+ * The pad controller's map, layout and fingers, staged in Settings' draft: Apply sends them whole
+ * (the owner, 2026-11-17: Settings saves nothing until Apply or OK). A finished Learn's map too.
+ */
+export function stagePads(next: MidiPads, live: MidiPads): void {
+  stageSetting('midi', 'midi.pads', next, { live, commit: () => setMidiPads(next) });
 }
 
 /** ⚠ A setting chosen: a poll in flight is dropped, and the status answered is drawn. */

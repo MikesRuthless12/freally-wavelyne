@@ -164,7 +164,7 @@ export async function panelOpened(page, device, type) {
  * rail (where there is one), each kind and each unit of a run. Answers the ids never found.
  * ⚠ Written for `devices-no-plain-grid.mjs`; here since `devices-rack-fold.mjs` walks every face.
  */
-export async function missingControls(page, type, ids) {
+export async function missingControls(page, type, ids, { walk = true } = {}) {
   const wanted = new Set(ids);
   const sweep = async () => {
     for (const id of [...wanted]) {
@@ -211,6 +211,8 @@ export async function missingControls(page, type, ids) {
     }
   };
   await sweep();
+  // ⚠ Only what the face shows as it opens, when asked not to walk.
+  if (!walk) return [...wanted];
   const tabs = page.locator(`[data-testid="${type}-tabs"] [role="tab"]`);
   const tabCount = await tabs.count();
   if (tabCount === 0) await units();

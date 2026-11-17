@@ -18,7 +18,8 @@ import { useTranslation } from 'react-i18next';
 import type { MidiPads } from '../../bindings/MidiPads';
 import type { MidiStruck } from '../../bindings/MidiStruck';
 import { callBackend } from '../../lib/backend';
-import { setMidiPads } from '../../state/midi';
+import { stagePads } from '../../state/midi';
+import { useDraft } from '../../state/settingsDraft';
 import { Selector } from '../controls/Selector';
 import { IconButton } from '../kit/IconButton';
 import { asking, begin, heard, type Learning } from './padLearn';
@@ -37,8 +38,10 @@ const FINGERS_LABEL: Record<(typeof FINGERS)[number], string> = {
   full: 'midi.fingersFull',
 };
 
-export function PadController({ pads }: { pads: MidiPads }) {
+export function PadController({ pads: held }: { pads: MidiPads }) {
   const { t } = useTranslation();
+  // ⚠ What is staged, else what the backend holds.
+  const pads = useDraft<MidiPads>('midi.pads', held);
   const [learning, setLearning] = useState<Learning | null>(null);
   const live = useRef<Learning | null>(null);
   const put = (next: Learning | null): void => {
@@ -50,8 +53,10 @@ export function PadController({ pads }: { pads: MidiPads }) {
   // five times a second, and the effect below would be torn down and set up
   // again with each one.
   const latest = useRef(pads);
+  const heldNow = useRef(held);
   useEffect(() => {
     latest.current = pads;
+    heldNow.current = held;
   });
 
   // ⛔ While Learn asks: the counter read, and Esc cancels — nothing kept.
@@ -78,7 +83,7 @@ export function PadController({ pads }: { pads: MidiPads }) {
           const next = heard(still, now);
           if (next.kind === 'done') {
             put(null);
-            void setMidiPads({ ...latest.current, learned: [...next.notes] });
+            stagePads({ ...latest.current, learned: [...next.notes] }, heldNow.current);
           } else if (next.learning !== still) put(next.learning);
         })
         .finally(() => {
@@ -132,7 +137,7 @@ export function PadController({ pads }: { pads: MidiPads }) {
           label: t(`score:pads.layouts.${layout}`),
         }))}
         onChange={(layout) => {
-          void setMidiPads({ ...pads, layout });
+          stagePads({ ...pads, layout }, held);
         }}
         testId="midi-pads-layout"
       />
@@ -142,7 +147,7 @@ export function PadController({ pads }: { pads: MidiPads }) {
         value={pads.fingers}
         options={FINGERS.map((fingers) => ({ value: fingers, label: t(FINGERS_LABEL[fingers]) }))}
         onChange={(fingers) => {
-          void setMidiPads({ ...pads, fingers });
+          stagePads({ ...pads, fingers }, held);
         }}
         testId="midi-pads-fingers"
       />
@@ -172,7 +177,7 @@ export function PadController({ pads }: { pads: MidiPads }) {
             disabled={pads.learned === null}
             disabledReason={t('midi.notLearned')}
             onClick={() => {
-              void setMidiPads({ ...pads, learned: null });
+              stagePads({ ...pads, learned: null }, held);
             }}
           />
         </div>

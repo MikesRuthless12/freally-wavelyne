@@ -24,6 +24,7 @@ vi.mock('../../lib/backend', () => ({
 const { Settings } = await import('./Settings');
 const { useSettingsOpen } = await import('../../state/layout');
 const { useSettingsDraft } = await import('../../state/settingsDraft');
+const { useMidi } = await import('../../state/midi');
 const { DEFAULTS, resetPreferencesForTest, usePreferences } =
   await import('../../state/preferences');
 
@@ -182,5 +183,80 @@ describe('⛔ Export, Recording, Updates, Collaboration', () => {
     expect(usePreferences.getState().collaboration.stun).toEqual(DEFAULTS.collaboration.stun);
     await apply();
     expect(usePreferences.getState().collaboration.stun).toEqual(['stun:stun.example.org:3478']);
+  });
+});
+
+describe('⛔ Audio', () => {
+  const DEVICES = {
+    outputs: [{ name: 'Interface', sampleRates: [48000], minPeriodFrames: 128 }],
+    inputs: [],
+    failures: [],
+    running: null,
+    settings: { device: null, mode: 'lowLatencyShared' },
+    grantedPeriodFrames: null,
+    granted: null,
+    sampleRate: 48000,
+  };
+
+  it('⛔ a device chosen is not opened before Apply', async () => {
+    callBackend.mockImplementation((command: string) =>
+      Promise.resolve((command === 'audio_devices' ? DEVICES : undefined) as unknown),
+    );
+    openAt('audio');
+    await screen.findByTestId('audio-device');
+    choose('audio-device', 'Interface');
+    expect(screen.getByTestId('audio-device')).toHaveValue('Interface');
+    expect(callBackend.mock.calls.some(([command]) => command === 'audio_set_device')).toBe(false);
+    await apply();
+    expect(callBackend).toHaveBeenCalledWith('audio_set_device', {
+      device: 'Interface',
+      mode: 'lowLatencyShared',
+    });
+  });
+
+  it('Cancel opens nothing', async () => {
+    callBackend.mockImplementation((command: string) =>
+      Promise.resolve((command === 'audio_devices' ? DEVICES : undefined) as unknown),
+    );
+    openAt('audio');
+    await screen.findByTestId('audio-device');
+    choose('audio-mode', 'exclusive');
+    fireEvent.click(screen.getByTestId('settings-cancel'));
+    expect(callBackend.mock.calls.some(([command]) => command === 'audio_set_device')).toBe(false);
+  });
+});
+
+describe('⛔ MIDI', () => {
+  const sent = (command: string) => callBackend.mock.calls.some(([each]) => each === command);
+
+  beforeEach(() => {
+    useMidi.setState({ ports: [{ name: 'Keys' }], status: null, busy: false });
+  });
+
+  it('⛔ a keyboard chosen is not opened before Apply', async () => {
+    openAt('midi');
+    fireEvent.click(screen.getByTestId('midi-port-0'));
+    expect(screen.getByTestId('midi-port-0')).toBeChecked();
+    expect(sent('midi_input_select')).toBe(false);
+    await apply();
+    expect(callBackend).toHaveBeenCalledWith('midi_input_select', { name: 'Keys' });
+  });
+
+  it('⛔ how the keyboard plays is sent by Apply, never on a change', async () => {
+    openAt('midi');
+    fireEvent.click(screen.getByTestId('midi-chords'));
+    expect(screen.getByTestId('midi-chords')).toHaveAttribute('aria-checked', 'true');
+    expect(sent('midi_input_play_as')).toBe(false);
+    await apply();
+    expect(sent('midi_input_play_as')).toBe(true);
+  });
+
+  it('Cancel sends nothing', () => {
+    openAt('midi');
+    fireEvent.click(screen.getByTestId('midi-port-0'));
+    fireEvent.click(screen.getByTestId('midi-chords'));
+    fireEvent.click(screen.getByTestId('settings-cancel'));
+    expect(sent('midi_input_select')).toBe(false);
+    expect(sent('midi_input_play_as')).toBe(false);
   });
 });
