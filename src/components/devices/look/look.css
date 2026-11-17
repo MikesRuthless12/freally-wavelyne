@@ -1024,7 +1024,8 @@
 /* ── The card: the face in small ────────────────────────────────────────── */
 
 /* ⛔⛔ **One height per row of cards** (TASK-679C): every card the same, its foot on its floor.
-   ⚠ Collapsed, a rack keeps names and order only, so a card is as tall as what it still shows. */
+   ⚠ Collapsed, a card is Ableton's small card: its head, its picture, its main knobs and its acts
+   (`devices.css`), so it is as tall as what it still shows. */
 .wavelyne-device-card {
   box-sizing: border-box;
   block-size: var(--device-card-h);

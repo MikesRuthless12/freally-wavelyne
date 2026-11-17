@@ -92,12 +92,39 @@ async function trackSelected(win, track) {
 }
 
 /**
+ * The rack `page` shows, expanded (its own *Expand*, as a producer presses it). Answers whether it
+ * is.
+ *
+ * ⛔ **A rack of more than four devices draws collapsed** (`COLLAPSE_ABOVE`), and a collapsed card
+ * is Ableton's small card (the owner, 2026-11-17): its head, its picture, its main knobs and its
+ * acts. Its *Sidechain from*, its latency and its notes wait for the rack to be expanded; a probe
+ * of any of those expands it first.
+ */
+export async function rackExpanded(page) {
+  const rack = page.getByTestId('device-rack');
+  if ((await rack.getAttribute('data-collapsed').catch(() => null)) !== 'true') return true;
+  await page
+    .getByTestId('rack-collapse')
+    .click({ timeout: 10_000 })
+    .catch(() => {});
+  const state = await poll(
+    () => rack.getAttribute('data-collapsed').catch(() => null),
+    (each) => each !== 'true',
+    5_000,
+  );
+  return state !== 'true';
+}
+
+/**
  * The rack of `track` shown, and `device`'s card on it. Answers the page, or `null`.
  *
  * ⛔ **Selected again once the Editor is open** (found by the release pass of 2026-11-17): the
  * Editor opens as a window of its own, and a window that opens after the track was selected
  * missed the selection, its rack saying *Select a track to see its devices*. Every probe that
  * opened a card on a fresh profile failed there, whatever it was about.
+ *
+ * ⚠ The rack as it stands, folded or not: a folded card keeps its picture, its main knobs and its
+ * acts. `rackExpanded` for what a fold puts away.
  */
 export async function cardShown(win, track, device) {
   await trackSelected(win, track);
@@ -114,25 +141,13 @@ export async function cardShown(win, track, device) {
 /**
  * `device`'s panel opened under its card (the card's own *Open*), on the rack `page` shows.
  * Answers whether the panel of `type` is there.
+ *
+ * ⚠ A folded card keeps its Open (the owner, 2026-11-17: Ableton's small card keeps its title
+ * bar's buttons), so the rack is pressed as it stands.
  */
 export async function panelOpened(page, device, type) {
   const panel = page.getByTestId(`device-panel-${type}`);
   if (await shows(panel, 'visible', 3_000)) return true;
-  // ⛔ **A rack of more than four devices draws collapsed** (`COLLAPSE_ABOVE`), and a collapsed
-  // rack hides every card's acts, its Open with them (found by the release pass of 2026-11-17:
-  // the button was there at 0 × 0). Expanded first, as a producer does.
-  const rack = page.getByTestId('device-rack');
-  if ((await rack.getAttribute('data-collapsed').catch(() => null)) === 'true') {
-    await page
-      .getByTestId('rack-collapse')
-      .click({ timeout: 10_000 })
-      .catch(() => {});
-    await poll(
-      () => rack.getAttribute('data-collapsed').catch(() => null),
-      (state) => state !== 'true',
-      5_000,
-    );
-  }
   // ⚠ Twice, its Open brought into view first: on a long rack (nineteen note devices) the card
   // stands far along it.
   const open = page.getByTestId(`device-open-${device}`);

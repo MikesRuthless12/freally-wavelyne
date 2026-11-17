@@ -213,6 +213,14 @@ export const FEATURE_PROBES = [
     runs: [['run']],
     ran: '2026-11-17',
   },
+  {
+    file: 'devices-rack-fold.mjs',
+    ids: ['devices.racks.fold'],
+    task: 'TASK-102',
+    what: "A collapsed rack's card is Ableton's small card: head, picture, main knobs and acts, one height; a knob turned on it reaches the engine, its Open shows the face, its Remove takes the device off",
+    runs: [['run']],
+    ran: null,
+  },
 ];
 
 /** Every coverage id a feature probe names. */

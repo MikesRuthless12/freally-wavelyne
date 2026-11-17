@@ -3979,6 +3979,12 @@
       "tasks": ["TASK-679I"]
     },
     {
+      "id": "devices.racks.fold",
+      "name": "A collapsed rack's card is Ableton's small card: its head, its picture, its main knobs and its Open, Reload and Remove, every card one height; its Sidechain from, its latency and its notes wait for the rack to be expanded; a main knob turned on a folded card reaches the engine, Open on it shows its face with the rack still folded, Remove takes its device off",
+      "specs": [],
+      "tasks": ["TASK-102"]
+    },
+    {
       "id": "devices.own-faces.pen",
       "name": "Every picture a stock device's own face draws (the EQ's curve and analyser, the compressors' transfer, key and history, the Limiter's loudness and waveform, Resonance's analyser, the band maps, the Shaper's curve, the Wavetable's table, envelopes, LFOs and filters, the rooms', the echo network's, the pitch and modulation pictures) is in the display's pen, as the look's are: its window the display's glass, every measured shape filled with the display's inks under a lit line in the family's accent, the spectra and levels a smooth curve through every measured point, the glow the dark theme's and none in the light",
       "specs": [],

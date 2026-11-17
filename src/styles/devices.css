@@ -100,10 +100,21 @@
 /*
  * ⚠ **Collapsed hides the detail, never the ORDER.** The thing a producer looks
  * at a rack for is which device comes before which, so a collapsed card keeps
- * its name, its badge and its place and drops everything else.
+ * its name, its badge and its place.
+ *
+ * ⛔⛔ **ABLETON'S SMALL CARD** (the owner, 2026-11-17: *"it should be like
+ * ableton's collapsed rack where it shows the main knobs"*, with Ableton's EQ
+ * Eight small and expanded). A folded card is its head, its picture, its main
+ * knobs and its Open, Reload and Remove, as Ableton's small card keeps its title
+ * bar's buttons; its *Sidechain from* (Ableton keeps a side chain behind a
+ * toggle), its latency and its notes wait for the rack to be expanded, and its
+ * Open shows the expanded card, the face (only where there is more to show, as
+ * some of Ableton's never expand: `opensToMore`). ⚠ It hid the acts before, so on
+ * a busy track (`COLLAPSE_ABOVE`) no device's face opened from its card.
+ * `rackfold.test.ts` holds it.
  */
+.wavelyne-device-rack[data-collapsed='true'] .wavelyne-device-sidechain,
 .wavelyne-device-rack[data-collapsed='true'] .wavelyne-device-latency,
-.wavelyne-device-rack[data-collapsed='true'] .wavelyne-device-card-actions,
 .wavelyne-device-rack[data-collapsed='true'] .wavelyne-device-missing,
 .wavelyne-device-rack[data-collapsed='true'] .wavelyne-device-no-editor,
 .wavelyne-device-rack[data-collapsed='true'] .wavelyne-device-guess {
