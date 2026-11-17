@@ -62,6 +62,20 @@ const CEILING = 0;
 export function StaircaseChart({ view }: { view: StaircaseView }) {
   const { t } = useTranslation();
   const canvas = useRef<HTMLCanvasElement>(null);
+  // ⚠ The inks are the theme's, read as it draws: a theme change draws it again.
+  const [theme, setTheme] = useState(() => document.documentElement.getAttribute('data-theme'));
+  useEffect(() => {
+    const observer = new MutationObserver(() => {
+      setTheme(document.documentElement.getAttribute('data-theme'));
+    });
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
   useEffect(() => {
     const element = canvas.current;
     const ctx = element?.getContext('2d');
@@ -130,7 +144,7 @@ export function StaircaseChart({ view }: { view: StaircaseView }) {
         3,
       );
     }
-  }, [view]);
+  }, [view, theme]);
   return (
     <canvas
       ref={canvas}

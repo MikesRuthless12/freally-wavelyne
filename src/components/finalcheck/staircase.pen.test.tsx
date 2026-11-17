@@ -8,7 +8,7 @@
  * (the warning's ink where it misses its step). The target bands stay flat zones: they are what is
  * asked, not what was measured.
  */
-import { render } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import '../../i18n';
@@ -93,5 +93,17 @@ describe('⛔ the staircase, in the fleet’s pen', () => {
     expect(painted.gradients.length).toBeGreaterThan(0);
     // The line itself (two runs) and the two measured steps, each a kept, lit path.
     expect(painted.lit.filter((path) => path instanceof Path2D).length).toBeGreaterThanOrEqual(4);
+  });
+
+  it('⛔ draws again in the new theme’s inks when the theme changes', async () => {
+    const painted = recorder();
+    render(<StaircaseChart view={VIEW} />);
+    const before = painted.lit.length;
+    await act(async () => {
+      document.documentElement.setAttribute('data-theme', 'light');
+      await Promise.resolve();
+    });
+    expect(painted.lit.length).toBeGreaterThan(before);
+    document.documentElement.removeAttribute('data-theme');
   });
 });
