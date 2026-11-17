@@ -21,6 +21,20 @@ import { cleanup } from '@testing-library/react';
 
 import { TestResizeObserver, resetResizeObservers } from './resize';
 
+// ⚠ jsdom has no `Path2D`. A canvas painter that keeps its paths between frames (the fleet
+// kit's `paintWave`, the arrangement's waveforms) is handed one that remembers what it was made
+// of, `d`, for a test to read.
+if (typeof globalThis.Path2D === 'undefined') {
+  class TestPath2D {
+    readonly d: string;
+    constructor(made?: string | { readonly d: string }) {
+      this.d = typeof made === 'string' ? made : (made?.d ?? '');
+    }
+    addPath(): void {}
+  }
+  Object.defineProperty(globalThis, 'Path2D', { writable: true, value: TestPath2D });
+}
+
 Object.defineProperty(window, 'matchMedia', {
   writable: true,
   value: vi.fn((query: string) => ({

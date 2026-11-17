@@ -60,10 +60,13 @@ export interface LiveTake {
   readonly low: readonly number[];
   /** The loudest. */
   readonly high: readonly number[];
+  /** ⛔ TASK-679I: each bucket's loudness (its RMS), 0…255 over 0…1, lit inside the band. */
+  readonly rms?: readonly number[];
 }
 
 let low: number[] = [];
 let high: number[] = [];
+let rms: number[] = [];
 let take: LiveTake | null = null;
 /** How many pairs are finished: where the next read asks from. */
 let closed = 0;
@@ -97,8 +100,11 @@ export function takeIn(answer: TakeShape): void {
   if (answer.from > low.length) return;
   low.length = answer.from;
   high.length = answer.from;
+  rms.length = Math.min(rms.length, answer.from);
   for (const value of answer.low) low.push(value);
   for (const value of answer.high) high.push(value);
+  // ⚠ An older engine answers no loudness: then none is drawn, never one guessed.
+  for (const value of answer.rms ?? []) rms.push(value);
   closed = Math.min(answer.closed, low.length);
   take = {
     framesPerPeak: answer.framesPerPeak,
@@ -108,6 +114,7 @@ export function takeIn(answer: TakeShape): void {
     lengthTicks: answer.lengthTicks,
     low,
     high,
+    rms,
   };
   serial += 1;
   // ⚠ A canvas whose loop went to sleep paints the new shape on its next frame.
@@ -180,6 +187,7 @@ export function forgetTake(): void {
   lastLook = undefined;
   low = [];
   high = [];
+  rms = [];
   closed = 0;
   if (take !== null) {
     take = null;

@@ -3961,6 +3961,12 @@
       "tasks": ["TASK-679C"]
     },
     {
+      "id": "arrange.waveform-depth",
+      "name": "An audio clip's waveform, and a take's while it is recorded, is drawn in depth from the engine's three figures for each slice (its lowest sample, its highest and its loudness): the band between the extremes soft, the loudness lit from the centre line inside it, a fine lit edge along its top and foot, in the clip's colour; the audio editor draws the clip the same way",
+      "specs": [],
+      "tasks": ["TASK-679I"]
+    },
+    {
       "id": "devices.own-faces.pen",
       "name": "Every picture a stock device's own face draws (the EQ's curve and analyser, the compressors' transfer, key and history, the Limiter's loudness and waveform, Resonance's analyser, the band maps, the Shaper's curve, the Wavetable's table, envelopes, LFOs and filters, the rooms', the echo network's, the pitch and modulation pictures) is in the display's pen, as the look's are: its window the display's glass, every measured shape filled with the display's inks under a lit line in the family's accent, the spectra and levels a smooth curve through every measured point, the glow the dark theme's and none in the light",
       "specs": [],

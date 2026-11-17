@@ -25,6 +25,7 @@ import type { PatternOutline } from '../../bindings/PatternOutline';
 import type { Peaks } from '../../bindings/Peaks';
 import type { LiveTake } from '../../state/takeScope';
 import type { BarLine } from '../../lib/bars';
+import { paintWave, waveLayers } from '../../plot-kit/core/plot';
 
 import { hexOf, tickToX, type Row } from './layout';
 
@@ -61,6 +62,9 @@ export interface Palette {
   readonly trackGroup: string;
   /** ⚠ What a take being recorded is drawn in. Record is red everywhere. */
   readonly error: string;
+  /** ⛔ TASK-679I: the display's label tone, and how much a lit line glows (0 in the light). */
+  readonly displayLabel?: string;
+  readonly glow?: number;
 }
 
 /** Everything one frame draws. */
@@ -249,6 +253,10 @@ export function readPalette(element: Element): Palette {
     // cannot use `var()`, and `tokens.defined.test.ts` can only see the ones
     // written this way. See the note on `readPalette`.
     error: read('var(--color-error)'),
+    // ⛔ TASK-679I: the waveform's pen (the fleet kit's) — its label tone, and the theme's glow
+    // as a share (`--look-glow` is 55% in the dark theme and nothing in the light).
+    displayLabel: read('var(--color-display-label)'),
+    glow: (Number.parseFloat(style.getPropertyValue('--look-glow')) || 0) / 100,
   };
 }
 
@@ -483,6 +491,7 @@ function paintRecording(ctx: CanvasRenderingContext2D, frame: Frame): void {
     ctx.beginPath();
     ctx.rect(left, top, width, height);
     ctx.clip();
+    // ⚠ Not kept between frames: the take's arrays grow where they are.
     paintWaveform(
       ctx,
       shape,
@@ -492,6 +501,8 @@ function paintRecording(ctx: CanvasRenderingContext2D, frame: Frame): void {
       top + CLIP_HEADER + 1,
       inner,
       frame.palette.error,
+      frame.palette,
+      false,
     );
     ctx.restore();
   }
@@ -558,7 +569,7 @@ function paintContent(
   if (peaks === undefined) return;
   // ⛔ The TRUE rectangle, plus the canvas to rasterise inside. Passing `left`
   // and `width` here is the defect the owner reported on 2026-09-05.
-  paintWaveform(ctx, peaks, x0, x1, frame.width, y, inner, colour);
+  paintWaveform(ctx, peaks, x0, x1, frame.width, y, inner, colour, frame.palette, true);
 }
 
 /**
@@ -690,6 +701,8 @@ function paintWaveform(
   peaks: {
     readonly low: readonly number[];
     readonly high: readonly number[];
+    /** ⛔ TASK-679I: each bucket's loudness, 0…255 over 0…1; none from an older engine. */
+    readonly rms?: readonly number[];
     readonly frames: number;
   },
   x0: number,
@@ -698,6 +711,10 @@ function paintWaveform(
   top: number,
   height: number,
   colour: string,
+  palette: Palette,
+  // ⚠ Whether its paths may be kept between frames: a committed source's peaks never change
+  // where they are; a take's grow in place.
+  keep: boolean,
 ): void {
   const count = Math.min(peaks.low.length, peaks.high.length);
   if (count === 0 || peaks.frames === 0) return;
@@ -709,7 +726,6 @@ function paintWaveform(
 
   const middle = top + height / 2;
   const half = height / 2;
-  ctx.fillStyle = colour;
 
   // ⛔⛔ **KNOWN GAP: THE PEAK ARRAY IS ASSUMED TO SPAN THIS RECTANGLE EXACTLY.**
   //
@@ -750,26 +766,105 @@ function paintWaveform(
   // ⚠ …and where it ends. `ctx.clip()` in `paintClips` already stops the
   // overdraw; this stops the *iteration*, which is the part that costs a frame.
   const last = Math.min(columns, Math.ceil(canvasWidth - x0));
-  for (let column = first; column < last; column += 1) {
-    const from = Math.floor(column * perColumn);
-    const to = Math.max(from + 1, Math.floor((column + 1) * perColumn));
-    let low = 255;
-    let high = 0;
-    for (let at = from; at < to && at < count; at += 1) {
-      const l = peaks.low[at] ?? 128;
-      const h = peaks.high[at] ?? 128;
-      if (l < low) low = l;
-      if (h > high) high = h;
+  if (last <= first) return;
+
+  // ⛔⛔ **THE WAVEFORM IN DEPTH** — TASK-679I (the owner, 2026-11-16: *"the waveforms need to
+  // look ultra-realistic too though not just filled in lines"*): each column's band between its
+  // lowest and highest sample soft, its loudness (the engine's RMS) lit from the centre line, a
+  // fine lit edge along the band's top and its foot — the fleet kit's pen (`waveLayers`,
+  // `paintWave`), one point a column. ⚠ Kept between frames while nothing it is drawn from
+  // moves: a song playing repaints the canvas sixty times a second and parses no path.
+  const key = `${x0.toFixed(3)}|${x1.toFixed(3)}|${String(canvasWidth)}|${String(top)}|${String(height)}|${String(count)}`;
+  let paths = keep ? KEPT.get(peaks)?.get(key) : undefined;
+  if (paths === undefined) {
+    const loud = peaks.rms !== undefined && peaks.rms.length >= count ? peaks.rms : null;
+    const highs: number[] = [];
+    const lows: number[] = [];
+    const body: number[] | null = loud === null ? null : [];
+    for (let column = first; column < last; column += 1) {
+      const from = Math.floor(column * perColumn);
+      const to = Math.max(from + 1, Math.floor((column + 1) * perColumn));
+      let low = 255;
+      let high = 0;
+      let squares = 0;
+      let taken = 0;
+      for (let at = from; at < to && at < count; at += 1) {
+        const l = peaks.low[at] ?? 128;
+        const h = peaks.high[at] ?? 128;
+        if (l < low) low = l;
+        if (h > high) high = h;
+        if (loud !== null) {
+          const share = (loud[at] ?? 0) / 255;
+          squares += share * share;
+          taken += 1;
+        }
+      }
+      // ⚠ A column no peak falls in reads as silence: the line runs on through it.
+      if (high < low) {
+        low = 128;
+        high = 128;
+      }
+      highs.push(high / 127.5 - 1);
+      lows.push(low / 127.5 - 1);
+      body?.push(taken === 0 ? 0 : Math.sqrt(squares / taken));
     }
-    if (high < low) continue;
-    const top0 = middle - (high / 127.5 - 1) * half;
-    const bottom0 = middle - (low / 127.5 - 1) * half;
-    // ⛔ `x0`, not the clamped left: the column's place on the canvas has to be
-    // measured from where the clip really is, or the picture slides against the
-    // rectangle it is inside.
-    ctx.fillRect(x0 + column, top0, 1, Math.max(1, bottom0 - top0));
+    // ⛔ `x0`, not the clamped left: each column's place on the canvas is measured from where
+    // the clip really is, or the picture slides against the rectangle it is inside. A column's
+    // point stands at its middle; one column alone is drawn a pixel wide.
+    const alone = highs.length === 1;
+    if (alone) {
+      highs.push(highs[0] ?? 0);
+      lows.push(lows[0] ?? 0);
+      body?.push(body[0] ?? 0);
+    }
+    const layers = waveLayers(
+      highs,
+      lows,
+      alone ? x0 + first : x0 + first + 0.5,
+      alone ? 1 : highs.length - 1,
+      middle,
+      half,
+      { body },
+    );
+    const made = (d: string): Path2D | null => (d === '' ? null : new Path2D(d));
+    paths = {
+      peak: made(layers.peak),
+      body: made(layers.body),
+      top: made(layers.top),
+      foot: made(layers.foot),
+    };
+    if (keep) {
+      const kept = KEPT.get(peaks) ?? new Map<string, WavePaths>();
+      kept.set(key, paths);
+      // ⚠ A few places a source is drawn at (a clip and its copies, two zooms): the oldest go.
+      while (kept.size > KEEP_PLACES) {
+        const oldest = kept.keys().next().value;
+        if (oldest === undefined) break;
+        kept.delete(oldest);
+      }
+      KEPT.set(peaks, kept);
+    }
   }
+  paintWave(
+    ctx,
+    { accent: colour, label: palette.displayLabel ?? palette.textMuted, glow: palette.glow ?? 0 },
+    paths,
+    { top, foot: top + height, mid: middle, accent: colour },
+  );
 }
+
+/** A waveform's paths, kept for one place it is drawn at. */
+interface WavePaths {
+  readonly peak: Path2D | null;
+  readonly body: Path2D | null;
+  readonly top: Path2D | null;
+  readonly foot: Path2D | null;
+}
+
+/** ⚠ Each source's peaks' paths, by the place they were drawn at: gone with the peaks. */
+const KEPT = new WeakMap<object, Map<string, WavePaths>>();
+/** How many places one source's paths are kept for. */
+const KEEP_PLACES = 6;
 
 /** The fades, drawn as the triangles a producer drags. */
 function paintFades(

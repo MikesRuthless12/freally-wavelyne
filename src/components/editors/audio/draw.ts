@@ -13,6 +13,7 @@ import type { AudioEditorView } from '../../../bindings/AudioEditorView';
 import type { EditorGainPoint } from '../../../bindings/EditorGainPoint';
 import type { Peaks } from '../../../bindings/Peaks';
 import type { WaveWindow } from '../../../bindings/WaveWindow';
+import { paintWave as paintLayers, waveLayers } from '../../../plot-kit/core/plot';
 import type { Palette } from '../../arrangement/draw';
 
 import { mergeByTick, type Span } from '../ticks';
@@ -143,7 +144,9 @@ function paintSamples(paint: WavePaint): void {
   const { ctx, width, height, colours, view, layout, window: read, peaks } = paint;
   const middle = height * WAVE_SHARE * 0.5;
   const reach = middle - 2;
-  ctx.fillStyle = colours.textMuted;
+  const highs: number[] = [];
+  const lows: number[] = [];
+  let body: number[] | null = null;
 
   if (read !== undefined && read.low.length > 0) {
     const columns = read.low.length;
@@ -153,30 +156,39 @@ function paintSamples(paint: WavePaint): void {
       // rule the peak path below follows, so the two zooms draw one clip.
       const column = view.reversed ? width - 1 - x : x;
       const at = Math.floor((column / width) * columns);
-      const low = read.low[at] ?? 0;
-      const high = read.high[at] ?? 0;
-      const top = middle - high * reach;
-      const bottom = middle - low * reach;
-      ctx.fillRect(x, Math.min(top, bottom), 1, Math.max(1, Math.abs(bottom - top)));
+      highs.push(read.high[at] ?? 0);
+      lows.push(read.low[at] ?? 0);
     }
-    return;
+  } else {
+    if (peaks === undefined || peaks.low.length === 0) return;
+    const perPeak = Math.max(1, peaks.framesPerPeak);
+    // ⛔ TASK-679I: each bucket's loudness, where the engine measured it.
+    const loud = peaks.rms.length >= peaks.low.length ? peaks.rms : null;
+    body = loud === null ? null : [];
+    for (let x = 0; x < width; x += 1) {
+      // ⚠ Reversed reads the buckets backwards, so what is drawn is what plays. A
+      // waveform that disagreed with the sound would be worse than none.
+      const tick = view.reversed
+        ? view.lengthTicks - (layout.scrollTicks + ((x + 0.5) / width) * layout.shownTicks)
+        : layout.scrollTicks + ((x + 0.5) / width) * layout.shownTicks;
+      const bucket = Math.floor(tickToFrame(tick, view) / perPeak);
+      highs.push(((peaks.high[bucket] ?? 128) - 128) / 127);
+      lows.push(((peaks.low[bucket] ?? 128) - 128) / 127);
+      body?.push((loud?.[bucket] ?? 0) / 255);
+    }
   }
-
-  if (peaks === undefined || peaks.low.length === 0) return;
-  const perPeak = Math.max(1, peaks.framesPerPeak);
-  for (let x = 0; x < width; x += 1) {
-    // ⚠ Reversed reads the buckets backwards, so what is drawn is what plays. A
-    // waveform that disagreed with the sound would be worse than none.
-    const tick = view.reversed
-      ? view.lengthTicks - (layout.scrollTicks + ((x + 0.5) / width) * layout.shownTicks)
-      : layout.scrollTicks + ((x + 0.5) / width) * layout.shownTicks;
-    const bucket = Math.floor(tickToFrame(tick, view) / perPeak);
-    const low = peaks.low[bucket] ?? 128;
-    const high = peaks.high[bucket] ?? 128;
-    const top = middle - ((high - 128) / 127) * reach;
-    const bottom = middle - ((low - 128) / 127) * reach;
-    ctx.fillRect(x, Math.min(top, bottom), 1, Math.max(1, Math.abs(bottom - top)));
-  }
+  // ⛔⛔ TASK-679I (the owner, 2026-11-16: *"the waveforms need to look ultra-realistic too
+  // though not just filled in lines"*): the clip's waveform in depth, the fleet kit's pen — the
+  // band between each column's lowest and highest sample soft, its loudness lit from the centre
+  // line where the engine measured it, a fine lit edge along its top and its foot. One point a
+  // column, at its middle.
+  if (highs.length < 2) return;
+  paintLayers(
+    ctx,
+    { accent: colours.primaryInk, label: colours.textMuted, glow: colours.glow ?? 0 },
+    waveLayers(highs, lows, 0.5, highs.length - 1, middle, reach, { body }),
+    { top: middle - reach, foot: middle + reach, mid: middle, accent: colours.primaryInk },
+  );
 }
 
 /**

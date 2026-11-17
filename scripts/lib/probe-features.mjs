@@ -158,6 +158,14 @@ export const FEATURE_PROBES = [
     ran: null,
   },
   {
+    file: 'arrange-waveform-depth.mjs',
+    ids: ['arrange.waveform-depth'],
+    task: 'TASK-679I',
+    what: "An audio clip's peaks carry each slice's loudness beside its extremes, within them, loud where the sound is and quiet where it has died away: what its waveform in depth is drawn from",
+    runs: [['run']],
+    ran: null,
+  },
+  {
     file: 'devices-own-pictures.mjs',
     ids: ['devices.own-faces.pen'],
     task: 'TASK-679I',

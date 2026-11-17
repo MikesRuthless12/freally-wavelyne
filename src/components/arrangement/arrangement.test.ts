@@ -417,6 +417,9 @@ function recorder(): { ctx: CanvasRenderingContext2D; recorded: Recorded } {
     lineTo: () => recorded.calls.push('lineTo'),
     closePath: () => recorded.calls.push('closePath'),
     fill: () => recorded.calls.push('fill'),
+    // ⛔ TASK-679I: a waveform is the fleet kit's paths (its band filled, its edges stroked).
+    stroke: () => recorded.calls.push('stroke'),
+    createLinearGradient: () => ({ addColorStop: () => undefined }),
     rect: () => recorded.calls.push('rect'),
     clip: () => recorded.calls.push('clip'),
     setLineDash: () => recorded.calls.push('setLineDash'),
@@ -590,7 +593,42 @@ describe('painting clips', () => {
         },
       }),
     );
-    expect(recorded.fills.length).toBeGreaterThan(bare.recorded.fills.length);
+    // ⛔ TASK-679I: drawn in depth by the kit's pen, its band filled and its top and foot
+    // stroked, lit: three more paths than the bare clip's frame.
+    const count = (calls: string[], name: string) => calls.filter((call) => call === name).length;
+    expect(count(recorded.calls, 'fill')).toBeGreaterThan(count(bare.recorded.calls, 'fill'));
+    expect(count(recorded.calls, 'stroke') - count(bare.recorded.calls, 'stroke')).toBe(2);
+  });
+
+  it('⛔ lights the loudness the engine measured inside the band, and none it did not', () => {
+    // ⛔ TASK-679I: the waveform in depth — the band soft, the loudness (each bucket's RMS) lit
+    // inside it. ⚠ With no loudness measured (an older engine's peaks) the band is drawn alone:
+    // the kit draws no loudness nobody measured.
+    const audio = clip({ id: 'wave', content: 'audio', sourceId: 'take-1' });
+    const fills = (rms: number[]) => {
+      const { ctx, recorded } = recorder();
+      paint(
+        ctx,
+        frame({
+          clips: [audio],
+          peaks: {
+            'take-1': {
+              framesPerPeak: 512,
+              frames: 48_000,
+              channels: 1,
+              sampleRate: 48_000,
+              low: [0, 40, 80, 120],
+              high: [255, 200, 160, 140],
+              rms,
+              truncated: false,
+              sha256: [],
+            },
+          },
+        }),
+      );
+      return recorded.calls.filter((call) => call === 'fill').length;
+    };
+    expect(fills([200, 150, 90, 40]) - fills([])).toBe(1);
   });
 });
 

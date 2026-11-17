@@ -23,6 +23,7 @@ import { describe, expect, it } from 'vitest';
 import type { ArrangementClip } from '../../bindings/ArrangementClip';
 import type { ArrangementTrack } from '../../bindings/ArrangementTrack';
 import type { Peaks } from '../../bindings/Peaks';
+import { WAVE_LOOK, withAlpha } from '../../plot-kit/core/plot';
 import type { LiveTake } from '../../state/takeScope';
 
 import { paint, type Frame, type Palette } from './draw';
@@ -129,6 +130,8 @@ const RAMP: Peaks = {
 interface Recorded {
   readonly calls: string[];
   readonly fills: Array<{ style: string; x: number; y: number; w: number; h: number }>;
+  /** ⛔ TASK-679I: every path stroked, with the style it was stroked in. */
+  readonly strokes: Array<{ style: string; d: string }>;
 }
 
 /**
@@ -141,8 +144,9 @@ interface Recorded {
  * *"rasterises a canvas-width of columns"* below have teeth.
  */
 function recorder(): { ctx: CanvasRenderingContext2D; recorded: Recorded } {
-  const recorded: Recorded = { calls: [], fills: [] };
+  const recorded: Recorded = { calls: [], fills: [], strokes: [] };
   let fillStyle = '';
+  let strokeStyle = '';
   const ctx = {
     get fillStyle() {
       return fillStyle;
@@ -150,8 +154,22 @@ function recorder(): { ctx: CanvasRenderingContext2D; recorded: Recorded } {
     set fillStyle(value: string) {
       fillStyle = value;
     },
-    strokeStyle: '',
+    get strokeStyle() {
+      return strokeStyle;
+    },
+    set strokeStyle(value: string) {
+      strokeStyle = value;
+    },
     lineWidth: 1,
+    shadowBlur: 0,
+    shadowColor: '',
+    lineJoin: '',
+    lineCap: '',
+    createLinearGradient: () => ({ addColorStop: () => undefined }),
+    stroke: (path?: { d?: string }) => {
+      recorded.calls.push('stroke');
+      recorded.strokes.push({ style: strokeStyle, d: path?.d ?? '' });
+    },
     globalAlpha: 1,
     font: '',
     textBaseline: '',
@@ -229,7 +247,45 @@ function frame(overrides: Partial<Frame> = {}): Frame {
  * column is exactly 1.
  */
 function waveformColumns(recorded: Recorded): Recorded['fills'] {
-  return recorded.fills.filter((call) => call.style === CLIP_COLOUR && call.w === 1);
+  return columnsOf(recorded, CLIP_COLOUR);
+}
+
+/** `M x y L x y …`, as `waveLayers` writes an edge, as its points. */
+function pointsOf(d: string): Array<{ x: number; y: number }> {
+  return [...d.matchAll(/[ML]\s*(-?[\d.]+)\s+(-?[\d.]+)/g)].map((match) => ({
+    x: Number(match[1]),
+    y: Number(match[2]),
+  }));
+}
+
+/**
+ * ⛔ TASK-679I: **the waveform's columns, read off its two lit edges** — the fleet kit's pen
+ * draws a waveform as the band between each column's lowest and highest sample, its top and
+ * foot each a lit line with one point a column at the column's middle. A column is where its
+ * point stands (less the half pixel) and as tall as the band there; ⚠ silence, a band a hair
+ * thick, reads as the one pixel the old columns were floored at. Edges are told by their
+ * colour, the wave's own lit edge (`WAVE_LOOK.played.edge` of it).
+ */
+function columnsOf(recorded: Recorded, colour: string): Recorded['fills'] {
+  const lit = withAlpha(colour, WAVE_LOOK.played.edge);
+  const edges = recorded.strokes.filter((call) => call.style === lit);
+  const out: Recorded['fills'] = [];
+  for (let at = 0; at + 1 < edges.length; at += 2) {
+    const top = pointsOf(edges[at]?.d ?? '');
+    const foot = pointsOf(edges[at + 1]?.d ?? '');
+    top.forEach((point, index) => {
+      const under = foot[index];
+      if (under === undefined) return;
+      out.push({
+        style: colour,
+        x: point.x - 0.5,
+        y: point.y,
+        w: 1,
+        h: Math.max(1, under.y - point.y),
+      });
+    });
+  }
+  return out;
 }
 
 /** The height of the column drawn at canvas `x`, or `undefined` if none was. */
@@ -298,7 +354,7 @@ function paintedTake(
  * `gridBeat` — neither of which this frame has any of.
  */
 function takeColumns(recorded: Recorded): Recorded['fills'] {
-  return recorded.fills.filter((call) => call.style === PALETTE.error && call.w === 1);
+  return columnsOf(recorded, PALETTE.error);
 }
 
 /**
