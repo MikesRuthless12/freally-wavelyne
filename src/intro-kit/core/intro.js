@@ -21,11 +21,24 @@ export const LEAVE_MS = 420;
 /** Reduced motion: the still, this long, silent. */
 export const STILL_MS = 900;
 
-const VERTEX_FULL = `#version 300 es
+/**
+ * The face pass: the picture's own coordinates, y down from its top. ⚠ Its top row is written at
+ * the framebuffer's top (the texture's t = 1); the card reads it so.
+ */
+const VERTEX_FACE = `#version 300 es
 in vec2 aPos;
 out vec2 vUv;
 void main() {
   vUv = vec2(aPos.x * 0.5 + 0.5, 0.5 - aPos.y * 0.5);
+  gl_Position = vec4(aPos, 0.0, 1.0);
+}`;
+
+/** Texture to texture (bloom, the last pass): the framebuffer's own coordinates, nothing flipped. */
+const VERTEX_FULL = `#version 300 es
+in vec2 aPos;
+out vec2 vUv;
+void main() {
+  vUv = aPos * 0.5 + 0.5;
   gl_Position = vec4(aPos, 0.0, 1.0);
 }`;
 
@@ -64,7 +77,8 @@ uniform float uSweep;
 uniform float uEdge;
 out vec4 outColor;
 void main() {
-  vec4 c = texture(uFaceTex, vUv);
+  // ⚠ The face's top row is at the top of its framebuffer (t = 1).
+  vec4 c = texture(uFaceTex, vec2(vUv.x, 1.0 - vUv.y));
   // the light sweeping across: a soft diagonal band, only where the picture is
   float band = vUv.x * 0.8 + vUv.y * 0.6 - uSweep;
   float sweep = exp(-band * band * 90.0) * step(-1.0, uSweep);
@@ -107,11 +121,12 @@ in vec2 vUv;
 uniform sampler2D uBase;
 uniform sampler2D uBloomA;
 uniform sampler2D uBloomB;
+uniform sampler2D uBloomC;
 uniform float uBloom;
 out vec4 outColor;
 void main() {
   vec4 base = texture(uBase, vUv);
-  vec4 glow = (texture(uBloomA, vUv) * 0.6 + texture(uBloomB, vUv) * 0.9) * uBloom;
+  vec4 glow = (texture(uBloomA, vUv) * 0.35 + texture(uBloomB, vUv) * 0.5 + texture(uBloomC, vUv) * 0.6) * uBloom;
   // premultiplied: light added where the picture is not makes its own alpha
   vec3 rgb = base.rgb + glow.rgb;
   float a = clamp(max(base.a, max(rgb.r, max(rgb.g, rgb.b)) * 0.9), 0.0, 1.0);
@@ -279,7 +294,7 @@ export function createIntro(canvas, scene, image, { pixelRatio = globalThis.devi
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
 
-  const faceProgram = program(gl, VERTEX_FULL, scene.shader);
+  const faceProgram = program(gl, VERTEX_FACE, scene.shader);
   const cardProgram = program(gl, VERTEX_CARD, FRAGMENT_CARD);
   const brightProgram = program(gl, VERTEX_FULL, FRAGMENT_BRIGHT);
   const blurProgram = program(gl, VERTEX_FULL, FRAGMENT_BLUR);
@@ -292,6 +307,8 @@ export function createIntro(canvas, scene, image, { pixelRatio = globalThis.devi
   const halfB = target(gl, W >> 1, H >> 1);
   const quarterA = target(gl, W >> 2, H >> 2);
   const quarterB = target(gl, W >> 2, H >> 2);
+  const eighthA = target(gl, W >> 3, H >> 3);
+  const eighthB = target(gl, W >> 3, H >> 3);
 
   const full = (made) => {
     gl.useProgram(made.program);
@@ -389,12 +406,18 @@ export function createIntro(canvas, scene, image, { pixelRatio = globalThis.devi
       setUniforms(gl, blurProgram, { uTex: 0, uStep: [dx / size[0], dy / size[1]] });
       full(blurProgram);
     };
-    blur(halfA, halfB, 1.5, 0, [halfA.width, halfA.height]);
-    blur(halfB, halfA, 0, 1.5, [halfA.width, halfA.height]);
-    blur(halfA, quarterA, 2, 0, [halfA.width, halfA.height]);
-    blur(quarterA, quarterB, 0, 2, [quarterA.width, quarterA.height]);
-    blur(quarterB, quarterA, 2.5, 0, [quarterA.width, quarterA.height]);
-    blur(quarterA, quarterB, 0, 2.5, [quarterA.width, quarterA.height]);
+    // ⚠ Small, even steps at each level: wide steps print copies of a bright shape beside it
+    // (found 2026-11-17: a second F beside the F), not a glow.
+    blur(halfA, halfB, 1, 0, [halfA.width, halfA.height]);
+    blur(halfB, halfA, 0, 1, [halfA.width, halfA.height]);
+    blur(halfA, quarterA, 1, 0, [halfA.width, halfA.height]);
+    blur(quarterA, quarterB, 0, 1, [quarterA.width, quarterA.height]);
+    blur(quarterB, quarterA, 1, 0, [quarterA.width, quarterA.height]);
+    blur(quarterA, quarterB, 0, 1, [quarterA.width, quarterA.height]);
+    blur(quarterB, eighthA, 1, 0, [quarterA.width, quarterA.height]);
+    blur(eighthA, eighthB, 0, 1, [eighthA.width, eighthA.height]);
+    blur(eighthB, eighthA, 1, 0, [eighthA.width, eighthA.height]);
+    blur(eighthA, eighthB, 0, 1, [eighthA.width, eighthA.height]);
     into(combineProgram, null);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
@@ -402,7 +425,14 @@ export function createIntro(canvas, scene, image, { pixelRatio = globalThis.devi
     bind(0, sceneTarget.texture);
     bind(1, halfA.texture);
     bind(2, quarterB.texture);
-    setUniforms(gl, combineProgram, { uBase: 0, uBloomA: 1, uBloomB: 2, uBloom: frame.bloom ?? 0.6 });
+    bind(3, eighthB.texture);
+    setUniforms(gl, combineProgram, {
+      uBase: 0,
+      uBloomA: 1,
+      uBloomB: 2,
+      uBloomC: 3,
+      uBloom: frame.bloom ?? 0.4,
+    });
     full(combineProgram);
   }
 

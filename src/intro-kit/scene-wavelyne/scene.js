@@ -228,7 +228,7 @@ void main() {
   // 6. the neon breathes with the 808 and flashes on the crash
   vec3 col = c.rgb / max(c.a, 0.001);
   float neon = smoothstep(0.42, 0.8, col.g) * step(col.r * 1.12, col.g) * step(col.b * 1.6, col.g);
-  c.rgb = min(c.rgb + c.rgb * neon * (0.5 * uLow + 0.85 * uFlash), vec3(c.a));
+  c.rgb = min(c.rgb + c.rgb * neon * (0.3 * uLow + 0.5 * uFlash), vec3(c.a));
   outColor = c;
 }`;
 
@@ -274,7 +274,7 @@ export function wavelyneScene(music, { canvas = 560, fit = 0.84 } = {}) {
     };
   });
 
-  const PUSH = [0.5, 0.66];
+  const PUSH = [0.5, 0.72];
   const camera = (ms) => {
     const inStart = at(0) - 60;
     const inEnd = at(1.1);
@@ -289,8 +289,8 @@ export function wavelyneScene(music, { canvas = 560, fit = 0.84 } = {}) {
     const reveal = ease(ms / 420);
     return {
       focus: [lerp(0.5, PUSH[0], x) + sway + across, lerp(0.5, PUSH[1], x)],
-      scale: lerp(0.95, 1, reveal) * lerp(1, 1.42, x) * (1 + bump),
-      tilt: 0.16 * x,
+      scale: lerp(0.95, 1, reveal) * lerp(1, 1.25, x) * (1 + bump),
+      tilt: 0.1 * x,
       opacity: reveal,
       edge: x > 0.01 ? 0.07 : 0,
     };
@@ -350,8 +350,8 @@ export function wavelyneScene(music, { canvas = 560, fit = 0.84 } = {}) {
         sparks,
         camera: camera(ms),
         sweep: ms < 900 ? sweepIn : sweepOut,
-        bloom: 0.55 + 0.5 * lowNow + 0.9 * flash + 0.15 * clapNow,
-        bloomThreshold: 0.6 - 0.12 * flash,
+        bloom: 0.28 + 0.22 * lowNow + 0.45 * flash + 0.08 * clapNow,
+        bloomThreshold: 0.74 - 0.08 * flash,
       };
     },
   };
