@@ -768,6 +768,11 @@ pub struct TakeShape {
     /// The loudest sample in each bucket.
     #[ts(type = "number[]")]
     pub high: Vec<u8>,
+    /// ⛔ Each bucket's loudness (its RMS), as 0…255 over 0.0…1.0 — TASK-679I:
+    /// what the clip's waveform in depth lights inside its band, the same as the
+    /// finished clip's ([`wavelyne_explorer::peaks::Peaks::rms`]).
+    #[ts(type = "number[]")]
+    pub rms: Vec<u8>,
 }
 
 /// ⛔⛔ **ONE OF THIS MACHINE'S SAMPLE PACKS, AND WHETHER THE ROOM ALSO HAS IT**

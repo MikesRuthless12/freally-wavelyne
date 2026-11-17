@@ -300,6 +300,7 @@ mod tests {
             sample_rate: 48_000,
             low: vec![marker],
             high: vec![255 - marker],
+            rms: vec![marker],
             truncated: false,
             sha256: Vec::new(),
         }

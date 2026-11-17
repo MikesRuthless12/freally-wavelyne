@@ -115,6 +115,16 @@ pub struct Peaks {
     /// The loudest sample in each bucket.
     #[ts(type = "number[]")]
     pub high: Vec<u8>,
+    /// ⛔ **Each bucket's loudness: the RMS of its samples**, as 0…255 over
+    /// 0.0…1.0 — TASK-679I (the owner, 2026-11-16: *"the waveforms need to look
+    /// ultra-realistic too though not just filled in lines"*). What the eye reads
+    /// as a sound's weight, drawn inside the band between [`Self::low`] and
+    /// [`Self::high`] (the fleet kit's waveform in depth). ⚠ Empty from a sender
+    /// that never measured it (an older peer in a room): then no loudness is
+    /// drawn, never one guessed from the extremes.
+    #[serde(default)]
+    #[ts(type = "number[]")]
+    pub rms: Vec<u8>,
     /// ⚠ Whether the scan stopped at [`MAX_PEAKS`]. Said out loud rather than
     /// drawing a shorter waveform as if that were the whole file.
     pub truncated: bool,
@@ -444,12 +454,27 @@ fn read_data(
 pub struct Fold {
     low: Vec<u8>,
     high: Vec<u8>,
-    /// The bucket still filling: how many frames it holds, and their extremes.
+    rms: Vec<u8>,
+    /// The bucket still filling: how many frames it holds, their extremes, and
+    /// the sum of their squares (its loudness).
     bucket_frames: u32,
     bucket_low: f32,
     bucket_high: f32,
+    bucket_squares: f64,
     /// Every frame taken.
     frames: u64,
+}
+
+/// ⛔ **What a fold answers**: each bucket's quietest and loudest sample and its
+/// loudness, from where it was asked, the bucket still filling as the last of each.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Slices {
+    /// The quietest sample in each bucket, as 0…255 over −1.0…1.0.
+    pub low: Vec<u8>,
+    /// The loudest sample in each bucket.
+    pub high: Vec<u8>,
+    /// Each bucket's RMS, as 0…255 over 0.0…1.0.
+    pub rms: Vec<u8>,
 }
 
 impl Default for Fold {
@@ -465,9 +490,11 @@ impl Fold {
         Self {
             low: Vec::new(),
             high: Vec::new(),
+            rms: Vec::new(),
             bucket_frames: 0,
             bucket_low: f32::MAX,
             bucket_high: f32::MIN,
+            bucket_squares: 0.0,
             frames: 0,
         }
     }
@@ -486,14 +513,20 @@ impl Fold {
         let mixed = if mixed.is_finite() { mixed } else { 0.0 };
         self.bucket_low = self.bucket_low.min(mixed);
         self.bucket_high = self.bucket_high.max(mixed);
+        // ⚠ The square of the sample as it is drawn: past full scale it is held
+        // there, as the extremes are.
+        let held = f64::from(mixed.clamp(-1.0, 1.0));
+        self.bucket_squares += held * held;
         self.bucket_frames += 1;
         self.frames += 1;
         if self.bucket_frames >= PEAK_FRAMES {
             self.low.push(encode(self.bucket_low));
             self.high.push(encode(self.bucket_high));
+            self.rms.push(self.bucket_loudness());
             self.bucket_frames = 0;
             self.bucket_low = f32::MAX;
             self.bucket_high = f32::MIN;
+            self.bucket_squares = 0.0;
         }
         self.low.len() < MAX_PEAKS
     }
@@ -512,21 +545,32 @@ impl Fold {
         self.low.len()
     }
 
-    /// ⛔ **The pairs from `from` on, `(low, high)`, the bucket still filling as
-    /// the last** — the tail [`scan`] draws for a file that ends inside a
-    /// bucket, so a take shorter than one bucket is still a shape. ⚠ That last
-    /// pair is provisional: a reader keeps the [`Self::closed`] ones and asks
-    /// again from there.
+    /// ⛔ **The buckets from `from` on, the one still filling as the last** —
+    /// the tail [`scan`] draws for a file that ends inside a bucket, so a take
+    /// shorter than one bucket is still a shape. ⚠ That last one is provisional:
+    /// a reader keeps the [`Self::closed`] ones and asks again from there.
     #[must_use]
-    pub fn since(&self, from: usize) -> (Vec<u8>, Vec<u8>) {
+    pub fn since(&self, from: usize) -> Slices {
         let from = from.min(self.low.len());
-        let mut low = self.low[from..].to_vec();
-        let mut high = self.high[from..].to_vec();
+        let mut slices = Slices {
+            low: self.low[from..].to_vec(),
+            high: self.high[from..].to_vec(),
+            rms: self.rms[from..].to_vec(),
+        };
         if self.bucket_frames > 0 && self.low.len() < MAX_PEAKS {
-            low.push(encode(self.bucket_low));
-            high.push(encode(self.bucket_high));
+            slices.low.push(encode(self.bucket_low));
+            slices.high.push(encode(self.bucket_high));
+            slices.rms.push(self.bucket_loudness());
         }
-        (low, high)
+        slices
+    }
+
+    /// The bucket still filling's loudness: the root of its squares' mean.
+    fn bucket_loudness(&self) -> u8 {
+        if self.bucket_frames == 0 {
+            return 0;
+        }
+        encode_loudness((self.bucket_squares / f64::from(self.bucket_frames)).sqrt())
     }
 }
 
@@ -575,7 +619,7 @@ pub fn scan(path: impl AsRef<Path>) -> Result<Peaks, PeakError> {
 
     // ⚠ With the tail. Without it the last fraction of a bucket is dropped, and
     // a clip shorter than one bucket draws as nothing at all.
-    let (low, high) = fold.since(0);
+    let Slices { low, high, rms } = fold.since(0);
 
     Ok(Peaks {
         frames_per_peak: PEAK_FRAMES,
@@ -584,6 +628,7 @@ pub fn scan(path: impl AsRef<Path>) -> Result<Peaks, PeakError> {
         sample_rate: spec.sample_rate,
         low,
         high,
+        rms,
         truncated,
         // ⛔ Only when the whole of the data was read. See the field.
         sha256: hash.map(|hash| hash.to_vec()).unwrap_or_default(),
@@ -611,6 +656,21 @@ fn encode(value: f32) -> u8 {
 #[must_use]
 pub fn decode_peak(byte: u8) -> f32 {
     f32::from(byte) / 127.5 - 1.0
+}
+
+/// A loudness (an RMS, 0.0…1.0) as 0…255. ⚠ Silence is 0 here, not the middle:
+/// a loudness has no sign.
+fn encode_loudness(value: f64) -> u8 {
+    if !value.is_finite() {
+        return 0;
+    }
+    (value.clamp(0.0, 1.0) * 255.0).round() as u8
+}
+
+/// The other direction: a bucket's loudness, 0.0…1.0.
+#[must_use]
+pub fn decode_loudness(byte: u8) -> f32 {
+    f32::from(byte) / 255.0
 }
 
 /// One sample, whatever shape it was stored in.
@@ -886,10 +946,14 @@ mod tests {
         }
         assert_eq!(fold.frames(), frames as u64);
         assert_eq!(fold.closed(), 3, "three whole buckets are finished");
-        let (low, high) = fold.since(0);
-        assert_eq!(low, scanned.low, "⛔ the live fold and the scan part");
-        assert_eq!(high, scanned.high);
-        assert_eq!(low.len(), 4, "and the half bucket is its tail");
+        let slices = fold.since(0);
+        assert_eq!(
+            slices.low, scanned.low,
+            "⛔ the live fold and the scan part"
+        );
+        assert_eq!(slices.high, scanned.high);
+        assert_eq!(slices.rms, scanned.rms, "⛔ and so does the loudness");
+        assert_eq!(slices.low.len(), 4, "and the half bucket is its tail");
         let _ = std::fs::remove_file(&path);
     }
 
@@ -898,9 +962,10 @@ mod tests {
     #[test]
     fn a_fold_answers_from_where_it_is_asked_with_the_open_bucket_last() {
         let mut fold = Fold::new();
+        let pairs = |slices: Slices| (slices.low, slices.high);
         assert_eq!(
             fold.since(0),
-            (Vec::new(), Vec::new()),
+            Slices::default(),
             "nothing taken, nothing drawn"
         );
         for _ in 0..10 {
@@ -908,22 +973,97 @@ mod tests {
         }
         // ⚠ Ten frames: no bucket is finished, and the take is already a shape.
         assert_eq!(fold.closed(), 0);
-        assert_eq!(fold.since(0), (vec![encode(0.25)], vec![encode(0.25)]));
+        assert_eq!(
+            pairs(fold.since(0)),
+            (vec![encode(0.25)], vec![encode(0.25)])
+        );
+        assert_eq!(fold.since(0).rms, vec![encode_loudness(0.25)]);
         for _ in 0..PEAK_FRAMES {
             fold.push(-0.5);
         }
         assert_eq!(fold.closed(), 1);
         // The first bucket closed with both levels in it; ten frames of the second are open.
         assert_eq!(
-            fold.since(0),
+            pairs(fold.since(0)),
             (
                 vec![encode(-0.5), encode(-0.5)],
                 vec![encode(0.25), encode(-0.5)]
             )
         );
-        assert_eq!(fold.since(1), (vec![encode(-0.5)], vec![encode(-0.5)]));
+        assert_eq!(
+            pairs(fold.since(1)),
+            (vec![encode(-0.5)], vec![encode(-0.5)])
+        );
         // ⚠ Asked from past the end, it answers the open bucket alone.
-        assert_eq!(fold.since(99), (vec![encode(-0.5)], vec![encode(-0.5)]));
+        assert_eq!(
+            pairs(fold.since(99)),
+            (vec![encode(-0.5)], vec![encode(-0.5)])
+        );
+        assert_eq!(fold.since(99).rms, vec![encode_loudness(0.5)]);
+    }
+
+    /// ⛔⛔ TASK-679I: **each bucket carries its loudness beside its extremes** — the root of
+    /// its samples' mean square, not a guess from the peaks. A sine and a square of one peak
+    /// have the same extremes and different weights, and the picture must tell them apart.
+    #[test]
+    fn a_bucket_carries_its_loudness_beside_its_extremes() {
+        let path = temp("loudness.wav");
+        let bucket = PEAK_FRAMES as usize;
+        let mut samples = Vec::with_capacity(bucket * 3);
+        // A sine of peak 0.5 over a whole number of cycles: RMS 0.5 / √2.
+        for at in 0..bucket {
+            let phase = std::f32::consts::TAU * 8.0 * at as f32 / bucket as f32;
+            samples.push(0.5 * phase.sin());
+        }
+        // A square of the same peak: RMS 0.5.
+        for at in 0..bucket {
+            samples.push(if at % 2 == 0 { 0.5 } else { -0.5 });
+        }
+        // Silence: no loudness at all (not the middle: a loudness has no sign).
+        samples.extend(std::iter::repeat_n(0.0, bucket));
+        write_wav(&path, 1, 48_000, &samples);
+        let peaks = scan(&path).expect("scans");
+        assert_eq!(peaks.rms.len(), peaks.len(), "one loudness for each pair");
+        let loud = |at: usize| decode_loudness(peaks.rms[at]);
+        assert!(
+            (loud(0) - 0.5 / 2_f32.sqrt()).abs() < 0.01,
+            "the sine: {}",
+            loud(0)
+        );
+        assert!((loud(1) - 0.5).abs() < 0.01, "the square: {}", loud(1));
+        assert_eq!(peaks.rms[2], 0, "silence weighs nothing");
+        // ⚠ The same extremes, told apart by their weight.
+        assert_eq!(peaks.high[0], peaks.high[1]);
+        assert!(peaks.rms[1] > peaks.rms[0]);
+        let _ = std::fs::remove_file(&path);
+    }
+
+    /// ⛔ A loudness never reaches past the band it is drawn inside: a bucket's RMS is at most
+    /// its largest magnitude, past full scale and with a non-finite sample in it.
+    #[test]
+    fn a_loudness_is_never_more_than_its_bucket_s_extremes() {
+        let mut fold = Fold::new();
+        for at in 0..PEAK_FRAMES * 3 {
+            let sample = match at % 5 {
+                0 => 4.0,
+                1 => f32::NAN,
+                2 => -0.3,
+                3 => 0.7,
+                _ => f32::NEG_INFINITY,
+            };
+            fold.push(sample);
+        }
+        let slices = fold.since(0);
+        for (at, &loudness) in slices.rms.iter().enumerate() {
+            let most = decode_peak(slices.high[at])
+                .abs()
+                .max(decode_peak(slices.low[at]).abs());
+            assert!(
+                decode_loudness(loudness) <= most + 0.01,
+                "bucket {at}: loudness {} past {most}",
+                decode_loudness(loudness)
+            );
+        }
     }
 
     #[test]
@@ -941,6 +1081,7 @@ mod tests {
         for bucket in 0..peaks.len() {
             assert_eq!(peaks.high[bucket], 255);
             assert_eq!(peaks.low[bucket], 0);
+            assert_eq!(peaks.rms[bucket], 255, "a full-scale square is all weight");
         }
         assert!(!peaks.truncated);
         assert_eq!(peaks.sha256.len(), 32);

@@ -116,6 +116,7 @@ function shape(high: number[]): TakeShape {
     from: 0,
     low: high.map((value) => 255 - value),
     high,
+    rms: [],
   };
 }
 

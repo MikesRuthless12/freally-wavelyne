@@ -583,6 +583,7 @@ describe('painting clips', () => {
             sampleRate: 48_000,
             low: [0, 40, 80, 120],
             high: [255, 200, 160, 140],
+            rms: [],
             truncated: false,
             sha256: [],
           },

@@ -120,6 +120,7 @@ const RAMP: Peaks = {
   sampleRate: 48_000,
   low: Array.from({ length: PEAK_COUNT }, (_, at) => 128 - amplitudeAt(at)),
   high: Array.from({ length: PEAK_COUNT }, (_, at) => 128 + amplitudeAt(at)),
+  rms: [],
   truncated: false,
   sha256: [],
 };

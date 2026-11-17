@@ -36,6 +36,7 @@ function answer(from: number): TakeShape {
     from: start,
     low: backend.low.slice(start),
     high: backend.high.slice(start),
+    rms: [],
   };
 }
 

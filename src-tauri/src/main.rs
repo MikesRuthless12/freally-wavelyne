@@ -4325,12 +4325,11 @@ fn record_shape(
     from: u32,
 ) -> Result<wavelyne_app::TakeShape, String> {
     let rate = session_rate(&audio);
-    let (frames, closed, low, high) = {
+    let (frames, closed, slices) = {
         let Ok(fold) = audio.take_shape.lock() else {
             return Err("the recorder is busy".to_owned());
         };
-        let (low, high) = fold.since(from as usize);
-        (fold.frames(), fold.closed(), low, high)
+        (fold.frames(), fold.closed(), fold.since(from as usize))
     };
     // ⚠ Where the take being written begins — the tick `record_status` reports.
     let start_tick = take_start_tick(&audio);
@@ -4348,8 +4347,9 @@ fn record_shape(
         closed,
         // ⚠ Asked from past the end, it answers from the end.
         from: from.min(closed),
-        low,
-        high,
+        low: slices.low,
+        high: slices.high,
+        rms: slices.rms,
     })
 }
 

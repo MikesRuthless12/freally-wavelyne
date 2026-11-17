@@ -56,4 +56,10 @@ low: number[],
 /**
  * The loudest sample in each bucket.
  */
-high: number[], };
+high: number[], 
+/**
+ * ⛔ Each bucket's loudness (its RMS), as 0…255 over 0.0…1.0 — TASK-679I:
+ * what the clip's waveform in depth lights inside its band, the same as the
+ * finished clip's ([`wavelyne_explorer::peaks::Peaks::rms`]).
+ */
+rms: number[], };

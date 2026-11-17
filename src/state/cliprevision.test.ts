@@ -202,6 +202,7 @@ function peaks(): Peaks {
     sampleRate: 48_000,
     low: [0, 0],
     high: [255, 255],
+    rms: [],
     truncated: false,
     sha256: [],
   };
