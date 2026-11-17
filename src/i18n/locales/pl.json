@@ -3802,7 +3802,7 @@
     "noEditor": "To urządzenie nie ma własnego okna.",
     "noTrack": "Wybierz ścieżkę, aby zobaczyć jej urządzenia.",
     "open": "Otwórz",
-    "pickForGroup": "Wybierz to urządzenie do grupy",
+    "select": "Zaznacz {{name}}",
     "rack": "Regał urządzeń",
     "recipe": "Przepis",
     "recipeApply_few": "Przesuń {{count}} regulatory",
@@ -5280,6 +5280,10 @@
       "open8": "Otwórz nuty 8",
       "open9": "Otwórz nuty 9",
       "back": "Wróć z otwartych nut"
+    },
+    "rack": {
+      "group": "Grupuj zaznaczone urządzenia",
+      "ungroup": "Rozgrupuj grupę zaznaczonego urządzenia"
     }
   },
   "snap": {

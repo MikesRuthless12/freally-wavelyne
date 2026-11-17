@@ -3794,7 +3794,7 @@
     "noEditor": "This device has no window of its own.",
     "noTrack": "Select a track to see its devices.",
     "open": "Open",
-    "pickForGroup": "Pick this device for a group",
+    "select": "Select {{name}}",
     "rack": "Device rack",
     "recipe": "Recipe",
     "recipeApply_one": "Move {{count}} control",
@@ -3832,8 +3832,8 @@
     "switchOff": "Switch off",
     "switchOn": "Switch on",
     "ungroup": "Ungroup",
-    "addToGroup": "Add ticked",
-    "addToGroupHint": "Adds the ticked devices to this group",
+    "addToGroup": "Add selected",
+    "addToGroupHint": "Adds the selected devices to this group",
     "sidechainDeleted": "A deleted track",
     "sidechainFrom": "Sidechain from",
     "sidechainFromFor": "Sidechain source for {{name}}",
@@ -5246,6 +5246,10 @@
       "open8": "Open sheet 8",
       "open9": "Open sheet 9",
       "back": "Back from the open sheet"
+    },
+    "rack": {
+      "group": "Group the selected devices",
+      "ungroup": "Ungroup the selected device’s group"
     }
   },
   "snap": {

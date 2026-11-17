@@ -3794,7 +3794,7 @@
     "noEditor": "Bu aygıtın kendine ait bir penceresi yok.",
     "noTrack": "Aygıtlarını görmek için bir parça seçin.",
     "open": "Aç",
-    "pickForGroup": "Bu aygıtı bir grup için seç",
+    "select": "{{name}} seç",
     "rack": "Aygıt rafı",
     "recipe": "Tarif",
     "recipeApply_one": "{{count}} denetimi taşı",
@@ -3832,8 +3832,8 @@
     "switchOff": "Kapat",
     "switchOn": "Aç",
     "ungroup": "Grubu çöz",
-    "addToGroup": "İşaretlileri ekle",
-    "addToGroupHint": "İşaretli cihazları bu gruba ekler",
+    "addToGroup": "Seçilenleri ekle",
+    "addToGroupHint": "Seçilen cihazları bu gruba ekler",
     "sidechainDeleted": "Silinmiş bir parça",
     "sidechainFrom": "Sidechain kaynağı",
     "sidechainFromFor": "{{name}} sidechain kaynağı",
@@ -5246,6 +5246,10 @@
       "open8": "8. notayı aç",
       "open9": "9. notayı aç",
       "back": "Açık notadan dön"
+    },
+    "rack": {
+      "group": "Seçilen cihazları grupla",
+      "ungroup": "Seçilen cihazın grubunu çöz"
     }
   },
   "snap": {

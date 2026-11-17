@@ -3790,7 +3790,7 @@
     "noEditor": "这个设备没有自己的窗口。",
     "noTrack": "选择一条轨道以查看它的设备。",
     "open": "打开",
-    "pickForGroup": "选中此设备以分组",
+    "select": "选择 {{name}}",
     "rack": "设备架",
     "recipe": "配方",
     "recipeApply_other": "移动 {{count}} 个控件",
@@ -3827,8 +3827,8 @@
     "switchOff": "关闭",
     "switchOn": "开启",
     "ungroup": "取消分组",
-    "addToGroup": "添加已勾选",
-    "addToGroupHint": "将已勾选的设备添加到此组",
+    "addToGroup": "添加所选",
+    "addToGroupHint": "将所选设备添加到此组",
     "sidechainDeleted": "已删除的轨道",
     "sidechainFrom": "侧链来源",
     "sidechainFromFor": "{{name}} 的侧链来源",
@@ -5229,6 +5229,10 @@
       "open8": "打开乐谱 8",
       "open9": "打开乐谱 9",
       "back": "从打开的乐谱返回"
+    },
+    "rack": {
+      "group": "将所选设备编组",
+      "ungroup": "取消所选设备的编组"
     }
   },
   "snap": {

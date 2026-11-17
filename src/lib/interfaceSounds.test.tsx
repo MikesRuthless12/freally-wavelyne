@@ -179,8 +179,12 @@ describe('the interface sounds', () => {
     const toggle = await screen.findByTestId('settings-sounds-interface');
     expect(toggle).toHaveAttribute('aria-checked', 'true');
     fireEvent.click(toggle);
-    expect(usePreferences.getState().interfaceSounds).toBe(false);
     expect(toggle).toHaveAttribute('aria-checked', 'false');
+    // ⛔ Written by Apply (the owner, 2026-11-17: Settings saves nothing until Apply or OK).
+    fireEvent.click(screen.getByTestId('settings-apply'));
+    await waitFor(() => {
+      expect(usePreferences.getState().interfaceSounds).toBe(false);
+    });
 
     // ⛔ The engine reads the same key out of the stored document.
     flushPreferences();
@@ -202,9 +206,13 @@ describe('the interface sounds', () => {
     // and back on
     fireEvent.click(screen.getByTestId('panel-button-settings'));
     fireEvent.click(await screen.findByTestId('settings-sounds-interface'));
-    expect(usePreferences.getState().interfaceSounds).toBe(true);
+    fireEvent.click(screen.getByTestId('settings-ok'));
+    await waitFor(() => {
+      expect(usePreferences.getState().interfaceSounds).toBe(true);
+    });
     fireEvent.click(screen.getByTestId('panel-button-mixer'));
-    expect(sounds().slice(from)).toEqual(['panel.show']);
+    // ⚠ OK closes Settings, and with the sounds back on, its close is heard.
+    expect(sounds().slice(from)).toEqual(['modal.close', 'panel.show']);
   });
 
   it('nothing plays for what was already so when the window opened', () => {

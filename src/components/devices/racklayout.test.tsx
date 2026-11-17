@@ -79,9 +79,12 @@ function show(cards: DeviceCard[], groups: DeviceGroup[] = []): void {
   });
 }
 
-/** Ticks a card for a group, as the producer does. */
+/**
+ * Picks a card for a group, as the producer does since 2026-11-17: its head Ctrl-pressed, adding
+ * it to the selection (Ableton's way; the tick between the cards is gone).
+ */
 function tick(id: string): void {
-  fireEvent.click(screen.getByTestId(`device-pick-${id}`).querySelector('input') as HTMLElement);
+  fireEvent.click(screen.getByTestId(`device-select-${id}`), { ctrlKey: true });
 }
 
 beforeEach(() => {
@@ -141,8 +144,8 @@ describe('the device rack, laid out (TASK-437I)', () => {
     }
     expect(screen.getByTestId('group-fold-1')).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByTestId('group-fold-1')).toHaveAccessibleName('Collapse this group');
-    expect(screen.getByTestId('group-add-1')).toHaveAccessibleName('Add ticked');
-    expect(screen.getByTestId('group-add-1')).toHaveAttribute('data-tip', 'Add ticked');
+    expect(screen.getByTestId('group-add-1')).toHaveAccessibleName('Add selected');
+    expect(screen.getByTestId('group-add-1')).toHaveAttribute('data-tip', 'Add selected');
     expect(screen.getByTestId('group-ungroup-1')).toHaveAccessibleName('Ungroup');
   });
 

@@ -797,5 +797,6 @@
   "ladder.rung.v0.21.0": "Wavelyne Analog, 그리고 레이어드 신스, 샘플러, 드럼, 플레이어를 끌어올리기.",
   "ladder.rung.v0.22.0": "Wavelyne Retake — Freally Retake의 노트 편집기와 싱어를 내장.",
   "ladder.rung.v0.23.0": "Wavelyne Master, 복원 도구 모음과 스펙트럼 편집기, 그리고 여기서 학습시킨 모델.",
-  "ladder.rung.v0.24.0": "모든 기본 제공 장치와 모든 공장 프리셋을 플래그십 수준으로."
+  "ladder.rung.v0.24.0": "모든 기본 제공 장치와 모든 공장 프리셋을 플래그십 수준으로.",
+  "docs.aeadaa3d9693": "장치 랙에 포커스가 있는 동안 선택한 장치를 그룹화하거나 선택한 장치의 그룹을 해제"
 }

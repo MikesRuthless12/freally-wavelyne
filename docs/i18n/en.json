@@ -365,6 +365,7 @@
   "docs.ad0418c17aab": "<strong>Layout</strong> chooses which drum each pad plays, the default or a mirrored <em>Performance</em> layout, and <strong>Fingers</strong> chooses the fingers the stage plays a pad part with, from one index finger to every finger.",
   "docs.ae0ea2772a41": "A sheet you open lies full width in the panel, its pages one under another. While the Sheets panel shows, <kbd>1</kbd> to <kbd>9</kbd> open the first nine sheets in the tray's order, <kbd>1</kbd> being the full score; the same key again, or <kbd>Esc</kbd>, goes back to the desk. A text field you are typing in keeps its digits. Every one of these keys can be changed in <strong>Settings ▸ Shortcuts</strong>.",
   "docs.ae568d1cdc7a": "The erase tool",
+  "docs.aeadaa3d9693": "Group the selected devices, or take the selected device’s group apart, while the device rack has the focus",
   "docs.aeffaf06d287": "After a take the grade says what went well and what to fix, naming the bar, the beat and the fix, at most three things, the costliest first. A take heard through your input says it was judged by ear. In a making step, a target you missed on purpose can be marked with <strong>Mark intended</strong>, and it stops counting.",
   "docs.af2e3ba89e9f": "The velocity lane under the grid has a handle per note. Ghost notes from any other clip can be drawn behind the one you are editing, which is how you write a bassline against a chord part without switching back and forth.",
   "docs.af43070008b9": "Pattern and Song",

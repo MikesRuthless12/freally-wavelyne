@@ -93,6 +93,15 @@ interface RackStore {
    * one press is honest; a guess that needs the producer to work out why is not.
    */
   readonly openEditors: readonly string[];
+  /**
+   * ⛔⛔ **THE CARDS SELECTED, ABLETON'S WAY** (the owner, 2026-11-17: *"i need to group the same
+   * way as Ableton"*): a press on a card's head selects it, Ctrl adds or takes it out, Shift the
+   * run; Ctrl+G groups them. In chain order. ⚠ In the store, not the rack's own state, so the
+   * shortcut (`useShortcuts`) reads the same selection the heads draw.
+   */
+  readonly selected: readonly string[];
+  /** The card a Shift-press runs from: the last pressed alone or with Ctrl. */
+  readonly anchor: string | null;
 }
 
 const EMPTY_RACK: RackView = {
@@ -113,7 +122,59 @@ export const useRack = create<RackStore>(() => ({
   panel: undefined,
   panelFor: undefined,
   openEditors: [],
+  selected: [],
+  anchor: null,
 }));
+
+/** How a press on a card's head selects: alone, Ctrl (add or take out), Shift (the run). */
+export type SelectHow = 'only' | 'toggle' | 'range';
+
+/** ⛔ A press on card `id`'s head, Ableton's way (see `RackStore.selected`). */
+export function selectDevice(id: string, how: SelectHow): void {
+  const { view, selected, anchor } = useRack.getState();
+  const order = view.cards.map((card) => card.id);
+  const inOrder = (ids: readonly string[]) => order.filter((each) => ids.includes(each));
+  if (how === 'toggle') {
+    const next = selected.includes(id) ? selected.filter((each) => each !== id) : [...selected, id];
+    useRack.setState({ selected: inOrder(next), anchor: id });
+    return;
+  }
+  const from = anchor === null ? -1 : order.indexOf(anchor);
+  const to = order.indexOf(id);
+  if (how === 'range' && from >= 0 && to >= 0) {
+    useRack.setState({
+      selected: order.slice(Math.min(from, to), Math.max(from, to) + 1),
+    });
+    return;
+  }
+  useRack.setState({ selected: [id], anchor: id });
+}
+
+/** Nothing selected. */
+export function clearDeviceSelection(): void {
+  useRack.setState({ selected: [], anchor: null });
+}
+
+/**
+ * ⛔ Ctrl+G and the rack's Group: the selected cards made a group, named `name`. Answers whether
+ * there was a group to make (two or more selected: a group of one is refused by the project).
+ */
+export function groupSelected(name: string): boolean {
+  const { view, selected } = useRack.getState();
+  if (selected.length < 2 || view.track === null) return false;
+  void groupDevices(view.track, selected, name);
+  clearDeviceSelection();
+  return true;
+}
+
+/** ⛔ Ctrl+Shift+G: the group of the first selected card in one, taken apart. */
+export function ungroupSelected(): boolean {
+  const { view, selected } = useRack.getState();
+  const group = view.cards.find((card) => selected.includes(card.id) && card.group !== null)?.group;
+  if (group === undefined || group === null || view.track === null) return false;
+  void ungroupDevices(view.track, group);
+  return true;
+}
 
 /** Take an answer from the plugins seam. */
 function absorbPlugins(state: PluginsState | undefined): void {
@@ -205,10 +266,15 @@ export async function refreshRack(track: string | null): Promise<RackView | unde
   // ⚠ Which is why the suggestion is taken only when the rack is for a
   // *different* track from the one whose state this is.
   const sameTrack = useRack.getState().view.track === view.track;
+  // ⚠ A selection is of this track's cards, and only of those still on it.
+  const held = new Set(view.cards.map((card) => card.id));
+  const selected = sameTrack ? useRack.getState().selected.filter((id) => held.has(id)) : [];
   useRack.setState({
     view,
     collapsed: sameTrack ? useRack.getState().collapsed : view.collapsed,
     refusal: undefined,
+    selected,
+    ...(sameTrack ? {} : { anchor: null }),
   });
   return view;
 }
@@ -765,5 +831,7 @@ export function resetPluginsForTest(): void {
     collapsed: false,
     refusal: undefined,
     picked: undefined,
+    selected: [],
+    anchor: null,
   });
 }

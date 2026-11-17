@@ -47,6 +47,8 @@ import {
 import { newProject, openProject, redo, saveProject, saveProjectAs, undo } from '../state/project';
 import { PANELS, panelIsShown, togglePanel, useSettingsOpen } from '../state/layout';
 import { stepView } from '../stage/views';
+import { groupSelected, ungroupSelected } from '../state/plugins';
+import i18n from '../i18n';
 import { closeSheet, openSheetNumber } from '../components/sheets/reader';
 
 /**
@@ -133,6 +135,16 @@ const ROLL_KEYS: Partial<Record<string, () => boolean>> = {
 };
 
 /** ⛔ The stage's four view keys, and which way each steps (TASK-377, 2026-10-31). */
+/**
+ * ⛔ The device rack's grouping (the owner, 2026-11-17: Ableton's way). ⚠ Each claims its key only
+ * when it acted: Ctrl+G with fewer than two selected, or Ctrl+Shift+G with no group selected, is
+ * left alone.
+ */
+const RACK_KEYS: Partial<Record<string, () => boolean>> = {
+  'rack.group': () => groupSelected(i18n.t('devices.newGroup')),
+  'rack.ungroup': () => ungroupSelected(),
+};
+
 const STAGE_STEPS: Partial<Record<string, 1 | -1>> = {
   'stage.viewNext': 1,
   'stage.viewBack': -1,
@@ -270,7 +282,7 @@ export function useShortcuts(accepted: boolean, ownsChrome = true): void {
       // ⚠ `actionFor` answers the letters only with the focus in the arrangement (their scope).
       // ⛔ TASK-437T: the roll's clipboard — `actionFor` answers them only in the roll's region.
       // ⚠ Either claims its key only when it acted (see each table).
-      const claim = ROLL_KEYS[action] ?? ARRANGE_KEYS[action];
+      const claim = ROLL_KEYS[action] ?? ARRANGE_KEYS[action] ?? RACK_KEYS[action];
       if (claim !== undefined) {
         if (event.defaultPrevented) return;
         if (claim()) event.preventDefault();

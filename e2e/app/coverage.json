@@ -3985,6 +3985,12 @@
       "tasks": ["TASK-102"]
     },
     {
+      "id": "devices.racks.select",
+      "name": "Devices grouped Ableton's way: a card's head pressed selects it, Ctrl adds or takes it out, Shift selects the run, a selected head lit; Ctrl+G (or the rack's Group) groups the selection, Ctrl+Shift+G takes the selected card's group apart, a group's Add takes the selected cards in; no checkbox between the cards",
+      "specs": [],
+      "tasks": ["TASK-102"]
+    },
+    {
       "id": "devices.cards.head",
       "name": "A device card's head, Ableton's way: the hardware set's lamp is the device's switch (on its card, its group's bar and its open face), clicked to switch it off and on in the engine; beside it, where the card opens to more, the arrow that expands the card to its face (up) and retracts it (down, lit), every stock device's face carrying every one of its controls; a hosted plugin keeps its worded Open",
       "specs": [],

@@ -41,7 +41,9 @@ import {
   renameGroup,
   saveChainPreset,
   setDeviceEnabled,
-  groupDevices,
+  groupSelected,
+  clearDeviceSelection,
+  selectDevice,
   setDeviceParam,
   setKeyFrom,
   setGroupCollapsed,
@@ -196,7 +198,8 @@ export function DeviceRack() {
    * return is a hook called conditionally, and React's order rule is not
    * advice — ESLint caught it here.
    */
-  const [picking, setPicking] = useState<readonly string[]>([]);
+  // ⛔ The selection (Ableton's way, 2026-11-17) is the store's: Ctrl+G reads it too.
+  const picking = useRack((state) => state.selected);
 
   if (track === null) {
     return (
@@ -237,6 +240,8 @@ export function DeviceRack() {
       className="wavelyne-device-rack"
       data-testid="device-rack"
       data-collapsed={collapsed ? 'true' : 'false'}
+      // ⛔ Ctrl+G and Ctrl+Shift+G answer while the focus is in the rack (`useShortcuts`).
+      data-shortcut-scope="rack"
       aria-label={t('devices.rack')}
     >
       <header className="wavelyne-device-rack-head">
@@ -274,8 +279,7 @@ export function DeviceRack() {
             label={t('devices.group')}
             testId="rack-group"
             onClick={() => {
-              void groupDevices(on, picking, t('devices.newGroup'));
-              setPicking([]);
+              groupSelected(t('devices.newGroup'));
             }}
           />
         ) : null}
@@ -452,7 +456,7 @@ export function DeviceRack() {
                             const joining = picking.filter(
                               (id) => view.cards.find((held) => held.id === id)?.group !== group.id,
                             );
-                            setPicking([]);
+                            clearDeviceSelection();
                             void (async () => {
                               for (const device of joining) {
                                 await addToGroup(on, device, group.id);
@@ -487,26 +491,11 @@ export function DeviceRack() {
                 into four groups should cost four headers, not forty cards. */}
             {view.groups.some((held) => held.id === card.group && held.collapsed) ? null : (
               <>
-                {/* ⛔ **The tick that picks a card for a group.** ⚠ A real
-                checkbox with a label: it is a state a screen reader has to be
-                able to read, and § 9 forbids meaning by appearance alone. */}
-                <label className="wavelyne-device-pick" data-testid={`device-pick-${card.id}`}>
-                  <input
-                    type="checkbox"
-                    checked={picking.includes(card.id)}
-                    aria-label={t('devices.pickForGroup')}
-                    onChange={(event) => {
-                      setPicking((held) =>
-                        event.target.checked
-                          ? [...held, card.id]
-                          : held.filter((id) => id !== card.id),
-                      );
-                    }}
-                  />
-                </label>
                 <DeviceCardView
                   card={card}
                   index={index}
+                  selected={picking.includes(card.id)}
+                  onSelect={selectDevice}
                   reorder={reorder}
                   dragging={dragging === card.id || over === card.id}
                   onBypass={(id, enabled) => void setDeviceEnabled(on, id, enabled)}

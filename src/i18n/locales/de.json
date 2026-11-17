@@ -3794,7 +3794,7 @@
     "noEditor": "Dieses Gerät hat kein eigenes Fenster.",
     "noTrack": "Wähle eine Spur, um ihre Geräte zu sehen.",
     "open": "Öffnen",
-    "pickForGroup": "Dieses Gerät für eine Gruppe auswählen",
+    "select": "{{name}} auswählen",
     "rack": "Geräte-Rack",
     "recipe": "Rezept",
     "recipeApply_one": "{{count}} Regler bewegen",
@@ -3832,8 +3832,8 @@
     "switchOff": "Ausschalten",
     "switchOn": "Einschalten",
     "ungroup": "Gruppierung aufheben",
-    "addToGroup": "Markierte hinzufügen",
-    "addToGroupHint": "Fügt die markierten Geräte dieser Gruppe hinzu",
+    "addToGroup": "Auswahl hinzufügen",
+    "addToGroupHint": "Fügt die ausgewählten Geräte dieser Gruppe hinzu",
     "sidechainDeleted": "Eine gelöschte Spur",
     "sidechainFrom": "Sidechain von",
     "sidechainFromFor": "Sidechain-Quelle für {{name}}",
@@ -5246,6 +5246,10 @@
       "open8": "Notenblatt 8 öffnen",
       "open9": "Notenblatt 9 öffnen",
       "back": "Zurück vom offenen Notenblatt"
+    },
+    "rack": {
+      "group": "Ausgewählte Geräte gruppieren",
+      "ungroup": "Gruppe des ausgewählten Geräts auflösen"
     }
   },
   "snap": {

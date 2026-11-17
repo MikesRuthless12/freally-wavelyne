@@ -3798,7 +3798,7 @@
     "noEditor": "Este dispositivo no tiene ventana propia.",
     "noTrack": "Selecciona una pista para ver sus dispositivos.",
     "open": "Abrir",
-    "pickForGroup": "Elegir este dispositivo para un grupo",
+    "select": "Seleccionar {{name}}",
     "rack": "Rack de dispositivos",
     "recipe": "Receta",
     "recipeApply_many": "Mover {{count}} controles",
@@ -3837,8 +3837,8 @@
     "switchOff": "Apagar",
     "switchOn": "Encender",
     "ungroup": "Desagrupar",
-    "addToGroup": "Añadir marcados",
-    "addToGroupHint": "Añade los dispositivos marcados a este grupo",
+    "addToGroup": "Añadir selección",
+    "addToGroupHint": "Añade los dispositivos seleccionados a este grupo",
     "sidechainDeleted": "Una pista borrada",
     "sidechainFrom": "Sidechain desde",
     "sidechainFromFor": "Fuente de sidechain de {{name}}",
@@ -5263,6 +5263,10 @@
       "open8": "Abrir la partitura 8",
       "open9": "Abrir la partitura 9",
       "back": "Volver de la partitura abierta"
+    },
+    "rack": {
+      "group": "Agrupar los dispositivos seleccionados",
+      "ungroup": "Desagrupar el grupo del dispositivo seleccionado"
     }
   },
   "snap": {

@@ -3790,7 +3790,7 @@
     "noEditor": "Thiết bị này không có cửa sổ riêng.",
     "noTrack": "Chọn một track để xem thiết bị của nó.",
     "open": "Mở",
-    "pickForGroup": "Chọn thiết bị này cho một nhóm",
+    "select": "Chọn {{name}}",
     "rack": "Giá thiết bị",
     "recipe": "Công thức",
     "recipeApply_other": "Chuyển {{count}} núm điều khiển",
@@ -5229,6 +5229,10 @@
       "open8": "Mở bản nhạc 8",
       "open9": "Mở bản nhạc 9",
       "back": "Quay lại từ bản nhạc đang mở"
+    },
+    "rack": {
+      "group": "Nhóm các thiết bị đã chọn",
+      "ungroup": "Bỏ nhóm của thiết bị đã chọn"
     }
   },
   "snap": {

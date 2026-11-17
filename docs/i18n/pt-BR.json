@@ -797,5 +797,6 @@
   "ladder.rung.v0.21.0": "Wavelyne Analog, e o sintetizador em camadas, o sampler, a bateria e o player aprimorados.",
   "ladder.rung.v0.22.0": "Wavelyne Retake — o editor de notas e o cantor do Freally Retake, integrados.",
   "ladder.rung.v0.23.0": "Wavelyne Master, a suíte de reparo e o editor espectral, e os modelos treinados aqui.",
-  "ladder.rung.v0.24.0": "Cada dispositivo incluso e cada preset de fábrica no padrão topo de linha."
+  "ladder.rung.v0.24.0": "Cada dispositivo incluso e cada preset de fábrica no padrão topo de linha.",
+  "docs.aeadaa3d9693": "Agrupar os dispositivos selecionados, ou desfazer o grupo do dispositivo selecionado, enquanto o rack de dispositivos tem o foco"
 }

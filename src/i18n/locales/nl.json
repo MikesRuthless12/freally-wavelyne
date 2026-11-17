@@ -3794,7 +3794,7 @@
     "noEditor": "Dit apparaat heeft geen eigen venster.",
     "noTrack": "Selecteer een spoor om de apparaten te zien.",
     "open": "Openen",
-    "pickForGroup": "Kies dit apparaat voor een groep",
+    "select": "{{name}} selecteren",
     "rack": "Apparatenrek",
     "recipe": "Recept",
     "recipeApply_one": "{{count}} regelaar verzetten",
@@ -3832,8 +3832,8 @@
     "switchOff": "Uitschakelen",
     "switchOn": "Inschakelen",
     "ungroup": "Groep opheffen",
-    "addToGroup": "Aangevinkte toevoegen",
-    "addToGroupHint": "Voegt de aangevinkte apparaten aan deze groep toe",
+    "addToGroup": "Selectie toevoegen",
+    "addToGroupHint": "Voegt de geselecteerde apparaten aan deze groep toe",
     "sidechainDeleted": "Een verwijderd spoor",
     "sidechainFrom": "Sidechain van",
     "sidechainFromFor": "Sidechainbron van {{name}}",
@@ -5246,6 +5246,10 @@
       "open8": "Blad 8 openen",
       "open9": "Blad 9 openen",
       "back": "Terug van het geopende blad"
+    },
+    "rack": {
+      "group": "Geselecteerde apparaten groeperen",
+      "ungroup": "Groep van het geselecteerde apparaat opheffen"
     }
   },
   "snap": {

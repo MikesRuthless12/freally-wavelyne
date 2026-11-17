@@ -3790,7 +3790,7 @@
     "noEditor": "Perangkat ini tidak punya jendela sendiri.",
     "noTrack": "Pilih trek untuk melihat perangkatnya.",
     "open": "Buka",
-    "pickForGroup": "Pilih perangkat ini untuk sebuah grup",
+    "select": "Pilih {{name}}",
     "rack": "Rak perangkat",
     "recipe": "Resep",
     "recipeApply_other": "Pindahkan {{count}} kontrol",
@@ -3827,8 +3827,8 @@
     "switchOff": "Matikan",
     "switchOn": "Nyalakan",
     "ungroup": "Batalkan grup",
-    "addToGroup": "Tambahkan yang dicentang",
-    "addToGroupHint": "Menambahkan perangkat yang dicentang ke grup ini",
+    "addToGroup": "Tambahkan yang dipilih",
+    "addToGroupHint": "Menambahkan perangkat yang dipilih ke grup ini",
     "sidechainDeleted": "Trek yang dihapus",
     "sidechainFrom": "Sidechain dari",
     "sidechainFromFor": "Sumber sidechain {{name}}",
@@ -5229,6 +5229,10 @@
       "open8": "Buka partitur 8",
       "open9": "Buka partitur 9",
       "back": "Kembali dari partitur yang terbuka"
+    },
+    "rack": {
+      "group": "Kelompokkan perangkat yang dipilih",
+      "ungroup": "Pisahkan grup perangkat yang dipilih"
     }
   },
   "snap": {

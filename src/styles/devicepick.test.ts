@@ -1,13 +1,12 @@
 /**
- * ⛔ **THE TICK THAT PICKS A CARD FOR A GROUP SITS ON THE LINE OF THE CARD'S HEAD** — TASK-679C,
- * one of the owner's five notes on the look's samples (2026-11-15: *"the group-pick boxes float
- * between cards"*).
+ * ⛔ **NO TICK BETWEEN THE CARDS; THE HEAD THE CARDS ARE PICKED BY** — TASK-102, TASK-679C, and
+ * the owner, 2026-11-17: *"those were actually for grouping, i need to group the same way as
+ * Ableton"*.
  *
- * ▶ The rack is a row whose items stretch to its height, and the tick's label centred its box in
- * that height. That was near the top while a card was as tall as its head and a few knobs. THE
- * LOOK gave every card one height (`--device-card-h`, 16.5 rem), and the box hung half-way down
- * the gap between two cards, beside nothing. It is held at the row's top now, in a box as tall as
- * the card's head, so it reads with the card's power key and name.
+ * ▶ A card was picked for a group by a tick that sat between the cards, held on the line of the
+ * card's head (2026-11-15). It is picked by its head now, Ableton's way: pressed, Ctrl-pressed,
+ * Shift-pressed, then Ctrl+G (`rackselect.test.tsx`). The tick's rules are gone with it; the head
+ * keeps the one height every card's head has.
  */
 
 import { readFileSync } from 'node:fs';
@@ -22,36 +21,22 @@ const DEVICES = read('devices.css');
 const LOOK = read('..', 'components', 'devices', 'look', 'look.css');
 const TOKENS = read('tokens.css');
 
-/** The declarations of the first rule whose selector is exactly `selector`. */
-function rule(css: string, selector: string): string {
-  const at = css.search(new RegExp(`(^|\\})\\s*${selector.replace(/[.[\]='-]/g, '\\$&')}\\s*\\{`));
-  expect(at, `no rule for ${selector}`).toBeGreaterThanOrEqual(0);
-  const open = css.indexOf('{', at);
-  return css.slice(open + 1, css.indexOf('}', open));
-}
-
-describe('the tick that picks a card for a group', () => {
-  it('sits in a row that stretches its items: left to itself it would float at mid-height', () => {
-    expect(rule(DEVICES, '.wavelyne-device-list')).toMatch(/align-items:\s*stretch/);
+describe('the head a card is picked by', () => {
+  it('⛔ leaves no rule for a tick between the cards', () => {
+    expect(DEVICES).not.toContain('.wavelyne-device-pick');
+    expect(LOOK).not.toContain('.wavelyne-device-pick');
   });
 
-  it('⛔ is held at the top of the row, in a box as tall as the card’s head', () => {
-    const pick = rule(DEVICES, '.wavelyne-device-pick');
-    expect(pick).toMatch(/align-self:\s*flex-start/);
-    expect(pick).toMatch(/block-size:\s*var\(--device-card-head\)/);
-    expect(pick).toMatch(/align-items:\s*center/);
-  });
-
-  it('⛔ and the head it lines up with is that tall: one number for both', () => {
+  it('every card’s head is one height', () => {
     expect(TOKENS).toMatch(/--device-card-head:\s*42px/);
-    expect(rule(LOOK, '.wavelyne-device-card-head')).toMatch(
-      /min-block-size:\s*var\(--device-card-head\)/,
+    expect(LOOK).toMatch(
+      /\.wavelyne-device-card-head\s*\{[^}]*min-block-size:\s*var\(--device-card-head\)/,
     );
   });
 
-  it('in a collapsed rack is as tall as the folded card', () => {
-    expect(
-      rule(DEVICES, ".wavelyne-device-rack[data-collapsed='true'] .wavelyne-device-pick"),
-    ).toMatch(/block-size:\s*var\(--device-card-folded\)/);
+  it('⛔ a selected card’s head is lit', () => {
+    expect(DEVICES).toMatch(
+      /\.wavelyne-device-card\[data-selected='true'\] \.wavelyne-device-card-head\s*\{[^}]*var\(--color-primary-ink\)/,
+    );
   });
 });

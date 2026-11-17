@@ -310,6 +310,40 @@ try {
         .catch(() => null)) === 'expandCard',
     );
 
+    // ⛔⛔ Grouping, Ableton's way (the owner, 2026-11-17): a head pressed, a second Ctrl-pressed,
+    // Ctrl+G; no checkbox anywhere between the cards.
+    {
+      const [first, second] = view.cards;
+      check(
+        '⛔ no checkbox between the cards',
+        (await rack.locator('input[type="checkbox"]').count()) === 0,
+      );
+      const one = shown.getByTestId(`device-select-${first?.id ?? ''}`);
+      const two = shown.getByTestId(`device-select-${second?.id ?? ''}`);
+      await one.scrollIntoViewIfNeeded({ timeout: 5_000 }).catch(() => {});
+      await one.click({ timeout: 10_000 }).catch(() => {});
+      await two.scrollIntoViewIfNeeded({ timeout: 5_000 }).catch(() => {});
+      await two.click({ modifiers: ['Control'], timeout: 10_000 }).catch(() => {});
+      check(
+        'a head pressed and a second Ctrl-pressed are both selected, their heads lit',
+        (await one.getAttribute('aria-pressed')) === 'true' &&
+          (await two.getAttribute('aria-pressed')) === 'true',
+      );
+      await shown.keyboard.press('Control+g');
+      const grouped = await poll(
+        () => invoke(win, 'device_rack', { track }),
+        (each) => each.groups.length > 0,
+        10_000,
+      );
+      const members = (grouped?.cards ?? []).filter((each) => each.group !== null).map((c) => c.id);
+      check(
+        '⛔ Ctrl+G groups them, Ableton’s way',
+        members.length === 2 && members.includes(first?.id) && members.includes(second?.id),
+        JSON.stringify(members),
+      );
+      await invoke(win, 'project_undo').catch(() => {});
+    }
+
     const gone = view.cards.at(-1);
     const remove = shown.getByTestId(`device-remove-${gone?.id ?? ''}`);
     await remove.scrollIntoViewIfNeeded({ timeout: 5_000 }).catch(() => {});

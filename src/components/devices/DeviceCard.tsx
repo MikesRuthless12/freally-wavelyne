@@ -31,6 +31,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { DeviceCard as DeviceCardData } from '../../bindings/DeviceCard';
+import type { SelectHow } from '../../state/plugins';
 import { dragMember, startPointerDrag, type PointerDrag } from '../../lib/pointerDrag';
 
 import { Glyph } from '../glyphs/Glyph';
@@ -179,6 +180,10 @@ interface DeviceCardProps {
    * with Ableton's EQ Eight: up on the small card, down on the expanded one.
    */
   readonly opened?: boolean;
+  /** ⛔ Whether the card is selected (Ableton's way: its head pressed, then Ctrl+G groups). */
+  readonly selected?: boolean;
+  /** A press on the card's head: alone, Ctrl (add or take out), Shift (the run). */
+  readonly onSelect?: (id: string, how: SelectHow) => void;
 }
 
 /** ⛔ What the card's *Sidechain from* picker reads and writes — TASK-361H. */
@@ -211,6 +216,8 @@ export function DeviceCardView({
   track,
   revision,
   opened = false,
+  selected = false,
+  onSelect,
 }: DeviceCardProps) {
   const { t } = useTranslation();
   const stock = card.badge === 'STOCK';
@@ -254,6 +261,7 @@ export function DeviceCardView({
       data-enabled={card.enabled ? 'true' : 'false'}
       data-missing={card.missing ? 'true' : 'false'}
       data-hosted={card.badge === 'STOCK' ? 'false' : 'true'}
+      data-selected={selected ? 'true' : 'false'}
       data-family={family}
       data-look={look === undefined ? 'false' : 'true'}
       /* ⛔⛔ **THE WIDTH THIS DEVICE DECLARED** — TASK-101.
@@ -341,7 +349,26 @@ export function DeviceCardView({
             {card.badge}
           </span>
         )}
-        <span className="wavelyne-device-titles">
+        {/* ⛔⛔ **THE HEAD SELECTS THE CARD, ABLETON'S WAY** (the owner, 2026-11-17: *"i need to
+            group the same way as Ableton"*): pressed, the card is selected alone; Ctrl adds or
+            takes it out, Shift selects the run; Ctrl+G groups what is selected. A real button
+            with `aria-pressed`, the fleet's toggle looks (gray, white under the pointer, green
+            selected). ⚠ A drag handle too (`data-drag-handle`): a press that moves reorders the
+            chain, one that does not selects. It replaces the tick that sat between the cards. */}
+        <button
+          type="button"
+          className="wavelyne-device-titles wavelyne-device-select"
+          aria-pressed={selected}
+          aria-label={t('devices.select', { name: card.name })}
+          data-testid={`device-select-${card.id}`}
+          data-drag-handle="true"
+          onClick={(event) => {
+            onSelect?.(
+              card.id,
+              event.ctrlKey || event.metaKey ? 'toggle' : event.shiftKey ? 'range' : 'only',
+            );
+          }}
+        >
           <span
             className="wavelyne-device-name"
             title={card.vendor === '' ? card.name : card.vendor}
@@ -362,7 +389,7 @@ export function DeviceCardView({
               {refused === undefined && mark?.edited === true ? ` · ${t('look.edited')}` : ''}
             </span>
           ) : null}
-        </span>
+        </button>
         {/* ⚠ **The maker, quietly.** It is what tells two plugins both called
             "Compressor" apart, and a hosted card has little else of its own. */}
         {card.vendor === '' ? null : <span className="wavelyne-device-vendor">{card.vendor}</span>}

@@ -290,7 +290,7 @@ describe('adding to a group that exists', () => {
     rack([group(1)], [card('a', null), card('b', 1), card('c', 1), card('d', null)]);
     render(<DeviceRack />);
 
-    fireEvent.click(screen.getByTestId('device-pick-a').querySelector('input') as HTMLElement);
+    fireEvent.click(screen.getByTestId('device-select-a'));
     fireEvent.click(screen.getByTestId('group-add-1'));
 
     const asked = vi

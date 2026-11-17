@@ -3798,7 +3798,7 @@
     "noEditor": "Cet appareil n’a pas de fenêtre à lui.",
     "noTrack": "Sélectionnez une piste pour voir ses appareils.",
     "open": "Ouvrir",
-    "pickForGroup": "Choisir cet appareil pour un groupe",
+    "select": "Sélectionner {{name}}",
     "rack": "Rack d’appareils",
     "recipe": "Recette",
     "recipeApply_many": "Déplacer {{count}} réglages",
@@ -3838,7 +3838,7 @@
     "switchOn": "Allumer",
     "ungroup": "Dégrouper",
     "addToGroup": "Ajouter la sélection",
-    "addToGroupHint": "Ajoute les appareils cochés à ce groupe",
+    "addToGroupHint": "Ajoute les appareils sélectionnés à ce groupe",
     "sidechainDeleted": "Une piste supprimée",
     "sidechainFrom": "Sidechain depuis",
     "sidechainFromFor": "Source de sidechain de {{name}}",
@@ -5263,6 +5263,10 @@
       "open8": "Ouvrir la partition 8",
       "open9": "Ouvrir la partition 9",
       "back": "Revenir de la partition ouverte"
+    },
+    "rack": {
+      "group": "Grouper les appareils sélectionnés",
+      "ungroup": "Dissocier le groupe de l’appareil sélectionné"
     }
   },
   "snap": {

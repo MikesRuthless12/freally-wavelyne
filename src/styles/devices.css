@@ -235,6 +235,42 @@
 }
 
 /*
+ * ⛔⛔ **THE HEAD SELECTS THE CARD, ABLETON'S WAY** (the owner, 2026-11-17: *"i need to group the
+ * same way as Ableton"*). The name and its preset line are one button with no chrome of its own:
+ * the fleet's toggle looks — gray at rest, white under the pointer, green selected (with or
+ * without it) — and a selected card's head lit by a green ring inside it. A press that moves is
+ * the chain's reorder (`data-drag-handle`), as Ableton's title bar is.
+ */
+.wavelyne-device-select {
+  align-items: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-2);
+  font: inherit;
+  text-align: start;
+}
+
+.wavelyne-device-select:hover:not(:disabled) {
+  color: var(--color-text);
+}
+
+.wavelyne-device-select[aria-pressed='true'],
+.wavelyne-device-select[aria-pressed='true']:hover:not(:disabled) {
+  color: var(--color-primary-ink);
+}
+
+.wavelyne-device-select:focus-visible {
+  border-radius: var(--radius-control);
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.wavelyne-device-card[data-selected='true'] .wavelyne-device-card-head {
+  box-shadow: inset 0 0 0 1px var(--color-primary-ink);
+}
+
+/*
  * ⛔⛔ **THE ARROW BESIDE THE LIGHT, AS SMALL AS IT** (the owner, 2026-11-17: *"the down and up
  * arrow button needs to be as small as the circle"*, with Ableton's EQ Eight). A ring the lamp's
  * size (14 px, `controls.css`) with the arrow in it, up on the small card and down once its face is
@@ -714,28 +750,8 @@
  *
  * ⚠ It is a bar rather than a box around the cards: a border that had to wrap
  * a run would fight the drop targets that live between them. */
-/* ⚠ The tick that picks a card for a group — TASK-102. It sits with the card
-   rather than on it, so a rack with nothing selected shows a column of quiet
-   boxes rather than a control on every device.
-
-   ⛔ **On the line of the card's head** — TASK-679C, the owner's note on the look's samples
-   (*"the group-pick boxes float between cards"*). The rack's row stretches its items, and a
-   label that centred its box in that height hung it half-way down a card a row tall, beside
-   nothing. It is held at the row's top, in a box as tall as the head, so it reads with the
-   card's power key and name. */
-.wavelyne-device-pick {
-  display: inline-flex;
-  align-self: flex-start;
-  align-items: center;
-  block-size: var(--device-card-head);
-  padding-inline-end: var(--space-1);
-}
-
-/* ⚠ A collapsed rack's cards are their folded height: so is the tick's box. */
-.wavelyne-device-rack[data-collapsed='true'] .wavelyne-device-pick {
-  block-size: var(--device-card-folded);
-}
-
+/* ⛔ No tick between the cards since 2026-11-17: a card is picked for a group by its head,
+   Ableton's way (`.wavelyne-device-select`, above). */
 .wavelyne-device-groupbar {
   display: flex;
   align-items: center;

@@ -3798,7 +3798,7 @@
     "noEditor": "Questo dispositivo non ha una finestra propria.",
     "noTrack": "Seleziona una traccia per vedere i suoi dispositivi.",
     "open": "Apri",
-    "pickForGroup": "Scegli questo dispositivo per un gruppo",
+    "select": "Seleziona {{name}}",
     "rack": "Rack dei dispositivi",
     "recipe": "Ricetta",
     "recipeApply_many": "Sposta {{count}} controlli",
@@ -5263,6 +5263,10 @@
       "open8": "Apri lo spartito 8",
       "open9": "Apri lo spartito 9",
       "back": "Torna dallo spartito aperto"
+    },
+    "rack": {
+      "group": "Raggruppa i dispositivi selezionati",
+      "ungroup": "Separa il gruppo del dispositivo selezionato"
     }
   },
   "snap": {

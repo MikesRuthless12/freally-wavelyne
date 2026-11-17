@@ -3790,7 +3790,7 @@
     "noEditor": "このデバイスには独自のウィンドウがありません。",
     "noTrack": "デバイスを見るにはトラックを選択してください。",
     "open": "開く",
-    "pickForGroup": "このデバイスをグループに選ぶ",
+    "select": "{{name}} を選択",
     "rack": "デバイスラック",
     "recipe": "レシピ",
     "recipeApply_other": "{{count}} 個のコントロールを動かす",
@@ -3827,8 +3827,8 @@
     "switchOff": "オフにする",
     "switchOn": "オンにする",
     "ungroup": "グループ解除",
-    "addToGroup": "チェックしたものを追加",
-    "addToGroupHint": "チェックしたデバイスをこのグループに追加します",
+    "addToGroup": "選択を追加",
+    "addToGroupHint": "選択したデバイスをこのグループに追加します",
     "sidechainDeleted": "削除されたトラック",
     "sidechainFrom": "サイドチェーン入力元",
     "sidechainFromFor": "{{name}} のサイドチェーン入力元",
@@ -5229,6 +5229,10 @@
       "open8": "楽譜 8 を開く",
       "open9": "楽譜 9 を開く",
       "back": "開いている楽譜から戻る"
+    },
+    "rack": {
+      "group": "選択したデバイスをグループ化",
+      "ungroup": "選択したデバイスのグループを解除"
     }
   },
   "snap": {

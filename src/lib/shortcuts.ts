@@ -108,6 +108,11 @@ export type ShortcutId =
   // act on.
   | 'stage.viewNext'
   | 'stage.viewBack'
+  // ⛔ The device rack's grouping, Ableton's (the owner, 2026-11-17: *"i need to group the same
+  // way as Ableton"*): `Mod+G` groups the selected cards, `Mod+Shift+G` takes the selected card's
+  // group apart — while the rack has the focus (`scope`).
+  | 'rack.group'
+  | 'rack.ungroup'
   // ⛔ And the same two wherever the focus is, while the stage shows (the owner, 2026-10-31):
   // `whileShown`.
   | 'stage.viewNextShown'
@@ -142,7 +147,8 @@ export type ShortcutGroup =
   | 'arrangement'
   | 'editor'
   | 'stage'
-  | 'sheets';
+  | 'sheets'
+  | 'rack';
 
 /**
  * ⛔⛔ **A PANEL WHOSE OWN KEYS ANSWER ONLY WHILE IT HAS THE FOCUS** — TASK-377.
@@ -164,7 +170,7 @@ export type ShortcutScope = (typeof SCOPES)[number];
  * `T` and `C` as notes; and `roll`, the editor's region (by its test id, the selector the
  * dispatcher already asks), for the roll's own keys.
  */
-const SCOPES = ['stage', 'sheets', 'roll', 'arrangement'] as const;
+const SCOPES = ['stage', 'sheets', 'roll', 'arrangement', 'rack'] as const;
 
 /** ⚠ The editor's region, the roll's scope — the selector `useShortcuts` already asks. */
 export const ROLL_REGION = '[data-testid="region-editor"]';
@@ -431,6 +437,8 @@ export const SHORTCUTS: readonly Shortcut[] = [
   // cut under reduced motion: `stage/views.ts`). ⚠ **Scoped to the stage**: the same chords are
   // the pointer and the velocity lane everywhere else, and a text field or a select in the stage
   // keeps its letters (`isTyping`).
+  { id: 'rack.group', chord: 'Mod+G', group: 'rack', scope: 'rack' },
+  { id: 'rack.ungroup', chord: 'Mod+Shift+G', group: 'rack', scope: 'rack' },
   { id: 'stage.viewNext', chord: 'V', group: 'stage', scope: 'stage' },
   { id: 'stage.viewBack', chord: 'Shift+V', group: 'stage', scope: 'stage' },
   // ⛔⛔ **AND WHEREVER THE FOCUS IS, WHILE THE STAGE SHOWS** — the owner, 2026-10-31: *"i also
