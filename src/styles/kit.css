@@ -531,38 +531,50 @@
 }
 
 /* ── LEDs: always with a word or a shape ─────────────────────────────────── */
+/* ⛔ THE REAL HARDWARE (TASK-679K; the owner, 2026-11-16: "anything else that can use blender to
+   look and feel ULTRA-REALISTIC"): the lamp is the fleet set's rendered one (`lamp_*`, synced by
+   `art:fader`): a domed lens in an anodized ring, smoked when off, lit green, amber or red. Its
+   tile is a page px larger than the lamp each way (the ring's shadow), laid on `::before` so the
+   lamp's own box, and every row it sits in, keeps its size. The state is still said by its word. */
 .wavelyne-kit-led {
+  position: relative;
   display: inline-block;
   flex: none;
   box-sizing: border-box;
   inline-size: 8px;
   block-size: 8px;
-  border: 1.5px solid var(--color-led-ring);
   border-radius: 50%;
-  background: var(--color-led-off);
+}
+
+.wavelyne-kit-led::before {
+  position: absolute;
+  inset: -12.5%;
+  background: var(--hw-art-lamp_off) center / 100% 100% no-repeat;
+  content: '';
+  pointer-events: none;
 }
 
 .wavelyne-kit-led[data-state='on'],
 .wavelyne-kit-tab[aria-selected='true'] > .wavelyne-kit-led {
-  border-color: var(--color-primary-ink);
-  background: var(--color-primary);
   box-shadow: var(--kit-led-glow);
 }
 
-.wavelyne-kit-led[data-state='warn'] {
-  border-color: var(--color-warning);
-  background: var(--color-warning);
+.wavelyne-kit-led[data-state='on']::before,
+.wavelyne-kit-tab[aria-selected='true'] > .wavelyne-kit-led::before {
+  background-image: var(--hw-art-lamp_on);
 }
 
-.wavelyne-kit-led[data-state='stop'] {
-  border-color: var(--color-error);
-  background: var(--color-error);
+.wavelyne-kit-led[data-state='warn']::before {
+  background-image: var(--hw-art-lamp_warn);
+}
+
+.wavelyne-kit-led[data-state='stop']::before {
+  background-image: var(--hw-art-lamp_stop);
 }
 
 .wavelyne-kit-tab > .wavelyne-kit-led {
   inline-size: 6px;
   block-size: 6px;
-  border-width: 1px;
 }
 
 .wavelyne-kit-led-word {

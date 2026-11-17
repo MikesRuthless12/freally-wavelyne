@@ -68,6 +68,10 @@
   --light-hw-art-toggle_atlas: url('/ui/fader/light/toggle_atlas.webp');
   --light-hw-art-meter_bezel: url('/ui/fader/light/meter_bezel.webp');
   --light-hw-art-meter_glass: url('/ui/fader/light/meter_glass.webp');
+  --light-hw-art-lamp_off: url('/ui/fader/light/lamp_off.webp');
+  --light-hw-art-lamp_on: url('/ui/fader/light/lamp_on.webp');
+  --light-hw-art-lamp_warn: url('/ui/fader/light/lamp_warn.webp');
+  --light-hw-art-lamp_stop: url('/ui/fader/light/lamp_stop.webp');
   --light-hw-art-meter_cell_off_green: url('/ui/fader/light/meter_cell_off_green.webp');
   --light-hw-art-meter_cell_off_green_across: url('/ui/fader/light/meter_cell_off_green_across.webp');
   --light-hw-art-meter_cell_off_yellow: url('/ui/fader/light/meter_cell_off_yellow.webp');
@@ -172,6 +176,10 @@
   --hw-art-toggle_atlas: url('/ui/fader/dark/toggle_atlas.webp');
   --hw-art-meter_bezel: url('/ui/fader/dark/meter_bezel.webp');
   --hw-art-meter_glass: url('/ui/fader/dark/meter_glass.webp');
+  --hw-art-lamp_off: url('/ui/fader/dark/lamp_off.webp');
+  --hw-art-lamp_on: url('/ui/fader/dark/lamp_on.webp');
+  --hw-art-lamp_warn: url('/ui/fader/dark/lamp_warn.webp');
+  --hw-art-lamp_stop: url('/ui/fader/dark/lamp_stop.webp');
   --hw-art-meter_cell_off_green: url('/ui/fader/dark/meter_cell_off_green.webp');
   --hw-art-meter_cell_off_green_across: url('/ui/fader/dark/meter_cell_off_green_across.webp');
   --hw-art-meter_cell_off_yellow: url('/ui/fader/dark/meter_cell_off_yellow.webp');
@@ -720,6 +728,10 @@
   --hw-art-toggle_atlas: var(--light-hw-art-toggle_atlas);
   --hw-art-meter_bezel: var(--light-hw-art-meter_bezel);
   --hw-art-meter_glass: var(--light-hw-art-meter_glass);
+  --hw-art-lamp_off: var(--light-hw-art-lamp_off);
+  --hw-art-lamp_on: var(--light-hw-art-lamp_on);
+  --hw-art-lamp_warn: var(--light-hw-art-lamp_warn);
+  --hw-art-lamp_stop: var(--light-hw-art-lamp_stop);
   --hw-art-meter_cell_off_green: var(--light-hw-art-meter_cell_off_green);
   --hw-art-meter_cell_off_green_across: var(--light-hw-art-meter_cell_off_green_across);
   --hw-art-meter_cell_off_yellow: var(--light-hw-art-meter_cell_off_yellow);
