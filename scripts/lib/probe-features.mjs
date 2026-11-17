@@ -147,7 +147,7 @@ export const FEATURE_PROBES = [
     task: 'TASK-992',
     what: 'No stock device draws the plain grid: each without a face of its own wears the look face, every control on it, a main knob reaching the device',
     runs: [['run']],
-    ran: null,
+    ran: '2026-11-17',
   },
   {
     file: 'devices-note-phrase.mjs',
@@ -155,7 +155,7 @@ export const FEATURE_PROBES = [
     task: 'TASK-679L',
     what: "Every stock note device's card and face draw what it does to a played phrase, from the engine: the notes in, faint, and the notes it sends on, lit; redrawn when a control moves",
     runs: [['run']],
-    ran: null,
+    ran: '2026-11-17',
   },
   {
     file: 'arrange-waveform-depth.mjs',
@@ -171,7 +171,7 @@ export const FEATURE_PROBES = [
     task: 'TASK-679I',
     what: "A stock device's own face draws its pictures in the display's pen: its windows the display's glass, every measured shape filled with the display's inks, its lit line glowing in the dark theme and not in the light",
     runs: [['run']],
-    ran: null,
+    ran: '2026-11-17',
   },
   {
     file: 'hardware-meters.mjs',
@@ -195,7 +195,7 @@ export const FEATURE_PROBES = [
     task: 'TASK-679C',
     what: "A look face is live while its device plays: the level out on its display's meter, the sound now on its curve, its reduction over time or its stereo field under it; nothing of it at rest",
     runs: [['run']],
-    ran: null,
+    ran: '2026-11-17',
   },
   {
     file: 'explorer-preview-depth.mjs',
@@ -203,7 +203,7 @@ export const FEATURE_PROBES = [
     task: 'TASK-679I',
     what: "The Explorer's preview strip draws what it plays in depth from the engine's three figures a column (lowest, highest, loudness): the band soft, the loudness lit inside it, a fine lit edge, matte where not yet played and lit under the playhead",
     runs: [['run']],
-    ran: null,
+    ran: '2026-11-17',
   },
   {
     file: 'editor-lanes-pen.mjs',
@@ -211,7 +211,7 @@ export const FEATURE_PROBES = [
     task: 'TASK-679I',
     what: "The Editor's lanes in the fleet pen, read off their canvases: the velocity bars filled with light and capped, a CC lane and the automation lane filled with light under a lit line",
     runs: [['run']],
-    ran: null,
+    ran: '2026-11-17',
   },
 ];
 

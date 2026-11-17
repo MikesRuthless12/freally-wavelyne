@@ -54,8 +54,9 @@ const editorShown = async (win) => {
 
 /**
  * A lane's canvas read: for the column holding the most drawn pixels, how many there are and how
- * many tones among them; and for the column at `share` of the width, how many drawn pixels it
- * holds. "Drawn" is any pixel unlike the lane's ground (its top-right corner).
+ * many tones among them (⚠ the most drawn, never a fixed place: a lane's points reach only as far
+ * along as the clip's); and for the column at `share` of the width, the same. "Drawn" is any
+ * pixel unlike the lane's ground (its top-right corner).
  */
 const readLane = (lane, share) =>
   lane.evaluate((element, at) => {
@@ -188,14 +189,14 @@ try {
     const sweep = await readLane(cc, 0.3).catch(() => null);
     check(
       'the CC lane is filled with light under its line, not a line alone',
-      sweep !== null && sweep.at.count > 8 && sweep.at.tones >= 4,
-      JSON.stringify(sweep?.at),
+      sweep !== null && sweep.best.count > 8 && sweep.best.tones >= 4,
+      JSON.stringify(sweep?.best),
     );
     const lane = await readLane(automation, 0.45).catch(() => null);
     check(
       'the automation lane draws what it does filled with light under a lit line',
-      lane !== null && lane.at.count > 8 && lane.at.tones >= 4,
-      JSON.stringify(lane?.at),
+      lane !== null && lane.best.count > 8 && lane.best.tones >= 4,
+      JSON.stringify(lane?.best),
     );
 
     for (const theme of ['dark', 'light']) {

@@ -16,7 +16,16 @@ import { mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 import { pageOf } from '../perf-app.mjs';
-import { firstRun, freshProfile, invoke, poll, setTheme, shows } from '../lib/probe-window.mjs';
+import {
+  firstRun,
+  freshProfile,
+  invoke,
+  openPanel,
+  poll,
+  setTheme,
+  shows,
+  windowOf,
+} from '../lib/probe-window.mjs';
 import { driveShippedApp, wavelyneIsRunning, shippedExe } from '../lib/shipped-app.mjs';
 
 const OUT = resolve(
@@ -72,10 +81,23 @@ try {
   check('…and the instrument sounding in it', loudest > 0.01, String(loudest));
 
   // ── The strip draws it in depth ─────────────────────────────────────────────────────────────
-  const strip = win.getByTestId('preview-wave');
+  // ⚠ The Explorer opened, docked in the main window or a window of its own (found by the release
+  // pass of 2026-11-17: a fresh profile's Explorer was not on the main window).
+  await openPanel(win, 'explorer').catch(() => {});
+  const explorer = await poll(
+    async () => {
+      const own = await windowOf(win, 'explorer');
+      if (own !== null) return own.page;
+      return (await win.getByTestId('preview-wave').count()) > 0 ? win : null;
+    },
+    (page) => page !== null,
+    20_000,
+  );
+  const shown = explorer ?? win;
+  const strip = shown.getByTestId('preview-wave');
   check('the preview strip is on screen', await shows(strip, 'visible', 15_000));
-  const played = win.getByTestId('preview-wave-played');
-  const rest = win.getByTestId('preview-wave-rest');
+  const played = shown.getByTestId('preview-wave-played');
+  const rest = shown.getByTestId('preview-wave-rest');
   const drawn = await poll(
     () => played.locator('.plot-wave-body').count(),
     (count) => count > 0,
@@ -93,7 +115,7 @@ try {
     .evaluate((body) => {
       const fill = body.getAttribute('fill') ?? '';
       const id = /^url\(#(.+)\)$/.exec(fill)?.[1] ?? '';
-      return { fill, defined: id !== '' && globalThis.document.getElementById(id) !== null };
+      return { fill, defined: id !== '' && body.ownerDocument.getElementById(id) !== null };
     })
     .catch(() => ({ fill: '', defined: false }));
   check("…its body lit with the kit's core ink", /core\)$/.test(ink.fill) && ink.defined, ink.fill);
@@ -117,7 +139,14 @@ try {
 
   for (const theme of ['dark', 'light']) {
     await setTheme(win, theme).catch(() => {});
-    await win.waitForTimeout(600);
+    await shown
+      .waitForFunction(
+        (wanted) => globalThis.document.documentElement.getAttribute('data-theme') === wanted,
+        theme,
+        { timeout: 10_000 },
+      )
+      .catch(() => {});
+    await shown.waitForTimeout(600);
     await strip.screenshot({ path: join(OUT, `preview-strip-${theme}.png`) }).catch(() => {});
   }
   await setTheme(win, 'dark').catch(() => {});

@@ -235,9 +235,11 @@ try {
     check('a device with a face of its own opens', opened);
     if (opened) {
       const panel = page.getByTestId('device-panel-limiter');
+      // ⚠ Its own face, in the look's frame since TASK-679C (the own-frame probe holds the
+      // frame): never the look's generated face in its place, never the plain grid.
       check(
-        '…and keeps that face: the look’s is not drawn over it, and no plain grid under it',
-        (await panel.locator('.wavelyne-look-face').count()) === 0 &&
+        '…and keeps that face, in the look’s frame, and no plain grid under it',
+        (await shows(panel.getByTestId('face-limiter'), 'visible', 10_000)) &&
           (await panel.locator('.wavelyne-device-grid').count()) === 0,
       );
     }

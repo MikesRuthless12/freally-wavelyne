@@ -150,7 +150,11 @@ try {
       const knob = page.getByTestId('param-rate');
       if ((await knob.count()) > 0) {
         await knob.first().focus();
+        // ⚠ The rate is a choice of note values, drawn as the kit's dropdown: ArrowDown opens it
+        // and moves through it, and only Enter chooses (found by the release pass of 2026-11-17).
+        const popup = await knob.first().getAttribute('aria-haspopup');
         for (let press = 0; press < 3; press += 1) await page.keyboard.press('ArrowDown');
+        if (popup !== null) await page.keyboard.press('Enter');
         const after = await poll(
           () => ask('phrase_view', card.id),
           (view) => JSON.stringify(view?.answered) !== JSON.stringify(before?.answered),
