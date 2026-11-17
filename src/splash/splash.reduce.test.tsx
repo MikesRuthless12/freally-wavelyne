@@ -15,15 +15,24 @@
  * are held to `state/preferences.ts`, which it deliberately does not import.
  */
 
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { render, waitFor } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { parsePreferences } from '../state/preferences';
 import { stripComments } from '../styles/tokens.parse';
 
 import { reducesIn } from './reduce';
+
+// ⚠ jsdom loads no images and has no WebGL: the face failing to load is the path that holds the
+// still and starts anyway, as a broken face would in the window.
+vi.mock('../intro-kit/core/intro.js', () => ({
+  createIntro: () => {
+    throw new Error('no WebGL2 here');
+  },
+  loadImage: () => Promise.reject(new Error('no image here')),
+}));
 import { Splash } from './Splash';
 
 const CSS = stripComments(readFileSync(join(__dirname, 'window.css'), 'utf8'));
@@ -66,10 +75,7 @@ describe("the splash, under the producer's Reduce", () => {
 
   it('plays as before when nothing is chosen', async () => {
     render(<Splash />);
-    // ⚠ jsdom decodes no images; the artwork failing to load is the path that
-    // starts the logo anyway. The stage is drawn once the choice has been read
-    // as well, so drawn means read.
-    fireEvent.error(screen.getByTestId('splash-figure'));
+    // ⚠ The stage is drawn once the choice has been read as well, so drawn means read.
     await waitFor(() => {
       expect(stage()).toHaveAttribute('data-playing', 'true');
     });
@@ -77,10 +83,7 @@ describe("the splash, under the producer's Reduce", () => {
     expect(document.documentElement.hasAttribute('data-motion')).toBe(false);
   });
 
-  it('swaps the logo for its still and stops the fade, as the system query does', () => {
-    expect(ruleBody("html[data-motion='reduce'] .wavelyne-splash-logo")).toContain(
-      'splash-still.png',
-    );
+  it('stops the fade, as the system query does (the intro draws its still itself)', () => {
     expect(ruleBody("html[data-motion='reduce'] .wavelyne-splash-stage")).toMatch(
       /transition:\s*none/,
     );

@@ -9614,17 +9614,15 @@ const SPLASH_SEEN: &str = "splashSeen";
 /// The preference that turns it off — ⛔ honoured only once `SPLASH_SEEN` is set.
 const SKIP_SPLASH: &str = "skipSplash";
 
-/// The logo, plus its fade. ⛔ Must match `PLAY_MS + LEAVE_MS` in
+/// The intro, plus its fade. ⛔ Must match `PLAY_MS + LEAVE_MS` in
 /// `src/splash/Splash.tsx`; `splash.window.test.ts` fails the build if they part.
 ///
-/// ▶ **3900 is two whole loops of the artwork.** The splash plays
-/// `src/assets/splash/splash.gif` — 39 frames, 1.95 s, looping — and the test
-/// reads the GIF itself to prove the hold is a multiple of its loop, so the
-/// window never fades out half way through the mark drawing itself.
-///
-/// ⚠ **It was `2520 + 420`, the hand-authored leap's schedule**, until
-/// 2026-09-17. Nothing but that gate would have noticed it still saying so.
-const SPLASH_MS: u64 = 3900 + 420;
+/// ▶ **8127 is the intro's own length** (2026-11-17): the hands at the piano play a four-bar
+/// dark trap phrase at 140 BPM, with its lead-in and the last chord's ring
+/// (`src/intro-kit/scene-wavelyne/music.json`; the owner: *"no longer than 12 seconds though for
+/// like a 4 bar loop"*). The test measures it from the music. ⚠ It was `3900 + 420`, two loops
+/// of the old logo GIF, until then.
+const SPLASH_MS: u64 = 8127 + 420;
 
 /// How long past the end of the animation the watchdog waits before forcing the
 /// hand-off itself.

@@ -53,6 +53,10 @@ const OUT = join(ROOT, 'src', 'assets', 'splash');
  * box filter brings each frame to [`STATUS_SIDE`], and it is written again:
  * the same frames, the same timing, replaying as it did.
  */
+/**
+ * ⚠ The old logo animation, kept for macOS alone: its splash is native (`splash_macos.rs`), not a
+ * page, and still plays this GIF; the intro engine's scene plays everywhere a page can.
+ */
 const SPLASH = { from: join(ROOT, 'images', 'freally-logo-gif.gif'), to: join(OUT, 'splash.gif') };
 const STATUS = {
   from: join(ROOT, 'images', 'freally-logo-gif-2.gif'),
@@ -72,6 +76,9 @@ const STATUS_SIDE = 48;
  */
 const SIDE = 300;
 
+/** The intro's face, px: enough for the camera's push-in (about half the icon's side on screen). */
+const FACE_SIDE = 1024;
+
 const source = decodePng(readFileSync(SOURCE));
 mkdirSync(OUT, { recursive: true });
 
@@ -79,9 +86,15 @@ const still = resize(source, SIDE, SIDE);
 const bytes = encodePng(still);
 writeFileSync(join(OUT, 'splash-still.png'), bytes);
 
+// ⛔⛔ THE INTRO'S FACE (2026-11-17): the icon the intro plays (the hands at the piano,
+// `src/intro-kit/scene-wavelyne`) at 1024 px: its scene's coordinates are the icon's own, read
+// by share of its side, so a smaller copy is the same picture with fewer bytes on the cold start.
 mkdirSync(dirname(SPLASH.to), { recursive: true });
-const splash = readFileSync(SPLASH.from);
-writeFileSync(SPLASH.to, splash);
+writeFileSync(SPLASH.to, readFileSync(SPLASH.from));
+
+const face = resize(source, FACE_SIDE, FACE_SIDE);
+const faceBytes = encodePng(face);
+writeFileSync(join(OUT, 'intro-face.png'), faceBytes);
 
 const logo = decodeGif(readFileSync(STATUS.from));
 const status = encodeGif({
@@ -103,9 +116,9 @@ process.stdout.write(
 ` +
     `   splash-still.png  ${SIDE}x${SIDE}  ${kB(bytes.length)}
 ` +
-    `✔ the splash copied in unchanged
+    `✔ the intro's face from ${local(SOURCE)}
 ` +
-    `   ${local(SPLASH.to)}  ${kB(splash.length)}  <- ${local(SPLASH.from)}
+    `   intro-face.png  ${FACE_SIDE}x${FACE_SIDE}  ${kB(faceBytes.length)}
 ` +
     `✔ the status logo at the size it is drawn
 ` +

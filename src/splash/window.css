@@ -22,10 +22,10 @@
    * design system. The Rust side owns the schedule and passes the same numbers
    * to its own timer, so `splash.window.test.ts` checks the two agree. */
 
-  /* ⛔ **Two whole loops of the logo.** The GIF is 39 frames totalling 1.95 s
-   * and loops forever, so 3.9 s is two clean passes — inside the "3.5-4
-   * seconds" asked for, and never a cut in the middle of one. */
-  --play-duration: 3900ms;
+  /* ⛔ **The intro's own length** (2026-11-17): the lead-in, four bars of the
+   * hands' trap phrase at 140 BPM and the last chord's ring (`Splash.tsx`'s
+   * PLAY_MS, its scene's `duration`). */
+  --play-duration: 8127ms;
   --leave-duration: 420ms;
 }
 
@@ -95,57 +95,37 @@ body {
 }
 
 /*
- * ⛔ **The logo, at its own size.**
- *
- * ⚠ **Not scaled up.** The artwork is 300 × 300; drawing it larger than that
- * resamples a raster the producer supplied and softens the edges the mark is
- * made of. The window is sized from the monitor, so there is room for it at 1:1
- * on anything this application runs on.
- *
- * ⚠ `image-rendering` is left alone deliberately — `auto` is the smooth
- * downscale a high-DPI display wants, and `pixelated` would harden the mark's
- * anti-aliased curves into stair-steps at 2×.
+ * ⛔ **THE INTRO'S STAGE** (2026-11-17): the fleet's intro engine draws Wavelyne's scene on this
+ * canvas, 560 px square at the device's pixel ratio; the scene's own glow reaches into the
+ * transparency around the icon. ⚠ It takes no pointer: the pointer lands on the stage behind it,
+ * whose cursor is the kit's ring.
  */
+.wavelyne-splash-intro {
+  display: block;
+  width: 560px;
+  height: 560px;
+  background: transparent;
+  pointer-events: none;
+}
+
+/* The still, where WebGL2 cannot start: the icon at its own size. */
 .wavelyne-splash-logo {
   display: block;
   width: 300px;
   height: 300px;
   background: transparent;
-  /* ⚠ **The logo takes no pointer**, which is what the root's rule was for: it
-   * cannot be dragged out or right-clicked for the image's menu. The pointer
-   * lands on the stage behind it instead, whose cursor is the kit's ring. */
   pointer-events: none;
 }
 
 /*
- * ⛔⛔ **REDUCED MOTION GETS A STILL FRAME, AND CSS CANNOT PAUSE A GIF.**
- *
- * ▶ A looping animation is precisely what `prefers-reduced-motion` exists for,
- * and `animation-play-state` does not reach a GIF's own timeline — the image
- * decodes and plays regardless of any rule here. ⚠ So the moving image is
- * replaced outright by the still poster that is already in the bundle, and
- * `Splash.tsx` shortens the hold to match.
+ * ⛔⛔ **REDUCED MOTION: THE STILL, AND NO FADE.** The system's query or the producer's own
+ * *Reduce* (`Splash.tsx` writes `html[data-motion='reduce']`): the intro draws the icon's own pose
+ * and holds it, silent, and the stage does not fade.
  */
 @media (prefers-reduced-motion: reduce) {
-  .wavelyne-splash-logo {
-    content: url('../assets/splash/splash-still.png');
-  }
-
   .wavelyne-splash-stage {
     transition: none;
   }
-}
-
-/*
- * ⛔⛔ **…AND UNDER THE PRODUCER'S OWN REDUCE** (Settings ▸ Appearance,
- * TASK-F01), the same two rules. ▶ This window never loads the preferences,
- * so the producer's choice played the looping logo at them for 3.9 s (DoD
- * review, 2026-10-09). `Splash.tsx` now reads that one field and writes
- * `html[data-motion='reduce']`, as the application's windows do, and
- * `splash.reduce.test.tsx` holds this twin beside the query's.
- */
-html[data-motion='reduce'] .wavelyne-splash-logo {
-  content: url('../assets/splash/splash-still.png');
 }
 
 html[data-motion='reduce'] .wavelyne-splash-stage {

@@ -1,97 +1,78 @@
 /**
- * ⛔⛔ **THE SPLASH: THE OWNER'S LOGO ANIMATION, CENTRED, AND NOTHING ELSE.**
+ * ⛔⛔ **THE INTRO: THE HANDS PLAY** (the owner, 2026-11-17: *"for "Freally Wavelyne" using this
+ * image instead for it's icon and the hands actually playing the music"*; *"like the hands
+ * starting where they are on the exact icon, then starting to play some chords, that it actually
+ * plays a trap beat dark chord and melody, and then the hands go back to the original position of
+ * the icon"*; *"and you can hear the trap beat with real instruments from my library … like a
+ * piano … and a violin in the background"*; *"you can make the intro longer if you need to, no
+ * longer than 12 seconds though for like a 4 bar loop"*).
  *
- * ▶ Owner, 2026-09-17: *"just play this gif here for like 3.5-4 seconds"*,
- * *"have it center screen"*, and *"nothing else around it, no form, no exit
- * button, nothing"*.
+ * ▶ The window is transparent and has nothing else in it, as it always had (*"nothing else around
+ * it, no form, no exit button, nothing"*, 2026-09-17). In it, the fleet's intro engine
+ * (`src/intro-kit`, synced from `Freally Bugs/intro-kit`, never edited here) plays Wavelyne's
+ * scene: the app's icon (the hands at the piano) drawn again every frame by its shader, the hands
+ * playing a four-bar dark trap phrase, keys lit, hammers striking, the camera pushing in and back.
+ * The sound is that phrase as Wavelyne's own engine rendered it through the library's grand
+ * piano, violin, dark strings and 808 kit (`intro.wav`), and the picture runs on its clock.
  *
- * ## ⛔ THIS REPLACED A HAND-AUTHORED ANIMATION, AND THE DELETION IS THE POINT
- *
- * What was here was a leap: a figure carried along `arc(u) = 51 − 17u −
- * 78·sin(πu)` and scaled by `0.1333 × 15^u`, sampled every 5 % into twenty-one
- * CSS keyframes, with a time remap of `t^1.3137` to put the apex at 59 %. ⚠ And
- * a **second implementation of the same two curves in Core Animation** for
- * macOS, with a test sampling both to prove they had not drifted.
- *
- * ▶ A GIF animates itself. All of that — both curve implementations, the
- * twenty-one keyframes, the sampling gate, the arc element that existed only so
- * the scale would not multiply with the translate — is **gone**, not ported.
- * That is the whole reason this is the better answer.
- *
- * ## ⚠ WHY THE WINDOW OUTLIVES THE COLD START, DELIBERATELY
- *
- * TASK-145's cold-start budget is **under three seconds** and this holds for
- * 3.9. ⛔ So on a warm machine the application is ready before the splash
- * finishes, and that is a choice rather than an oversight: the owner asked for
- * the logo to play, and a logo cut off half way is worse than a moment's wait.
- * ⚠ It is the one place in this product where something is slower than it has
- * to be, and it is written down here so nobody later reads it as a regression.
+ * ⚠ **Nothing starts until the face has decoded and the producer's Reduce is known**, as before:
+ * a countdown begun before the picture appears closes the window part-way through.
+ * ⛔ **Reduced motion** (the system's or the producer's own *Reduce*): the icon's own pose, still
+ * and silent, for `STILL_MS`.
+ * ⛔ **No WebGL2**: the still picture, so the window never fails to the desktop.
  */
 
 import { useEffect, useRef, useState } from 'react';
 
-import artwork from '../assets/splash/splash.gif';
+import face from '../assets/splash/intro-face.png';
+import still from '../assets/splash/splash-still.png';
+import { createIntro, loadImage, type Intro } from '../intro-kit/core/intro.js';
+import type { IntroMusic } from '../intro-kit/scene-wavelyne/scene.js';
+import music from '../intro-kit/scene-wavelyne/music.json';
+import sound from '../intro-kit/scene-wavelyne/intro.wav';
+import { wavelyneScene } from '../intro-kit/scene-wavelyne/scene.js';
 import { callBackend } from '../lib/backend';
 
 import { producerReduces } from './reduce';
 
 /**
- * ⛔ **How long the logo plays — two whole loops.**
- *
- * ▶ The GIF is 39 frames totalling **1.95 s** and its Netscape block says loop
- * forever, so two passes is 3.9 s — inside the *"3.5-4 seconds"* asked for, and
- * a whole number of loops rather than a cut in the middle of one.
- *
- * ⚠ **Measured out of the file, not guessed.** If the artwork is ever replaced
- * with one of a different length this number is wrong, and the splash will
- * either cut early or hold on a still frame at the end.
+ * ⛔ **How long the intro plays, ms: its scene's own length** (the lead-in, four bars at 140 BPM
+ * and the last chord's ring). `splash.window.test.ts` holds it to the scene, to the stylesheet
+ * and to Rust's `SPLASH_MS`.
  */
-const PLAY_MS = 3900;
+const PLAY_MS = 8127;
 
 /** The fade on the way out. ⛔ Must match `--leave-duration` in `window.css`. */
 const LEAVE_MS = 420;
 
-/**
- * ⛔ **Reduced motion gets one still frame and a shorter wait** — the system's
- * `prefers-reduced-motion` or the producer's own *Reduce*, either one.
- *
- * ⚠ A looping animation is exactly what reduced motion is for, and it cannot
- * be paused from CSS — a GIF plays regardless. So the stylesheet swaps the
- * moving image for the still poster under either switch, and the hold shortens
- * to the length of a splash rather than the length of an animation nobody is
- * being shown.
- */
+/** Reduced motion: the still, this long. */
 const STILL_MS = 900;
+
+/** How long the face may take to load before the still is shown instead, ms. */
+const FACE_WAIT_MS = 4000;
+
+/** The window's square, CSS px: the stage the scene is drawn on. */
+const STAGE = 560;
 
 export function Splash() {
   const system =
     typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // ⛔⛔ **The producer's own Reduce** (Settings ▸ Appearance, TASK-F01) —
-  // `null` until the stored preferences have answered. This window never loads
-  // them, so it played the looping logo at a producer who had asked the whole
-  // application to stop moving (DoD review, 2026-10-09); `reduce.ts` reads the
-  // one field without the preferences module.
+  // ⛔⛔ The producer's own Reduce (Settings ▸ Appearance), read without the preferences module.
   const [chosen, setChosen] = useState<boolean | null>(null);
   const reduced = system || chosen === true;
   const [leaving, setLeaving] = useState(false);
-  // ⛔ **Nothing starts until the artwork has actually decoded.** The first
-  // frame waits on this image — measured at about 1.5 s in a cold browser — and
-  // timers started on mount were already that far into their countdown before
-  // anything had appeared, so the window closed part-way through.
   const [playing, setPlaying] = useState(false);
-  // ⚠ **And not until the choice is known**, or the logo would show moving
-  // for as long as the read took and then turn into the still. The read is one
-  // small file from disk and runs beside the decode, which is the slower.
-  const ready = playing && chosen !== null;
+  const [fallback, setFallback] = useState(false);
   const done = useRef(false);
-  const logo = useRef<HTMLImageElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const intro = useRef<Intro | null>(null);
+  const loaded = useRef<{ audio: AudioBuffer | null; context: AudioContext | null } | null>(null);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     void producerReduces().then((reduce) => {
       if (cancelled) return;
-      // ⚠ On `<html>`, as `state/motion.ts` writes it in the application's
-      // windows, so `window.css` answers it as it answers the system's query.
       if (reduce) document.documentElement.dataset.motion = 'reduce';
       setChosen(reduce);
     });
@@ -100,74 +81,111 @@ export function Splash() {
     };
   }, []);
 
+  // The face and the sound, loaded side by side; the engine made once the face has decoded.
   useEffect(() => {
-    const image = logo.current;
-    if (image === null) return;
     let cancelled = false;
-    const begin = () => {
-      if (!cancelled) setPlaying(true);
-    };
-    // ⚠ `decode()` rather than `onLoad`: `load` fires when the bytes are in,
-    // `decode` resolves when the pixels are ready to paint, which is the thing
-    // the first frame is actually waiting for. Either way it must start — a
-    // decode that rejects must not leave the splash frozen for ever, so the
-    // failure path plays anyway and the logo simply appears when it can.
-    //
-    // ⚠ For an animated GIF `decode()` resolves on the FIRST frame, which is
-    // what "ready to paint" means here; the rest arrive as it plays.
-    if (image.complete) {
-      image.decode().then(begin, begin);
-    } else {
-      image.addEventListener('load', () => void image.decode().then(begin, begin), { once: true });
-      image.addEventListener('error', begin, { once: true });
-    }
+    const context = typeof AudioContext === 'function' ? new AudioContext() : null;
+    const audio = (async () => {
+      if (context === null) return null;
+      try {
+        const bytes = await (await fetch(sound)).arrayBuffer();
+        return await context.decodeAudioData(bytes);
+      } catch {
+        return null;
+      }
+    })();
+    void (async () => {
+      try {
+        // ⚠ A face that never arrives must not hold the window for ever: the still, after this.
+        const image = await Promise.race([
+          loadImage(face),
+          new Promise<never>((_, fail) =>
+            setTimeout(() => {
+              fail(new Error('the intro face took too long'));
+            }, FACE_WAIT_MS),
+          ),
+        ]);
+        const element = canvas.current;
+        if (cancelled || element === null) return;
+        intro.current = createIntro(
+          element,
+          wavelyneScene(music as IntroMusic, { canvas: STAGE }),
+          image,
+        );
+        intro.current.draw(0);
+      } catch {
+        if (!cancelled) setFallback(true);
+      }
+      loaded.current = { audio: await audio, context };
+      if (!cancelled) setReady(true);
+    })();
     return () => {
       cancelled = true;
+      intro.current?.destroy();
+      void context?.close();
     };
   }, []);
 
   useEffect(() => {
-    if (!ready) return;
-    const hold = reduced ? STILL_MS : PLAY_MS;
-    const toLeave = setTimeout(() => {
+    if (!ready || chosen === null) return;
+    let cancelled = false;
+    const finish = () => {
+      if (cancelled) return;
       setLeaving(true);
-    }, hold);
-    const toClose = setTimeout(() => {
-      // ⚠ Guarded: React runs effects twice in development, and asking the
-      // backend to close a window that is already closing is an error in the
-      // log for no reason.
-      if (done.current) return;
-      done.current = true;
-      void callBackend('splash_finished');
-    }, hold + LEAVE_MS);
-
-    return () => {
-      clearTimeout(toLeave);
-      clearTimeout(toClose);
+      setTimeout(() => {
+        // ⚠ Guarded: React runs effects twice in development.
+        if (done.current) return;
+        done.current = true;
+        void callBackend('splash_finished');
+      }, LEAVE_MS);
     };
-  }, [ready, reduced]);
+    setPlaying(true);
+    const engine = intro.current;
+    if (reduced || engine === null) {
+      engine?.still();
+      const hold = setTimeout(finish, reduced || fallback ? STILL_MS : PLAY_MS);
+      return () => {
+        cancelled = true;
+        clearTimeout(hold);
+      };
+    }
+    void (async () => {
+      const context = loaded.current?.context ?? null;
+      if (context !== null && context.state === 'suspended') await context.resume().catch(() => {});
+      await engine.play({ audio: loaded.current?.audio ?? null, context });
+      finish();
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [ready, chosen, reduced, fallback]);
 
   return (
-    // ⚠ The fade goes on this layer rather than on the image: the GIF is
-    // playing, and an opacity animation on it would composite against its own
-    // frames rather than against the desktop.
+    // ⚠ The fade goes on the stage, so the picture and its glow leave together.
     <div
       className="wavelyne-splash-stage"
       data-leaving={leaving}
-      data-playing={ready}
+      data-playing={playing}
       data-reduced={reduced}
     >
-      <img
-        ref={logo}
-        src={artwork}
-        // ⛔ Decorative, in a window with no interface in it. There is nothing
-        // here for a screen reader to announce — the application's own window is
+      {fallback ? (
+        <img
+          src={still}
+          alt=""
+          draggable={false}
+          className="wavelyne-splash-logo"
+          data-testid="splash-figure"
+        />
+      ) : (
+        // ⛔ Decorative, in a window with no interface in it: the application's own window is
         // what gets announced when it appears.
-        alt=""
-        draggable={false}
-        className="wavelyne-splash-logo"
-        data-testid="splash-figure"
-      />
+        <canvas
+          ref={canvas}
+          aria-hidden="true"
+          className="wavelyne-splash-intro"
+          data-testid="splash-figure"
+        />
+      )}
     </div>
   );
 }

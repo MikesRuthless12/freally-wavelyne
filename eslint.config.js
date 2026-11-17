@@ -39,6 +39,8 @@ export default tseslint.config(
       // ⛔ The Freally plot kit (TASK-679I), the same: synced byte for byte from
       // `Freally Bugs/plot-kit` and refused by `check-plot-kit.mjs` if edited here.
       'src/plot-kit/**',
+      // `Freally Bugs/intro-kit`, synced here and never edited (the intro engine and this app's scene).
+      'src/intro-kit/**',
       // ⚠ Git-ignored session papers (`.gitignore` `/private/`), which exist on
       // one machine only. Prettier skips them by reading `.gitignore`, but a flat
       // config never does, so a local CDP script made the lint gate red there and

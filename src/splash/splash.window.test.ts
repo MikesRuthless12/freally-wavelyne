@@ -29,7 +29,10 @@ import { stripComments } from '../styles/tokens.parse';
 
 const CSS = stripComments(readFileSync(join(__dirname, 'window.css'), 'utf8'));
 const SPLASH_TSX = readFileSync(join(__dirname, 'Splash.tsx'), 'utf8');
-const SPLASH_GIF = readFileSync(join(__dirname, '..', 'assets', 'splash', 'splash.gif'));
+const MUSIC = JSON.parse(
+  readFileSync(join(__dirname, '..', 'intro-kit', 'scene-wavelyne', 'music.json'), 'utf8'),
+) as { bpm: number; leadInMs: number; endBeat: number };
+const SOUND = readFileSync(join(__dirname, '..', 'intro-kit', 'scene-wavelyne', 'intro.wav'));
 const MAIN_RS = readFileSync(join(__dirname, '..', '..', 'src-tauri', 'src', 'main.rs'), 'utf8');
 
 /** A `--name: 1234ms` duration from the stylesheet, in milliseconds. */
@@ -46,41 +49,18 @@ function tsConstant(name: string): number {
   return Number(found?.[1]);
 }
 
-/**
- * How long one pass of the GIF lasts, in milliseconds, read out of the file.
- *
- * ⛔⛔ **MEASURED, NOT DECLARED.** ▶ `PLAY_MS` claims to be two whole loops of
- * this artwork. That claim is only true of *this* file: drop in a logo of a
- * different length and the splash either cuts mid-animation or holds on a still
- * frame, and nothing else in the product would notice. ⚠ This walks the GIF's
- * graphic-control blocks and adds up their delays, which is the only way to
- * know.
- */
-function gifLoopMs(): number {
-  const bytes = SPLASH_GIF;
-  let at = 13;
-  // ⚠ Past the global colour table, whose size is in the low bits of the flags.
-  if ((bytes[10] ?? 0) & 0x80) at += 3 * 2 ** (((bytes[10] ?? 0) & 7) + 1);
-
-  let total = 0;
-  while (at < bytes.length) {
-    const block = bytes[at];
-    if (block === 0x21) {
-      // ⚠ A graphic-control extension carries the delay, in hundredths.
-      if (bytes[at + 1] === 0xf9) total += bytes.readUInt16LE(at + 4);
-      at += 2;
-      while ((bytes[at] ?? 0) !== 0) at += (bytes[at] ?? 0) + 1;
-      at += 1;
-    } else if (block === 0x2c) {
-      const flags = bytes[at + 9] ?? 0;
-      at += 10;
-      if (flags & 0x80) at += 3 * 2 ** ((flags & 7) + 1);
-      at += 1;
-      while (at < bytes.length && (bytes[at] ?? 0) !== 0) at += (bytes[at] ?? 0) + 1;
-      at += 1;
-    } else break;
+/** The sound's length, ms, read out of its WAV header (its `data` chunk over its byte rate). */
+function soundMs(): number {
+  let at = 12;
+  let rate = 0;
+  while (at < SOUND.length - 8) {
+    const id = SOUND.toString('latin1', at, at + 4);
+    const size = SOUND.readUInt32LE(at + 4);
+    if (id === 'fmt ') rate = SOUND.readUInt32LE(at + 16);
+    if (id === 'data') return (size / rate) * 1000;
+    at += 8 + size + (size & 1);
   }
-  return total * 10;
+  return 0;
 }
 
 describe('the splash window keeps one schedule', () => {
@@ -99,27 +79,17 @@ describe('the splash window keeps one schedule', () => {
   });
 
   /**
-   * ⛔⛔ **THE LOGO PLAYS A WHOLE NUMBER OF TIMES.**
-   *
-   * ▶ Owner asked for *"like 3.5-4 seconds"*, and 3.9 s is two passes of a
-   * 1.95 s animation. ⚠ The point is not the 3.9 — it is that the hold is a
-   * MULTIPLE of the loop, so the splash never fades out half way through the
-   * mark drawing itself. Replace the artwork and this fails until `PLAY_MS`
-   * follows it.
+   * ⛔⛔ **THE INTRO PLAYS ITS WHOLE PHRASE, AND ITS SOUND COVERS IT** (the owner, 2026-11-17:
+   * *"you can make the intro longer if you need to, no longer than 12 seconds though for like a 4
+   * bar loop"*). `PLAY_MS` is the scene's own length (the lead-in, the bars and the last chord's
+   * ring), measured from its music, so the window never fades half way through the phrase; and
+   * the rendered sound lasts the play and the fade, so it never stops before the picture.
    */
-  it('⛔ holds for a whole number of loops of the artwork', () => {
-    const loop = gifLoopMs();
-    expect(loop, 'the GIF declares no frame delays').toBeGreaterThan(0);
-
+  it('⛔ plays its whole phrase, under twelve seconds, and its sound lasts it out', () => {
     const play = tsConstant('PLAY_MS');
-    expect(
-      play % loop,
-      `PLAY_MS is ${play} ms and one loop is ${loop} ms — the splash fades out ${play % loop} ms into a loop`,
-    ).toBe(0);
-
-    // ⚠ And it is the length that was actually asked for.
-    expect(play).toBeGreaterThanOrEqual(3_500);
-    expect(play).toBeLessThanOrEqual(4_000);
+    expect(play).toBe(Math.round(MUSIC.leadInMs + (MUSIC.endBeat * 60000) / MUSIC.bpm));
+    expect(play + tsConstant('LEAVE_MS')).toBeLessThanOrEqual(12_000);
+    expect(soundMs()).toBeGreaterThanOrEqual(play + tsConstant('LEAVE_MS') - 5);
   });
 
   /**
@@ -152,17 +122,17 @@ describe('the splash window keeps one schedule', () => {
   });
 
   /**
-   * ⛔ **Reduced motion is a different picture, not a faster one.**
-   *
-   * ⚠ CSS cannot pause a GIF — `animation-play-state` does not reach an image's
-   * own timeline — so the only honest answer is to swap the moving image for a
-   * still. A stylesheet that merely shortened something would leave the logo
-   * animating at somebody who asked for it not to.
+   * ⛔ **Reduced motion is a different picture, not a faster one:** the icon's own pose, still and
+   * silent (no sound is played on that path), and the stage does not fade.
    */
-  it('⛔ swaps the animation for a still under reduced motion', () => {
+  it('⛔ draws the still, silent, under reduced motion', () => {
     const block = /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{([\s\S]*?)\n\}/.exec(CSS)?.[1];
     expect(block, 'window.css has no reduced-motion block').toBeDefined();
-    expect(block, 'reduced motion still shows the GIF').toContain('splash-still.png');
+    expect(block).toContain('transition: none');
+    const path =
+      /if \(reduced \|\| engine === null\) \{([\s\S]*?)\n {4}\}/.exec(SPLASH_TSX)?.[1] ?? '';
+    expect(path, 'the reduced path draws the still').toContain('engine?.still()');
+    expect(path, 'the reduced path plays nothing').not.toContain('play(');
   });
 
   /**
