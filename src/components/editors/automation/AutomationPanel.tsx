@@ -28,6 +28,14 @@ import type { AutomationMode } from '../../../bindings/AutomationMode';
 import type { AutomationPoint } from '../../../bindings/AutomationPoint';
 import type { AutomationTarget } from '../../../bindings/AutomationTarget';
 import { prepareCanvas, readPalette, type Palette } from '../../arrangement/draw';
+import {
+  areaTo,
+  canvasInk,
+  lineThrough,
+  readInks,
+  strokeLit,
+  type CanvasInks,
+} from '../../../plot-kit/core/plot';
 import { usePaintGate, useFrameLoop } from '../../../lib/paintGate';
 import { edit as editorEdit, snapTicks, useEditor } from '../../../state/editor';
 
@@ -143,6 +151,8 @@ export function AutomationPanel({ axis = 'roll' }: { readonly axis?: AutoAxis } 
   const canvas = useRef<HTMLCanvasElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const palette = useRef<Palette | null>(null);
+  /** The fleet pen's colours (`plot.css`), read with the palette and again on a theme change. */
+  const pen = useRef<CanvasInks | null>(null);
   /** What the pointer has traced so far, committed as ONE operation. */
   const traced = useRef(new Map<number, number>());
   const anchor = useRef<{ tick: number; value: number; y: number } | null>(null);
@@ -228,8 +238,12 @@ export function AutomationPanel({ axis = 'roll' }: { readonly axis?: AutoAxis } 
     const prepared = prepareCanvas(element, holder);
     if (prepared === null) return;
     const { ctx, width, height } = prepared;
-    if (palette.current === null) palette.current = readPalette(holder);
+    if (palette.current === null) {
+      palette.current = readPalette(holder);
+      pen.current = readInks(holder);
+    }
     const colours = palette.current;
+    const inks = pen.current ?? readInks(holder);
     const drawn = layoutAt(holder.getBoundingClientRect().left, width, height);
     // ⛔ TASK-679D: painted only when the picture changed. ⚠ The axis is measured above (a
     // drum grid's steps move with the layout, not with React), so it is in the key; the
@@ -279,26 +293,29 @@ export function AutomationPanel({ axis = 'roll' }: { readonly axis?: AutoAxis } 
     // had just stamped was — the shape was saved, counted and played, and
     // invisible. Build Philosophy §5: a readout that can disagree with the
     // engine will, so the seam sends what that same function answered.
+    //
+    // ⛔ TASK-679I (the fleet display): **in the fleet's pen**, as every measured shape is: filled
+    // with light under it (the accent, strong at the top and gone by the foot), its line lit, a
+    // smooth curve through every sample the engine answered that never overshoots one (the pen
+    // smoothed, never the data).
     if (resolved !== undefined && resolved.length > 1) {
-      ctx.strokeStyle = colours.textMuted;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      resolved.forEach((value, at) => {
+      const along = resolved.map((value, at) => ({
         // ⛔ CRA3 — the samples cover the clip's WINDOW, which starts at
         // `windowStartTick` on this axis. Spreading them over the whole
         // pattern stretched the curve past the notes it belongs under.
-        const tick = view.windowStartTick + (view.windowLengthTicks * at) / resolved.length;
-        const x = tickToX(tick, drawn);
-        const y = valueToY(value, drawn);
-        if (at === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      });
-      ctx.stroke();
+        x: tickToX(view.windowStartTick + (view.windowLengthTicks * at) / resolved.length, drawn),
+        y: valueToY(value, drawn),
+      }));
+      ctx.fillStyle = canvasInk(ctx, inks.accent, 'body', 0, height);
+      ctx.fill(new Path2D(areaTo(along, height)));
+      strokeLit(ctx, inks, new Path2D(lineThrough(along)), 1.5);
     }
 
     if (preview.length > 0) {
       ctx.strokeStyle = colours.signal;
       ctx.lineWidth = 2;
+      // ⚠ The points' own segments, straight (the lane plays them so), joined round.
+      ctx.lineJoin = 'round';
       ctx.beginPath();
       preview.forEach((point, at) => {
         const x = tickToX(point.tick, drawn);

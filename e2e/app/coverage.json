@@ -3967,6 +3967,18 @@
       "tasks": ["TASK-679I"]
     },
     {
+      "id": "explorer.preview-depth",
+      "name": "The Explorer's preview strip draws what it plays in depth from the engine's three figures for each column (its lowest sample, its highest and its loudness): the band between the extremes soft, the loudness lit from the centre line inside it, a fine lit edge along its top and foot; the part not yet played matte, the part played lit under the playhead",
+      "specs": [],
+      "tasks": ["TASK-679I"]
+    },
+    {
+      "id": "editors.lanes.pen",
+      "name": "The Editor's lanes are drawn in the fleet's pen: each note lane's bar (velocity, deviation, chance, pan, fine pitch, release, the mods) filled with light by level and capped at its value, never a flat block; a controller lane and the automation lane filled with light under a lit line, the automation's what the engine plays, smooth through every sample",
+      "specs": [],
+      "tasks": ["TASK-679I"]
+    },
+    {
       "id": "devices.own-faces.pen",
       "name": "Every picture a stock device's own face draws (the EQ's curve and analyser, the compressors' transfer, key and history, the Limiter's loudness and waveform, Resonance's analyser, the band maps, the Shaper's curve, the Wavetable's table, envelopes, LFOs and filters, the rooms', the echo network's, the pitch and modulation pictures) is in the display's pen, as the look's are: its window the display's glass, every measured shape filled with the display's inks under a lit line in the family's accent, the spectra and levels a smooth curve through every measured point, the glow the dark theme's and none in the light",
       "specs": [],

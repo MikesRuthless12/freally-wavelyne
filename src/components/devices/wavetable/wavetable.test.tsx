@@ -796,6 +796,7 @@ describe('⛔ a sample’s waveform and its slices (TASK-674)', () => {
     seconds: 2,
     columns: 4,
     peaks: [-0.5, 0.5, -1, 1, 0, 0, -0.25, 0.25],
+    rms: [0.3, 0.6, 0, 0.15],
   };
 
   it('draws its waveform from its own peaks and its slices over it; nothing without a file', async () => {
@@ -807,10 +808,15 @@ describe('⛔ a sample’s waveform and its slices (TASK-674)', () => {
     });
     const view = await shown(paramsWith({ osc1_kind: 1 }));
     expect(screen.getByTestId('wt-osc1-wave-picture')).toBeTruthy();
-    expect(document.querySelector('.wavelyne-wt-wave-peaks')?.getAttribute('d')).toMatch(/^M/);
+    // ⛔ TASK-679I: in depth: the band, its two lit edges and the engine's loudness inside it,
+    // lit with the kit's core ink.
+    const layers = screen.getByTestId('wt-osc1-wave-layers');
+    expect(layers.querySelector('.plot-wave-peak')?.getAttribute('d')).toMatch(/^M.* Z$/);
+    expect(layers.querySelectorAll('.plot-wave-edge')).toHaveLength(2);
+    expect(layers.querySelector('.plot-wave-body')?.getAttribute('fill')).toMatch(/core\)$/);
     expect(screen.getAllByTestId(/^wt-osc1-wave-slice-\d+$/)).toHaveLength(2);
     view.unmount();
-    answering({ sample: { file: '', seconds: 0, columns: 600, peaks: [] } });
+    answering({ sample: { file: '', seconds: 0, columns: 600, peaks: [], rms: [] } });
     await shown(paramsWith({ osc1_kind: 3 }));
     expect(screen.getByTestId('wt-osc1-wave-empty')).toBeTruthy();
     expect(screen.queryByTestId('wt-osc1-wave-picture')).toBeNull();
@@ -1161,6 +1167,7 @@ describe.each(['dark', 'light'] as const)('⛔ axe over the face — %s theme', 
           seconds: 2,
           columns: 4,
           peaks: [-0.5, 0.5, -1, 1, 0, 0, -0.25, 0.25],
+          rms: [0.3, 0.6, 0, 0.15],
         },
         spectrum: { source: 'table', cutoff: 1_000, octaves: 10, db: [-60, -20, -6, -20, -60] },
       });

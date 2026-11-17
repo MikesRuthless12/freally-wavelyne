@@ -21,6 +21,8 @@ import { useTranslation } from 'react-i18next';
 import type { PatchEdit } from '../../../bindings/PatchEdit';
 import type { PatchView } from '../../../bindings/PatchView';
 import { callBackendResult } from '../../../lib/backend';
+import { waveLayers } from '../../../plot-kit/core/plot';
+import { Inks, inkUrl, usePlotInks } from '../../../plot-kit/react/plot-react';
 import { IconButton } from '../../kit/IconButton';
 import { NumberField } from '../../kit/NumberField';
 import { Group, LedWord } from '../../kit/Panel';
@@ -69,6 +71,7 @@ export function SampleWave({ n, file, patch, edit }: Props) {
   const [parts, setParts] = useState(8);
   const [refusal, setRefusal] = useState<string | null>(null);
   const hand = useRef<Marker | null>(null);
+  const inks = usePlotInks();
   const dirty = useRef(false);
   const starts = held?.sliceStarts;
   useEffect(() => setSlices(starts ?? []), [starts]);
@@ -168,14 +171,17 @@ export function SampleWave({ n, file, patch, edit }: Props) {
     dirty.current = false;
   };
 
-  const columns = view.peaks.length / 2;
-  const toY = (value: number) => ((1 - Math.max(-1, Math.min(1, value))) / 2) * HEIGHT;
-  const wave = Array.from({ length: columns }, (_, column) => {
-    const x = ((column + 0.5) / columns) * WIDTH;
-    const low = view.peaks[column * 2] ?? 0;
-    const high = view.peaks[column * 2 + 1] ?? 0;
-    return `M${x.toFixed(1)},${toY(high).toFixed(1)} L${x.toFixed(1)},${(toY(low) + 0.5).toFixed(1)}`;
-  }).join(' ');
+  // ⛔ TASK-679I (the owner, 2026-11-16: *"the waveforms need to look ultra-realistic too
+  // though not just filled in lines"*): the fleet pen's waveform in depth, each column at its
+  // centre as the hairlines were: the band between its extremes soft, the engine's loudness lit
+  // inside it from the centre line, a fine lit edge along its top and its foot.
+  const columns = Math.floor(view.peaks.length / 2);
+  const lows = Array.from({ length: columns }, (_, column) => view.peaks[column * 2] ?? 0);
+  const highs = Array.from({ length: columns }, (_, column) => view.peaks[column * 2 + 1] ?? 0);
+  const step = WIDTH / Math.max(1, columns);
+  const wave = waveLayers(highs, lows, step / 2, WIDTH - step, HEIGHT / 2, HEIGHT / 2, {
+    body: view.rms.length === columns ? view.rms : null,
+  });
   const index = Math.min(chosen, Math.max(0, slices.length - 1));
   const slice = slices[index];
   const detect = async () => {
@@ -228,7 +234,15 @@ export function SampleWave({ n, file, patch, edit }: Props) {
                 height={HEIGHT}
               />
             )}
-            <path className="wavelyne-wt-wave-peaks" d={wave} />
+            <Inks inks={inks} top={0} foot={HEIGHT} centre={HEIGHT / 2} />
+            <g className="wavelyne-wt-wave-peaks" data-testid={`${stem}-layers`}>
+              <path className="plot-wave-peak" d={wave.peak} />
+              {wave.body !== '' && (
+                <path className="plot-wave-body" d={wave.body} fill={inkUrl(inks, 'core')} />
+              )}
+              <path className="plot-wave-edge" d={wave.top} />
+              <path className="plot-wave-edge" d={wave.foot} />
+            </g>
             <rect
               className="wavelyne-wt-wave-outside"
               x={0}

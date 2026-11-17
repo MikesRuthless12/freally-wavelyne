@@ -332,7 +332,7 @@ describe('the strip says how far as well as where', () => {
     // placeholder and neither of the two things this gate is about.
     inFolder();
     usePreview.setState({
-      shape: { low: [-0.5, -0.4], high: [0.5, 0.4], seconds: 2 },
+      shape: { low: [-0.5, -0.4], high: [0.5, 0.4], rms: [], seconds: 2 },
       loaded: { label: 'a.wav', kind: 'file' },
     });
     render(<ExplorerPanel />);

@@ -61,6 +61,11 @@ pub struct SampleView {
     /// Each column's lowest and highest sample, `-1 ..= 1`, column after column (empty for
     /// none).
     pub peaks: Vec<f32>,
+    /// ⛔ **Each column's loudness**, its RMS, `0 ..= 1`, one a column (TASK-679I; the owner,
+    /// 2026-11-16: *"the waveforms need to look ultra-realistic too though not just filled in
+    /// lines"*): the bright body the fleet's pen draws inside the band. Within the column's own
+    /// extremes; empty for none.
+    pub rms: Vec<f32>,
 }
 
 /// ⛔ **What a Spectral oscillator resynthesises, measured under its mask.**
@@ -127,31 +132,46 @@ fn played(
 /// the whole of `data`. ⚠ A long column is read at most 2,048 times, evenly.
 #[must_use]
 pub fn peaks(data: &SampleData, columns: usize) -> Vec<f32> {
+    measured(data, columns).0
+}
+
+/// ⛔ **Each of `columns` columns' extremes and loudness**, in one walk: `peaks`'s list, and
+/// each column's RMS of the same samples (`0 ..= 1`, never past the column's own extremes).
+#[must_use]
+pub fn measured(data: &SampleData, columns: usize) -> (Vec<f32>, Vec<f32>) {
     let frames = data.frames();
     if frames == 0 || columns == 0 {
-        return Vec::new();
+        return (Vec::new(), Vec::new());
     }
     let (left, right) = (data.lane(0), data.lane(1));
     let mut out = Vec::with_capacity(columns * 2);
+    let mut rms = Vec::with_capacity(columns);
     for column in 0..columns {
         let from = (column * frames / columns).min(frames - 1);
         let to = ((column + 1) * frames / columns).clamp(from + 1, frames);
         let stride = ((to - from) / 2_048).max(1);
         let (mut low, mut high) = (f32::INFINITY, f32::NEG_INFINITY);
+        let (mut power, mut read) = (0.0_f64, 0_u32);
         for n in (from..to).step_by(stride) {
             let value = 0.5 * (left[n] + right[n]);
             if value.is_finite() {
                 low = low.min(value);
                 high = high.max(value);
+                power += f64::from(value) * f64::from(value);
+                read += 1;
             }
         }
         if low > high {
             (low, high) = (0.0, 0.0);
         }
-        out.push(low.clamp(-1.0, 1.0));
-        out.push(high.clamp(-1.0, 1.0));
+        let (low, high) = (low.clamp(-1.0, 1.0), high.clamp(-1.0, 1.0));
+        out.push(low);
+        out.push(high);
+        #[allow(clippy::cast_possible_truncation)]
+        let loud = (power / f64::from(read.max(1))).sqrt() as f32;
+        rms.push(loud.min(high.max(-low)).clamp(0.0, 1.0));
     }
-    out
+    (out, rms)
 }
 
 /// ⛔⛔ **Oscillator `oscillator`'s sample as its face draws it**, `columns` wide.
@@ -174,15 +194,18 @@ pub fn sample_view(
             seconds: 0.0,
             columns: u32::try_from(columns).unwrap_or(0),
             peaks: Vec::new(),
+            rms: Vec::new(),
         });
     };
     #[allow(clippy::cast_precision_loss)]
     let seconds = data.frames() as f64 / data.source_rate().max(1.0);
+    let (peaks, rms) = measured(&data, columns);
     Ok(SampleView {
         file,
         seconds,
         columns: u32::try_from(columns).unwrap_or(0),
-        peaks: peaks(&data, columns),
+        peaks,
+        rms,
     })
 }
 
@@ -411,6 +434,39 @@ mod tests {
         assert_eq!(&drawn[..8], &[0.0; 8]);
         assert_eq!(&drawn[8..], &[-1.0, 1.0, -1.0, 1.0, -1.0, 1.0, -1.0, 1.0]);
         assert!(peaks(&SampleData::from_lanes(Vec::new(), Vec::new(), 48_000.0), 8).is_empty());
+    }
+
+    /// ⛔ TASK-679I: each column's loudness beside its extremes: none in silence, a full-scale
+    /// square's 1, a sine's peak over √2; never past the column's own extremes.
+    #[test]
+    fn a_waveform_carries_each_columns_loudness() {
+        let mut left = vec![0.0_f32; 6_000];
+        for (n, value) in left.iter_mut().enumerate().skip(2_000).take(2_000) {
+            *value = if n % 2 == 0 { 1.0 } else { -1.0 };
+        }
+        for (n, value) in left.iter_mut().enumerate().skip(4_000) {
+            #[allow(clippy::cast_precision_loss)]
+            let phase = n as f32 / 50.0 * std::f32::consts::TAU;
+            *value = 0.5 * phase.sin();
+        }
+        let data = SampleData::from_lanes(left.clone(), left, 48_000.0);
+        let (drawn, rms) = measured(&data, 6);
+        assert_eq!(rms.len(), 6, "one loudness a column");
+        assert_eq!(&rms[..2], &[0.0, 0.0]);
+        assert!(
+            rms[2..4].iter().all(|loud| (loud - 1.0).abs() < 1e-6),
+            "{rms:?}"
+        );
+        assert!(
+            rms[4..]
+                .iter()
+                .all(|loud| (loud - 0.5 / 2.0_f32.sqrt()).abs() < 0.01),
+            "{rms:?}"
+        );
+        for (column, loud) in rms.iter().enumerate() {
+            assert!(*loud <= drawn[column * 2 + 1].max(-drawn[column * 2]) + 1e-6);
+        }
+        assert_eq!(drawn, peaks(&data, 6), "the same extremes `peaks` answers");
     }
 
     /// ⛔ A spectrum is the sound's: a 1 kHz sine measured under a mask centred on 1 kHz peaks in

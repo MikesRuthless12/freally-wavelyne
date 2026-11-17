@@ -13,6 +13,9 @@
  */
 
 @import './tokens.css';
+/* ⛔ The fleet's pen (TASK-679I): its `--plot-*` properties and `plot-` classes, synced byte
+   for byte from `Freally Bugs/plot-kit` (`check-plot-kit.mjs`). After the tokens it reads. */
+@import '../plot-kit/css/plot.css';
 @import 'tailwindcss';
 @import './motion.css';
 @import './shell.css';

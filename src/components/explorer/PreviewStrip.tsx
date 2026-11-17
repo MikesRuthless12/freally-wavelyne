@@ -1,5 +1,7 @@
 import { useRef, type PointerEvent } from 'react';
 
+import type { WaveLayers } from '../../plot-kit/core/plot';
+import { Inks, inkUrl, usePlotInks } from '../../plot-kit/react/plot-react';
 import { VIEW_H, VIEW_W } from './waveform';
 
 /**
@@ -29,6 +31,7 @@ import type { MidiShape } from '../../bindings/MidiShape';
 export function PreviewStrip({
   clip,
   path,
+  wave,
   placeholder,
   label,
   progress,
@@ -46,6 +49,12 @@ export function PreviewStrip({
   clip?: MidiShape | undefined;
   /** The `d` of what is drawn, or `''` while there is nothing yet. */
   path: string;
+  /**
+   * ⛔ **The waveform in depth** (TASK-679I): the fleet pen's three layers of the same peaks
+   * (`waveOf`). Given, they are drawn in place of `path`'s one filled outline; `path` still says
+   * whether there is anything to press.
+   */
+  wave?: WaveLayers | undefined;
   /** What to say in place of the drawing while `path` is empty. */
   placeholder: string;
   label?: string;
@@ -84,6 +93,8 @@ export function PreviewStrip({
    * second copy could only disagree with the thing actually making the sound.
    */
   const scrubbing = useRef<{ box: DOMRect; x: number } | null>(null);
+  const inks = usePlotInks();
+  const layered = wave !== undefined && wave.peak !== '';
 
   /**
    * ⛔ **Mirrored inside the viewBox, never with a CSS transform on the `<svg>`.**
@@ -228,7 +239,11 @@ export function PreviewStrip({
             preserveAspectRatio="none"
             aria-hidden="true"
           >
-            <path className="wavelyne-preview-outline" d={path} transform={mirror} />
+            {layered ? (
+              <WaveParts wave={wave} part="rest" mirror={mirror} />
+            ) : (
+              <path className="wavelyne-preview-outline" d={path} transform={mirror} />
+            )}
           </svg>
           {/* ⛔ **The same path again, clipped.** The part already played sits
               on a different ground, and two layers is what makes that a CSS
@@ -239,15 +254,65 @@ export function PreviewStrip({
             preserveAspectRatio="none"
             aria-hidden="true"
           >
-            <path
-              className="wavelyne-preview-outline wavelyne-preview-outline-played"
-              d={path}
-              transform={mirror}
-            />
+            {layered ? (
+              <>
+                {/* ⚠ The loudness lit from the centre line: the kit's `core` ink. */}
+                <Inks inks={inks} top={0} foot={VIEW_H} centre={VIEW_H / 2} />
+                <WaveParts wave={wave} part="played" mirror={mirror} inks={inks} />
+              </>
+            ) : (
+              <path
+                className="wavelyne-preview-outline wavelyne-preview-outline-played"
+                d={path}
+                transform={mirror}
+              />
+            )}
           </svg>
           <span className="wavelyne-preview-head" data-testid="preview-head" aria-hidden="true" />
         </>
       )}
     </div>
+  );
+}
+
+/**
+ * ⛔ **The three layers, as the fleet's pen draws a waveform** (`plot.css`'s `plot-wave-*`): the
+ * band soft, the loudness inside it bright, a fine lit edge along its top and its foot. The part
+ * not yet played wears them matte (`rest`), the part played lit (`played`, its body the `core`
+ * ink): told by light, and by the playhead.
+ *
+ * ⚠ **One group mirrors all four** (`mirror`), never the `<svg>`: the played copy is clipped in
+ * the element's own box, and a transform there would clip it from the wrong end.
+ */
+function WaveParts({
+  wave,
+  part,
+  mirror,
+  inks,
+}: {
+  wave: WaveLayers;
+  part: 'rest' | 'played';
+  mirror: string | undefined;
+  inks?: string;
+}) {
+  return (
+    <g
+      className="wavelyne-preview-layers"
+      data-part={part}
+      data-testid={`preview-wave-${part}`}
+      transform={mirror}
+    >
+      <path className="plot-wave-peak" data-part={part} d={wave.peak} />
+      {wave.body !== '' && (
+        <path
+          className="plot-wave-body"
+          data-part={part}
+          d={wave.body}
+          fill={inks === undefined ? undefined : inkUrl(inks, 'core')}
+        />
+      )}
+      <path className="plot-wave-edge" data-part={part} d={wave.top} />
+      <path className="plot-wave-edge" data-part={part} d={wave.foot} />
+    </g>
   );
 }

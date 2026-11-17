@@ -62,6 +62,7 @@ const { Editor } = await import('../Editor');
 const { PianoRoll } = await import('./PianoRoll');
 const { RollRuler } = await import('./RollRuler');
 const { CcLane } = await import('./CcLane');
+const { VelocityLane } = await import('./VelocityLane');
 const editor = await import('../../../state/editor');
 const { resetEditorForTest, useEditor } = editor;
 const { SUBTICKS_PER_TICK, useArrangement, useFollowPlayhead } =
@@ -850,6 +851,60 @@ describe('⛔ an LFO for a CC lane: shape, rate and depth, written as points in 
     ).toBe(true);
   });
 
+  it('⛔ TASK-679I: a note lane fills each bar with light, never a flat block, and caps it', () => {
+    const painted = paintedFrames();
+    try {
+      open([A, B, C]);
+      render(<VelocityLane />);
+      const surface = document.querySelector<HTMLElement>('.wavelyne-roll-velocity');
+      if (surface === null) throw new Error('no velocity lane');
+      painted.measure(surface, 1_200, 80);
+      painted.next();
+      // ⚠ Past the gutter: the lane's own ground and border are flat fills of their own.
+      const bars = painted.rects.filter(
+        ({ at }) => (at[3] ?? 0) > 1 && (at[0] ?? 0) >= GUTTER_WIDTH,
+      );
+      expect(bars).toHaveLength(3);
+      expect(bars.every(({ style }) => typeof style === 'object')).toBe(true);
+      // ⚠ And a lit cap, one pixel tall, on each.
+      const caps = painted.rects.filter(({ at }) => at[3] === 1 && (at[0] ?? 0) >= GUTTER_WIDTH);
+      expect(caps).toHaveLength(3);
+    } finally {
+      painted.restore();
+    }
+  });
+
+  it('⛔ TASK-679I: the lane is drawn in the fleet pen: filled with light under a lit line', () => {
+    const painted = paintedFrames();
+    try {
+      open(
+        [],
+        {},
+        {
+          ccLanes: [
+            {
+              controller: 74,
+              points: [
+                { tick: 0, value: 10 },
+                { tick: 1_200, value: 99 },
+                { tick: 3_000, value: 20 },
+              ],
+            },
+          ],
+        },
+      );
+      render(<CcLane controller={74} />);
+      const surface = document.querySelector<HTMLElement>('.wavelyne-roll-cc-surface');
+      if (surface === null) throw new Error('no CC lane surface');
+      painted.measure(surface, 1_200, 80);
+      painted.next();
+      expect(painted.fills.some((path) => path instanceof Path2D)).toBe(true);
+      expect(painted.lit.some((path) => path instanceof Path2D)).toBe(true);
+    } finally {
+      painted.restore();
+    }
+  });
+
   it('the lane writes it over the time selection, its points outside kept, as one edit', async () => {
     open(
       [],
@@ -921,12 +976,28 @@ function clipAt(startTick: number) {
  */
 function paintedFrames() {
   const texts: string[] = [];
+  /** The shapes filled and the kept paths stroked (the fleet pen's light and its lit lines). */
+  const fills: unknown[] = [];
+  const lit: unknown[] = [];
+  /** Every rectangle filled, with the style it was filled with. */
+  const rects: { style: unknown; at: number[] }[] = [];
   const store: Record<string | symbol, unknown> = {};
   const context = new Proxy(store, {
     get: (target, key) => {
       if (key in target) return target[key];
       if (key === 'fillText') return (text: string) => texts.push(text);
+      if (key === 'fill') return (path?: unknown) => fills.push(path);
+      if (key === 'fillRect') {
+        return (...at: number[]) => rects.push({ style: target.fillStyle, at });
+      }
+      if (key === 'stroke') {
+        return (path?: unknown) => {
+          if (path !== undefined) lit.push(path);
+        };
+      }
       if (key === 'measureText') return () => ({ width: 10 });
+      // ⚠ The fleet pen's light (TASK-679I) is a gradient with stops.
+      if (key === 'createLinearGradient') return () => ({ addColorStop: () => {} });
       return () => {};
     },
     set: (target, key, value) => {
@@ -944,6 +1015,9 @@ function paintedFrames() {
   });
   return {
     texts,
+    fills,
+    lit,
+    rects,
     measure(element: HTMLElement, width: number, height: number): void {
       sized(element, height);
       Object.defineProperty(element, 'clientWidth', { configurable: true, value: width });

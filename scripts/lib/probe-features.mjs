@@ -99,7 +99,7 @@ export const FEATURE_PROBES = [
     task: 'TASK-869',
     what: "the master's FX key: held off the export is the mix without the master's effects, back on what it was",
     runs: [['run']],
-    ran: null,
+    ran: '2026-11-17',
   },
   {
     file: 'shell-modal-blur.mjs',
@@ -107,7 +107,7 @@ export const FEATURE_PROBES = [
     task: 'TASK-868',
     what: 'a dialog over the app blurs the room behind it, in the built stylesheet',
     runs: [['run']],
-    ran: null,
+    ran: '2026-11-17',
   },
   {
     file: 'devices-hold-freeze.mjs',
@@ -115,7 +115,7 @@ export const FEATURE_PROBES = [
     task: 'TASK-654',
     what: "Hold to freeze on both reverbs is played and never written: no undo step, the project's Freeze untouched",
     runs: [['run']],
-    ran: null,
+    ran: '2026-11-17',
   },
   {
     file: 'devices-instrument-picture.mjs',
@@ -123,7 +123,7 @@ export const FEATURE_PROBES = [
     task: 'TASK-679C',
     what: "An instrument's card draws the note it plays from the engine, redraws on a knob, and a silent one says so",
     runs: [['run']],
-    ran: null,
+    ran: '2026-11-17',
   },
   {
     file: 'devices-preset-worn.mjs',
@@ -131,7 +131,7 @@ export const FEATURE_PROBES = [
     task: 'TASK-679C',
     what: "A factory preset put on a card is the project's record: named, one operation, edited once a knob moves, both undone",
     runs: [['run']],
-    ran: null,
+    ran: '2026-11-17',
   },
   {
     file: 'devices-effect-picture.mjs',
@@ -139,7 +139,7 @@ export const FEATURE_PROBES = [
     task: 'TASK-990',
     what: "Every stock effect's card draws its own picture from the engine: its curve, transfer or levels, else its answer to a hit (echoes, a tail, or a short answer's spectrum)",
     runs: [['run']],
-    ran: null,
+    ran: '2026-11-17',
   },
   {
     file: 'devices-no-plain-grid.mjs',
@@ -163,7 +163,7 @@ export const FEATURE_PROBES = [
     task: 'TASK-679I',
     what: "An audio clip's peaks carry each slice's loudness beside its extremes, within them, loud where the sound is and quiet where it has died away: what its waveform in depth is drawn from",
     runs: [['run']],
-    ran: null,
+    ran: '2026-11-17',
   },
   {
     file: 'devices-own-pictures.mjs',
@@ -179,7 +179,7 @@ export const FEATURE_PROBES = [
     task: 'TASK-679K',
     what: "Every meter is a ladder of the set's rendered LEDs: the mixer's (dark at rest, lit while a track plays), the ladder beside a look display, an older face's bar meter across; the set's layers shipped and loading",
     runs: [['run']],
-    ran: null,
+    ran: '2026-11-17',
   },
   {
     file: 'devices-own-frame.mjs',
@@ -187,13 +187,29 @@ export const FEATURE_PROBES = [
     task: 'TASK-679C',
     what: "A stock device with a face of its own is drawn in the look's frame: its face in its panel, the look's display over it, every control a named cell under its own test id, a main knob reaching the device",
     runs: [['run']],
-    ran: null,
+    ran: '2026-11-17',
   },
   {
     file: 'devices-look-live.mjs',
     ids: ['devices.look.live'],
     task: 'TASK-679C',
     what: "A look face is live while its device plays: the level out on its display's meter, the sound now on its curve, its reduction over time or its stereo field under it; nothing of it at rest",
+    runs: [['run']],
+    ran: null,
+  },
+  {
+    file: 'explorer-preview-depth.mjs',
+    ids: ['explorer.preview-depth'],
+    task: 'TASK-679I',
+    what: "The Explorer's preview strip draws what it plays in depth from the engine's three figures a column (lowest, highest, loudness): the band soft, the loudness lit inside it, a fine lit edge, matte where not yet played and lit under the playhead",
+    runs: [['run']],
+    ran: null,
+  },
+  {
+    file: 'editor-lanes-pen.mjs',
+    ids: ['editors.lanes.pen'],
+    task: 'TASK-679I',
+    what: "The Editor's lanes in the fleet pen, read off their canvases: the velocity bars filled with light and capped, a CC lane and the automation lane filled with light under a lit line",
     runs: [['run']],
     ran: null,
   },

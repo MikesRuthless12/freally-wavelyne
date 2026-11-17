@@ -1607,6 +1607,11 @@ pub struct PreviewShape {
     pub low: Vec<f32>,
     /// The loudest sample in each column.
     pub high: Vec<f32>,
+    /// ⛔ **Each column's loudness**, its RMS, 0.0…1.0 (TASK-679I; the owner, 2026-11-16: *"the
+    /// waveforms need to look ultra-realistic too though not just filled in lines"*): the bright
+    /// body the fleet's pen draws inside the band, as `Peaks.rms` is for a clip. Always within
+    /// the column's own extremes.
+    pub rms: Vec<f32>,
     /// How long the whole thing is, in seconds.
     pub seconds: f64,
 }
@@ -1631,11 +1636,13 @@ impl PreviewShape {
 
         let mut low = Vec::with_capacity(columns);
         let mut high = Vec::with_capacity(columns);
+        let mut rms = Vec::with_capacity(columns);
         for column in 0..columns {
             let from = frames * column / columns;
             let to = (frames * (column + 1) / columns).max(from + 1).min(frames);
             let mut lowest = 0.0_f32;
             let mut highest = 0.0_f32;
+            let mut power = 0.0_f64;
             for frame in from..to {
                 let base = frame * channels;
                 let mut sum = 0.0_f32;
@@ -1646,14 +1653,20 @@ impl PreviewShape {
                 let mixed = sum / channels as f32;
                 lowest = lowest.min(mixed);
                 highest = highest.max(mixed);
+                power += f64::from(mixed) * f64::from(mixed);
             }
             low.push(lowest);
             high.push(highest);
+            #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
+            let loud = (power / (to - from).max(1) as f64).sqrt() as f32;
+            // ⚠ Never past the column's own extremes (a float's rounding could put it a hair over).
+            rms.push(loud.min(highest.max(-lowest)).clamp(0.0, 1.0));
         }
 
         Self {
             low,
             high,
+            rms,
             #[allow(clippy::cast_precision_loss)]
             seconds: frames as f64 / sample_rate,
         }
@@ -2006,6 +2019,38 @@ mod tests {
                 || shape.low.iter().any(|value| value.abs() > 1e-6),
             "every peak is zero - the strip drew silence for a file with sound in it"
         );
+    }
+
+    /// ⛔ TASK-679I: each column carries its loudness beside its extremes, the bright body the
+    /// fleet's pen draws inside the band: a sine's RMS (its peak over √2) where it sounds, nothing
+    /// where it has stopped, and never past the column's own extremes.
+    #[test]
+    fn each_column_carries_its_loudness_within_its_extremes() {
+        let mut samples = vec![0.0_f32; 8_000];
+        for (frame, sample) in samples.iter_mut().enumerate().take(4_000) {
+            #[allow(clippy::cast_precision_loss)]
+            let phase = frame as f32 / 40.0 * std::f32::consts::TAU;
+            *sample = 0.5 * phase.sin();
+        }
+
+        let shape = PreviewShape::of(&samples, 1, 48_000.0, 8);
+
+        assert_eq!(shape.rms.len(), shape.low.len(), "one loudness a column");
+        for column in 0..4 {
+            let loud = shape.rms[column];
+            assert!(
+                (loud - 0.5 / 2.0_f32.sqrt()).abs() < 0.01,
+                "column {column}: {loud}"
+            );
+        }
+        assert!(
+            shape.rms[4..].iter().all(|loud| *loud == 0.0),
+            "{:?}",
+            shape.rms
+        );
+        for (column, loud) in shape.rms.iter().enumerate() {
+            assert!(*loud <= shape.high[column].max(-shape.low[column]) + 1e-6);
+        }
     }
 
     /// The other half of gate 16, and what makes the first half mean something:

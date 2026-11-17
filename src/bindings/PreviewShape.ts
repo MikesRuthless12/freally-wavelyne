@@ -18,6 +18,13 @@ low: Array<number>,
  */
 high: Array<number>, 
 /**
+ * ⛔ **Each column's loudness**, its RMS, 0.0…1.0 (TASK-679I; the owner, 2026-11-16: *"the
+ * waveforms need to look ultra-realistic too though not just filled in lines"*): the bright
+ * body the fleet's pen draws inside the band, as `Peaks.rms` is for a clip. Always within
+ * the column's own extremes.
+ */
+rms: Array<number>, 
+/**
  * How long the whole thing is, in seconds.
  */
 seconds: number, };

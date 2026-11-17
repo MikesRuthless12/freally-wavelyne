@@ -134,7 +134,7 @@ const EMPTY_STATE: PreviewState = {
   generation: 0,
 };
 
-const EMPTY_SHAPE: PreviewShape = { low: [], high: [], seconds: 0 };
+const EMPTY_SHAPE: PreviewShape = { low: [], high: [], rms: [], seconds: 0 };
 
 export const usePreview = create<PreviewStore>(() => ({
   state: EMPTY_STATE,

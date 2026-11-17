@@ -20,4 +20,11 @@ columns: number,
  * Each column's lowest and highest sample, `-1 ..= 1`, column after column (empty for
  * none).
  */
-peaks: Array<number>, };
+peaks: Array<number>, 
+/**
+ * ⛔ **Each column's loudness**, its RMS, `0 ..= 1`, one a column (TASK-679I; the owner,
+ * 2026-11-16: *"the waveforms need to look ultra-realistic too though not just filled in
+ * lines"*): the bright body the fleet's pen draws inside the band. Within the column's own
+ * extremes; empty for none.
+ */
+rms: Array<number>, };

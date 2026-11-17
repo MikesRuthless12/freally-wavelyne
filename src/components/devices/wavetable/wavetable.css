@@ -1063,10 +1063,10 @@
   cursor: ew-resize;
 }
 
+/* ⛔ TASK-679I: the fleet pen's waveform in depth (`plot-wave-*`, the kit's stylesheet), its
+   three layers one group; the screen's own glass behind it. */
 .wavelyne-wt-wave-peaks {
-  stroke: var(--color-display-ink);
-  stroke-width: 1;
-  vector-effect: non-scaling-stroke;
+  shape-rendering: geometricPrecision;
 }
 
 /* Outside the region: the display's floor laid over the wave, dimming it. */
