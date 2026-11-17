@@ -51,6 +51,9 @@ const STILL_MS = 900;
 /** How long the face may take to load before the still is shown instead, ms. */
 const FACE_WAIT_MS = 4000;
 
+/** How long a suspended sound may take to start before the intro plays without it, ms. */
+const RESUME_WAIT_MS = 400;
+
 /** The window's square, CSS px: the stage the scene is drawn on. */
 const STAGE = 560;
 
@@ -151,7 +154,13 @@ export function Splash() {
     }
     void (async () => {
       const context = loaded.current?.context ?? null;
-      if (context !== null && context.state === 'suspended') await context.resume().catch(() => {});
+      // ⚠ A sound device that will not start must not hold the picture: the intro plays silent
+      // once `RESUME_WAIT_MS` has gone by (the engine plays sound only on a running context).
+      if (context !== null && context.state === 'suspended')
+        await Promise.race([
+          context.resume().catch(() => {}),
+          new Promise((wait) => setTimeout(wait, RESUME_WAIT_MS)),
+        ]);
       await engine.play({ audio: loaded.current?.audio ?? null, context });
       finish();
     })();

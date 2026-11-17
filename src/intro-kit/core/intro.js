@@ -20,6 +20,36 @@
 export const LEAVE_MS = 420;
 /** Reduced motion: the still, this long, silent. */
 export const STILL_MS = 900;
+/** How long the sound's clock may stand still before the page's clock takes over, ms. */
+export const STALL_MS = 500;
+
+/**
+ * ⛔ **The intro's time, ms: the sound's clock, and the page's when the sound stops.**
+ * `heard()` is the time the sound has reached and `now()` the page's clock. While the sound plays,
+ * the picture is on its time, sample for sample. ⚠ A sound clock that stands still for `STALL_MS`
+ * (the output gone, the device taken by another application, the context suspended under it)
+ * hands over to the page's clock from where it stood, so the picture never waits on silence.
+ */
+export function introClock({ heard, now }) {
+  let last = Number.NaN;
+  let lastAt = now();
+  let wall = null;
+  return () => {
+    const at = now();
+    if (wall !== null) return wall.from + (at - wall.at);
+    const ms = heard();
+    if (ms !== last) {
+      last = ms;
+      lastAt = at;
+      return ms;
+    }
+    if (at - lastAt >= STALL_MS) {
+      wall = { from: Math.max(0, ms), at };
+      return wall.from;
+    }
+    return ms;
+  };
+}
 
 /**
  * The face pass: the picture's own coordinates, y down from its top. ⚠ Its top row is written at
@@ -439,20 +469,25 @@ export function createIntro(canvas, scene, image, { pixelRatio = globalThis.devi
   let raf = 0;
   let stopped = false;
 
-  /** Runs it. `audio`: an AudioBuffer to play from its first sample, or none. */
+  /**
+   * Runs it. `audio`: an AudioBuffer to play from its first sample, or none. ⚠ Only on a context
+   * that is running: a suspended one would hold the sound back and start it out of time, so the
+   * intro plays silent on the page's clock instead.
+   */
   function play({ audio = null, context = null } = {}) {
     return new Promise((done) => {
+      const now = () => performance.now();
       let clock;
-      if (audio !== null && context !== null) {
+      if (audio !== null && context !== null && context.state === 'running') {
         const source = context.createBufferSource();
         source.buffer = audio;
         source.connect(context.destination);
         const start = context.currentTime + 0.05;
         source.start(start);
-        clock = () => (context.currentTime - start) * 1000;
+        clock = introClock({ heard: () => (context.currentTime - start) * 1000, now });
       } else {
-        const start = performance.now();
-        clock = () => performance.now() - start;
+        const start = now();
+        clock = () => now() - start;
       }
       const tick = () => {
         if (stopped) return done();

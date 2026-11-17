@@ -4,6 +4,10 @@
 
 export const LEAVE_MS: number;
 export const STILL_MS: number;
+export const STALL_MS: number;
+
+/** The intro's time, ms: the sound's (`heard`), handing over to the page's (`now`) if it stalls. */
+export function introClock(clocks: { heard: () => number; now: () => number }): () => number;
 
 /** One spark of light on the face: where (face px), how big, how bright, its colour. */
 export interface IntroSpark {
@@ -54,6 +58,7 @@ export interface IntroScene {
 export interface Intro {
   readonly duration: number;
   draw(ms: number): void;
+  /** Plays it to its end; the sound only on a running context, the picture always. */
   play(options?: { audio?: AudioBuffer | null; context?: AudioContext | null }): Promise<void>;
   still(): void;
   destroy(): void;
