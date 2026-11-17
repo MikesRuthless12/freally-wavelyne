@@ -330,6 +330,18 @@ describe('⛔ staging takes the release builds as they are, and the gate holds e
     ).toThrow(/Freally Flipcopy.*NOTICES-THAT-ARE-NOT-THERE\.md/);
   });
 
+  it('⛔ says the repository is not in the fleet folder, never that its notices are missing', () => {
+    // ▶ Found 2026-11-17: release:local run in a worktree looked for the fleet beside the
+    // worktree (`.claude/worktrees`), and said MIDI Master's tag had no ATTRIBUTION.md, which it
+    // has. ⚠ A folder that is not there is said so, with the variable that names the right one.
+    const { fleet, lock } = ownFleet();
+    rmSync(join(fleet, BUILT_HERE), { recursive: true, force: true });
+    const stage = join(scratch('stage'), 'x');
+    const staging = () => stagePins({ lock, fleet, stage, root: wavelyneIn(fleet) });
+    expect(staging).toThrow(/Freally MIDI Master's repository is not at .*FREALLY_FLEET_DIR/s);
+    expect(staging).not.toThrow(/has no/);
+  });
+
   it('⛔ a release folder that changed since the lock was written fails the gate, by file', () => {
     const { fleet, lock } = ownFleet();
     const root = wavelyneIn(fleet);
