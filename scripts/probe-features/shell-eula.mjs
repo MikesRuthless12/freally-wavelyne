@@ -56,6 +56,31 @@ const agreed = async () => {
   }
 };
 
+/**
+ * ⛔ **The application under the gate cannot be reached** (`App.tsx`: the agreement "covers the
+ * window and the shortcut dispatcher below refuses to act"; the shell is drawn behind it). Play
+ * is covered by the gate, a real click on it lands on the gate, and Space does not start the
+ * transport. Answers `[ok, why]` for `check`.
+ */
+async function inert() {
+  const play = win.getByTestId('transport-play');
+  if ((await play.count()) === 0) return [true, 'the shell is not drawn'];
+  const box = await play.first().boundingBox();
+  if (box === null) return [true, 'Play has no box'];
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  const covered = await win.evaluate(
+    ([px, py]) =>
+      globalThis.document.elementFromPoint(px, py)?.closest('[data-testid="eula-gate"]') !== null,
+    [x, y],
+  );
+  await win.mouse.click(x, y);
+  await win.keyboard.press('Space');
+  await win.waitForTimeout(600);
+  const pressed = await play.first().getAttribute('aria-pressed');
+  return [covered && pressed !== 'true', `covered ${covered}, Play pressed ${pressed}`];
+}
+
 /** A picture of the window in each theme (the tokens follow `data-theme`), then as it was. */
 async function photograph(name) {
   const was = await win.evaluate(() => globalThis.document.documentElement.dataset.theme ?? '');
@@ -125,11 +150,6 @@ try {
   await win.keyboard.press('Escape');
   await win.waitForTimeout(500);
   check('⛔ Escape leaves it where it is', await win.getByTestId('eula').isVisible());
-  check(
-    '⛔ the application is not there behind it',
-    (await win.getByTestId('transport-play').count()) === 0,
-  );
-
   // ── I Agree waits for the end ───────────────────────────────────────────────────────────────
   const scrolls = await win
     .getByTestId('eula-text')
@@ -140,6 +160,8 @@ try {
       await win.getByTestId('eula-agree').isDisabled(),
     );
   else console.log('note  the agreement fits its box at this size: I Agree is pressable at once');
+  // ⚠ After that check: the Space this presses may scroll the agreement.
+  check('⛔ the application behind it cannot be reached', ...(await inert()));
 
   // ── Decline, then read it again ─────────────────────────────────────────────────────────────
   await win.getByTestId('eula-decline').click({ timeout: 10_000 });
@@ -154,10 +176,7 @@ try {
       return Boolean(notice?.classList.contains('eula-panel') && notice.closest('.eula-gate'));
     }),
   );
-  check(
-    '…and the application stays inert',
-    (await win.getByTestId('transport-play').count()) === 0,
-  );
+  check('…and the application stays inert', ...(await inert()));
   check('…nothing is agreed', (await agreed()) === null);
   await photograph('eula-notice');
   await win.getByTestId('eula-notice-action').click({ timeout: 10_000 });
