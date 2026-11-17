@@ -327,14 +327,15 @@ describe('⛔ a stock device with no face of its own wears the look', () => {
 describe('⛔ the look face’s panel, for every family', () => {
   const css = stripComments(readFileSync(join(__dirname, 'look.css'), 'utf8'));
 
-  it('wears its family’s accent on its top edge, whichever family', () => {
+  it('⛔ wears the one ink on its top edge, whichever family (yellow, 2026-11-17)', () => {
+    // ▶ The owner: every device's colours the same, like Ableton's. ⚠ No family keeps a rule of
+    // its own for the edge: one for every face.
+    const selector = '.wavelyne-device:has(.wavelyne-look-face)';
+    const at = css.indexOf(`${selector} {`);
+    expect(at).toBeGreaterThanOrEqual(0);
+    expect(css.slice(at, css.indexOf('}', at))).toContain('--look-panel-accent: var(--device-ink)');
     for (const family of FAMILIES) {
-      const selector = `.wavelyne-device:has(.wavelyne-look-face[data-family='${family}'])`;
-      const at = css.indexOf(`${selector} {`);
-      expect(at, family).toBeGreaterThanOrEqual(0);
-      expect(css.slice(at, css.indexOf('}', at)), family).toContain(
-        `--look-panel-accent: var(--family-${family})`,
-      );
+      expect(css, family).not.toContain(`.wavelyne-look-face[data-family='${family}']`);
     }
   });
 

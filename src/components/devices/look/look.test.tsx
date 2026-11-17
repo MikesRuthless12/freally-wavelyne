@@ -516,12 +516,20 @@ describe('⛔ the families', () => {
     expect(familyOf(undefined)).toBeUndefined();
   });
 
-  it('each family has its accent, in both themes', () => {
-    const tokens = readFileSync(join(__dirname, '../../../styles/tokens.css'), 'utf8');
-    for (const family of FAMILIES) {
-      expect(tokens).toContain(`--family-${family}:`);
-      expect(tokens).toContain(`--light-family-${family}:`);
-    }
+  it('⛔ every device draws in the one ink, yellow, whatever its family (the owner, 2026-11-17)', () => {
+    // ▶ *"they should all have the same colors for their spectrums and stuff, whether it's the
+    // yellow or whatever like Ableton's"*; *"i think yellow goes good with the green knobs"*.
+    // ⚠ A family still names what a device is (`data-family`), and no longer its colour.
+    const tokens = stripComments(
+      readFileSync(join(__dirname, '../../../styles/tokens.css'), 'utf8'),
+    );
+    expect(tokens).toMatch(/--device-ink:\s*#ffcf5a/);
+    expect(tokens).toMatch(/--light-device-ink:\s*#6f5200/);
+    for (const family of FAMILIES) expect(tokens).not.toContain(`--family-${family}:`);
+    const sheet = stripComments(readFileSync(join(__dirname, 'look.css'), 'utf8'));
+    expect(sheet).not.toMatch(/var\(--family-/);
+    expect(sheet).toMatch(/--look-accent:\s*var\(--device-ink\)/);
+    expect(sheet).toMatch(/--look-panel-accent:\s*var\(--device-ink\)/);
   });
 });
 

@@ -6,65 +6,21 @@
  *
  * ⚠ **The look's one grid**: every gap a `--space-*`; a cell's column by its size (a main knob
  * 5.5rem, a detail knob 4.5rem, a card's 3.5rem); a name row of one height across a row of
- * cells, so every control below it sits on one line. Every colour a token: the family's accent
- * (`--look-accent`, from `--family-*`) is the picture's ink and the panel's top edge — never a
- * control's (the knobs keep the fleet's green, the toggles their four looks).
+ * cells, so every control below it sits on one line. Every colour a token: the device's ink
+ * (`--look-accent`, from `--device-ink`, one yellow for every device since 2026-11-17) is the
+ * picture's ink and the panel's top edge — never a control's (the knobs keep the fleet's green,
+ * the toggles their four looks).
  */
 
-/* ── The family's accent ────────────────────────────────────────────────── */
+/* ── The ink: one yellow for every device ───────────────────────────────── */
 
+/* ⛔ The owner, 2026-11-17: every device's spectrums and pictures in the same colour, yellow, like
+   Ableton's (`--device-ink`, `tokens.css`). A family still names what a device is (`data-family`);
+   it no longer chooses its colour. */
 .wavelyne-look-face,
 .wavelyne-look-screen,
 .wavelyne-device-card {
-  --look-accent: var(--family-utility);
-}
-
-.wavelyne-look-face[data-family='space'],
-.wavelyne-look-screen[data-family='space'],
-.wavelyne-device-card[data-family='space'] {
-  --look-accent: var(--family-space);
-}
-
-.wavelyne-look-face[data-family='time'],
-.wavelyne-look-screen[data-family='time'],
-.wavelyne-device-card[data-family='time'] {
-  --look-accent: var(--family-time);
-}
-
-.wavelyne-look-face[data-family='dynamics'],
-.wavelyne-look-screen[data-family='dynamics'],
-.wavelyne-device-card[data-family='dynamics'] {
-  --look-accent: var(--family-dynamics);
-}
-
-.wavelyne-look-face[data-family='tone'],
-.wavelyne-look-screen[data-family='tone'],
-.wavelyne-device-card[data-family='tone'] {
-  --look-accent: var(--family-tone);
-}
-
-.wavelyne-look-face[data-family='colour'],
-.wavelyne-look-screen[data-family='colour'],
-.wavelyne-device-card[data-family='colour'] {
-  --look-accent: var(--family-colour);
-}
-
-.wavelyne-look-face[data-family='motion'],
-.wavelyne-look-screen[data-family='motion'],
-.wavelyne-device-card[data-family='motion'] {
-  --look-accent: var(--family-motion);
-}
-
-.wavelyne-look-face[data-family='instrument'],
-.wavelyne-look-screen[data-family='instrument'],
-.wavelyne-device-card[data-family='instrument'] {
-  --look-accent: var(--family-instrument);
-}
-
-.wavelyne-look-face[data-family='note'],
-.wavelyne-look-screen[data-family='note'],
-.wavelyne-device-card[data-family='note'] {
-  --look-accent: var(--family-note);
+  --look-accent: var(--device-ink);
 }
 
 /* ── The panel a look face is drawn in: one chassis, its family on its top edge ── */
@@ -88,40 +44,8 @@
   box-shadow: var(--kit-raise);
 }
 
-.wavelyne-device:has(.wavelyne-look-face[data-family='space']) {
-  --look-panel-accent: var(--family-space);
-}
-
-.wavelyne-device:has(.wavelyne-look-face[data-family='time']) {
-  --look-panel-accent: var(--family-time);
-}
-
-.wavelyne-device:has(.wavelyne-look-face[data-family='dynamics']) {
-  --look-panel-accent: var(--family-dynamics);
-}
-
-.wavelyne-device:has(.wavelyne-look-face[data-family='tone']) {
-  --look-panel-accent: var(--family-tone);
-}
-
-.wavelyne-device:has(.wavelyne-look-face[data-family='colour']) {
-  --look-panel-accent: var(--family-colour);
-}
-
-.wavelyne-device:has(.wavelyne-look-face[data-family='motion']) {
-  --look-panel-accent: var(--family-motion);
-}
-
-.wavelyne-device:has(.wavelyne-look-face[data-family='instrument']) {
-  --look-panel-accent: var(--family-instrument);
-}
-
-.wavelyne-device:has(.wavelyne-look-face[data-family='note']) {
-  --look-panel-accent: var(--family-note);
-}
-
-.wavelyne-device:has(.wavelyne-look-face[data-family='utility']) {
-  --look-panel-accent: var(--family-utility);
+.wavelyne-device:has(.wavelyne-look-face) {
+  --look-panel-accent: var(--device-ink);
 }
 
 .wavelyne-device-body:has(> .wavelyne-look-face) {

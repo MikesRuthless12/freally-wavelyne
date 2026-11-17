@@ -65,17 +65,9 @@ const ACCENT_TEXT = [
   '--color-warning',
   '--color-error',
   '--color-info',
-  // ⛔ TASK-679C: each device family's accent — a picture's ink and a card's edge, and a
-  // figure beside the picture, so held to the text bar on every ground.
-  '--family-space',
-  '--family-time',
-  '--family-dynamics',
-  '--family-tone',
-  '--family-colour',
-  '--family-motion',
-  '--family-instrument',
-  '--family-note',
-  '--family-utility',
+  // ⛔ Every device's ink (2026-11-17: one yellow for every family) — a picture's ink and a
+  // card's edge, and a figure beside the picture, so held to the text bar on every ground.
+  '--device-ink',
 ] as const;
 
 /**
