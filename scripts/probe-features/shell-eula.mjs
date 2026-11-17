@@ -1,7 +1,7 @@
 // A feature probe (the owner, 2026-11-17: *"i want all the EULA forms to be uniform across my
 // apps like in "Freally File Manager", not all different from one app to the other"*; *"im
 // talking about how it looks for the EULA form"*): on the release app's first run, the agreement
-// is the fleet's form (`src/eula-kit`, TASK-679L), and it works as Wavelyne's gate:
+// is the fleet's form (`src/eula-kit`, TASK-679N), and it works as Wavelyne's gate:
 //
 // - the kit's frame: the gate over the window, one panel at most 680 px wide, the title, the
 //   agreement in its own box, the hint, Decline and I Agree;

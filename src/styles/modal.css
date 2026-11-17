@@ -479,7 +479,7 @@ html[data-motion='reduce'] .wavelyne-modal-scrim {
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
- * The first-run agreement — § F-27 — is the fleet's EULA form (TASK-679L): its look is
+ * The first-run agreement — § F-27 — is the fleet's EULA form (TASK-679N): its look is
  * `src/eula-kit/css/eula.css` (above everything, the window's opaque ground, no dismiss).
  * ⚠ The two rules below stay for the problem report, which shows its text the same way.
  * ───────────────────────────────────────────────────────────────────────── */

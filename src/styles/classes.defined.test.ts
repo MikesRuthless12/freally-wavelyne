@@ -45,7 +45,7 @@ const cssFiles = files.filter(
     f.endsWith('.css') &&
     !f.includes(`${sep}cursor-kit${sep}`) &&
     !f.includes(`${sep}plot-kit${sep}`) &&
-    // ⛔ Nor the fleet's EULA kit (TASK-679L): `eula-*` classes, synced byte for byte.
+    // ⛔ Nor the fleet's EULA kit (TASK-679N): `eula-*` classes, synced byte for byte.
     !f.includes(`${sep}eula-kit${sep}`),
 );
 

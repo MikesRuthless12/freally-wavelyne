@@ -66,7 +66,7 @@ const THE_CURSOR_KIT = `${sep}cursor-kit${sep}`;
  * `check-plot-kit.mjs` refuses any file in it the kit does not have.
  */
 const THE_PLOT_KIT = `${sep}plot-kit${sep}`;
-/** ⛔ The fleet's EULA kit (TASK-679L), synced byte for byte: its `--eula-*` are its own. */
+/** ⛔ The fleet's EULA kit (TASK-679N), synced byte for byte: its `--eula-*` are its own. */
 const THE_EULA_KIT = `${sep}eula-kit${sep}`;
 
 const sourceFiles = walk(SRC_DIR).filter(

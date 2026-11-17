@@ -324,7 +324,7 @@ const GATES = [
     args: ['scripts/check-intro-kit.mjs'],
   },
   // ⛔ The owner, 2026-11-17: every app's EULA form looks like Freally File Manager's, synced
-  // byte for byte from `Freally Bugs/eula-kit` (TASK-679L).
+  // byte for byte from `Freally Bugs/eula-kit` (TASK-679N).
   {
     id: 'eula-kit',
     title: 'The Freally EULA kit is synced, never edited',

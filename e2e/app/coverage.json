@@ -1942,7 +1942,7 @@
       "id": "shell.eula",
       "name": "The licence agreement on a first run",
       "specs": [],
-      "tasks": ["TASK-014A", "TASK-024A"]
+      "tasks": ["TASK-014A", "TASK-024A", "TASK-679N"]
     },
     {
       "id": "shell.crash-reports",

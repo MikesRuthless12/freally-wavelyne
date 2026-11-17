@@ -232,7 +232,7 @@ export const FEATURE_PROBES = [
   {
     file: 'shell-eula.mjs',
     ids: ['shell.eula'],
-    task: 'TASK-679L',
+    task: 'TASK-679N',
     what: "The first run's agreement is the fleet's form (the kit's gate and 680 px panel, its Markdown in a box, Decline and I Agree); Escape does not pass it, and the app behind it cannot be reached (a click on Play lands on the gate, Space plays nothing); I Agree waits for the end; Decline leaves the app inert in the form's frame and Read it again brings it back; I Agree records it and lets the app in; About reads it again with one Close",
     runs: [['run']],
     ran: '2026-11-17',
