@@ -7,7 +7,7 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import '../../i18n';
+import i18n from '../../i18n';
 
 const { callBackend } = vi.hoisted(() => ({
   callBackend: vi.fn((_command: string, _args?: Record<string, unknown>) =>
@@ -113,5 +113,74 @@ describe('⛔ Appearance', () => {
     expect(usePreferences.getState().perfMeter.show).toBe(shown);
     await apply();
     expect(usePreferences.getState().perfMeter.show).toBe(!shown);
+  });
+});
+
+describe('⛔ Language', () => {
+  afterEach(async () => {
+    await act(() => i18n.changeLanguage('en'));
+  });
+
+  it('⛔ is shown at once, remembered by Apply, and put back by Cancel', async () => {
+    openAt('language');
+    choose('settings-language', 'de');
+    await waitFor(() => {
+      expect(i18n.language).toBe('de');
+    });
+    expect(usePreferences.getState().locale).toBe(DEFAULTS.locale);
+    fireEvent.click(screen.getByTestId('settings-cancel'));
+    await waitFor(() => {
+      expect(i18n.language).toBe('en');
+    });
+    expect(usePreferences.getState().locale).toBe(DEFAULTS.locale);
+  });
+
+  it('Apply remembers it', async () => {
+    openAt('language');
+    choose('settings-language', 'fr');
+    await apply();
+    expect(usePreferences.getState().locale).toBe('fr');
+  });
+});
+
+describe('⛔ Export, Recording, Updates, Collaboration', () => {
+  it('Export: a choice is staged and written by Apply', async () => {
+    openAt('export');
+    const before = usePreferences.getState().export.normalise;
+    fireEvent.click(screen.getByTestId('export-normalise'));
+    expect(usePreferences.getState().export.normalise).toBe(before);
+    await apply();
+    expect(usePreferences.getState().export.normalise).toBe(!before);
+  });
+
+  it('⛔ Recording: the count-in reaches neither the document nor the engine before Apply', async () => {
+    openAt('recording');
+    const before = usePreferences.getState().countIn;
+    const other = before === 'off' ? 'bars-1' : 'off';
+    choose('count-in', other);
+    expect(usePreferences.getState().countIn).toBe(before);
+    expect(callBackend.mock.calls.some(([command]) => command.includes('count_in'))).toBe(false);
+    await apply();
+    expect(usePreferences.getState().countIn).toBe(other);
+    expect(callBackend.mock.calls.some(([command]) => command.includes('count_in'))).toBe(true);
+  });
+
+  it('Updates: checking at launch is staged and written by Apply', async () => {
+    openAt('updates');
+    const before = usePreferences.getState().updateCheckAtLaunch;
+    fireEvent.click(screen.getByTestId('updates-at-launch'));
+    expect(usePreferences.getState().updateCheckAtLaunch).toBe(before);
+    await apply();
+    expect(usePreferences.getState().updateCheckAtLaunch).toBe(!before);
+  });
+
+  it('Collaboration: the STUN list is staged and written by Apply', async () => {
+    openAt('collaboration');
+    fireEvent.change(screen.getByTestId('stun-servers'), {
+      target: { value: 'stun:stun.example.org:3478' },
+    });
+    expect(usePreferences.getState().collaboration.stun).toEqual(DEFAULTS.collaboration.stun);
+    await apply();
+    expect(usePreferences.getState().collaboration.stun).toEqual(['stun:stun.example.org:3478']);
   });
 });

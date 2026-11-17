@@ -24,7 +24,7 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useExportOptions, refreshExportOptions } from '../../state/exporting';
-import { usePreferences } from '../../state/preferences';
+import { usePreferenceDraft, useRestoreDefaults } from '../../state/settingsDraft';
 import { NumberField } from '../controls/NumberField';
 import { Selector } from '../controls/Selector';
 import { Toggle } from '../controls/Toggle';
@@ -36,8 +36,9 @@ const TAIL_MAX = 30;
 export function ExportSection() {
   const { t } = useTranslation();
   const options = useExportOptions((store) => store.options);
-  const settings = usePreferences((state) => state.export);
-  const update = usePreferences((state) => state.update);
+  // ⛔ Staged, written by Apply or OK (the owner, 2026-11-17).
+  const [settings, setSettings] = usePreferenceDraft('export', 'export');
+  useRestoreDefaults('export', ['export']);
 
   // ⛔ **Asked for once.** The lists are compiled in and cannot change while
   // the application runs.
@@ -46,7 +47,7 @@ export function ExportSection() {
   }, []);
 
   const set = (patch: Partial<typeof settings>) => {
-    update({ export: { ...settings, ...patch } });
+    setSettings({ ...settings, ...patch });
   };
 
   const chosen = options.formats.find((row) => row.token === settings.format);

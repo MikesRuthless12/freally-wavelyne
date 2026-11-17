@@ -17,15 +17,18 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import '../../i18n';
 
 import { resetPreferencesForTest, usePreferences } from '../../state/preferences';
+import { applySettings, useSettingsDraft } from '../../state/settingsDraft';
 
 import { CollaborationSection } from './CollaborationSection';
 
 beforeEach(() => {
   resetPreferencesForTest();
+  useSettingsDraft.setState({ staged: new Map(), restorers: new Map() });
 });
 
 describe('⛔⛔ the STUN server list', () => {
-  it('⛔⛔ keeps the new line Enter makes, so a second server can be typed', () => {
+  // ⚠ The list is staged and written by Apply (2026-11-17: Settings saves nothing until Apply).
+  it('⛔⛔ keeps the new line Enter makes, so a second server can be typed', async () => {
     render(<CollaborationSection />);
     const box = screen.getByTestId<HTMLTextAreaElement>('stun-servers');
     fireEvent.focus(box);
@@ -37,6 +40,7 @@ describe('⛔⛔ the STUN server list', () => {
 
     fireEvent.change(box, { target: { value: 'stun:one.example:3478\nstun:two.example:3478' } });
     fireEvent.blur(box);
+    await act(() => applySettings());
 
     expect(usePreferences.getState().collaboration.stun).toEqual([
       'stun:one.example:3478',
@@ -44,7 +48,7 @@ describe('⛔⛔ the STUN server list', () => {
     ]);
   });
 
-  it('⚠ tidies the list when the producer leaves the box, not while they type', () => {
+  it('⚠ tidies the list when the producer leaves the box, not while they type', async () => {
     render(<CollaborationSection />);
     const box = screen.getByTestId<HTMLTextAreaElement>('stun-servers');
     fireEvent.focus(box);
@@ -55,6 +59,7 @@ describe('⛔⛔ the STUN server list', () => {
     fireEvent.blur(box);
 
     expect(box.value).toBe('stun:one.example:3478\nstun:two.example:3478');
+    await act(() => applySettings());
     expect(usePreferences.getState().collaboration.stun).toEqual([
       'stun:one.example:3478',
       'stun:two.example:3478',

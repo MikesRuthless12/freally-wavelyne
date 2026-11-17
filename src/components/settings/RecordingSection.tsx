@@ -29,19 +29,56 @@ import { useTranslation } from 'react-i18next';
 import { formatChord, useChords } from '../../lib/shortcuts';
 import { RETRO_KEY, applyRetroTriggers, refusalOf, useRetro } from '../../retro/state';
 import { COUNT_IN_CHOICES, countInFor } from '../../state/countIn';
-import { usePreferences } from '../../state/preferences';
+import { DEFAULTS, usePreferences } from '../../state/preferences';
+import { stageSetting, useDraft, useRestoreDefaults } from '../../state/settingsDraft';
 import { setCountIn } from '../../state/transport';
 import { Selector } from '../controls/Selector';
 import { Toggle } from '../controls/Toggle';
 
+/**
+ * The count-in, staged: Apply writes the document and pushes it to the engine.
+ * ⛔ **Both, in one write.** The stored choice reaches the engine at startup from `main.tsx`; this
+ * is the other half, so the engine never counts in by something the picker does not say.
+ */
+function stageCountIn(id: string): void {
+  stageSetting('recording', 'pref.countIn', id, {
+    live: usePreferences.getState().countIn,
+    commit: async () => {
+      usePreferences.getState().update({ countIn: id });
+      const choice = countInFor(id);
+      await setCountIn(choice.mode, choice.amount);
+    },
+  });
+}
+
+/** Retro Record's global hotkey and tray, staged: Apply hands them to the engine together. */
+function stageTriggers(next: { readonly hotkey: boolean; readonly tray: boolean }): void {
+  const settings = useRetro.getState().status?.settings;
+  stageSetting('recording', 'retro.triggers', next, {
+    live: { hotkey: settings?.globalHotkey ?? false, tray: settings?.tray ?? false },
+    commit: () => applyRetroTriggers(next.hotkey, next.tray),
+  });
+}
+
 export function RecordingSection() {
   const { t } = useTranslation();
-  const chosen = usePreferences((state) => state.countIn);
-  const update = usePreferences((state) => state.update);
+  // ⛔ Staged, written by Apply or OK (the owner, 2026-11-17): the document and the engine both.
+  const chosen = useDraft(
+    'pref.countIn',
+    usePreferences((state) => state.countIn),
+  );
   // ⛔⛔ TASK-483: Retro Record's global hotkey and tray — OPT-IN, OFF BY DEFAULT (owner,
   // 2026-11-04). The key and a MIDI foot-switch always work inside the window.
-  const hotkey = useRetro((state) => state.status?.settings.globalHotkey ?? false);
-  const tray = useRetro((state) => state.status?.settings.tray ?? false);
+  const triggers = useDraft('retro.triggers', {
+    hotkey: useRetro((state) => state.status?.settings.globalHotkey ?? false),
+    tray: useRetro((state) => state.status?.settings.tray ?? false),
+  });
+  const { hotkey, tray } = triggers;
+  // ⚠ Retro Record's two are opt-in, off by default (TASK-483).
+  useRestoreDefaults('recording', [], () => {
+    stageCountIn(DEFAULTS.countIn);
+    stageTriggers({ hotkey: false, tray: false });
+  });
   const known = useRetro((state) => state.status !== null);
   const problem = useRetro((state) => state.status?.triggerProblem ?? null);
   // ⚠ Its chord as remapped, redrawn when Settings → Shortcuts changes it.
@@ -59,14 +96,7 @@ export function RecordingSection() {
           value: choice.id,
           label: t(`countIn.${choice.id}`),
         }))}
-        onChange={(id) => {
-          update({ countIn: id });
-          // ⛔ **Pushed to the engine on every change.** The stored choice
-          // reaches it at startup from `main.tsx`; this is the other half, so
-          // the engine never counts in by something the picker does not say.
-          const choice = countInFor(id);
-          void setCountIn(choice.mode, choice.amount);
-        }}
+        onChange={stageCountIn}
         testId="count-in"
       />
       <Toggle
@@ -77,7 +107,9 @@ export function RecordingSection() {
         checked={hotkey}
         disabled={!known}
         testId="retro-global-hotkey"
-        onChange={(next) => void applyRetroTriggers(next, tray)}
+        onChange={(next) => {
+          stageTriggers({ hotkey: next, tray });
+        }}
       />
       <Toggle
         label={t('retro.settingsTray')}
@@ -85,7 +117,9 @@ export function RecordingSection() {
         checked={tray}
         disabled={!known}
         testId="retro-tray"
-        onChange={(next) => void applyRetroTriggers(hotkey, next)}
+        onChange={(next) => {
+          stageTriggers({ hotkey, tray: next });
+        }}
       />
       {problem !== null && (
         <p className="wavelyne-settings-problem" role="status" data-testid="retro-trigger-problem">

@@ -12,7 +12,7 @@
  * This half owns what the screen does with them.
  */
 
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import '../../i18n';
@@ -25,7 +25,16 @@ import {
   resetExportForTest,
   useExportOptions,
 } from '../../state/exporting';
-import { DEFAULTS, usePreferences } from '../../state/preferences';
+import { DEFAULTS, usePreferences, type Preferences } from '../../state/preferences';
+import { applySettings, draftOf, useSettingsDraft } from '../../state/settingsDraft';
+
+/**
+ * ⚠ What the panel would write: its staged export settings, else those in effect. A change is
+ * staged and written by Apply (the owner, 2026-11-17: Settings saves nothing until Apply or OK).
+ */
+const exported = (): Preferences['export'] =>
+  (draftOf('pref.export')?.value as Preferences['export'] | undefined) ??
+  usePreferences.getState().export;
 
 vi.mock('../../lib/backend', () => ({
   // ⚠ The real module exports this; a mock that omits it throws
@@ -92,6 +101,7 @@ beforeEach(() => {
   vi.mocked(callBackend).mockClear();
   vi.mocked(callBackend).mockResolvedValue(undefined);
   usePreferences.setState({ export: DEFAULTS.export });
+  useSettingsDraft.setState({ staged: new Map(), restorers: new Map() });
   useExportOptions.setState({ options: OPTIONS });
 });
 
@@ -247,10 +257,10 @@ describe('what to write', () => {
     // one box does not move another.
     render(<ExportSection />);
 
-    const before = usePreferences.getState().export.writes;
+    const before = exported().writes;
     fireEvent.click(screen.getByTestId('export-write-stems'));
 
-    const writes = usePreferences.getState().export.writes;
+    const writes = exported().writes;
     expect(writes.stems, 'the box did not answer the press').toBe(!before.stems);
     expect(writes.master, 'pressing Stems moved Master').toBe(before.master);
     expect(writes.midi, 'pressing Stems moved MIDI').toBe(before.midi);
@@ -278,14 +288,18 @@ describe('what to write', () => {
 });
 
 describe('the settings persist', () => {
-  it('a change is written to preferences', () => {
+  it('a change is written to preferences, by Apply', async () => {
     render(<ExportSection />);
 
     fireEvent.change(screen.getByTestId('export-rate'), { target: { value: '96000' } });
-    expect(usePreferences.getState().export.sampleRate).toBe(96_000);
+    expect(exported().sampleRate).toBe(96_000);
 
     fireEvent.change(screen.getByTestId('export-format'), { target: { value: 'flac' } });
-    expect(usePreferences.getState().export.format).toBe('flac');
+    expect(exported().format).toBe('flac');
+    // ⛔ Staged, not yet written: Apply writes both.
+    expect(usePreferences.getState().export.format).toBe(DEFAULTS.export.format);
+    await act(() => applySettings());
+    expect(usePreferences.getState().export).toMatchObject({ sampleRate: 96_000, format: 'flac' });
   });
 
   it('⛔ the tail is offered, because its absence truncates every bounce', () => {
@@ -297,7 +311,7 @@ describe('the settings persist', () => {
     expect(tail).toBeTruthy();
     fireEvent.change(tail, { target: { value: '4' } });
     fireEvent.blur(tail);
-    expect(usePreferences.getState().export.tailSeconds).toBe(4);
+    expect(exported().tailSeconds).toBe(4);
   });
 });
 
@@ -319,12 +333,12 @@ describe('⛔⛔ SB9 — the tail commits a real number, in range, when the prod
 
     fireEvent.change(tail, { target: { value: '' } });
     expect(
-      usePreferences.getState().export.tailSeconds,
+      exported().tailSeconds,
       'an empty field was saved as 0 — every bounce would now cut the reverb dead',
     ).toBe(2);
 
     fireEvent.blur(tail);
-    expect(usePreferences.getState().export.tailSeconds).toBe(2);
+    expect(exported().tailSeconds).toBe(2);
     // ⚠ And the field shows the value that is actually kept.
     expect(tail.value).toBe('2');
   });
@@ -336,7 +350,7 @@ describe('⛔⛔ SB9 — the tail commits a real number, in range, when the prod
     fireEvent.change(tail, { target: { value: '99' } });
     fireEvent.blur(tail);
 
-    expect(usePreferences.getState().export.tailSeconds).toBe(30);
+    expect(exported().tailSeconds).toBe(30);
     expect(tail.value).toBe('30');
   });
 
@@ -346,10 +360,10 @@ describe('⛔⛔ SB9 — the tail commits a real number, in range, when the prod
     const tail = screen.getByTestId('export-tail');
 
     fireEvent.change(tail, { target: { value: '1' } });
-    expect(usePreferences.getState().export.tailSeconds).toBe(2);
+    expect(exported().tailSeconds).toBe(2);
     fireEvent.change(tail, { target: { value: '15' } });
     fireEvent.keyDown(tail, { key: 'Enter' });
-    expect(usePreferences.getState().export.tailSeconds).toBe(15);
+    expect(exported().tailSeconds).toBe(15);
   });
 });
 
@@ -374,7 +388,7 @@ describe('⛔ SB9 — the export pickers are the product’s own controls', () =
       expect(screen.getByTestId(id), id).toHaveAttribute('role', 'switch');
     }
     fireEvent.click(screen.getByTestId('export-normalise'));
-    expect(usePreferences.getState().export.normalise).toBe(true);
+    expect(exported().normalise).toBe(true);
   });
 
   it('the folder is empty by default, and says it will ask', () => {

@@ -17,7 +17,7 @@
  * than of there having been two.
  */
 
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 
@@ -25,6 +25,7 @@ import '.';
 
 import { LanguageSection } from '../components/settings/LanguageSection';
 import { resetPreferencesForTest, usePreferences } from '../state/preferences';
+import { applySettings } from '../state/settingsDraft';
 
 import { initialLocale } from '.';
 import { DEFAULT_LOCALE } from './locales';
@@ -61,9 +62,12 @@ describe('Settings → Language', () => {
     // ⛔ Without this, the application falls back to the machine's language on
     // every launch — which is exactly wrong for the one user who went looking
     // for this control.
+    // ⚠ Remembered by Apply (2026-11-17: Settings saves nothing until Apply or OK).
     const user = userEvent.setup();
     render(<LanguageSection />);
     await user.selectOptions(screen.getByTestId('settings-language'), 'de');
+    expect(usePreferences.getState().locale).not.toBe('de');
+    await act(() => applySettings());
     expect(usePreferences.getState().locale).toBe('de');
   });
 });
