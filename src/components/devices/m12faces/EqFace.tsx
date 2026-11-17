@@ -25,7 +25,14 @@
  * the face bank's, the movement is the device's reading; nothing is drawn before it arrives.
  */
 
-import { useMemo, useState, type PointerEvent, type ReactNode } from 'react';
+import {
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type PointerEvent,
+  type ReactNode,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { CurvePoint } from '../../../bindings/CurvePoint';
@@ -171,6 +178,24 @@ export function EqFace({
   const controls = useControls(params, onParam, 'eq', EQ_GLYPHS);
   // ⛔ TASK-679I: the display's inks, named once for this face.
   const inks = usePlotInks();
+  // ⛔ TASK-679I: the display is stretched across its window (its units are 640 × 220, drawn as
+  // wide as the panel and 220 px tall), so a round handle would be drawn as a pill. Each handle
+  // is pressed back across by the stretch, measured: round, and still exactly where it was.
+  const plot = useRef<SVGSVGElement>(null);
+  const [squash, setSquash] = useState(1);
+  useLayoutEffect(() => {
+    const element = plot.current;
+    if (element === null) return undefined;
+    const read = () => {
+      const box = element.getBoundingClientRect();
+      if (box.width > 0 && box.height > 0) setSquash(box.height / H / (box.width / W));
+    };
+    read();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const watch = new ResizeObserver(read);
+    watch.observe(element);
+    return () => watch.disconnect();
+  }, []);
   const [mode, setMode] = useState<Mode>('edit');
   const [chosen, setChosen] = useState(1);
   const [piano, setPiano] = useState(true);
@@ -367,6 +392,7 @@ export function EqFace({
             role="group"
             aria-label={t('flagship.eq.display')}
             data-testid="eq-display"
+            ref={plot}
           >
             <PlotInks inks={inks} top={0} foot={H} />
             <SwingInk inks={inks} top={0} zero={curveY(0)} foot={H} />
@@ -549,7 +575,7 @@ export function EqFace({
                     })}
                     data-chosen={each.n === chosen ? 'true' : 'false'}
                     data-testid={`eq-band-handle-${String(each.n)}`}
-                    transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`}
+                    transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${squash.toFixed(4)} 1)`}
                     onPointerDown={(event) => {
                       setChosen(each.n);
                       event.currentTarget.setPointerCapture(event.pointerId);

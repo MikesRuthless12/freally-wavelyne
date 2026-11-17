@@ -565,6 +565,33 @@ describe('Wavelyne EQ’s face', () => {
   });
 });
 
+describe('Wavelyne EQ’s handles on a stretched display', () => {
+  it('⛔ draws each band’s handle round however wide the display is drawn (TASK-679I)', () => {
+    // ⚠ The display's units are 640 × 220, drawn as wide as the panel and 220 px tall: twice as
+    // wide here, so each handle is pressed back across by half, and stays round.
+    const box = vi
+      .spyOn(SVGSVGElement.prototype, 'getBoundingClientRect')
+      .mockReturnValue({
+        width: 1280,
+        height: 220,
+        top: 0,
+        left: 0,
+        right: 1280,
+        bottom: 220,
+        x: 0,
+        y: 0,
+        toJSON: () => ({}),
+      });
+    try {
+      render(<EqFace track="T" device="eq1" params={panel('eq')} onParam={vi.fn()} />);
+      const transform = screen.getByTestId('eq-band-handle-2').getAttribute('transform') ?? '';
+      expect(transform).toMatch(/scale\(0\.5000 1\)$/);
+    } finally {
+      box.mockRestore();
+    }
+  });
+});
+
 describe('a face the engine had no room for', () => {
   it('says so, rather than a still picture that looks live', () => {
     act(() => {
