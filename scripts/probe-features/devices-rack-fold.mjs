@@ -49,6 +49,23 @@ const ofDomain = (domain) =>
 const INSTRUMENTS = ofDomain('instrument');
 const NOTES = ofDomain('note');
 const EFFECTS = ofDomain('audio');
+/**
+ * ⚠ The faces that choose their unit their own way (EQ's bands on its curve, Shaper's tabs by
+ * kind, Grain Layers' layers from what the engine holds, …): the generic walk finds their main
+ * controls, and each one's own test (`src/components/devices/everycard.test.tsx`'s `OWN_WALKS`)
+ * reaches every one.
+ */
+const OWN_WALKS = new Set([
+  'compressor',
+  'eq',
+  'resonance',
+  'multiband',
+  'transient_shaper',
+  'grain_layers',
+  'shaper',
+  'stutter',
+  'wavetable',
+]);
 /** ⚠ One MIDI track an instrument, the note devices and the effects dealt round them. */
 const dealt = (list, at) => list.filter((_, n) => n % INSTRUMENTS.length === at);
 
@@ -198,10 +215,14 @@ try {
       const view = await invoke(win, 'device_panel', { track, device: made.id }).catch(() => null);
       const ids = (view?.params ?? []).map((param) => param.id);
       const missing = expanded ? await missingControls(page, type, ids) : ids;
+      const main = ROSTER[type]?.card ?? [];
+      const owed = OWN_WALKS.has(type) ? missing.filter((id) => main.includes(id)) : missing;
       check(
-        `${type}: ⛔ its arrow expands it to its face, every one of its ${String(ids.length)} controls on it`,
-        expanded && ids.length > 0 && missing.length === 0,
-        expanded ? `missing ${missing.slice(0, 12).join(', ')}` : 'no face',
+        OWN_WALKS.has(type)
+          ? `${type}: ⛔ its arrow expands it to its face, its main controls on it (every one: its own test)`
+          : `${type}: ⛔ its arrow expands it to its face, every one of its ${String(ids.length)} controls on it`,
+        expanded && ids.length > 0 && owed.length === 0,
+        expanded ? `missing ${owed.slice(0, 12).join(', ')}` : 'no face',
       );
       await arrow.scrollIntoViewIfNeeded({ timeout: 5_000 }).catch(() => {});
       await arrow.click({ timeout: 10_000 }).catch(() => {});
