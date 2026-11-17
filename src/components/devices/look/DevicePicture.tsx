@@ -153,6 +153,7 @@ export function HitPicture({
     { key: 'out', label: t('look.out'), value: peakText(outLevel) },
   ];
   if (view !== null && view.kind === 'echoes') {
+    // ⚠ Echoes are echoes whichever device repeats them: the delay's own title and sentence.
     return (
       <DelayPicture
         view={view}
@@ -162,7 +163,7 @@ export function HitPicture({
         size={size}
         readouts={readouts}
         testId={testId}
-        {...words}
+        family={family}
       />
     );
   }

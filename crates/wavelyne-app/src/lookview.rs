@@ -334,6 +334,17 @@ mod tests {
                     "face": serde_json::to_value(spec.face).expect("serialised"),
                     "built": wavelyne_dsp::registry::build(spec.type_id, 48_000.0, 512).is_some(),
                     "picture": picture_of(spec, &device),
+                    // ⛔ The controls its rack card carries (`plugins::card`): the page holds
+                    // each to its face's main row, so a card is its face in small.
+                    "card": crate::plugins::card(
+                        &device,
+                        &wavelyne_host::scan::PluginIndex::default(),
+                        48_000,
+                    )
+                    .knobs
+                    .iter()
+                    .map(|knob| knob.param.id.clone())
+                    .collect::<Vec<_>>(),
                     "params": serde_json::to_value(&panel.params).expect("serialised"),
                 }),
             );

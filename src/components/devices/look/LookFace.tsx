@@ -69,7 +69,12 @@ export function MainRow({
         const sync = cell.sync === undefined ? undefined : found.get(cell.sync);
         const testId = testIdOf?.(cell.id);
         if (sync !== undefined) {
-          const live = cell.id === 'time' ? at(readings, DELAY_READINGS.line1S) : null;
+          // ⚠ Wavelyne Delay's own reading (where its first line reads now): another
+          // device's readings sit in other places, and its synced time shows no live figure.
+          const live =
+            look.type === 'delay' && cell.id === 'time'
+              ? at(readings, DELAY_READINGS.line1S)
+              : null;
           return (
             <SyncedCell
               key={cell.id}

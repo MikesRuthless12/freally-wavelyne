@@ -238,14 +238,48 @@ describe('⛔ a stock device with no face of its own wears the look', () => {
   });
 
   it('two sections are chosen by a tab rail, each under its word', () => {
+    // ⚠ Wavelyne Sub wears a look written for it: its two subs, then its output.
     showFace('sub');
     const tabs = screen.getByTestId('sub-tabs').querySelectorAll('[role="tab"]');
-    expect([...tabs].map((tab) => tab.textContent)).toEqual(['Controls', 'Units']);
-    expect(screen.getByTestId('sub-section-controls')).toHaveAttribute('role', 'tabpanel');
+    expect([...tabs].map((tab) => tab.textContent)).toEqual(['Subs', 'Output']);
+    const first = screen.getByTestId('sub-section-subs');
+    expect(first).toHaveAttribute('role', 'tabpanel');
+    expect(
+      [...first.querySelectorAll('.wavelyne-look-cluster-title')].map(
+        (title) => title.textContent,
+      ),
+    ).toEqual(['Sub 1', 'Sub 2', 'Envelope']);
     fireEvent.click(tabs[1] as Element);
-    const units = screen.getByTestId('sub-units-units');
-    expect(units).toHaveAttribute('data-count', '2');
-    expect(units.textContent).toContain('Sub');
+    expect(screen.getByTestId('sub-section-output')).toBeInTheDocument();
+    expect(shown().has('high_pass')).toBe(true);
+    expect(shown().has('sub1_freq')).toBe(false);
+  });
+
+  it('⛔ a factory instrument wears the modelled synth’s face, under its own name', () => {
+    // ▶ The 248 factory instruments are the modelled synth with a patch: each has its controls
+    // under a type of its own, and draws its written look (its engine, its macros, its four
+    // envelopes a tab each), never the worked-out one.
+    const synth = deviceOf('modelled_synth');
+    render(
+      <LookPanelFace
+        typeId="keys.0"
+        headline={synth.face.headline}
+        domain="instrument"
+        visual={synth.face.visual}
+        track="track-1"
+        device="dev-1"
+        name="Grand Piano"
+        params={synth.params}
+        onParam={vi.fn()}
+      />,
+    );
+    const face = screen.getByTestId('face-keys.0');
+    expect(face).toHaveAttribute('data-family', 'instrument');
+    const tabs = screen.getByTestId('keys.0-tabs').querySelectorAll('[role="tab"]');
+    expect([...tabs].map((tab) => tab.textContent)).toEqual(['Volume', 'Filter', 'Pitch', 'Pan']);
+    expect(screen.getByTestId('keys.0-main').querySelectorAll('.wavelyne-look-cell')).toHaveLength(
+      6,
+    );
   });
 
   it('⛔ a device that draws no picture keeps no empty screen, and a narrower face', () => {

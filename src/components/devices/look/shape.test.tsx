@@ -633,7 +633,9 @@ describe('⛔ any effect’s answer to a hit', () => {
     );
     const picture = screen.getByTestId('hit');
     expect(picture).toHaveAttribute('data-family', 'time');
-    expect(picture.textContent).toContain('Impulse response');
+    // ⚠ Echoes are echoes whichever device repeats them: titled as the delay's are.
+    expect(picture.textContent).toContain('Echoes');
+    expect(picture.textContent).not.toContain('Impulse response');
     expect(screen.getByTestId('hit-echoes').querySelectorAll('.wavelyne-look-echo')).toHaveLength(
       view.echoes.length,
     );

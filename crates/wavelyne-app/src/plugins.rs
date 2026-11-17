@@ -670,9 +670,27 @@ const CARD_KNOBS: usize = 4;
 /// (the Delay's Sync under its Time). ⚠ The face's `look/layouts.ts` draws the same ids;
 /// `a_look_device_carries_its_faces_main_controls` holds this list to the device.
 /// Every other device's card takes its headline, as before.
+///
+/// ⛔ TASK-991, the looks written by hand for the large devices: where a face's main row is not
+/// the first of the device's list, its card names the main row's own. An amp's list opens
+/// Input, Output, Gain, and its card is turned for its Gain and its tone stack; a channel
+/// strip's for its four band gains; a saturator's for its Drive, Tone, Dynamics and Mix (its
+/// list goes on to its harmonics). A drum machine's fourth headline knob is pad 1's level and
+/// a groove's third and fourth the kick's and the snare's push: each belongs to its unit, so
+/// the card stops at the device's own. ⚠ The page's roster carries each card's ids
+/// (`lookview::tests::roster_now`), and its tests hold every card to its face's main row.
 pub const CARD_CONTROLS: &[(&str, &[&str])] = &[
     ("reverb", &["size", "decay", "predelay", "mix"]),
     ("delay", &["time", "sync", "feedback", "high_cut", "mix"]),
+    ("amp_head", &["gain", "bass", "mid", "treble"]),
+    ("guitar_amp", &["gain", "bass", "mid", "treble"]),
+    (
+        "channel_strip",
+        &["low_gain", "low_mid_gain", "high_mid_gain", "high_gain"],
+    ),
+    ("saturator", &["drive", "tone", "dynamics", "mix"]),
+    ("drum_machine", &["root", "choke_fade", "level"]),
+    ("groove", &["blend", "depth"]),
 ];
 
 /// ⛔ **One gap in the chain, and whether a device may be dropped into it.**

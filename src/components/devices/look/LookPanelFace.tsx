@@ -7,7 +7,9 @@
  * - a device with a face written for it (`registry.ts`: Wavelyne Reverb, Wavelyne Delay) draws
  *   that;
  * - any other draws the one look face (`LookFace`) from its layout: the one written for it
- *   (`layouts.ts`'s `LOOKS`), else the one worked out from its own controls (`auto.ts`).
+ *   (`layouts.ts`'s `lookFor`: by its type, or by having exactly a written look's controls, as
+ *   every factory instrument has Wavelyne Modelled Synth's), else the one worked out from its
+ *   own controls (`auto.ts`).
  *
  * ⛔ So no stock device draws the plain grid: every one has its head, its picture, its main row
  * and its detail.
@@ -19,7 +21,7 @@ import type { Visual } from '../../../bindings/Visual';
 
 import { autoLook } from './auto';
 import { familyOf } from './families';
-import { LOOKS } from './layouts';
+import { lookFor } from './layouts';
 import { LookFace } from './LookFace';
 import type { LookFaceProps } from './parts';
 import { LOOK_FACES } from './registry';
@@ -45,7 +47,7 @@ export function LookPanelFace({
   const ids = props.params.map((param) => param.id).join(' ');
   const look = useMemo(
     () =>
-      LOOKS[typeId] ??
+      lookFor(typeId, ids.split(' ')) ??
       autoLook(typeId, familyOf(typeId, domain) ?? 'utility', props.params, headline),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `ids` stands for the list.
     [typeId, domain, headline, ids],

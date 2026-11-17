@@ -23,7 +23,7 @@ import { OWN_CONTROLS } from '../ownControls';
 
 import { SECTION_ROOM, autoLook } from './auto';
 import { familyOf } from './families';
-import { LOOKS, placedIds, sectionIds, unitIds, type Look } from './layouts';
+import { LOOKS, lookFor, placedIds, sectionIds, unitIds, type Look } from './layouts';
 import { wearsTheLook } from './wears';
 
 /** One device of the engine's roster. */
@@ -31,6 +31,8 @@ interface RosterDevice {
   readonly name: string;
   readonly domain: string;
   readonly face: Face;
+  /** The controls its rack card carries (`plugins::card`), in the card's order. */
+  readonly card: readonly string[];
   readonly params: readonly PanelParam[];
 }
 
@@ -49,7 +51,10 @@ function deviceOf(type: string): RosterDevice {
 function lookOf(type: string): Look {
   const device = deviceOf(type);
   return (
-    LOOKS[type] ??
+    lookFor(
+      type,
+      device.params.map((param) => param.id),
+    ) ??
     autoLook(type, familyOf(type, device.domain) ?? 'utility', device.params, device.face.headline)
   );
 }
@@ -146,15 +151,6 @@ describe.each(WEARERS)('⛔ %s’s look', (type) => {
 });
 
 describe('⛔ the look worked out from a device’s own controls', () => {
-  /** The first `headline` knobs of a device's list, four at most: what its card carries. */
-  function cardKnobs(type: string): readonly string[] {
-    const device = deviceOf(type);
-    return device.params
-      .filter((param) => param.choices.length === 0)
-      .slice(0, Math.min(4, device.face.headline))
-      .map((param) => param.id);
-  }
-
   it('⛔ works for EVERY device on the roster: each control once, whatever the device', () => {
     for (const type of ROSTER.order) {
       const look = worked(type);
@@ -177,7 +173,7 @@ describe('⛔ the look worked out from a device’s own controls', () => {
           ),
         ),
       );
-      for (const id of cardKnobs(type)) {
+      for (const id of deviceOf(type).card) {
         // ⚠ One of a numbered set (a pad's level, a band's gain) is its unit's on the face.
         const numbered = /[a-z]\d+(?:_[a-z0-9]+)*$/.test(id);
         expect(main.has(id) || inRuns.has(id) || numbered, `${type}: ${id}`).toBe(true);
@@ -268,5 +264,129 @@ describe('⛔ the look worked out from a device’s own controls', () => {
     const order = deviceOf('wavefolder').params.map((param) => param.id);
     const rest = sectionIds(small.sections[0] as (typeof small.sections)[number]);
     expect(rest).toEqual(order.filter((id) => rest.includes(id)));
+  });
+});
+
+describe('⛔ the looks written by hand for the large devices', () => {
+  // ▶ TASK-991: the look worked out from a device's list puts a large device's controls behind
+  // two tabs in list order. A written look groups them the way a producer thinks of the device.
+
+  const WRITTEN = Object.keys(LOOKS);
+
+  it('there is one for each large device that wears the look', () => {
+    for (const type of [
+      'guitar_amp',
+      'channel_strip',
+      'cabinet',
+      'tape_echo',
+      'doubler',
+      'saturator',
+      'modelled_synth',
+      'program_eq',
+      'siren',
+      'sub',
+      'storm',
+      'drum_machine',
+      'groove',
+    ]) {
+      expect(LOOKS[type]?.type, type).toBe(type);
+    }
+    // ⛔ And each is a device on the engine's roster that the look draws.
+    for (const type of WRITTEN) {
+      expect(ROSTER.devices[type], type).toBeDefined();
+      expect(wearsTheLook(type), type).toBe(true);
+    }
+  });
+
+  it('⛔ a card is its face in small: every knob a written look’s card carries is on its main row', () => {
+    for (const type of WRITTEN) {
+      const look = LOOKS[type] as Look;
+      const main = new Set(
+        look.main.flatMap((cell) => (cell.sync === undefined ? [cell.id] : [cell.id, cell.sync])),
+      );
+      const card = deviceOf(type).card;
+      expect(card.length, type).toBeGreaterThan(0);
+      for (const id of card) expect(main.has(id), `${type}: ${id}`).toBe(true);
+      // ⚠ And in the main row's order: the card reads as the face does.
+      const order = [...main].filter((id) => card.includes(id));
+      expect(card, type).toEqual(order);
+    }
+  });
+
+  it('no section holds more than a screen of controls outside its runs, and none is empty', () => {
+    for (const type of WRITTEN) {
+      const look = LOOKS[type] as Look;
+      for (const section of look.sections) {
+        const loose = (section.clusters ?? []).flatMap((cluster) => cluster.ids);
+        expect(loose.length, `${type} › ${section.key}`).toBeLessThanOrEqual(26);
+        expect(sectionIds(section).length, `${type} › ${section.key}`).toBeGreaterThan(0);
+        // ⛔ A cluster's title is said once a section: two clusters of one name are one.
+        const keys = (section.clusters ?? []).map((cluster) => cluster.key);
+        expect(new Set(keys).size, `${type} › ${section.key}`).toBe(keys.length);
+      }
+      const sections = look.sections.map((section) => section.key);
+      expect(new Set(sections).size, type).toBe(sections.length);
+    }
+  });
+
+  it('a guitar amp is read as the signal runs it: its amp, its pedals, its drives, its effects, its cabinet', () => {
+    const amp = LOOKS.guitar_amp as Look;
+    expect(amp.head).toEqual(['model', 'input_channel']);
+    expect(amp.main.map((cell) => cell.id)).toEqual([
+      'gain',
+      'bass',
+      'mid',
+      'treble',
+      'presence',
+      'master',
+    ]);
+    expect(amp.sections.map((section) => section.key)).toEqual([
+      'amp',
+      'pedals',
+      'drive',
+      'effects',
+      'cabinet',
+    ]);
+    // ⚠ Its card is turned for its gain and its tone stack, not its input and output trims
+    // (the first knobs of its list).
+    expect(deviceOf('guitar_amp').card).toEqual(['gain', 'bass', 'mid', 'treble']);
+  });
+
+  it('a cabinet’s other microphones run from 2, one at a time', () => {
+    const cabinet = LOOKS.cabinet as Look;
+    const mics = cabinet.sections[0]?.pages?.[0];
+    expect(mics).toMatchObject({ key: 'mic', count: 7, first: 2 });
+    expect(unitIds(mics as NonNullable<typeof mics>, 1)[0]).toBe('mic2');
+    expect(unitIds(mics as NonNullable<typeof mics>, 7)[0]).toBe('mic8');
+  });
+
+  it('⛔ a factory instrument wears the modelled synth’s look, under its own type', () => {
+    // ▶ The 248 factory instruments are Wavelyne Modelled Synth with a patch installed, each
+    // under a type of its own: looked up by type alone, the most played devices in the product
+    // drew the worked-out look.
+    const synth = deviceOf('modelled_synth');
+    const ids = synth.params.map((param) => param.id);
+    const piano = lookFor('keys.0', ids);
+    expect(piano?.type).toBe('keys.0');
+    expect(piano?.head).toEqual(['engine']);
+    expect(piano?.sections.map((section) => section.key)).toEqual([
+      'volume',
+      'filter',
+      'pitch',
+      'pan',
+    ]);
+    // ⚠ In any order: a device IS its controls, however its list is sorted.
+    expect(lookFor('factory.cello', [...ids].reverse())?.type).toBe('factory.cello');
+    // ⚠ A device with one control more, or one less, is another device: no look is lent to it.
+    expect(lookFor('keys.0', [...ids, 'extra'])).toBeUndefined();
+    expect(lookFor('keys.0', ids.slice(1))).toBeUndefined();
+    // ⚠ And a device nobody has written a look for has none: its look is worked out.
+    const folder = deviceOf('wavefolder');
+    expect(
+      lookFor(
+        'wavefolder',
+        folder.params.map((param) => param.id),
+      ),
+    ).toBeUndefined();
   });
 });
