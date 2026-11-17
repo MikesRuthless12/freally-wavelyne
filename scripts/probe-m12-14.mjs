@@ -3380,6 +3380,23 @@ async function performanceMeter(win, ears) {
     (rows) => rows.length >= 5,
     15_000,
   );
+  // ⛔ TASK-679I: the three graphs in the fleet's pen: the first series a lit line over a fill of
+  // light, the second dotted; never the old polylines.
+  const pen = await win
+    .getByTestId('perf-detail')
+    .evaluate((detail) => ({
+      fills: detail.querySelectorAll('svg [data-series="first"] .plot-fill').length,
+      lines: detail.querySelectorAll('svg [data-series="first"] .plot-line').length,
+      dotted: detail.querySelectorAll('svg [data-series="second"] .plot-line[data-kind="dotted"]')
+        .length,
+      polylines: detail.querySelectorAll('polyline').length,
+    }))
+    .catch(() => null);
+  check(
+    `${T}: its graphs are drawn in the fleet's pen (lit, filled with light, the second dotted)`,
+    pen !== null && pen.fills > 0 && pen.lines > 0 && pen.dotted > 0 && pen.polylines === 0,
+    JSON.stringify(pen),
+  );
   const heavy = heaviestVerdict({ items, sounding: tracks.length });
   check(
     `${T}: ▾ opens its detail, which arms the per-track timing — its five heaviest tracks appear`,

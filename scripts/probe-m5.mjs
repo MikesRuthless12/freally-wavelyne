@@ -1406,6 +1406,22 @@ async function finalCheck(win, ears, { song, exportsReady }) {
       drawnRows >= 2,
     `${kinds.join(', ')}: ${fixed(verse?.measuredLufs)} → ${fixed(chorus?.measuredLufs)} LUFS, lift ${JSON.stringify(chorus?.lift ?? null)}`,
   );
+  // ⛔ TASK-679I: the chart is painted in the fleet's pen: the song's line lit over a fill of light,
+  // read off the canvas itself (lit pixels in its lower half, the light's).
+  const painted = await fc
+    .getByTestId('finalcheck-staircase-chart')
+    .evaluate((canvas) => {
+      const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+      let lit = 0;
+      for (let at = (data.length >> 1) + 3; at < data.length; at += 16) if (data[at] > 0) lit += 1;
+      return lit;
+    })
+    .catch(() => -1);
+  check(
+    "@master.staircase: its chart is painted in the fleet's pen (the line lit over a fill of light)",
+    painted > 200,
+    `${painted} lit samples in the chart's lower half`,
+  );
   await fc.screenshot({ path: shot('23-staircase'), style: NO_CURSOR });
 
   section = '(4) the Final check: the Spec Gate';
