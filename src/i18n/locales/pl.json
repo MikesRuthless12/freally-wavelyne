@@ -9987,6 +9987,9 @@
     "at": "Przy",
     "change": "Zmiana",
     "reduction": "Redukcja",
-    "in": "Wejście"
+    "in": "Wejście",
+    "phraseTitle": "Nuty na wejściu i wyjściu",
+    "phrasePicture": "Obraz urządzenia nutowego: jedna zagrana fraza, blado, i nuty, które urządzenie wysyła dalej, jasno, przez sześć uderzeń",
+    "expression": "Ekspresja"
   }
 }

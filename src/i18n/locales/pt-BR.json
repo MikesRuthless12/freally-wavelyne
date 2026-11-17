@@ -9967,6 +9967,9 @@
     "at": "Em",
     "change": "Variação",
     "reduction": "Redução",
-    "in": "Entrada"
+    "in": "Entrada",
+    "phraseTitle": "Notas de entrada e saída",
+    "phrasePicture": "Imagem do dispositivo de notas: uma frase tocada, esmaecida, e as notas que o dispositivo envia, acesas, ao longo de seis tempos",
+    "expression": "Expressão"
   }
 }

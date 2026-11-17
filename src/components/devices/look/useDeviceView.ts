@@ -7,7 +7,9 @@
  * - `note_view`: an instrument built as the rack builds it and played its own note
  *   (`wavelyne_app::noteview`);
  * - `shape_view`: the picture an effect declares, measured — the curve it applies over
- *   frequency, what it does to a signal, its levels (`wavelyne_app::shapeview`).
+ *   frequency, what it does to a signal, its levels (`wavelyne_app::shapeview`);
+ * - `phrase_view`: a note device built with the producer's controls and played one phrase, and
+ *   the notes it sends on (`wavelyne_app::phraseview`, TASK-679L).
  *
  * ⚠ Asked again when a control moves — one question in flight, the newest settings asked next —
  * so a turning knob redraws as fast as the device answers and no faster. Nothing until it
@@ -21,6 +23,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import type { DeviceShapeView } from '../../../bindings/DeviceShapeView';
 import type { NoteView } from '../../../bindings/NoteView';
+import type { PhraseView } from '../../../bindings/PhraseView';
 import type { TimeView } from '../../../bindings/TimeView';
 import { callBackend } from '../../../lib/backend';
 
@@ -29,6 +32,7 @@ interface PictureAnswers {
   time_view: TimeView;
   note_view: NoteView;
   shape_view: DeviceShapeView;
+  phrase_view: PhraseView;
 }
 
 /**

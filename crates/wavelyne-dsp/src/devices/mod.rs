@@ -145,6 +145,12 @@ pub use picture::{
 /// note on the look's samples: instruments need a picture too).
 mod notepicture;
 pub use notepicture::{note_picture, NotePicture, NOTE_BINS, PLAIN_NOTE};
+/// ⛔ What a note device draws: what it does to a played phrase (TASK-679L, the owner,
+/// 2026-11-16: every stock device's card and face, all of them).
+mod phrasepicture;
+pub use phrasepicture::{
+    phrase_picture, PhraseNote, PhrasePicture, PHRASE, PHRASE_BEATS, PHRASE_SPAN_BEATS,
+};
 // ⛔ TASK-644/645: the modulation source `Wavelyne Phaser` and `Wavelyne
 // Filter` share.
 pub(crate) mod motion;

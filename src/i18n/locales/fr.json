@@ -9967,6 +9967,9 @@
     "at": "À",
     "change": "Variation",
     "reduction": "Réduction",
-    "in": "Entrée"
+    "in": "Entrée",
+    "phraseTitle": "Notes en entrée et en sortie",
+    "phrasePicture": "Image du module de notes : une phrase jouée, en pâle, et les notes qu’il transmet, en clair, sur six temps",
+    "expression": "Expression"
   }
 }

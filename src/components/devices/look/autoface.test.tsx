@@ -283,17 +283,20 @@ describe('⛔ a stock device with no face of its own wears the look', () => {
     );
   });
 
-  it('⛔ a device that draws no picture keeps no empty screen, and a narrower face', () => {
+  it('⛔ a note device draws what it does to a played phrase, asked of the engine', async () => {
+    // ▶ TASK-679L: a note device drew no picture, its face a narrow column of controls.
     showFace('arpeggiator');
+    await settle();
     const face = screen.getByTestId('face-arpeggiator');
     expect(face).toHaveAttribute('data-family', 'note');
-    expect(face).toHaveAttribute('data-pictured', 'false');
-    expect(screen.queryByTestId('arpeggiator-picture')).toBeNull();
+    expect(face).toHaveAttribute('data-pictured', 'true');
+    expect(screen.getByTestId('arpeggiator-picture')).toBeInTheDocument();
     // ⚠ What it is, at its head: its rate and its mode.
     const head = screen.getByTestId('arpeggiator-head');
     expect(head.querySelector('[data-control="rate"]')).not.toBeNull();
     expect(head.querySelector('[data-control="mode"]')).not.toBeNull();
-    // ⛔ No engine is asked for a picture it has not.
+    // ⛔ Its phrase is asked of the engine, and no sound picture is.
+    expect(callBackend).toHaveBeenCalledWith('phrase_view', { track: 'track-1', device: 'dev-1' });
     for (const command of ['time_view', 'shape_view', 'note_view']) {
       expect(callBackend).not.toHaveBeenCalledWith(command, expect.anything());
     }

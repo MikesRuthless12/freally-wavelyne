@@ -131,6 +131,7 @@ pub mod perf;
 /// ⛔ MixSir's application half — the pairing URL, the QR and the sidecar's
 /// framing — TASK-437, FR-131.
 pub mod phone;
+pub mod phraseview;
 pub mod playback;
 /// ⛔ FL Studio's playlist operations the arrangement lacked — merge, stretch, clone — TASK-437S.
 pub mod playlist;

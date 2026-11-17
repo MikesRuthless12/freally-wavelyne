@@ -8,6 +8,7 @@
  * engine is the one rule (`pictureRule.ts`):
  *
  * - an instrument: the note it plays (`NotePicture`);
+ * - a note device: what it does to a played phrase (`PhrasePicture`, TASK-679L);
  * - an audio effect: the picture it declares, measured (`ShapePicture`: a curve over frequency,
  *   a transfer, its levels) — and where the engine says that picture has nothing to draw, or the
  *   device declares a live one or none, **its own answer to a hit** (`HitPicture`);
@@ -28,6 +29,7 @@ import { READINGS, readingAt } from '../m13b/readings';
 import { familyOf, type Family } from './families';
 import { dbText, peakText, readoutTime } from './geometry';
 import { NotePicture } from './NotePicture';
+import { PhrasePicture } from './PhrasePicture';
 import { DELAY_READINGS, type PictureInput, type PictureSize, type ScreenReadout } from './parts';
 import { pictureAsked } from './pictureRule';
 import { DelayPicture, ReverbPicture } from './Pictures';
@@ -215,6 +217,13 @@ function NoteFor({ track, device, revision, size, testId }: DevicePictureInput) 
   return <NotePicture view={view} size={size} testId={testId} />;
 }
 
+/** ⛔ A note device's phrase: waiting until it answers; nothing where the engine has none. */
+function PhraseFor({ track, device, revision, size, testId }: DevicePictureInput) {
+  const answer = useDeviceAnswer('phrase_view', track, device, revision);
+  if (answer.answered && answer.view === null) return null;
+  return <PhrasePicture view={answer.view} size={size} testId={testId} />;
+}
+
 /** A hit's answer drawn: waiting until it answers; nothing where the engine has none. */
 function hitOf(
   input: DevicePictureInput,
@@ -278,6 +287,8 @@ export function DevicePicture(input: DevicePictureInput) {
       return <ShapeFor {...input} />;
     case 'time':
       return <HitFor {...input} />;
+    case 'phrase':
+      return <PhraseFor {...input} />;
     default:
       return null;
   }

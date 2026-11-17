@@ -583,6 +583,8 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   'look.presetsOf': ['de', 'es', 'nl', 'pt-BR'],
   'look.sections.eq': ['de', 'es', 'nl'],
   'look.sections.modulation': ['de', 'fr'],
+  // ⚠ Copied from `editor.cc.expression`, the same word in German and French (TASK-679L).
+  'look.expression': ['de', 'fr'],
   'look.sections.taps': ['es'],
   'look.sections.filters': ['nl'],
   'look.sectionsLabel': ['fr'],

@@ -19,6 +19,7 @@ import '../../../i18n';
 
 import type { DeviceCard } from '../../../bindings/DeviceCard';
 import type { DeviceShapeView } from '../../../bindings/DeviceShapeView';
+import type { PhraseView } from '../../../bindings/PhraseView';
 import type { Face } from '../../../bindings/Face';
 import type { PanelParam } from '../../../bindings/PanelParam';
 import type { TimeView } from '../../../bindings/TimeView';
@@ -61,6 +62,7 @@ import {
   transferReach,
   transferScales,
 } from './shapeGeometry';
+import { PhrasePicture } from './PhrasePicture';
 import { ShapePicture, type PictureLive } from './ShapePictures';
 
 vi.mock('../../../lib/backend', () => ({
@@ -133,7 +135,7 @@ async function settle() {
 const figures = (d: string) => (d.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
 
 describe('⛔ one rule for which picture a stock device draws', () => {
-  it('an instrument its note, an effect its declared shape or its hit, a note device none', () => {
+  it('an instrument its note, an effect its declared shape or its hit, a note device its phrase', () => {
     expect(pictureAsked('sampler', 'instrument', 'none')).toBe('note');
     // ⚠ An instrument draws its note whatever it declares: its envelopes are its editor's.
     expect(pictureAsked('modelled_synth', 'instrument', 'envelope')).toBe('note');
@@ -143,11 +145,13 @@ describe('⛔ one rule for which picture a stock device draws', () => {
     for (const live of ['scope', 'stereoField', 'spectrum', 'none', 'envelope'] as const) {
       expect(pictureAsked('chorus', 'audio', live)).toBe('time');
     }
-    expect(pictureAsked('arpeggiator', 'note', 'none')).toBe('none');
+    // ⛔ TASK-679L: a note device draws what it does to a played phrase.
+    expect(pictureAsked('arpeggiator', 'note', 'none')).toBe('phrase');
     // ⚠ A hosted plugin has no type of ours: its picture is its vendor's window.
     expect(pictureAsked(undefined, 'audio', 'eqCurve')).toBe('none');
     expect(cardIsPictured('eq', 'audio', 'eqCurve')).toBe(true);
-    expect(cardIsPictured('scale', 'note', 'none')).toBe(false);
+    expect(cardIsPictured('scale', 'note', 'none')).toBe(true);
+    expect(cardIsPictured(undefined, 'note', 'none')).toBe(false);
   });
 
   it('⛔ agrees with the engine about every device on the roster', () => {
@@ -163,6 +167,7 @@ describe('⛔ one rule for which picture a stock device draws', () => {
       counts[device.picture] = (counts[device.picture] ?? 0) + 1;
       switch (device.picture) {
         case 'note':
+        case 'phrase':
         case 'none':
           expect(asked, type).toBe(device.picture);
           break;
@@ -176,16 +181,19 @@ describe('⛔ one rule for which picture a stock device draws', () => {
         default:
           throw new Error(`${type}: the roster names a picture the page does not know`);
       }
-      // ⛔ No stock instrument or audio effect this build makes is left without a picture.
-      if (device.domain !== 'note' && device.built) {
+      // ⛔ No stock device this build makes is left without a picture: an instrument, an
+      // audio effect and, since TASK-679L, a note device.
+      if (device.built) {
         expect(cardIsPictured(type, device.domain, device.face.visual), type).toBe(true);
         expect(device.picture, type).not.toBe('none');
       }
     }
     // ⚠ Every branch of the rule is in use on the real roster.
-    for (const kind of ['note', 'shape', 'time', 'none']) {
+    for (const kind of ['note', 'shape', 'time', 'phrase']) {
       expect(counts[kind] ?? 0, kind).toBeGreaterThan(5);
     }
+    // ⛔ All nineteen note devices draw their phrase.
+    expect(counts.phrase).toBe(19);
   });
 });
 
@@ -862,12 +870,14 @@ describe('⛔ every stock effect’s card draws its picture, asked of the engine
     expect(asked('time_view')).toBe(0);
   });
 
-  it('a note device draws no picture yet, and asks the engine for none', async () => {
+  it('⛔ a note device is asked for its phrase, and for no sound picture', async () => {
+    // ▶ TASK-679L: a note device drew no picture and asked for none. It draws its phrase now
+    // (`a note device’s picture` below), and is still sent no hit, no shape and no note.
     answers = { factory_presets: [] };
     const card = cardOf('arpeggiator', 'note', 'none');
     showCard(card);
     await settle();
-    expect(screen.queryByTestId(`device-picture-${card.id}`)).toBeNull();
+    expect(asked('phrase_view')).toBe(1);
     for (const command of ['shape_view', 'time_view', 'note_view']) expect(asked(command)).toBe(0);
   });
 });
@@ -1071,5 +1081,116 @@ describe('⛔ the sound now, on the picture a device declares', () => {
       expect(body, rule).toContain('var(--color-display-');
       expect(body, rule).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(|hsl\(/i);
     }
+  });
+});
+
+describe('⛔ a note device’s picture: what it does to a played phrase', () => {
+  // ▶ TASK-679L (the owner, 2026-11-16: "ensure that you do the rest of the fleet's app faces and
+  // UI cards, all of them, not just a few of them"). The engine plays the device one phrase and
+  // writes down what it sends on (`wavelyne_app::phraseview`); the page draws both.
+  const PHRASES = fixture.phrase as unknown as Readonly<Record<string, PhraseView>>;
+  const phraseOf = (type: string): PhraseView => {
+    const view = PHRASES[type];
+    if (view === undefined) throw new Error(`no phrase for ${type} in the fixture`);
+    return view;
+  };
+
+  /** Every note bar of `part` (`in` or `out`) in the plot. */
+  const bars = (part: 'in' | 'out') => [
+    ...screen.getByTestId('phrase-plot').querySelectorAll(`[data-part="${part}"] rect`),
+  ];
+
+  it('the phrase in, faint, and the notes out, lit: one bar for each note, in time and pitch', () => {
+    const view = phraseOf('arpeggiator');
+    render(<PhrasePicture view={view} size="face" testId="phrase" />);
+    expect(bars('in')).toHaveLength(view.played.length);
+    expect(bars('out')).toHaveLength(view.answered.length);
+    // ⛔ The run the arpeggiator made of the held chord: its bars start one after another.
+    const starts = bars('out').map((bar) => Number(bar.getAttribute('x')));
+    expect(new Set(starts.slice(0, 4)).size).toBe(4);
+    // ⛔ A higher note is drawn higher; a later note further right.
+    const byNote = (note: number) =>
+      bars('in').find((bar) => bar.getAttribute('data-note') === String(note)) as Element;
+    expect(Number(byNote(67).getAttribute('y'))).toBeLessThan(Number(byNote(60).getAttribute('y')));
+    expect(Number(byNote(73).getAttribute('x'))).toBeGreaterThan(
+      Number(byNote(62).getAttribute('x')),
+    );
+    // ⚠ How hard each note out is struck is how strongly it is lit.
+    for (const bar of bars('out')) {
+      const lit = Number(bar.getAttribute('fill-opacity'));
+      expect(lit).toBeGreaterThan(0.2);
+      expect(lit).toBeLessThanOrEqual(1);
+    }
+    // ⛔ Its figures: how many went in, how many came out.
+    expect(screen.getByTestId('phrase-in').textContent).toBe(String(view.played.length));
+    expect(screen.getByTestId('phrase-out').textContent).toBe(String(view.answered.length));
+    expect(screen.getByTestId('phrase').textContent).toContain('Notes in and out');
+  });
+
+  it('⛔ a face has its beats and its pitches named; a card its count in the corner, no ruler', () => {
+    const view = phraseOf('scale');
+    render(<PhrasePicture view={view} size="face" testId="phrase" />);
+    const ruler = [...screen.getByTestId('phrase-ruler').querySelectorAll('text')].map(
+      (text) => text.textContent,
+    );
+    // Bars and beats: six beats, the second bar starting at the fifth.
+    expect(ruler).toEqual(['1.1', '1.2', '1.3', '1.4', '2.1', '2.2']);
+    const pitches = [...screen.getByTestId('phrase-pitches').querySelectorAll('text')].map(
+      (text) => text.textContent,
+    );
+    expect(pitches).toContain('C4');
+    // ⛔ The bar line is told from a beat line.
+    expect(screen.getByTestId('phrase-plot').querySelectorAll('[data-bar="true"]')).toHaveLength(1);
+    cleanup();
+    render(<PhrasePicture view={view} size="card" testId="phrase" />);
+    expect(screen.queryByTestId('phrase-ruler')).toBeNull();
+    expect(screen.queryByTestId('phrase-pitches')).toBeNull();
+    expect(screen.getByTestId('phrase-corner').textContent).toBe(
+      `${String(view.played.length)} → ${String(view.answered.length)}`,
+    );
+  });
+
+  it('⛔ a scale moves the off-scale notes onto it: the bars out stand where the device put them', () => {
+    const view = phraseOf('scale');
+    render(<PhrasePicture view={view} size="face" testId="phrase" />);
+    const notes = (part: 'in' | 'out') =>
+      bars(part).map((bar) => Number(bar.getAttribute('data-note')));
+    expect(notes('in')).toEqual(view.played.map((note) => note.note));
+    expect(notes('out')).toEqual(view.answered.map((note) => note.note));
+    // F♯ (66) went in; what came out is the engine's, never the F♯ drawn again.
+    expect(notes('in')).toContain(66);
+    expect(notes('out')).not.toContain(66);
+  });
+
+  it('⛔ draws nothing before the engine answers, and says when the device sent nothing on', () => {
+    render(<PhrasePicture view={null} size="face" testId="phrase" />);
+    expect(screen.queryByTestId('phrase-plot')).toBeNull();
+    expect(screen.getByTestId('phrase').textContent).toContain('Waiting for the engine');
+    cleanup();
+    const view = phraseOf('velocity');
+    render(<PhrasePicture view={{ ...view, answered: [] }} size="face" testId="phrase" />);
+    // ⚠ The phrase is still drawn: what went in, and that nothing came out.
+    expect(bars('in')).toHaveLength(view.played.length);
+    expect(bars('out')).toHaveLength(0);
+    expect(screen.getByTestId('phrase-out').textContent).toBe('0');
+  });
+
+  it('a device that sends expression says how much, and one that sends none says nothing of it', () => {
+    const view = phraseOf('velocity');
+    render(<PhrasePicture view={{ ...view, expression: 42 }} size="face" testId="phrase" />);
+    expect(screen.getByTestId('phrase-expression').textContent).toBe('42');
+    cleanup();
+    render(<PhrasePicture view={view} size="face" testId="phrase" />);
+    expect(screen.queryByTestId('phrase-expression')).toBeNull();
+  });
+
+  it('⛔ its card asks the engine for the phrase, and is sent no hit', async () => {
+    answers = { phrase_view: phraseOf('arpeggiator'), factory_presets: [] };
+    const card = cardOf('arpeggiator', 'note', 'none');
+    showCard(card);
+    await settle();
+    expect(callBackend).toHaveBeenCalledWith('phrase_view', { track: TRACK, device: card.id });
+    expect(callBackend).not.toHaveBeenCalledWith('time_view', expect.anything());
+    expect(screen.getByTestId(`device-picture-${card.id}-plot`)).toBeInTheDocument();
   });
 });

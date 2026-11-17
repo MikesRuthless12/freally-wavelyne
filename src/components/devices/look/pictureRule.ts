@@ -12,7 +12,8 @@
  *   (`time_view`): an effect whose declared picture is live (a scope, a stereo field, a spectrum),
  *   that declares none, or whose engine cannot measure its own alone (a ducker's levels need a
  *   key) still draws;
- * - **a note device** draws none yet, and a hosted plugin's picture is its vendor's window.
+ * - **a note device** draws what it does to a played phrase (`phrase_view`, TASK-679L);
+ * - and a hosted plugin's picture is its vendor's window.
  *
  * ⚠ No React and no component, so the rule is tested alone and a card asks it without loading a
  * face. Whether a declared picture has anything to draw is the ENGINE's word
@@ -21,8 +22,11 @@
 
 import type { Visual } from '../../../bindings/Visual';
 
-/** What a stock device is asked for first: its note, its declared shape, its hit, or nothing. */
-export type PictureAsked = 'note' | 'shape' | 'time' | 'none';
+/**
+ * What a stock device is asked for first: its note, its declared shape, its hit, its phrase, or
+ * nothing.
+ */
+export type PictureAsked = 'note' | 'shape' | 'time' | 'phrase' | 'none';
 
 /** The pictures of what a device DOES, measured by its panel: asked as `shape_view`. */
 const SHAPES: ReadonlySet<Visual> = new Set<Visual>(['eqCurve', 'transferCurve', 'gainReduction']);
@@ -39,6 +43,7 @@ export function pictureAsked(
 ): PictureAsked {
   if (typeId === undefined) return 'none';
   if (domain === 'instrument') return 'note';
+  if (domain === 'note') return 'phrase';
   if (domain !== 'audio') return 'none';
   return SHAPES.has(visual) ? 'shape' : 'time';
 }

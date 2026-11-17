@@ -8,6 +8,7 @@
 
 use wavelyne_app::lookview::{self, TimeView};
 use wavelyne_app::noteview::{self, NoteView};
+use wavelyne_app::phraseview::{self, PhraseView};
 use wavelyne_app::shapeview::{self, DeviceShapeView};
 
 use crate::{parse_device, parse_track, session_rate, track_in, with_session, Audio, Project};
@@ -49,6 +50,27 @@ pub fn note_view(
         noteview::note_ask(project, found, device_id)
     })??;
     Ok(ask.map(|ask| noteview::note_view_of(&ask)))
+}
+
+/// ⛔ **`device` on `track` drawn as a note device**: what it does to a played phrase
+/// (`wavelyne_app::phraseview`, TASK-679L) — `None` for a device that is no stock note device.
+/// The lock is held for a copy of its controls and the opening tempo; the device is built and
+/// played its phrase after the lock is given back.
+#[tauri::command(async)]
+pub fn phrase_view(
+    project: tauri::State<'_, Project>,
+    track: String,
+    device: String,
+) -> Result<Option<PhraseView>, String> {
+    let (track_id, device_id) = (parse_track(&track)?, parse_device(&device)?);
+    let held = with_session(&project, |session| {
+        let project = session.project();
+        let tempo = wavelyne_project::timeline::tempo_at(0, project.tempo_map());
+        let found = track_in(project, track_id)?;
+        phraseview::phrase_params(found, device_id).map(|params| (params, tempo))
+    })??;
+    let (params, tempo) = held;
+    Ok(params.and_then(|(type_id, values)| phraseview::phrase_view_of(&type_id, &values, tempo)))
 }
 
 /// ⛔ **`device` on `track`'s own picture, measured**: the curve it applies, what it does to a

@@ -9967,6 +9967,9 @@
     "at": "A",
     "change": "Variazione",
     "reduction": "Riduzione",
-    "in": "Ingresso"
+    "in": "Ingresso",
+    "phraseTitle": "Note in entrata e in uscita",
+    "phrasePicture": "Immagine del dispositivo di note: una frase suonata, tenue, e le note che il dispositivo invia, accese, su sei battiti",
+    "expression": "Espressione"
   }
 }

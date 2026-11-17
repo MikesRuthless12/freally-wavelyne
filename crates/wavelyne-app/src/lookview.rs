@@ -265,9 +265,10 @@ mod tests {
     }
 
     /// ⛔ **What a stock device's card draws at its defaults** — the page's one rule
-    /// (`look/registry.ts`), said here for the roster so the page's tests hold every device to
+    /// (`look/pictureRule.ts`), said here for the roster so the page's tests hold every device to
     /// it: an instrument its note; an audio effect the picture it declares where its engine
-    /// answers one, else its hit; a note device, and a device this build does not make, none.
+    /// answers one, else its hit; a note device what it does to a played phrase (TASK-679L); a
+    /// device this build does not make, none.
     fn picture_of(
         spec: &wavelyne_dsp::device::DeviceSpec,
         device: &wavelyne_project::track::Device,
@@ -275,7 +276,14 @@ mod tests {
         use wavelyne_dsp::device::Domain;
         match spec.domain {
             Domain::Instrument => "note",
-            Domain::Note => "none",
+            Domain::Note => {
+                if crate::phraseview::phrase_view_of(spec.type_id, &device.params, 120.0).is_some()
+                {
+                    "phrase"
+                } else {
+                    "none"
+                }
+            }
             Domain::Audio => {
                 if wavelyne_dsp::registry::build(spec.type_id, 48_000.0, 512).is_none() {
                     "none"
@@ -401,6 +409,7 @@ mod tests {
             let shape = crate::shapeview::shape_view_of(&device, 48_000);
             let note = crate::noteview::NoteAsk::of(&device, Vec::new())
                 .map(|ask| crate::noteview::note_view_of(&ask));
+            let phrase = crate::phraseview::phrase_view_of(spec.type_id, &device.params, 120.0);
             devices.insert(
                 spec.type_id.to_owned(),
                 rounded(&serde_json::json!({
@@ -409,6 +418,7 @@ mod tests {
                     "time": serde_json::to_value(&time).expect("serialised"),
                     "shape": serde_json::to_value(&shape).expect("serialised"),
                     "note": serde_json::to_value(&note).expect("serialised"),
+                    "phrase": serde_json::to_value(&phrase).expect("serialised"),
                 })),
             );
         }
@@ -481,6 +491,17 @@ mod tests {
     /// The answers to a hit the fixture carries, by device.
     const HITS: [&str; 5] = ["ducker", "phaser", "flanger", "tape_echo", "spring"];
 
+    /// The note devices' answers to the phrase the fixture carries (TASK-679L): one that turns a
+    /// chord into a run, one that grows chords, one that moves notes onto a scale, one that
+    /// repeats, one that changes only how hard.
+    const PHRASES: [&str; 5] = [
+        "arpeggiator",
+        "chord_builder",
+        "scale",
+        "note_echo",
+        "velocity",
+    ];
+
     /// The fixture as it should be now.
     fn fixture_now() -> serde_json::Value {
         use wavelyne_dsp::devices::delay_readings as r;
@@ -541,6 +562,17 @@ mod tests {
             );
         }
         out.insert("hit".to_owned(), serde_json::Value::Object(hits));
+        let mut phrases = serde_json::Map::new();
+        for type_id in PHRASES {
+            let device = stock_device(type_id).expect("on the roster");
+            let view = crate::phraseview::phrase_view_of(type_id, &device.params, 120.0)
+                .expect("a note device");
+            phrases.insert(
+                type_id.to_owned(),
+                serde_json::to_value(&view).expect("serialised"),
+            );
+        }
+        out.insert("phrase".to_owned(), serde_json::Value::Object(phrases));
         out.insert(
             "delayReadings".to_owned(),
             serde_json::json!({
@@ -603,7 +635,11 @@ mod tests {
                 "{name}'s note moved by {worst}: write the fixture again"
             );
         }
-        for (section, devices) in [("shape", &SHAPES[..]), ("hit", &HITS[..])] {
+        for (section, devices) in [
+            ("shape", &SHAPES[..]),
+            ("hit", &HITS[..]),
+            ("phrase", &PHRASES[..]),
+        ] {
             for type_id in devices {
                 let mut worst = 0.0_f64;
                 assert!(

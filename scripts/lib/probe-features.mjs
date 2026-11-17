@@ -150,6 +150,14 @@ export const FEATURE_PROBES = [
     ran: null,
   },
   {
+    file: 'devices-note-phrase.mjs',
+    ids: ['devices.cards.note-phrase'],
+    task: 'TASK-679L',
+    what: "Every stock note device's card and face draw what it does to a played phrase, from the engine: the notes in, faint, and the notes it sends on, lit; redrawn when a control moves",
+    runs: [['run']],
+    ran: null,
+  },
+  {
     file: 'devices-own-frame.mjs',
     ids: ['devices.own-faces.frame'],
     task: 'TASK-679C',

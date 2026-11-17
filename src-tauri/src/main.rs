@@ -15312,6 +15312,7 @@ fn main() {
             // ⛔ TASK-679C: the look samples' pictures (Wavelyne Reverb's, Wavelyne Delay's).
             look_faces::time_view,
             look_faces::note_view,
+            look_faces::phrase_view,
             look_faces::shape_view,
             // ⛔ Wavelyne Grain Layers' layers (TASK-466).
             grain_layers::grain_layers_view,

@@ -9947,6 +9947,9 @@
     "at": "Bei",
     "change": "Änderung",
     "reduction": "Reduktion",
-    "in": "Eingang"
+    "in": "Eingang",
+    "phraseTitle": "Noten rein und raus",
+    "phrasePicture": "Bild des Notengeräts: eine gespielte Phrase, blass, und die Noten, die das Gerät weitergibt, hell, über sechs Schläge",
+    "expression": "Expression"
   }
 }

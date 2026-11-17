@@ -3949,6 +3949,12 @@
       "tasks": ["TASK-679C"]
     },
     {
+      "id": "devices.cards.note-phrase",
+      "name": "Every stock note device (all nineteen: the arpeggiator, the chord, scale, velocity and length devices, the echo, the humanizer, the strummer and the rest) draws a picture on its rack card and its face, measured by the engine: one phrase played through the device as it is set, the notes that went in drawn faint and the notes it sends on lit, each as strongly as it was struck, on a small roll in bars and beats; asked again and redrawn when a control moves; never sent a hit, a shape or a note",
+      "specs": [],
+      "tasks": ["TASK-679L"]
+    },
+    {
       "id": "devices.own-faces.frame",
       "name": "Every stock device that draws a face of its own (26 of them: the EQ, the compressors and limiter, the gates, the tape and clipper, the modulation and filter devices, the rooms, the pitch delay, lo-fi and stutter, the shaper, the wavetable and the grain layers) is drawn in the look's frame: its face in its panel's body on the look's chassis, in its family's accent, the look's display over it (the device's own picture from the engine, none over a face that draws its own), every control a cell of the look's grid (named above, a knob's value in its window) under the test id its face always had, each turned through the one door",
       "specs": [],

@@ -710,6 +710,25 @@
   stop-opacity: 0.02;
 }
 
+/* ⛔ A note device's phrase (`PhrasePicture`, TASK-679L): what went in faint and hollow behind,
+   what came out lit (its gradient is the element's own; how strongly is how hard it was struck,
+   `fill-opacity` on the element). */
+.wavelyne-look-phrase-in {
+  fill: var(--color-display-label);
+  fill-opacity: 0.1;
+  stroke: var(--color-display-label);
+  stroke-opacity: 0.5;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.wavelyne-look-phrase-out {
+  stroke: var(--look-accent);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 2px color-mix(in srgb, var(--look-accent) var(--look-glow), transparent));
+}
+
 /* ⛔ The sound now, riding a level or a transfer curve: the display's own ink, lit. */
 .wavelyne-look-now {
   fill: var(--color-display-ink);

@@ -9947,6 +9947,9 @@
     "at": "Konum",
     "change": "Değişim",
     "reduction": "Azaltma",
-    "in": "Giriş"
+    "in": "Giriş",
+    "phraseTitle": "Giren ve çıkan notalar",
+    "phrasePicture": "Nota cihazı resmi: çalınan bir cümle, soluk, ve cihazın ilettiği notalar, parlak, altı vuruş boyunca",
+    "expression": "İfade"
   }
 }
