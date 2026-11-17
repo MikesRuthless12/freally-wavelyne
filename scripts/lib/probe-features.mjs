@@ -149,6 +149,14 @@ export const FEATURE_PROBES = [
     runs: [['run']],
     ran: null,
   },
+  {
+    file: 'devices-look-live.mjs',
+    ids: ['devices.look.live'],
+    task: 'TASK-679C',
+    what: "A look face is live while its device plays: the level out on its display's meter, the sound now on its curve, its reduction over time or its stereo field under it; nothing of it at rest",
+    runs: [['run']],
+    ran: null,
+  },
 ];
 
 /** Every coverage id a feature probe names. */

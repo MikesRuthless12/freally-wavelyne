@@ -25,11 +25,12 @@ import { useTranslation } from 'react-i18next';
 
 import type { CurvePoint } from '../../../bindings/CurvePoint';
 import type { DeviceShapeView } from '../../../bindings/DeviceShapeView';
+import { bandCentreHz } from '../../../lib/faceBridge';
 
 import type { Family } from './families';
 import { cornerY, type Point } from './geometry';
-import { PlotInks, Rows, ScaleRuler, Screen, Uprights, Waiting } from './Pictures';
-import { BOX, usePlotInks, type PictureSize, type ScreenReadout } from './parts';
+import { Meter, PlotInks, Rows, ScaleRuler, Screen, Uprights, Waiting } from './Pictures';
+import { BOX, peakDb, usePlotInks, type PictureSize, type ScreenReadout } from './parts';
 import {
   areaBetween,
   areaTo,
@@ -38,24 +39,74 @@ import {
   curveScale,
   hzScale,
   hzText,
+  QUIET_LEVEL,
+  heldIn,
+  levelDb,
   levelDrop,
   levelPoints,
   levelScales,
   lineAt,
   lineThrough,
   signedText,
+  spectrumArea,
   transferDeparture,
   transferPoints,
   transferScales,
 } from './shapeGeometry';
 
 /** What every shape picture is given. */
+/**
+ * ⛔ **The sound now, as the engine measures the device while it plays** (`state/faces.ts`, read
+ * while its face is shown): this block's loudest sample in and out, and its spectrum out by
+ * band. ⚠ Absent on a card and with nothing playing: the picture is then the measurement alone.
+ */
+export interface PictureLive {
+  /** Linear levels, this block. */
+  readonly input: number;
+  readonly output: number;
+  /** dBFS by band, in and out, or `null` where the face did not ask for a spectrum. */
+  readonly bandsIn: readonly number[] | null;
+  readonly bandsOut: readonly number[] | null;
+}
+
 interface ShapeInput {
   /** `null` until the engine answers. */
   readonly view: DeviceShapeView | null;
   readonly family: Family;
   readonly size: PictureSize;
   readonly testId?: string;
+  /** The sound now: a dot riding a level or a transfer curve, a spectrum behind a curve. */
+  readonly live?: PictureLive | null | undefined;
+}
+
+/**
+ * ⛔ The level coming out now, beside a face's plot: the look's one meter, as the reverb's and
+ * the delay's pictures carry it. Unlit at rest. ⚠ A card has no room for one, and reads none.
+ */
+function OutMeter({
+  size,
+  live,
+  height,
+}: {
+  size: PictureSize;
+  live: PictureLive | null | undefined;
+  height: number;
+}) {
+  if (size !== 'face') return null;
+  return <Meter x={BOX.face.w - 8} height={height} db={peakDb(live?.output ?? null)} />;
+}
+
+/** ⛔ The sound now, riding a curve: where this block's level sits on it. */
+function Now({ x, y, size, testId }: { x: number; y: number; size: PictureSize; testId?: string }) {
+  return (
+    <circle
+      className="wavelyne-look-now"
+      cx={x}
+      cy={y}
+      r={size === 'face' ? 4 : 3}
+      data-testid={testId === undefined ? undefined : `${testId}-now`}
+    />
+  );
 }
 
 /** Decibels with their sign, one place: `+6.0 dB`, `−18.2 dB`. */
@@ -196,12 +247,15 @@ export function CurvePicture({
   family,
   size,
   testId,
+  live,
 }: {
   /** What the device does at each frequency, dB — the engine's measurement. */
   readonly curve: readonly CurvePoint[];
   readonly family: Family;
   readonly size: PictureSize;
   readonly testId?: string;
+  /** ⛔ The sound now: its spectrum drawn behind the curve, on the same frequency scale. */
+  readonly live?: PictureLive | null | undefined;
 }) {
   const { t } = useTranslation();
   const inks = usePlotInks();
@@ -215,6 +269,16 @@ export function CurvePicture({
   const points = curvePoints(curve, (at) => box.gutter + hz.at(at), scale.y);
   const zero = scale.y(0);
   const peak = curvePeak(curve);
+  // ⛔ What is sounding, behind what the device does to it: one frequency scale for both.
+  const soundOf = (bands: readonly number[] | null | undefined) =>
+    bands == null
+      ? ''
+      : spectrumArea(bands, bandCentreHz, (at) => box.gutter + hz.at(at), pad, height);
+  // ⚠ What goes in, fainter, under what comes out: the difference is what the device took.
+  const sounding = [
+    { side: 'in', d: soundOf(live?.bandsIn) },
+    { side: 'out', d: soundOf(live?.bandsOut) },
+  ].filter((each) => each.d !== '');
   const readouts: ScreenReadout[] = [
     { key: 'peak', label: t('look.peak'), value: peak === null ? '—' : signedDb(peak.db) },
     { key: 'at', label: t('look.at'), value: peak === null ? '—' : hzText(peak.hz) },
@@ -249,6 +313,15 @@ export function CurvePicture({
             data-testid={testId === undefined ? undefined : `${testId}-zero`}
           />
         )}
+        {sounding.map((each) => (
+          <path
+            key={each.side}
+            d={each.d}
+            className="wavelyne-look-spectrum"
+            data-side={each.side}
+            data-testid={testId === undefined ? undefined : `${testId}-spectrum-${each.side}`}
+          />
+        ))}
         {/* ⛔ The light between the curve and 0 dB IS what the device changes. ⚠ A card carries
             no corner figure: a curve fills its plot from edge to edge, and a figure stood on it. */}
         <Shape
@@ -259,6 +332,7 @@ export function CurvePicture({
         {size === 'face' && (
           <ScaleRuler marks={hz.marks} x0={box.gutter} y={height} width={plotW} />
         )}
+        <OutMeter size={size} live={live} height={height} />
       </Plot>
     </Screen>
   );
@@ -314,7 +388,13 @@ function NoChange({
 }
 
 /** ⛔⛔ **A transfer** — what comes out against what goes in. */
-function TransferPicture({ view, family, size, testId }: ShapeInput & { view: DeviceShapeView }) {
+function TransferPicture({
+  view,
+  family,
+  size,
+  testId,
+  live,
+}: ShapeInput & { view: DeviceShapeView }) {
   const { t } = useTranslation();
   const inks = usePlotInks();
   const box = BOX[size];
@@ -375,9 +455,19 @@ function TransferPicture({ view, family, size, testId }: ShapeInput & { view: De
           ]}
           testId={testId === undefined ? undefined : `${testId}-transfer`}
         />
+        {/* ⛔ The sound now: this block's loudest sample in against its loudest out. */}
+        {live != null && live.input > QUIET_LEVEL && (
+          <Now
+            x={x(live.input)}
+            y={heldIn(scales.out.y(live.output), pad, height)}
+            size={size}
+            {...(testId === undefined ? {} : { testId })}
+          />
+        )}
         {size === 'face' && (
           <ScaleRuler marks={scales.marks} x0={box.gutter} y={height} width={plotW} />
         )}
+        <OutMeter size={size} live={live} height={height} />
         {size === 'card' && (
           // ⚠ A transfer ends at the top (its loudest sample out): the figure stands at the foot.
           <Corner text={change} endY={0} size={size} />
@@ -388,7 +478,13 @@ function TransferPicture({ view, family, size, testId }: ShapeInput & { view: De
 }
 
 /** ⛔⛔ **Its levels** — the settled level out against the level in. */
-function LevelsPicture({ view, family, size, testId }: ShapeInput & { view: DeviceShapeView }) {
+function LevelsPicture({
+  view,
+  family,
+  size,
+  testId,
+  live,
+}: ShapeInput & { view: DeviceShapeView }) {
   const { t } = useTranslation();
   const inks = usePlotInks();
   const box = BOX[size];
@@ -454,6 +550,15 @@ function LevelsPicture({ view, family, size, testId }: ShapeInput & { view: Devi
           ]}
           testId={testId === undefined ? undefined : `${testId}-levels`}
         />
+        {/* ⛔ The sound now: the level going in against the level coming out, in dBFS. */}
+        {live != null && live.input > QUIET_LEVEL && (
+          <Now
+            x={x(levelDb(live.input))}
+            y={heldIn(scales.out.y(levelDb(live.output)), pad, height)}
+            size={size}
+            {...(testId === undefined ? {} : { testId })}
+          />
+        )}
         {size === 'face' && (
           <ScaleRuler
             marks={scales.marks.map((mark) => ({ ...mark, text: `${mark.text} dB` }))}
@@ -462,6 +567,7 @@ function LevelsPicture({ view, family, size, testId }: ShapeInput & { view: Devi
             width={plotW}
           />
         )}
+        <OutMeter size={size} live={live} height={height} />
         {size === 'card' && drop !== null && (
           // ⚠ A level curve ends at the top (its loudest tone): the figure stands at the foot.
           <Corner text={taken} endY={0} size={size} />
@@ -485,6 +591,7 @@ export function ShapePicture({
   family,
   size,
   testId,
+  live,
 }: ShapeInput & {
   /** The picture the device declares (`Face.visual`): what the waiting screen is titled. */
   readonly declared: string;
@@ -513,7 +620,7 @@ export function ShapePicture({
     );
   }
   if (!view.drawn) return null;
-  const input = { view, family, size, ...(testId === undefined ? {} : { testId }) };
+  const input = { view, family, size, live, ...(testId === undefined ? {} : { testId }) };
   switch (view.visual) {
     case 'eqCurve':
       return (
@@ -521,6 +628,7 @@ export function ShapePicture({
           curve={view.curve}
           family={family}
           size={size}
+          live={live}
           {...(testId === undefined ? {} : { testId })}
         />
       );

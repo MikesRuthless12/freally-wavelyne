@@ -703,6 +703,47 @@
   stop-opacity: 0.02;
 }
 
+/* ⛔ The sound now, riding a level or a transfer curve: the display's own ink, lit. */
+.wavelyne-look-now {
+  fill: var(--color-display-ink);
+  stroke: var(--color-display-bg);
+  stroke-width: 1;
+  filter: drop-shadow(
+    0 0 4px color-mix(in srgb, var(--color-display-ink) var(--look-glow), transparent)
+  );
+}
+
+/* ⛔ The gain a dynamics device takes off, hanging from 0 dB: the family's accent as light,
+   strongest where the most is taken. One tone, by opacity: both themes. */
+.wavelyne-look-taken {
+  fill: var(--look-accent);
+  fill-opacity: 0.34;
+}
+
+/* ⛔ A goniometer's points: the display's ink, each a round dot, lit in the dark theme. */
+.wavelyne-look-field {
+  fill: none;
+  stroke: var(--color-display-ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-opacity: 0.8;
+  filter: drop-shadow(
+    0 0 3px color-mix(in srgb, var(--color-display-ink) var(--look-glow), transparent)
+  );
+}
+
+/* ⛔ What is sounding, behind what the device does to it: faint, in the label's tone, so the
+   device's own curve stays the one that is lit. What goes in is fainter than what comes out. */
+.wavelyne-look-spectrum {
+  fill: var(--color-display-label);
+  fill-opacity: 0.18;
+  stroke: none;
+}
+
+.wavelyne-look-spectrum[data-side='in'] {
+  fill-opacity: 0.09;
+}
+
 /* ⛔ The line of no change behind a transfer or a level curve: what goes in comes out. Dashed,
    in the display's label tone, so the device's own line is the one that is lit. */
 .wavelyne-look-unity {

@@ -326,6 +326,52 @@ export function levelScales(
   return { x, out, marks: spaced(marks, width + 40, 40), from, to };
 }
 
+/** ⚠ Below this (−60 dBFS) a level is silence to every picture, as it is to every meter. */
+export const QUIET_LEVEL = 0.001;
+
+/** A linear level as dBFS; silence is `-Infinity`. */
+export function levelDb(linear: number): number {
+  return linear > 0 && Number.isFinite(linear) ? 20 * Math.log10(linear) : -Infinity;
+}
+
+/**
+ * ⛔ A live figure's place up a plot, held inside it: a level past the scale's end sits on that
+ * end, and silence (no finite place at all) at the foot. ⚠ A dot drawn off its plot, or at no
+ * place, is a reading nobody can see.
+ */
+export function heldIn(y: number, top: number, foot: number): number {
+  return Number.isFinite(y) ? Math.min(foot, Math.max(top, y)) : foot;
+}
+
+/** ⛔ How far down a live spectrum is drawn, dBFS: the engine's own floor for a band. */
+export const SPECTRUM_FLOOR_DB = -96;
+
+/**
+ * ⛔ **The sound playing now, as a shape behind a curve** — the engine's own bands (`dbfs`, one
+ * a third of an octave, each at `centreHz(band)`), from 0 dBFS at `top` to the floor at `foot`.
+ * ⚠ Its own scale: a curve says what the device DOES in decibels of change, the spectrum what
+ * is sounding in dBFS; they share the frequency scale, which is what lets one be read against
+ * the other. Empty with nothing sounding.
+ */
+export function spectrumArea(
+  dbfs: readonly number[],
+  centreHz: (band: number) => number,
+  x: (hz: number) => number,
+  top: number,
+  foot: number,
+): string {
+  const points: Point[] = [];
+  let heard = false;
+  dbfs.forEach((db, band) => {
+    const hz = centreHz(band);
+    if (hz < HZ_FROM || hz > HZ_TO || !Number.isFinite(db)) return;
+    if (db > SPECTRUM_FLOOR_DB) heard = true;
+    const share = Math.min(1, Math.max(0, db / SPECTRUM_FLOOR_DB));
+    points.push({ x: x(hz), y: top + share * (foot - top) });
+  });
+  return heard ? areaTo(points, foot) : '';
+}
+
 /** A level curve's points on the plot, in rising level in. */
 export function levelPoints(
   points: readonly LevelPoint[],

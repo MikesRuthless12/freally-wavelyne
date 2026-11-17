@@ -21,7 +21,8 @@ import '../../../i18n';
 import type { Face } from '../../../bindings/Face';
 import type { PanelParam } from '../../../bindings/PanelParam';
 import { callBackend } from '../../../lib/backend';
-import { resetFaces } from '../../../state/faces';
+import { NEED_SPECTRUM, NEED_STEREO, type FaceReading } from '../../../lib/faceBridge';
+import { facesWanted, publishFaces, resetFaces } from '../../../state/faces';
 import { usePanels } from '../../../state/panels';
 import { resetPluginsForTest, useRack } from '../../../state/plugins';
 import { stripComments } from '../../../styles/tokens.parse';
@@ -344,5 +345,143 @@ describe('⛔ the look face’s panel, for every family', () => {
     const narrow = css.indexOf(".wavelyne-look-face[data-pictured='false'] {");
     expect(narrow).toBeGreaterThanOrEqual(0);
     expect(css.slice(narrow, css.indexOf('}', narrow))).toContain('inline-size: clamp(');
+  });
+});
+
+describe('⛔ a look face is live while its device plays', () => {
+  // ▶ TASK-414: the plain panel drew what a device was doing as it played, and the look's
+  // still picture replaced it. A look face shows itself to the engine for what its picture
+  // needs, and draws the sound now on it and under it.
+
+  /** The engine's poll for `dev-1`, as `publishFaces` takes it. */
+  function plays(overrides: Partial<FaceReading> = {}) {
+    act(() => {
+      publishFaces(
+        {
+          faces: [
+            {
+              device: 'dev-1',
+              cursor: 1,
+              entries: [{ frames: 4_800, levelIn: 0.5, levelOut: 0.25, reductionDb: 6 }],
+              bandsIn: null,
+              bandsOut: null,
+              scope: [],
+              sampleRate: 48_000,
+              tempo: 120,
+              beatsPerBar: 4,
+              beatUnit: 4,
+              correlation: null,
+              lost: 0,
+              ...overrides,
+            },
+          ],
+          full: false,
+        },
+        performance.now(),
+        false,
+      );
+    });
+  }
+
+  /** What `dev-1` asks the engine for, all its faces together. */
+  const asked = () => facesWanted().find((want) => want.device === 'dev-1')?.needs;
+
+  it('⛔ asks the engine for what its picture is drawn against: a spectrum, the stereo field', () => {
+    showFace('channel_strip');
+    expect((asked() ?? 0) & NEED_SPECTRUM).toBe(NEED_SPECTRUM);
+    cleanup();
+    showFace('width');
+    expect((asked() ?? 0) & NEED_STEREO).toBe(NEED_STEREO);
+    cleanup();
+    // ⚠ A delay's hit needs neither: only its levels are copied.
+    showFace('tape_echo');
+    expect(asked()).toBe(0);
+  });
+
+  it('⛔ a dynamics device: the sound now on its level curve, its reduction under it with its figure', async () => {
+    // ⚠ A level curve the engine measured (the fixture's compressor), as its answer.
+    const measured = (await import('./look.fixture.json')).default.shape.compressor;
+    vi.mocked(callBackend).mockImplementation((command: string) =>
+      Promise.resolve((command === 'shape_view' ? measured : undefined) as never),
+    );
+    showFace('section_compressor');
+    await settle();
+    expect(screen.getByTestId('section_compressor-picture-levels')).toBeInTheDocument();
+    // ⛔ At rest: its measured curve alone. Nothing is drawn of a sound that is not playing.
+    expect(screen.queryByTestId('section_compressor-picture-now')).toBeNull();
+    expect(screen.queryByTestId('section_compressor-reduction')).toBeNull();
+    plays({
+      entries: [
+        { frames: 4_800, levelIn: 0.5, levelOut: 0.4, reductionDb: 2 },
+        { frames: 4_800, levelIn: 0.6, levelOut: 0.3, reductionDb: 6 },
+      ],
+    });
+    expect(screen.getByTestId('section_compressor-picture-now')).toBeInTheDocument();
+    // ⛔ And what no still picture says: its reduction over the last seconds, on the look's own
+    // screen in its family's accent, and the reduction now as a figure.
+    const reduction = screen.getByTestId('section_compressor-reduction');
+    expect(reduction).toHaveClass('wavelyne-look-screen');
+    expect(reduction).toHaveAttribute('data-family', 'dynamics');
+    expect(screen.getByTestId('section_compressor-reduction-now').textContent).toBe('−6.0 dB');
+    const trace = screen.getByTestId('section_compressor-reduction-trace');
+    expect(trace.querySelector('[data-part="taken"]')?.getAttribute('d') ?? '').not.toBe('');
+    expect(trace.querySelector('.wavelyne-look-band-line')).not.toBeNull();
+    // ⚠ Under the look's display, on the face: never in place of it.
+    const face = screen.getByTestId('face-section_compressor');
+    expect(face.contains(reduction)).toBe(true);
+    const picture = screen.getByTestId('section_compressor-picture');
+    expect(picture.compareDocumentPosition(reduction) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(
+      0,
+    );
+    // ⚠ The plain panel's own (the old pen) are not drawn on a look face.
+    for (const old of ['face-dynamics', 'face-gain-trace', 'face-level-curve']) {
+      expect(screen.queryByTestId(old), old).toBeNull();
+    }
+  });
+
+  it('⛔ a stereo device: its goniometer and correlation under its picture, once it plays', () => {
+    showFace('width');
+    expect(screen.queryByTestId('width-field')).toBeNull();
+    plays({
+      correlation: 0.5,
+      scope: [
+        [0.2, 0.1],
+        [-0.3, 0.25],
+        [0.1, -0.2],
+      ],
+    });
+    const field = screen.getByTestId('width-field');
+    expect(field).toHaveClass('wavelyne-look-screen');
+    expect(screen.getByTestId('width-field-points')).toHaveAttribute('data-count', '3');
+    expect(screen.getByTestId('width-field-correlation').textContent).toBe('+0.50');
+    expect(screen.getByTestId('width-field-now')).toBeInTheDocument();
+    expect(screen.getByTestId('face-width').contains(field)).toBe(true);
+    for (const old of ['face-field', 'face-vectorscope', 'face-stereo-field']) {
+      expect(screen.queryByTestId(old), old).toBeNull();
+    }
+  });
+
+  it('a device whose picture carries its own live half draws no second picture under it', () => {
+    // ⚠ An echo's level is the meter beside its hit; a curve's spectrum is behind the curve.
+    for (const type of ['tape_echo', 'channel_strip', 'drive', 'resynth']) {
+      showFace(type);
+      plays({
+        bandsIn: Array.from({ length: 31 }, () => -30),
+        bandsOut: Array.from({ length: 31 }, () => -36),
+      });
+      for (const old of [
+        'face-scope',
+        'face-spectrum',
+        'face-dynamics',
+        'face-field',
+        'face-transfer-curve',
+      ]) {
+        expect(screen.queryByTestId(old), `${type}: ${old}`).toBeNull();
+      }
+      expect(screen.queryByTestId(`${type}-reduction`), type).toBeNull();
+      expect(screen.queryByTestId(`${type}-field`), type).toBeNull();
+      cleanup();
+      resetFaces();
+    }
   });
 });

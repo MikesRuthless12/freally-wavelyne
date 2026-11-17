@@ -2637,6 +2637,27 @@ const GENERIC_LIVE = {
   none: { picture: null, live: null },
 };
 
+/**
+ * ⛔ A look face's live picture (`look/LookFace.tsx`, TASK-679C): the look's own display
+ * (`<type>-picture`) with the level coming out on its meter, and under it what no still picture
+ * says, by what the device declared: a dynamics device's reduction over time, a stereo
+ * device's vectorscope. ⚠ `live` is `null` where the display carries all of it.
+ */
+const LOOK_UNDER = {
+  gainReduction: (type) => `${type}-reduction-trace`,
+  stereoField: (type) => `${type}-field-points`,
+};
+
+/** ⛔ Whether a look face's meter is lit: the level coming out of the device now, as cells. */
+async function lookMeterLit(page, panelRoot) {
+  const lit = await page
+    .locator(`[data-testid="${panelRoot}"] [data-testid="look-meter"]`)
+    .first()
+    .getAttribute('data-lit', { timeout: 1000 })
+    .catch(() => null);
+  return lit !== null && Number(lit) > 0;
+}
+
 /** Whether a picture is drawn with something in it: visible, and an svg's paths not empty. */
 async function pictureDrawn(page, testId) {
   const target = page.getByTestId(testId).first();
@@ -2727,7 +2748,13 @@ async function deviceFlow(win, ears, spec, at) {
   await playFromStart(win);
   playingPhase = spec.phase === 'm14' ? 'm14' : spec.phase;
   const visual = panel?.face?.visual ?? 'none';
-  const generic = GENERIC_LIVE[visual] ?? GENERIC_LIVE.none;
+  // ⛔ A device the look draws has the look's display in its panel: judged by that, not by the
+  // plain panel's picture (which the look replaced).
+  const lookPicture = `${spec.type}-picture`;
+  const wearsLook = await exists(page, lookPicture);
+  const generic = wearsLook
+    ? { picture: lookPicture, live: LOOK_UNDER[visual]?.(spec.type) ?? null, look: true }
+    : { ...(GENERIC_LIVE[visual] ?? GENERIC_LIVE.none), look: false };
   const ownLive = face ? (spec.live ?? []) : [];
   if (ownLive.length > 0) {
     const read = await poll(
@@ -2753,11 +2780,15 @@ async function deviceFlow(win, ears, spec, at) {
       verdict.ok,
       verdict.why,
     );
-  } else if (generic.live !== null) {
+  } else if (generic.look || generic.live !== null) {
     // ⛔ Waited for until the picture is drawn AND its readout hears the phrase: the first frames
     // after Play are the silence before the first note, and read then they say nothing reaches it.
     const readNow = async () => {
-      const drawn = await exists(page, generic.live);
+      // ⚠ A look face: its meter lit, and the picture under its display where it has one.
+      const drawn = generic.look
+        ? (await lookMeterLit(page, panelRoot)) &&
+          (generic.live === null || (await exists(page, generic.live)))
+        : await exists(page, generic.live);
       const readout = await page
         .locator(`[data-testid="${panelRoot}"] .wavelyne-face-readout`)
         .first()
@@ -2779,7 +2810,7 @@ async function deviceFlow(win, ears, spec, at) {
     check(
       `${W}: its panel’s live picture (${visual}) arrives while the phrase plays`,
       live && reading.ok,
-      `${generic.live} ${live ? 'drawn' : 'never drawn'}; readout ${reading.why}`,
+      `${generic.look ? `the look's meter${generic.live === null ? '' : ` and ${generic.live}`}` : generic.live} ${live ? 'drawn' : 'never drawn'}; readout ${reading.why}`,
     );
   } else if (face) {
     check(

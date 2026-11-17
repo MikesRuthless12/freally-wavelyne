@@ -20,6 +20,8 @@ import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useLiveFace } from '../../../state/faces';
+import { useReducedMotion } from '../../../state/motion';
+import { needsOf } from '../liveReadings';
 import { byId, isOn, revisionOf, type Found } from '../m13b/controls';
 import { HoldSwitch } from '../HoldSwitch';
 import { ImpulseMatch } from '../m13b/ImpulseMatch';
@@ -28,6 +30,7 @@ import { readingAt, useReadings } from '../m13b/readings';
 import { Cell, CellName, Cells, SyncedCell } from './Cell';
 import { DevicePicture } from './DevicePicture';
 import { DELAY, REVERB, type Look } from './layouts';
+import { FieldPicture, ReductionPicture } from './LivePictures';
 import { DELAY_READINGS, type LookFaceProps } from './parts';
 import { pictureAsked } from './pictureRule';
 import { PresetMenu } from './PresetMenu';
@@ -122,8 +125,11 @@ export function LookFace({
   // ⛔ Every control's move goes through the one door; whether it left the device's preset
   // edited is the door's answer (the project's record, `presetMark.ts`).
   const onParam = send;
-  // ⛔ Shown to the engine while mounted, so it copies the device's readings each block.
-  const live = useLiveFace(device, 0);
+  // ⛔ Shown to the engine while mounted, so it copies the device's readings each block — and
+  // its spectrum, where the picture it declares is drawn against one (`needsOf`).
+  const live = useLiveFace(device, needsOf(visual) ?? 0);
+  const latest = live?.latest ?? null;
+  const reduced = useReducedMotion();
   const readings = useReadings(device);
   const freeze = found.get('freeze');
   return (
@@ -181,11 +187,42 @@ export function LookFace({
         device={device}
         found={found}
         readings={readings}
-        outLevel={live?.latest?.levelOut ?? null}
+        outLevel={latest?.levelOut ?? null}
+        live={
+          latest === null
+            ? null
+            : {
+                input: latest.levelIn,
+                output: latest.levelOut,
+                bandsIn: live?.bandsIn ?? null,
+                bandsOut: live?.bandsOut ?? null,
+              }
+        }
         revision={revisionOf(params)}
         size="face"
         testId={`${look.type}-picture`}
       />
+      {/* ⛔⛔ **What the device is doing NOW, under what it does** — TASK-414's live pictures,
+          which the plain panel drew and the look's still picture replaced, in the look's own
+          pen (`LivePictures.tsx`): a dynamics device's reduction over the last seconds with
+          its figure, a stereo device's goniometer and correlation. Each draws only what the
+          engine measures as the device plays, and nothing at rest. */}
+      {visual === 'gainReduction' && (
+        <ReductionPicture
+          live={live}
+          family={look.family}
+          reduced={reduced}
+          testId={`${look.type}-reduction`}
+        />
+      )}
+      {visual === 'stereoField' && (
+        <FieldPicture
+          live={live}
+          family={look.family}
+          reduced={reduced}
+          testId={`${look.type}-field`}
+        />
+      )}
       {/* ⚠ A device with no knob among its controls (every one a choice) has no main row: an
           empty group named *Main controls* would be a place that holds nothing. */}
       {look.main.length > 0 && (

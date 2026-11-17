@@ -45,20 +45,23 @@ import {
   curvePeak,
   curvePoints,
   curveScale,
+  heldIn,
   hzScale,
   hzText,
+  levelDb,
   levelDrop,
   levelPoints,
   levelScales,
   lineAt,
   lineThrough,
   signedText,
+  spectrumArea,
   transferDeparture,
   transferPoints,
   transferReach,
   transferScales,
 } from './shapeGeometry';
-import { ShapePicture } from './ShapePictures';
+import { ShapePicture, type PictureLive } from './ShapePictures';
 
 vi.mock('../../../lib/backend', () => ({
   callBackend: vi.fn(() => Promise.resolve(undefined)),
@@ -866,5 +869,207 @@ describe('⛔ every stock effect’s card draws its picture, asked of the engine
     await settle();
     expect(screen.queryByTestId(`device-picture-${card.id}`)).toBeNull();
     for (const command of ['shape_view', 'time_view', 'note_view']) expect(asked(command)).toBe(0);
+  });
+});
+
+describe('⛔ the sound now, on the picture a device declares', () => {
+  // ▶ TASK-414's live pictures (the plain panel drew the sound now on its transfer and its
+  // level curve, and the spectrum behind its curve): the look's still pictures replaced them,
+  // and a device that played showed nothing of it.
+
+  /** Thirty-one bands at `db`, as the engine sends a spectrum. */
+  const bands = (db: number): number[] => Array.from({ length: 31 }, () => db);
+  /** A block's levels, no spectrum. */
+  const levels = (input: number, output: number): PictureLive => ({
+    input,
+    output,
+    bandsIn: null,
+    bandsOut: null,
+  });
+
+  it('a level as decibels, and a live figure held inside its plot', () => {
+    expect(levelDb(1)).toBe(0);
+    expect(levelDb(0.5)).toBeCloseTo(-6.02, 2);
+    expect(levelDb(0)).toBe(-Infinity);
+    expect(levelDb(Number.NaN)).toBe(-Infinity);
+    expect(heldIn(50, 10, 100)).toBe(50);
+    // ⚠ Past either end it sits on that end; with no place at all (silence), at the foot.
+    expect(heldIn(-4, 10, 100)).toBe(10);
+    expect(heldIn(140, 10, 100)).toBe(100);
+    expect(heldIn(Number.NaN, 10, 100)).toBe(100);
+    expect(heldIn(Infinity, 10, 100)).toBe(100);
+  });
+
+  it('⛔ a live spectrum is a shape from the foot, louder higher, and nothing when nothing sounds', () => {
+    const centre = (band: number) => 1000 * 10 ** ((band - 17) / 10);
+    const x = (hz: number) => Math.log10(hz) * 100;
+    expect(spectrumArea(bands(-96), centre, x, 0, 96)).toBe('');
+    expect(spectrumArea(bands(-140), centre, x, 0, 96)).toBe('');
+    expect(spectrumArea([], centre, x, 0, 96)).toBe('');
+    const quiet = figures(spectrumArea(bands(-48), centre, x, 0, 96));
+    const loud = figures(spectrumArea(bands(-12), centre, x, 0, 96));
+    expect(quiet.length).toBeGreaterThan(8);
+    // ⚠ Every figure is a real place on the plot.
+    for (const figure of [...quiet, ...loud]) expect(Number.isFinite(figure)).toBe(true);
+    // ⛔ −48 dBFS is half way up; −12 dBFS an eighth from the top: each band's own level.
+    expect(quiet).toContain(48);
+    expect(loud).toContain(12);
+    expect(quiet).not.toContain(12);
+    // ⚠ A band past the picture's frequency scale (under 20 Hz, over 20 kHz) is not drawn on it.
+    const low = spectrumArea([-6], () => 5, x, 0, 96);
+    expect(low).toBe('');
+  });
+
+  it('⛔ a level curve carries the sound now: the level in against the level out', () => {
+    const view = shapeOf('compressor');
+    const draw = (live: PictureLive | null) => {
+      cleanup();
+      render(
+        <ShapePicture
+          view={view}
+          declared="gainReduction"
+          family="dynamics"
+          size="face"
+          testId="shape"
+          live={live}
+        />,
+      );
+    };
+    // ⛔ At rest, and with silence going in: no dot. Nothing is drawn that is not sounding.
+    draw(null);
+    expect(screen.queryByTestId('shape-now')).toBeNull();
+    draw(levels(0.0005, 0.0005));
+    expect(screen.queryByTestId('shape-now')).toBeNull();
+    // ⛔ Playing: one dot, on the plot, further right for a louder level in and higher for a
+    // louder level out.
+    draw(levels(0.5, 0.25));
+    const at = (id: string) => {
+      const dot = screen.getByTestId(id);
+      return { x: Number(dot.getAttribute('cx')), y: Number(dot.getAttribute('cy')) };
+    };
+    const soft = at('shape-now');
+    expect(Number.isFinite(soft.x) && Number.isFinite(soft.y)).toBe(true);
+    draw(levels(1, 0.5));
+    const loud = at('shape-now');
+    expect(loud.x).toBeGreaterThan(soft.x);
+    expect(loud.y).toBeLessThan(soft.y);
+    // ⚠ Sound going in and none coming out (a gate shut): the dot is at the plot's foot, drawn.
+    draw(levels(0.5, 0));
+    const shut = at('shape-now');
+    expect(Number.isFinite(shut.y)).toBe(true);
+    expect(shut.y).toBeGreaterThan(soft.y);
+    expect(shut.x).toBeCloseTo(soft.x, 3);
+  });
+
+  it('⛔ a transfer carries the sound now: this block’s loudest sample in against its loudest out', () => {
+    const view = shapeOf('drive');
+    const draw = (live: PictureLive | null) => {
+      cleanup();
+      render(
+        <ShapePicture
+          view={view}
+          declared="transferCurve"
+          family="colour"
+          size="face"
+          testId="shape"
+          live={live}
+        />,
+      );
+    };
+    draw(null);
+    expect(screen.queryByTestId('shape-now')).toBeNull();
+    draw(levels(0.25, 0.25));
+    const first = screen.getByTestId('shape-now');
+    const a = { x: Number(first.getAttribute('cx')), y: Number(first.getAttribute('cy')) };
+    draw(levels(0.75, 0.6));
+    const second = screen.getByTestId('shape-now');
+    const b = { x: Number(second.getAttribute('cx')), y: Number(second.getAttribute('cy')) };
+    expect(b.x).toBeGreaterThan(a.x);
+    expect(b.y).toBeLessThan(a.y);
+    // ⚠ A block louder than the scale reaches is held on the plot, never drawn off it.
+    draw(levels(40, 40));
+    const far = screen.getByTestId('shape-now');
+    const plot = screen.getByTestId('shape-plot');
+    const [, , wide, tall] = (plot.getAttribute('viewBox') ?? '').split(' ').map(Number);
+    expect(Number(far.getAttribute('cx'))).toBeLessThanOrEqual(Number(wide));
+    expect(Number(far.getAttribute('cy'))).toBeGreaterThanOrEqual(0);
+    expect(Number(far.getAttribute('cy'))).toBeLessThanOrEqual(Number(tall));
+  });
+
+  it('⛔ a curve has what is sounding behind it: in fainter, out over it, on its frequency scale', () => {
+    const view = shapeOf('cabinet');
+    const draw = (live: PictureLive | null) => {
+      cleanup();
+      render(
+        <ShapePicture
+          view={view}
+          declared="eqCurve"
+          family="tone"
+          size="face"
+          testId="shape"
+          live={live}
+        />,
+      );
+    };
+    draw(null);
+    expect(screen.queryByTestId('shape-spectrum-out')).toBeNull();
+    // ⚠ A face that asked for no spectrum, and one whose spectrum is silence: nothing behind.
+    draw(levels(0.5, 0.5));
+    expect(screen.queryByTestId('shape-spectrum-out')).toBeNull();
+    draw({ input: 0, output: 0, bandsIn: bands(-120), bandsOut: bands(-120) });
+    expect(screen.queryByTestId('shape-spectrum-in')).toBeNull();
+    expect(screen.queryByTestId('shape-spectrum-out')).toBeNull();
+    draw({ input: 0.5, output: 0.4, bandsIn: bands(-30), bandsOut: bands(-36) });
+    const sounding = [
+      ...screen.getByTestId('shape-plot').querySelectorAll('.wavelyne-look-spectrum'),
+    ];
+    expect(sounding.map((path) => path.getAttribute('data-side'))).toEqual(['in', 'out']);
+    for (const path of sounding) expect(path.getAttribute('d') ?? '').not.toBe('');
+    // ⛔ Behind the device's own curve: drawn before it, so the lit line stays on top.
+    const curve = screen.getByTestId('shape-curve');
+    const out = screen.getByTestId('shape-spectrum-out');
+    expect(out.compareDocumentPosition(curve) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+  });
+
+  it('⛔ a face’s picture carries the level coming out now on the look’s meter; a card none', () => {
+    const declared = [
+      ['cabinet', 'eqCurve', 'tone'],
+      ['drive', 'transferCurve', 'colour'],
+      ['compressor', 'gainReduction', 'dynamics'],
+    ] as const;
+    for (const [type, visual, family] of declared) {
+      const lit = (live: PictureLive | null, size: 'face' | 'card' = 'face') => {
+        cleanup();
+        render(
+          <ShapePicture
+            view={shapeOf(type)}
+            declared={visual}
+            family={family}
+            size={size}
+            testId="shape"
+            live={live}
+          />,
+        );
+        const meter = screen.queryByTestId('look-meter');
+        return meter === null ? null : Number(meter.getAttribute('data-lit'));
+      };
+      // ⛔ At rest the meter is there and dark; playing, it is lit, more for a louder level out.
+      expect(lit(null), type).toBe(0);
+      const soft = lit(levels(0.5, 0.05)) ?? 0;
+      const loud = lit(levels(0.5, 0.9)) ?? 0;
+      expect(soft, type).toBeGreaterThan(0);
+      expect(loud, type).toBeGreaterThan(soft);
+      expect(lit(levels(0.5, 0.9), 'card'), type).toBeNull();
+    }
+  });
+
+  it('⛔ both themes: the live dot and the spectrum behind are the display’s own tokens', () => {
+    const css = stripComments(readFileSync(join(__dirname, 'look.css'), 'utf8'));
+    for (const rule of ['.wavelyne-look-now', '.wavelyne-look-spectrum']) {
+      const body = new RegExp(`${rule.replace('.', '\\.')}\\s*\\{([^}]*)\\}`).exec(css)?.[1] ?? '';
+      expect(body, rule).not.toBe('');
+      expect(body, rule).toContain('var(--color-display-');
+      expect(body, rule).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(|hsl\(/i);
+    }
   });
 });

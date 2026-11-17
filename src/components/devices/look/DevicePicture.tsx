@@ -31,7 +31,7 @@ import { NotePicture } from './NotePicture';
 import { DELAY_READINGS, type PictureInput, type PictureSize, type ScreenReadout } from './parts';
 import { pictureAsked } from './pictureRule';
 import { DelayPicture, ReverbPicture } from './Pictures';
-import { CurvePicture, ShapePicture } from './ShapePictures';
+import { CurvePicture, ShapePicture, type PictureLive } from './ShapePictures';
 import { useDeviceAnswer, useNoteView } from './useDeviceView';
 
 /** A reading by its slot, or `null`. */
@@ -132,12 +132,15 @@ export function HitPicture({
   found,
   family,
   outLevel = null,
+  live,
   size,
   testId,
 }: PictureInput & {
   readonly typeId: string;
   readonly family: Family;
   readonly outLevel?: number | null;
+  /** The sound now, behind a short answer's spectrum. */
+  readonly live?: PictureLive | null | undefined;
 }) {
   const { t } = useTranslation();
   const Own = OWN_HIT[typeId];
@@ -145,7 +148,9 @@ export function HitPicture({
     return <Own view={view} readings={readings} found={found} size={size} testId={testId} />;
   }
   if (view !== null && view.kind === 'response') {
-    return <CurvePicture curve={view.response} family={family} size={size} testId={testId} />;
+    return (
+      <CurvePicture curve={view.response} family={family} size={size} testId={testId} live={live} />
+    );
   }
   const words = { family, title: t('look.hitTitle'), label: t('look.hitPicture') };
   const frozen = isOn(found.get('freeze')?.param);
@@ -196,6 +201,8 @@ export interface DevicePictureInput {
   readonly readings: readonly number[] | null;
   /** The level coming out now, linear, on a face. */
   readonly outLevel?: number | null;
+  /** ⛔ The sound now (a face's, while it plays): a dot on a curve, a spectrum behind one. */
+  readonly live?: PictureLive | null | undefined;
   /** What the device's controls read now: the picture is asked again when it moves. */
   readonly revision: string;
   readonly size: PictureSize;
@@ -224,6 +231,7 @@ function hitOf(
       found={input.found}
       family={familyOf(input.typeId, input.domain) ?? 'utility'}
       outLevel={input.outLevel ?? null}
+      live={input.live}
       size={input.size}
       testId={input.testId}
     />
@@ -256,6 +264,7 @@ function ShapeFor(input: DevicePictureInput) {
       family={familyOf(input.typeId, input.domain) ?? 'utility'}
       size={input.size}
       testId={input.testId}
+      live={input.live}
     />
   );
 }

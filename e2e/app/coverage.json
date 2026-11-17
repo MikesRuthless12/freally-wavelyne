@@ -3943,6 +3943,12 @@
       "tasks": ["TASK-991", "TASK-992"]
     },
     {
+      "id": "devices.look.live",
+      "name": "A stock device that wears the look is live while it plays: the level coming out on its display's meter, the sound now as a dot on its level curve or its transfer, the spectrum of what is sounding behind its curve, and under its display a dynamics device's reduction over the last seconds with its figure or a stereo device's goniometer and correlation; nothing of a sound is drawn at rest, and with reduced motion the figures without the moving parts",
+      "specs": [],
+      "tasks": ["TASK-679C"]
+    },
+    {
       "id": "devices.preset-worn",
       "name": "The factory preset a device wears is the project's own record: its name under the card's and on the face, marked edited once a control moves and unmarked when it is put back, kept by a save, taken back by undo (one step for the preset and its name)",
       "specs": [],
