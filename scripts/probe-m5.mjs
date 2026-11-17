@@ -1200,7 +1200,8 @@ async function shortSong(win) {
   await win.getByTestId('settings').waitFor({ state: 'visible', timeout: 10_000 });
   await win.getByTestId('settings-tab-export').click();
   await win.getByTestId('export-folder').fill(EXPORTS);
-  await win.keyboard.press('Escape');
+  // ⛔ OK, never Escape (2026-11-17): Settings saves nothing until Apply or OK.
+  await win.getByTestId('settings-ok').click({ timeout: 5000 });
   await win.getByTestId('settings').waitFor({ state: 'detached', timeout: 5000 });
   const stored = await poll(
     () => storedExport(win),
