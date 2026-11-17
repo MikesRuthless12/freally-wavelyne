@@ -3985,6 +3985,12 @@
       "tasks": ["TASK-102"]
     },
     {
+      "id": "shell.settings.apply",
+      "name": "Settings saves nothing until Apply or OK: a change is shown (a look on the window at once), its panel wears a dot and Apply lights, the stored document unchanged; Apply saves and stays open; OK saves and closes; Cancel, the close button, Escape and a press on the ground throw the changes away and put the window back; Restore Defaults stages the open panel's defaults; a folder to scan added only by Apply, by the picker's token",
+      "specs": [],
+      "tasks": ["TASK-676"]
+    },
+    {
       "id": "devices.racks.select",
       "name": "Devices grouped Ableton's way: a card's head pressed selects it, Ctrl adds or takes it out, Shift selects the run, a selected head lit; Ctrl+G (or the rack's Group) groups the selection, Ctrl+Shift+G takes the selected card's group apart, a group's Add takes the selected cards in; no checkbox between the cards",
       "specs": [],

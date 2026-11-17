@@ -214,6 +214,14 @@ export const FEATURE_PROBES = [
     ran: '2026-11-17',
   },
   {
+    file: 'shell-settings-apply.mjs',
+    ids: ['shell.settings.apply'],
+    task: 'TASK-676',
+    what: 'Settings saves nothing until Apply or OK: the theme shown at once and not saved, Cancel and Escape put it back, Apply saves and stays open, Restore Defaults then OK saves the defaults',
+    runs: [['run']],
+    ran: null,
+  },
+  {
     file: 'devices-rack-fold.mjs',
     ids: ['devices.racks.fold', 'devices.cards.head', 'devices.racks.select'],
     task: 'TASK-102',
