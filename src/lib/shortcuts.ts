@@ -525,8 +525,12 @@ export function useChords(): Readonly<Record<ShortcutId, string>> {
  * and the user meets that as "this key does the wrong thing", with nothing
  * anywhere saying why.
  */
-export function conflictFor(chord: string, exclude: ShortcutId): ShortcutId | undefined {
-  const overrides = usePreferences.getState().shortcuts;
+export function conflictFor(
+  chord: string,
+  exclude: ShortcutId,
+  // ⚠ Settings' draft, while chords are remapped and not yet applied (2026-11-17).
+  overrides: Readonly<Partial<Record<ShortcutId, string>>> = usePreferences.getState().shortcuts,
+): ShortcutId | undefined {
   // ⛔ **Compared in one spelling** — CRB8. A binding stored as `'Mod+ '` by a
   // build older than [[normaliseChord]] and a chord captured as `'Mod+Space'`
   // are the same keystroke, and a string comparison called them no conflict.

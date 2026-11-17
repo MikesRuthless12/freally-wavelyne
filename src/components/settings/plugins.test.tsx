@@ -23,6 +23,7 @@ import type { PluginsState } from '../../bindings/PluginsState';
 import { resetBrowserForTest } from '../../state/browser';
 import { resetPreviewForTest } from '../../state/preview';
 import { resetPluginsForTest, usePlugins } from '../../state/plugins';
+import { applySettings, useSettingsDraft } from '../../state/settingsDraft';
 import { useMixer } from '../../state/seam';
 import { ExplorerPanel } from '../explorer/ExplorerPanel';
 
@@ -147,6 +148,7 @@ describe('where a scan looks', () => {
     callBackend.mockReset();
     callBackend.mockImplementation(theDefaultBackend);
     resetPluginsForTest();
+    useSettingsDraft.setState({ staged: new Map(), restorers: new Map() });
     // ⚠ The browser is a module singleton; without this the second test
     // in this file starts wherever the first one navigated to.
     resetBrowserForTest();
@@ -173,6 +175,8 @@ describe('where a scan looks', () => {
     expect(screen.getByTestId(`plugin-path-remove-${MINE}`)).toBeInTheDocument();
 
     fireEvent.click(screen.getAllByRole('checkbox')[0] as HTMLElement);
+    // ⚠ Staged, written by Apply (2026-11-17: Settings saves nothing until Apply or OK).
+    await act(() => applySettings());
     await waitFor(() => {
       expect(callBackend).toHaveBeenCalledWith('plugins_set_folder_enabled', {
         path: STANDARD,
@@ -221,12 +225,13 @@ describe('where a scan looks', () => {
 
   it('asks Rust for the picker rather than typing a path', async () => {
     // ⛔ The operating system's own folder picker, from inside a command — so
-    // it costs no capability. See `plugins_add_folder`.
+    // it costs no capability. See `plugins_pick_folder`: it chooses, and the add
+    // waits for Settings' Apply (2026-11-17).
     show(state());
     render(<PluginsSection />);
     fireEvent.click(screen.getByTestId('plugin-path-add'));
     await waitFor(() => {
-      expect(callBackend).toHaveBeenCalledWith('plugins_add_folder', undefined);
+      expect(callBackend).toHaveBeenCalledWith('plugins_pick_folder');
     });
   });
 });

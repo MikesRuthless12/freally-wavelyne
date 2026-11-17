@@ -219,12 +219,26 @@ export function startScan(): () => void {
   };
 }
 
-/** Add one of the user's own folders, through the operating system's picker. */
-export async function addFolder(): Promise<void> {
-  const answer = await callBackendResult<PluginsState>('plugins_add_folder');
+/**
+ * ⛔ One of the user's own folders, chosen in the operating system's picker and kept by the
+ * backend under a token (`plugins_pick_folder`): Settings stages the add, Apply adds it. `null` when
+ * the picker was cancelled.
+ */
+export async function pickFolder(): Promise<{ token: number; path: string } | null> {
+  const picked = await callBackend<[number, string] | null>('plugins_pick_folder');
+  return picked === undefined || picked === null ? null : { token: picked[0], path: picked[1] };
+}
+
+/**
+ * ⛔ The folder the picker chose under `token`, added: Settings' Apply. ⚠ A refusal (a folder
+ * already listed, the limit reached) is said where the folders are, and rejects, so the add stays
+ * staged and Apply says it could not be saved.
+ */
+export async function addPickedFolder(token: number): Promise<void> {
+  const answer = await callBackendResult<PluginsState>('plugins_add_picked', { token });
   if (answer.error !== undefined) {
     usePlugins.setState({ problem: answer.error });
-    return;
+    throw new Error(answer.error);
   }
   absorbPlugins(answer.value);
 }

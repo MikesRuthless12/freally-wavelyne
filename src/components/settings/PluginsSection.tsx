@@ -27,12 +27,19 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
-  addFolder,
+  addPickedFolder,
+  pickFolder,
   refreshPlugins,
   removeFolder,
   setFolderEnabled,
   usePlugins,
 } from '../../state/plugins';
+import {
+  stageSetting,
+  unstageSetting,
+  useRestoreDefaults,
+  useSettingsDraft,
+} from '../../state/settingsDraft';
 
 import { IconButton } from '../kit/IconButton';
 
@@ -41,6 +48,25 @@ export function PluginsSection() {
   const state = usePlugins((store) => store.state);
   const loaded = usePlugins((store) => store.loaded);
   const problem = usePlugins((store) => store.problem);
+  const staged = useSettingsDraft((store) => store.staged);
+  // ⚠ Restore Defaults: every standard folder walked again and none of the user's own, staged
+  // (Apply writes it); a folder picked and not yet added is simply not added.
+  useRestoreDefaults('plugins', [], () => {
+    const { staged: now } = useSettingsDraft.getState();
+    for (const key of now.keys()) if (key.startsWith('plugins.add:')) unstageSetting(key);
+    for (const folder of usePlugins.getState().state?.folders ?? []) {
+      if (folder.source === 'user') {
+        stageSetting('plugins', `plugins.remove:${folder.path}`, true, {
+          commit: () => removeFolder(folder.path),
+        });
+      } else {
+        stageSetting('plugins', `plugins.enabled:${folder.path}`, true, {
+          live: folder.enabled,
+          commit: () => setFolderEnabled(folder.path, true),
+        });
+      }
+    }
+  });
 
   useEffect(() => {
     void refreshPlugins();
@@ -54,9 +80,33 @@ export function PluginsSection() {
     );
   }
 
-  const folders = state?.folders ?? [];
-  const remaining = state?.foldersRemaining ?? 0;
+  /**
+   * ⛔⛔ **STAGED, WRITTEN BY APPLY** (the owner, 2026-11-17: Settings saves nothing until Apply or
+   * OK). A standard folder switched shows switched; a folder removed leaves the list; a folder
+   * picked is listed, its add waiting for Apply (the picker's token, `plugins_add_picked`). Cancel
+   * does none of them.
+   */
+  const pending = [...staged.entries()].filter(([key]) => key.startsWith('plugins.'));
+  const removing = new Set(
+    pending.filter(([key]) => key.startsWith('plugins.remove:')).map(([key]) => key.slice(15)),
+  );
+  const adding = pending
+    .filter(([key]) => key.startsWith('plugins.add:'))
+    .map(([key, change]) => ({ key, path: String(change.value) }));
+  const walking = (path: string, live: boolean): boolean => {
+    const change = staged.get(`plugins.enabled:${path}`);
+    return change === undefined ? live : change.value === true;
+  };
+  const folders = (state?.folders ?? []).filter((folder) => !removing.has(folder.path));
+  const remaining = Math.max(0, (state?.foldersRemaining ?? 0) - adding.length + removing.size);
   const full = remaining === 0;
+  const add = async (): Promise<void> => {
+    const picked = await pickFolder();
+    if (picked === null) return;
+    stageSetting('plugins', `plugins.add:${String(picked.token)}`, picked.path, {
+      commit: () => addPickedFolder(picked.token),
+    });
+  };
 
   return (
     <section
@@ -76,7 +126,7 @@ export function PluginsSection() {
           disabled={full}
           disabledReason={t('plugins.folderLimit')}
           testId="plugin-path-add"
-          onClick={() => void addFolder()}
+          onClick={() => void add()}
         />
       </div>
       <p className="wavelyne-settings-help">{t('plugins.pathsHelp')}</p>
@@ -98,12 +148,18 @@ export function PluginsSection() {
             <label className="wavelyne-field-inline">
               <input
                 type="checkbox"
-                checked={folder.enabled}
+                checked={walking(folder.path, folder.enabled)}
                 // ⛔ A user folder is *removed* rather than disabled: it is
                 // already the user's own list, and two ways to say "do not walk
                 // this" is one too many.
                 disabled={folder.source === 'user'}
-                onChange={(event) => void setFolderEnabled(folder.path, event.target.checked)}
+                onChange={(event) => {
+                  const enabled = event.target.checked;
+                  stageSetting('plugins', `plugins.enabled:${folder.path}`, enabled, {
+                    live: folder.enabled,
+                    commit: () => setFolderEnabled(folder.path, enabled),
+                  });
+                }}
                 aria-label={t('plugins.walkThis', { path: folder.path })}
               />
               {/* ⛔ The full path IS the label. A nickname is a second name for a
@@ -119,11 +175,31 @@ export function PluginsSection() {
                 size="sm"
                 label={t('plugins.removeFolder')}
                 testId={`plugin-path-remove-${folder.path}`}
-                onClick={() => void removeFolder(folder.path)}
+                onClick={() => {
+                  stageSetting('plugins', `plugins.remove:${folder.path}`, true, {
+                    commit: () => removeFolder(folder.path),
+                  });
+                }}
               />
             ) : (
               <span className="wavelyne-plugin-path-standard">{t('plugins.standardFolder')}</span>
             )}
+          </li>
+        ))}
+        {/* ⚠ A folder picked and not yet added: listed, its add waiting for Apply; removed here,
+            it is simply never added. */}
+        {adding.map(({ key, path }) => (
+          <li key={key} data-testid={`plugin-path-${path}`} data-source="user" data-pending="true">
+            <span className="wavelyne-plugin-path">{path}</span>
+            <IconButton
+              glyph="trash"
+              size="sm"
+              label={t('plugins.removeFolder')}
+              testId={`plugin-path-remove-${path}`}
+              onClick={() => {
+                unstageSetting(key);
+              }}
+            />
           </li>
         ))}
       </ul>

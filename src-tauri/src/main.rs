@@ -10528,22 +10528,59 @@ fn device_group_add(
 ///
 /// ⚠ Rooted at the machine's file system rather than at the application's
 /// directory, which is what the plugin's own default does.
+///
+/// ⛔⛔ **PICKED NOW, ADDED BY SETTINGS' APPLY** (the owner, 2026-11-17: *"so it doesn't apply any
+/// settings unless you actually mean to change them"*). The picker chooses a folder and this keeps
+/// it, answering a token and the path to show; Settings stages the add and Apply hands the token to
+/// [`plugins_add_picked`]; Cancel hands nothing, and the folder is never added. ⚠ A token, never a
+/// path back from the page: only the operating system's picker can choose a folder to scan, as it
+/// always could — a page that sent a path of its own could have any folder's plugins loaded.
 // ⛔ `async` — IT6: it opens a native dialog, which must never be opened from the main thread.
 #[tauri::command(async)]
-fn plugins_add_folder(
-    app: tauri::AppHandle,
+fn plugins_pick_folder(app: tauri::AppHandle) -> Option<(usize, String)> {
+    // ⚠ Cancelling is not a failure: nothing is chosen, and nothing is kept.
+    let chosen = pick_folder(&app)?;
+    let shown = chosen.display().to_string();
+    Some((remember_pick(chosen), shown))
+}
+
+/// ⛔ The folder the picker chose under `token` (`plugins_pick_folder`), added: Settings' Apply.
+#[tauri::command]
+fn plugins_add_picked(
     plugins: tauri::State<'_, Plugins>,
+    token: usize,
 ) -> Result<wavelyne_app::plugins::PluginsState, String> {
-    let Some(chosen) = pick_folder(&app) else {
-        // ⚠ Cancelling is not a failure. The panel gets the state it had.
-        return Ok(plugins.scan.state());
-    };
+    let chosen =
+        picked(token).ok_or_else(|| "that folder was not chosen in the picker".to_owned())?;
     plugins
         .scan
         .add_folder(&chosen)
         .map_err(|error| error.to_string())?;
     plugins.persist();
     Ok(plugins.scan.state())
+}
+
+/// The folders the picker chose this session, by token (their place). ⚠ Kept, never removed: a
+/// token stays the folder it named, and a session picks a handful at most.
+static PICKED_FOLDERS: std::sync::Mutex<Vec<std::path::PathBuf>> =
+    std::sync::Mutex::new(Vec::new());
+
+/// Keeps `chosen` and answers its token.
+fn remember_pick(chosen: std::path::PathBuf) -> usize {
+    let mut kept = PICKED_FOLDERS
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    kept.push(chosen);
+    kept.len() - 1
+}
+
+/// The folder kept under `token`, if the picker chose one under it.
+fn picked(token: usize) -> Option<std::path::PathBuf> {
+    PICKED_FOLDERS
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .get(token)
+        .cloned()
 }
 
 /// Remove one of the user's own folders.
@@ -14920,7 +14957,8 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             plugins_state,
             plugins_rescan,
-            plugins_add_folder,
+            plugins_pick_folder,
+            plugins_add_picked,
             plugins_remove_folder,
             plugins_set_folder_enabled,
             plugins_unblock,
@@ -16253,5 +16291,16 @@ mod tests {
             0,
             "⛔ a window that stopped polling kept its faces shown, the audio thread copying into them"
         );
+    }
+
+    /// ⛔ A folder is added only as the operating system's picker chose it (2026-11-17: Settings
+    /// stages the add, Apply hands back a token): a token answers its folder, and one the picker
+    /// never gave answers nothing.
+    #[test]
+    fn a_folder_is_added_only_as_the_picker_chose_it() {
+        let chosen = std::path::PathBuf::from("C:/Plugins/Picked");
+        let token = remember_pick(chosen.clone());
+        assert_eq!(picked(token), Some(chosen));
+        assert_eq!(picked(token + 1_000), None);
     }
 }

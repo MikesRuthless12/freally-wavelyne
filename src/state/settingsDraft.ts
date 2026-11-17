@@ -101,6 +101,16 @@ export function stageSetting(
   options.preview?.();
 }
 
+/** Takes `key` out of the draft (its preview put back): a staged change undone before Apply. */
+export function unstageSetting(key: string): void {
+  const staged = new Map(useSettingsDraft.getState().staged);
+  const change = staged.get(key);
+  if (change === undefined) return;
+  staged.delete(key);
+  useSettingsDraft.setState({ staged });
+  change.revert?.();
+}
+
 /** The staged value of `key` (`{ value }`), or `undefined` when nothing is staged for it. */
 export function draftOf(key: string): { readonly value: unknown } | undefined {
   const staged = useSettingsDraft.getState().staged.get(key);

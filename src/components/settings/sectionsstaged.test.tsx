@@ -9,22 +9,26 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import i18n from '../../i18n';
 
-const { callBackend } = vi.hoisted(() => ({
+const { callBackend, callBackendResult } = vi.hoisted(() => ({
   callBackend: vi.fn((_command: string, _args?: Record<string, unknown>) =>
     Promise.resolve(undefined as unknown),
+  ),
+  callBackendResult: vi.fn((_command: string, _args?: Record<string, unknown>) =>
+    Promise.resolve({ value: undefined, error: undefined }),
   ),
 }));
 
 vi.mock('../../lib/backend', () => ({
   callBackend,
   hasBackend: vi.fn(() => true),
-  callBackendResult: vi.fn(() => Promise.resolve({ value: undefined, error: undefined })),
+  callBackendResult,
 }));
 
 const { Settings } = await import('./Settings');
 const { useSettingsOpen } = await import('../../state/layout');
 const { useSettingsDraft } = await import('../../state/settingsDraft');
 const { useMidi } = await import('../../state/midi');
+const { usePlugins } = await import('../../state/plugins');
 const { DEFAULTS, resetPreferencesForTest, usePreferences } =
   await import('../../state/preferences');
 
@@ -54,6 +58,7 @@ beforeEach(() => {
   useSettingsDraft.setState({ staged: new Map(), restorers: new Map() });
   callBackend.mockReset();
   callBackend.mockImplementation(() => Promise.resolve(undefined));
+  callBackendResult.mockClear();
   delete document.documentElement.dataset.motion;
 });
 
@@ -258,5 +263,98 @@ describe('⛔ MIDI', () => {
     fireEvent.click(screen.getByTestId('settings-cancel'));
     expect(sent('midi_input_select')).toBe(false);
     expect(sent('midi_input_play_as')).toBe(false);
+  });
+});
+
+describe('⛔ Plugins', () => {
+  const STANDARD = 'C:/Program Files/Common Files/VST3';
+  const MINE = 'D:/Plugins';
+  const sent = (command: string) => callBackend.mock.calls.some(([each]) => each === command);
+
+  beforeEach(() => {
+    usePlugins.setState({
+      loaded: true,
+      problem: undefined,
+      state: {
+        folders: [
+          { path: STANDARD, format: 'vst3', source: 'standard', enabled: true, missing: false },
+          { path: MINE, format: null, source: 'user', enabled: true, missing: false },
+        ],
+        foldersRemaining: 4,
+        index: { plugins: [], blocked: [] },
+        scanning: null,
+      },
+    });
+  });
+
+  it('⛔ a standard folder switched off waits for Apply', async () => {
+    openAt('plugins');
+    const walk = screen.getByTestId(`plugin-path-${STANDARD}`).querySelector('input');
+    fireEvent.click(walk as HTMLElement);
+    expect(walk).not.toBeChecked();
+    expect(sent('plugins_set_folder_enabled')).toBe(false);
+    await apply();
+    expect(callBackend).toHaveBeenCalledWith('plugins_set_folder_enabled', {
+      path: STANDARD,
+      enabled: false,
+    });
+  });
+
+  it('⛔ a folder removed leaves the list, and is removed by Apply', async () => {
+    openAt('plugins');
+    fireEvent.click(screen.getByTestId(`plugin-path-remove-${MINE}`));
+    expect(screen.queryByTestId(`plugin-path-${MINE}`)).toBeNull();
+    expect(sent('plugins_remove_folder')).toBe(false);
+    await apply();
+    expect(callBackend).toHaveBeenCalledWith('plugins_remove_folder', { path: MINE });
+  });
+
+  it('⛔ a folder picked is listed, and added only by Apply, by the picker’s token', async () => {
+    callBackend.mockImplementation((command: string) =>
+      Promise.resolve((command === 'plugins_pick_folder' ? [3, 'E:/More'] : undefined) as unknown),
+    );
+    openAt('plugins');
+    fireEvent.click(screen.getByTestId('plugin-path-add'));
+    expect(await screen.findByTestId('plugin-path-E:/More')).toBeInTheDocument();
+    expect(callBackendResult).not.toHaveBeenCalledWith('plugins_add_picked', { token: 3 });
+    await apply();
+    expect(callBackendResult).toHaveBeenCalledWith('plugins_add_picked', { token: 3 });
+  });
+
+  it('Cancel adds, removes and switches nothing', async () => {
+    callBackend.mockImplementation((command: string) =>
+      Promise.resolve((command === 'plugins_pick_folder' ? [4, 'F:/Other'] : undefined) as unknown),
+    );
+    openAt('plugins');
+    fireEvent.click(screen.getByTestId('plugin-path-add'));
+    await screen.findByTestId('plugin-path-F:/Other');
+    fireEvent.click(screen.getByTestId(`plugin-path-remove-${MINE}`));
+    fireEvent.click(screen.getByTestId('settings-cancel'));
+    expect(callBackendResult).not.toHaveBeenCalled();
+    for (const command of ['plugins_remove_folder', 'plugins_set_folder_enabled']) {
+      expect(sent(command), command).toBe(false);
+    }
+  });
+});
+
+describe('⛔ Shortcuts', () => {
+  it('⛔ a key captured is staged, shown, and bound only by Apply', async () => {
+    openAt('shortcuts');
+    const key = screen.getByTestId('shortcut-panel.explorer');
+    fireEvent.click(key);
+    fireEvent.keyDown(key, { key: 'F9', code: 'F9' });
+    expect(key.textContent).toContain('F9');
+    expect(usePreferences.getState().shortcuts['panel.explorer']).toBeUndefined();
+    await apply();
+    expect(usePreferences.getState().shortcuts['panel.explorer']).toBe('F9');
+  });
+
+  it('Cancel binds nothing', () => {
+    openAt('shortcuts');
+    const key = screen.getByTestId('shortcut-panel.explorer');
+    fireEvent.click(key);
+    fireEvent.keyDown(key, { key: 'F9', code: 'F9' });
+    fireEvent.click(screen.getByTestId('settings-cancel'));
+    expect(usePreferences.getState().shortcuts['panel.explorer']).toBeUndefined();
   });
 });
