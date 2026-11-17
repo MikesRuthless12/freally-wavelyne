@@ -21,7 +21,14 @@
  * mute against the executable's path, so a mute left behind would silence the
  * next launch of `target/release/freally-wavelyne.exe`. {@link MutedApp.restore}
  * removes the hold file and waits for `RESTORED`; the script also restores when
- * the caller's process is gone.
+ * the caller's process is gone. ⛔ **Call it before killing the app**: a session
+ * that has ended cannot be unmuted.
+ *
+ * ⛔⛔ **A shared program is never left muted** (2026-11-17). WebView2's runtime,
+ * `msedgewebview2.exe`, is one path for every app on the machine. A run that
+ * killed the app before restoring left it muted; every later run found it
+ * "already muted" and kept it so; and every Freally app's intro played silent.
+ * Only the app's own programs keep a mute they had before (`mute-app.test.mjs`).
  *
  * ⚠ **Shared mode only.** A device opened exclusively has no session to mute;
  * the scratch profile's default is shared (`wavelyne_app::audio`'s

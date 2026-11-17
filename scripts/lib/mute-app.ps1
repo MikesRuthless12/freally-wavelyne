@@ -15,7 +15,12 @@
   - Windows remembers a session's mute for the executable's path, so every
     session muted here is put back as it was found before the application
     closes (the hold file removed), or when the caller's process is gone.
-  - A session already muted when first seen is left muted, and said.
+  - A session already muted when first seen is left muted, and said, only if
+    it is one of the application's own programs (beside -Exe). A shared
+    program (the WebView2 runtime, one path for every app) is never left
+    muted: a mute left behind there silenced every app's pages (2026-11-17).
+  - Restore BEFORE the application closes: a session that has ended cannot be
+    put back, and Windows keeps its mute.
   - Shared mode only: a device opened exclusively has no session to mute. The
     caller waits for a MUTED line and refuses to film without one.
 
@@ -35,14 +40,20 @@
   Read only: print the application's process tree (TREE <pids>) and every audio
   session (SESSION <pid> muted|sounding app|other <instance id>), mute nothing,
   and end. `-Hold` and `-Parent` are not needed with it.
+.PARAMETER Decide
+  For the tests: print `keep` or `unmute`, what the end does with a session of
+  -Image found muted (-WasMuted) or not. Touches nothing.
 #>
 param(
   [Parameter(Mandatory = $true)] [string] $Exe,
   [string] $Hold = '',
   [int] $Parent = 0,
-  [switch] $List
+  [switch] $List,
+  [switch] $Decide,
+  [string] $Image = '',
+  [switch] $WasMuted
 )
-if (-not $List -and ($Hold -eq '' -or $Parent -eq 0)) {
+if (-not $List -and -not $Decide -and ($Hold -eq '' -or $Parent -eq 0)) {
   throw 'mute-app.ps1: -Hold and -Parent are needed to mute (or -List to look)'
 }
 
@@ -254,6 +265,20 @@ namespace FreallyShowcase
             }
         }
 
+        // Whether a session found muted keeps its mute when this ends. Only the application's own
+        // programs (beside `exe`) do: a mute the producer chose for them. A shared program, the
+        // WebView2 runtime above all (one path for every app on the machine), is never left muted:
+        // Windows remembers the mute against that path, and a mute left behind by a run that could
+        // not put it back silenced every app's pages (2026-11-17, every Freally intro).
+        public static bool KeepsItsMute(bool wasMuted, string image, string exe)
+        {
+            if (!wasMuted || image == null) return false;
+            string own = System.IO.Path.GetDirectoryName(exe);
+            string its = System.IO.Path.GetDirectoryName(image);
+            return own != null && its != null && string.Equals(
+                its.TrimEnd('\\'), own.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
+        }
+
         // Mutes every session of `exe`'s tree; answers a line for each session newly seen.
         public static string[] MuteTree(string exe)
         {
@@ -268,9 +293,12 @@ namespace FreallyShowcase
                 if (volume.GetMute(out was) != 0) return;
                 if (!Seen.ContainsKey(id))
                 {
-                    Seen[id] = was;
+                    bool keeps = KeepsItsMute(was, ImagePath(pid), exe);
+                    // Seen holds whether the session stays muted at the end.
+                    Seen[id] = keeps;
                     said.Add("MUTED " + pid + " " + id);
-                    if (was) said.Add("NOTE session " + id + " was already muted, and is left muted");
+                    if (keeps) said.Add("NOTE session " + id + " was already muted, and is left muted");
+                    else if (was) said.Add("NOTE session " + id + " was already muted, by a shared program: unmuted at the end");
                 }
                 if (!was) volume.SetMute(true, ref context);
             });
@@ -292,15 +320,15 @@ namespace FreallyShowcase
             return said.ToArray();
         }
 
-        // Unmutes each session muted here that was not muted before; answers how many.
+        // Unmutes each session seen here that does not keep its mute; answers how many.
         public static int Restore()
         {
             int restored = 0;
             Guid context = Guid.Empty;
             EachSession((pid, id, volume) =>
             {
-                bool was;
-                if (!Seen.TryGetValue(id, out was) || was) return;
+                bool keeps;
+                if (!Seen.TryGetValue(id, out keeps) || keeps) return;
                 if (volume.SetMute(false, ref context) == 0) restored++;
             });
             return restored;
@@ -312,6 +340,12 @@ namespace FreallyShowcase
 function Say([string] $line) {
   [Console]::Out.WriteLine($line)
   [Console]::Out.Flush()
+}
+
+if ($Decide) {
+  # For the tests: what the end does with a session of -Image found muted (-WasMuted) or not.
+  if ([FreallyShowcase.Quiet]::KeepsItsMute($WasMuted.IsPresent, $Image, $Exe)) { Say 'keep' } else { Say 'unmute' }
+  return
 }
 
 if ($List) {
