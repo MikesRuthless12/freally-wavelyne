@@ -27,10 +27,13 @@
 /* ── The pen's properties ───────────────────────────────────────────────── */
 
 :root {
-  /* The picture's ink: a shape's light and its lit line. */
-  --plot-accent: var(--color-primary, #79d920);
+  /* The picture's ink: a shape's light and its lit line. ⚠ The fleet's green AS A LINE
+     (`--color-primary-ink`), before its green as a fill (`--color-primary`, the same bright
+     green in both themes, made to sit under dark words): a line drawn in the fill's green is
+     pale on the light screen. */
+  --plot-accent: var(--color-primary-ink, var(--color-primary, #79d920));
   /* The display's own ink: figures in the screen's bar, a live dot, a meter's lit cells. */
-  --plot-ink: var(--color-display-ink, var(--color-primary, #79d920));
+  --plot-ink: var(--color-display-ink, var(--color-primary-ink, var(--color-primary, #79d920)));
   /* The grid's, the rulers' and the labels' tone. */
   --plot-label: var(--color-display-label, var(--color-text-2, #a4ad9f));
   /* The screen's ground. */
@@ -72,8 +75,8 @@
 }
 
 :root[data-theme='light'] {
-  --plot-accent: var(--color-primary, #2f6b0a);
-  --plot-ink: var(--color-display-ink, #1c4204);
+  --plot-accent: var(--color-primary-ink, #2f6b0a);
+  --plot-ink: var(--color-display-ink, var(--color-primary-ink, #1c4204));
   --plot-label: var(--color-display-label, #3c4639);
   --plot-ground: var(--color-display-bg, #cdd6c1);
   --plot-border: var(--color-ctl-line, #7a8479);
