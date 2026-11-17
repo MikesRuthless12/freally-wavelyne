@@ -10,9 +10,9 @@
  * the ONE note list (`music.json`), the same notes Wavelyne's engine rendered for the sound:
  * each piano note lifts and strikes its finger and presses and lights its key, strikes its
  * hammer (the strings above it flash), and throws sparks; the 808 breathes the neon and the bars,
- * the hats flick the bars' outer edges, the crashes flash it all; the camera pushes in toward the
- * keys on the first chord and pulls back to the whole icon on the last. At its first frame and
- * its last, nothing is moved: the icon as it is.
+ * the hats flick the bars' outer edges, the crashes flash it all. ⛔ The icon stays the same size
+ * in the same place throughout (the owner: "do not do a closeup"). At its first frame and its
+ * last, nothing is moved: the icon as it is.
  *
  * ⛔ Synced into the app, never edited there (check-intro-kit.mjs).
  */
@@ -274,27 +274,17 @@ export function wavelyneScene(music, { canvas = 560, fit = 0.84 } = {}) {
     };
   });
 
-  const PUSH = [0.5, 0.72];
-  const camera = (ms) => {
-    const inStart = at(0) - 60;
-    const inEnd = at(1.1);
-    const outStart = at(music.finalBeat);
-    const outEnd = at(music.endBeat) - 120;
-    let x = 0;
-    if (ms > inStart && ms < outEnd) x = ms < inEnd ? ease((ms - inStart) / (inEnd - inStart)) : ms < outStart ? 1 : 1 - ease((ms - outStart) / (outEnd - outStart));
-    const sway = Math.sin(((ms - at(0)) / (beatMs * 4)) * Math.PI * 2) * 0.012 * x;
-    // the chords' hand for the first two bars, the melody's for the next two
-    const across = lerp(-0.035, 0.045, ease((ms - at(7.5)) / (at(9) - at(7.5)))) * x;
-    const bump = envelopeAt(low, ms, 140) * 0.02 * x;
-    const reveal = ease(ms / 420);
-    return {
-      focus: [lerp(0.5, PUSH[0], x) + sway + across, lerp(0.5, PUSH[1], x)],
-      scale: lerp(0.95, 1, reveal) * lerp(1, 1.25, x) * (1 + bump),
-      tilt: 0.1 * x,
-      opacity: reveal,
-      edge: x > 0.01 ? 0.07 : 0,
-    };
-  };
+  // ⛔⛔ THE CAMERA STANDS STILL (the owner, 2026-11-17, having watched it: "i do not want a
+  // closeup, only for the icon to stay the same size"; "do not do a closeup"). The icon is the
+  // same size, in the same place, from the first frame to the last: no push-in, no pan, no tilt,
+  // no pulse. Only what is in it moves. It fades in where it stands.
+  const camera = (ms) => ({
+    focus: [0.5, 0.5],
+    scale: 1,
+    tilt: 0,
+    opacity: ease(ms / 420),
+    edge: 0,
+  });
 
   return {
     canvas,
