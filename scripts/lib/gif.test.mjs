@@ -87,10 +87,13 @@ describe('⛔ an animated GIF, written and read back', () => {
   });
 });
 
-/** The owner's own animation, where the clone has it (the assets are in the repository). */
+/**
+ * The owner's own animation, where the clone has it: the status bar's mark until 2026-11-17,
+ * when the mark began to be drawn from the icon (`status-logo.mjs`). A real GIF to read and write.
+ */
 const SOURCE = join(ROOT, 'images', 'freally-logo-gif-2.gif');
 
-describe.skipIf(!existsSync(SOURCE))('⛔ the status bar’s logo', () => {
+describe.skipIf(!existsSync(SOURCE))('⛔ the owner’s old status animation, a real GIF', () => {
   it('⛔ is read whole: 300 by 300, 39 frames, replaying for ever', () => {
     const logo = decodeGif(readFileSync(SOURCE));
     expect([logo.width, logo.height]).toEqual([300, 300]);

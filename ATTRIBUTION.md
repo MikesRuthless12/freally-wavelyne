@@ -22,8 +22,8 @@ because it is the one a reader would trust. Corrected 2026-09-17.
 | Asset | Source | Rights |
 |---|---|---|
 | `images/icon-main.png` — the application icon | **Generated with ChatGPT**, supplied by Mike Weaver: Freally Handscore's icon (its `images/freally-icon.png`), Wavelyne's since 2026-11-17 (*"change my icon to Freally Handscore's for Freally Wavelyne so that we can do the hand thing"*); before that, its own of 2026-09-10 | Owner-supplied. See the note below on what that means for ownership. It is the icon everywhere: the app, the installers, the favicons, the docs site and the intro's still |
-| `images/freally-logo-gif.gif` — the splash animation | **Generated with ChatGPT**, supplied 2026-09-17 | Owner-supplied. Played twice on the splash window; see `src/splash/Splash.tsx` |
-| `images/freally-logo-gif-2.gif` — the status strip mark | **Generated with ChatGPT**, supplied 2026-09-17 | Owner-supplied. Loops in the status bar for the session |
+| `images/freally-logo-gif.gif` — the splash animation | **Generated with ChatGPT**, supplied 2026-09-17 | Owner-supplied. Played by macOS's native splash alone (`src-tauri/src/splash_macos.rs`); everywhere else the intro plays the icon (`src/splash/Splash.tsx`) |
+| `images/freally-logo-gif-2.gif` — the old status strip mark | **Generated with ChatGPT**, supplied 2026-09-17 | Owner-supplied. ⚠ **No longer shipped since 2026-11-17**: it was a picture of the old F icon, and the status bar's mark is now drawn from `icon-main.png` by `scripts/lib/status-logo.mjs`. Kept as the owner's art and as a real GIF for `gif.test.mjs` |
 | The Wavelyne wordmark and the panel icon set | In-house — drawn from the design tokens by arithmetic, in `scripts/` | Owner. ⛔ Nothing traced, no icon-pack glyph, no font |
 | ~~`images/FreallyWavelyneSplashScreenLogo.png`~~ | ⛔ **DELETED 2026-09-17** | A standing samurai figure — the mascot of *Freally **Ronin***, which this product stopped being on 2026-09-10. Removed by the owner, along with `icon-source.png` (cut from it) and `icon-mark.png`. ⚠ **A branding decision, not a licensing one** |
 

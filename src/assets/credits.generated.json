@@ -1,7 +1,7 @@
 {
   "generatedBy": "scripts/check-licences.mjs",
   "counts": {
-    "total": 1042,
+    "total": 1041,
     "byLicence": {
       "MIT": 761,
       "Apache-2.0": 116,
@@ -13,7 +13,7 @@
       "Zlib": 22,
       "MPL-2.0": 33,
       "Apache-2.0 AND MIT": 1,
-      "LicenseRef-AllRightsReserved": 13,
+      "LicenseRef-AllRightsReserved": 12,
       "Unicode-3.0": 18,
       "ISC": 20,
       "Apache-2.0 WITH LLVM-exception": 6,
@@ -10964,18 +10964,6 @@
         "Mike Weaver"
       ],
       "url": "images/freally-logo-gif.gif",
-      "note": "Owner-supplied, generated with ChatGPT. See ATTRIBUTION.md."
-    },
-    {
-      "kind": "asset",
-      "name": "Freally Wavelyne status strip mark",
-      "version": "1",
-      "licence": "LicenseRef-AllRightsReserved",
-      "taken": "LicenseRef-AllRightsReserved",
-      "authors": [
-        "Mike Weaver"
-      ],
-      "url": "images/freally-logo-gif-2.gif",
       "note": "Owner-supplied, generated with ChatGPT. See ATTRIBUTION.md."
     },
     {

@@ -25,8 +25,9 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
-import { decodeGif, encodeGif } from './lib/gif.mjs';
+import { encodeGif } from './lib/gif.mjs';
 import { decodePng, encodePng, resize } from './lib/png.mjs';
+import { statusLogo } from './lib/status-logo.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SOURCE = join(ROOT, 'images', 'icon-main.png');
@@ -49,19 +50,19 @@ const OUT = join(ROOT, 'src', 'assets', 'splash');
  * *"Shrink the file"*). It was the same 300×300, 39-frame animation, drawn in
  * a 16 px box and replaying all session in every window: 1.4 MB shipped, about
  * 14 MB of decoded frames held per window, 90,000 pixels decoded and uploaded
- * twenty times a second to draw 256. Now `lib/gif.mjs` reads it, `lib/png.mjs`'s
- * box filter brings each frame to [`STATUS_SIDE`], and it is written again:
- * the same frames, the same timing, replaying as it did.
+ * twenty times a second to draw 256. It is made at [`STATUS_SIDE`].
+ *
+ * ⛔⛔ **AND SINCE 2026-11-17 IT IS DRAWN FROM THE ICON** (`lib/status-logo.mjs`): the icon
+ * became Freally Handscore's hands at the piano, and the old GIF was a picture of the old F. The
+ * waveform bars bounce to a bar of the intro's beat and a gleam crosses the glass, replaying for
+ * the session as the owner asked.
  */
 /**
  * ⚠ The old logo animation, kept for macOS alone: its splash is native (`splash_macos.rs`), not a
  * page, and still plays this GIF; the intro engine's scene plays everywhere a page can.
  */
 const SPLASH = { from: join(ROOT, 'images', 'freally-logo-gif.gif'), to: join(OUT, 'splash.gif') };
-const STATUS = {
-  from: join(ROOT, 'images', 'freally-logo-gif-2.gif'),
-  to: join(ROOT, 'src', 'assets', 'status', 'logo.gif'),
-};
+const STATUS = join(ROOT, 'src', 'assets', 'status', 'logo.gif');
 
 /**
  * ⛔ **The status logo's side, in pixels**: three times the 16 px it is drawn
@@ -96,18 +97,10 @@ const face = resize(source, FACE_SIDE, FACE_SIDE);
 const faceBytes = encodePng(face);
 writeFileSync(join(OUT, 'intro-face.png'), faceBytes);
 
-const logo = decodeGif(readFileSync(STATUS.from));
-const status = encodeGif({
-  width: STATUS_SIDE,
-  height: STATUS_SIDE,
-  loop: logo.loop,
-  frames: logo.frames.map(({ delayMs, data }) => ({
-    delayMs,
-    data: resize({ width: logo.width, height: logo.height, data }, STATUS_SIDE, STATUS_SIDE).data,
-  })),
-});
-mkdirSync(dirname(STATUS.to), { recursive: true });
-writeFileSync(STATUS.to, status);
+const logo = statusLogo(source, STATUS_SIDE);
+const status = encodeGif(logo);
+mkdirSync(dirname(STATUS), { recursive: true });
+writeFileSync(STATUS, status);
 
 const kB = (bytes) => `${(bytes / 1024).toFixed(0)} kB`;
 const local = (path) => path.replace(ROOT, '.');
@@ -120,9 +113,8 @@ process.stdout.write(
 ` +
     `   intro-face.png  ${FACE_SIDE}x${FACE_SIDE}  ${kB(faceBytes.length)}
 ` +
-    `✔ the status logo at the size it is drawn
+    `✔ the status logo from ${local(SOURCE)}, at the size it is drawn
 ` +
-    `   ${local(STATUS.to)}  ${STATUS_SIDE}x${STATUS_SIDE}, ${logo.frames.length} frames, ${kB(status.length)}` +
-    `  <- ${local(STATUS.from)}  ${logo.width}x${logo.height}, ${kB(readFileSync(STATUS.from).length)}
+    `   ${local(STATUS)}  ${STATUS_SIDE}x${STATUS_SIDE}, ${logo.frames.length} frames, ${kB(status.length)}
 `,
 );

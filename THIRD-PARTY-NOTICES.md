@@ -13,11 +13,11 @@ warning.
 Each component remains governed by its own licence, and nothing in Freally
 Wavelyne's licence restricts any right you have under theirs.
 
-**661 components ship inside Freally Wavelyne.** A further 381 are build
+**660 components ship inside Freally Wavelyne.** A further 381 are build
 tooling — marked *(build only)* below — and never reach the installed
-application. 1042 in total.
+application. 1041 in total.
 
-0BSD: 2 · Apache-2.0: 116 · Apache-2.0 AND ISC: 1 · Apache-2.0 AND MIT: 1 · Apache-2.0 WITH LLVM-exception: 6 · BlueOak-1.0.0: 1 · BSD-2-Clause: 12 · BSD-3-Clause: 11 · BSD-3-Clause AND MIT: 1 · CC-BY-4.0: 1 · CC0-1.0: 3 · CDLA-Permissive-2.0: 1 · ISC: 20 · LicenseRef-AllRightsReserved: 13 · MIT: 761 · MIT AND ISC: 1 · MIT AND Unicode-3.0: 1 · MIT-0: 1 · MPL-2.0: 33 · OFL-1.1: 2 · Python-2.0: 1 · Unicode-3.0: 18 · Unlicense: 13 · Zlib: 22
+0BSD: 2 · Apache-2.0: 116 · Apache-2.0 AND ISC: 1 · Apache-2.0 AND MIT: 1 · Apache-2.0 WITH LLVM-exception: 6 · BlueOak-1.0.0: 1 · BSD-2-Clause: 12 · BSD-3-Clause: 11 · BSD-3-Clause AND MIT: 1 · CC-BY-4.0: 1 · CC0-1.0: 3 · CDLA-Permissive-2.0: 1 · ISC: 20 · LicenseRef-AllRightsReserved: 12 · MIT: 761 · MIT AND ISC: 1 · MIT AND Unicode-3.0: 1 · MIT-0: 1 · MPL-2.0: 33 · OFL-1.1: 2 · Python-2.0: 1 · Unicode-3.0: 18 · Unlicense: 13 · Zlib: 22
 
 ## Plug-in SDKs (3)
 
@@ -1076,7 +1076,7 @@ application. 1042 in total.
 | zod *(build only)* | 3.25.76 | MIT |
 | zustand | 5.0.15 | MIT |
 
-## Artwork and assets (12)
+## Artwork and assets (11)
 
 | Component | Version | Licence |
 |---|---|---|
@@ -1086,7 +1086,6 @@ application. 1042 in total.
 | Freally Wavelyne application icon | 1 | LicenseRef-AllRightsReserved |
 | Freally Wavelyne panel glyphs and wordmark | 1 | LicenseRef-AllRightsReserved |
 | Freally Wavelyne splash animation | 1 | LicenseRef-AllRightsReserved |
-| Freally Wavelyne status strip mark | 1 | LicenseRef-AllRightsReserved |
 | Petaluma Script text font (inside VexFlow) | vexflow 4.2.5 | OFL-1.1 |
 | Roboto Slab text font (inside VexFlow) | vexflow 4.2.5 | Apache-2.0 |
 | The stage’s instrument and hand models | 1 | LicenseRef-AllRightsReserved |
@@ -1099,7 +1098,6 @@ application. 1042 in total.
 - **Freally Wavelyne application icon** — Owner-supplied, generated with ChatGPT: Freally Handscore’s icon, Wavelyne’s since 2026-11-17. Usable commercially; copyright ownership is unlikely and trademark is the protection that applies. See ATTRIBUTION.md.
 - **Freally Wavelyne panel glyphs and wordmark** — Drawn by arithmetic from the design tokens — the panel glyphs in src/components/glyphs, and the fallback mark in scripts/generate-icon.mjs. Nothing traced, no icon-pack glyph, no font.
 - **Freally Wavelyne splash animation** — Owner-supplied, generated with ChatGPT. See ATTRIBUTION.md.
-- **Freally Wavelyne status strip mark** — Owner-supplied, generated with ChatGPT. See ATTRIBUTION.md.
 - **Petaluma Script text font (inside VexFlow)** — Copyright (C) 2018, Steinberg Media Technologies GmbH. VexFlow’s handwritten-style text, loaded with every VexFlow entry. SIL Open Font License 1.1, accepted for fonts only (TASK-390); its full text is in sil-ofl-1.1.md.
 - **Roboto Slab text font (inside VexFlow)** — Copyright (C) 2018, The Roboto Slab Project Authors. VexFlow’s serif text, loaded with every VexFlow entry, as glyph outlines.
 - **The stage’s instrument and hand models** — Sixteen glTF models — four pianos, the guitars and basses, the pick, the music stand, the pad controller, the drum kit and the hands — made in Freally Handscore by its own Blender scripts (its art/blender/), every shape and texture computed there: no scan, photo, model or texture borrowed, no maker’s logo. Carried byte for byte from Handscore 7949472. See ATTRIBUTION.md.

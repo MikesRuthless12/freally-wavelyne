@@ -203,9 +203,10 @@ fn the_splash_artwork_is_what_is_actually_drawn() {
 /// release build's measurements in hand: *"Shrink the file"*).
 /// `scripts/lib/gif.mjs` reads the animation and writes it again, and
 /// `scripts/make-splash-assets.mjs` makes the status logo at 48 px: three times
-/// the box it is drawn in, the same 39 frames at the same pace, replaying as it
-/// did. So the ceiling is what a 48 px animation costs, with room for a
-/// redrawn one, and a file back at the artwork's own size fails here.
+/// the box it is drawn in, replaying as it did. ▶ Since 2026-11-17 it is drawn
+/// from the icon (`scripts/lib/status-logo.mjs`, 43 frames, about 80 kB). So the
+/// ceiling is what a 48 px animation costs, with room for a redrawn one, and a
+/// file back at the artwork's own size fails here.
 #[test]
 fn the_status_bar_logo_is_the_size_it_is_drawn() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
