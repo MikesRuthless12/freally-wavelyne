@@ -37,12 +37,25 @@ import { Display } from '../../kit/Panel';
 import { Segmented } from '../../kit/Segmented';
 import { Tabs } from '../../kit/Tabs';
 import { xOfHz } from '../liveReadings';
+import { usePlotInks } from '../look/parts';
+import { PlotInks } from '../look/Pictures';
 import { whenOpenPanelFollows } from '../openPanel';
 
 import type { FlagshipFaceProps } from './CompressorFaces';
 import { MAIN_KNOB, useControls } from './controls';
 import { FaceFull } from './FaceFull';
-import { areaPath, dbAt, dbText, hzAt, hzNoteText, linePath, usePolled, yAt } from './live';
+import {
+  areaPath,
+  dbAt,
+  dbText,
+  hzAt,
+  hzNoteText,
+  linePath,
+  smoothArea,
+  smoothLine,
+  usePolled,
+  yAt,
+} from './live';
 
 import './flagship.css';
 
@@ -174,6 +187,8 @@ export function ResonanceFace({ track, device, params, onParam }: FlagshipFacePr
   const panelId = `resonance-detail-${device}`;
 
   const level = (db: number) => yAt(db, 0, -96, H);
+  // ⛔ TASK-679I: the display's inks, named once for this face.
+  const inks = usePlotInks();
   const sens = (db: number) => yAt(db, SENS_TOP, SENS_BOTTOM, H);
   const lane = (db: number) => yAt(db, LANE_TOP, LANE_BOTTOM, LANE_H);
   const difference =
@@ -215,6 +230,7 @@ export function ResonanceFace({ track, device, params, onParam }: FlagshipFacePr
               aria-label={t('flagship.resonance.spectrum')}
               data-testid="resonance-spectrum"
             >
+              <PlotInks inks={inks} top={0} foot={H} />
               {[100, 1_000, 10_000].map((hz) => (
                 <line
                   key={hz}
@@ -229,18 +245,24 @@ export function ResonanceFace({ track, device, params, onParam }: FlagshipFacePr
                 <>
                   <path
                     className="wavelyne-flag-spectrum-in"
-                    d={areaPath(spectra.inputDb, W, level, H)}
+                    d={smoothArea(spectra.inputDb, W, level, H)}
                     data-testid="resonance-in"
                   />
                   <path
+                    className="wavelyne-look-band-fill"
+                    fill={`url(#${inks}-body)`}
+                    d={smoothArea(spectra.outputDb, W, level, H)}
+                    data-testid="resonance-out-fill"
+                  />
+                  <path
                     className="wavelyne-flag-spectrum-out"
-                    d={linePath(spectra.outputDb, W, level)}
+                    d={smoothLine(spectra.outputDb, W, level)}
                     data-testid="resonance-out"
                   />
                   {spectra.keyDb !== null && (
                     <path
                       className="wavelyne-flag-spectrum-key"
-                      d={linePath(spectra.keyDb, W, level)}
+                      d={smoothLine(spectra.keyDb, W, level)}
                       data-testid="resonance-key"
                     />
                   )}

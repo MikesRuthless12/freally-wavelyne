@@ -29,6 +29,8 @@ import type { GlyphName } from '../../glyphs/geometry';
 import { Display } from '../../kit/Panel';
 import { Tabs } from '../../kit/Tabs';
 import { xOfHz } from '../liveReadings';
+import { usePlotInks } from '../look/parts';
+import { PlotInks } from '../look/Pictures';
 
 import type { FlagshipFaceProps } from './CompressorFaces';
 import { MAIN_KNOB, useControls } from './controls';
@@ -80,6 +82,7 @@ function LoudnessColumn({
 }) {
   const W = 80;
   const H = 140;
+  const inks = usePlotInks();
   const y = (lufs: number) => yAt(lufs, target + scale, target - scale * 2, H);
   const bar = (value: number, x: number, kind: string, testId: string) =>
     value > FLOOR ? (
@@ -90,6 +93,7 @@ function LoudnessColumn({
         width={22}
         y={y(value)}
         height={Math.max(0, H - y(value))}
+        fill={`url(#${inks}-body)`}
         data-testid={testId}
       />
     ) : null;
@@ -102,6 +106,7 @@ function LoudnessColumn({
       aria-label={label}
       data-testid="limiter-loudness"
     >
+      <PlotInks inks={inks} top={0} foot={H} />
       <rect className="wavelyne-flag-bar-track" x={10} width={22} y={0} height={H} />
       <rect className="wavelyne-flag-bar-track" x={46} width={22} y={0} height={H} />
       {bar(view.momentary, 10, 'momentary', 'limiter-loudness-momentary')}

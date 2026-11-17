@@ -41,6 +41,7 @@ import {
   linearAxis,
   meterCells,
   levelTop,
+  METER_GAP,
   reverbAxis,
   smoothThrough,
   steadied,
@@ -1203,17 +1204,22 @@ describe('⛔ the display, made better looking, still says only what the engine 
     render(
       <ReverbPicture view={viewOf('reverb')} rt60={null} outPeak={1} frozen={false} size="face" />,
     );
-    const cells = [...screen.getByTestId('look-meter').querySelectorAll('rect')];
+    // ⛔ TASK-679K: each cell is the set's LED, its tile, in the zone of the level it lights at.
+    const cells = [...screen.getByTestId('look-meter').querySelectorAll('image')];
     expect(cells).toHaveLength(count);
     expect(cells.every((cell) => cell.getAttribute('data-lit') === 'true')).toBe(true);
-    // ⚠ The top two warn, and only they: drawn from the foot up, so the last two.
-    expect(cells.filter((cell) => cell.getAttribute('data-hot') === 'true')).toHaveLength(2);
-    expect(cells[count - 1]?.getAttribute('data-hot')).toBe('true');
-    expect(cells[0]?.getAttribute('data-hot')).toBe('false');
-    // …and the cells climb: each stands above the one before.
+    expect(cells.every((cell) => /meter_cell_on_/.test(cell.getAttribute('href') ?? ''))).toBe(
+      true,
+    );
+    // ⚠ Green from the foot, red at the top (above −3 dBFS), yellow between (above −12).
+    expect(cells[0]?.getAttribute('data-zone')).toBe('green');
+    expect(cells[count - 1]?.getAttribute('data-zone')).toBe('red');
+    expect(cells.some((cell) => cell.getAttribute('data-zone') === 'yellow')).toBe(true);
+    // …and the cells climb: each stands above the one before, the top one's gap at most over
+    // the plot's edge.
     const ys = cells.map((cell) => Number(cell.getAttribute('y')));
     expect(ys.every((y, at) => at === 0 || y < (ys[at - 1] as number))).toBe(true);
-    expect(Math.min(...ys)).toBeGreaterThanOrEqual(0);
+    expect(Math.min(...ys)).toBeGreaterThanOrEqual(-METER_GAP);
   });
 
   it('⛔ the echoes’ fall is a wedge of their own tips, and nothing for fewer than two', () => {

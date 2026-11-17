@@ -37,10 +37,14 @@ import { Display, LedWord } from '../../kit/Panel';
 import { Segmented } from '../../kit/Segmented';
 import { Tabs } from '../../kit/Tabs';
 
+import { usePlotInks } from '../look/parts';
+import { PlotInks } from '../look/Pictures';
+import { SwingInk } from '../look/ShapePictures';
+
 import { MAIN_KNOB, useControls } from './controls';
 import { FaceFull } from './FaceFull';
 import { HistoryTrace } from './HistoryTrace';
-import { dbText, linePath, reductionText, usePolled, yAt } from './live';
+import { dbText, linePath, reductionText, smoothArea, smoothLine, usePolled, yAt } from './live';
 
 import './flagship.css';
 
@@ -71,6 +75,7 @@ const FLOOR = -60;
 
 /** ⛔ **The transfer curve**: in across, out up; unity dotted, the knee shaded, the sound a dot. */
 function TransferPlot({ view, label }: { readonly view: CompressorView; readonly label: string }) {
+  const inks = usePlotInks();
   const top = Math.max(0, ...view.transfer.map((point) => point.outputDb));
   const x = (db: number) => ((Math.min(0, Math.max(FLOOR, db)) - FLOOR) / -FLOOR) * BOX;
   const y = (db: number) => yAt(db, top, FLOOR, BOX);
@@ -81,6 +86,13 @@ function TransferPlot({ view, label }: { readonly view: CompressorView; readonly
         `${at === 0 ? 'M' : 'L'}${x(point.inputDb).toFixed(1)} ${y(point.outputDb).toFixed(1)}`,
     )
     .join(' ');
+  // ⛔ TASK-679I: the light under the curve, to the plot's foot.
+  const first = view.transfer[0];
+  const last = view.transfer[view.transfer.length - 1];
+  const area =
+    first === undefined || last === undefined || view.transfer.length < 2
+      ? ''
+      : `${path} L${x(last.inputDb).toFixed(1)} ${String(BOX)} L${x(first.inputDb).toFixed(1)} ${String(BOX)} Z`;
   // ⚠ The sound now: the level the detector heard, on the curve the audio is on.
   const near =
     readings === null
@@ -103,6 +115,7 @@ function TransferPlot({ view, label }: { readonly view: CompressorView; readonly
       aria-label={label}
       data-testid="compressor-transfer"
     >
+      <PlotInks inks={inks} top={0} foot={BOX} />
       {[-12, -24, -36, -48].map((db) => (
         <g key={db}>
           <line className="wavelyne-flag-grid" x1={x(db)} x2={x(db)} y1={0} y2={BOX} />
@@ -134,6 +147,12 @@ function TransferPlot({ view, label }: { readonly view: CompressorView; readonly
           />
         </>
       )}
+      <path
+        className="wavelyne-look-band-fill"
+        fill={`url(#${inks}-body)`}
+        d={area}
+        data-testid="compressor-transfer-fill"
+      />
       <path className="wavelyne-flag-curve" d={path} data-testid="compressor-transfer-curve" />
       {near !== null && readings !== null && readings.detectorDb > FLOOR && (
         <circle
@@ -162,6 +181,8 @@ function KeyPlot({ view, label }: { readonly view: CompressorView; readonly labe
   const curve = (db: number) => yAt(db, 24, -24, HEIGHT);
   const level = (db: number) => yAt(db, 0, -96, HEIGHT);
   const key = view.spectra?.keyDb ?? null;
+  const inks = usePlotInks();
+  const zero = curve(0);
   return (
     <svg
       className="wavelyne-flag-plot"
@@ -172,6 +193,7 @@ function KeyPlot({ view, label }: { readonly view: CompressorView; readonly labe
       aria-label={label}
       data-testid="compressor-key-plot"
     >
+      <SwingInk inks={inks} top={0} zero={zero} foot={HEIGHT} />
       <line
         className="wavelyne-flag-grid"
         data-zero="true"
@@ -181,12 +203,26 @@ function KeyPlot({ view, label }: { readonly view: CompressorView; readonly labe
         y2={curve(0)}
       />
       {key !== null && (
-        <path
-          className="wavelyne-flag-spectrum-key"
-          d={linePath(key, WIDTH, level)}
-          data-testid="compressor-key-spectrum"
-        />
+        <>
+          <path
+            className="wavelyne-flag-spectrum-in"
+            d={smoothArea(key, WIDTH, level, HEIGHT)}
+            data-testid="compressor-key-field"
+          />
+          <path
+            className="wavelyne-flag-spectrum-key"
+            d={smoothLine(key, WIDTH, level)}
+            data-testid="compressor-key-spectrum"
+          />
+        </>
       )}
+      {/* ⛔ What the side chain's EQ changes, lit from the line of no change. */}
+      <path
+        className="wavelyne-look-band-fill"
+        fill={`url(#${inks}-swing)`}
+        d={`${linePath(view.keyCurveDb, WIDTH, curve)} L${String(WIDTH)} ${zero.toFixed(1)} L0 ${zero.toFixed(1)} Z`}
+        data-testid="compressor-key-fill"
+      />
       <path
         className="wavelyne-flag-curve"
         d={linePath(view.keyCurveDb, WIDTH, curve)}

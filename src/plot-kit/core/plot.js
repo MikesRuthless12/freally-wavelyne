@@ -516,6 +516,16 @@ export function wavePairs(pairs) {
   };
 }
 
+/**
+ * A share (0 to 1) held to whole pixels of a plot `width` wide: a playhead moved by a media
+ * element's clock (sixty times a second) redraws its wave once for each pixel it crosses, and
+ * stands on a whole pixel. Found by Freally Sourcerer's preview.
+ */
+export function onPixels(share, width) {
+  if (!Number.isFinite(share) || !(width > 0)) return 0;
+  return Math.round(Math.min(1, Math.max(0, share)) * width) / width;
+}
+
 /** Where a share of a waveform (0 to 1) stands across it: the playhead's x. */
 export function waveX(share, x0, width) {
   const held = Number.isFinite(share) ? Math.min(1, Math.max(0, share)) : 0;
@@ -734,12 +744,23 @@ export function inkStrength(kind, at) {
 
 // ── A canvas ───────────────────────────────────────────────────────────────
 
-/** `rgb(…)` or `rgba(…)` as the browser computes a colour, with `alpha` in place of its own. */
+/**
+ * `rgb(…)` or `rgba(…)` as the browser computes a colour, or a hex (`#rgb`, `#rrggbb`, `#rrggbbaa`:
+ * an app's own colour, a clip's or a track's), with `alpha` in place of its own. Any other colour
+ * is answered as it is.
+ */
 export function withAlpha(colour, alpha) {
-  const parts = /rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/.exec(String(colour));
-  const held = Math.min(1, Math.max(0, alpha));
-  if (parts === null) return String(colour);
-  return `rgba(${parts[1]}, ${parts[2]}, ${parts[3]}, ${String(Math.round(held * 1000) / 1000)})`;
+  const held = String(Math.round(Math.min(1, Math.max(0, alpha)) * 1000) / 1000);
+  const text = String(colour).trim();
+  const hex = /^#([\da-f]{3}|[\da-f]{6}|[\da-f]{8})$/i.exec(text);
+  if (hex !== null) {
+    const digits = hex[1].length === 3 ? [...hex[1]].map((digit) => digit + digit).join('') : hex[1];
+    const channel = (at) => Number.parseInt(digits.slice(at, at + 2), 16);
+    return `rgba(${channel(0)}, ${channel(2)}, ${channel(4)}, ${held})`;
+  }
+  const parts = /rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/.exec(text);
+  if (parts === null) return text;
+  return `rgba(${parts[1]}, ${parts[2]}, ${parts[3]}, ${held})`;
 }
 
 /**
@@ -821,5 +842,60 @@ export function strokeLit(context, inks, path, width = 2) {
     context.shadowBlur = 2;
   }
   draw();
+  context.restore();
+}
+
+/**
+ * THE WAVEFORM'S LOOK, for a canvas: the figures `plot.css` gives `.plot-wave-*` in an SVG (the
+ * kit's test holds the two equal). `played`: the band's light, the edge's, and the glows' reach
+ * in px (each a share of `--plot-glow`, so none in the light theme); `rest`: the part not yet
+ * played, matte in the label's tone, with no glow.
+ */
+export const WAVE_LOOK = Object.freeze({
+  played: Object.freeze({ peak: 0.3, edge: 0.9, bodyGlow: 3, edgeGlow: 2 }),
+  rest: Object.freeze({ peak: 0.2, body: 0.34, edge: 0.5 }),
+});
+
+/**
+ * A WAVEFORM IN DEPTH ON A CANVAS, as the stylesheet draws one in an SVG: `layers` is what
+ * `waveLayers(…)` answers. The band soft, the loudness lit from the centre line (the `core` ink,
+ * brightest at `mid`, reaching `top` and `foot`), and a fine lit edge along the band's top and
+ * its foot. `part: 'rest'` draws the part not yet played. `accent` is the wave's own colour where
+ * it is not the screen's (a clip's, a track's: a hex or an `rgb(…)`); `width` the edge's, in the
+ * canvas's user space (1: one CSS pixel on a canvas scaled by its pixel ratio). A layer that is
+ * empty (or `null`) is not drawn. Each layer is a path string, which `Path2D` takes as it is, or a
+ * `Path2D` already made: a canvas repainted every frame keeps its waves' paths and parses none.
+ */
+export function paintWave(context, inks, layers, options = {}) {
+  const { top = 0, foot = 0, mid = (top + foot) / 2, part = 'played', accent, width = 1 } = options;
+  const resting = part === 'rest';
+  const colour = resting ? inks.label : (accent ?? inks.accent);
+  const glow = resting ? 0 : inks.glow;
+  const look = resting ? WAVE_LOOK.rest : WAVE_LOOK.played;
+  const drawn = (layer) => layer !== '' && layer !== null && layer !== undefined;
+  const path = (layer) => (typeof layer === 'string' ? new Path2D(layer) : layer);
+  const shine = (reach) => {
+    context.shadowColor = glow > 0 && reach > 0 ? withAlpha(colour, glow) : 'transparent';
+    context.shadowBlur = glow > 0 ? reach : 0;
+  };
+  context.save();
+  if (drawn(layers.peak)) {
+    shine(0);
+    context.fillStyle = withAlpha(colour, look.peak);
+    context.fill(path(layers.peak));
+  }
+  if (drawn(layers.body)) {
+    shine(resting ? 0 : WAVE_LOOK.played.bodyGlow);
+    context.fillStyle = resting ? withAlpha(colour, look.body) : canvasInk(context, colour, 'core', top, foot, mid);
+    context.fill(path(layers.body));
+  }
+  shine(resting ? 0 : WAVE_LOOK.played.edgeGlow);
+  context.lineJoin = 'round';
+  context.lineCap = 'round';
+  context.lineWidth = width;
+  context.strokeStyle = withAlpha(colour, look.edge);
+  for (const edge of [layers.top, layers.foot]) {
+    if (drawn(edge)) context.stroke(path(edge));
+  }
   context.restore();
 }

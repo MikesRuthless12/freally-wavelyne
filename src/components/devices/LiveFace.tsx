@@ -51,6 +51,8 @@ import {
   yOfDb,
   type Spectrum,
 } from './liveReadings';
+import { usePlotInks } from './look/parts';
+import { PlotInks } from './look/Pictures';
 
 /** The plots' own coordinate space. */
 const BOX = 100;
@@ -75,13 +77,20 @@ export function SpectrumUnder({
   readonly height: number;
   readonly testId?: string;
 }) {
+  // ⛔ TASK-679I: what came out filled with light (the display's soft ink, by level) under a lit
+  // edge; what went in a faint line over it.
+  const inks = usePlotInks();
+  const out = spectrumPaths(spectrum.out, width, height);
   return (
     <>
+      <PlotInks inks={inks} top={0} foot={height} />
       <path
         className="wavelyne-device-curve-spectrum-out"
-        d={spectrumPaths(spectrum.out, width, height).area}
+        fill={`url(#${inks}-soft)`}
+        d={out.area}
         data-testid={testId === undefined ? undefined : `${testId}-out`}
       />
+      <path className="wavelyne-device-curve-spectrum-edge" d={out.line} />
       <path
         className="wavelyne-device-curve-spectrum-in"
         d={spectrumPaths(spectrum.in, width, height).line}

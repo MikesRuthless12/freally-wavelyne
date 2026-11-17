@@ -3961,6 +3961,18 @@
       "tasks": ["TASK-679C"]
     },
     {
+      "id": "devices.own-faces.pen",
+      "name": "Every picture a stock device's own face draws (the EQ's curve and analyser, the compressors' transfer, key and history, the Limiter's loudness and waveform, Resonance's analyser, the band maps, the Shaper's curve, the Wavetable's table, envelopes, LFOs and filters, the rooms', the echo network's, the pitch and modulation pictures) is in the display's pen, as the look's are: its window the display's glass, every measured shape filled with the display's inks under a lit line in the family's accent, the spectra and levels a smooth curve through every measured point, the glow the dark theme's and none in the light",
+      "specs": [],
+      "tasks": ["TASK-679I"]
+    },
+    {
+      "id": "shell.hardware.meters",
+      "name": "Every level meter is a ladder of the fleet set's rendered LEDs (Freally/blender/fader.py's meter, synced by art:fader): the mixer's 24 LEDs and its clip light, the ladder beside every look display, and the older faces' bar meters as strips across; dark lenses keep their zone's tint, lit ones burn, green to yellow from -12 dBFS to red from -3; the level is the engine's and its figure stands beside it",
+      "specs": [],
+      "tasks": ["TASK-679K"]
+    },
+    {
       "id": "devices.preset-worn",
       "name": "The factory preset a device wears is the project's own record: its name under the card's and on the face, marked edited once a control moves and unmarked when it is put back, kept by a save, taken back by undo (one step for the preset and its name)",
       "specs": [],

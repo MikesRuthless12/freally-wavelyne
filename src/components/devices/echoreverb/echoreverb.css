@@ -184,3 +184,46 @@
   gap: 8px;
   min-inline-size: 0;
 }
+
+/* ── ⛔⛔ THE DISPLAY'S PEN (TASK-679I; the owner, 2026-11-16: "ensure you finish every single
+   stock plugin with the kit that you made and ensure that they all look phenomenal") ──────────
+   Every picture's window is the display's GLASS, as the look's screens are: lit faintly in the
+   family's accent from its top, sunk in the chassis. Every drawn line is LIT: the accent, round
+   at its joins, a tight glow and a wide one in the dark theme (none in the light, as an LCD's). */
+.wavelyne-echoreverb-network > svg {
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 10px;
+  background:
+    radial-gradient(
+      120% 150% at 28% 0%,
+      color-mix(in srgb, var(--look-accent, var(--color-display-ink)) 9%, transparent),
+      transparent 62%
+    ),
+    var(--color-display-bg);
+  box-shadow:
+    var(--kit-well-shadow),
+    0 1px 0 var(--kit-lit-edge);
+}
+
+.wavelyne-echoreverb-stage,
+.wavelyne-echoreverb-bar {
+  stroke: var(--look-accent, var(--color-display-ink));
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(
+      0 0 2px
+        color-mix(
+          in srgb,
+          var(--look-accent, var(--color-display-ink)) var(--look-glow),
+          transparent
+        )
+    )
+    drop-shadow(
+      0 0 6px
+        color-mix(
+          in srgb,
+          var(--look-accent, var(--color-display-ink)) calc(var(--look-glow) * 0.6),
+          transparent
+        )
+    );
+}

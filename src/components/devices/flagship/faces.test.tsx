@@ -359,7 +359,7 @@ describe('⛔ a live figure draws from its readings, and nothing without them', 
     });
     expect(screen.getByTestId('tape-in-value').textContent).toBe('-12.0 dB');
     expect(screen.getByTestId('tape-out-value').textContent).toBe('-6.0 dB');
-    expect(screen.getByTestId('tape-in-fill').style.inlineSize).toBe('80.0%');
+    expect(screen.getByTestId('tape-in-fill').getAttribute('data-share')).toBe('0.800');
     expect(screen.getByTestId('tape-circuits-lamp').dataset.state).toBe('warn');
     expect(screen.getByTestId('tape-reels').dataset.state).toBe('on');
     expect(vi.mocked(callBackend)).toHaveBeenCalledWith('device_readings', { device: 'tape-1' });

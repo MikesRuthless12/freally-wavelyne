@@ -7,6 +7,7 @@
 
 import type { Visual } from '../../bindings/Visual';
 import { NEED_SPECTRUM, NEED_STEREO, bandCentreHz, type FaceEntry } from '../../lib/faceBridge';
+import { areaTo, lineThrough } from '../../plot-kit/core/plot';
 
 /** ⛔ What each kind of face asks the engine for, or `null` for one never live. */
 export function needsOf(visual: Visual): number | null {
@@ -108,15 +109,19 @@ export function spectrumPaths(
   width: number,
   height: number,
 ): { line: string; area: string } {
-  const points = bands.map(
-    (db, band) =>
-      `${xOfHz(bandCentreHz(band), width).toFixed(1)} ${yOfDb(db, SPECTRUM_FLOOR_DB, height).toFixed(1)}`,
-  );
-  if (points.length === 0) return { line: '', area: '' };
-  const line = `M${points.join(' L')}`;
-  const first = xOfHz(bandCentreHz(0), width).toFixed(1);
-  const last = xOfHz(bandCentreHz(bands.length - 1), width).toFixed(1);
-  return { line, area: `M${first} ${height} L${points.join(' L')} L${last} ${height} Z` };
+  // ⛔ TASK-679I: the display's pen, a monotone curve through every band (the fleet kit's), which
+  // passes through each measured band and never overshoots between two: smoothed, never invented.
+  const placed = bands.map((db, band) => ({
+    x: xOfHz(bandCentreHz(band), width),
+    y: yOfDb(db, SPECTRUM_FLOOR_DB, height),
+  }));
+  const only = placed[0];
+  if (only === undefined) return { line: '', area: '' };
+  if (placed.length === 1) {
+    const at = `${only.x.toFixed(1)} ${only.y.toFixed(1)}`;
+    return { line: `M${at}`, area: `M${only.x.toFixed(1)} ${String(height)} L${at} Z` };
+  }
+  return { line: lineThrough(placed), area: areaTo(placed, height) };
 }
 
 /**

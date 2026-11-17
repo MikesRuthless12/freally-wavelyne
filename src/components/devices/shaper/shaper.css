@@ -52,6 +52,7 @@
 .wavelyne-shaper-pick {
   display: flex;
   flex: 1;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
   min-inline-size: 0;
@@ -94,9 +95,11 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* ⚠ A name breaks only where it must, never letter by letter beside the playhead's mark (which
+   wraps under it instead): `anywhere` let its width shrink to one letter. */
 .wavelyne-shaper-name {
-  flex: 1;
-  overflow-wrap: anywhere;
+  flex: 1 1 auto;
+  overflow-wrap: break-word;
 }
 
 /* A shaper out of the chain reads quieter — its switch's pip says so in shape as well. */
@@ -127,13 +130,23 @@
   gap: 6px;
 }
 
+/* ⛔⛔ TASK-679I: the graph is the display's GLASS, as the look's screens are: lit faintly in the
+   family's accent from its top, sunk in the chassis. */
 .wavelyne-shaper-graph {
   position: relative;
   block-size: 220px;
   border: 1px solid var(--color-ctl-line);
-  border-radius: 7px;
-  background: var(--color-display-bg);
-  box-shadow: var(--kit-well-shadow);
+  border-radius: 10px;
+  background:
+    radial-gradient(
+      120% 150% at 28% 0%,
+      color-mix(in srgb, var(--look-accent, var(--color-display-ink)) 9%, transparent),
+      transparent 62%
+    ),
+    var(--color-display-bg);
+  box-shadow:
+    var(--kit-well-shadow),
+    0 1px 0 var(--kit-lit-edge);
   touch-action: none;
   user-select: none;
   cursor: crosshair;
@@ -147,20 +160,43 @@
   overflow: visible;
 }
 
+/* The grid: the look's, faint and dotted, its quarters solid. */
 .wavelyne-shaper-grid {
   stroke: var(--color-display-label);
   stroke-width: 1;
-  opacity: 0.22;
+  stroke-dasharray: 2 4;
+  stroke-opacity: 0.22;
 }
 
 .wavelyne-shaper-grid[data-major='true'] {
-  opacity: 0.5;
+  stroke-dasharray: none;
+  stroke-opacity: 0.3;
 }
 
+/* ⛔ The curve: a LIT line, round at every join, a tight glow and a wide one in the dark theme
+   (none in the light, as an LCD's). The light under it is its own fill, from the inks. */
 .wavelyne-shaper-trace {
   fill: none;
-  stroke: var(--color-display-ink);
+  stroke: var(--look-accent, var(--color-display-ink));
   stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(
+      0 0 2px
+        color-mix(
+          in srgb,
+          var(--look-accent, var(--color-display-ink)) var(--look-glow),
+          transparent
+        )
+    )
+    drop-shadow(
+      0 0 7px
+        color-mix(
+          in srgb,
+          var(--look-accent, var(--color-display-ink)) calc(var(--look-glow) * 0.6),
+          transparent
+        )
+    );
 }
 
 .wavelyne-shaper-selection {

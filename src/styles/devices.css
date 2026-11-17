@@ -1107,17 +1107,27 @@
    stays the thing read; what went in is a thin line in the second text colour.
    ⚠ Tokens only, so both themes hold, and no transition: a spectrum updates
    with the frame, it never animates for show. */
+/* ⛔ TASK-679I: the sound out as light (its colour is its gradient's: the element names the
+   display's soft ink), its top a fine lit edge; the sound in a faint line over it. */
 .wavelyne-device-curve-spectrum-out {
-  fill: var(--color-primary);
-  opacity: 0.22;
   stroke: none;
+}
+
+.wavelyne-device-curve-spectrum-edge {
+  fill: none;
+  stroke: var(--look-accent, var(--color-display-ink));
+  stroke-width: 1;
+  stroke-linejoin: round;
+  stroke-opacity: 0.75;
+  vector-effect: non-scaling-stroke;
 }
 
 .wavelyne-device-curve-spectrum-in {
   fill: none;
-  stroke: var(--color-text-2);
+  stroke: var(--color-display-label);
   stroke-width: 1;
-  opacity: 0.7;
+  stroke-opacity: 0.55;
+  stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
 }
 

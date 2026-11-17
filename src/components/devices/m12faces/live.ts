@@ -9,6 +9,7 @@
  */
 
 import { pitchName } from '../../../lib/notes';
+import { areaTo, lineThrough } from '../../../plot-kit/core/plot';
 import { useAnswer } from '../../../state/faceAsk';
 import { AXIS_HIGH_HZ, AXIS_LOW_HZ } from '../liveReadings';
 
@@ -58,6 +59,37 @@ export function yAt(db: number, top: number, bottom: number, height: number): nu
 export function dbAt(y: number, top: number, bottom: number, height: number): number {
   const travel = Math.min(1, Math.max(0, height <= 0 ? 0 : y / height));
   return top - travel * (top - bottom);
+}
+
+/**
+ * ⛔⛔ **THE DISPLAY'S PEN through measured values** — TASK-679I (the owner, 2026-11-16: *"ensure
+ * you finish every single stock plugin with the kit that you made and ensure that they all look
+ * phenomenal"*). A monotone curve through every point, one per point across `width`, that never
+ * rises above or falls below two neighbours between them (the fleet kit's `lineThrough`): the pen
+ * is smoothed, never the data. For a spectrum and a level history; a transfer curve's own points
+ * are already dense, and a waveform's corners are its data.
+ */
+export function smoothLine(
+  values: readonly number[],
+  width: number,
+  y: (value: number) => number,
+): string {
+  return lineThrough(
+    values.map((value, at) => ({ x: xAt(at, values.length, width), y: y(value) })),
+  );
+}
+
+/** ⛔ The light under a [[smoothLine]]: the shape closed to `base` (the plot's foot). */
+export function smoothArea(
+  values: readonly number[],
+  width: number,
+  y: (value: number) => number,
+  base: number,
+): string {
+  return areaTo(
+    values.map((value, at) => ({ x: xAt(at, values.length, width), y: y(value) })),
+    base,
+  );
 }
 
 /** ⛔ A line through `values`, one per point across `width`, each placed down by `y`. */

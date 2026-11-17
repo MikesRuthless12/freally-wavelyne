@@ -172,7 +172,8 @@ describe('⛔ every face, live', () => {
     const bands = Array.from({ length: 61 }, (_, band) => (band === 34 ? -11 : -90));
     poll({ bandsIn: bands.map((db) => db - 9), bandsOut: bands });
     const out = screen.getByTestId('curve-spectrum-out').getAttribute('d') ?? '';
-    expect(out.split('L')).toHaveLength(61 + 2);
+    // ⛔ TASK-679I: the display's pen, a smooth curve through every band: 60 segments for 61.
+    expect(out.match(/ C/g) ?? []).toHaveLength(61 - 1);
     expect(screen.getByTestId('curve-spectrum-in').getAttribute('d')).not.toBe('');
     expect(screen.getByTestId('curve-spectrum-range').textContent).toBe('Spectrum 0 to -96 dBFS');
   });

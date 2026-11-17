@@ -211,13 +211,23 @@
 
 /* ── The table's view ─────────────────────────────────────────────────────────────────── */
 
+/* ⛔⛔ TASK-679I: the table's window is the display's GLASS, as the look's screens are. */
 .wavelyne-wt-view {
   direction: ltr;
   inline-size: min(100%, 380px);
   padding: 6px;
-  border-radius: 7px;
-  background: var(--color-display-bg);
-  box-shadow: var(--kit-well-shadow);
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 10px;
+  background:
+    radial-gradient(
+      120% 150% at 28% 0%,
+      color-mix(in srgb, var(--look-accent, var(--color-display-ink)) 9%, transparent),
+      transparent 62%
+    ),
+    var(--color-display-bg);
+  box-shadow:
+    var(--kit-well-shadow),
+    0 1px 0 var(--kit-lit-edge);
 }
 
 .wavelyne-wt-view-picture {
@@ -241,25 +251,57 @@
   color: var(--color-display-label);
 }
 
-/* Each ridge's body hides what is behind it: the display's own ground. */
+/* Each ridge's body hides what is behind it: the display's own ground, tinted with the light
+   its frame gives (opaque still, so the ridges stand one before another). */
 .wavelyne-wt-view-body {
-  fill: var(--color-display-bg);
+  fill: color-mix(
+    in srgb,
+    var(--look-accent, var(--color-display-ink)) 8%,
+    var(--color-display-bg)
+  );
   stroke: none;
+}
+
+.wavelyne-wt-view-body[data-lit='true'] {
+  fill: color-mix(
+    in srgb,
+    var(--look-accent, var(--color-display-ink)) 24%,
+    var(--color-display-bg)
+  );
 }
 
 .wavelyne-wt-view-line {
   fill: none;
-  stroke: var(--color-display-label);
+  stroke: var(--look-accent, var(--color-display-ink));
   stroke-width: 1;
-  opacity: 0.55;
+  stroke-linejoin: round;
+  stroke-opacity: 0.45;
   vector-effect: non-scaling-stroke;
 }
 
-/* The frame the oscillator reads: lit, thicker, the display's ink. */
+/* The frame the oscillator reads: LIT, thicker, glowing in the dark theme. */
 .wavelyne-wt-view-line[data-lit='true'] {
-  stroke: var(--color-display-ink);
   stroke-width: 2;
-  opacity: 1;
+  stroke-opacity: 1;
+  stroke: var(--look-accent, var(--color-display-ink));
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(
+      0 0 2px
+        color-mix(
+          in srgb,
+          var(--look-accent, var(--color-display-ink)) var(--look-glow),
+          transparent
+        )
+    )
+    drop-shadow(
+      0 0 7px
+        color-mix(
+          in srgb,
+          var(--look-accent, var(--color-display-ink)) calc(var(--look-glow) * 0.6),
+          transparent
+        )
+    );
 }
 
 .wavelyne-wt-view-zero,
@@ -277,6 +319,9 @@
   stroke: var(--color-display-ink);
   stroke-width: 1.5;
   vector-effect: non-scaling-stroke;
+  filter: drop-shadow(
+    0 0 3px color-mix(in srgb, var(--color-display-ink) var(--look-glow), transparent)
+  );
 }
 
 .wavelyne-wt-view-mark[data-kind='voice'] {
@@ -286,22 +331,52 @@
 
 /* ── The lines: envelopes, LFOs, filters ──────────────────────────────────────────────── */
 
+/* ⛔ TASK-679I: an envelope's, an LFO's and a filter's window: the display's glass. */
 .wavelyne-wt-line {
   direction: ltr;
   display: block;
   inline-size: min(100%, 260px);
   block-size: 80px;
   padding: 4px;
-  border-radius: 7px;
-  background: var(--color-display-bg);
-  box-shadow: var(--kit-well-shadow);
+  box-sizing: border-box;
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 10px;
+  background:
+    radial-gradient(
+      120% 150% at 28% 0%,
+      color-mix(in srgb, var(--look-accent, var(--color-display-ink)) 9%, transparent),
+      transparent 62%
+    ),
+    var(--color-display-bg);
+  box-shadow:
+    var(--kit-well-shadow),
+    0 1px 0 var(--kit-lit-edge);
 }
 
+/* The shape: a LIT line over its own light (the fill, from the display's inks). */
 .wavelyne-wt-line-path {
   fill: none;
-  stroke: var(--color-display-ink);
   stroke-width: 2;
   vector-effect: non-scaling-stroke;
+  stroke: var(--look-accent, var(--color-display-ink));
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(
+      0 0 2px
+        color-mix(
+          in srgb,
+          var(--look-accent, var(--color-display-ink)) var(--look-glow),
+          transparent
+        )
+    )
+    drop-shadow(
+      0 0 7px
+        color-mix(
+          in srgb,
+          var(--look-accent, var(--color-display-ink)) calc(var(--look-glow) * 0.6),
+          transparent
+        )
+    );
 }
 
 /* A filter's morph type: dashed, so it is told from the type by its shape. */

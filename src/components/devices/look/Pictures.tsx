@@ -25,6 +25,8 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { TimeView } from '../../../bindings/TimeView';
+import { METER_FLOOR_DB } from '../../../plot-kit/core/plot';
+import { ledTileUrl, zoneOfCell } from '../../hardware/led';
 
 import type { Family } from './families';
 import {
@@ -410,26 +412,32 @@ export function LevelGrid({
 }
 
 /**
- * A level meter, live: `db` dBFS on 0 … −60, beside the plot — a ladder of cells, lit from the
- * foot, the top two the ones that warn.
+ * A level meter, live: `db` dBFS on 0 … −60, beside the plot — a ladder of the set's LEDs
+ * (TASK-679K: `hardware/led.ts`), lit from the foot, green to yellow to red by the level each
+ * lights at. Each cell is its tile: the lens and the gap above it.
  */
 export function Meter({ x, height, db }: { x: number; height: number; db: number | null }) {
   const { count, lit } = meterCells(height, db);
   return (
     <g data-testid="look-meter" data-lit={lit}>
-      {Array.from({ length: count }, (_, at) => (
-        <rect
-          key={String(at)}
-          x={x}
-          y={height - (at + 1) * (METER_CELL + METER_GAP) + METER_GAP}
-          width={6}
-          height={METER_CELL}
-          rx={1}
-          className="wavelyne-look-meter-cell"
-          data-lit={at < lit ? 'true' : 'false'}
-          data-hot={at >= count - 2 ? 'true' : 'false'}
-        />
-      ))}
+      {Array.from({ length: count }, (_, at) => {
+        const zone = zoneOfCell(at, count, METER_FLOOR_DB, 0);
+        const on = at < lit;
+        return (
+          <image
+            key={String(at)}
+            href={ledTileUrl(on, zone)}
+            x={x - 1}
+            y={height - (at + 1) * (METER_CELL + METER_GAP)}
+            width={8}
+            height={METER_CELL + METER_GAP}
+            preserveAspectRatio="none"
+            className="wavelyne-look-meter-cell"
+            data-lit={on ? 'true' : 'false'}
+            data-zone={zone}
+          />
+        );
+      })}
     </g>
   );
 }

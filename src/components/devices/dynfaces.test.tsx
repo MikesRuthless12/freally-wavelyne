@@ -317,7 +317,7 @@ describe('⛔ the device now: drawn from what the engine measured, and nothing b
     await settle();
     expect(callBackend).toHaveBeenCalledWith('device_readings', { device: DEVICE });
     expect(screen.getByTestId('gate-open').textContent).toBe('Open');
-    expect(screen.getByTestId('gate-detector-fill').style.inlineSize).toBe('62.5%');
+    expect(screen.getByTestId('gate-detector-fill').getAttribute('data-share')).toBe('0.625');
     expect(screen.getByTestId('gate-detector-threshold').style.insetInlineStart).toBe('50%');
     expect(screen.getByTestId('gate-detector-close').style.insetInlineStart).toBe('42.5%');
     expect(screen.getByTestId('gate-now-gain').textContent).toBe('−1.5 dB');
@@ -405,7 +405,7 @@ describe('⛔ the device now: drawn from what the engine measured, and nothing b
     await settle();
     expect(callBackend).toHaveBeenCalledWith('device_readings', { device: DEVICE });
     expect(screen.getByTestId('smart-gate-open').textContent).toBe('Open');
-    expect(screen.getByTestId('smart-gate-detector-fill').style.inlineSize).toBe('75%');
+    expect(screen.getByTestId('smart-gate-detector-fill').getAttribute('data-share')).toBe('0.750');
     expect(screen.getByTestId('smart-gate-detector-threshold').style.insetInlineStart).toBe('50%');
     expect(screen.getByTestId('smart-gate-detector-close').style.insetInlineStart).toBe('42.5%');
     expect(screen.getByTestId('smart-gate-now-gain').textContent).toBe('−6.0 dB');

@@ -853,18 +853,9 @@
 }
 
 /* The meter: a ladder of cells lit from the foot; its top two warn. */
+/* ⛔ TASK-679K: a meter cell is the set's LED (its tile), lit or dark, in its zone. */
 .wavelyne-look-meter-cell {
-  fill: var(--color-display-label);
-  fill-opacity: 0.16;
-}
-
-.wavelyne-look-meter-cell[data-lit='true'] {
-  fill: var(--color-display-ink);
-  fill-opacity: 1;
-}
-
-.wavelyne-look-meter-cell[data-lit='true'][data-hot='true'] {
-  fill: var(--color-warning);
+  image-rendering: auto;
 }
 
 .wavelyne-look-waiting {

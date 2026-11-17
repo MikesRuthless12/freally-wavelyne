@@ -66,6 +66,20 @@
   --light-hw-art-switch_track_off: url('/ui/fader/light/switch_track_off.webp');
   --light-hw-art-switch_track_on: url('/ui/fader/light/switch_track_on.webp');
   --light-hw-art-toggle_atlas: url('/ui/fader/light/toggle_atlas.webp');
+  --light-hw-art-meter_bezel: url('/ui/fader/light/meter_bezel.webp');
+  --light-hw-art-meter_glass: url('/ui/fader/light/meter_glass.webp');
+  --light-hw-art-meter_cell_off_green: url('/ui/fader/light/meter_cell_off_green.webp');
+  --light-hw-art-meter_cell_off_green_across: url('/ui/fader/light/meter_cell_off_green_across.webp');
+  --light-hw-art-meter_cell_off_yellow: url('/ui/fader/light/meter_cell_off_yellow.webp');
+  --light-hw-art-meter_cell_off_yellow_across: url('/ui/fader/light/meter_cell_off_yellow_across.webp');
+  --light-hw-art-meter_cell_off_red: url('/ui/fader/light/meter_cell_off_red.webp');
+  --light-hw-art-meter_cell_off_red_across: url('/ui/fader/light/meter_cell_off_red_across.webp');
+  --light-hw-art-meter_cell_on_green: url('/ui/fader/light/meter_cell_on_green.webp');
+  --light-hw-art-meter_cell_on_green_across: url('/ui/fader/light/meter_cell_on_green_across.webp');
+  --light-hw-art-meter_cell_on_yellow: url('/ui/fader/light/meter_cell_on_yellow.webp');
+  --light-hw-art-meter_cell_on_yellow_across: url('/ui/fader/light/meter_cell_on_yellow_across.webp');
+  --light-hw-art-meter_cell_on_red: url('/ui/fader/light/meter_cell_on_red.webp');
+  --light-hw-art-meter_cell_on_red_across: url('/ui/fader/light/meter_cell_on_red_across.webp');
   --light-switch-lit: #cfff6c;
   --light-switch-unlit: #caced2;
   --light-grid-bar: #d8dbe3;
@@ -156,6 +170,20 @@
   --hw-art-switch_track_off: url('/ui/fader/dark/switch_track_off.webp');
   --hw-art-switch_track_on: url('/ui/fader/dark/switch_track_on.webp');
   --hw-art-toggle_atlas: url('/ui/fader/dark/toggle_atlas.webp');
+  --hw-art-meter_bezel: url('/ui/fader/dark/meter_bezel.webp');
+  --hw-art-meter_glass: url('/ui/fader/dark/meter_glass.webp');
+  --hw-art-meter_cell_off_green: url('/ui/fader/dark/meter_cell_off_green.webp');
+  --hw-art-meter_cell_off_green_across: url('/ui/fader/dark/meter_cell_off_green_across.webp');
+  --hw-art-meter_cell_off_yellow: url('/ui/fader/dark/meter_cell_off_yellow.webp');
+  --hw-art-meter_cell_off_yellow_across: url('/ui/fader/dark/meter_cell_off_yellow_across.webp');
+  --hw-art-meter_cell_off_red: url('/ui/fader/dark/meter_cell_off_red.webp');
+  --hw-art-meter_cell_off_red_across: url('/ui/fader/dark/meter_cell_off_red_across.webp');
+  --hw-art-meter_cell_on_green: url('/ui/fader/dark/meter_cell_on_green.webp');
+  --hw-art-meter_cell_on_green_across: url('/ui/fader/dark/meter_cell_on_green_across.webp');
+  --hw-art-meter_cell_on_yellow: url('/ui/fader/dark/meter_cell_on_yellow.webp');
+  --hw-art-meter_cell_on_yellow_across: url('/ui/fader/dark/meter_cell_on_yellow_across.webp');
+  --hw-art-meter_cell_on_red: url('/ui/fader/dark/meter_cell_on_red.webp');
+  --hw-art-meter_cell_on_red_across: url('/ui/fader/dark/meter_cell_on_red_across.webp');
 
   /* ⛔⛔ **EVERY COMMAND KEY IS ONE WIDTH** (owner, 2026-10-06: *"ensure that
    * all button widths are wide enough to carry all translations and that they
@@ -690,6 +718,20 @@
   --hw-art-switch_track_off: var(--light-hw-art-switch_track_off);
   --hw-art-switch_track_on: var(--light-hw-art-switch_track_on);
   --hw-art-toggle_atlas: var(--light-hw-art-toggle_atlas);
+  --hw-art-meter_bezel: var(--light-hw-art-meter_bezel);
+  --hw-art-meter_glass: var(--light-hw-art-meter_glass);
+  --hw-art-meter_cell_off_green: var(--light-hw-art-meter_cell_off_green);
+  --hw-art-meter_cell_off_green_across: var(--light-hw-art-meter_cell_off_green_across);
+  --hw-art-meter_cell_off_yellow: var(--light-hw-art-meter_cell_off_yellow);
+  --hw-art-meter_cell_off_yellow_across: var(--light-hw-art-meter_cell_off_yellow_across);
+  --hw-art-meter_cell_off_red: var(--light-hw-art-meter_cell_off_red);
+  --hw-art-meter_cell_off_red_across: var(--light-hw-art-meter_cell_off_red_across);
+  --hw-art-meter_cell_on_green: var(--light-hw-art-meter_cell_on_green);
+  --hw-art-meter_cell_on_green_across: var(--light-hw-art-meter_cell_on_green_across);
+  --hw-art-meter_cell_on_yellow: var(--light-hw-art-meter_cell_on_yellow);
+  --hw-art-meter_cell_on_yellow_across: var(--light-hw-art-meter_cell_on_yellow_across);
+  --hw-art-meter_cell_on_red: var(--light-hw-art-meter_cell_on_red);
+  --hw-art-meter_cell_on_red_across: var(--light-hw-art-meter_cell_on_red_across);
   --switch-lit: var(--light-switch-lit);
   --switch-unlit: var(--light-switch-unlit);
   /* ⛔ The layout pass's direction C (TASK-437B): see the dark block. */

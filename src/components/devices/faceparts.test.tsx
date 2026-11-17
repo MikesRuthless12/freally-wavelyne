@@ -212,7 +212,7 @@ describe('⛔ LevelMeter: a detector against its threshold', () => {
     render(
       <LevelMeter levelDb={-20} thresholdDb={-40} closeDb={-46} label="Detector" testId="m" />,
     );
-    expect(screen.getByTestId('m-fill').style.inlineSize).toBe('75%');
+    expect(screen.getByTestId('m-fill').getAttribute('data-share')).toBe('0.750');
     expect(screen.getByTestId('m-threshold').style.insetInlineStart).toBe('50%');
     expect(screen.getByTestId('m-close').style.insetInlineStart).toBe('42.5%');
     expect(screen.getByTestId('m-readout').textContent).toBe('−20.0 dB');

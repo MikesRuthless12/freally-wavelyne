@@ -18,6 +18,7 @@
 
 import type { ReactNode } from 'react';
 
+import { LedLadder } from '../../hardware/LedLadder';
 import { xOfHz } from '../liveReadings';
 
 import { dbText, hzText } from './format';
@@ -97,11 +98,7 @@ export function LevelMeter({
   return (
     <Window label={label} text={dbText(db)} testId={testId} now={db} min={floor} max={top}>
       {db !== null && (
-        <span
-          className="wavelyne-fp-meter-fill"
-          data-testid={`${testId}-fill`}
-          style={{ inlineSize: `${(share(db, floor, top) * 100).toFixed(1)}%` }}
-        />
+        <LedLadder db={db} floor={floor} top={top} across testId={`${testId}-fill`} />
       )}
       {mark !== undefined && (
         <span

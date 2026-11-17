@@ -129,7 +129,13 @@
       color-mix(in srgb, var(--plot-label) 9%, transparent) 0%,
       transparent 30%
     ),
-    linear-gradient(0deg, color-mix(in srgb, var(--plot-ground) 55%, transparent) 0%, transparent 26%);
+    /* ⚠ Held to 28 px at most: on a tall screen a share of its height dimmed the last rows'
+       figures, which are data to read (found by Freally Sourcerer's statistics). */
+    linear-gradient(
+      0deg,
+      color-mix(in srgb, var(--plot-ground) 55%, transparent) 0%,
+      transparent min(26%, 28px)
+    );
 }
 
 /* The screen's head: its title at the start, its live figures at the end. */
@@ -204,6 +210,21 @@
   text-align: end;
   text-shadow: var(--plot-figure-glow);
   white-space: nowrap;
+}
+
+/* ⚠ A narrow screen's head (`data-fit="tight"`): each figure as wide as its own digits, so a
+   third one keeps to the head's line (found by Freally Sourcerer's 334 px preview). */
+.plot-screen[data-fit='tight'] .plot-head {
+  gap: 8px;
+  padding-inline: 8px;
+}
+
+.plot-screen[data-fit='tight'] .plot-readouts {
+  gap: 4px 8px;
+}
+
+.plot-screen[data-fit='tight'] .plot-readout dd {
+  min-inline-size: 0;
 }
 
 /* A key to the shapes: a swatch drawn as each is drawn, and its word. */

@@ -21,6 +21,7 @@ import { useTranslation } from 'react-i18next';
 
 import type { PanelParam } from '../../bindings/PanelParam';
 import type { GlyphName } from '../glyphs/geometry';
+import { LedLadder } from '../hardware/LedLadder';
 import { NumberField } from '../kit/NumberField';
 
 import { SEGMENT_ROOM } from './choices';
@@ -155,11 +156,7 @@ export function LevelMeter({
   return (
     <div className="wavelyne-faceparts-meter" data-testid={testId}>
       <div className="wavelyne-faceparts-meter-window" role="img" aria-label={`${label} ${text}`}>
-        <span
-          className="wavelyne-faceparts-meter-fill"
-          data-testid={`${testId}-fill`}
-          style={{ inlineSize: at(levelDb) }}
-        />
+        <LedLadder db={levelDb} floor={floorDb} top={0} across testId={`${testId}-fill`} />
         {thresholdDb !== null && (
           <span
             className="wavelyne-faceparts-meter-mark"

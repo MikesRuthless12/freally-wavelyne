@@ -16,8 +16,10 @@
 
 import type { LiveFace } from '../../../state/faces';
 import { COLUMNS, LEVEL_FLOOR_DB, columnsOf, dbfs } from '../liveReadings';
+import { usePlotInks } from '../look/parts';
+import { PlotInks } from '../look/Pictures';
 
-import { areaPath, linePath, yAt } from './live';
+import { areaPath, linePath, smoothArea, smoothLine, yAt } from './live';
 
 const WIDTH = 480;
 const HEIGHT = 140;
@@ -41,6 +43,8 @@ export function HistoryTrace({
   readonly threshold?: number | null;
   readonly testId: string;
 }) {
+  // ⛔ TASK-679I: the display's inks, named once for this picture.
+  const inks = usePlotInks();
   const columns = columnsOf(live.history, live.sampleRate, HISTORY_SECONDS, COLUMNS);
   const levelIn = columns.map((column) =>
     column === null ? LEVEL_FLOOR_DB : dbfs(column.levelIn),
@@ -78,8 +82,22 @@ export function HistoryTrace({
         aria-label={label}
         data-testid={testId}
       >
+        <PlotInks inks={inks} top={0} foot={HEIGHT} centre={half} />
         <line className="wavelyne-flag-grid" x1={0} x2={WIDTH} y1={half} y2={half} />
         <path className="wavelyne-flag-wave-in" d={mirror(levelIn)} data-testid={`${testId}-in`} />
+        {/* ⛔ What came out, lit from the centre line outwards: each half its own ink. */}
+        <path
+          className="wavelyne-look-band-fill"
+          fill={`url(#${inks}-up)`}
+          d={`${linePath(levelOut, WIDTH, up)} L${String(WIDTH)} ${String(half)} L0 ${String(half)} Z`}
+          data-testid={`${testId}-out-up`}
+        />
+        <path
+          className="wavelyne-look-band-fill"
+          fill={`url(#${inks}-down)`}
+          d={`${linePath(levelOut, WIDTH, (db) => HEIGHT - up(db))} L${String(WIDTH)} ${String(half)} L0 ${String(half)} Z`}
+          data-testid={`${testId}-out-down`}
+        />
         <path
           className="wavelyne-flag-wave-out"
           d={mirror(levelOut)}
@@ -100,6 +118,7 @@ export function HistoryTrace({
       aria-label={label}
       data-testid={testId}
     >
+      <PlotInks inks={inks} top={0} foot={HEIGHT} />
       {[-12, -24, -36, -48].map((db) => (
         <line
           key={db}
@@ -112,12 +131,19 @@ export function HistoryTrace({
       ))}
       <path
         className="wavelyne-flag-level-in"
-        d={areaPath(levelIn, WIDTH, level, HEIGHT)}
+        d={smoothArea(levelIn, WIDTH, level, HEIGHT)}
         data-testid={`${testId}-in`}
+      />
+      {/* ⛔ What came out, filled with light: strong where it is loud, gone by the foot. */}
+      <path
+        className="wavelyne-look-band-fill"
+        fill={`url(#${inks}-body)`}
+        d={smoothArea(levelOut, WIDTH, level, HEIGHT)}
+        data-testid={`${testId}-out-fill`}
       />
       <path
         className="wavelyne-flag-level-out"
-        d={linePath(levelOut, WIDTH, level)}
+        d={smoothLine(levelOut, WIDTH, level)}
         data-testid={`${testId}-out`}
       />
       {threshold !== null && Number.isFinite(threshold) && (

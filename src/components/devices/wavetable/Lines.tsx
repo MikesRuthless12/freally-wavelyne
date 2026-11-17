@@ -13,6 +13,9 @@ import { useTranslation } from 'react-i18next';
 
 import type { EnvelopeLine } from '../../../bindings/EnvelopeLine';
 import type { FilterLine } from '../../../bindings/FilterLine';
+import { usePlotInks } from '../look/parts';
+import { PlotInks } from '../look/Pictures';
+import { SwingInk } from '../look/ShapePictures';
 
 /** The pictures' own units. */
 export const LINE_WIDTH = 240;
@@ -45,8 +48,11 @@ export function EnvelopeView({
   readonly label: string;
   readonly testId: string;
 }) {
+  // ⛔ TASK-679I: the display's inks (named before anything returns: a hook runs every time).
+  const inks = usePlotInks();
   if (line === undefined || line.points.length < 2) return null;
   const release = line.release * LINE_WIDTH;
+  const drawn = pathOf(line.points.map((v) => 1 - v));
   return (
     <svg
       className="wavelyne-wt-line"
@@ -56,6 +62,7 @@ export function EnvelopeView({
       aria-label={label}
       data-testid={testId}
     >
+      <PlotInks inks={inks} top={0} foot={LINE_HEIGHT} />
       <line
         className="wavelyne-wt-line-mark"
         data-kind="release"
@@ -64,7 +71,13 @@ export function EnvelopeView({
         y1={0}
         y2={LINE_HEIGHT}
       />
-      <path className="wavelyne-wt-line-path" d={pathOf(line.points.map((v) => 1 - v))} />
+      <path
+        className="wavelyne-look-band-fill"
+        fill={`url(#${inks}-body)`}
+        d={`${drawn} L${String(LINE_WIDTH)},${String(LINE_HEIGHT)} L0,${String(LINE_HEIGHT)} Z`}
+        data-testid={`${testId}-fill`}
+      />
+      <path className="wavelyne-wt-line-path" d={drawn} />
       {level !== null && level !== undefined && (
         <line
           className="wavelyne-wt-line-level"
@@ -92,8 +105,11 @@ export function LfoView({
   readonly label: string;
   readonly testId: string;
 }) {
+  const inks = usePlotInks();
   if (cycle === undefined || cycle.length < 2) return null;
   const toY = (v: number) => (1 - (Math.max(-1, Math.min(1, v)) + 1) / 2) * LINE_HEIGHT;
+  const drawn = pathOf(cycle.map((v) => toY(v) / LINE_HEIGHT));
+  const zero = LINE_HEIGHT / 2;
   return (
     <svg
       className="wavelyne-wt-line"
@@ -103,6 +119,7 @@ export function LfoView({
       aria-label={label}
       data-testid={testId}
     >
+      <SwingInk inks={inks} top={0} zero={zero} foot={LINE_HEIGHT} />
       <line
         className="wavelyne-wt-line-zero"
         x1={0}
@@ -110,7 +127,13 @@ export function LfoView({
         y1={LINE_HEIGHT / 2}
         y2={LINE_HEIGHT / 2}
       />
-      <path className="wavelyne-wt-line-path" d={pathOf(cycle.map((v) => toY(v) / LINE_HEIGHT))} />
+      <path
+        className="wavelyne-look-band-fill"
+        fill={`url(#${inks}-swing)`}
+        d={`${drawn} L${String(LINE_WIDTH)},${String(zero)} L0,${String(zero)} Z`}
+        data-testid={`${testId}-fill`}
+      />
+      <path className="wavelyne-wt-line-path" d={drawn} />
       {value !== null && value !== undefined && (
         <line
           className="wavelyne-wt-line-level"
@@ -154,6 +177,7 @@ export function FilterView({
   readonly testId: string;
 }) {
   const { t } = useTranslation();
+  const inks = usePlotInks();
   if (curve === undefined) return null;
   const line = (values: readonly number[]) =>
     `M${values
@@ -175,7 +199,14 @@ export function FilterView({
       aria-label={label}
       data-testid={testId}
     >
+      <PlotInks inks={inks} top={0} foot={LINE_HEIGHT} />
       <line className="wavelyne-wt-line-zero" x1={0} x2={LINE_WIDTH} y1={yOfDb(0)} y2={yOfDb(0)} />
+      <path
+        className="wavelyne-look-band-fill"
+        fill={`url(#${inks}-soft)`}
+        d={`${line(curve.main)} L${xOfFreq(freqs[curve.main.length - 1] ?? 20_000).toFixed(1)},${String(LINE_HEIGHT)} L${xOfFreq(freqs[0] ?? 20).toFixed(1)},${String(LINE_HEIGHT)} Z`}
+        data-testid={`${testId}-fill`}
+      />
       {curve.morph !== null && (
         <path className="wavelyne-wt-line-path" data-kind="morph" d={line(curve.morph)} />
       )}

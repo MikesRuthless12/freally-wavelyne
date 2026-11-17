@@ -1,15 +1,15 @@
 {
-  "version": "8969a552208b",
+  "version": "fabe12902c5f",
   "layers": {
-    "core": "b82392d59464",
-    "css": "01a50c5868da",
-    "react": "099d85056ee3"
+    "core": "b1935af5beed",
+    "css": "6025d1789ff6",
+    "react": "15a69b682a37"
   },
   "files": {
-    "core/plot.d.ts": "ffb7a75aa512506dd6262a226ed895ba641f733ceff6caf94cc7fb3ed7658e38",
-    "core/plot.js": "5cda6524256a232966d52c92640bc51bc89860df2962b63a3d48ad03891f6f1a",
-    "css/plot.css": "cafa9b5427d671845e303df99e6800dde63968064cb64e6602843b9175e242bf",
-    "react/plot-react.d.ts": "9255eb4d8ff8e20df85d4a7f9f7e5a0f7a8e8504c435966902db4d0053c8b0de",
-    "react/plot-react.js": "f589213ac10799bcc8a6f281253551ecb36f95f08d7d1aa9bf13cf591ffa08d0"
+    "core/plot.d.ts": "a8be97b498150d476ade2cafb88ea7df4b0a7caae9c4e31436f0c52c99680b86",
+    "core/plot.js": "53fbb2c9ead83686f68c6cf2af9de439bde6b3d54b03532aaff4803aaec0e894",
+    "css/plot.css": "2747c8e357ac87c608d7984146036545d00a41ac330b6278813d4503d31e742c",
+    "react/plot-react.d.ts": "a0a9dafe51d86c43a587f082b20fa20d5a9035160f15870abfd5092acbf26e3d",
+    "react/plot-react.js": "854fb7cb43fa6ac60c541cd2d28b5036c138985e972268ad6aa1912f9912982a"
   }
 }

@@ -46,12 +46,26 @@ import { Segmented } from '../../kit/Segmented';
 import { Tabs } from '../../kit/Tabs';
 import { choiceLabels } from '../choices';
 import { xOfHz } from '../liveReadings';
+import { usePlotInks } from '../look/parts';
+import { PlotInks } from '../look/Pictures';
+import { SwingInk } from '../look/ShapePictures';
 
 import type { FlagshipFaceProps } from './CompressorFaces';
 import { MAIN_KNOB, useControls } from './controls';
 import { FaceFull } from './FaceFull';
 import { EQ_BANDS, H, RANGE, W, sketchCurve } from './eqGeometry';
-import { areaPath, dbAt, hzAt, hzNoteText, linePath, noteHz, usePolled, xAt, yAt } from './live';
+import {
+  dbAt,
+  hzAt,
+  hzNoteText,
+  linePath,
+  noteHz,
+  smoothArea,
+  smoothLine,
+  usePolled,
+  xAt,
+  yAt,
+} from './live';
 
 import './flagship.css';
 
@@ -155,6 +169,8 @@ export function EqFace({
 }: FlagshipFaceProps & { readonly curve?: readonly CurvePoint[] }) {
   const { t } = useTranslation();
   const controls = useControls(params, onParam, 'eq', EQ_GLYPHS);
+  // ⛔ TASK-679I: the display's inks, named once for this face.
+  const inks = usePlotInks();
   const [mode, setMode] = useState<Mode>('edit');
   const [chosen, setChosen] = useState(1);
   const [piano, setPiano] = useState(true);
@@ -241,16 +257,29 @@ export function EqFace({
   // (the hover readout re-renders the face at the pointer's rate).
   const paths = useMemo(
     () => ({
-      input: spectra === null ? '' : areaPath(spectra.inputDb, W, levelY, H),
-      output: spectra === null ? '' : linePath(spectra.outputDb, W, levelY),
-      key: spectra?.keyDb == null ? '' : linePath(spectra.keyDb, W, levelY),
-      other: view?.otherDb == null ? '' : linePath(view.otherDb, W, levelY),
+      input: spectra === null ? '' : smoothArea(spectra.inputDb, W, levelY, H),
+      output: spectra === null ? '' : smoothLine(spectra.outputDb, W, levelY),
+      outputFill: spectra === null ? '' : smoothArea(spectra.outputDb, W, levelY, H),
+      key: spectra?.keyDb == null ? '' : smoothLine(spectra.keyDb, W, levelY),
+      other: view?.otherDb == null ? '' : smoothLine(view.otherDb, W, levelY),
       curve: curve
         .map(
           (point, at) =>
             `${at === 0 ? 'M' : 'L'}${xOfHz(point.hz, W).toFixed(1)} ${curveY(point.db).toFixed(1)}`,
         )
         .join(' '),
+      // ⛔ The light between the curve and 0 dB: what is lit IS the change.
+      curveFill:
+        curve.length < 2
+          ? ''
+          : `${curve
+              .map(
+                (point, at) =>
+                  `${at === 0 ? 'M' : 'L'}${xOfHz(point.hz, W).toFixed(1)} ${curveY(point.db).toFixed(1)}`,
+              )
+              .join(
+                ' ',
+              )} L${xOfHz(curve[curve.length - 1]?.hz ?? 20_000, W).toFixed(1)} ${curveY(0).toFixed(1)} L${xOfHz(curve[0]?.hz ?? 20, W).toFixed(1)} ${curveY(0).toFixed(1)} Z`,
     }),
     [spectra, view?.otherDb, curve],
   );
@@ -339,6 +368,8 @@ export function EqFace({
             aria-label={t('flagship.eq.display')}
             data-testid="eq-display"
           >
+            <PlotInks inks={inks} top={0} foot={H} />
+            <SwingInk inks={inks} top={0} zero={curveY(0)} foot={H} />
             {[50, 100, 200, 500, 1_000, 2_000, 5_000, 10_000].map((hz) => (
               <line
                 key={hz}
@@ -391,6 +422,12 @@ export function EqFace({
                   />
                 )}
                 <path
+                  className="wavelyne-look-band-fill"
+                  fill={`url(#${inks}-soft)`}
+                  d={paths.outputFill}
+                  data-testid="eq-spectrum-out-fill"
+                />
+                <path
                   className="wavelyne-flag-spectrum-out"
                   d={paths.output}
                   data-testid="eq-spectrum-out"
@@ -412,7 +449,15 @@ export function EqFace({
               />
             )}
             {drawnCurve !== null && (
-              <path className="wavelyne-flag-curve" data-testid="eq-curve" d={paths.curve} />
+              <>
+                <path
+                  className="wavelyne-look-band-fill"
+                  fill={`url(#${inks}-swing)`}
+                  d={paths.curveFill}
+                  data-testid="eq-curve-fill"
+                />
+                <path className="wavelyne-flag-curve" data-testid="eq-curve" d={paths.curve} />
+              </>
             )}
             {/* ⚠ The surface under the handles: a double press places a band, a drag draws a
                 sketch, a press grabs a peak — by the tool. */}

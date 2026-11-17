@@ -119,7 +119,7 @@ function signedDb(db: number): string {
  * glows up from 0 dB and a cut down from it, each stronger the further it reaches. ⚠ By level
  * (user space, the plot's own height), as every ink is; its colours are the stylesheet's.
  */
-function SwingInk({
+export function SwingInk({
   inks,
   top,
   zero,

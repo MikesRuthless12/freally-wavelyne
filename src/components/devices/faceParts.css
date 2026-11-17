@@ -49,12 +49,7 @@
   box-shadow: var(--kit-well-shadow);
 }
 
-.wavelyne-faceparts-meter-fill {
-  position: absolute;
-  inset-block: 3px;
-  inset-inline-start: 0;
-  background: var(--color-display-ink);
-}
+/* ⛔ TASK-679K: the level is a strip of the set's LEDs (`LedLadder`), filling the window. */
 
 /* ⛔ A threshold is a CONTROL: dashed, in the warning ink; where it closes again, dotted. */
 .wavelyne-faceparts-meter-mark {
@@ -84,6 +79,8 @@
   margin: 0;
 }
 
+/* ⛔⛔ TASK-679I: the band map's window is the display's glass, as the look's screens are: lit
+   faintly in the family's accent from its top, sunk in the chassis. */
 .wavelyne-faceparts-map {
   direction: ltr;
   display: block;
@@ -91,9 +88,18 @@
   inline-size: 100%;
   block-size: 140px;
   padding: 6px;
-  border-radius: 7px;
-  background: var(--color-display-bg);
-  box-shadow: var(--kit-well-shadow);
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 10px;
+  background:
+    radial-gradient(
+      120% 150% at 28% 0%,
+      color-mix(in srgb, var(--look-accent, var(--color-display-ink)) 9%, transparent),
+      transparent 62%
+    ),
+    var(--color-display-bg);
+  box-shadow:
+    var(--kit-well-shadow),
+    0 1px 0 var(--kit-lit-edge);
 }
 
 /* ⚠ Low to high, left to right, in every language: the scale is the drawing's, not the text's. */
@@ -118,13 +124,15 @@
 .wavelyne-faceparts-map-grid {
   stroke: var(--color-display-label);
   stroke-width: 1;
-  opacity: 0.3;
+  stroke-dasharray: 2 4;
+  stroke-opacity: 0.22;
   vector-effect: non-scaling-stroke;
 }
 
 .wavelyne-faceparts-map-zero {
   stroke: var(--color-display-label);
   stroke-width: 1;
+  stroke-opacity: 0.4;
   vector-effect: non-scaling-stroke;
 }
 
@@ -141,8 +149,10 @@
 
 /* The chosen band is lit, and outlined: its shape tells it, not its tint alone. */
 .wavelyne-faceparts-map-band[data-chosen='true'] .wavelyne-faceparts-map-area {
-  fill-opacity: 0.14;
-  stroke: var(--color-display-ink);
+  fill: var(--look-accent, var(--color-display-ink));
+  fill-opacity: 0.1;
+  stroke: var(--look-accent, var(--color-display-ink));
+  stroke-opacity: 0.8;
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }
@@ -163,10 +173,16 @@
   opacity: 0.4;
 }
 
-/* ⛔ A reading: the gain a band took this block, down from 0 dB for a cut, up for a lift. */
+/* ⛔ A reading: the gain a band took this block, down from 0 dB for a cut, up for a lift; lit,
+   as the display's readings are. */
 .wavelyne-faceparts-map-gain {
-  fill: var(--color-display-ink);
+  fill: var(--look-accent, var(--color-display-ink));
+  fill-opacity: 0.85;
   stroke: none;
+  filter: drop-shadow(
+    0 0 3px
+      color-mix(in srgb, var(--look-accent, var(--color-display-ink)) var(--look-glow), transparent)
+  );
 }
 
 .wavelyne-faceparts-map-gain[data-way='lift'] {

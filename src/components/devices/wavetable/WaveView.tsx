@@ -148,7 +148,11 @@ export function WaveView({ view, oscillator, position, playing, mode, onPosition
           const shownAt = ridgesNow.length - 1 - at;
           return (
             <g key={ridge.frame} data-frame={ridge.frame}>
-              <path className="wavelyne-wt-view-body" d={ridge.body} />
+              <path
+                className="wavelyne-wt-view-body"
+                data-lit={shownAt === lit ? 'true' : undefined}
+                d={ridge.body}
+              />
               <path
                 className="wavelyne-wt-view-line"
                 data-lit={shownAt === lit ? 'true' : undefined}

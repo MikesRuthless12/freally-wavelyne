@@ -36,6 +36,8 @@ import { useTranslation } from 'react-i18next';
 
 import type { ShaperPen } from '../../../bindings/ShaperPen';
 import type { ShaperPoint } from '../../../bindings/ShaperPoint';
+import { usePlotInks } from '../look/parts';
+import { PlotInks } from '../look/Pictures';
 import {
   bends,
   insertPoint,
@@ -367,6 +369,9 @@ export function CurveEditor({
   };
 
   const path = trace === null ? '' : tracePath(trace, WIDE, TALL);
+  // ⛔ TASK-679I: the light under the curve, to the graph's foot, from the display's inks.
+  const inks = usePlotInks();
+  const area = path === '' ? '' : `${path} L${String(WIDE)} ${String(TALL)} L0 ${String(TALL)} Z`;
   const lines = Array.from({ length: Math.max(0, grid - 1) }, (_, at) => at + 1);
   const quarter = grid % 4 === 0 ? grid / 4 : 0;
   const shown = ghost?.kind === 'select' ? null : selection;
@@ -409,6 +414,7 @@ export function CurveEditor({
         preserveAspectRatio="none"
         aria-hidden="true"
       >
+        <PlotInks inks={inks} top={0} foot={TALL} />
         {lines.map((line) => {
           const x = (line / grid) * WIDE;
           return (
@@ -454,6 +460,14 @@ export function CurveEditor({
             width={Math.abs(ghost.x1 - ghost.x0) * WIDE}
             height={TALL}
             data-testid="shaper-selecting"
+          />
+        )}
+        {area !== '' && (
+          <path
+            className="wavelyne-look-band-fill"
+            fill={`url(#${inks}-body)`}
+            d={area}
+            data-testid="shaper-trace-fill"
           />
         )}
         {path !== '' && (

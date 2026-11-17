@@ -39,6 +39,8 @@ export function Screen(props: {
   readonly held?: boolean | undefined;
   /** The word that says it is held, on the head. */
   readonly heldWord?: string | undefined;
+  /** `tight` for a narrow screen: each figure on the head as wide as its own digits. */
+  readonly fit?: 'tight' | undefined;
   /** The screen's own ink: any CSS colour. */
   readonly accent?: string | undefined;
   readonly testId?: string | undefined;

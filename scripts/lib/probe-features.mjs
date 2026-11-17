@@ -158,6 +158,22 @@ export const FEATURE_PROBES = [
     ran: null,
   },
   {
+    file: 'devices-own-pictures.mjs',
+    ids: ['devices.own-faces.pen'],
+    task: 'TASK-679I',
+    what: "A stock device's own face draws its pictures in the display's pen: its windows the display's glass, every measured shape filled with the display's inks, its lit line glowing in the dark theme and not in the light",
+    runs: [['run']],
+    ran: null,
+  },
+  {
+    file: 'hardware-meters.mjs',
+    ids: ['shell.hardware.meters'],
+    task: 'TASK-679K',
+    what: "Every meter is a ladder of the set's rendered LEDs: the mixer's (dark at rest, lit while a track plays), the ladder beside a look display, an older face's bar meter across; the set's layers shipped and loading",
+    runs: [['run']],
+    ran: null,
+  },
+  {
     file: 'devices-own-frame.mjs',
     ids: ['devices.own-faces.frame'],
     task: 'TASK-679C',

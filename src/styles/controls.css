@@ -289,30 +289,44 @@
   direction: ltr;
 }
 
+/* ⛔⛔ TASK-679K (the owner, 2026-11-16: "can you ensure that all my meters … look and feel
+   "ULTRA-REALISTIC""): each LED is the fleet set's rendered one (`Freally/blender/fader.py`, its
+   meter): a lens in its louvered black mask with the gap above it, its band's tint when dark,
+   burning when lit. The ballistics and the figure are the meter's own, unchanged. */
 .wavelyne-meter {
   display: flex;
   flex: 1;
   flex-direction: column-reverse;
-  gap: 1px;
-  inline-size: 8px;
+  gap: 0;
+  inline-size: 9px;
+  border-radius: 2px;
+  background: var(--color-display-bg);
+  box-shadow: var(--kit-well-shadow);
 }
 
 .wavelyne-meter-led {
   flex: 1;
-  border-radius: 1px;
-  background: var(--color-meter-off);
+  background: var(--hw-art-meter_cell_off_green) center / 100% 100% no-repeat;
+}
+
+.wavelyne-meter-led[data-band='mid'] {
+  background-image: var(--hw-art-meter_cell_off_yellow);
+}
+
+.wavelyne-meter-led[data-band='hot'] {
+  background-image: var(--hw-art-meter_cell_off_red);
 }
 
 .wavelyne-meter-led[data-lit='true'][data-band='low'] {
-  background: var(--color-meter-green);
+  background-image: var(--hw-art-meter_cell_on_green);
 }
 
 .wavelyne-meter-led[data-lit='true'][data-band='mid'] {
-  background: var(--color-meter-yellow);
+  background-image: var(--hw-art-meter_cell_on_yellow);
 }
 
 .wavelyne-meter-led[data-lit='true'][data-band='hot'] {
-  background: var(--color-meter-red);
+  background-image: var(--hw-art-meter_cell_on_red);
 }
 
 /* ⛔ The latch: lit at 0 dBFS, held until it is pressed. ⚠ Its hit area is the
@@ -329,16 +343,17 @@
   cursor: pointer;
 }
 
+/* The clip light: the set's red LED, dark until it latches, burning while it holds. */
 .wavelyne-meter-clip::before {
   content: '';
-  inline-size: 10px;
+  inline-size: 12px;
   block-size: 6px;
-  border-radius: 2px;
-  background: var(--color-meter-off);
+  border-radius: 1px;
+  background: var(--hw-art-meter_cell_off_red) center / 100% 100% no-repeat;
 }
 
 .wavelyne-meter-clip[data-clipped='true']::before {
-  background: var(--color-meter-red);
+  background-image: var(--hw-art-meter_cell_on_red);
   box-shadow: 0 0 6px var(--color-meter-red);
 }
 

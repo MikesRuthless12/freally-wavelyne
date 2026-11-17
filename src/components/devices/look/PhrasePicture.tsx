@@ -38,7 +38,7 @@ const LEAST_RANGE = 12;
 const PITCH_ROOM = 2;
 
 /** ⛔ The pitches a picture spans: every note in and out, with room, at least an octave. */
-export function pitchRange(view: PhraseView): { readonly low: number; readonly high: number } {
+function pitchRange(view: PhraseView): { readonly low: number; readonly high: number } {
   const notes = [...view.played, ...view.answered].map((note) => note.note);
   if (notes.length === 0) return { low: 60 - LEAST_RANGE / 2, high: 60 + LEAST_RANGE / 2 };
   let low = Math.min(...notes) - PITCH_ROOM;
@@ -52,7 +52,7 @@ export function pitchRange(view: PhraseView): { readonly low: number; readonly h
 }
 
 /** A beat as bars and beats: `1.1`, `1.4`, `2.1`. */
-export function barBeat(beat: number): string {
+function barBeat(beat: number): string {
   return `${String(Math.floor(beat / BAR_BEATS) + 1)}.${String((beat % BAR_BEATS) + 1)}`;
 }
 
@@ -164,7 +164,7 @@ export function PhrasePicture({
         </>
       )}
       {/* ⛔ What went in: faint, hollow, behind. */}
-      <g data-part="in" className="wavelyne-look-phrase" data-testid={`${id}-in-notes`}>
+      <g data-part="in" data-testid={`${id}-in-notes`}>
         {view.played.map((note, at) => {
           const drawn = bar(note);
           return (
@@ -179,7 +179,7 @@ export function PhrasePicture({
         })}
       </g>
       {/* ⛔ What came out: lit, each note as strongly as it was struck. */}
-      <g data-part="out" className="wavelyne-look-phrase" data-testid={`${id}-out-notes`}>
+      <g data-part="out" data-testid={`${id}-out-notes`}>
         {view.answered.map((note, at) => {
           const drawn = bar(note);
           return (

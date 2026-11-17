@@ -27,8 +27,8 @@
     },
     {
       "path": "dark/hardware.json",
-      "bytes": 2558,
-      "sha256": "c655d89544e41ce0b4706847f81b04c8b778f1544262f57ac44fea706125c061"
+      "bytes": 4087,
+      "sha256": "fd63bf3d3b35ee0f0c64ef48fb6233eeed03c71c0498bc304ae80380bf66fd96"
     },
     {
       "path": "dark/knob_atlas.webp",
@@ -44,6 +44,76 @@
       "path": "dark/knob_shadow.webp",
       "bytes": 5134,
       "sha256": "133eacde49cb8a7e4385320b31ae672d0c10abb00ea31d38f6bf26961141ba66"
+    },
+    {
+      "path": "dark/meter_bezel.webp",
+      "bytes": 8678,
+      "sha256": "a2c5164368b1ce28952f9425e80c2beb33514472c226d5be401709abdb11d58d"
+    },
+    {
+      "path": "dark/meter_cell_off_green.webp",
+      "bytes": 210,
+      "sha256": "65f3da2a400fe974f9965e22c8f0e4d54294a93f67c5bf08e69fc704a695c87a"
+    },
+    {
+      "path": "dark/meter_cell_off_green_across.webp",
+      "bytes": 188,
+      "sha256": "5b800b23fcf7a21a47ae5f2c6e5fa6ddad5b8df4a323d39d86d73e68f344543c"
+    },
+    {
+      "path": "dark/meter_cell_off_red.webp",
+      "bytes": 204,
+      "sha256": "cffe545b8d50a6f5b07fc935ce5738cf3e9c3bf794412309c0bb153b3d38d603"
+    },
+    {
+      "path": "dark/meter_cell_off_red_across.webp",
+      "bytes": 200,
+      "sha256": "d0faad4f3417eea6c63c9fead9994d57e44876228593a6c4f07d1d7da9883bb1"
+    },
+    {
+      "path": "dark/meter_cell_off_yellow.webp",
+      "bytes": 222,
+      "sha256": "8cf50e89c0d9d97e19965a09c49ad0e44718e70f4aac255e02469f22979d7042"
+    },
+    {
+      "path": "dark/meter_cell_off_yellow_across.webp",
+      "bytes": 194,
+      "sha256": "e922e90a12aa8269d917910746269ee6604f113f750a6786533026aa5ce8a73b"
+    },
+    {
+      "path": "dark/meter_cell_on_green.webp",
+      "bytes": 456,
+      "sha256": "8d95b52d3b17fefc343635fde2c7bb4db9a14c156cc7257127e8912d4f8fe266"
+    },
+    {
+      "path": "dark/meter_cell_on_green_across.webp",
+      "bytes": 422,
+      "sha256": "7c2479a8244f90bb7758f0e66baa714cf78b6583b73176e73e742c5ada58ecdb"
+    },
+    {
+      "path": "dark/meter_cell_on_red.webp",
+      "bytes": 430,
+      "sha256": "b3ab3be581ff02ece8e2f5c7fe2f45b6d1af98163df4502b3d6af13834824b7c"
+    },
+    {
+      "path": "dark/meter_cell_on_red_across.webp",
+      "bytes": 414,
+      "sha256": "4d233394e56dc18ee303749f1b3f47b389f3858e8ce7f7db024c0fca7b5161bf"
+    },
+    {
+      "path": "dark/meter_cell_on_yellow.webp",
+      "bytes": 458,
+      "sha256": "895cca8474bbdfa20995c8994eac9a35e57cb2169c506d6e9c088c88cf8d1ce2"
+    },
+    {
+      "path": "dark/meter_cell_on_yellow_across.webp",
+      "bytes": 424,
+      "sha256": "a5f4c01fc9f43e33b9aa0f5fc7abe56096630d904a8325bbfa4ba131bb1fb22d"
+    },
+    {
+      "path": "dark/meter_glass.webp",
+      "bytes": 502,
+      "sha256": "5650e80deef31a51bfc4d61ed909b794d8ede7229d5ad17ae32c10c27aea22f1"
     },
     {
       "path": "dark/slider_thumb.webp",
@@ -97,8 +167,8 @@
     },
     {
       "path": "light/hardware.json",
-      "bytes": 2559,
-      "sha256": "fe0f82fe402f18e0977ce14642437962a40e3e07e12bf52b218af54bc867a7b1"
+      "bytes": 4088,
+      "sha256": "2196c52860a58235a35e48b976245500fe6e580d5ce14e8418d9ba52afec4aac"
     },
     {
       "path": "light/knob_atlas.webp",
@@ -114,6 +184,76 @@
       "path": "light/knob_shadow.webp",
       "bytes": 5134,
       "sha256": "133eacde49cb8a7e4385320b31ae672d0c10abb00ea31d38f6bf26961141ba66"
+    },
+    {
+      "path": "light/meter_bezel.webp",
+      "bytes": 10222,
+      "sha256": "ab4a1b78052bedee973d670b946a8ec1bfa34d354669be3df995c9f9ace66074"
+    },
+    {
+      "path": "light/meter_cell_off_green.webp",
+      "bytes": 210,
+      "sha256": "65f3da2a400fe974f9965e22c8f0e4d54294a93f67c5bf08e69fc704a695c87a"
+    },
+    {
+      "path": "light/meter_cell_off_green_across.webp",
+      "bytes": 188,
+      "sha256": "5b800b23fcf7a21a47ae5f2c6e5fa6ddad5b8df4a323d39d86d73e68f344543c"
+    },
+    {
+      "path": "light/meter_cell_off_red.webp",
+      "bytes": 204,
+      "sha256": "cffe545b8d50a6f5b07fc935ce5738cf3e9c3bf794412309c0bb153b3d38d603"
+    },
+    {
+      "path": "light/meter_cell_off_red_across.webp",
+      "bytes": 200,
+      "sha256": "d0faad4f3417eea6c63c9fead9994d57e44876228593a6c4f07d1d7da9883bb1"
+    },
+    {
+      "path": "light/meter_cell_off_yellow.webp",
+      "bytes": 222,
+      "sha256": "8cf50e89c0d9d97e19965a09c49ad0e44718e70f4aac255e02469f22979d7042"
+    },
+    {
+      "path": "light/meter_cell_off_yellow_across.webp",
+      "bytes": 194,
+      "sha256": "e922e90a12aa8269d917910746269ee6604f113f750a6786533026aa5ce8a73b"
+    },
+    {
+      "path": "light/meter_cell_on_green.webp",
+      "bytes": 456,
+      "sha256": "8d95b52d3b17fefc343635fde2c7bb4db9a14c156cc7257127e8912d4f8fe266"
+    },
+    {
+      "path": "light/meter_cell_on_green_across.webp",
+      "bytes": 422,
+      "sha256": "7c2479a8244f90bb7758f0e66baa714cf78b6583b73176e73e742c5ada58ecdb"
+    },
+    {
+      "path": "light/meter_cell_on_red.webp",
+      "bytes": 430,
+      "sha256": "b3ab3be581ff02ece8e2f5c7fe2f45b6d1af98163df4502b3d6af13834824b7c"
+    },
+    {
+      "path": "light/meter_cell_on_red_across.webp",
+      "bytes": 414,
+      "sha256": "4d233394e56dc18ee303749f1b3f47b389f3858e8ce7f7db024c0fca7b5161bf"
+    },
+    {
+      "path": "light/meter_cell_on_yellow.webp",
+      "bytes": 458,
+      "sha256": "895cca8474bbdfa20995c8994eac9a35e57cb2169c506d6e9c088c88cf8d1ce2"
+    },
+    {
+      "path": "light/meter_cell_on_yellow_across.webp",
+      "bytes": 424,
+      "sha256": "a5f4c01fc9f43e33b9aa0f5fc7abe56096630d904a8325bbfa4ba131bb1fb22d"
+    },
+    {
+      "path": "light/meter_glass.webp",
+      "bytes": 502,
+      "sha256": "5650e80deef31a51bfc4d61ed909b794d8ede7229d5ad17ae32c10c27aea22f1"
     },
     {
       "path": "light/slider_thumb.webp",
