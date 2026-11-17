@@ -3416,9 +3416,12 @@ async function performanceMeter(win, ears) {
   await win.getByTestId('settings-tab-appearance').click();
   const toggle = win.getByTestId('settings-perf-meter');
   const was = await toggle.getAttribute('aria-checked');
+  // ⚠ A change in Settings is kept by Apply (Settings' bar, 2026-11-17).
   await toggle.click();
+  await win.getByTestId('settings-apply').click();
   const hidden = await shows(win.getByTestId('perf-meter'), 'detached', 5000);
   await toggle.click();
+  await win.getByTestId('settings-apply').click();
   const back = await shows(win.getByTestId('perf-meter'), 'attached', 5000);
   await win.keyboard.press('Escape');
   await shows(win.getByTestId('settings'), 'detached', 5000);

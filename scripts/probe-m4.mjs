@@ -377,7 +377,8 @@ async function main() {
     await win.getByTestId('settings-tab-general').click();
     const skip = win.getByTestId('settings-skip-splash');
     if ((await skip.getAttribute('aria-checked')) !== 'true') await skip.click();
-    await win.keyboard.press('Escape');
+    // ⚠ OK saves it: Escape is Cancel (Settings' bar, 2026-11-17).
+    await win.getByTestId('settings-ok').click();
     await win.getByTestId('settings').waitFor({ state: 'detached', timeout: 5000 });
     await closePanel(win, 'sheets');
 

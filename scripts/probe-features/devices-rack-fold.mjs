@@ -341,6 +341,38 @@ try {
         members.length === 2 && members.includes(first?.id) && members.includes(second?.id),
         JSON.stringify(members),
       );
+      // ⛔ Drawn Ableton's way: one frame round its cards, its header across the top.
+      const id = grouped?.groups[0]?.id;
+      const frame = shown.getByTestId(`device-group-frame-${String(id)}`);
+      await shown
+        .waitForSelector(`[data-testid="device-group-frame-${String(id)}"]`, { timeout: 10_000 })
+        .catch(() => null);
+      const framed = await frame
+        .evaluate(
+          (box, ids) => {
+            const bar = box.querySelector('.wavelyne-device-groupbar');
+            const row = box.querySelector('.wavelyne-device-grouprow');
+            const inside = ids.every((each) =>
+              row?.contains(box.ownerDocument.querySelector(`[data-testid="device-card-${each}"]`)),
+            );
+            const barBox = bar?.getBoundingClientRect();
+            const rowBox = row?.getBoundingClientRect();
+            return {
+              inside,
+              barOnTop:
+                barBox !== undefined && rowBox !== undefined && barBox.bottom <= rowBox.top + 1,
+              barAcross:
+                barBox !== undefined && rowBox !== undefined && barBox.width >= rowBox.width - 2,
+            };
+          },
+          [first?.id, second?.id],
+        )
+        .catch(() => null);
+      check(
+        '⛔ the group is one frame round its cards, its header across the top',
+        framed?.inside === true && framed.barOnTop && framed.barAcross,
+        JSON.stringify(framed),
+      );
       await invoke(win, 'project_undo').catch(() => {});
     }
 
