@@ -21,7 +21,7 @@ because it is the one a reader would trust. Corrected 2026-09-17.
 
 | Asset | Source | Rights |
 |---|---|---|
-| `images/icon-main.png` — the application icon | **Generated with ChatGPT**, supplied by Mike Weaver, 2026-09-10 | Owner-supplied. See the note below on what that means for ownership. It is the icon everywhere: the app, the installers, the favicons and the docs site |
+| `images/icon-main.png` — the application icon | **Generated with ChatGPT**, supplied by Mike Weaver: Freally Handscore's icon (its `images/freally-icon.png`), Wavelyne's since 2026-11-17 (*"change my icon to Freally Handscore's for Freally Wavelyne so that we can do the hand thing"*); before that, its own of 2026-09-10 | Owner-supplied. See the note below on what that means for ownership. It is the icon everywhere: the app, the installers, the favicons, the docs site and the intro's still |
 | `images/freally-logo-gif.gif` — the splash animation | **Generated with ChatGPT**, supplied 2026-09-17 | Owner-supplied. Played twice on the splash window; see `src/splash/Splash.tsx` |
 | `images/freally-logo-gif-2.gif` — the status strip mark | **Generated with ChatGPT**, supplied 2026-09-17 | Owner-supplied. Loops in the status bar for the session |
 | The Wavelyne wordmark and the panel icon set | In-house — drawn from the design tokens by arithmetic, in `scripts/` | Owner. ⛔ Nothing traced, no icon-pack glyph, no font |

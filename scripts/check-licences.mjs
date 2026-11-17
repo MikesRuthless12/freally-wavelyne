@@ -519,7 +519,8 @@ const OWNER_ASSETS = [
     authors: ['Mike Weaver'],
     url: 'images/icon-main.png',
     note:
-      'Owner-supplied, generated with ChatGPT. Usable commercially; copyright ' +
+      'Owner-supplied, generated with ChatGPT: Freally Handscore’s icon, ' +
+      'Wavelyne’s since 2026-11-17. Usable commercially; copyright ' +
       'ownership is unlikely and trademark is the protection that applies. ' +
       'See ATTRIBUTION.md.',
   },

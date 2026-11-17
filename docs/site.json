@@ -2,6 +2,7 @@
   "product": "wavelyne",
   "name": "Freally Wavelyne",
   "icon": "wavelyne-icon.png",
+  "iconVersion": "2026-11-17",
   "pages": ["index", "features", "documentation", "changelog"],
   "changelog": "../CHANGELOG.md",
   "ladder": "ladder.json",
