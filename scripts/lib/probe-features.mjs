@@ -177,9 +177,9 @@ export const FEATURE_PROBES = [
     file: 'hardware-meters.mjs',
     ids: ['shell.hardware.meters'],
     task: 'TASK-679K',
-    what: "Every meter is a ladder of the set's rendered LEDs: the mixer's (dark at rest, lit while a track plays), the ladder beside a look display, an older face's bar meter across; the set's layers shipped and loading",
+    what: "Every meter is a ladder of the set's rendered LEDs: the mixer's (dark at rest, lit while a track plays), the ladder beside a look display, an older face's bar meter across; the set's layers shipped and loading; and the kit's lamp the set's rendered one, dark stopped and lit playing",
     runs: [['run']],
-    ran: '2026-11-17',
+    ran: null,
   },
   {
     file: 'devices-own-frame.mjs',

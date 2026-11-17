@@ -8,7 +8,8 @@
 //   tile, green to yellow to red by its band) while a track plays, and dark again after;
 // - the look's ladder beside a display: its cells are the set's LEDs, lit while the device plays;
 // - an older face's bar meter (Wavelyne Tape's level in): a strip of the set's LEDs across,
-//   lit to the level's share, its figure beside it.
+//   lit to the level's share, its figure beside it;
+// - the kit's lamp (the transport's state): the set's rendered lamp, dark stopped, lit playing.
 //
 // ⚠ Written 2026-11-16 and not yet run on a release build (the owner's order that day: code
 // now, one release pass at the phase's end). Its first run is its own check too.
@@ -36,7 +37,22 @@ const LAYERS = [
   'meter_cell_off_green',
   'meter_cell_on_red',
   'meter_cell_on_green_across',
+  'lamp_off',
+  'lamp_on',
+  'lamp_warn',
+  'lamp_stop',
 ];
+
+/** Which of the set's lamp tiles the transport's state lamp wears (`off`, `on`…), or what it wears. */
+const transportLamp = (win) =>
+  win.evaluate(() => {
+    const lamp = globalThis.document.querySelector(
+      '[data-testid="transport-state"] .wavelyne-kit-led',
+    );
+    if (lamp === null) return null;
+    const image = globalThis.getComputedStyle(lamp, '::before').backgroundImage;
+    return /lamp_(off|on|warn|stop)\.webp/.exec(image)?.[1] ?? image;
+  });
 
 if (wavelyneIsRunning()) throw new Error('an Wavelyne is open');
 mkdirSync(OUT, { recursive: true });
@@ -173,6 +189,26 @@ try {
     20_000,
   );
   check('…and dark again when it stops', after.on === 0, `${String(after.on)} lit`);
+
+  // ── The kit's lamp: the set's rendered one (TASK-679K, after the meter) ───────────────────
+  const unlit = await poll(
+    () => transportLamp(win),
+    (tile) => tile !== null,
+    10_000,
+  );
+  check(
+    "the transport's state lamp wears the set's tile: dark, stopped",
+    unlit === 'off',
+    String(unlit),
+  );
+  await play(win);
+  const lit = await poll(
+    () => transportLamp(win),
+    (tile) => tile === 'on',
+    10_000,
+  );
+  check('…lit while it plays', lit === 'on', String(lit));
+  await stop(win);
 
   // ── The look's ladder, and an older face's bar meter ─────────────────────────────────────
   {

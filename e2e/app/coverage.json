@@ -3986,7 +3986,7 @@
     },
     {
       "id": "shell.hardware.meters",
-      "name": "Every level meter is a ladder of the fleet set's rendered LEDs (Freally/blender/fader.py's meter, synced by art:fader): the mixer's 24 LEDs and its clip light, the ladder beside every look display, and the older faces' bar meters as strips across; dark lenses keep their zone's tint, lit ones burn, green to yellow from -12 dBFS to red from -3; the level is the engine's and its figure stands beside it",
+      "name": "Every level meter is a ladder of the fleet set's rendered LEDs (Freally/blender/fader.py's meter, synced by art:fader): the mixer's 24 LEDs and its clip light, the ladder beside every look display, and the older faces' bar meters as strips across; dark lenses keep their zone's tint, lit ones burn, green to yellow from -12 dBFS to red from -3; the level is the engine's and its figure stands beside it; and the kit's state lamp (every LED word, the tabs) is the set's rendered lamp, smoked when off, lit green, amber or red",
       "specs": [],
       "tasks": ["TASK-679K"]
     },
