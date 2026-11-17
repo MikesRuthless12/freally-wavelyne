@@ -88,18 +88,32 @@ const play = async (win) => {
 };
 const stop = (win) => invoke(win, 'transport_stop').catch(() => {});
 
-/** The mixer's LEDs, read off the page: how many, how many wear the set's tile, how many lit. */
-const mixerLeds = (win) =>
-  win.evaluate(() => {
-    const leds = [...globalThis.document.querySelectorAll('.wavelyne-meter-led')];
-    const art = leds.map((led) => globalThis.getComputedStyle(led).backgroundImage);
-    return {
-      count: leds.length,
-      tiled: art.filter((image) => /meter_cell_(on|off)_(green|yellow|red)\.webp/.test(image))
-        .length,
-      on: art.filter((image) => /meter_cell_on_/.test(image)).length,
-    };
-  });
+/**
+ * The mixer's LEDs, read off every window the app has (the mixer may be a window of its own): how
+ * many, how many wear the set's tile, how many are lit.
+ */
+const mixerLeds = async (win) => {
+  const out = { count: 0, tiled: 0, on: 0 };
+  for (const page of win.context().pages()) {
+    const read = await page
+      .evaluate(() => {
+        const leds = [...globalThis.document.querySelectorAll('.wavelyne-meter-led')];
+        const art = leds.map((led) => globalThis.getComputedStyle(led).backgroundImage);
+        return {
+          count: leds.length,
+          tiled: art.filter((image) => /meter_cell_(on|off)_(green|yellow|red)\.webp/.test(image))
+            .length,
+          on: art.filter((image) => /meter_cell_on_/.test(image)).length,
+        };
+      })
+      .catch(() => null);
+    if (read === null) continue;
+    out.count += read.count;
+    out.tiled += read.tiled;
+    out.on += read.on;
+  }
+  return out;
+};
 
 const app = await driveShippedApp(PORT, {
   exe: shippedExe(),

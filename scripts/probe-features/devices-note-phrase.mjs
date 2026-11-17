@@ -130,7 +130,11 @@ try {
         '…and the phrase that went in',
         (await picture.locator('[data-part="in"] rect').count()) === 7,
       );
-      check('its panel opens', await panelOpened(page, card.id, 'arpeggiator'));
+      const opened = await panelOpened(page, card.id, 'arpeggiator');
+      check('its panel opens', opened);
+      if (!opened) {
+        await page.screenshot({ path: join(OUT, 'panel-not-open.png') }).catch(() => {});
+      }
       const face = page.getByTestId('arpeggiator-picture');
       check('…its face draws the picture large', await shows(face, 'visible', 15_000));
       const ruler = await face

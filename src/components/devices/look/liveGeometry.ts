@@ -12,10 +12,12 @@ import type { FaceEntry } from '../../../lib/faceBridge';
 import { COLUMNS, LEVEL_FLOOR_DB, TRACE_SECONDS, columnsOf, dbfs } from '../liveReadings';
 
 import type { Point } from './geometry';
-import { areaTo, lineThrough } from './shapeGeometry';
+import { QUIET_LEVEL, areaTo, lineThrough } from './shapeGeometry';
 
 /** ⚠ The least the reduction scale reaches, dB: a device that takes 2 dB is not drawn as all of it. */
 export const REDUCTION_LEAST_DB = 12;
+/** Less taken off than this, dB, is nothing taken. */
+const NOTHING_TAKEN_DB = 0.05;
 /** ⚠ The most it reaches: past this the trace sits on the foot (the figure still says how much). */
 export const REDUCTION_MOST_DB = 48;
 
@@ -78,6 +80,12 @@ export function reductionTrace(
   const went: Point[] = [];
   columns.forEach((column, at) => {
     if (column === null) return;
+    // ⛔ **Silence is not a sound** (found by the release pass of 2026-11-17: at rest the engine
+    // still reads its blocks, and the trace drew a flat line at 0 dB with a dot on it, a sound
+    // where there was none). A column with nothing coming in and nothing taken off is left out;
+    // a release's tail, still taking off after the sound has gone, is drawn.
+    const heard = column.levelIn > QUIET_LEVEL || column.reductionDb > NOTHING_TAKEN_DB;
+    if (!heard) return;
     const x = x0 + at * step;
     if (Number.isFinite(column.reductionDb)) taken.push({ x, y: yOf(column.reductionDb) });
     const level = dbfs(column.levelIn);

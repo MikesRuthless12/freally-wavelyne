@@ -115,6 +115,39 @@ describe('⛔ a reduction’s geometry says only what the engine measured', () =
       expect(Number.isFinite(figure)).toBe(true);
     }
   });
+  it('⛔ at rest, silence draws nothing: no line at 0 dB, no dot; a release tail still draws', () => {
+    // ⚠ Found by the release pass of 2026-11-17: the engine reads its blocks at rest, and the
+    // trace drew a flat line at 0 dB with a dot on it, a sound where there was none.
+    const silent = Array.from({ length: 8 }, () => block(0, 0));
+    const rest = reductionTrace(silent, 48_000, 36, 750, 8, 72);
+    expect(rest.line).toBe('');
+    expect(rest.area).toBe('');
+    expect(rest.level).toBe('');
+    expect(rest.now).toBeNull();
+    // ⚠ The sound gone, the device still letting go: what it takes off is still drawn.
+    const tail = reductionTrace(
+      [block(0.5, 6), block(0.5, 6), block(0, 4), block(0, 2), block(0, 0), block(0, 0)],
+      48_000,
+      36,
+      750,
+      8,
+      72,
+    );
+    expect(tail.line).not.toBe('');
+    // ⚠ …and stops where it stopped taking off: the same history still taking 1 dB at its end
+    // runs further right, to the newest column.
+    const holding = reductionTrace(
+      [block(0.5, 6), block(0.5, 6), block(0, 4), block(0, 2), block(0, 1), block(0, 1)],
+      48_000,
+      36,
+      750,
+      8,
+      72,
+    );
+    const rightmost = (d: string) => Math.max(...figures(d).filter((_, at) => at % 2 === 0));
+    expect(rightmost(holding.line)).toBeCloseTo(36 + 750, 3);
+    expect(rightmost(tail.line)).toBeLessThan(rightmost(holding.line) - 1);
+  });
 });
 
 describe('⛔ a stereo field’s geometry', () => {

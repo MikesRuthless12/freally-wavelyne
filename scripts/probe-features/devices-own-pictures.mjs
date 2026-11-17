@@ -80,6 +80,39 @@ const play = async (win) => {
 };
 const stop = (win) => invoke(win, 'transport_stop').catch(() => {});
 
+/**
+ * ⚠ Whether a `filter` lights nothing: no drop-shadow, or every drop-shadow's colour fully
+ * transparent, however the engine writes it (`transparent`, `rgba(…, 0)`, or WebView2's
+ * `color(srgb r g b / 0)` for a `color-mix` with none of the colour in it).
+ */
+const unlit = (filter) => {
+  if (filter === null || filter === undefined || !filter.includes('drop-shadow')) return true;
+  const colours = filter.match(/(rgba?\([^)]*\)|color\([^)]*\)|transparent)/g) ?? [];
+  return (
+    colours.length > 0 &&
+    colours.every(
+      (colour) =>
+        colour === 'transparent' ||
+        /,\s*0(\.0+)?\)$/.test(colour) ||
+        /\/\s*0(\.0+)?\)$/.test(colour),
+    )
+  );
+};
+
+/**
+ * ⚠ The theme reached `page` too: the faces are in the Editor's own window, which takes a theme
+ * the main window was given a moment later (found by the release pass of 2026-11-17: a face read
+ * at once still wore the dark theme's glow).
+ */
+const themed = (page, theme) =>
+  page
+    .waitForFunction(
+      (wanted) => globalThis.document.documentElement.getAttribute('data-theme') === wanted,
+      theme,
+      { timeout: 10_000 },
+    )
+    .catch(() => {});
+
 /** What `face`'s pictures are drawn with, read off the page. */
 const penOf = (page, face, windows, line) =>
   page.evaluate(
@@ -145,9 +178,13 @@ try {
     {
       type: 'wavetable',
       face: 'face-wavetable',
-      windows: '.wavelyne-wt-view',
-      line: '.wavelyne-wt-view-line[data-lit="true"]',
+      // ⚠ Its Motion page's pictures: each envelope's and LFO's own window and lit line.
+      windows: '.wavelyne-wt-line',
+      line: '.wavelyne-wt-line-path',
       instrument: true,
+      // ⚠ Its measured shapes (the envelopes and LFOs) are on its Motion page; its table's
+      // ridges are opaque, each hiding the ones behind it, by design.
+      section: 'wt-sections-motion',
     },
   ];
   for (const each of faces) {
@@ -161,8 +198,15 @@ try {
     const open = page !== null && (await panelOpened(page, card.id, each.type));
     check(`${each.type}: its face opens`, open);
     if (!open) continue;
+    if (each.section !== undefined) {
+      await page
+        .getByTestId(each.section)
+        .click({ timeout: 10_000 })
+        .catch(() => {});
+    }
     for (const theme of ['dark', 'light']) {
       await setTheme(win, theme);
+      await themed(page, theme);
       await play(win);
       const pen = await poll(
         () => penOf(page, each.face, each.windows, each.line),
@@ -184,7 +228,7 @@ try {
       const dark = theme === 'dark';
       check(
         `${each.type} (${theme}): its lit line ${dark ? 'glows' : 'does not glow'}`,
-        dark ? glows : !glows || /transparent|rgba\([^)]*,\s*0\)/.test(pen?.glow ?? ''),
+        dark ? glows : unlit(pen?.glow),
         String(pen?.glow ?? null),
       );
       await stop(win);

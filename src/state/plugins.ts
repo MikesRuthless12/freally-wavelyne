@@ -549,27 +549,51 @@ export function landParamChanged(device: string, answer: ParamChanged): void {
   if (useRack.getState().panelFor === device) {
     useRack.setState({ panel: answer.panel ?? undefined });
   }
-  // ⛔ TASK-679C: **the card's preset mark kept in step** — the answer's panel says which
-  // factory preset the device wears and whether it was edited (the project's own record,
-  // `wavelyne_app::factory::worn`), and the rack is not read again for a knob. Without this a
-  // knob turned on a CARD left its preset reading as unchanged until the next rack read.
-  if (answer.panel !== null) markCard(device, answer.panel.preset);
+  // ⛔ TASK-679C: **the card kept in step** — the answer's panel says which factory preset the
+  // device wears and whether it was edited (the project's own record,
+  // `wavelyne_app::factory::worn`), and what each control reads now; the rack is not read again
+  // for a knob. Without this a knob turned on a CARD left its preset reading as unchanged, and
+  // its picture as it was (its revision is its knobs' values), until the next rack read.
+  if (answer.panel !== null) landOnCard(device, answer.panel);
 }
 
-/** The rack's card for `device` given the preset mark `worn` says; the same rack when it has. */
-function markCard(device: string, worn: DevicePanelView['preset']): void {
+/**
+ * The rack's card for `device` given what `panel` says: the preset mark it wears and the value
+ * each of its knobs reads; the same rack when nothing changed.
+ *
+ * ⛔ **The knobs' values too** (found by the release pass of 2026-11-17, the effect-picture probe):
+ * a card's picture is asked again when its revision moves, and with its panel closed that
+ * revision is its knobs' values; a knob turned on the card reached the engine, which answered
+ * another curve, and the card went on drawing the old one.
+ */
+function landOnCard(device: string, panel: DevicePanelView): void {
   const { view } = useRack.getState();
   const at = view.cards.findIndex((card) => card.id === device);
   const card = view.cards[at];
   if (card === undefined) return;
+  const worn = panel.preset;
   // ⚠ A device that wears no factory preset keeps the name its card has (an instrument's
   // variant, a hosted plugin's own program): only the factory's mark is this answer's to say.
   const name = worn?.name ?? card.presetName;
   const edited = worn?.edited === true;
-  if (name === card.presetName && edited === (card.presetEdited === true)) return;
+  // ⚠ By id: the panel lists every control, the card a few of them.
+  const now = new Map(panel.params.map((param) => [param.id, param]));
+  let moved = false;
+  const knobs = card.knobs.map((knob) => {
+    const read = now.get(knob.param.id);
+    if (read === undefined || read.value === knob.param.value) return knob;
+    moved = true;
+    return { ...knob, param: read };
+  });
+  if (!moved && name === card.presetName && edited === (card.presetEdited === true)) return;
   const { presetEdited: _was, ...rest } = card;
   const cards = [...view.cards];
-  cards[at] = { ...rest, presetName: name, ...(edited ? { presetEdited: true } : {}) };
+  cards[at] = {
+    ...rest,
+    knobs: moved ? knobs : card.knobs,
+    presetName: name,
+    ...(edited ? { presetEdited: true } : {}),
+  };
   useRack.setState({ view: { ...view, cards } });
 }
 

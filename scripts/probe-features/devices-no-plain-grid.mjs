@@ -50,7 +50,12 @@ async function missingControls(page, type, ids) {
   const wanted = new Set(ids);
   const sweep = async () => {
     for (const id of [...wanted]) {
-      if ((await page.getByTestId(`param-${id}`).count()) > 0) wanted.delete(id);
+      // ⚠ A synced time's sync is on its dial as the link toggle (`param-<time>-sync`) while
+      // the time is free, and as its division (`param-<sync>`) once it is synced.
+      const found =
+        (await page.getByTestId(`param-${id}`).count()) > 0 ||
+        (await page.locator(`[data-testid^="param-"][data-testid$="-${id}"]`).count()) > 0;
+      if (found) wanted.delete(id);
     }
   };
   const units = async () => {
@@ -120,7 +125,8 @@ try {
     { type: 'utility', track: audio, family: 'utility', pictured: true },
     { type: 'program_eq', track: audio, family: 'tone', pictured: true },
     { type: 'drums', track: midi, family: 'instrument', pictured: true },
-    { type: 'arpeggiator', track: midi, family: 'note', pictured: false, at: 0 },
+    // ⛔ TASK-679L: a note device draws what it does to a played phrase: pictured, as all are.
+    { type: 'arpeggiator', track: midi, family: 'note', pictured: true, at: 0 },
   ];
 
   for (const each of devices) {
@@ -172,7 +178,10 @@ try {
 
     // ── A main-row knob turned reaches the device ─────────────────────────────────────────
     const main = page.getByTestId(`${each.type}-main`);
-    const knob = main.locator('[data-testid^="param-"]').first();
+    // ⚠ A knob, never the link toggle a synced time carries beside its name (`…-sync`).
+    const knob = main
+      .locator('[data-testid^="param-"]:not([data-testid$="-sync"]):not([data-testid$="-now"])')
+      .first();
     if ((await knob.count()) === 0) {
       check(`${each.type}: its main row carries a knob`, false);
     } else {

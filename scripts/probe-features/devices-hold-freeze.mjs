@@ -11,6 +11,7 @@ import { mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 import { pageOf } from '../perf-app.mjs';
+import { cardShown } from '../lib/probe-rack.mjs';
 import {
   firstRun,
   freshProfile,
@@ -18,9 +19,7 @@ import {
   openPanelCard,
   pause,
   poll,
-  selectTrack,
   shows,
-  windowOf,
 } from '../lib/probe-window.mjs';
 import { driveShippedApp, wavelyneIsRunning, shippedExe } from '../lib/shipped-app.mjs';
 
@@ -78,35 +77,12 @@ async function trackWith(win, type, name) {
   return { track: made.id, device: card.id };
 }
 
-/** Wherever the Editor is: its own window, or docked in the main one. */
-async function editorPage(win) {
-  const find = async () => {
-    const own = await windowOf(win, 'editor');
-    if (own !== null) return own.page;
-    const docked = win.getByTestId('region-editor');
-    return (await docked.count()) > 0 && (await docked.first().isVisible()) ? win : null;
-  };
-  const already = await find();
-  if (already !== null) return already;
-  for (let press = 0; press < 3; press += 1) {
-    await win
-      .getByTestId('panel-button-editor')
-      .click({ timeout: 10_000 })
-      .catch(() => {});
-    const page = await poll(find, (each) => each !== null, press === 0 ? 25_000 : 12_000);
-    if (page !== null) return page;
-  }
-  return null;
-}
-
 /** ⛔ The page drawing `device`'s face: the Editor's rack on `track`, the device's panel open. */
 async function faceOf(win, track, device) {
-  await selectTrack(win, track).catch(() => false);
-  const page = await editorPage(win);
+  // ⚠ The shared helper: it selects the track again once the Editor's window is open (a window
+  // that opened after the selection missed it, and its rack showed nothing).
+  const page = await cardShown(win, track, device);
   if (page === null) return null;
-  const tab = page.getByTestId('editor-tab-rack');
-  if (await shows(tab, 'visible', 10_000)) await tab.click({ timeout: 10_000 }).catch(() => {});
-  if (!(await shows(page.getByTestId(`device-card-${device}`), 'visible', 15_000))) return null;
   const openNow = async () => {
     const order = await page.evaluate(() =>
       [

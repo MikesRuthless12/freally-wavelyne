@@ -67,14 +67,48 @@ export async function editorPage(win) {
   return null;
 }
 
-/** The rack of `track` shown, and `device`'s card on it. Answers the page, or `null`. */
+/**
+ * `track` selected, by its header: the probes' `selectTrack`, and where that finds no ground to
+ * press, a few places on the header itself until it says it is selected. Answers whether it is.
+ */
+async function trackSelected(win, track) {
+  if ((await selectTrack(win, track).catch(() => false)) === true) return true;
+  const head = win.getByTestId(`track-header-${track}`);
+  await head.scrollIntoViewIfNeeded().catch(() => {});
+  const box = await head.boundingBox().catch(() => null);
+  if (box === null) return false;
+  for (const [x, y] of [
+    [0.5, 0.12],
+    [0.25, 0.9],
+    [0.9, 0.5],
+    [0.05, 0.5],
+  ]) {
+    await head
+      .click({ position: { x: box.width * x, y: box.height * y }, timeout: 5_000 })
+      .catch(() => {});
+    if ((await head.getAttribute('data-selected').catch(() => null)) === 'true') return true;
+  }
+  return false;
+}
+
+/**
+ * The rack of `track` shown, and `device`'s card on it. Answers the page, or `null`.
+ *
+ * ⛔ **Selected again once the Editor is open** (found by the release pass of 2026-11-17): the
+ * Editor opens as a window of its own, and a window that opens after the track was selected
+ * missed the selection, its rack saying *Select a track to see its devices*. Every probe that
+ * opened a card on a fresh profile failed there, whatever it was about.
+ */
 export async function cardShown(win, track, device) {
-  await selectTrack(win, track).catch(() => false);
+  await trackSelected(win, track);
   const page = await editorPage(win);
   if (page === null) return null;
   const tab = page.getByTestId('editor-tab-rack');
   if (await shows(tab, 'visible', 10_000)) await tab.click({ timeout: 10_000 }).catch(() => {});
-  return (await shows(page.getByTestId(`device-card-${device}`), 'visible', 15_000)) ? page : null;
+  const card = page.getByTestId(`device-card-${device}`);
+  if (await shows(card, 'visible', 5_000)) return page;
+  await trackSelected(win, track);
+  return (await shows(card, 'visible', 20_000)) ? page : null;
 }
 
 /**
@@ -83,10 +117,29 @@ export async function cardShown(win, track, device) {
  */
 export async function panelOpened(page, device, type) {
   const panel = page.getByTestId(`device-panel-${type}`);
-  if (await shows(panel, 'visible', 1_000)) return true;
-  await page
-    .getByTestId(`device-open-${device}`)
-    .click({ timeout: 10_000 })
-    .catch(() => {});
-  return shows(panel, 'visible', 15_000);
+  if (await shows(panel, 'visible', 3_000)) return true;
+  // ⛔ **A rack of more than four devices draws collapsed** (`COLLAPSE_ABOVE`), and a collapsed
+  // rack hides every card's acts, its Open with them (found by the release pass of 2026-11-17:
+  // the button was there at 0 × 0). Expanded first, as a producer does.
+  const rack = page.getByTestId('device-rack');
+  if ((await rack.getAttribute('data-collapsed').catch(() => null)) === 'true') {
+    await page
+      .getByTestId('rack-collapse')
+      .click({ timeout: 10_000 })
+      .catch(() => {});
+    await poll(
+      () => rack.getAttribute('data-collapsed').catch(() => null),
+      (state) => state !== 'true',
+      5_000,
+    );
+  }
+  // ⚠ Twice, its Open brought into view first: on a long rack (nineteen note devices) the card
+  // stands far along it.
+  const open = page.getByTestId(`device-open-${device}`);
+  for (let press = 0; press < 2; press += 1) {
+    await open.scrollIntoViewIfNeeded({ timeout: 5_000 }).catch(() => {});
+    await open.click({ timeout: 10_000 }).catch(() => {});
+    if (await shows(panel, 'visible', 15_000)) return true;
+  }
+  return false;
 }
