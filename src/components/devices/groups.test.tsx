@@ -122,6 +122,8 @@ describe('a producer-defined group in the rack', () => {
     render(<DeviceRack />);
     expect(screen.getByTestId('group-power-1').dataset.on).toBe('false');
     expect(screen.getByTestId('group-power-1').getAttribute('aria-pressed')).toBe('false');
+    // ⛔ The same light as each card's (2026-11-17): one dot means one thing in the rack.
+    expect(screen.getByTestId('group-power-1')).toHaveClass('wavelyne-lamp-toggle');
   });
 
   it('⛔ a folded group hides its DEVICES and keeps its header', () => {

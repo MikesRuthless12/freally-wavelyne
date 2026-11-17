@@ -3980,7 +3980,13 @@
     },
     {
       "id": "devices.racks.fold",
-      "name": "A collapsed rack's card is Ableton's small card: its head, its picture, its main knobs and its Open, Reload and Remove, every card one height; its Sidechain from, its latency and its notes wait for the rack to be expanded; a main knob turned on a folded card reaches the engine, Open on it shows its face with the rack still folded, Remove takes its device off",
+      "name": "Every stock device's card, collapsed, is Ableton's small card: its head, its picture, its main knobs and its Open, Reload and Remove, every card one height; its Sidechain from, its latency and its notes wait for the rack to be expanded; a main knob turned on a folded card reaches the engine, Open on it shows its face with the rack still folded, Remove takes its device off",
+      "specs": [],
+      "tasks": ["TASK-102"]
+    },
+    {
+      "id": "devices.cards.head",
+      "name": "A device card's head, Ableton's way: the hardware set's lamp is the device's switch (on its card, its group's bar and its open face), clicked to switch it off and on in the engine; beside it, where the card opens to more, the arrow that expands the card to its face (up) and retracts it (down, lit); a hosted plugin keeps its worded Open",
       "specs": [],
       "tasks": ["TASK-102"]
     },

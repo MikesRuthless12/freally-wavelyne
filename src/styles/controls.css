@@ -720,6 +720,65 @@ html[data-motion='reduce'] .wavelyne-hard-button[data-held='true'] .wavelyne-har
   scale: 0.985;
 }
 
+/* ── The light that switches a device ──────────────────────────────────────
+ * The owner, 2026-11-17: *"you should just have to click the light to turn on and off the plugin
+ * … just like Ableton's"*. The hardware set's rendered lamp (`--hw-art-lamp_*`), smoked off and
+ * lit green on, in a box as big as the hit target (§ F-35); its tile laid a lamp's eighth past
+ * the lamp each way, as the kit's lamp is (`kit.css`). Off under the pointer it gains a white
+ * ring (the fleet's toggle rule: off gray, off under the pointer white, on green); on, it is lit
+ * whatever the pointer does, and glows in the dark theme only (`--kit-lamp-glow`). */
+.wavelyne-lamp-toggle {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--hit-target-min);
+  block-size: var(--hit-target-min);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.wavelyne-lamp-toggle-lamp {
+  position: relative;
+  display: block;
+  inline-size: 14px;
+  block-size: 14px;
+  border-radius: 50%;
+}
+
+.wavelyne-lamp-toggle-lamp::before {
+  position: absolute;
+  inset: -12.5%;
+  background: var(--hw-art-lamp_off) center / 100% 100% no-repeat;
+  content: '';
+  pointer-events: none;
+}
+
+.wavelyne-lamp-toggle[aria-pressed='true'] .wavelyne-lamp-toggle-lamp::before {
+  background-image: var(--hw-art-lamp_on);
+}
+
+.wavelyne-lamp-toggle[aria-pressed='true'] .wavelyne-lamp-toggle-lamp,
+.wavelyne-lamp-toggle[aria-pressed='true']:hover:not(:disabled) .wavelyne-lamp-toggle-lamp {
+  box-shadow: var(--kit-lamp-glow);
+}
+
+.wavelyne-lamp-toggle[aria-pressed='false']:hover:not(:disabled) .wavelyne-lamp-toggle-lamp {
+  box-shadow: 0 0 0 1.5px var(--color-text);
+}
+
+.wavelyne-lamp-toggle:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+.wavelyne-lamp-toggle:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
 /* ── The toggle key (M, S, R, I) ───────────────────────────────────────────
  * The playbook's square key with an LED window, four frames in one row: off,
  * on, and each pressed. ⛔ § F-35: never under `--hit-target-min`. */

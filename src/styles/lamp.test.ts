@@ -70,3 +70,52 @@ describe('⛔ the kit’s lamp', () => {
     expect(lamp).not.toMatch(/background|border:/);
   });
 });
+
+/**
+ * ⛔ **THE LIGHT THAT SWITCHES A DEVICE IS THE SAME LAMP** — the owner, 2026-11-17: *"you should
+ * just have to click the light to turn on and off the plugin … just like Ableton's"*. A device's
+ * card, its group's bar and its open face switch it with the set's lamp (`LampToggle`).
+ */
+describe('⛔ the light that switches a device', () => {
+  const CONTROLS = readFileSync(join(__dirname, 'controls.css'), 'utf8').replace(
+    /\/\*[\s\S]*?\*\//g,
+    '',
+  );
+  /** The declarations of the rule in controls.css whose selector list is exactly `selector`. */
+  function controlRule(selector: string): string {
+    const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s*');
+    const found = new RegExp(`(?:^|})\\s*${escaped}\\s*\\{([^}]*)\\}`).exec(CONTROLS);
+    if (found === null) throw new Error(`no rule for ${selector}`);
+    return found[1] ?? '';
+  }
+
+  it('wears the set’s off tile, and its on tile when pressed', () => {
+    expect(controlRule('.wavelyne-lamp-toggle-lamp::before')).toContain('var(--hw-art-lamp_off)');
+    expect(
+      controlRule(
+        ".wavelyne-lamp-toggle[aria-pressed='true'] .wavelyne-lamp-toggle-lamp::before",
+      ),
+    ).toContain('var(--hw-art-lamp_on)');
+  });
+
+  it('⛔ is pressed anywhere in a box the hit target’s size (§ F-35), no key round it', () => {
+    const box = controlRule('.wavelyne-lamp-toggle');
+    expect(box).toMatch(/inline-size:\s*var\(--hit-target-min\)/);
+    expect(box).toMatch(/block-size:\s*var\(--hit-target-min\)/);
+    expect(box).toMatch(/background:\s*none/);
+    expect(box).toMatch(/border:\s*0/);
+  });
+
+  it('⛔ off under the pointer it is ringed white; on, it glows whatever the pointer does', () => {
+    expect(
+      controlRule(
+        ".wavelyne-lamp-toggle[aria-pressed='false']:hover:not(:disabled) .wavelyne-lamp-toggle-lamp",
+      ),
+    ).toContain('var(--color-text)');
+    expect(
+      controlRule(
+        ".wavelyne-lamp-toggle[aria-pressed='true'] .wavelyne-lamp-toggle-lamp,\n.wavelyne-lamp-toggle[aria-pressed='true']:hover:not(:disabled) .wavelyne-lamp-toggle-lamp",
+      ),
+    ).toContain('var(--kit-lamp-glow)');
+  });
+});

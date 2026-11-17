@@ -215,9 +215,9 @@ export const FEATURE_PROBES = [
   },
   {
     file: 'devices-rack-fold.mjs',
-    ids: ['devices.racks.fold'],
+    ids: ['devices.racks.fold', 'devices.cards.head'],
     task: 'TASK-102',
-    what: "A collapsed rack's card is Ableton's small card: head, picture, main knobs and acts, one height; a knob turned on it reaches the engine, its Open shows the face, its Remove takes the device off",
+    what: "Every stock device's collapsed card is Ableton's small card: head, picture, main knobs and acts, one height; its head the lamp then the arrow; the lamp switches the device, the arrow expands and retracts it, a knob turned on it reaches the engine, its Remove takes the device off",
     runs: [['run']],
     ran: null,
   },

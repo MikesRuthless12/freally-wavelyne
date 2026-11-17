@@ -89,7 +89,7 @@ import { TransientShaperFace } from './TransientShaperFace';
 import { WavetableFace } from './wavetable/WavetableFace';
 import { SAMPLERS } from './samplers';
 import { StripSuggestion } from './StripSuggestion';
-import { HardToggle } from '../hardware/HardButton';
+import { LampToggle } from '../hardware/LampToggle';
 import { IconButton, IconToggle } from '../kit/IconButton';
 import { VRule } from '../kit/Panel';
 import { useOtherTracks } from '../mixer/trackSources';
@@ -360,8 +360,9 @@ export function DeviceRack() {
                           group's own switch and never the members', so
                           switching a group off and on again gives back the one
                           device inside it the producer had bypassed. ⚠ The
-                          toggle key, as on each card: its LED is the dot. */}
-                      <HardToggle
+                          light, as on each card (2026-11-17: the set's lamp,
+                          clicked, Ableton's way). */}
+                      <LampToggle
                         on={group.enabled}
                         label={group.enabled ? t('devices.switchOff') : t('devices.switchOn')}
                         data-testid={`group-power-${group.id}`}
@@ -548,6 +549,13 @@ export function DeviceRack() {
                   // ⛔ TASK-679C: the card's picture in small and its preset menu are this
                   // track's device's; its picture is asked again as the open panel moves.
                   track={on}
+                  // ⛔ Expanded: its face open under it, or a hosted plugin's own window
+                  // open — its head's arrow points down (2026-11-17).
+                  opened={
+                    card.badge === 'STOCK'
+                      ? panel !== undefined && panelFor === card.id
+                      : openEditors.includes(card.id)
+                  }
                   {...(panel !== undefined && panelFor === card.id
                     ? { revision: revisionOf(panel.params) }
                     : {})}

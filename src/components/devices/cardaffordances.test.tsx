@@ -167,9 +167,11 @@ describe('⛔ the Bypass button is gone and the dot is the whole switch', () => 
     });
     expect(switches).toHaveLength(1);
     // ⚠ And it is the DOT — a control with no label of its own, which is what
-    // the owner asked for: *"just...the one dot on the top left"*. ⛔ Drawn as
-    // the playbook's toggle key now (owner, 2026-10-06), whose LED is the dot.
-    expect(switches[0]?.className).toContain('wavelyne-hard-toggle');
+    // the owner asked for: *"just...the one dot on the top left"*. ⛔ And the dot is
+    // the LIGHT itself now, the hardware set's rendered lamp, no key round it (the owner,
+    // 2026-11-17: *"you should just have to click the light to turn on and off the plugin
+    // … just like Ableton's"*).
+    expect(switches[0]?.className).toContain('wavelyne-lamp-toggle');
     expect(switches[0]?.textContent).toBe('');
   });
 
@@ -266,8 +268,8 @@ describe("⛔ the open panel's header carries the same one dot", () => {
         return panel.onBypass.mock.calls.length > 0;
       });
     expect(switches).toHaveLength(1);
-    // ⚠ The same toggle key as the card's, whose LED is the dot.
-    expect(switches[0]?.className).toContain('wavelyne-hard-toggle');
+    // ⚠ The same light as the card's: the set's lamp, clicked (2026-11-17).
+    expect(switches[0]?.className).toContain('wavelyne-lamp-toggle');
     expect(switches[0]?.textContent).toBe('');
   });
 
@@ -307,9 +309,16 @@ describe("⛔ the open panel's header carries the same one dot", () => {
 });
 
 describe('⛔ Open is offered only where opening shows more than the card', () => {
-  /** Is there an `Open` on this card at all? */
+  /**
+   * Is there a way in on this card at all? ⚠ A stock card's is the arrow on its head, *Expand*
+   * (2026-11-17, Ableton's way); a hosted plugin's the worded *Open* on its foot.
+   */
   function hasOpen(): boolean {
-    return within(theCard()).queryByRole('button', { name: 'Open' }) !== null;
+    const card = within(theCard());
+    return (
+      card.queryByRole('button', { name: 'Open' }) !== null ||
+      card.queryByRole('button', { name: 'Expand' }) !== null
+    );
   }
 
   it('a built stock device opens, because its panel carries the rest of it', () => {

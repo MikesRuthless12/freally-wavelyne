@@ -34,8 +34,8 @@ import type { DeviceCard as DeviceCardData } from '../../bindings/DeviceCard';
 import { dragMember, startPointerDrag, type PointerDrag } from '../../lib/pointerDrag';
 
 import { Glyph } from '../glyphs/Glyph';
-import { HardToggle } from '../hardware/HardButton';
-import { IconButton } from '../kit/IconButton';
+import { LampToggle } from '../hardware/LampToggle';
+import { IconButton, IconToggle } from '../kit/IconButton';
 import { TrackSourcePicker } from '../mixer/TrackSourcePicker';
 import type { TrackSource } from '../mixer/trackSources';
 import { CardPicture } from './look/CardParts';
@@ -173,6 +173,12 @@ interface DeviceCardProps {
    * carries (its open panel): the card's picture is asked again when it moves.
    */
   readonly revision?: string;
+  /**
+   * ⛔ **Whether the card is expanded to its face** (a stock device's panel open under it, a hosted
+   * plugin's own window open), so its head's arrow points down and is lit. The owner, 2026-11-17,
+   * with Ableton's EQ Eight: up on the small card, down on the expanded one.
+   */
+  readonly opened?: boolean;
 }
 
 /** ⛔ What the card's *Sidechain from* picker reads and writes — TASK-361H. */
@@ -204,6 +210,7 @@ export function DeviceCardView({
   sidechain,
   track,
   revision,
+  opened = false,
 }: DeviceCardProps) {
   const { t } = useTranslation();
   const stock = card.badge === 'STOCK';
@@ -289,11 +296,12 @@ export function DeviceCardView({
           else on the track moves. `aria-label` is what a screen reader reads;
           `title` is the explanation beside it (§ F-34).
 
-          ⛔⛔ **AND THE DOT IS THE TOGGLE KEY'S LED NOW** (owner, 2026-10-06:
-          Freally Flipcopy's on/off toggles all across the app). The playbook's
-          square key with its LED window, lit when the device is on — still the
-          one control, top left, with no legend of its own: the LED is the dot. */}
-        <HardToggle
+          ⛔⛔ **AND THE DOT IS THE LIGHT ITSELF NOW** (the owner, 2026-11-17: *"you
+          should just have to click the light to turn on and off the plugin … just
+          like Ableton's"*). The hardware set's rendered lamp, lit green when the
+          device is on — still the one control, top left, with no legend of its own.
+          It was the playbook's square key with an LED window (2026-10-06). */}
+        <LampToggle
           on={card.enabled}
           label={card.enabled ? t('devices.switchOff') : t('devices.switchOn')}
           data-testid={`device-power-${card.id}`}
@@ -301,6 +309,23 @@ export function DeviceCardView({
           title={t('devices.bypassWhy')}
           onClick={() => onBypass(card.id, !card.enabled)}
         />
+        {/* ⛔⛔ **THE ARROW THAT EXPANDS THE CARD, BESIDE ITS LIGHT** (the owner,
+            2026-11-17, with Ableton's EQ Eight: *"mine should be like that so that
+            you can expand and retract them"*). Up on the small card, down and lit
+            once its face is open under it; the same press retracts it. ⚠ Only
+            where opening shows more (`opensToMore`), and only on Wavelyne's own:
+            a hosted plugin's way into its own window stays the worded Open on its
+            foot, the card's width. It was an Open icon on the foot. */}
+        {stock && opensToMore(card) ? (
+          <IconToggle
+            glyph={opened ? 'retractCard' : 'expandCard'}
+            size="sm"
+            label={opened ? t('devices.collapse') : t('devices.expand')}
+            on={opened}
+            testId={`device-open-${card.id}`}
+            onChange={() => onOpenEditor(card.id)}
+          />
+        ) : null}
         {/* ⛔ Untranslated: "VST3" and "CLAP" are names of formats, not English
             words. A localised badge would be a different name for one thing in
             eighteen catalogues. ⚠ TASK-679C: a stock card's badge sits on its foot,
@@ -559,26 +584,17 @@ export function DeviceCardView({
                   device you cannot expand should not carry the label at all —
                   *"it should only have the 'Open' there if you can expand it to
                   a bigger view"*. A greyed button is still a label. */}
-                {opensToMore(card) ? (
-                  card.badge === 'STOCK' ? (
-                    <IconButton
-                      glyph="open"
-                      size="sm"
-                      label={t('devices.open')}
-                      testId={`device-open-${card.id}`}
-                      onClick={() => onOpenEditor(card.id)}
-                    />
-                  ) : (
-                    <button
-                      type="button"
-                      className="wavelyne-textbutton"
-                      data-testid={`device-open-${card.id}`}
-                      onClick={() => onOpenEditor(card.id)}
-                    >
-                      <Glyph name="open" size={16} />
-                      {t('devices.open')}
-                    </button>
-                  )
+                {/* ⚠ A stock device's Open is the arrow on its head now (2026-11-17). */}
+                {opensToMore(card) && !stock ? (
+                  <button
+                    type="button"
+                    className="wavelyne-textbutton"
+                    data-testid={`device-open-${card.id}`}
+                    onClick={() => onOpenEditor(card.id)}
+                  >
+                    <Glyph name="open" size={16} />
+                    {t('devices.open')}
+                  </button>
                 ) : null}
                 <IconButton
                   glyph="refresh"

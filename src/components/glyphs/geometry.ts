@@ -1770,6 +1770,34 @@ export const GLYPHS = {
       ],
     },
   ],
+  /**
+   * Expand a device's card to its face: an arrow up (the owner, 2026-11-17, with Ableton's EQ
+   * Eight: the small card's up arrow beside its light). ⚠ No ring of its own: the cap it sits on
+   * is the ring, and two ringed arrows share their silhouette at 16 px.
+   */
+  expandCard: [
+    { kind: 'line', x1: 12, y1: 20, x2: 12, y2: 5 },
+    {
+      kind: 'polyline',
+      points: [
+        [5.5, 11.5],
+        [12, 5],
+        [18.5, 11.5],
+      ],
+    },
+  ],
+  /** Retract it to its card: the arrow down (the expanded card's). */
+  retractCard: [
+    { kind: 'line', x1: 12, y1: 4, x2: 12, y2: 19 },
+    {
+      kind: 'polyline',
+      points: [
+        [5.5, 12.5],
+        [12, 19],
+        [18.5, 12.5],
+      ],
+    },
+  ],
   /** Group: two devices held in one bracket. */
   group: [
     {

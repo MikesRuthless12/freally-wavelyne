@@ -44,6 +44,8 @@ const ART = new Set([
   'wavelyne-hard-button',
   // M, S, R, I and every LED key: the rendered key's lit LED, and its letter
   'wavelyne-hard-toggle',
+  // a device's switch: the set's rendered lamp, lit green (2026-11-17, `lamp.test.ts`)
+  'wavelyne-lamp-toggle',
   // the meter's clip latch: a red light, because 0 dBFS is what it measures
   'wavelyne-meter-clip',
 ]);
