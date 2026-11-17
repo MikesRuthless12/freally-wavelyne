@@ -763,6 +763,45 @@
   border-radius: var(--radius-control);
 }
 
+/*
+ * ⛔⛔ **A GROUP, ABLETON'S WAY** (the owner, 2026-11-17: *"i need to group the same way as
+ * Ableton"*): one frame round its cards, its header across the top, as an Ableton rack holds its
+ * devices. ⚠ The header was a box of its own beside the first card (drawn when the chain ran down
+ * the panel), and read as an empty card. The frame takes the chain's row like a card does, the
+ * domain's heading before it.
+ */
+.wavelyne-device-groupframe {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.wavelyne-device-groupbox {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--color-surface-2) 55%, transparent);
+}
+
+.wavelyne-device-groupbox > .wavelyne-device-groupbar {
+  margin: 0 0 var(--space-1);
+  border-color: transparent;
+}
+
+.wavelyne-device-grouprow {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 /* ⚠ **A switched-off group says so on the whole header**, not only on its dot
    — the run below it is silent, and one small hollow circle is a thin way to
    say that about five devices. */
