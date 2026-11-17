@@ -282,11 +282,13 @@ describe('the ▾ and its detail', () => {
       await Promise.resolve();
     });
     for (const id of ['perf-graph-audio', 'perf-graph-cpu', 'perf-graph-ram']) {
-      expect(screen.getByTestId(id).querySelectorAll('polyline').length, id).toBeGreaterThan(0);
+      expect(screen.getByTestId(id).querySelectorAll('.plot-line').length, id).toBeGreaterThan(0);
     }
     // ⚠ The audio's mean is two runs either side of the second with no device.
     expect(
-      screen.getByTestId('perf-graph-audio').querySelectorAll('polyline[data-series="first"]'),
+      screen
+        .getByTestId('perf-graph-audio')
+        .querySelectorAll('svg [data-series="first"] .plot-line'),
     ).toHaveLength(2);
   });
 
@@ -378,5 +380,24 @@ describe('the ▾ and its detail', () => {
       await Promise.resolve();
     });
     expect(callBackend).toHaveBeenCalledWith('perf_detail', { open: false });
+  });
+});
+
+describe('⛔ the detail’s graphs, in the fleet’s pen (TASK-679I)', () => {
+  it('⛔ draws the mean lit over a fill of light and the peak dotted, in the plot kit’s parts', async () => {
+    render(<PerfMeter />);
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('perf-open'));
+      await Promise.resolve();
+    });
+    const graph = screen.getByTestId('perf-graph-cpu');
+    expect(graph.querySelectorAll('polyline')).toHaveLength(0);
+    const mean = graph.querySelector('svg [data-series="first"]');
+    expect(mean?.querySelector('.plot-fill')).not.toBeNull();
+    expect(mean?.querySelector('.plot-line')).not.toBeNull();
+    const peak = graph.querySelector('svg [data-series="second"]');
+    expect(peak?.querySelector('.plot-line[data-kind="dotted"]')).not.toBeNull();
+    // ⚠ The light's gradients, defined in the plot.
+    expect(graph.querySelector('linearGradient')).not.toBeNull();
   });
 });
