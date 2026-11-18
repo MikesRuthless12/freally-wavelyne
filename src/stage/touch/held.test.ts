@@ -33,14 +33,19 @@ beforeAll(async () => {
 const BPM = 120;
 const MS = msPerTick(BPM);
 
-function press(tick: number, len: number, valve: number): TouchEvent {
+function press(
+  tick: number,
+  len: number,
+  valve: number,
+  hand: 'left' | 'right' = 'right',
+): TouchEvent {
   return {
     noteId: tick,
     startTick: tick,
     lenTicks: len,
     pitch: 60,
     vel: 100,
-    hand: 'right',
+    hand,
     finger: valve + 1,
     part: `valve_${valve}`,
     action: 'press',
@@ -74,31 +79,35 @@ describe('⛔ a held instrument (TASK-959)', () => {
     expect(mid).toBeLessThan(0.5);
   });
 
-  it('on the real trumpet: the pressed valves down, their fingers’ pads on their buttons', async () => {
-    const layer = new TouchLayer();
-    const model = await layer.load('trumpet');
-    // A note on the first and third valves.
-    layer.setSong(plan([press(0, 960, 1), press(0, 960, 3)]), BPM);
-    const up = model.held!.presses.get('valve_2')!.node.position.y;
-    layer.update(200);
-    layer.poseHands(drivers);
-    model.root.updateMatrixWorld(true);
-    const v1 = model.held!.presses.get('valve_1')!;
-    expect(v1.base.y - v1.node.position.y).toBeCloseTo(PRESS.travel, 6);
-    expect(model.held!.presses.get('valve_2')!.node.position.y).toBe(up);
-    for (const [finger, valve] of [
-      ['index', 1],
-      ['ring', 3],
-    ] as const) {
-      const button = model
-        .held!.presses.get(`valve_${valve}`)!
-        .contact.getWorldPosition(new THREE.Vector3());
-      const chain = drivers.right.rig.fingers[finger as Finger];
-      chain.bones[2].updateWorldMatrix(true, false);
-      const pad = chain.pad.clone().applyMatrix4(chain.bones[2].matrixWorld);
-      expect(pad.distanceTo(button), `${finger} on valve ${valve}`).toBeLessThan(0.012);
-    }
-  });
+  it.each(['trumpet', 'tuba', 'frenchhorn'] as const)(
+    'on the real %s: the pressed valves down, their fingers’ pads on their buttons',
+    async (id) => {
+      const layer = new TouchLayer();
+      const model = await layer.load(id);
+      const side = id === 'frenchhorn' ? 'left' : 'right';
+      // A note on the first and third valves.
+      layer.setSong(plan([press(0, 960, 1, side), press(0, 960, 3, side)]), BPM);
+      const up = model.held!.presses.get('valve_2')!.node.position.y;
+      layer.update(200);
+      layer.poseHands(drivers);
+      model.root.updateMatrixWorld(true);
+      const v1 = model.held!.presses.get('valve_1')!;
+      expect(v1.base.y - v1.node.position.y).toBeCloseTo(PRESS.travel, 6);
+      expect(model.held!.presses.get('valve_2')!.node.position.y).toBe(up);
+      for (const [finger, valve] of [
+        ['index', 1],
+        ['ring', 3],
+      ] as const) {
+        const button = model
+          .held!.presses.get(`valve_${valve}`)!
+          .contact.getWorldPosition(new THREE.Vector3());
+        const chain = drivers[side].rig.fingers[finger as Finger];
+        chain.bones[2].updateWorldMatrix(true, false);
+        const pad = chain.pad.clone().applyMatrix4(chain.bones[2].matrixWorld);
+        expect(pad.distanceTo(button), `${finger} on valve ${valve}`).toBeLessThan(0.012);
+      }
+    },
+  );
 
   it('on the real trombone: the slide out to the note’s position, the right hand with it', async () => {
     const layer = new TouchLayer();

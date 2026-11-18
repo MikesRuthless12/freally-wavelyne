@@ -21,6 +21,11 @@ export const SLIDE_TRAVEL = 0.53;
 const GLIDE_MS = 90;
 /** How high a finger hovers over the part it presses next (m). */
 const HOVER = 0.007;
+/** How far over its valves a valve hand's relaxed fingertips sit (m): a little curl to press. */
+const OVER_VALVES = 0.012;
+
+/** The finger on each valve: the index on the first, the middle on the second, the ring on the third. */
+const VALVE_FINGERS: readonly Finger[] = ['index', 'middle', 'ring'];
 
 const SIDES: Record<Side, 'L' | 'R'> = { left: 'L', right: 'R' };
 
@@ -33,6 +38,8 @@ export interface HeldModel {
   presses: Map<string, { node: THREE.Object3D; base: THREE.Vector3; contact: THREE.Object3D }>;
   /** A trombone's slide, where it rests (first position). */
   slide: { node: THREE.Object3D; base: THREE.Vector3 } | null;
+  /** ⛔ The hand on the valves: the one whose wrist the model sets nearest them. */
+  valveSide: Side | null;
 }
 
 /** The held parts under `root`, or none (an instrument not held). */
@@ -55,7 +62,58 @@ export function heldOf(root: THREE.Object3D): HeldModel | null {
   });
   const slideNode = root.getObjectByName('slide');
   const slide = slideNode ? { node: slideNode, base: slideNode.position.clone() } : null;
-  return { frames, rests, presses, slide };
+  // The valve hand: the frame nearest the valves' middle.
+  let valveSide: Side | null = null;
+  if (presses.size) {
+    root.updateMatrixWorld(true);
+    const middle = new THREE.Vector3();
+    for (const { contact } of presses.values()) middle.add(contact.getWorldPosition(scratch));
+    middle.divideScalar(presses.size);
+    let best = Infinity;
+    for (const side of ['left', 'right'] as const) {
+      const frame = frames[side];
+      if (!frame) continue;
+      const d = frame.getWorldPosition(scratch).distanceTo(middle);
+      if (d < best) {
+        best = d;
+        valveSide = side;
+      }
+    }
+  }
+  return { frames, rests, presses, slide, valveSide };
+}
+
+/** Each valve hand's wrist, worked out once per hand (its size is the rig's). */
+const wrists = new WeakMap<HandDriver, Map<HeldModel, THREE.Vector3>>();
+
+/**
+ * ⛔ Where the valve hand's wrist sits (TASK-959): turned as the model turns it, and placed so each
+ * finger's relaxed tip lies just over its own valve — the index over the first, the middle the
+ * second, the ring the third — as the pads place a hand over the pads it plays (`pads/pose.ts`).
+ */
+function valveWrist(model: HeldModel, drive: HandDriver, turn: THREE.Quaternion): THREE.Vector3 {
+  let known = wrists.get(drive);
+  if (!known) {
+    known = new Map();
+    wrists.set(drive, known);
+  }
+  const cached = known.get(model);
+  if (cached) return cached;
+  const sum = new THREE.Vector3();
+  let count = 0;
+  VALVE_FINGERS.forEach((finger, i) => {
+    const press = model.presses.get(`valve_${i + 1}`);
+    if (!press) return;
+    // The button where it rests, up: the press's own travel taken back out.
+    const button = press.contact.getWorldPosition(new THREE.Vector3());
+    button.y += press.base.y - press.node.position.y;
+    const tip = drive.fingers[finger].relaxed.clone().applyQuaternion(turn);
+    sum.add(button.sub(tip).add(new THREE.Vector3(0, OVER_VALVES, 0)));
+    count += 1;
+  });
+  const wrist = count ? sum.divideScalar(count) : new THREE.Vector3();
+  known.set(model, wrist);
+  return wrist;
 }
 
 /** One press: a part, the finger on it, from when to when (ms on the song's clock). */
@@ -177,9 +235,11 @@ export function poseHeld(
     const drive = drivers[side];
     const { rig } = drive;
     frame.updateWorldMatrix(true, false);
-    frame.getWorldPosition(rig.root.position);
     frame.getWorldQuaternion(frameQ);
     rig.root.quaternion.copy(frameQ).multiply(drive.rest);
+    if (side === model.valveSide)
+      rig.root.position.copy(valveWrist(model, drive, rig.root.quaternion));
+    else frame.getWorldPosition(rig.root.position);
     rig.root.updateMatrixWorld(true);
     for (const finger of FINGERS) {
       const now = song && t !== null ? pressing(song, side, finger, t) : null;

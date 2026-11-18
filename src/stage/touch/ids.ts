@@ -6,7 +6,7 @@
 /** The mallets (TASK-956), in the picker's order. */
 export const MALLET_MODELS = ['marimba', 'xylophone', 'vibraphone', 'glockenspiel'] as const;
 /** The brass (TASK-959), in the picker's order. */
-export const BRASS_MODELS = ['trumpet', 'trombone'] as const;
+export const BRASS_MODELS = ['trumpet', 'trombone', 'frenchhorn', 'tuba'] as const;
 export type TouchModelId = (typeof MALLET_MODELS)[number] | (typeof BRASS_MODELS)[number];
 
 /** Every touched model the stage has. */
@@ -27,4 +27,6 @@ export const TOUCH_NAMES: Readonly<Record<TouchModelId, string>> = {
   glockenspiel: 'Glockenspiel',
   trumpet: 'Trumpet',
   trombone: 'Trombone',
+  frenchhorn: 'French Horn',
+  tuba: 'Tuba',
 };

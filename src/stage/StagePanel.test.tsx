@@ -377,6 +377,8 @@ describe('⛔ the stage panel (TASK-372)', () => {
       'Glockenspiel',
       'Trumpet',
       'Trombone',
+      'French Horn',
+      'Tuba',
       'Guitar',
       'Nylon Guitar',
       'Electric Guitar',
@@ -395,7 +397,7 @@ describe('⛔ the stage panel (TASK-372)', () => {
       ...Array<string>(3).fill('Organs'),
       'Synths',
       ...Array<string>(4).fill('Mallets'),
-      ...Array<string>(2).fill('Brass'),
+      ...Array<string>(4).fill('Brass'),
       ...Array<string>(6).fill('Guitars'),
       ...Array<string>(3).fill('Basses'),
     ]);

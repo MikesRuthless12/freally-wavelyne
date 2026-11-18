@@ -44,8 +44,8 @@ describe('⛔ the stage’s models and studios (TASK-371)', () => {
     ]);
     const lit = Object.entries(studios.files).map(([file, entry]) => [`public/env/${file}`, entry]);
     // ⛔ The stage's first sixteen (TASK-371), then Phase M14.2's: the synth (TASK-951) and the
-    // keys family's nine (TASK-952), the mallets' four (TASK-956), the brass's first two (TASK-959).
-    expect(named).toHaveLength(32);
+    // keys family's nine (TASK-952), the mallets' four (TASK-956), the brass's four (TASK-959).
+    expect(named).toHaveLength(34);
     expect(lit).toHaveLength(2);
     for (const [path, entry] of [...named, ...lit] as [string, Manifest[string]][]) {
       const bytes = read(path);

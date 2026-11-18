@@ -92,8 +92,8 @@ describe('⛔⛔ the stage under the frozen prototype (TASK-371)', () => {
         .map((file) => file.slice(0, -'.glb'.length));
       expect(onDisk.sort()).toEqual([...MODELS].sort());
       // The stage's first sixteen (TASK-371), the synth and the keys family's nine (TASK-951, 952),
-      // the mallets' four (TASK-956), the trumpet and the trombone (TASK-959).
-      expect(MODELS).toHaveLength(32);
+      // the mallets' four (TASK-956), the brass's four (TASK-959).
+      expect(MODELS).toHaveLength(34);
       for (const id of MODELS) {
         const root = await original(id);
         expect(root.children.length, id).toBeGreaterThan(0);
