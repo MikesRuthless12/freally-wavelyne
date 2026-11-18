@@ -112,6 +112,7 @@ export function forgetLibraries(): void {
 export function filterPresets(
   entries: readonly FactoryEntry[],
   query: string,
+  wordFor: (tag: string) => string = (tag) => tag,
 ): readonly FactoryEntry[] {
   const words = query
     .toLowerCase()
@@ -119,7 +120,9 @@ export function filterPresets(
     .filter((word) => word !== '');
   if (words.length === 0) return entries;
   return entries.filter((entry) => {
-    const said = [entry.name, ...entry.tags].join(' ').toLowerCase();
+    // ⛔ A tag found by its word in the producer's language and by the library's English one
+    // (TASK-679C, note 5): a producer types what the menu shows, or what everyone calls it.
+    const said = [entry.name, ...entry.tags, ...entry.tags.map(wordFor)].join(' ').toLowerCase();
     return words.every((word) => said.includes(word));
   });
 }

@@ -26,6 +26,7 @@ import { sayRefusalsWith } from '../lib/refusal';
 import { DEFAULT_LOCALE, LOCALE_CODES, directionOf } from './locales';
 import english from './locales/en.json';
 import englishScore from './score/en.json';
+import englishTags from './tags/en.json';
 
 /** One namespace's catalogues, as a lazy `import.meta.glob` hands them over. */
 type Loaders = Record<string, () => Promise<{ default: Record<string, unknown> }>>;
@@ -109,6 +110,27 @@ const SCORE_LOADERS: Readonly<Record<string, Loaders[string]>> = {
 };
 everyLocale(SCORE_LOADERS, 'score');
 
+/**
+ * ⛔ **THE PRESET TAGS: THE `tags` NAMESPACE** — TASK-679C (the owner's fifth note on the look
+ * samples, 2026-11-15: *the preset tags are untranslated*). Each factory tag worded in every
+ * language, keyed by the English tag the libraries write, which stays the tag's id (a category,
+ * the search). Loaded exactly as the catalogues above are.
+ */
+const TAGS_LOADERS: Readonly<Record<string, Loaders[string]>> = {
+  ...byLocale(
+    import.meta.glob<{ default: Record<string, unknown> }>(['./tags/*.json', '!./tags/en.json']),
+  ),
+  [DEFAULT_LOCALE]: () => Promise.resolve({ default: englishTags }),
+};
+everyLocale(TAGS_LOADERS, 'tags');
+
+/** Each namespace's loaders. */
+const NAMESPACES: Readonly<Record<string, Readonly<Record<string, Loaders[string]>>>> = {
+  translation: LOADERS,
+  score: SCORE_LOADERS,
+  tags: TAGS_LOADERS,
+};
+
 /** ⛔ The locales each namespace can load — the score namespace's glob is checked like the first. */
 export const CATALOGUE_CODES: readonly string[] = Object.keys(LOADERS);
 export const SCORE_CATALOGUE_CODES: readonly string[] = Object.keys(SCORE_LOADERS);
@@ -122,7 +144,7 @@ const chunks: BackendModule = {
   type: 'backend',
   init: () => undefined,
   read(language, namespace, done) {
-    const load = (namespace === 'score' ? SCORE_LOADERS : LOADERS)[language];
+    const load = NAMESPACES[namespace]?.[language];
     if (load === undefined) {
       done(new Error(`no ${namespace} catalogue for ${language}`), false);
       return;
@@ -140,7 +162,7 @@ const chunks: BackendModule = {
 
 /** ⚠ English, the fallback, is the one language in the bundle. */
 const resources = {
-  [DEFAULT_LOCALE]: { translation: english, score: englishScore },
+  [DEFAULT_LOCALE]: { translation: english, score: englishScore, tags: englishTags },
 };
 
 /**
@@ -185,8 +207,8 @@ void i18n
     resources,
     // ⛔ TASK-679D: English bundled, the rest through `chunks` when chosen.
     partialBundledLanguages: true,
-    // ⚠ Both namespaces named, `translation` the default (TASK-354).
-    ns: ['translation', 'score'],
+    // ⚠ Every namespace named, `translation` the default (TASK-354; `tags`, TASK-679C).
+    ns: ['translation', 'score', 'tags'],
     defaultNS: 'translation',
     lng: initialLocale(),
     fallbackLng: DEFAULT_LOCALE,
