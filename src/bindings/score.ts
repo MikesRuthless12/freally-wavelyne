@@ -746,7 +746,7 @@ export type ImportMix = { hash: string, ext: string, offsetSeconds: number, bpm:
  * Every instrument the stage can show. `v1.0.0` = the pianos, the guitars and
  * the bass guitars; later families add variants.
  */
-export type InstrumentId = { "piano": PianoModel } | "guitar" | "nylonGuitar" | "electricGuitar" | "mutedGuitar" | "pluckBass" | "slapBass" | "uprightBass" | "overdrivenGuitar" | "distortionGuitar" | { "mallets": MalletModel } | { "brass": BrassModel } | { "winds": WindModel } | { "reeds": ReedModel } | { "handDrum": HandDrumModel };
+export type InstrumentId = { "piano": PianoModel } | "guitar" | "nylonGuitar" | "electricGuitar" | "mutedGuitar" | "pluckBass" | "slapBass" | "uprightBass" | "overdrivenGuitar" | "distortionGuitar" | { "mallets": MalletModel } | { "brass": BrassModel } | { "winds": WindModel } | { "reeds": ReedModel } | { "handDrum": HandDrumModel } | { "strung": StrungModel };
 
 /**
  * A part's instrument when it is one of the producer's own: which, and its state.
@@ -1907,6 +1907,11 @@ notes?: Array<number>,
  * strum's strings 8–25 ms apart) — the one timing the sound, the stage and the drag share.
  */
 offsets?: Array<number>, };
+
+/**
+ * ⛔ The other strings, each its own model.
+ */
+export type StrungModel = "ukulele" | "mandolin" | "banjo" | "dulcimer" | "sitar" | "koto" | "harp" | "violin" | "viola" | "cello" | "doubleBass" | "erhu";
 
 /**
  * A style the producer searched, by id.

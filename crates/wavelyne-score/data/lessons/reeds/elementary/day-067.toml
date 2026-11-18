@@ -1,0 +1,77 @@
+day = 67
+title = "The harmonica: the scale"
+minutes = 20
+gate = "u14-scale-b"
+
+[[step]]
+kind = "read"
+text = """
+Today: the scale, rising and falling, with four beats to a bar. Play every note the same length and the same strength, so the scale sounds like one smooth line.
+
+This unit: The harmonica. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: sit on the front of the chair, the accordion on your left thigh, its straps snug on both shoulders.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u14-scale-a"
+view = "side"
+text = "Watch the scale once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u14-scale-a"
+text = "Now you: the scale, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u14-scale-a"
+text = "With the click: the scale, steady and even."
+
+[[step]]
+kind = "break"
+text = "Put the instrument down, let your arms hang and shake your hands out loosely."
+
+[[step]]
+kind = "read"
+text = """
+Next, Greensleeves. Keep your body loose; tension slows the hands.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u14-scale-b"
+text = "Greensleeves, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u14-scale-b"
+text = "One take from start to finish: Greensleeves, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-063/u13-thirds-b"
+text = "Warm up again: Danny Boy (Londonderry Air)."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u14-scale-a"
+tempo = 90
+meter = [4, 4]
+click = "all"
+right = "E4 q, F#4 q, G4 q, A4 q | B4 q, C5 q, D5 q, E5 q | D5 q, C5 q, B4 q, A4 q | G4 q, F#4 q, E4 q, r q"
+check = { window = 80 }
+
+[[exercise]]
+id = "u14-scale-b"
+tempo = 84
+meter = [4, 4]
+click = "all"
+classic = "greensleeves"
+bars = [1, 8]
+hands = "both"
+check = { window = 80 }

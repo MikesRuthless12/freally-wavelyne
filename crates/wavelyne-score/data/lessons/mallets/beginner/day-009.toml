@@ -1,0 +1,77 @@
+day = 9
+title = "Alternating hands: the chord's notes"
+minutes = 20
+gate = "u02-arpeggio-b"
+
+[[step]]
+kind = "read"
+text = """
+Today: the arpeggio, the notes of the key's home chord one after another. They are the backbone of the melodies in this key.
+
+This unit: Alternating hands. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: stand facing the middle of the instrument, feet apart, close enough that your forearms reach the bars with the elbows a little bent.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u02-arpeggio-a"
+view = "front"
+text = "Watch the arpeggio once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u02-arpeggio-a"
+text = "Now you: the arpeggio, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u02-arpeggio-a"
+text = "With the click: the arpeggio, steady and even."
+
+[[step]]
+kind = "break"
+text = "Put the instrument down, let your arms hang and shake your hands out loosely."
+
+[[step]]
+kind = "read"
+text = """
+Next, Ode to Joy. Listen to it once in your head before you play.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u02-arpeggio-b"
+text = "Ode to Joy, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u02-arpeggio-b"
+text = "One take from start to finish: Ode to Joy, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-003/u01-thirds-b"
+text = "Warm up again: Twinkle, Twinkle, Little Star."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u02-arpeggio-a"
+tempo = 62
+meter = [4, 4]
+click = "all"
+right = "C4 q, E4 q, G4 q, C5 q | G4 q, E4 q, C4 q, C4 q"
+check = { window = 120 }
+
+[[exercise]]
+id = "u02-arpeggio-b"
+tempo = 56
+meter = [4, 4]
+click = "all"
+classic = "ode-to-joy"
+bars = [1, 8]
+hands = "right"
+check = { window = 120 }

@@ -9,7 +9,7 @@ export const MALLET_MODELS = [
   'xylophone',
   'vibraphone',
   'glockenspiel',
-  // ⛔ TASK-957: the rest of the tuned percussion.
+  // ⛔ TASK-956: the rest of the tuned percussion.
   'tubularbells',
   'timpani',
   'steelpan',
@@ -50,7 +50,23 @@ export const HAND_MODELS = [
   'handpan',
   'perctable',
 ] as const;
+/** The other strings (TASK-954, TASK-955, TASK-957), in the picker's order. */
+export const STRUNG_MODELS = [
+  'ukulele',
+  'mandolin',
+  'banjo',
+  'dulcimer',
+  'sitar',
+  'koto',
+  'harp',
+  'violin',
+  'viola',
+  'cello',
+  'doublebass',
+  'erhu',
+] as const;
 export type TouchModelId =
+  | (typeof STRUNG_MODELS)[number]
   | (typeof MALLET_MODELS)[number]
   | (typeof BRASS_MODELS)[number]
   | (typeof WIND_MODELS)[number]
@@ -110,6 +126,7 @@ export const TOUCH_MODELS: readonly TouchModelId[] = [
   ...WIND_MODELS,
   ...REED_MODELS,
   ...HAND_MODELS,
+  ...STRUNG_MODELS,
 ];
 
 /** Whether a stand's model (`StageStand.model`) is one the stage has. */
@@ -159,4 +176,16 @@ export const TOUCH_NAMES: Readonly<Record<TouchModelId, string>> = {
   framedrum: 'Frame Drum',
   handpan: 'Handpan',
   perctable: 'Percussion Table',
+  ukulele: 'Ukulele',
+  mandolin: 'Mandolin',
+  banjo: 'Banjo',
+  dulcimer: 'Dulcimer',
+  sitar: 'Sitar',
+  koto: 'Koto',
+  harp: 'Harp',
+  violin: 'Violin',
+  viola: 'Viola',
+  cello: 'Cello',
+  doublebass: 'Double Bass',
+  erhu: 'Erhu',
 };

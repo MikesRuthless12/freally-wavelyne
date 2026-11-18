@@ -271,7 +271,7 @@ describe('⛔⛔ the producer’s project parked, and swapped back (TASK-400’s
     expect(useLessons.getState().course?.course).toBe('bass');
   });
 
-  it('names the fifteen courses in the map’s order', () => {
+  it('names the twenty-four courses in the map’s order', () => {
     expect([...COURSES]).toEqual([
       'piano',
       'reading',
@@ -288,6 +288,15 @@ describe('⛔⛔ the producer’s project parked, and swapped back (TASK-400’s
       'guitar',
       'classicalguitar',
       'bass',
+      'keys',
+      'reeds',
+      'folkstrings',
+      'harp',
+      'mallets',
+      'bowed',
+      'woodwinds',
+      'brass',
+      'handpercussion',
     ]);
   });
 });

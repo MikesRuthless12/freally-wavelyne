@@ -1,0 +1,75 @@
+day = 111
+title = "F major"
+minutes = 20
+gate = "u23-intro-b"
+
+[[step]]
+kind = "read"
+text = """
+B flat with a low first finger on the A string.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u23-intro-a"
+view = "front"
+text = "Watch long tones once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u23-intro-a"
+text = "Now you: long tones, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u23-intro-a"
+text = "With the click: long tones, steady and even."
+
+[[step]]
+kind = "break"
+text = "Let your hands fall into your lap and relax every finger, one at a time."
+
+[[step]]
+kind = "read"
+text = """
+Next, Hot Cross Buns. Count the first bar aloud before you begin.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u23-intro-b"
+text = "Hot Cross Buns, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u23-intro-b"
+text = "One take from start to finish: Hot Cross Buns, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-108/u22-thirds-b"
+text = "Warm up again: Hot Cross Buns."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u23-intro-a"
+tempo = 100
+meter = [4, 4]
+click = "all"
+right = "F4 w | A4 w | C5 w | F4 w"
+check = { window = 80 }
+
+[[exercise]]
+id = "u23-intro-b"
+tempo = 94
+meter = [4, 4]
+click = "all"
+classic = "hot-cross-buns"
+bars = [1, 4]
+hands = "right"
+check = { window = 80 }

@@ -1,0 +1,77 @@
+day = 53
+title = "The clarinet: steps and skips"
+minutes = 20
+gate = "u11-thirds-b"
+
+[[step]]
+kind = "read"
+text = """
+Today: thirds. Skipping a note asks the hands to know where they are going before they move: look ahead to the next note while you play this one.
+
+This unit: The clarinet. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: stand or sit tall, shoulders relaxed.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u11-thirds-a"
+view = "front"
+text = "Watch thirds once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u11-thirds-a"
+text = "Now you: thirds, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u11-thirds-a"
+text = "With the click: thirds, steady and even."
+
+[[step]]
+kind = "break"
+text = "Let your hands fall into your lap and relax every finger, one at a time."
+
+[[step]]
+kind = "read"
+text = """
+Next, Shenandoah. Keep the pulse steady even where the notes are hard.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u11-thirds-b"
+text = "Shenandoah, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u11-thirds-b"
+text = "One take from start to finish: Shenandoah, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-048/u10-thirds-b"
+text = "Warm up again: Away in a Manger."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u11-thirds-a"
+tempo = 84
+meter = [4, 4]
+click = "all"
+right = "G4 e, B4 e, A4 e, C5 e, B4 e, D5 e, C5 e, E5 e | D5 e, F#5 e, E5 e, G5 e, G5 e, D5 e, B4 e, G4 e"
+check = { window = 80 }
+
+[[exercise]]
+id = "u11-thirds-b"
+tempo = 78
+meter = [4, 4]
+click = "all"
+classic = "shenandoah"
+bars = [1, 8]
+hands = "right"
+check = { window = 80 }

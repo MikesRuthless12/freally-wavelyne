@@ -1,0 +1,73 @@
+day = 26
+title = "A melody on one string"
+minutes = 20
+gate = "u06-intro-b"
+
+[[step]]
+kind = "read"
+text = """
+Play a tune on the A string alone, each note its fret: the fretting hand moves, the plucking hand stays.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u06-intro-a"
+view = "front"
+text = "Watch long tones once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u06-intro-a"
+text = "Now you: long tones, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u06-intro-a"
+text = "With the click: long tones, steady and even."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders back three times, and breathe out slowly."
+
+[[step]]
+kind = "read"
+text = """
+Next, the chords. Let the last note ring its full length.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u06-intro-b"
+text = "the chords, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u06-intro-b"
+text = "One take from start to finish: the chords, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-023/u05-thirds-b"
+text = "Warm up again: Aura Lea."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u06-intro-a"
+tempo = 70
+meter = [4, 4]
+click = "all"
+right = "C4 w | E4 w | G4 w | C4 w"
+check = { window = 120 }
+
+[[exercise]]
+id = "u06-intro-b"
+tempo = 64
+meter = [4, 4]
+click = "all"
+right = "C4+E4+G4 w | F4+A4+C5 w | G4+B4+D5 w | C4+E4+G4 w"
+check = { window = 120 }

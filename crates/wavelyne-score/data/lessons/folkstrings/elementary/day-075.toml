@@ -1,0 +1,77 @@
+day = 75
+title = "Hammer-ons and pull-offs: putting it together"
+minutes = 20
+gate = "u15-perform-b"
+
+[[step]]
+kind = "read"
+text = """
+Today puts the unit together: five notes to warm up, then O Christmas Tree from start to finish, as a performance.
+
+This unit: Hammer-ons and pull-offs. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: sit upright, the ukulele against your body, its neck rising a little to your left.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u15-perform-a"
+view = "front"
+text = "Watch five notes once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u15-perform-a"
+text = "Now you: five notes, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u15-perform-a"
+text = "With the click: five notes, steady and even."
+
+[[step]]
+kind = "break"
+text = "Take three slow breaths, in through the nose and out through the mouth."
+
+[[step]]
+kind = "read"
+text = """
+Next, O Christmas Tree. Keep the pulse steady even where the notes are hard.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u15-perform-b"
+text = "O Christmas Tree, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u15-perform-b"
+text = "One take from start to finish: O Christmas Tree, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-073/u15-thirds-b"
+text = "Warm up again: Waltzing Matilda."
+
+[[step]]
+kind = "read"
+text = """
+That completes the unit: Hammer-ons and pull-offs. Tomorrow a new idea begins.
+"""
+
+[[exercise]]
+id = "u15-perform-a"
+tempo = 88
+meter = [4, 4]
+click = "all"
+right = "A4 q, B4 q, C5 q, D5 q | E5 q, D5 q, C5 q, B4 q | A4 q, r h."
+check = { window = 80 }
+
+[[exercise]]
+id = "u15-perform-b"
+tempo = 82
+meter = [4, 4]
+click = "all"
+classic = "o-christmas-tree"
+bars = [1, 8]
+hands = "right"
+check = { window = 80 }

@@ -1,0 +1,84 @@
+day = 1
+title = "The right hand on the keyboard"
+minutes = 20
+gate = "u01-intro-b"
+
+[[step]]
+kind = "read"
+text = """
+Welcome to the free reeds: the accordion, the bandoneon, the melodica and the harmonica. Each sounds when air passes a small metal reed — pushed by bellows on the accordion and the bandoneon, by your breath on the melodica and the harmonica. This course starts on the piano accordion: the right hand plays a keyboard, the left hand buttons, and the bellows give the breath.
+
+The stage shows both hands and the bellows moving. Watch them first, then play along.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Sit on the front of the chair, the accordion on your left thigh, its straps snug on both shoulders. The keyboard lies against your right side, the bass buttons under your left hand's strap. Keep the bellows moving steadily: a steady bellows is a steady tone.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The accordion's keyboard runs down your right side, the low keys at the top. Rest the thumb on middle C and a finger on each key up to G, as at a piano turned on its side.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u01-intro-a"
+view = "side"
+text = "Watch long tones once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u01-intro-a"
+text = "Now you: long tones, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u01-intro-a"
+text = "With the click: long tones, steady and even."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders back three times, and breathe out slowly."
+
+[[step]]
+kind = "read"
+text = """
+Next, Hot Cross Buns. Notice where the phrase rises and where it comes to rest.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u01-intro-b"
+text = "Hot Cross Buns, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u01-intro-b"
+text = "One take from start to finish: Hot Cross Buns, without stopping."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u01-intro-a"
+tempo = 60
+meter = [4, 4]
+click = "all"
+right = "C4 w | E4 w | G4 w | C4 w"
+check = { window = 120 }
+
+[[exercise]]
+id = "u01-intro-b"
+tempo = 56
+meter = [4, 4]
+click = "all"
+classic = "hot-cross-buns"
+bars = [1, 4]
+hands = "both"
+check = { window = 120 }

@@ -1,4 +1,4 @@
-//! ⛔ **The kalimba's thumbs** (Phase M14.2, TASK-957): seventeen tines in C, the lowest in the
+//! ⛔ **The kalimba's thumbs** (Phase M14.2, TASK-956): seventeen tines in C, the lowest in the
 //! middle and the rest outward a side at a time — D on the left, E on the right, F on the left …
 //! — each pressed and let go by its side's thumb (`wkey_t<midi>`). A note off the tines (a sharp)
 //! is unplayed; two at once are a thumb each when they lie on both sides.

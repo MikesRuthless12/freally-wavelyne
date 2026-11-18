@@ -18,7 +18,7 @@ import { BridgeRefusal } from '../lib/ipc';
 import { mockLessons } from './ipc-mock-lessons';
 
 describe('the lessons’ stand-in', () => {
-  it('holds a map for each of the fifteen courses, each listing the fifteen', async () => {
+  it('holds a map for each of the twenty-four courses, each listing them all', async () => {
     const bridge = mockLessons();
     for (const id of COURSES) {
       const map = await bridge.invoke<CourseView>('lessons_course', { course: id });

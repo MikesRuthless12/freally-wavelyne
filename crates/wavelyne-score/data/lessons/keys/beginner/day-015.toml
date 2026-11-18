@@ -1,0 +1,78 @@
+day = 15
+title = "Hands together, and holding notes: putting it together"
+minutes = 20
+gate = "u03-perform-b"
+
+[[step]]
+kind = "read"
+text = """
+Today puts the unit together: five notes to warm up, then Oh! Susanna from start to finish, as a performance.
+
+This unit: Hands together, and holding notes. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: sit at the middle of the keyboard, upright, your forearms level with the keys and your elbows a little in front of your body.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u03-perform-a"
+view = "top"
+text = "Watch five notes once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u03-perform-a"
+text = "Now you: five notes, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u03-perform-a"
+text = "With the click: five notes, steady and even."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes on something far away for a moment, then stretch your fingers wide."
+
+[[step]]
+kind = "read"
+text = """
+Next, Oh! Susanna. Count the first bar aloud before you begin.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u03-perform-b"
+text = "Oh! Susanna, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u03-perform-b"
+text = "One take from start to finish: Oh! Susanna, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-013/u03-thirds-b"
+text = "Warm up again: Row, Row, Row Your Boat."
+
+[[step]]
+kind = "read"
+text = """
+That completes the unit: Hands together, and holding notes. Tomorrow a new idea begins.
+"""
+
+[[exercise]]
+id = "u03-perform-a"
+tempo = 64
+meter = [4, 4]
+click = "all"
+right = "C4 q, D4 q, E4 q, F4 q | G4 q, F4 q, E4 q, D4 q | C4 q, r h."
+left = "C3 h, G3 h | F3 h, C4 h | G3 h, D4 h | C3 h, G3 h"
+check = { window = 120 }
+
+[[exercise]]
+id = "u03-perform-b"
+tempo = 58
+meter = [4, 4]
+click = "all"
+classic = "oh-susanna"
+bars = [1, 8]
+hands = "both"
+check = { window = 120 }

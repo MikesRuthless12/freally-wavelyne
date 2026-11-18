@@ -1,0 +1,75 @@
+day = 141
+title = "Ensemble roles"
+minutes = 20
+gate = "u29-intro-b"
+
+[[step]]
+kind = "read"
+text = """
+One plays the bass on the marimba's low bars, another the melody above.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u29-intro-a"
+view = "front"
+text = "Watch long tones once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u29-intro-a"
+text = "Now you: long tones, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u29-intro-a"
+text = "With the click: long tones, steady and even."
+
+[[step]]
+kind = "break"
+text = "Take three slow breaths, in through the nose and out through the mouth."
+
+[[step]]
+kind = "read"
+text = """
+Next, Jingle Bells. Notice where the phrase rises and where it comes to rest.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u29-intro-b"
+text = "Jingle Bells, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u29-intro-b"
+text = "One take from start to finish: Jingle Bells, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-138/u28-thirds-b"
+text = "Warm up again: Jingle Bells."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u29-intro-a"
+tempo = 100
+meter = [4, 4]
+click = "all"
+right = "E4 w | G4 w | B4 w | E4 w"
+check = { window = 80 }
+
+[[exercise]]
+id = "u29-intro-b"
+tempo = 94
+meter = [4, 4]
+click = "all"
+classic = "jingle-bells"
+bars = [1, 8]
+hands = "right"
+check = { window = 80 }

@@ -153,6 +153,15 @@ Every course is a folder: `core/data/lessons/<course>/<section>/day-NNN.toml`, D
 | Drum Kit | `drumkit` | beginner 1–30, elementary 31–150 |
 | Guitar (contemporary) | `guitar` | beginner 1–30, elementary 31–150 |
 | Classical Guitar | `classicalguitar` | beginner 1–30, elementary 31–150 |
+| Keys & Organ | `keys` | beginner 1–30, elementary 31–150 |
+| Accordion & Harmonica | `reeds` | beginner 1–30, elementary 31–150 |
+| Folk Strings | `folkstrings` | beginner 1–30, elementary 31–150 |
+| Harp | `harp` | beginner 1–30, elementary 31–150 |
+| Mallets & Tuned Percussion | `mallets` | beginner 1–30, elementary 31–150 |
+| Bowed Strings | `bowed` | beginner 1–30, elementary 31–150 |
+| Woodwinds | `woodwinds` | beginner 1–30, elementary 31–150 |
+| Brass | `brass` | beginner 1–30, elementary 31–150 |
+| Hand Percussion | `handpercussion` | beginner 1–30, elementary 31–150 |
 
 A review step's `item` (`day-NNN/<id>`) names an earlier Day **of the same course**.
 

@@ -1,0 +1,77 @@
+day = 39
+title = "F major: the chord's notes"
+minutes = 20
+gate = "u08-arpeggio-b"
+
+[[step]]
+kind = "read"
+text = """
+Today: the arpeggio, the notes of the key's home chord one after another. They are the backbone of the melodies in this key.
+
+This unit: F major. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: stand facing the middle of the instrument, feet apart, close enough that your forearms reach the bars with the elbows a little bent.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u08-arpeggio-a"
+view = "front"
+text = "Watch the arpeggio once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u08-arpeggio-a"
+text = "Now you: the arpeggio, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u08-arpeggio-a"
+text = "With the click: the arpeggio, steady and even."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders back three times, and breathe out slowly."
+
+[[step]]
+kind = "read"
+text = """
+Next, Yankee Doodle. Count the first bar aloud before you begin.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u08-arpeggio-b"
+text = "Yankee Doodle, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u08-arpeggio-b"
+text = "One take from start to finish: Yankee Doodle, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-033/u07-thirds-b"
+text = "Warm up again: Swing Low, Sweet Chariot."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u08-arpeggio-a"
+tempo = 74
+meter = [4, 4]
+click = "all"
+right = "F3 q, A3 q, C4 q, F4 q | C4 q, A3 q, F3 q, F3 q"
+check = { window = 80 }
+
+[[exercise]]
+id = "u08-arpeggio-b"
+tempo = 68
+meter = [4, 4]
+click = "all"
+classic = "yankee-doodle"
+bars = [1, 8]
+hands = "right"
+check = { window = 80 }

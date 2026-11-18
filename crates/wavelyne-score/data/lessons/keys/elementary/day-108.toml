@@ -1,0 +1,77 @@
+day = 108
+title = "Seventh chords: steps and skips"
+minutes = 20
+gate = "u22-thirds-b"
+
+[[step]]
+kind = "read"
+text = """
+Today: thirds. Skipping a note asks the hands to know where they are going before they move: look ahead to the next note while you play this one.
+
+This unit: Seventh chords. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: sit at the middle of the keyboard, upright, your forearms level with the keys and your elbows a little in front of your body.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u22-thirds-a"
+view = "top"
+text = "Watch thirds once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u22-thirds-a"
+text = "Now you: thirds, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u22-thirds-a"
+text = "With the click: thirds, steady and even."
+
+[[step]]
+kind = "break"
+text = "Take three slow breaths, in through the nose and out through the mouth."
+
+[[step]]
+kind = "read"
+text = """
+Next, Hot Cross Buns. Play it slowly first; speed comes from accuracy.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u22-thirds-b"
+text = "Hot Cross Buns, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u22-thirds-b"
+text = "One take from start to finish: Hot Cross Buns, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-103/u21-thirds-b"
+text = "Warm up again: O Canada."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u22-thirds-a"
+tempo = 104
+meter = [4, 4]
+click = "all"
+right = "Bb4 e, D5 e, C5 e, Eb5 e, D5 e, F5 e, Eb5 e, G5 e | F5 e, A5 e, G5 e, Bb5 e, Bb5 e, F5 e, D5 e, Bb4 e"
+check = { window = 80 }
+
+[[exercise]]
+id = "u22-thirds-b"
+tempo = 98
+meter = [4, 4]
+click = "all"
+classic = "hot-cross-buns"
+bars = [1, 4]
+hands = "both"
+check = { window = 80 }

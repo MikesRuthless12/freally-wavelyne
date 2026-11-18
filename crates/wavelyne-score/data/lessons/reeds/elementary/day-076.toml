@@ -1,0 +1,75 @@
+day = 76
+title = "Polka rhythm"
+minutes = 20
+gate = "u16-intro-b"
+
+[[step]]
+kind = "read"
+text = """
+Two beats to a bar, quick and bright: bass, chord, bass, chord. Keep the bellows light.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u16-intro-a"
+view = "side"
+text = "Watch long tones once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u16-intro-a"
+text = "Now you: long tones, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u16-intro-a"
+text = "With the click: long tones, steady and even."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders back three times, and breathe out slowly."
+
+[[step]]
+kind = "read"
+text = """
+Next, Joy to the World. Count the first bar aloud before you begin.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u16-intro-b"
+text = "Joy to the World, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u16-intro-b"
+text = "One take from start to finish: Joy to the World, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-073/u15-thirds-b"
+text = "Warm up again: Waltzing Matilda."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u16-intro-a"
+tempo = 90
+meter = [2, 4]
+click = "all"
+right = "E4 h | G4 h | B4 h | E4 h"
+check = { window = 80 }
+
+[[exercise]]
+id = "u16-intro-b"
+tempo = 84
+meter = [2, 4]
+click = "all"
+classic = "joy-to-the-world"
+bars = [1, 8]
+hands = "both"
+check = { window = 80 }

@@ -1,0 +1,77 @@
+day = 79
+title = "Waltz on the harp: the chord's notes"
+minutes = 20
+gate = "u16-arpeggio-b"
+
+[[step]]
+kind = "read"
+text = """
+Today: the arpeggio, the notes of the key's home chord one after another. They are the backbone of the melodies in this key.
+
+This unit: Waltz on the harp. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: sit close, the harp tilted back onto your right shoulder.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u16-arpeggio-a"
+view = "side"
+text = "Watch the arpeggio once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u16-arpeggio-a"
+text = "Now you: the arpeggio, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u16-arpeggio-a"
+text = "With the click: the arpeggio, steady and even."
+
+[[step]]
+kind = "break"
+text = "Take three slow breaths, in through the nose and out through the mouth."
+
+[[step]]
+kind = "read"
+text = """
+Next, Oh My Darling, Clementine. Listen to it once in your head before you play.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u16-arpeggio-b"
+text = "Oh My Darling, Clementine, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u16-arpeggio-b"
+text = "One take from start to finish: Oh My Darling, Clementine, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-073/u15-thirds-b"
+text = "Warm up again: Waltzing Matilda."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u16-arpeggio-a"
+tempo = 90
+meter = [3, 4]
+click = "all"
+right = "F3 q, A3 q, C4 q | F4 q, C4 q, A3 q | F3 q, F3 q, r q"
+check = { window = 80 }
+
+[[exercise]]
+id = "u16-arpeggio-b"
+tempo = 84
+meter = [3, 4]
+click = "all"
+classic = "oh-my-darling-clementine"
+bars = [1, 8]
+hands = "both"
+check = { window = 80 }

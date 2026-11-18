@@ -1,0 +1,75 @@
+day = 76
+title = "Waltz on the harp"
+minutes = 20
+gate = "u16-intro-b"
+
+[[step]]
+kind = "read"
+text = """
+The bass on one, the chord on two and three; the melody above.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u16-intro-a"
+view = "side"
+text = "Watch long tones once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u16-intro-a"
+text = "Now you: long tones, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u16-intro-a"
+text = "With the click: long tones, steady and even."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders back three times, and breathe out slowly."
+
+[[step]]
+kind = "read"
+text = """
+Next, O Christmas Tree. Count the first bar aloud before you begin.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u16-intro-b"
+text = "O Christmas Tree, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u16-intro-b"
+text = "One take from start to finish: O Christmas Tree, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-073/u15-thirds-b"
+text = "Warm up again: Waltzing Matilda."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u16-intro-a"
+tempo = 90
+meter = [3, 4]
+click = "all"
+right = "F3 h. | A3 h. | C4 h. | F3 h."
+check = { window = 80 }
+
+[[exercise]]
+id = "u16-intro-b"
+tempo = 84
+meter = [3, 4]
+click = "all"
+classic = "o-christmas-tree"
+bars = [1, 8]
+hands = "both"
+check = { window = 80 }

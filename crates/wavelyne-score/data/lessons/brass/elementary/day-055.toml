@@ -1,0 +1,77 @@
+day = 55
+title = "The trombone: putting it together"
+minutes = 20
+gate = "u11-perform-b"
+
+[[step]]
+kind = "read"
+text = """
+Today puts the unit together: five notes to warm up, then Auld Lang Syne from start to finish, as a performance.
+
+This unit: The trombone. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: stand or sit tall.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u11-perform-a"
+view = "side"
+text = "Watch five notes once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u11-perform-a"
+text = "Now you: five notes, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u11-perform-a"
+text = "With the click: five notes, steady and even."
+
+[[step]]
+kind = "break"
+text = "Put the instrument down, let your arms hang and shake your hands out loosely."
+
+[[step]]
+kind = "read"
+text = """
+Next, Auld Lang Syne. Listen to it once in your head before you play.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u11-perform-b"
+text = "Auld Lang Syne, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u11-perform-b"
+text = "One take from start to finish: Auld Lang Syne, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-053/u11-thirds-b"
+text = "Warm up again: Shenandoah."
+
+[[step]]
+kind = "read"
+text = """
+That completes the unit: The trombone. Tomorrow a new idea begins.
+"""
+
+[[exercise]]
+id = "u11-perform-a"
+tempo = 80
+meter = [4, 4]
+click = "all"
+right = "G3 q, A3 q, B3 q, C4 q | D4 q, C4 q, B3 q, A3 q | G3 q, r h."
+check = { window = 80 }
+
+[[exercise]]
+id = "u11-perform-b"
+tempo = 74
+meter = [4, 4]
+click = "all"
+classic = "auld-lang-syne"
+bars = [1, 8]
+hands = "right"
+check = { window = 80 }

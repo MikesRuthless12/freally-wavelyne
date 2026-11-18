@@ -13,7 +13,10 @@ use std::sync::OnceLock;
 use include_dir::{include_dir, Dir};
 
 use crate::listen::ListenKind;
-use crate::model::InstrumentId;
+use crate::model::{
+    BrassModel, HandDrumModel, InstrumentId, MalletModel, PianoModel, ReedModel, StrungModel,
+    WindModel,
+};
 
 pub mod check;
 pub mod day;
@@ -123,6 +126,15 @@ static DRUMKIT: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/data/lessons/drumkit
 static GUITAR: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/data/lessons/guitar");
 static CLASSICAL_GUITAR: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/data/lessons/classicalguitar");
 static BASS: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/data/lessons/bass");
+static KEYS: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/data/lessons/keys");
+static REEDS: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/data/lessons/reeds");
+static FOLK_STRINGS: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/data/lessons/folkstrings");
+static HARP: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/data/lessons/harp");
+static MALLETS: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/data/lessons/mallets");
+static BOWED: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/data/lessons/bowed");
+static WOODWINDS: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/data/lessons/woodwinds");
+static BRASS: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/data/lessons/brass");
+static HAND_PERCUSSION: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/data/lessons/handpercussion");
 
 /// The Beginner and Elementary sections most courses have: their last Days, with the windows
 /// the piano's own sections use.
@@ -145,6 +157,8 @@ const MIXING_SECTIONS: [Section; 2] = two(30, 90);
 const FINGERDRUMMING_SECTIONS: [Section; 2] = two(30, 150);
 const DRUMKIT_SECTIONS: [Section; 2] = two(30, 150);
 const GUITAR_SECTIONS: [Section; 2] = two(30, 150);
+/// ⛔ Phase M14.2's courses (TASK-961): 150 Days each, Beginner to Day 30.
+const FAMILY_SECTIONS: [Section; 2] = two(30, 150);
 /// The bass course (owner instruction 124): fingerstyle through Beginner and Elementary, then
 /// Intermediate's slap.
 const BASS_SECTIONS: [Section; 3] = [
@@ -191,7 +205,7 @@ const fn on_guitar(
 
 /// The courses, in the order the course picker lists them, each with what it listens for
 /// ([`Course::listens`]).
-pub static COURSES: [Course; 15] = [
+pub static COURSES: [Course; 24] = [
     of(
         "piano",
         &[
@@ -295,7 +309,164 @@ pub static COURSES: [Course; 15] = [
         ],
         &BASS,
     ),
+    // ⛔ Phase M14.2 (TASK-961): Keys & Organ, on its family's instruments.
+    on_family(
+        "keys",
+        &FAMILY_SECTIONS,
+        &[
+            InstrumentId::Piano(PianoModel::ElectricPiano),
+            InstrumentId::Piano(PianoModel::Wurlitzer),
+            InstrumentId::Piano(PianoModel::Organ),
+            InstrumentId::Piano(PianoModel::ChurchOrgan),
+            InstrumentId::Piano(PianoModel::Harmonium),
+            InstrumentId::Piano(PianoModel::Harpsichord),
+            InstrumentId::Piano(PianoModel::Clavinet),
+            InstrumentId::Piano(PianoModel::Celesta),
+            InstrumentId::Piano(PianoModel::ToyPiano),
+        ],
+        &KEYS,
+    ),
+    // ⛔ Phase M14.2 (TASK-961): Accordion & Harmonica, on its family's instruments.
+    on_family(
+        "reeds",
+        &FAMILY_SECTIONS,
+        &[
+            InstrumentId::Reeds(ReedModel::Accordion),
+            InstrumentId::Reeds(ReedModel::Bandoneon),
+            InstrumentId::Reeds(ReedModel::Melodica),
+            InstrumentId::Reeds(ReedModel::Harmonica),
+        ],
+        &REEDS,
+    ),
+    // ⛔ Phase M14.2 (TASK-961): Folk Strings, on its family's instruments.
+    on_family(
+        "folkstrings",
+        &FAMILY_SECTIONS,
+        &[
+            InstrumentId::Strung(StrungModel::Ukulele),
+            InstrumentId::Strung(StrungModel::Mandolin),
+            InstrumentId::Strung(StrungModel::Banjo),
+            InstrumentId::Strung(StrungModel::Dulcimer),
+            InstrumentId::Strung(StrungModel::Sitar),
+            InstrumentId::Strung(StrungModel::Koto),
+        ],
+        &FOLK_STRINGS,
+    ),
+    // ⛔ Phase M14.2 (TASK-961): Harp, on its family's instruments.
+    on_family(
+        "harp",
+        &FAMILY_SECTIONS,
+        &[InstrumentId::Strung(StrungModel::Harp)],
+        &HARP,
+    ),
+    // ⛔ Phase M14.2 (TASK-961): Mallets & Tuned Percussion, on its family's instruments.
+    on_family(
+        "mallets",
+        &FAMILY_SECTIONS,
+        &[
+            InstrumentId::Mallets(MalletModel::Marimba),
+            InstrumentId::Mallets(MalletModel::Xylophone),
+            InstrumentId::Mallets(MalletModel::Vibraphone),
+            InstrumentId::Mallets(MalletModel::Glockenspiel),
+            InstrumentId::Mallets(MalletModel::TubularBells),
+            InstrumentId::Mallets(MalletModel::Timpani),
+            InstrumentId::Mallets(MalletModel::Steelpan),
+            InstrumentId::Mallets(MalletModel::Kalimba),
+        ],
+        &MALLETS,
+    ),
+    // ⛔ Phase M14.2 (TASK-961): Bowed Strings, on its family's instruments.
+    on_family(
+        "bowed",
+        &FAMILY_SECTIONS,
+        &[
+            InstrumentId::Strung(StrungModel::Violin),
+            InstrumentId::Strung(StrungModel::Viola),
+            InstrumentId::Strung(StrungModel::Cello),
+            InstrumentId::Strung(StrungModel::DoubleBass),
+            InstrumentId::Strung(StrungModel::Erhu),
+        ],
+        &BOWED,
+    ),
+    // ⛔ Phase M14.2 (TASK-961): Woodwinds, on its family's instruments.
+    on_family(
+        "woodwinds",
+        &FAMILY_SECTIONS,
+        &[
+            InstrumentId::Winds(WindModel::Flute),
+            InstrumentId::Winds(WindModel::Piccolo),
+            InstrumentId::Winds(WindModel::Clarinet),
+            InstrumentId::Winds(WindModel::Oboe),
+            InstrumentId::Winds(WindModel::EnglishHorn),
+            InstrumentId::Winds(WindModel::Bassoon),
+            InstrumentId::Winds(WindModel::Saxophone),
+            InstrumentId::Winds(WindModel::Recorder),
+            InstrumentId::Winds(WindModel::PanFlute),
+            InstrumentId::Winds(WindModel::Ocarina),
+            InstrumentId::Winds(WindModel::Shakuhachi),
+            InstrumentId::Winds(WindModel::Whistle),
+        ],
+        &WOODWINDS,
+    ),
+    // ⛔ Phase M14.2 (TASK-961): Brass, on its family's instruments.
+    on_family(
+        "brass",
+        &FAMILY_SECTIONS,
+        &[
+            InstrumentId::Brass(BrassModel::Trumpet),
+            InstrumentId::Brass(BrassModel::Trombone),
+            InstrumentId::Brass(BrassModel::FrenchHorn),
+            InstrumentId::Brass(BrassModel::Tuba),
+        ],
+        &BRASS,
+    ),
+    // ⛔ Phase M14.2 (TASK-961): Hand Percussion, on its family's instruments — heard by nothing:
+    // a microphone cannot tell a drum's zones apart (two keys an onset cannot tell apart), so it is
+    // played on MIDI pads or keys, as finger drumming is.
+    on_drums(
+        "handpercussion",
+        &FAMILY_SECTIONS,
+        &[
+            InstrumentId::HandDrum(HandDrumModel::Congas),
+            InstrumentId::HandDrum(HandDrumModel::Bongos),
+            InstrumentId::HandDrum(HandDrumModel::Djembe),
+            InstrumentId::HandDrum(HandDrumModel::Tabla),
+            InstrumentId::HandDrum(HandDrumModel::Cajon),
+            InstrumentId::HandDrum(HandDrumModel::Darbuka),
+            InstrumentId::HandDrum(HandDrumModel::FrameDrum),
+            InstrumentId::HandDrum(HandDrumModel::Handpan),
+        ],
+        &HAND_PERCUSSION,
+    ),
 ];
+
+/// A course played on a family's instruments (Phase M14.2, TASK-961), heard by its notes.
+const fn on_family(
+    id: &'static str,
+    sections: &'static [Section],
+    instruments: &'static [InstrumentId],
+    dir: &'static Dir<'static>,
+) -> Course {
+    on_guitar(id, sections, instruments, dir)
+}
+
+/// A family's course played on MIDI, heard by nothing (Phase M14.2, TASK-961: hand percussion).
+const fn on_drums(
+    id: &'static str,
+    sections: &'static [Section],
+    instruments: &'static [InstrumentId],
+    dir: &'static Dir<'static>,
+) -> Course {
+    Course {
+        id,
+        sections,
+        after: None,
+        listens: None,
+        instruments,
+        dir,
+        days: OnceLock::new(),
+    }
+}
 
 /// The course a Day file belongs to when its reference names none.
 pub const PIANO_ID: &str = "piano";
@@ -501,5 +672,49 @@ pub fn read_folder(dir: &Path) -> Result<Vec<DayFile>, Vec<String>> {
         Ok(days)
     } else {
         Err(errors)
+    }
+}
+
+#[cfg(test)]
+mod family_courses {
+    use super::*;
+
+    /// ⛔ Phase M14.2 (TASK-961): every exercise of a family's course plays on its first instrument,
+    /// every note within its range — the course is written for the family member it starts on.
+    #[test]
+    fn every_family_course_s_exercises_lie_on_its_first_instrument() {
+        use crate::touch::range_of;
+        for id in [
+            "keys",
+            "reeds",
+            "folkstrings",
+            "harp",
+            "mallets",
+            "bowed",
+            "woodwinds",
+            "brass",
+            "handpercussion",
+        ] {
+            let course = course(id).expect(id);
+            let instrument = course.instruments[0];
+            let (low, high) = range_of(instrument);
+            assert_eq!(course.days().len(), 150, "{id}");
+            for day in course.days() {
+                for ex in &day.exercises {
+                    let score = realize::realize(ex, day.day)
+                        .unwrap_or_else(|e| panic!("{id} Day {} {}: {e:?}", day.day, ex.id));
+                    for w in score.right.iter().chain(&score.left) {
+                        for &p in &w.pitches {
+                            assert!(
+                                (low..=high).contains(&p),
+                                "{id} Day {} {}: {p} off {instrument:?} ({low}–{high})",
+                                day.day,
+                                ex.id
+                            );
+                        }
+                    }
+                }
+            }
+        }
     }
 }

@@ -1,0 +1,77 @@
+day = 35
+title = "Rolls: putting it together"
+minutes = 20
+gate = "u07-perform-b"
+
+[[step]]
+kind = "read"
+text = """
+Today puts the unit together: five notes to warm up, then Red River Valley from start to finish, as a performance.
+
+This unit: Rolls. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: stand facing the middle of the instrument, feet apart, close enough that your forearms reach the bars with the elbows a little bent.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u07-perform-a"
+view = "front"
+text = "Watch five notes once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u07-perform-a"
+text = "Now you: five notes, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u07-perform-a"
+text = "With the click: five notes, steady and even."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders back three times, and breathe out slowly."
+
+[[step]]
+kind = "read"
+text = """
+Next, Red River Valley. Let the last note ring its full length.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u07-perform-b"
+text = "Red River Valley, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u07-perform-b"
+text = "One take from start to finish: Red River Valley, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-033/u07-thirds-b"
+text = "Warm up again: Swing Low, Sweet Chariot."
+
+[[step]]
+kind = "read"
+text = """
+That completes the unit: Rolls. Tomorrow a new idea begins.
+"""
+
+[[exercise]]
+id = "u07-perform-a"
+tempo = 72
+meter = [4, 4]
+click = "all"
+right = "G3 q, A3 q, B3 q, C4 q | D4 q, C4 q, B3 q, A3 q | G3 q, r h."
+check = { window = 80 }
+
+[[exercise]]
+id = "u07-perform-b"
+tempo = 66
+meter = [4, 4]
+click = "all"
+classic = "red-river-valley"
+bars = [1, 8]
+hands = "right"
+check = { window = 80 }

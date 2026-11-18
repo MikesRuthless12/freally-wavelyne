@@ -1,0 +1,75 @@
+day = 91
+title = "Thumb melodies"
+minutes = 20
+gate = "u19-intro-b"
+
+[[step]]
+kind = "read"
+text = """
+The melody in the thumbs, the fingers filling the harmony below.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u19-intro-a"
+view = "side"
+text = "Watch long tones once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u19-intro-a"
+text = "Now you: long tones, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u19-intro-a"
+text = "With the click: long tones, steady and even."
+
+[[step]]
+kind = "break"
+text = "Take three slow breaths, in through the nose and out through the mouth."
+
+[[step]]
+kind = "read"
+text = """
+Next, Three Blind Mice. Keep your body loose; tension slows the hands.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u19-intro-b"
+text = "Three Blind Mice, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u19-intro-b"
+text = "One take from start to finish: Three Blind Mice, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-088/u18-thirds-b"
+text = "Warm up again: Three Blind Mice."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u19-intro-a"
+tempo = 96
+meter = [4, 4]
+click = "all"
+right = "D3 w | F3 w | A3 w | D3 w"
+check = { window = 80 }
+
+[[exercise]]
+id = "u19-intro-b"
+tempo = 90
+meter = [4, 4]
+click = "all"
+classic = "three-blind-mice"
+bars = [1, 8]
+hands = "both"
+check = { window = 80 }

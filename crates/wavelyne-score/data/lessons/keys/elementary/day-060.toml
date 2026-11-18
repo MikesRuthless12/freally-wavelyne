@@ -1,0 +1,78 @@
+day = 60
+title = "Minor keys: A minor: putting it together"
+minutes = 20
+gate = "u12-perform-b"
+
+[[step]]
+kind = "read"
+text = """
+Today puts the unit together: five notes to warm up, then Greensleeves from start to finish, as a performance.
+
+This unit: Minor keys: A minor. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: sit at the middle of the keyboard, upright, your forearms level with the keys and your elbows a little in front of your body.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u12-perform-a"
+view = "top"
+text = "Watch five notes once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u12-perform-a"
+text = "Now you: five notes, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u12-perform-a"
+text = "With the click: five notes, steady and even."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders back three times, and breathe out slowly."
+
+[[step]]
+kind = "read"
+text = """
+Next, Greensleeves. Play it slowly first; speed comes from accuracy.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u12-perform-b"
+text = "Greensleeves, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u12-perform-b"
+text = "One take from start to finish: Greensleeves, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-058/u12-thirds-b"
+text = "Warm up again: Auld Lang Syne."
+
+[[step]]
+kind = "read"
+text = """
+That completes the unit: Minor keys: A minor. Tomorrow a new idea begins.
+"""
+
+[[exercise]]
+id = "u12-perform-a"
+tempo = 82
+meter = [4, 4]
+click = "all"
+right = "A4 q, B4 q, C5 q, D5 q | E5 q, D5 q, C5 q, B4 q | A4 q, r h."
+left = "A2 h, E3 h | D3 h, A3 h | E3 h, B3 h | A2 h, E3 h"
+check = { window = 80 }
+
+[[exercise]]
+id = "u12-perform-b"
+tempo = 76
+meter = [4, 4]
+click = "all"
+classic = "greensleeves"
+bars = [1, 8]
+hands = "both"
+check = { window = 80 }

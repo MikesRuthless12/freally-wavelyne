@@ -1,0 +1,75 @@
+day = 11
+title = "The thumb and the second finger"
+minutes = 20
+gate = "u03-intro-b"
+
+[[step]]
+kind = "read"
+text = """
+Thumb and second finger play an octave apart, or a fifth: the harp's first two-note shapes.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u03-intro-a"
+view = "side"
+text = "Watch long tones once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u03-intro-a"
+text = "Now you: long tones, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u03-intro-a"
+text = "With the click: long tones, steady and even."
+
+[[step]]
+kind = "break"
+text = "Let your hands fall into your lap and relax every finger, one at a time."
+
+[[step]]
+kind = "read"
+text = """
+Next, Frère Jacques. Listen to it once in your head before you play.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u03-intro-b"
+text = "Frère Jacques, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u03-intro-b"
+text = "One take from start to finish: Frère Jacques, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-008/u02-thirds-b"
+text = "Warm up again: Frère Jacques."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u03-intro-a"
+tempo = 64
+meter = [4, 4]
+click = "all"
+right = "C3 w | E3 w | G3 w | C3 w"
+check = { window = 120 }
+
+[[exercise]]
+id = "u03-intro-b"
+tempo = 58
+meter = [4, 4]
+click = "all"
+classic = "frere-jacques"
+bars = [1, 8]
+hands = "both"
+check = { window = 120 }

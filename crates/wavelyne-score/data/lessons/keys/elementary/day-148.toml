@@ -1,0 +1,77 @@
+day = 148
+title = "Review: performing on the keys: steps and skips"
+minutes = 20
+gate = "u30-thirds-b"
+
+[[step]]
+kind = "read"
+text = """
+Today: thirds. Skipping a note asks the hands to know where they are going before they move: look ahead to the next note while you play this one.
+
+This unit: Review: performing on the keys. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: sit at the middle of the keyboard, upright, your forearms level with the keys and your elbows a little in front of your body.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u30-thirds-a"
+view = "top"
+text = "Watch thirds once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u30-thirds-a"
+text = "Now you: thirds, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u30-thirds-a"
+text = "With the click: thirds, steady and even."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes on something far away for a moment, then stretch your fingers wide."
+
+[[step]]
+kind = "read"
+text = """
+Next, Red River Valley. Keep your body loose; tension slows the hands.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u30-thirds-b"
+text = "Red River Valley, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u30-thirds-b"
+text = "One take from start to finish: Red River Valley, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-143/u29-thirds-b"
+text = "Warm up again: Swing Low, Sweet Chariot."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u30-thirds-a"
+tempo = 104
+meter = [4, 4]
+click = "all"
+right = "A4 e, C#5 e, B4 e, D5 e, C#5 e, E5 e, D5 e, F#5 e | E5 e, G#5 e, F#5 e, A5 e, A5 e, E5 e, C#5 e, A4 e"
+check = { window = 80 }
+
+[[exercise]]
+id = "u30-thirds-b"
+tempo = 98
+meter = [4, 4]
+click = "all"
+classic = "red-river-valley"
+bars = [1, 8]
+hands = "both"
+check = { window = 80 }

@@ -29,7 +29,7 @@ pub fn bar(pitch: u8) -> String {
     format!("bar_{pitch:03}")
 }
 
-/// ⛔ How an instrument is struck (TASK-957): its notes, the mallets in each hand (two: the
+/// ⛔ How an instrument is struck (TASK-956): its notes, the mallets in each hand (two: the
 /// four-mallet grip; one: a stick, a hammer or a beater a hand), and the part a note is struck on.
 #[derive(Clone, Copy)]
 pub struct Bars {

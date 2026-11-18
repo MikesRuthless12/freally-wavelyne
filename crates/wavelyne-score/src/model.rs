@@ -997,6 +997,27 @@ pub enum InstrumentId {
     /// ⛔ The hand percussion (Phase M14.2, TASK-960): drums struck by the hands, and the
     /// percussion table's small instruments struck with sticks.
     HandDrum(HandDrumModel),
+    /// ⛔ The other strings (Phase M14.2, TASK-954, TASK-955, TASK-957): stopped and plucked,
+    /// stopped and bowed, or plucked open.
+    Strung(StrungModel),
+}
+
+/// ⛔ The other strings, each its own model.
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub enum StrungModel {
+    Ukulele,
+    Mandolin,
+    Banjo,
+    Dulcimer,
+    Sitar,
+    Koto,
+    Harp,
+    Violin,
+    Viola,
+    Cello,
+    DoubleBass,
+    Erhu,
 }
 
 /// ⛔ The hand percussion (TASK-960), each its own model.
@@ -1103,7 +1124,7 @@ pub enum MalletModel {
     Vibraphone,
     /// Its bars written two octaves under what it sounds.
     Glockenspiel,
-    /// ⛔ The rest of the tuned percussion (TASK-957): the chimes, a hammer in each hand.
+    /// ⛔ The rest of the tuned percussion (TASK-956): the chimes, a hammer in each hand.
     TubularBells,
     /// Four drums, a stick in each hand.
     Timpani,

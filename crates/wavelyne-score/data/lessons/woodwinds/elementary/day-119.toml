@@ -1,0 +1,77 @@
+day = 119
+title = "The shakuhachi: the chord's notes"
+minutes = 20
+gate = "u24-arpeggio-b"
+
+[[step]]
+kind = "read"
+text = """
+Today: the arpeggio, the notes of the key's home chord one after another. They are the backbone of the melodies in this key.
+
+This unit: The shakuhachi. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: stand or sit tall, shoulders relaxed.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u24-arpeggio-a"
+view = "front"
+text = "Watch the arpeggio once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u24-arpeggio-a"
+text = "Now you: the arpeggio, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u24-arpeggio-a"
+text = "With the click: the arpeggio, steady and even."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes on something far away for a moment, then stretch your fingers wide."
+
+[[step]]
+kind = "read"
+text = """
+Next, Ode to Joy. Play it slowly first; speed comes from accuracy.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u24-arpeggio-b"
+text = "Ode to Joy, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u24-arpeggio-b"
+text = "One take from start to finish: Ode to Joy, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-113/u23-thirds-b"
+text = "Warm up again: Twinkle, Twinkle, Little Star."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u24-arpeggio-a"
+tempo = 100
+meter = [4, 4]
+click = "all"
+right = "F4 q, A4 q, C5 q, F5 q | C5 q, A4 q, F4 q, F4 q"
+check = { window = 80 }
+
+[[exercise]]
+id = "u24-arpeggio-b"
+tempo = 94
+meter = [4, 4]
+click = "all"
+classic = "ode-to-joy"
+bars = [1, 8]
+hands = "right"
+check = { window = 80 }

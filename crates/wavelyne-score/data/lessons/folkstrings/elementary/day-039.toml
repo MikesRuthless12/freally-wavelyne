@@ -1,0 +1,75 @@
+day = 39
+title = "The A minor chord: the chord's notes"
+minutes = 20
+gate = "u08-arpeggio-b"
+
+[[step]]
+kind = "read"
+text = """
+Today: the arpeggio, the notes of the key's home chord one after another. They are the backbone of the melodies in this key.
+
+This unit: The A minor chord. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: sit upright, the ukulele against your body, its neck rising a little to your left.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u08-arpeggio-a"
+view = "front"
+text = "Watch the arpeggio once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u08-arpeggio-a"
+text = "Now you: the arpeggio, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u08-arpeggio-a"
+text = "With the click: the arpeggio, steady and even."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders back three times, and breathe out slowly."
+
+[[step]]
+kind = "read"
+text = """
+Next, the chords. Count the first bar aloud before you begin.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u08-arpeggio-b"
+text = "the chords, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u08-arpeggio-b"
+text = "One take from start to finish: the chords, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-033/u07-thirds-b"
+text = "Warm up again: Swing Low, Sweet Chariot."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u08-arpeggio-a"
+tempo = 74
+meter = [4, 4]
+click = "all"
+right = "A4 q, C5 q, E5 q, A5 q | E5 q, C5 q, A4 q, A4 q"
+check = { window = 80 }
+
+[[exercise]]
+id = "u08-arpeggio-b"
+tempo = 68
+meter = [4, 4]
+click = "all"
+right = "A4+C5+E5 q, A4+C5+E5 q, A4+C5+E5 q, A4+C5+E5 q | D5+F5+A5 q, D5+F5+A5 q, D5+F5+A5 q, D5+F5+A5 q | E5+G5+B5 q, E5+G5+B5 q, E5+G5+B5 q, E5+G5+B5 q | A4+C5+E5 q, A4+C5+E5 q, A4+C5+E5 q, A4+C5+E5 q"
+check = { window = 80 }

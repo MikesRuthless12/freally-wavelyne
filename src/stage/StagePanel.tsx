@@ -97,6 +97,7 @@ import {
   REED_MODELS,
   SMALL_NAMES,
   SMALL_PERCUSSION,
+  STRUNG_MODELS,
   TOUCH_NAMES,
   WIND_MODELS,
   isSmallPercussion,
@@ -136,6 +137,8 @@ const FAMILIES = [
   },
   { family: 'guitars', models: GUITARS, names: FRETTED_NAMES },
   { family: 'basses', models: BASSES, names: FRETTED_NAMES },
+  // ⛔ TASK-954, TASK-955, TASK-961: the other strings, plucked and bowed.
+  { family: 'strings', models: STRUNG_MODELS, names: TOUCH_NAMES },
 ] as const;
 
 /** Whether `asset` is one of the stage's own instruments. */
@@ -204,6 +207,7 @@ export function StagePanel() {
     handdrums: t('score:picker.family.handdrums'),
     guitars: t('score:picker.family.guitars'),
     basses: t('score:picker.family.basses'),
+    strings: t('score:picker.family.strings'),
   };
   // ⛔ TASK-377: the shots of what stands, in V's order, and the one the stage frames now.
   const shots = shotsOf(standOf(input?.instrument));

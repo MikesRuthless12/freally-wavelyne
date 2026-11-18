@@ -1,0 +1,77 @@
+day = 90
+title = "Rolled chords: putting it together"
+minutes = 20
+gate = "u18-perform-b"
+
+[[step]]
+kind = "read"
+text = """
+Today puts the unit together: five notes to warm up, then Joy to the World from start to finish, as a performance.
+
+This unit: Rolled chords. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: sit close, the harp tilted back onto your right shoulder.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u18-perform-a"
+view = "side"
+text = "Watch five notes once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u18-perform-a"
+text = "Now you: five notes, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u18-perform-a"
+text = "With the click: five notes, steady and even."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes on something far away for a moment, then stretch your fingers wide."
+
+[[step]]
+kind = "read"
+text = """
+Next, Joy to the World. Listen to it once in your head before you play.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u18-perform-b"
+text = "Joy to the World, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u18-perform-b"
+text = "One take from start to finish: Joy to the World, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-088/u18-thirds-b"
+text = "Warm up again: Three Blind Mice."
+
+[[step]]
+kind = "read"
+text = """
+That completes the unit: Rolled chords. Tomorrow a new idea begins.
+"""
+
+[[exercise]]
+id = "u18-perform-a"
+tempo = 94
+meter = [4, 4]
+click = "all"
+right = "D3 q, E3 q, F3 q, G3 q | A3 q, G3 q, F3 q, E3 q | D3 q, r h."
+check = { window = 80 }
+
+[[exercise]]
+id = "u18-perform-b"
+tempo = 88
+meter = [4, 4]
+click = "all"
+classic = "joy-to-the-world"
+bars = [1, 8]
+hands = "both"
+check = { window = 80 }

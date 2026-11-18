@@ -1458,7 +1458,8 @@ export class Stage {
     const kit = this.stand === 'kit';
     const pads = this.stand === 'pads';
     const guitar = this.stand === 'guitar' ? this.guitar.model : null;
-    const touch = this.stand === 'touch' ? this.touch.body() : null;
+    // ⛔ The instrument and where its hands reach (TASK-950), not its box alone.
+    const touch = this.stand === 'touch' ? this.touch.framed() : null;
     const count = this.sheets.count;
     // ⛔ A left-handed player's picking hand is at their left: Side looks from there (TASK-374).
     const lefty = guitar !== null && this.guitar.leftHanded;

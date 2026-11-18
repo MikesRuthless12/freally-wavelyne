@@ -1,0 +1,77 @@
+day = 142
+title = "Playing in a wind section: the scale"
+minutes = 20
+gate = "u29-scale-b"
+
+[[step]]
+kind = "read"
+text = """
+Today: the scale, rising and falling, with four beats to a bar. Play every note the same length and the same strength, so the scale sounds like one smooth line.
+
+This unit: Playing in a wind section. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: stand or sit tall, shoulders relaxed.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u29-scale-a"
+view = "front"
+text = "Watch the scale once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u29-scale-a"
+text = "Now you: the scale, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u29-scale-a"
+text = "With the click: the scale, steady and even."
+
+[[step]]
+kind = "break"
+text = "Put the instrument down, let your arms hang and shake your hands out loosely."
+
+[[step]]
+kind = "read"
+text = """
+Next, Old MacDonald Had a Farm. Let the last note ring its full length.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u29-scale-b"
+text = "Old MacDonald Had a Farm, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u29-scale-b"
+text = "One take from start to finish: Old MacDonald Had a Farm, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-138/u28-thirds-b"
+text = "Warm up again: Jingle Bells."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u29-scale-a"
+tempo = 104
+meter = [4, 4]
+click = "all"
+right = "A4 e, B4 e, C5 e, D5 e, E5 e, F5 e, G5 e, A5 e | B5 e, C6 e, D6 e, E6 e, F6 e, G6 e, A6 e, G6 e | F6 e, E6 e, D6 e, C6 e, B5 e, A5 e, G5 e, F5 e | E5 e, D5 e, C5 e, B4 e, A4 e, r q."
+check = { window = 80 }
+
+[[exercise]]
+id = "u29-scale-b"
+tempo = 98
+meter = [4, 4]
+click = "all"
+classic = "old-macdonald-had-a-farm"
+bars = [1, 8]
+hands = "right"
+check = { window = 80 }

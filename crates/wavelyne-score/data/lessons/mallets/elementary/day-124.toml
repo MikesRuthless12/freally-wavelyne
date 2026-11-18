@@ -1,0 +1,75 @@
+day = 124
+title = "Waltz on the mallets: the chord's notes"
+minutes = 20
+gate = "u25-arpeggio-b"
+
+[[step]]
+kind = "read"
+text = """
+Today: the arpeggio, the notes of the key's home chord one after another. They are the backbone of the melodies in this key.
+
+This unit: Waltz on the mallets. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: stand facing the middle of the instrument, feet apart, close enough that your forearms reach the bars with the elbows a little bent.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u25-arpeggio-a"
+view = "front"
+text = "Watch the arpeggio once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u25-arpeggio-a"
+text = "Now you: the arpeggio, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u25-arpeggio-a"
+text = "With the click: the arpeggio, steady and even."
+
+[[step]]
+kind = "break"
+text = "Let your hands fall into your lap and relax every finger, one at a time."
+
+[[step]]
+kind = "read"
+text = """
+Next, four-mallet chords. Keep your body loose; tension slows the hands.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u25-arpeggio-b"
+text = "four-mallet chords, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u25-arpeggio-b"
+text = "One take from start to finish: four-mallet chords, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-118/u24-thirds-b"
+text = "Warm up again: Frère Jacques."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u25-arpeggio-a"
+tempo = 100
+meter = [3, 4]
+click = "all"
+right = "D4 q, F#4 q, A4 q | D5 q, A4 q, F#4 q | D4 q, D4 q, r q"
+check = { window = 80 }
+
+[[exercise]]
+id = "u25-arpeggio-b"
+tempo = 94
+meter = [3, 4]
+click = "all"
+right = "D4+F#4+A4+D5 h. | G4+B4+D5+G5 h. | A4+C#5+E5+A5 h. | D4+F#4+A4+D5 h."
+check = { window = 80 }

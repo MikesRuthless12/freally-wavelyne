@@ -1,0 +1,77 @@
+day = 125
+title = "Waltz on the mallets: putting it together"
+minutes = 20
+gate = "u25-perform-b"
+
+[[step]]
+kind = "read"
+text = """
+Today puts the unit together: five notes to warm up, then Brahms' Lullaby from start to finish, as a performance.
+
+This unit: Waltz on the mallets. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: stand facing the middle of the instrument, feet apart, close enough that your forearms reach the bars with the elbows a little bent.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u25-perform-a"
+view = "front"
+text = "Watch five notes once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u25-perform-a"
+text = "Now you: five notes, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u25-perform-a"
+text = "With the click: five notes, steady and even."
+
+[[step]]
+kind = "break"
+text = "Take three slow breaths, in through the nose and out through the mouth."
+
+[[step]]
+kind = "read"
+text = """
+Next, Brahms' Lullaby. Listen to it once in your head before you play.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u25-perform-b"
+text = "Brahms' Lullaby, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u25-perform-b"
+text = "One take from start to finish: Brahms' Lullaby, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-123/u25-thirds-b"
+text = "Warm up again: Brahms' Lullaby."
+
+[[step]]
+kind = "read"
+text = """
+That completes the unit: Waltz on the mallets. Tomorrow a new idea begins.
+"""
+
+[[exercise]]
+id = "u25-perform-a"
+tempo = 100
+meter = [3, 4]
+click = "all"
+right = "D4 q, E4 q, F#4 q | G4 q, A4 q, G4 q | F#4 q, E4 q, D4 q"
+check = { window = 80 }
+
+[[exercise]]
+id = "u25-perform-b"
+tempo = 94
+meter = [3, 4]
+click = "all"
+classic = "brahms-lullaby"
+bars = [1, 8]
+hands = "right"
+check = { window = 80 }

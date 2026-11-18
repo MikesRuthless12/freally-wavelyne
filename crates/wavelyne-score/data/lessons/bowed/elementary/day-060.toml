@@ -1,0 +1,77 @@
+day = 60
+title = "Dynamics with the bow: putting it together"
+minutes = 20
+gate = "u12-perform-b"
+
+[[step]]
+kind = "read"
+text = """
+Today puts the unit together: five notes to warm up, then Danny Boy (Londonderry Air) from start to finish, as a performance.
+
+This unit: Dynamics with the bow. Play the same notes softer and louder, the rhythm unchanged. Keep the posture you learned on the first Day: stand or sit tall.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u12-perform-a"
+view = "front"
+text = "Watch five notes once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u12-perform-a"
+text = "Now you: five notes, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u12-perform-a"
+text = "With the click: five notes, steady and even."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders back three times, and breathe out slowly."
+
+[[step]]
+kind = "read"
+text = """
+Next, Danny Boy (Londonderry Air). Play it slowly first; speed comes from accuracy.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u12-perform-b"
+text = "Danny Boy (Londonderry Air), a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u12-perform-b"
+text = "One take from start to finish: Danny Boy (Londonderry Air), without stopping."
+
+[[step]]
+kind = "review"
+item = "day-058/u12-thirds-b"
+text = "Warm up again: Auld Lang Syne."
+
+[[step]]
+kind = "read"
+text = """
+That completes the unit: Dynamics with the bow. Tomorrow a new idea begins.
+"""
+
+[[exercise]]
+id = "u12-perform-a"
+tempo = 82
+meter = [4, 4]
+click = "all"
+right = "G3 q, A3 q, B3 q, C4 q | D4 q, C4 q, B3 q, A3 q | G3 q, r h."
+check = { window = 80 }
+
+[[exercise]]
+id = "u12-perform-b"
+tempo = 76
+meter = [4, 4]
+click = "all"
+classic = "danny-boy-londonderry-air"
+bars = [1, 8]
+hands = "right"
+check = { window = 80 }

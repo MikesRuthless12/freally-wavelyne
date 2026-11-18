@@ -1,0 +1,73 @@
+day = 31
+title = "Counting in eighths"
+minutes = 20
+gate = "u07-intro-b"
+
+[[step]]
+kind = "read"
+text = """
+Count one-and-two-and aloud while you play.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u07-intro-a"
+view = "front"
+text = "Watch the groove once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u07-intro-a"
+text = "Now you: the groove, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u07-intro-a"
+text = "With the click: the groove, steady and even."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes on something far away for a moment, then stretch your fingers wide."
+
+[[step]]
+kind = "read"
+text = """
+Next, the groove, longer. Keep the pulse steady even where the notes are hard.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u07-intro-b"
+text = "the groove, longer, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u07-intro-b"
+text = "One take from start to finish: the groove, longer, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-028/u06-thirds-b"
+text = "Warm up again: the groove, longer."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u07-intro-a"
+tempo = 72
+meter = [4, 4]
+click = "all"
+right = "C4 q, C4 q, C3 q, C3 q | C4 q, C4 q, C3 q, C3 q | C4 q, C4 q, C3 q, C3 q | C4 q, C4 q, C3 q, C3 q"
+check = { window = 80 }
+
+[[exercise]]
+id = "u07-intro-b"
+tempo = 66
+meter = [4, 4]
+click = "all"
+right = "C3 q, C4 e, C5 e, C3 e, C4 e, C4 q | C3 q, C4 e, C5 e, C3 e, C4 e, C4 q | C3 q, C4 e, C5 e, C3 e, C4 e, C4 q | C3 q, C4 e, C5 e, C3 e, C4 e, C4 q"
+check = { window = 80 }

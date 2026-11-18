@@ -1,0 +1,77 @@
+day = 80
+title = "Waltz on the harp: putting it together"
+minutes = 20
+gate = "u16-perform-b"
+
+[[step]]
+kind = "read"
+text = """
+Today puts the unit together: five notes to warm up, then Oh My Darling, Clementine from start to finish, as a performance.
+
+This unit: Waltz on the harp. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: sit close, the harp tilted back onto your right shoulder.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u16-perform-a"
+view = "side"
+text = "Watch five notes once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u16-perform-a"
+text = "Now you: five notes, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u16-perform-a"
+text = "With the click: five notes, steady and even."
+
+[[step]]
+kind = "break"
+text = "Put the instrument down, let your arms hang and shake your hands out loosely."
+
+[[step]]
+kind = "read"
+text = """
+Next, Oh My Darling, Clementine. Notice where the phrase rises and where it comes to rest.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u16-perform-b"
+text = "Oh My Darling, Clementine, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u16-perform-b"
+text = "One take from start to finish: Oh My Darling, Clementine, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-078/u16-thirds-b"
+text = "Warm up again: O Christmas Tree."
+
+[[step]]
+kind = "read"
+text = """
+That completes the unit: Waltz on the harp. Tomorrow a new idea begins.
+"""
+
+[[exercise]]
+id = "u16-perform-a"
+tempo = 90
+meter = [3, 4]
+click = "all"
+right = "F3 q, G3 q, A3 q | Bb3 q, C4 q, Bb3 q | A3 q, G3 q, F3 q"
+check = { window = 80 }
+
+[[exercise]]
+id = "u16-perform-b"
+tempo = 84
+meter = [3, 4]
+click = "all"
+classic = "oh-my-darling-clementine"
+bars = [1, 8]
+hands = "both"
+check = { window = 80 }

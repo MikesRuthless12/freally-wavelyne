@@ -1,0 +1,77 @@
+day = 29
+title = "Hands together: the chord's notes"
+minutes = 20
+gate = "u06-arpeggio-b"
+
+[[step]]
+kind = "read"
+text = """
+Today: the arpeggio, the notes of the key's home chord one after another. They are the backbone of the melodies in this key.
+
+This unit: Hands together. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: sit close, the harp tilted back onto your right shoulder.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u06-arpeggio-a"
+view = "side"
+text = "Watch the arpeggio once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u06-arpeggio-a"
+text = "Now you: the arpeggio, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u06-arpeggio-a"
+text = "With the click: the arpeggio, steady and even."
+
+[[step]]
+kind = "break"
+text = "Take three slow breaths, in through the nose and out through the mouth."
+
+[[step]]
+kind = "read"
+text = """
+Next, Old MacDonald Had a Farm. Keep the pulse steady even where the notes are hard.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u06-arpeggio-b"
+text = "Old MacDonald Had a Farm, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u06-arpeggio-b"
+text = "One take from start to finish: Old MacDonald Had a Farm, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-023/u05-thirds-b"
+text = "Warm up again: Aura Lea."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u06-arpeggio-a"
+tempo = 70
+meter = [4, 4]
+click = "all"
+right = "C3 q, E3 q, G3 q, C4 q | G3 q, E3 q, C3 q, C3 q"
+check = { window = 120 }
+
+[[exercise]]
+id = "u06-arpeggio-b"
+tempo = 64
+meter = [4, 4]
+click = "all"
+classic = "old-macdonald-had-a-farm"
+bars = [1, 8]
+hands = "both"
+check = { window = 120 }

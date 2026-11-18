@@ -1,0 +1,77 @@
+day = 3
+title = "The stroke: steps and skips"
+minutes = 20
+gate = "u01-thirds-b"
+
+[[step]]
+kind = "read"
+text = """
+Today: thirds. Skipping a note asks the hands to know where they are going before they move: look ahead to the next note while you play this one.
+
+This unit: The stroke. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: stand facing the middle of the instrument, feet apart, close enough that your forearms reach the bars with the elbows a little bent.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u01-thirds-a"
+view = "front"
+text = "Watch thirds once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u01-thirds-a"
+text = "Now you: thirds, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u01-thirds-a"
+text = "With the click: thirds, steady and even."
+
+[[step]]
+kind = "break"
+text = "Let your hands fall into your lap and relax every finger, one at a time."
+
+[[step]]
+kind = "read"
+text = """
+Next, Twinkle, Twinkle, Little Star. Play it slowly first; speed comes from accuracy.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u01-thirds-b"
+text = "Twinkle, Twinkle, Little Star, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u01-thirds-b"
+text = "One take from start to finish: Twinkle, Twinkle, Little Star, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-001/u01-intro-b"
+text = "Warm up again: Hot Cross Buns."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u01-thirds-a"
+tempo = 64
+meter = [4, 4]
+click = "all"
+right = "C4 q, E4 q, D4 q, F4 q | E4 q, G4 q, F4 q, A4 q | G4 q, B4 q, A4 q, C5 q | C5 q, G4 q, E4 q, C4 q"
+check = { window = 120 }
+
+[[exercise]]
+id = "u01-thirds-b"
+tempo = 58
+meter = [4, 4]
+click = "all"
+classic = "twinkle-twinkle-little-star"
+bars = [1, 8]
+hands = "right"
+check = { window = 120 }

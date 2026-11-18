@@ -1,0 +1,77 @@
+day = 25
+title = "The D major scale: putting it together"
+minutes = 20
+gate = "u05-perform-b"
+
+[[step]]
+kind = "read"
+text = """
+Today puts the unit together: five notes to warm up, then Jingle Bells from start to finish, as a performance.
+
+This unit: The D major scale. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: stand or sit tall.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u05-perform-a"
+view = "front"
+text = "Watch five notes once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u05-perform-a"
+text = "Now you: five notes, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u05-perform-a"
+text = "With the click: five notes, steady and even."
+
+[[step]]
+kind = "break"
+text = "Take three slow breaths, in through the nose and out through the mouth."
+
+[[step]]
+kind = "read"
+text = """
+Next, Jingle Bells. Play it slowly first; speed comes from accuracy.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u05-perform-b"
+text = "Jingle Bells, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u05-perform-b"
+text = "One take from start to finish: Jingle Bells, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-023/u05-thirds-b"
+text = "Warm up again: Aura Lea."
+
+[[step]]
+kind = "read"
+text = """
+That completes the unit: The D major scale. Tomorrow a new idea begins.
+"""
+
+[[exercise]]
+id = "u05-perform-a"
+tempo = 68
+meter = [4, 4]
+click = "all"
+right = "D4 q, E4 q, F#4 q, G4 q | A4 q, G4 q, F#4 q, E4 q | D4 q, r h."
+check = { window = 120 }
+
+[[exercise]]
+id = "u05-perform-b"
+tempo = 62
+meter = [4, 4]
+click = "all"
+classic = "jingle-bells"
+bars = [1, 8]
+hands = "right"
+check = { window = 120 }

@@ -1,0 +1,77 @@
+day = 58
+title = "A minor: steps and skips"
+minutes = 20
+gate = "u12-thirds-b"
+
+[[step]]
+kind = "read"
+text = """
+Today: thirds. Skipping a note asks the hands to know where they are going before they move: look ahead to the next note while you play this one.
+
+This unit: A minor. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: stand facing the middle of the instrument, feet apart, close enough that your forearms reach the bars with the elbows a little bent.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u12-thirds-a"
+view = "front"
+text = "Watch thirds once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u12-thirds-a"
+text = "Now you: thirds, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u12-thirds-a"
+text = "With the click: thirds, steady and even."
+
+[[step]]
+kind = "break"
+text = "Take three slow breaths, in through the nose and out through the mouth."
+
+[[step]]
+kind = "read"
+text = """
+Next, Auld Lang Syne. Notice where the phrase rises and where it comes to rest.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u12-thirds-b"
+text = "Auld Lang Syne, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u12-thirds-b"
+text = "One take from start to finish: Auld Lang Syne, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-053/u11-thirds-b"
+text = "Warm up again: Shenandoah."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u12-thirds-a"
+tempo = 86
+meter = [4, 4]
+click = "all"
+right = "A3 e, C4 e, B3 e, D4 e, C4 e, E4 e, D4 e, F4 e | E4 e, G4 e, F4 e, A4 e, A4 e, E4 e, C4 e, A3 e"
+check = { window = 80 }
+
+[[exercise]]
+id = "u12-thirds-b"
+tempo = 80
+meter = [4, 4]
+click = "all"
+classic = "auld-lang-syne"
+bars = [1, 8]
+hands = "right"
+check = { window = 80 }

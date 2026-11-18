@@ -1,0 +1,77 @@
+day = 150
+title = "Review: a folk piece: putting it together"
+minutes = 20
+gate = "u30-perform-b"
+
+[[step]]
+kind = "read"
+text = """
+Today puts the unit together: five notes to warm up, then Drunken Sailor from start to finish, as a performance.
+
+This unit: Review: a folk piece. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: sit upright, the ukulele against your body, its neck rising a little to your left.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u30-perform-a"
+view = "front"
+text = "Watch five notes once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u30-perform-a"
+text = "Now you: five notes, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u30-perform-a"
+text = "With the click: five notes, steady and even."
+
+[[step]]
+kind = "break"
+text = "Take three slow breaths, in through the nose and out through the mouth."
+
+[[step]]
+kind = "read"
+text = """
+Next, Drunken Sailor. Notice where the phrase rises and where it comes to rest.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u30-perform-b"
+text = "Drunken Sailor, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u30-perform-b"
+text = "One take from start to finish: Drunken Sailor, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-148/u30-thirds-b"
+text = "Warm up again: Red River Valley."
+
+[[step]]
+kind = "read"
+text = """
+That is the course's last Day. Go back to any piece you enjoyed and play it again: you will hear how far you have come.
+"""
+
+[[exercise]]
+id = "u30-perform-a"
+tempo = 100
+meter = [4, 4]
+click = "all"
+right = "A4 q, B4 q, C5 q, D5 q | E5 q, D5 q, C5 q, B4 q | A4 q, r h."
+check = { window = 80 }
+
+[[exercise]]
+id = "u30-perform-b"
+tempo = 94
+meter = [4, 4]
+click = "all"
+classic = "drunken-sailor"
+bars = [1, 8]
+hands = "right"
+check = { window = 80 }

@@ -1,0 +1,77 @@
+day = 127
+title = "Glissando and portamento: the scale"
+minutes = 20
+gate = "u26-scale-b"
+
+[[step]]
+kind = "read"
+text = """
+Today: the scale, rising and falling, with four beats to a bar. Play every note the same length and the same strength, so the scale sounds like one smooth line.
+
+This unit: Glissando and portamento. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: stand or sit tall.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u26-scale-a"
+view = "front"
+text = "Watch the scale once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u26-scale-a"
+text = "Now you: the scale, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u26-scale-a"
+text = "With the click: the scale, steady and even."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes on something far away for a moment, then stretch your fingers wide."
+
+[[step]]
+kind = "read"
+text = """
+Next, Michael, Row the Boat Ashore. Listen to it once in your head before you play.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u26-scale-b"
+text = "Michael, Row the Boat Ashore, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u26-scale-b"
+text = "One take from start to finish: Michael, Row the Boat Ashore, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-123/u25-thirds-b"
+text = "Warm up again: Row, Row, Row Your Boat."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u26-scale-a"
+tempo = 104
+meter = [4, 4]
+click = "all"
+right = "F4 q, G4 q, A4 q, Bb4 q | C5 q, D5 q, E5 q, F5 q | E5 q, D5 q, C5 q, Bb4 q | A4 q, G4 q, F4 q, r q"
+check = { window = 80 }
+
+[[exercise]]
+id = "u26-scale-b"
+tempo = 98
+meter = [4, 4]
+click = "all"
+classic = "michael-row-the-boat-ashore"
+bars = [1, 8]
+hands = "right"
+check = { window = 80 }

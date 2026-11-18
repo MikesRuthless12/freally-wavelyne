@@ -1,0 +1,75 @@
+day = 79
+title = "The glockenspiel: the chord's notes"
+minutes = 20
+gate = "u16-arpeggio-b"
+
+[[step]]
+kind = "read"
+text = """
+Today: the arpeggio, the notes of the key's home chord one after another. They are the backbone of the melodies in this key.
+
+This unit: The glockenspiel. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: stand facing the middle of the instrument, feet apart, close enough that your forearms reach the bars with the elbows a little bent.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u16-arpeggio-a"
+view = "front"
+text = "Watch the arpeggio once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u16-arpeggio-a"
+text = "Now you: the arpeggio, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u16-arpeggio-a"
+text = "With the click: the arpeggio, steady and even."
+
+[[step]]
+kind = "break"
+text = "Take three slow breaths, in through the nose and out through the mouth."
+
+[[step]]
+kind = "read"
+text = """
+Next, four-mallet chords. Listen to it once in your head before you play.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u16-arpeggio-b"
+text = "four-mallet chords, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u16-arpeggio-b"
+text = "One take from start to finish: four-mallet chords, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-073/u15-thirds-b"
+text = "Warm up again: Waltzing Matilda."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u16-arpeggio-a"
+tempo = 90
+meter = [4, 4]
+click = "all"
+right = "A3 q, C4 q, E4 q, A4 q | E4 q, C4 q, A3 q, A3 q"
+check = { window = 80 }
+
+[[exercise]]
+id = "u16-arpeggio-b"
+tempo = 84
+meter = [4, 4]
+click = "all"
+right = "A3+C4+E4+A4 w | D4+F4+A4+D5 w | E4+G4+B4+E5 w | A3+C4+E4+A4 w"
+check = { window = 80 }

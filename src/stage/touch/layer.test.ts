@@ -132,7 +132,7 @@ describe('⛔ the marimba on stage (TASK-956)', () => {
   });
 });
 
-describe('⛔ the rest of the tuned percussion (TASK-957)', () => {
+describe('⛔ the rest of the tuned percussion (TASK-956)', () => {
   it.each([
     ['tubularbells', 'bar_062', 'bar_072'],
     ['timpani', 'bar_000', 'bar_003'],

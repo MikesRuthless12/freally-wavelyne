@@ -13,12 +13,12 @@ use freally_library::presets::{Genre, Instrument, PresetId};
 
 use crate::model::{
     BrassModel, FretWire, FrettedSpec, HandDrumModel, InstrumentId, InstrumentSpec, MalletModel,
-    PartAssignment, PartKind, PianoModel, ReedModel, SmallPercussion, View, WindModel, PIANO_HIGH,
-    PIANO_LOW,
+    PartAssignment, PartKind, PianoModel, ReedModel, SmallPercussion, StrungModel, View, WindModel,
+    PIANO_HIGH, PIANO_LOW,
 };
 
 /// Every instrument, in the picker's order.
-pub const ALL: [InstrumentId; 75] = [
+pub const ALL: [InstrumentId; 87] = [
     InstrumentId::Piano(PianoModel::Grand),
     InstrumentId::Piano(PianoModel::Acoustic),
     InstrumentId::Piano(PianoModel::Upright),
@@ -94,6 +94,18 @@ pub const ALL: [InstrumentId; 75] = [
     InstrumentId::HandDrum(HandDrumModel::Table(SmallPercussion::BellTree)),
     InstrumentId::HandDrum(HandDrumModel::Table(SmallPercussion::TempleBlocks)),
     InstrumentId::HandDrum(HandDrumModel::Table(SmallPercussion::Timbales)),
+    InstrumentId::Strung(StrungModel::Ukulele),
+    InstrumentId::Strung(StrungModel::Mandolin),
+    InstrumentId::Strung(StrungModel::Banjo),
+    InstrumentId::Strung(StrungModel::Dulcimer),
+    InstrumentId::Strung(StrungModel::Sitar),
+    InstrumentId::Strung(StrungModel::Koto),
+    InstrumentId::Strung(StrungModel::Harp),
+    InstrumentId::Strung(StrungModel::Violin),
+    InstrumentId::Strung(StrungModel::Viola),
+    InstrumentId::Strung(StrungModel::Cello),
+    InstrumentId::Strung(StrungModel::DoubleBass),
+    InstrumentId::Strung(StrungModel::Erhu),
 ];
 
 impl InstrumentId {
@@ -188,6 +200,18 @@ impl InstrumentId {
                 Instrument::TempleBlocks
             }
             Self::HandDrum(HandDrumModel::Table(SmallPercussion::Timbales)) => Instrument::Timbale,
+            Self::Strung(StrungModel::Ukulele) => Instrument::Ukulele,
+            Self::Strung(StrungModel::Mandolin) => Instrument::Mandolin,
+            Self::Strung(StrungModel::Banjo) => Instrument::Banjo,
+            Self::Strung(StrungModel::Dulcimer) => Instrument::Dulcimer,
+            Self::Strung(StrungModel::Sitar) => Instrument::Sitar,
+            Self::Strung(StrungModel::Koto) => Instrument::Koto,
+            Self::Strung(StrungModel::Harp) => Instrument::Harp,
+            Self::Strung(StrungModel::Violin) => Instrument::Violin,
+            Self::Strung(StrungModel::Viola) => Instrument::Viola,
+            Self::Strung(StrungModel::Cello) => Instrument::Cello,
+            Self::Strung(StrungModel::DoubleBass) => Instrument::DoubleBass,
+            Self::Strung(StrungModel::Erhu) => Instrument::Erhu,
             // ⛔ MIDI Master's electric-guitar string, untouched; the scream is Handscore's
             // own amp after it (owner instructions 46 and 126).
             Self::OverdrivenGuitar | Self::DistortionGuitar => Instrument::ElectricGuitar,
@@ -301,6 +325,18 @@ impl InstrumentId {
             Self::HandDrum(HandDrumModel::Table(SmallPercussion::BellTree)) => "bellTree",
             Self::HandDrum(HandDrumModel::Table(SmallPercussion::TempleBlocks)) => "templeBlocks",
             Self::HandDrum(HandDrumModel::Table(SmallPercussion::Timbales)) => "timbales",
+            Self::Strung(StrungModel::Ukulele) => "ukulele",
+            Self::Strung(StrungModel::Mandolin) => "mandolin",
+            Self::Strung(StrungModel::Banjo) => "banjo",
+            Self::Strung(StrungModel::Dulcimer) => "dulcimer",
+            Self::Strung(StrungModel::Sitar) => "sitar",
+            Self::Strung(StrungModel::Koto) => "koto",
+            Self::Strung(StrungModel::Harp) => "harp",
+            Self::Strung(StrungModel::Violin) => "violin",
+            Self::Strung(StrungModel::Viola) => "viola",
+            Self::Strung(StrungModel::Cello) => "cello",
+            Self::Strung(StrungModel::DoubleBass) => "doublebass",
+            Self::Strung(StrungModel::Erhu) => "erhu",
         }
     }
 
@@ -329,7 +365,12 @@ impl InstrumentId {
     pub fn is_touched(self) -> bool {
         matches!(
             self,
-            Self::Mallets(_) | Self::Brass(_) | Self::Winds(_) | Self::Reeds(_) | Self::HandDrum(_)
+            Self::Mallets(_)
+                | Self::Brass(_)
+                | Self::Winds(_)
+                | Self::Reeds(_)
+                | Self::HandDrum(_)
+                | Self::Strung(_)
         )
     }
 
@@ -474,6 +515,21 @@ impl InstrumentId {
             },
             // ⛔ The brass (TASK-959) and the woodwinds (TASK-958): one note at a time, held by
             // the breath.
+            // ⛔ The other strings (TASK-954, TASK-955, TASK-957): a bowed note held, a plucked
+            // one let ring.
+            Self::Strung(model) => InstrumentSpec {
+                manuals: vec![crate::touch::range_of(self)],
+                key_style: "strings".into(),
+                sustain: if crate::touch::strings::strung(model).played
+                    == crate::touch::strings::Played::Bowed
+                {
+                    "held".into()
+                } else {
+                    "none".into()
+                },
+                shots: vec![View::Front, View::Top, View::Side, View::Hands],
+                ..keyboard("strings")
+            },
             // ⛔ The hand percussion (TASK-960): struck, let ring.
             Self::HandDrum(model) => InstrumentSpec {
                 model: if matches!(model, HandDrumModel::Table(_)) {
@@ -659,13 +715,13 @@ pub fn standing_for(instrument: Instrument) -> Option<InstrumentId> {
 
 /// ⛔ The library sounds that stand another's model (TASK-952): the Rock Organ the organ; a
 /// section its lead instrument (the owner's answer of 2026-11-18): a brass section the trumpet.
-const ALSO: [(Instrument, InstrumentId); 23] = [
+const ALSO: [(Instrument, InstrumentId); 27] = [
     (
         Instrument::RockOrgan,
         InstrumentId::Piano(PianoModel::Organ),
     ),
     (Instrument::Brass, InstrumentId::Brass(BrassModel::Trumpet)),
-    // ⛔ TASK-957: the bells on the chimes, the music box on the glockenspiel, the celesta's bar
+    // ⛔ TASK-956: the bells on the chimes, the music box on the glockenspiel, the celesta's bar
     // on the celesta, every gong on the gong.
     (
         Instrument::ChurchBell,
@@ -751,6 +807,24 @@ const ALSO: [(Instrument, InstrumentId); 23] = [
     (
         Instrument::WoodFish,
         InstrumentId::HandDrum(HandDrumModel::Table(SmallPercussion::TempleBlocks)),
+    ),
+    // ⛔ TASK-957: the fiddle and the sections on their lead instrument (the owner's answer of
+    // 2026-11-18), the dark section's on the cello.
+    (
+        Instrument::Fiddle,
+        InstrumentId::Strung(StrungModel::Violin),
+    ),
+    (
+        Instrument::Strings,
+        InstrumentId::Strung(StrungModel::Violin),
+    ),
+    (
+        Instrument::SoloStrings,
+        InstrumentId::Strung(StrungModel::Violin),
+    ),
+    (
+        Instrument::DarkStrings,
+        InstrumentId::Strung(StrungModel::Cello),
     ),
 ];
 

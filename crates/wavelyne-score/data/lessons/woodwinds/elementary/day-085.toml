@@ -1,0 +1,77 @@
+day = 85
+title = "Staccato: putting it together"
+minutes = 20
+gate = "u17-perform-b"
+
+[[step]]
+kind = "read"
+text = """
+Today puts the unit together: five notes to warm up, then Three Blind Mice from start to finish, as a performance.
+
+This unit: Staccato. Keep each note short: the check listens for notes under half a beat. Keep the posture you learned on the first Day: stand or sit tall, shoulders relaxed.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u17-perform-a"
+view = "front"
+text = "Watch five notes once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u17-perform-a"
+text = "Now you: five notes, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u17-perform-a"
+text = "With the click: five notes, steady and even."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders back three times, and breathe out slowly."
+
+[[step]]
+kind = "read"
+text = """
+Next, Three Blind Mice. Count the first bar aloud before you begin.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u17-perform-b"
+text = "Three Blind Mice, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u17-perform-b"
+text = "One take from start to finish: Three Blind Mice, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-083/u17-thirds-b"
+text = "Warm up again: Oh My Darling, Clementine."
+
+[[step]]
+kind = "read"
+text = """
+That completes the unit: Staccato. Tomorrow a new idea begins.
+"""
+
+[[exercise]]
+id = "u17-perform-a"
+tempo = 92
+meter = [4, 4]
+click = "all"
+right = "G4 q, A4 q, B4 q, C5 q | D5 q, C5 q, B4 q, A4 q | G4 q, r h."
+check = { window = 80, touch = "staccato" }
+
+[[exercise]]
+id = "u17-perform-b"
+tempo = 86
+meter = [4, 4]
+click = "all"
+classic = "three-blind-mice"
+bars = [1, 8]
+hands = "right"
+check = { window = 80 }

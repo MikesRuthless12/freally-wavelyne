@@ -6,6 +6,7 @@ pub mod brass;
 pub mod hands;
 pub mod mallets;
 pub mod reeds;
+pub mod strings;
 pub mod winds;
 
 use crate::model::{Arrangement, HandPlan, InstrumentId, MalletModel};
@@ -23,6 +24,7 @@ pub fn range_of(instrument: InstrumentId) -> (u8, u8) {
         InstrumentId::Winds(model) => winds::range(model),
         InstrumentId::Reeds(model) => reeds::range(model),
         InstrumentId::HandDrum(_) => (0, 127),
+        InstrumentId::Strung(model) => strings::range(model),
         _ => (crate::model::PIANO_LOW, crate::model::PIANO_HIGH),
     }
 }
@@ -38,6 +40,7 @@ pub fn plan(arrangement: &Arrangement, instrument: InstrumentId) -> HandPlan {
         InstrumentId::Winds(model) => winds::plan(arrangement, instrument, model),
         InstrumentId::Reeds(model) => reeds::plan(arrangement, instrument, model),
         InstrumentId::HandDrum(model) => hands::plan(arrangement, instrument, model),
+        InstrumentId::Strung(model) => strings::plan(arrangement, instrument, model),
         _ => HandPlan::new(arrangement.id, instrument),
     }
 }

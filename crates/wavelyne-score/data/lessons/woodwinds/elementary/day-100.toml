@@ -1,0 +1,77 @@
+day = 100
+title = "The bassoon: putting it together"
+minutes = 20
+gate = "u20-perform-b"
+
+[[step]]
+kind = "read"
+text = """
+Today puts the unit together: five notes to warm up, then O Canada from start to finish, as a performance.
+
+This unit: The bassoon. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: stand or sit tall, shoulders relaxed.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u20-perform-a"
+view = "front"
+text = "Watch five notes once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u20-perform-a"
+text = "Now you: five notes, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u20-perform-a"
+text = "With the click: five notes, steady and even."
+
+[[step]]
+kind = "break"
+text = "Take three slow breaths, in through the nose and out through the mouth."
+
+[[step]]
+kind = "read"
+text = """
+Next, O Canada. Keep your body loose; tension slows the hands.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u20-perform-b"
+text = "O Canada, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u20-perform-b"
+text = "One take from start to finish: O Canada, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-098/u20-thirds-b"
+text = "Warm up again: The Entertainer."
+
+[[step]]
+kind = "read"
+text = """
+That completes the unit: The bassoon. Tomorrow a new idea begins.
+"""
+
+[[exercise]]
+id = "u20-perform-a"
+tempo = 98
+meter = [4, 4]
+click = "all"
+right = "F4 q, G4 q, A4 q, Bb4 q | C5 q, Bb4 q, A4 q, G4 q | F4 q, r h."
+check = { window = 80 }
+
+[[exercise]]
+id = "u20-perform-b"
+tempo = 92
+meter = [4, 4]
+click = "all"
+classic = "o-canada"
+bars = [1, 8]
+hands = "right"
+check = { window = 80 }

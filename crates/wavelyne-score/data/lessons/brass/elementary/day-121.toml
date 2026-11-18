@@ -1,0 +1,75 @@
+day = 121
+title = "B flat major"
+minutes = 20
+gate = "u25-intro-b"
+
+[[step]]
+kind = "read"
+text = """
+The brass's home key: the open tube of the trumpet and the tuba.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u25-intro-a"
+view = "side"
+text = "Watch long tones once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u25-intro-a"
+text = "Now you: long tones, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u25-intro-a"
+text = "With the click: long tones, steady and even."
+
+[[step]]
+kind = "break"
+text = "Put the instrument down, let your arms hang and shake your hands out loosely."
+
+[[step]]
+kind = "read"
+text = """
+Next, Frère Jacques. Play it slowly first; speed comes from accuracy.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u25-intro-b"
+text = "Frère Jacques, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u25-intro-b"
+text = "One take from start to finish: Frère Jacques, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-118/u24-thirds-b"
+text = "Warm up again: Oh! Susanna."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u25-intro-a"
+tempo = 100
+meter = [4, 4]
+click = "all"
+right = "Bb3 w | D4 w | F4 w | Bb3 w"
+check = { window = 80 }
+
+[[exercise]]
+id = "u25-intro-b"
+tempo = 94
+meter = [4, 4]
+click = "all"
+classic = "frere-jacques"
+bars = [1, 8]
+hands = "right"
+check = { window = 80 }

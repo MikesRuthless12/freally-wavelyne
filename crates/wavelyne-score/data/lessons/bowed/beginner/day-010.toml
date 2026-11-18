@@ -1,0 +1,77 @@
+day = 10
+title = "Down-bow and up-bow: putting it together"
+minutes = 20
+gate = "u02-perform-b"
+
+[[step]]
+kind = "read"
+text = """
+Today puts the unit together: five notes to warm up, then Row, Row, Row Your Boat from start to finish, as a performance.
+
+This unit: Down-bow and up-bow. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: stand or sit tall.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u02-perform-a"
+view = "front"
+text = "Watch five notes once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u02-perform-a"
+text = "Now you: five notes, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u02-perform-a"
+text = "With the click: five notes, steady and even."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders back three times, and breathe out slowly."
+
+[[step]]
+kind = "read"
+text = """
+Next, Row, Row, Row Your Boat. Notice where the phrase rises and where it comes to rest.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u02-perform-b"
+text = "Row, Row, Row Your Boat, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u02-perform-b"
+text = "One take from start to finish: Row, Row, Row Your Boat, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-008/u02-thirds-b"
+text = "Warm up again: Frère Jacques."
+
+[[step]]
+kind = "read"
+text = """
+That completes the unit: Down-bow and up-bow. Tomorrow a new idea begins.
+"""
+
+[[exercise]]
+id = "u02-perform-a"
+tempo = 62
+meter = [4, 4]
+click = "all"
+right = "C4 q, D4 q, E4 q, F4 q | G4 q, F4 q, E4 q, D4 q | C4 q, r h."
+check = { window = 120 }
+
+[[exercise]]
+id = "u02-perform-b"
+tempo = 56
+meter = [4, 4]
+click = "all"
+classic = "row-row-row-your-boat"
+bars = [1, 8]
+hands = "right"
+check = { window = 120 }

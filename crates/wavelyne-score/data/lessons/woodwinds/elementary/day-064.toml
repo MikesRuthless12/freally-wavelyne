@@ -1,0 +1,77 @@
+day = 64
+title = "Dynamics and air: the chord's notes"
+minutes = 20
+gate = "u13-arpeggio-b"
+
+[[step]]
+kind = "read"
+text = """
+Today: the arpeggio, the notes of the key's home chord one after another. They are the backbone of the melodies in this key.
+
+This unit: Dynamics and air. Play the same notes softer and louder, the rhythm unchanged. Keep the posture you learned on the first Day: stand or sit tall, shoulders relaxed.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u13-arpeggio-a"
+view = "front"
+text = "Watch the arpeggio once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u13-arpeggio-a"
+text = "Now you: the arpeggio, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u13-arpeggio-a"
+text = "With the click: the arpeggio, steady and even."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders back three times, and breathe out slowly."
+
+[[step]]
+kind = "read"
+text = """
+Next, Greensleeves. Keep the pulse steady even where the notes are hard.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u13-arpeggio-b"
+text = "Greensleeves, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u13-arpeggio-b"
+text = "One take from start to finish: Greensleeves, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-058/u12-thirds-b"
+text = "Warm up again: Auld Lang Syne."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u13-arpeggio-a"
+tempo = 84
+meter = [4, 4]
+click = "all"
+right = "G4 q, B4 q, D5 q, G5 q | D5 q, B4 q, G4 q, G4 q"
+check = { window = 80 }
+
+[[exercise]]
+id = "u13-arpeggio-b"
+tempo = 78
+meter = [4, 4]
+click = "all"
+classic = "greensleeves"
+bars = [1, 8]
+hands = "right"
+check = { window = 80 }

@@ -143,7 +143,7 @@ export interface Preview {
   view: Shot;
 }
 
-/** The fifteen courses, in the course map's order (PRD § 8.12; TASK-401). */
+/** The twenty-four courses, in the course map's order (PRD § 8.12; TASK-401). */
 export const COURSES = [
   'piano',
   'reading',
@@ -160,6 +160,16 @@ export const COURSES = [
   'guitar',
   'classicalguitar',
   'bass',
+  // ⛔ Phase M14.2 (TASK-961): a course for each of the stage's other families.
+  'keys',
+  'reeds',
+  'folkstrings',
+  'harp',
+  'mallets',
+  'bowed',
+  'woodwinds',
+  'brass',
+  'handpercussion',
 ] as const;
 
 interface Lessons {

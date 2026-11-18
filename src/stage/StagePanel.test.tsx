@@ -432,6 +432,18 @@ describe('⛔ the stage panel (TASK-372)', () => {
       'Pluck Bass',
       'Slap Bass',
       'Upright Bass',
+      'Ukulele',
+      'Mandolin',
+      'Banjo',
+      'Dulcimer',
+      'Sitar',
+      'Koto',
+      'Harp',
+      'Violin',
+      'Viola',
+      'Cello',
+      'Double Bass',
+      'Erhu',
     ]);
     // ⛔ Each by its family, beside it (the native select's groups, TASK-437I).
     expect(kitDetails('stage-instrument')).toEqual([
@@ -447,6 +459,7 @@ describe('⛔ the stage panel (TASK-372)', () => {
       ...Array<string>(23).fill('Hand percussion'),
       ...Array<string>(6).fill('Guitars'),
       ...Array<string>(3).fill('Basses'),
+      ...Array<string>(12).fill('Strings'),
     ]);
     expect(kitValue('stage-instrument')).toBe('');
     invoke.mockResolvedValue(answer('6', { kind: 'piano', piano: 'upright' }));

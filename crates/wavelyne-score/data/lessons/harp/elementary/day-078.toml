@@ -1,0 +1,77 @@
+day = 78
+title = "Waltz on the harp: steps and skips"
+minutes = 20
+gate = "u16-thirds-b"
+
+[[step]]
+kind = "read"
+text = """
+Today: thirds. Skipping a note asks the hands to know where they are going before they move: look ahead to the next note while you play this one.
+
+This unit: Waltz on the harp. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: sit close, the harp tilted back onto your right shoulder.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u16-thirds-a"
+view = "side"
+text = "Watch thirds once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u16-thirds-a"
+text = "Now you: thirds, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u16-thirds-a"
+text = "With the click: thirds, steady and even."
+
+[[step]]
+kind = "break"
+text = "Let your hands fall into your lap and relax every finger, one at a time."
+
+[[step]]
+kind = "read"
+text = """
+Next, O Christmas Tree. Keep your body loose; tension slows the hands.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u16-thirds-b"
+text = "O Christmas Tree, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u16-thirds-b"
+text = "One take from start to finish: O Christmas Tree, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-073/u15-thirds-b"
+text = "Warm up again: Waltzing Matilda."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u16-thirds-a"
+tempo = 94
+meter = [3, 4]
+click = "all"
+right = "F3 e, A3 e, G3 e, Bb3 e, A3 e, C4 e | Bb3 e, D4 e, C4 e, E4 e, D4 e, F4 e | F4 e, C4 e, A3 e, F3 e, r q"
+check = { window = 80 }
+
+[[exercise]]
+id = "u16-thirds-b"
+tempo = 88
+meter = [3, 4]
+click = "all"
+classic = "o-christmas-tree"
+bars = [1, 8]
+hands = "both"
+check = { window = 80 }

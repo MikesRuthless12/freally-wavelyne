@@ -1,0 +1,77 @@
+day = 13
+title = "The thumb and the second finger: steps and skips"
+minutes = 20
+gate = "u03-thirds-b"
+
+[[step]]
+kind = "read"
+text = """
+Today: thirds. Skipping a note asks the hands to know where they are going before they move: look ahead to the next note while you play this one.
+
+This unit: The thumb and the second finger. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: sit close, the harp tilted back onto your right shoulder.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u03-thirds-a"
+view = "side"
+text = "Watch thirds once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u03-thirds-a"
+text = "Now you: thirds, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u03-thirds-a"
+text = "With the click: thirds, steady and even."
+
+[[step]]
+kind = "break"
+text = "Put the instrument down, let your arms hang and shake your hands out loosely."
+
+[[step]]
+kind = "read"
+text = """
+Next, Row, Row, Row Your Boat. Let the last note ring its full length.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u03-thirds-b"
+text = "Row, Row, Row Your Boat, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u03-thirds-b"
+text = "One take from start to finish: Row, Row, Row Your Boat, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-008/u02-thirds-b"
+text = "Warm up again: Frère Jacques."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u03-thirds-a"
+tempo = 68
+meter = [4, 4]
+click = "all"
+right = "C3 q, E3 q, D3 q, F3 q | E3 q, G3 q, F3 q, A3 q | G3 q, B3 q, A3 q, C4 q | C4 q, G3 q, E3 q, C3 q"
+check = { window = 120 }
+
+[[exercise]]
+id = "u03-thirds-b"
+tempo = 62
+meter = [4, 4]
+click = "all"
+classic = "row-row-row-your-boat"
+bars = [1, 8]
+hands = "both"
+check = { window = 120 }

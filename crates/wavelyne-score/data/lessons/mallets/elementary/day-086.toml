@@ -1,0 +1,75 @@
+day = 86
+title = "The timpani"
+minutes = 20
+gate = "u18-intro-b"
+
+[[step]]
+kind = "read"
+text = """
+Four drums tuned to notes by their pedals. Strike a hand's width in from the rim, the stick bouncing off.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u18-intro-a"
+view = "front"
+text = "Watch long tones once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u18-intro-a"
+text = "Now you: long tones, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u18-intro-a"
+text = "With the click: long tones, steady and even."
+
+[[step]]
+kind = "break"
+text = "Let your hands fall into your lap and relax every finger, one at a time."
+
+[[step]]
+kind = "read"
+text = """
+Next, Oh My Darling, Clementine. Play it slowly first; speed comes from accuracy.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u18-intro-b"
+text = "Oh My Darling, Clementine, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u18-intro-b"
+text = "One take from start to finish: Oh My Darling, Clementine, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-083/u17-thirds-b"
+text = "Warm up again: Oh My Darling, Clementine."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u18-intro-a"
+tempo = 94
+meter = [4, 4]
+click = "all"
+right = "A3 w | C4 w | E4 w | A3 w"
+check = { window = 80 }
+
+[[exercise]]
+id = "u18-intro-b"
+tempo = 88
+meter = [4, 4]
+click = "all"
+classic = "oh-my-darling-clementine"
+bars = [1, 8]
+hands = "right"
+check = { window = 80 }

@@ -1,0 +1,73 @@
+day = 96
+title = "The tabla"
+minutes = 20
+gate = "u20-intro-b"
+
+[[step]]
+kind = "read"
+text = """
+Two drums: the dayan for the right hand, tuned to the note, and the bayan for the left, deep and bending.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u20-intro-a"
+view = "front"
+text = "Watch the groove once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u20-intro-a"
+text = "Now you: the groove, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u20-intro-a"
+text = "With the click: the groove, steady and even."
+
+[[step]]
+kind = "break"
+text = "Put the instrument down, let your arms hang and shake your hands out loosely."
+
+[[step]]
+kind = "read"
+text = """
+Next, the groove, longer. Let the last note ring its full length.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u20-intro-b"
+text = "the groove, longer, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u20-intro-b"
+text = "One take from start to finish: the groove, longer, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-093/u19-thirds-b"
+text = "Warm up again: the groove, longer."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u20-intro-a"
+tempo = 98
+meter = [4, 4]
+click = "all"
+right = "C4 q, C4 q, C3 q, C3 q | C4 q, C4 q, C3 q, C3 q | C4 q, C4 q, C3 q, C3 q | C4 q, C4 q, C3 q, C3 q"
+check = { window = 80 }
+
+[[exercise]]
+id = "u20-intro-b"
+tempo = 92
+meter = [4, 4]
+click = "all"
+right = "C3 q, C4 e, C5 e, C3 e, C4 e, C4 q | C3 q, C4 e, C5 e, C3 e, C4 e, C4 q | C3 q, C4 e, C5 e, C3 e, C4 e, C4 q | C3 q, C4 e, C5 e, C3 e, C4 e, C4 q"
+check = { window = 80 }

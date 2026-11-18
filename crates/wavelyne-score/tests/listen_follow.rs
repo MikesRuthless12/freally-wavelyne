@@ -770,7 +770,17 @@ ear = { kind = "interval", seed = 1, intervals = ["P5"] }"#;
             "drumkit",
             "guitar",
             "classicalguitar",
-            "bass"
+            "bass",
+            // ⛔ Phase M14.2 (TASK-961): each family's own instrument heard by its notes — not
+            // the hand percussion, whose zones no microphone tells apart.
+            "keys",
+            "reeds",
+            "folkstrings",
+            "harp",
+            "mallets",
+            "bowed",
+            "woodwinds",
+            "brass"
         ]
     );
 }

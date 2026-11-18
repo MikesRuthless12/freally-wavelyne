@@ -1,0 +1,77 @@
+day = 45
+title = "The second octave: putting it together"
+minutes = 20
+gate = "u09-perform-b"
+
+[[step]]
+kind = "read"
+text = """
+Today puts the unit together: five notes to warm up, then Away in a Manger from start to finish, as a performance.
+
+This unit: The second octave. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: stand or sit tall, shoulders relaxed.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u09-perform-a"
+view = "front"
+text = "Watch five notes once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u09-perform-a"
+text = "Now you: five notes, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u09-perform-a"
+text = "With the click: five notes, steady and even."
+
+[[step]]
+kind = "break"
+text = "Let your hands fall into your lap and relax every finger, one at a time."
+
+[[step]]
+kind = "read"
+text = """
+Next, Away in a Manger. Notice where the phrase rises and where it comes to rest.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u09-perform-b"
+text = "Away in a Manger, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u09-perform-b"
+text = "One take from start to finish: Away in a Manger, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-043/u09-thirds-b"
+text = "Warm up again: Deck the Halls."
+
+[[step]]
+kind = "read"
+text = """
+That completes the unit: The second octave. Tomorrow a new idea begins.
+"""
+
+[[exercise]]
+id = "u09-perform-a"
+tempo = 76
+meter = [4, 4]
+click = "all"
+right = "D4 q, E4 q, F#4 q, G4 q | A4 q, G4 q, F#4 q, E4 q | D4 q, r h."
+check = { window = 80 }
+
+[[exercise]]
+id = "u09-perform-b"
+tempo = 70
+meter = [4, 4]
+click = "all"
+classic = "away-in-a-manger"
+bars = [1, 8]
+hands = "right"
+check = { window = 80 }

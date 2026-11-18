@@ -43,7 +43,7 @@ export interface MalletStrike {
   part: string;
   /**
    * The way out of its face (world): up on a bar; toward the player on a gong or a chime's cap
-   * (TASK-957) — a stroke rises and falls along it.
+   * (TASK-956) — a stroke rises and falls along it.
    */
   normal: THREE.Vector3;
 }

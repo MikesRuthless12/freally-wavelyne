@@ -1,0 +1,75 @@
+day = 16
+title = "Moving between the rows"
+minutes = 20
+gate = "u04-intro-b"
+
+[[step]]
+kind = "read"
+text = """
+Reach the sharps and flats behind: the mallet travels in an arc over the front row.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u04-intro-a"
+view = "front"
+text = "Watch long tones once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u04-intro-a"
+text = "Now you: long tones, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u04-intro-a"
+text = "With the click: long tones, steady and even."
+
+[[step]]
+kind = "break"
+text = "Take three slow breaths, in through the nose and out through the mouth."
+
+[[step]]
+kind = "read"
+text = """
+Next, Row, Row, Row Your Boat. Play it slowly first; speed comes from accuracy.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u04-intro-b"
+text = "Row, Row, Row Your Boat, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u04-intro-b"
+text = "One take from start to finish: Row, Row, Row Your Boat, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-013/u03-thirds-b"
+text = "Warm up again: Row, Row, Row Your Boat."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u04-intro-a"
+tempo = 66
+meter = [4, 4]
+click = "all"
+right = "C4 w | E4 w | G4 w | C4 w"
+check = { window = 120 }
+
+[[exercise]]
+id = "u04-intro-b"
+tempo = 60
+meter = [4, 4]
+click = "all"
+classic = "row-row-row-your-boat"
+bars = [1, 8]
+hands = "right"
+check = { window = 120 }

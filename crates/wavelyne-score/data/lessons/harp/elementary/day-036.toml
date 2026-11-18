@@ -1,0 +1,75 @@
+day = 36
+title = "Arpeggios"
+minutes = 20
+gate = "u08-intro-b"
+
+[[step]]
+kind = "read"
+text = """
+A chord's notes one after another, rising, each ringing: the harp's most natural sound.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u08-intro-a"
+view = "side"
+text = "Watch long tones once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u08-intro-a"
+text = "Now you: long tones, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u08-intro-a"
+text = "With the click: long tones, steady and even."
+
+[[step]]
+kind = "break"
+text = "Let your hands fall into your lap and relax every finger, one at a time."
+
+[[step]]
+kind = "read"
+text = """
+Next, Swing Low, Sweet Chariot. Notice where the phrase rises and where it comes to rest.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u08-intro-b"
+text = "Swing Low, Sweet Chariot, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u08-intro-b"
+text = "One take from start to finish: Swing Low, Sweet Chariot, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-033/u07-thirds-b"
+text = "Warm up again: Swing Low, Sweet Chariot."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u08-intro-a"
+tempo = 74
+meter = [4, 4]
+click = "all"
+right = "C3 w | E3 w | G3 w | C3 w"
+check = { window = 80 }
+
+[[exercise]]
+id = "u08-intro-b"
+tempo = 68
+meter = [4, 4]
+click = "all"
+classic = "swing-low-sweet-chariot"
+bars = [1, 8]
+hands = "both"
+check = { window = 80 }

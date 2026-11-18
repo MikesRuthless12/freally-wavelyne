@@ -35,6 +35,8 @@ export { MALLET_MODELS, isTouchModel, type TouchModelId } from './ids';
 /** The parts a touched model moves, kept whole when its case is merged. */
 const MOVES =
   /^(bar_|c_bar_|mallet_|fan_|damper_|valve_\d$|c_valve_|wkey_|c_wkey_|slide$|slide_end$|stretch_|moves_|hand_|f_[LR]_)/;
+/** How far a hand reaches from its wrist, fingertips included (m): what the shots leave room for. */
+const HAND_REACH = 0.22;
 /** How far a struck bar dips (m), and how long it takes to come back (ms). */
 const DIP = 0.0025;
 const DIP_MS = 90;
@@ -238,6 +240,35 @@ export class TouchLayer {
     if (stand) stand.visible = false;
     const box = new THREE.Box3().setFromObject(model.root, true);
     if (stand) stand.visible = was;
+    return box;
+  }
+
+  /**
+   * ⛔ **What the shots frame** (TASK-950; the owner, 2026-11-18: *"ensure that all the
+   * instruments look right with their views and where the hands are"*): the instrument's box and
+   * where its hands reach — around each hand's frame on a held instrument, each mallet's butt on a
+   * struck one, above the heads and toward the player on a hand drum. Steady: a camera never
+   * chases the hands from note to note.
+   */
+  framed(): THREE.Box3 | null {
+    const model = this.model;
+    const box = this.body();
+    if (!model || !box) return box;
+    model.root.updateMatrixWorld(true);
+    const around = (point: THREE.Vector3, reach: number) => {
+      box.expandByPoint(point.clone().addScalar(reach));
+      box.expandByPoint(point.clone().addScalar(-reach));
+    };
+    if (model.held) {
+      for (const frame of [model.held.frames.left, model.held.frames.right])
+        if (frame) around(frame.getWorldPosition(new THREE.Vector3()), HAND_REACH);
+    } else if (model.mallets) {
+      for (const m of MALLETS)
+        around(model.mallets[m].node.getWorldPosition(new THREE.Vector3()), HAND_REACH / 2);
+    } else if (model.strikeHands) {
+      box.max.y += HAND_REACH;
+      box.max.z += HAND_REACH;
+    }
     return box;
   }
 

@@ -1,0 +1,73 @@
+day = 146
+title = "Review: performing on the keys"
+minutes = 20
+gate = "u30-intro-b"
+
+[[step]]
+kind = "read"
+text = """
+Choose a piece from the course and play it from start to finish without stopping, on the electric piano and then the organ. Notice how each instrument asks for a different touch.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u30-intro-a"
+view = "top"
+text = "Watch long tones once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u30-intro-a"
+text = "Now you: long tones, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u30-intro-a"
+text = "With the click: long tones, steady and even."
+
+[[step]]
+kind = "break"
+text = "Put the instrument down, let your arms hang and shake your hands out loosely."
+
+[[step]]
+kind = "read"
+text = """
+Next, the chords. Count the first bar aloud before you begin.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u30-intro-b"
+text = "the chords, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u30-intro-b"
+text = "One take from start to finish: the chords, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-143/u29-thirds-b"
+text = "Warm up again: Swing Low, Sweet Chariot."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u30-intro-a"
+tempo = 100
+meter = [4, 4]
+click = "all"
+right = "A4 w | C#5 w | E5 w | A4 w"
+check = { window = 80 }
+
+[[exercise]]
+id = "u30-intro-b"
+tempo = 94
+meter = [4, 4]
+click = "all"
+right = "A4+C#5+E5 w | D5+F#5+A5 w | E5+G#5+B5 w | A4+C#5+E5 w"
+check = { window = 80 }

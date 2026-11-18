@@ -1,0 +1,75 @@
+day = 67
+title = "The harpsichord's touch: the scale"
+minutes = 20
+gate = "u14-scale-b"
+
+[[step]]
+kind = "read"
+text = """
+Today: the scale, rising and falling, with four beats to a bar. Play every note the same length and the same strength, so the scale sounds like one smooth line.
+
+This unit: The harpsichord's touch. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: sit at the middle of the keyboard, upright, your forearms level with the keys and your elbows a little in front of your body.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u14-scale-a"
+view = "top"
+text = "Watch the scale once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u14-scale-a"
+text = "Now you: the scale, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u14-scale-a"
+text = "With the click: the scale, steady and even."
+
+[[step]]
+kind = "break"
+text = "Put the instrument down, let your arms hang and shake your hands out loosely."
+
+[[step]]
+kind = "read"
+text = """
+Next, the chords. Keep your body loose; tension slows the hands.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u14-scale-b"
+text = "the chords, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u14-scale-b"
+text = "One take from start to finish: the chords, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-063/u13-thirds-b"
+text = "Warm up again: Greensleeves."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u14-scale-a"
+tempo = 90
+meter = [4, 4]
+click = "all"
+right = "A4 q, B4 q, C5 q, D5 q | E5 q, F5 q, G5 q, A5 q | G5 q, F5 q, E5 q, D5 q | C5 q, B4 q, A4 q, r q"
+check = { window = 80 }
+
+[[exercise]]
+id = "u14-scale-b"
+tempo = 84
+meter = [4, 4]
+click = "all"
+right = "A4+C5+E5 w | D5+F5+A5 w | E5+G5+B5 w | A4+C5+E5 w"
+check = { window = 80 }

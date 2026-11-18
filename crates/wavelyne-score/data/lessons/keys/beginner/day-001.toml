@@ -1,0 +1,82 @@
+day = 1
+title = "Middle C and the five-finger position"
+minutes = 20
+gate = "u01-intro-b"
+
+[[step]]
+kind = "read"
+text = """
+Welcome to the keys: the electric pianos, the organs, the harpsichord, the clavinet, the celesta. They share the piano's keyboard, but each speaks in its own way — an electric piano rings and fades, an organ holds every note exactly as long as the key is down, a harpsichord plucks the same strength however hard you press. This course starts on the electric piano and brings in the others as their sounds teach something new.
+
+The stage shows the player's two hands on the instrument. Watch them first, then play along on your own keyboard, or with the computer's keys.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Sit at the middle of the keyboard, upright, your forearms level with the keys and your elbows a little in front of your body. Let your fingers curve as if they held a ball; play on the pads, the thumb on its side. On an organ there is no sustain pedal: your fingers hold the sound.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Find middle C, the white key to the left of the two black keys near the middle. Rest the right thumb on it and one finger on each key up to G: that is the C position. Each finger plays its own key, the others resting on theirs.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u01-intro-a"
+view = "top"
+text = "Watch long tones once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u01-intro-a"
+text = "Now you: long tones, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u01-intro-a"
+text = "With the click: long tones, steady and even."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders back three times, and breathe out slowly."
+
+[[step]]
+kind = "read"
+text = """
+Next, the chords. Notice where the phrase rises and where it comes to rest.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u01-intro-b"
+text = "the chords, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u01-intro-b"
+text = "One take from start to finish: the chords, without stopping."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u01-intro-a"
+tempo = 60
+meter = [4, 4]
+click = "all"
+right = "C4 w | E4 w | G4 w | C4 w"
+check = { window = 120 }
+
+[[exercise]]
+id = "u01-intro-b"
+tempo = 56
+meter = [4, 4]
+click = "all"
+right = "C4+E4+G4 w | F4+A4+C5 w | G4+B4+D5 w | C4+E4+G4 w"
+check = { window = 120 }

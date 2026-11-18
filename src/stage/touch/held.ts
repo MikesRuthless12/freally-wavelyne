@@ -59,7 +59,7 @@ export interface HeldModel {
   valveSide: Side | null;
   /**
    * ⛔ The hands that go to what they press (the model's `moves_L`, `moves_R`): an accordion's
-   * right hand along its keys, a harpist's along the strings (TASK-953, TASK-957) — each chord's
+   * right hand along its keys, a harpist's along the strings (TASK-953, TASK-955) — each chord's
    * fingers' relaxed tips on its parts, glided to as it comes.
    */
   moving: Partial<Record<Side, true>>;
@@ -318,7 +318,9 @@ export function heldSong(touches: readonly TouchEvent[], bpm: number): HeldSong 
     const on = t.startTick * ms;
     const off = (t.startTick + Math.max(1, t.lenTicks)) * ms;
     if (t.action === 'slide') slides.push({ at: t.at, on, off });
-    else if (t.action === 'bellows') slides.push({ at: t.at, on, off, even: true });
+    // Bellows breathing, a bow drawn (TASK-957): evenly from one place to the next.
+    else if (t.action === 'bellows' || t.action === 'bow')
+      slides.push({ at: t.at, on, off, even: true });
     else presses.push({ part: t.part, side: t.hand, finger: fingerOf(t.finger), on, off });
   }
   presses.sort((a, b) => a.on - b.on);

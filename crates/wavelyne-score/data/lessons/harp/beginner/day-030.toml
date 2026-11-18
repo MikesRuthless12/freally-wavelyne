@@ -1,0 +1,77 @@
+day = 30
+title = "Hands together: putting it together"
+minutes = 20
+gate = "u06-perform-b"
+
+[[step]]
+kind = "read"
+text = """
+Today puts the unit together: five notes to warm up, then Swing Low, Sweet Chariot from start to finish, as a performance.
+
+This unit: Hands together. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: sit close, the harp tilted back onto your right shoulder.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u06-perform-a"
+view = "side"
+text = "Watch five notes once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u06-perform-a"
+text = "Now you: five notes, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u06-perform-a"
+text = "With the click: five notes, steady and even."
+
+[[step]]
+kind = "break"
+text = "Put the instrument down, let your arms hang and shake your hands out loosely."
+
+[[step]]
+kind = "read"
+text = """
+Next, Swing Low, Sweet Chariot. Keep your body loose; tension slows the hands.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u06-perform-b"
+text = "Swing Low, Sweet Chariot, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u06-perform-b"
+text = "One take from start to finish: Swing Low, Sweet Chariot, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-028/u06-thirds-b"
+text = "Warm up again: Jingle Bells."
+
+[[step]]
+kind = "read"
+text = """
+That completes the unit: Hands together. Tomorrow a new idea begins.
+"""
+
+[[exercise]]
+id = "u06-perform-a"
+tempo = 70
+meter = [4, 4]
+click = "all"
+right = "C3 q, D3 q, E3 q, F3 q | G3 q, F3 q, E3 q, D3 q | C3 q, r h."
+check = { window = 120 }
+
+[[exercise]]
+id = "u06-perform-b"
+tempo = 64
+meter = [4, 4]
+click = "all"
+classic = "swing-low-sweet-chariot"
+bars = [1, 8]
+hands = "both"
+check = { window = 120 }

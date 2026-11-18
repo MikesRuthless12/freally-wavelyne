@@ -1,0 +1,84 @@
+day = 1
+title = "Finding the strings"
+minutes = 20
+gate = "u01-intro-b"
+
+[[step]]
+kind = "read"
+text = """
+Welcome to the harp. Its strings run from the longest, the lowest, away from you, to the shortest, the highest, near your shoulder. Every C string is red and every F string dark blue, so you always know where you are. Both hands play, each from its own side of the strings.
+
+The stage shows the harpist's hands reaching to the strings.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Sit close, the harp tilted back onto your right shoulder. Your forearms stay level; your hands reach the strings with the thumbs on top, pointing up, and the fingers curved below. The little finger is not used.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Find a red C string near the middle with your right thumb. The strings go up the scale one white note at a time: C, D, E, F, G, A, B, then C again.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u01-intro-a"
+view = "side"
+text = "Watch long tones once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u01-intro-a"
+text = "Now you: long tones, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u01-intro-a"
+text = "With the click: long tones, steady and even."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders back three times, and breathe out slowly."
+
+[[step]]
+kind = "read"
+text = """
+Next, Hot Cross Buns. Notice where the phrase rises and where it comes to rest.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u01-intro-b"
+text = "Hot Cross Buns, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u01-intro-b"
+text = "One take from start to finish: Hot Cross Buns, without stopping."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u01-intro-a"
+tempo = 60
+meter = [4, 4]
+click = "all"
+right = "C3 w | E3 w | G3 w | C3 w"
+check = { window = 120 }
+
+[[exercise]]
+id = "u01-intro-b"
+tempo = 56
+meter = [4, 4]
+click = "all"
+classic = "hot-cross-buns"
+bars = [1, 4]
+hands = "both"
+check = { window = 120 }

@@ -1,0 +1,77 @@
+day = 98
+title = "The bassoon: steps and skips"
+minutes = 20
+gate = "u20-thirds-b"
+
+[[step]]
+kind = "read"
+text = """
+Today: thirds. Skipping a note asks the hands to know where they are going before they move: look ahead to the next note while you play this one.
+
+This unit: The bassoon. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: stand or sit tall, shoulders relaxed.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u20-thirds-a"
+view = "front"
+text = "Watch thirds once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u20-thirds-a"
+text = "Now you: thirds, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u20-thirds-a"
+text = "With the click: thirds, steady and even."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes on something far away for a moment, then stretch your fingers wide."
+
+[[step]]
+kind = "read"
+text = """
+Next, The Entertainer. Count the first bar aloud before you begin.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u20-thirds-b"
+text = "The Entertainer, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u20-thirds-b"
+text = "One take from start to finish: The Entertainer, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-093/u19-thirds-b"
+text = "Warm up again: Joy to the World."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u20-thirds-a"
+tempo = 102
+meter = [4, 4]
+click = "all"
+right = "F4 e, A4 e, G4 e, Bb4 e, A4 e, C5 e, Bb4 e, D5 e | C5 e, E5 e, D5 e, F5 e, F5 e, C5 e, A4 e, F4 e"
+check = { window = 80 }
+
+[[exercise]]
+id = "u20-thirds-b"
+tempo = 96
+meter = [4, 4]
+click = "all"
+classic = "the-entertainer"
+bars = [1, 8]
+hands = "right"
+check = { window = 80 }

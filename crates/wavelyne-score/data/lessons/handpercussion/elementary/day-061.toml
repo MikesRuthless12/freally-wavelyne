@@ -1,0 +1,73 @@
+day = 61
+title = "The cajon"
+minutes = 20
+gate = "u13-intro-b"
+
+[[step]]
+kind = "read"
+text = """
+A wooden box you sit on, struck on its front face: bass in the middle, slap near the top edge.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u13-intro-a"
+view = "front"
+text = "Watch the groove once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u13-intro-a"
+text = "Now you: the groove, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u13-intro-a"
+text = "With the click: the groove, steady and even."
+
+[[step]]
+kind = "break"
+text = "Let your hands fall into your lap and relax every finger, one at a time."
+
+[[step]]
+kind = "read"
+text = """
+Next, the groove, longer. Let the last note ring its full length.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u13-intro-b"
+text = "the groove, longer, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u13-intro-b"
+text = "One take from start to finish: the groove, longer, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-058/u12-thirds-b"
+text = "Warm up again: the groove, longer."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u13-intro-a"
+tempo = 84
+meter = [4, 4]
+click = "all"
+right = "C4 q, C4 q, C3 q, C3 q | C4 q, C4 q, C3 q, C3 q | C4 q, C4 q, C3 q, C3 q | C4 q, C4 q, C3 q, C3 q"
+check = { window = 80 }
+
+[[exercise]]
+id = "u13-intro-b"
+tempo = 78
+meter = [4, 4]
+click = "all"
+right = "C3 q, C4 e, C5 e, C3 e, C4 e, C4 q | C3 q, C4 e, C5 e, C3 e, C4 e, C4 q | C3 q, C4 e, C5 e, C3 e, C4 e, C4 q | C3 q, C4 e, C5 e, C3 e, C4 e, C4 q"
+check = { window = 80 }

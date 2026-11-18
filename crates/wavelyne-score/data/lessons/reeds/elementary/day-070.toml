@@ -1,0 +1,77 @@
+day = 70
+title = "The harmonica: putting it together"
+minutes = 20
+gate = "u14-perform-b"
+
+[[step]]
+kind = "read"
+text = """
+Today puts the unit together: five notes to warm up, then Waltzing Matilda from start to finish, as a performance.
+
+This unit: The harmonica. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: sit on the front of the chair, the accordion on your left thigh, its straps snug on both shoulders.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u14-perform-a"
+view = "side"
+text = "Watch five notes once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u14-perform-a"
+text = "Now you: five notes, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u14-perform-a"
+text = "With the click: five notes, steady and even."
+
+[[step]]
+kind = "break"
+text = "Let your hands fall into your lap and relax every finger, one at a time."
+
+[[step]]
+kind = "read"
+text = """
+Next, Waltzing Matilda. Let the last note ring its full length.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u14-perform-b"
+text = "Waltzing Matilda, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u14-perform-b"
+text = "One take from start to finish: Waltzing Matilda, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-068/u14-thirds-b"
+text = "Warm up again: Silent Night."
+
+[[step]]
+kind = "read"
+text = """
+That completes the unit: The harmonica. Tomorrow a new idea begins.
+"""
+
+[[exercise]]
+id = "u14-perform-a"
+tempo = 86
+meter = [4, 4]
+click = "all"
+right = "E4 q, F#4 q, G4 q, A4 q | B4 q, A4 q, G4 q, F#4 q | E4 q, r h."
+check = { window = 80 }
+
+[[exercise]]
+id = "u14-perform-b"
+tempo = 80
+meter = [4, 4]
+click = "all"
+classic = "waltzing-matilda"
+bars = [1, 8]
+hands = "both"
+check = { window = 80 }

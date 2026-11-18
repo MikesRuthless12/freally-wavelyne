@@ -1,0 +1,73 @@
+day = 96
+title = "Meend: the sitar's glide"
+minutes = 20
+gate = "u20-intro-b"
+
+[[step]]
+kind = "read"
+text = """
+Pull the string across the fret and the pitch rises without a new pluck. Practise rising a whole tone and returning.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u20-intro-a"
+view = "front"
+text = "Watch long tones once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u20-intro-a"
+text = "Now you: long tones, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u20-intro-a"
+text = "With the click: long tones, steady and even."
+
+[[step]]
+kind = "break"
+text = "Put the instrument down, let your arms hang and shake your hands out loosely."
+
+[[step]]
+kind = "read"
+text = """
+Next, the chords. Let the last note ring its full length.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u20-intro-b"
+text = "the chords, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u20-intro-b"
+text = "One take from start to finish: the chords, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-093/u19-thirds-b"
+text = "Warm up again: Joy to the World."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u20-intro-a"
+tempo = 98
+meter = [4, 4]
+click = "all"
+right = "A4 w | C5 w | E5 w | A4 w"
+check = { window = 80 }
+
+[[exercise]]
+id = "u20-intro-b"
+tempo = 92
+meter = [4, 4]
+click = "all"
+right = "A4+C5+E5 w | D5+F5+A5 w | E5+G5+B5 w | A4+C5+E5 w"
+check = { window = 80 }

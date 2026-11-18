@@ -1,0 +1,75 @@
+day = 51
+title = "The viola"
+minutes = 20
+gate = "u11-intro-b"
+
+[[step]]
+kind = "read"
+text = """
+The viola is larger and lower: C, G, D, A. Its alto clef sits middle C on the middle line.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u11-intro-a"
+view = "front"
+text = "Watch long tones once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u11-intro-a"
+text = "Now you: long tones, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u11-intro-a"
+text = "With the click: long tones, steady and even."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders back three times, and breathe out slowly."
+
+[[step]]
+kind = "read"
+text = """
+Next, Away in a Manger. Play it slowly first; speed comes from accuracy.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u11-intro-b"
+text = "Away in a Manger, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u11-intro-b"
+text = "One take from start to finish: Away in a Manger, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-048/u10-thirds-b"
+text = "Warm up again: Away in a Manger."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u11-intro-a"
+tempo = 80
+meter = [4, 4]
+click = "all"
+right = "G3 w | B3 w | D4 w | G3 w"
+check = { window = 80 }
+
+[[exercise]]
+id = "u11-intro-b"
+tempo = 74
+meter = [4, 4]
+click = "all"
+classic = "away-in-a-manger"
+bars = [1, 8]
+hands = "right"
+check = { window = 80 }

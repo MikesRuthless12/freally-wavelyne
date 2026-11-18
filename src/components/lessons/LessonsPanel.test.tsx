@@ -2,7 +2,7 @@
  * ⛔⛔ **THE LESSONS PANEL** — Phase M5, TASK-401 (owner, 2026-11-04, TASK-400's answer), against
  * the lessons' stand-in (`score/test/ipc-mock-lessons.ts`, Handscore's own answers):
  *
- * - closed, its first face is the fifteen courses; nothing is set aside, there is no Day to play;
+ * - closed, its first face is the twenty-four courses; nothing is set aside, there is no Day to play;
  * - a course's key opens its lessons: ⛔ **the producer's project is set aside — the band says so,
  *   safe — and *Back to my project* (`lessons_exit`) puts it back**;
  * - a refusal (a room shared, nothing behind the page) is said in the producer's language;
@@ -90,10 +90,10 @@ async function openCourse(course = 'piano') {
 }
 
 describe('⛔⛔ the Lessons panel (TASK-401)', () => {
-  it('closed: the fifteen courses, nothing set aside, no Day to play', () => {
+  it('closed: the twenty-four courses, nothing set aside, no Day to play', () => {
     render(<LessonsPanel />);
     const courses = screen.getByTestId('lesson-courses');
-    expect(courses.querySelectorAll('button')).toHaveLength(15);
+    expect(courses.querySelectorAll('button')).toHaveLength(24);
     expect(screen.getByTestId('lesson-course-classicalguitar').textContent).toBe(
       'Classical Guitar',
     );
@@ -260,8 +260,8 @@ describe('⛔⛔ TASK-437H: the Lessons panel laid out — a journey track', () 
   it('the courses: a strip of cartridges, each a press, each with its LED bar', () => {
     render(<LessonsPanel />);
     const strip = screen.getByTestId('lesson-courses');
-    expect(strip.querySelectorAll('.wavelyne-lessons-cartridge')).toHaveLength(15);
-    expect(strip.querySelectorAll('.wavelyne-lessons-ledbar')).toHaveLength(15);
+    expect(strip.querySelectorAll('.wavelyne-lessons-cartridge')).toHaveLength(24);
+    expect(strip.querySelectorAll('.wavelyne-lessons-ledbar')).toHaveLength(24);
     // ⛔ No long key left: the cartridges are the panel's own, Continue its one rendered key.
     expect(strip.querySelectorAll('.wavelyne-hard-button')).toHaveLength(0);
   });
