@@ -77,8 +77,12 @@
 }
 
 /* ⛔ The on rule outranks the hover rule: its own `:hover` (the fleet's rule). */
+/* ⛔ A fold open is on too (TASK-678: the fleet rule names folds) — a cap that opens what it
+   heads, never a menu's (`aria-haspopup`), which is a choice. */
 .wavelyne-kit-cap[aria-pressed='true'],
-.wavelyne-kit-cap[aria-pressed='true']:hover:not(:disabled) {
+.wavelyne-kit-cap[aria-pressed='true']:hover:not(:disabled),
+.wavelyne-kit-cap[aria-expanded='true']:not([aria-haspopup]),
+.wavelyne-kit-cap[aria-expanded='true']:not([aria-haspopup]):hover:not(:disabled) {
   border-color: var(--color-primary-ink);
   background: var(--color-cap-latched);
   box-shadow:
