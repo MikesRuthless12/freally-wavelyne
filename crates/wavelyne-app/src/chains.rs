@@ -248,29 +248,50 @@ pub struct ChainRow {
     /// producer reads what the chain is before loading it, and the search box
     /// finds *Wavelyne Guitar Amp* in it.
     pub devices: Vec<String>,
+    /// ⛔ Its group on the shelf (TASK-679H): `guitars`, or a vocal chain's `rap`, `singing`,
+    /// `backing`, `spoken` or `effects`.
+    pub group: String,
+    /// A vocal chain's words, translated on the page (`chains.role.<role>`,
+    /// `chains.flavour.<flavour>`); none on the guitars, whose name is the factory's word.
+    pub role: Option<String>,
+    /// Its colour's word (`chains.flavour.<flavour>`); none on the guitars.
+    pub flavour: Option<String>,
 }
 
-/// ⛔ **The factory chains as the browser lists them**, in the order they ship.
-#[must_use]
-pub fn rows() -> Vec<ChainRow> {
-    FACTORY
+/// ⚠ By `plugins::device_name`, the name the rack's card draws, so the shelf and the loaded rack
+/// agree about what each device is.
+fn names_of(links: &[Link]) -> Vec<String> {
+    links
         .iter()
-        .map(|chain| ChainRow {
-            id: chain.id.to_owned(),
-            name: chain.name.to_owned(),
-            // ⚠ By `plugins::device_name`, the name the rack's card draws, so
-            // the shelf and the loaded rack agree about what each device is.
-            devices: chain
-                .links
-                .iter()
-                .map(|link| {
-                    crate::plugins::device_name(&DeviceKind::Stock {
-                        type_id: link.type_id.to_owned(),
-                    })
-                })
-                .collect(),
+        .map(|link| {
+            crate::plugins::device_name(&DeviceKind::Stock {
+                type_id: link.type_id.to_owned(),
+            })
         })
         .collect()
+}
+
+/// ⛔ **The factory chains as the browser lists them**, in the order they ship: the guitars,
+/// then the vocal chains (TASK-679H) by their groups.
+#[must_use]
+pub fn rows() -> Vec<ChainRow> {
+    let guitars = FACTORY.iter().map(|chain| ChainRow {
+        id: chain.id.to_owned(),
+        name: chain.name.to_owned(),
+        devices: names_of(chain.links),
+        group: "guitars".to_owned(),
+        role: None,
+        flavour: None,
+    });
+    let vocal = crate::vocal_chains::VOCAL.iter().map(|chain| ChainRow {
+        id: chain.id.to_owned(),
+        name: chain.name.to_owned(),
+        devices: names_of(chain.links),
+        group: chain.group.to_owned(),
+        role: Some(chain.role.to_owned()),
+        flavour: Some(chain.flavour.to_owned()),
+    });
+    guitars.chain(vocal).collect()
 }
 
 /// A factory chain by its id.
@@ -286,9 +307,11 @@ pub fn find(id: &str) -> Option<&'static FactoryChain> {
 /// impossible — a link this build cannot make or a setting it cannot place.
 #[must_use]
 pub fn chain(id: &str) -> Option<DeviceChain> {
-    let found = find(id)?;
-    let devices = found
-        .links
+    // The guitars' or a vocal chain's (TASK-679H).
+    let links = find(id)
+        .map(|found| found.links)
+        .or_else(|| crate::vocal_chains::find(id).map(|found| found.links))?;
+    let devices = links
         .iter()
         .map(device_of)
         .collect::<Option<Vec<Device>>>()?;
@@ -371,6 +394,63 @@ mod tests {
         assert!(chain("no-such-chain").is_none());
     }
 
+    /// ⛔ TASK-679H: about eighty vocal chains, each made whole, effects only (so it goes on an
+    /// audio track), in one of the five groups, its id unique and its name its words.
+    #[test]
+    fn every_vocal_chain_is_made_whole_and_goes_on_an_audio_track() {
+        use crate::vocal_chains::VOCAL;
+        assert!((70..=100).contains(&VOCAL.len()), "{}", VOCAL.len());
+        let mut ids: Vec<&str> = VOCAL.iter().map(|chain| chain.id).collect();
+        ids.sort_unstable();
+        ids.dedup();
+        assert_eq!(ids.len(), VOCAL.len(), "every id its own");
+        for vocal in VOCAL {
+            assert!(
+                ["rap", "singing", "backing", "spoken", "effects"].contains(&vocal.group),
+                "{}",
+                vocal.id
+            );
+            assert!(find(vocal.id).is_none(), "{}: not a guitar's id", vocal.id);
+            let made =
+                chain(vocal.id).unwrap_or_else(|| panic!("⛔ {} did not make a chain", vocal.id));
+            assert_eq!(made.devices.len(), vocal.links.len(), "{}", vocal.id);
+            assert!(made.is_valid(), "{}", vocal.id);
+            for device in &made.devices {
+                assert_eq!(device.domain, Domain::Audio, "{}: effects only", vocal.id);
+                assert!(device.enabled, "{}", vocal.id);
+            }
+        }
+        // The shelf lists them after the guitars, each with its words.
+        let rows = rows();
+        assert_eq!(rows.len(), FACTORY.len() + VOCAL.len());
+        assert!(rows
+            .iter()
+            .filter(|row| row.group != "guitars")
+            .all(|row| row.role.is_some() && row.flavour.is_some()));
+    }
+
+    /// ⛔ TASK-679H: every control a vocal chain sets has its sources written beside it
+    /// (`docs/vocal-chains-sources.md`'s table, `type_id.control`).
+    #[test]
+    fn the_sources_cover_every_setting() {
+        const SOURCES: &str = include_str!("../../../docs/vocal-chains-sources.md");
+        for vocal in crate::vocal_chains::VOCAL {
+            for link in vocal.links {
+                for setting in link.settings {
+                    let id = match setting {
+                        Setting::Value(id, _) | Setting::Choice(id, _) => id,
+                    };
+                    let key = format!("`{}.{id}`", link.type_id);
+                    assert!(
+                        SOURCES.contains(&key),
+                        "⛔ {}: {key} has no source in docs/vocal-chains-sources.md",
+                        vocal.id
+                    );
+                }
+            }
+        }
+    }
+
     #[test]
     fn a_chain_loaded_twice_is_two_racks() {
         // ⛔ Ids identify a device in one project — chain_preset's own rule.
@@ -405,7 +485,11 @@ mod tests {
     #[test]
     fn the_shelf_lists_each_chain_by_its_devices() {
         let rows = rows();
-        let names: Vec<&str> = rows.iter().map(|row| row.name.as_str()).collect();
+        let names: Vec<&str> = rows
+            .iter()
+            .filter(|row| row.group == "guitars")
+            .map(|row| row.name.as_str())
+            .collect();
         assert_eq!(names, ["Overdriven Guitar", "Distortion Guitar"]);
         assert_eq!(
             rows[0].devices,
