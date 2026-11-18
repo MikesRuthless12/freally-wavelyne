@@ -12,7 +12,7 @@ import { parseHands } from '../../score/test/models';
 import { driver, type HandDriver } from '../hands/pose';
 import type { Finger } from '../hands/rig';
 import type * as PianoLoadModule from '../pianos/load';
-import { PRESS, SLIDE_TRAVEL, heldSong, pressAt, slideAt } from './held';
+import { KEY_TRAVEL, PRESS, SLIDE_TRAVEL, heldSong, pressAt, slideAt } from './held';
 import { TouchLayer } from './layer';
 
 vi.mock('../pianos/load', async (importOriginal) => {
@@ -109,6 +109,130 @@ describe('⛔ a held instrument (TASK-959)', () => {
     },
   );
 
+  // ⛔ TASK-958: six fingers down (a saxophone's low D, a recorder's E): each key closed onto the
+  // body, each finger's pad on its key — both hands placed by their fingers' rests.
+  it.each([
+    'saxophone',
+    'clarinet',
+    'flute',
+    'oboe',
+    'englishhorn',
+    'bassoon',
+    'recorder',
+    'piccolo',
+    'whistle',
+  ] as const)('on the real %s: six keys closed, each finger’s pad on its key', async (id) => {
+    const layer = new TouchLayer();
+    const model = await layer.load(id);
+    const six = [
+      ['l1', 'left', 'index'],
+      ['l2', 'left', 'middle'],
+      ['l3', 'left', 'ring'],
+      ['r1', 'right', 'index'],
+      ['r2', 'right', 'middle'],
+      ['r3', 'right', 'ring'],
+    ] as const;
+    const number = { index: 2, middle: 3, ring: 4 } as const;
+    layer.setSong(
+      plan(
+        six.map(([key, hand, finger]) => ({
+          ...press(0, 960, 1, hand),
+          finger: number[finger],
+          part: `wkey_${key}`,
+        })),
+      ),
+      BPM,
+    );
+    layer.update(200);
+    layer.poseHands(drivers);
+    model.root.updateMatrixWorld(true);
+    for (const [key, hand, finger] of six) {
+      const press = model.held!.presses.get(`wkey_${key}`)!;
+      expect(press.node.position.distanceTo(press.base), `${key} closed`).toBeCloseTo(
+        KEY_TRAVEL,
+        6,
+      );
+      const spot = press.contact.getWorldPosition(new THREE.Vector3());
+      const chain = drivers[hand].rig.fingers[finger as Finger];
+      chain.bones[2].updateWorldMatrix(true, false);
+      const pad = chain.pad.clone().applyMatrix4(chain.bones[2].matrixWorld);
+      expect(pad.distanceTo(spot), `${hand} ${finger} on ${key}`).toBeLessThan(0.012);
+    }
+  });
+
+  it.each([
+    [
+      'shakuhachi',
+      [
+        ['l1', 'left', 'index'],
+        ['l3', 'left', 'ring'],
+        ['r1', 'right', 'index'],
+        ['r3', 'right', 'ring'],
+      ],
+    ],
+    [
+      'ocarina',
+      [
+        ['l1', 'left', 'index'],
+        ['l3', 'left', 'ring'],
+        ['r1', 'right', 'index'],
+        ['r2', 'right', 'middle'],
+      ],
+    ],
+  ] as const)(
+    'on the real %s: its holes closed, each finger’s pad on its hole',
+    async (id, holes) => {
+      const layer = new TouchLayer();
+      const model = await layer.load(id);
+      const number = { index: 2, middle: 3, ring: 4 } as const;
+      layer.setSong(
+        plan(
+          holes.map(([key, hand, finger]) => ({
+            ...press(0, 960, 1, hand),
+            finger: number[finger],
+            part: `wkey_${key}`,
+          })),
+        ),
+        BPM,
+      );
+      layer.update(200);
+      layer.poseHands(drivers);
+      model.root.updateMatrixWorld(true);
+      for (const [key, hand, finger] of holes) {
+        const spot = model
+          .held!.presses.get(`wkey_${key}`)!
+          .contact.getWorldPosition(new THREE.Vector3());
+        const chain = drivers[hand].rig.fingers[finger as Finger];
+        chain.bones[2].updateWorldMatrix(true, false);
+        const pad = chain.pad.clone().applyMatrix4(chain.bones[2].matrixWorld);
+        expect(pad.distanceTo(spot), `${hand} ${finger} on ${key}`).toBeLessThan(0.012);
+      }
+    },
+  );
+
+  it('on the real pan flute: the note’s pipe carried to the mouth, both hands with it', async () => {
+    const layer = new TouchLayer();
+    const model = await layer.load('panflute');
+    const centre = (i: number) => {
+      model.root.updateMatrixWorld(true);
+      const pipe = model.root.getObjectByName(`pipe_${i}`)!;
+      return new THREE.Box3().setFromObject(pipe).getCenter(new THREE.Vector3()).x;
+    };
+    const mouth = centre(0);
+    const top = centre(19);
+    // The top pipe's note: the slide all the way, the top pipe where the lowest was.
+    layer.setSong(plan([slide(0, 960, 1)]), BPM);
+    layer.update(200);
+    expect(centre(19)).toBeCloseTo(mouth, 3);
+    layer.poseHands(drivers);
+    const out = drivers.left.rig.root.position.x;
+    // Back to the lowest pipe: the left hand comes back the same way.
+    layer.setSong(plan([slide(0, 960, 0)]), BPM);
+    layer.update(200);
+    layer.poseHands(drivers);
+    expect(out - drivers.left.rig.root.position.x).toBeCloseTo(mouth - top, 3);
+  });
+
   it('on the real trombone: the slide out to the note’s position, the right hand with it', async () => {
     const layer = new TouchLayer();
     const model = await layer.load('trombone');
@@ -118,8 +242,12 @@ describe('⛔ a held instrument (TASK-959)', () => {
     layer.update(200);
     expect(base.z - node.position.z).toBeCloseTo(SLIDE_TRAVEL * 0.5, 6);
     layer.poseHands(drivers);
-    const wrist = drivers.right.rig.root.position.clone();
-    const frame = model.held!.frames.right!.getWorldPosition(new THREE.Vector3());
-    expect(wrist.distanceTo(frame)).toBeLessThan(1e-6);
+    const out = drivers.right.rig.root.position.clone();
+    // Back at first position, the hand comes back with the slide.
+    layer.setSong(plan([slide(0, 960, 0)]), BPM);
+    layer.update(200);
+    layer.poseHands(drivers);
+    const home = drivers.right.rig.root.position.clone();
+    expect(home.z - out.z).toBeCloseTo(SLIDE_TRAVEL * 0.5, 6);
   });
 });

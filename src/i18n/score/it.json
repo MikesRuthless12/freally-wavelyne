@@ -1157,6 +1157,9 @@
     "family": {
       "basses": "Bassi",
       "brass": "Ottoni",
+      "woodwinds": "Legni",
+      "reeds": "Ance libere",
+      "handdrums": "Percussioni a mano",
       "guitars": "Chitarre",
       "keys": "Tastiere",
       "mallets": "Percussioni a tastiera",

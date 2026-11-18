@@ -1168,6 +1168,9 @@
     "family": {
       "basses": "Basy",
       "brass": "Instrumenty dęte blaszane",
+      "woodwinds": "Instrumenty dęte drewniane",
+      "reeds": "Instrumenty stroikowe",
+      "handdrums": "Perkusja ręczna",
       "guitars": "Gitary",
       "keys": "Klawisze",
       "mallets": "Instrumenty sztabkowe",

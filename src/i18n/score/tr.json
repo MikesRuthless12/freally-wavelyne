@@ -1146,6 +1146,9 @@
     "family": {
       "basses": "Baslar",
       "brass": "Bakır üflemeliler",
+      "woodwinds": "Tahta üflemeliler",
+      "reeds": "Serbest dilli çalgılar",
+      "handdrums": "El perküsyonu",
       "guitars": "Gitarlar",
       "keys": "Tuşlular",
       "mallets": "Tokmaklı vurmalılar",

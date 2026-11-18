@@ -15,7 +15,7 @@
 //! ⛔ Rule-based and deterministic (the charter): the same song, the same sticking.
 
 use crate::hands::{slices, PlanNote};
-use crate::model::{Arrangement, Hand, HandPlan, InstrumentId, TouchEvent};
+use crate::model::{Arrangement, Hand, HandPlan, InstrumentId, MalletModel, TouchEvent};
 
 /// The most two mallets in one hand stretch apart, in semitones (an octave and a third).
 pub const HAND_SPREAD: u8 = 16;
@@ -29,12 +29,67 @@ pub fn bar(pitch: u8) -> String {
     format!("bar_{pitch:03}")
 }
 
-/// The sticking of `arrangement`'s heard notes on the bars `low..=high` of `instrument`.
-pub fn plan(
-    arrangement: &Arrangement,
-    instrument: InstrumentId,
-    (low, high): (u8, u8),
-) -> HandPlan {
+/// ⛔ How an instrument is struck (TASK-957): its notes, the mallets in each hand (two: the
+/// four-mallet grip; one: a stick, a hammer or a beater a hand), and the part a note is struck on.
+#[derive(Clone, Copy)]
+pub struct Bars {
+    pub low: u8,
+    pub high: u8,
+    pub per_hand: u8,
+    pub part: fn(u8) -> String,
+}
+
+/// The timpani's four drums, the largest first: each the notes its pedal tunes it to.
+pub const TIMPANI: [(u8, u8); 4] = [(38, 45), (41, 48), (46, 53), (50, 57)];
+
+/// The drum a note is played on: the one it lies nearest the middle of.
+pub fn drum(pitch: u8) -> usize {
+    (0..TIMPANI.len())
+        .min_by_key(|&i| {
+            let (lo, hi) = TIMPANI[i];
+            let out = lo.saturating_sub(pitch) + pitch.saturating_sub(hi);
+            (
+                out,
+                (u16::from(lo) + u16::from(hi)).abs_diff(2 * u16::from(pitch)),
+                i,
+            )
+        })
+        .unwrap_or(0)
+}
+
+fn timpani_part(pitch: u8) -> String {
+    bar(drum(pitch) as u8)
+}
+
+fn gong_part(_: u8) -> String {
+    bar(0)
+}
+
+/// Each struck instrument's bars.
+pub const fn bars_of(model: MalletModel) -> Bars {
+    let (low, high, per_hand, part): (u8, u8, u8, fn(u8) -> String) = match model {
+        MalletModel::Marimba => (36, 96, 2, bar),
+        MalletModel::Xylophone => (53, 96, 2, bar),
+        MalletModel::Vibraphone => (53, 89, 2, bar),
+        MalletModel::Glockenspiel => (55, 84, 2, bar),
+        MalletModel::TubularBells => (60, 77, 1, bar),
+        MalletModel::Timpani => (38, 57, 1, timpani_part),
+        MalletModel::Steelpan => (60, 88, 1, bar),
+        MalletModel::Gong => (0, 127, 1, gong_part),
+        // Played by the thumbs (`touch::thumbs`), never struck.
+        MalletModel::Kalimba => (60, 88, 1, bar),
+    };
+    Bars {
+        low,
+        high,
+        per_hand,
+        part,
+    }
+}
+
+/// The sticking of `arrangement`'s heard notes on `instrument`'s `bars`.
+pub fn plan(arrangement: &Arrangement, instrument: InstrumentId, bars: Bars) -> HandPlan {
+    let (low, high) = (bars.low, bars.high);
     let notes = crate::hands::plan::notes_of(arrangement);
     let mut touches = Vec::new();
     let mut unreachable = Vec::new();
@@ -49,6 +104,12 @@ pub fn plan(
     for slice in slices(&on) {
         let mut struck: Vec<&PlanNote> = slice.onsets.iter().map(|&i| &on[i]).collect();
         struck.sort_by_key(|n| (n.pitch, n.id));
+        // One mallet a hand: the lowest and the highest, the rest unplayed.
+        if bars.per_hand == 1 && struck.len() > 2 {
+            let inner = struck.len() - 1;
+            unreachable.extend(struck[1..inner].iter().map(|n| n.id));
+            struck = vec![struck[0], struck[inner]];
+        }
         let doubles: Vec<u32> = slice.doubles.iter().map(|&(i, _)| on[i].id).collect();
         let voiced = voice(&struck, last_left, last_right, last_hand);
         for (note, who) in struck.iter().zip(&voiced) {
@@ -61,7 +122,7 @@ pub fn plan(
                     vel: note.vel,
                     hand: *hand,
                     finger: *mallet,
-                    part: bar(note.pitch),
+                    part: (bars.part)(note.pitch),
                     action: "strike".into(),
                     at: 0.0,
                 }),
@@ -201,11 +262,34 @@ mod tests {
     }
 
     #[test]
+    fn one_mallet_a_hand_plays_the_lowest_and_the_highest_of_a_chord() {
+        let s = song(&[(0, 60), (0, 64), (0, 67), (0, 72)]);
+        let plan = plan(&s, MARIMBA, bars_of(MalletModel::TubularBells));
+        let struck: Vec<(Hand, u8, u8)> = plan
+            .touches
+            .iter()
+            .map(|t| (t.hand, t.finger, t.pitch))
+            .collect();
+        assert_eq!(struck, [(Hand::Left, 1, 60), (Hand::Right, 1, 72)]);
+        assert_eq!(plan.unreachable.len(), 2);
+    }
+
+    #[test]
+    fn the_timpani_play_each_note_on_the_drum_it_sits_in_the_middle_of_and_a_gong_on_its_one() {
+        assert_eq!(drum(38), 0);
+        assert_eq!(drum(44), 1);
+        assert_eq!(drum(49), 2);
+        assert_eq!(drum(55), 3);
+        assert_eq!((bars_of(MalletModel::Timpani).part)(55), "bar_003");
+        assert_eq!((bars_of(MalletModel::Gong).part)(90), "bar_000");
+    }
+
+    #[test]
     fn a_line_alternates_its_hands_and_strikes_each_note_on_its_own_bar() {
         let plan = plan(
             &song(&[(0, 60), (240, 62), (480, 64), (720, 65)]),
             MARIMBA,
-            (36, 96),
+            bars_of(MalletModel::Marimba),
         );
         let hands: Vec<Hand> = plan.touches.iter().map(|t| t.hand).collect();
         assert_eq!(hands, [Hand::Right, Hand::Left, Hand::Right, Hand::Left]);
@@ -222,7 +306,7 @@ mod tests {
         let plan = plan(
             &song(&[(0, 60), (0, 67), (480, 48), (960, 84)]),
             MARIMBA,
-            (36, 96),
+            bars_of(MalletModel::Marimba),
         );
         let w = who(&plan);
         assert_eq!(w[2], (48, Hand::Left, 1));
@@ -234,7 +318,7 @@ mod tests {
         let plan = plan(
             &song(&[(0, 48), (0, 55), (0, 64), (0, 71)]),
             MARIMBA,
-            (36, 96),
+            bars_of(MalletModel::Marimba),
         );
         assert_eq!(
             who(&plan),
@@ -252,7 +336,7 @@ mod tests {
         let plan = plan(
             &song(&[(0, 48), (0, 52), (0, 55), (0, 60), (0, 64), (480, 30)]),
             MARIMBA,
-            (36, 96),
+            bars_of(MalletModel::Marimba),
         );
         assert_eq!(plan.touches.len(), 4);
         // The middle of five (55) and the bar under the marimba (30) are unplayed.
@@ -262,6 +346,9 @@ mod tests {
     #[test]
     fn the_same_song_is_stuck_the_same_way() {
         let s = song(&[(0, 60), (120, 64), (240, 67), (240, 72), (480, 59)]);
-        assert_eq!(plan(&s, MARIMBA, (36, 96)), plan(&s, MARIMBA, (36, 96)));
+        assert_eq!(
+            plan(&s, MARIMBA, bars_of(MalletModel::Marimba)),
+            plan(&s, MARIMBA, bars_of(MalletModel::Marimba))
+        );
     }
 }

@@ -1146,6 +1146,9 @@
     "family": {
       "basses": "Basses",
       "brass": "Brass",
+      "woodwinds": "Woodwinds",
+      "reeds": "Free reeds",
+      "handdrums": "Hand percussion",
       "guitars": "Guitars",
       "keys": "Keys",
       "mallets": "Mallets",

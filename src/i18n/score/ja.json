@@ -1135,6 +1135,9 @@
     "family": {
       "basses": "ベース",
       "brass": "金管楽器",
+      "woodwinds": "木管楽器",
+      "reeds": "フリーリード楽器",
+      "handdrums": "ハンドパーカッション",
       "guitars": "ギター",
       "keys": "鍵盤楽器",
       "mallets": "鍵盤打楽器",

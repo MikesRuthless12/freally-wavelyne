@@ -1146,6 +1146,9 @@
     "family": {
       "basses": "Bassen",
       "brass": "Koperblazers",
+      "woodwinds": "Houtblazers",
+      "reeds": "Vrije tongen",
+      "handdrums": "Handpercussie",
       "guitars": "Gitaren",
       "keys": "Toetsinstrumenten",
       "mallets": "Malletinstrumenten",

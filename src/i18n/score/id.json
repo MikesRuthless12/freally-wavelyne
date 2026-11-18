@@ -1135,6 +1135,9 @@
     "family": {
       "basses": "Bas",
       "brass": "Alat tiup logam",
+      "woodwinds": "Alat tiup kayu",
+      "reeds": "Alat buluh bebas",
+      "handdrums": "Perkusi tangan",
       "guitars": "Gitar",
       "keys": "Kibor",
       "mallets": "Bilah perkusi",

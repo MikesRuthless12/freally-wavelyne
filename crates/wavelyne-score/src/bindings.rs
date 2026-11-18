@@ -163,6 +163,10 @@ roots![
     crate::model::TouchEvent,
     crate::model::MalletModel,
     crate::model::BrassModel,
+    crate::model::WindModel,
+    crate::model::ReedModel,
+    crate::model::HandDrumModel,
+    crate::model::SmallPercussion,
     crate::model::PianoModel,
     crate::model::InstrumentId,
     crate::model::PartAssignment,
@@ -240,8 +244,8 @@ fn score_ts() -> String {
 #[test]
 fn export_bindings_score() {
     assert_eq!(
-        ROOTS, 135,
-        "Handscore's 132, less `Edition` (no sales code came), and Phase M14.2's `OctaveShift`, `TouchEvent`, `MalletModel` and `BrassModel`"
+        ROOTS, 139,
+        "Handscore's 132, less `Edition` (no sales code came), and Phase M14.2's `OctaveShift`, `TouchEvent`, `MalletModel`, `BrassModel`, `WindModel`, `ReedModel`, `HandDrumModel` and `SmallPercussion`"
     );
     // ⛔ Where ts-rs writes every other crate's bindings: `../../../src/bindings/` from
     // `TS_RS_EXPORT_DIR`, which `scripts/check-bindings.mjs` points at a stage of its own, so a

@@ -1146,6 +1146,9 @@
     "family": {
       "basses": "Bässe",
       "brass": "Blechbläser",
+      "woodwinds": "Holzbläser",
+      "reeds": "Harmonikainstrumente",
+      "handdrums": "Handpercussion",
       "guitars": "Gitarren",
       "keys": "Tasteninstrumente",
       "mallets": "Stabspiele",

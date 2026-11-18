@@ -1135,6 +1135,9 @@
     "family": {
       "basses": "贝斯",
       "brass": "铜管乐器",
+      "woodwinds": "木管乐器",
+      "reeds": "自由簧乐器",
+      "handdrums": "手鼓与打击乐",
       "guitars": "吉他",
       "keys": "键盘乐器",
       "mallets": "键盘打击乐器",

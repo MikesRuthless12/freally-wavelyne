@@ -13,7 +13,8 @@ import * as THREE from 'three';
 
 import type { HandPlan } from '../../bindings/score';
 import { holdStick } from '../drums/pose';
-import type { HandDriver } from '../hands/pose';
+import { reach, type HandDriver } from '../hands/pose';
+import { FINGERS } from '../hands/rig';
 import { mergeCase, original, stageCopy } from '../pianos/load';
 import { heldOf, heldSong, placeHeld, poseHeld, type HeldModel, type HeldSong } from './held';
 import {
@@ -21,6 +22,7 @@ import {
   malletSong,
   malletsAt,
   newHeads,
+  normalAt,
   type MalletHeads,
   type MalletId,
   type MalletSong,
@@ -31,7 +33,8 @@ import type { TouchModelId } from './ids';
 export { MALLET_MODELS, isTouchModel, type TouchModelId } from './ids';
 
 /** The parts a touched model moves, kept whole when its case is merged. */
-const MOVES = /^(bar_|c_bar_|mallet_|fan_|damper_|valve_\d$|c_valve_|slide$|hand_|f_[LR]_)/;
+const MOVES =
+  /^(bar_|c_bar_|mallet_|fan_|damper_|valve_\d$|c_valve_|wkey_|c_wkey_|slide$|slide_end$|stretch_|moves_|hand_|f_[LR]_)/;
 /** How far a struck bar dips (m), and how long it takes to come back (ms). */
 const DIP = 0.0025;
 const DIP_MS = 90;
@@ -57,6 +60,11 @@ export interface TouchModel {
   contacts: Map<string, THREE.Object3D>;
   /** The four mallets, on a mallet instrument; none on a held one. */
   mallets: Record<MalletId, { node: THREE.Object3D; length: number }> | null;
+  /**
+   * ⛔ The hand percussion (TASK-960, the model's `hands_strike`): no mallets — each hand falls
+   * flat onto its zone where a mallet's head would.
+   */
+  strikeHands: boolean;
   fans: THREE.Object3D[];
   /** ⛔ A held instrument's hands and pressed parts (the brass, TASK-959); none on the mallets. */
   held: HeldModel | null;
@@ -86,7 +94,8 @@ export async function loadTouch(id: TouchModelId): Promise<TouchModel> {
   });
   const held = heldOf(root);
   let mallets: TouchModel['mallets'] = null;
-  if (!held) {
+  const strikeHands = !held && !!root.getObjectByName('hands_strike');
+  if (!held && !strikeHands) {
     const found = {} as NonNullable<TouchModel['mallets']>;
     for (const m of MALLETS) {
       const node = root.getObjectByName(`mallet_${m}`);
@@ -125,7 +134,7 @@ export async function loadTouch(id: TouchModelId): Promise<TouchModel> {
   root.traverse((obj) => {
     if ((obj as THREE.Mesh).isMesh) obj.castShadow = obj.receiveShadow = true;
   });
-  return { id, root, parts, contacts, mallets, fans, held, anchors };
+  return { id, root, parts, contacts, mallets, strikeHands, fans, held, anchors };
 }
 
 // Scratch.
@@ -141,6 +150,43 @@ const UP = new THREE.Vector3(0, 1, 0);
 export function leanOf(id: MalletId, out: THREE.Vector3): THREE.Vector3 {
   const [x, y, z] = LEAN[id];
   return out.set(x, y, z).normalize();
+}
+
+const flatQ = new THREE.Quaternion();
+const handBasis = new THREE.Matrix4();
+const hx = new THREE.Vector3();
+const hz = new THREE.Vector3();
+const AWAY = new THREE.Vector3(0, 0, -1);
+const strikeTip = new THREE.Vector3();
+const STRIKE_FINGERS = ['index', 'middle', 'ring'] as const;
+
+/**
+ * ⛔ A hand striking a drum (TASK-960): flat, its back along the face's `normal`, its fingers away
+ * from the player across the face — placed so its fingers' pads meet `head`, each finger laid on
+ * the face's plane through it (an open tone's flat hand).
+ */
+export function strikeWith(drive: HandDriver, head: THREE.Vector3, normal: THREE.Vector3): void {
+  const { rig } = drive;
+  // Its fingers away from the player, across the face (up a face toward the player).
+  hz.copy(AWAY).addScaledVector(normal, -AWAY.dot(normal));
+  if (hz.lengthSq() < 1e-4) hz.set(0, 1, 0).addScaledVector(normal, -normal.y);
+  hz.normalize().negate();
+  hx.crossVectors(normal, hz).normalize();
+  handBasis.makeBasis(hx, normal, hz);
+  flatQ.setFromRotationMatrix(handBasis);
+  rig.root.quaternion.copy(flatQ).multiply(drive.rest);
+  // The three long fingers' relaxed pads, a little toward the palm: what meets the head.
+  strikeTip.set(0, 0, 0);
+  for (const f of STRIKE_FINGERS) strikeTip.add(drive.fingers[f].relaxed);
+  strikeTip.multiplyScalar(0.8 / STRIKE_FINGERS.length).applyQuaternion(rig.root.quaternion);
+  rig.root.position.copy(head).sub(strikeTip);
+  rig.root.updateMatrixWorld(true);
+  for (const f of FINGERS) {
+    const tip = drive.fingers[f].relaxed.clone().applyMatrix4(rig.root.matrixWorld);
+    if (f !== 'thumb') tip.addScaledVector(normal, -tip.clone().sub(head).dot(normal));
+    reach(drive, f, tip, new THREE.Vector3());
+  }
+  rig.root.updateMatrixWorld(true);
 }
 
 export class TouchLayer {
@@ -228,7 +274,16 @@ export class TouchLayer {
       const node = model.contacts.get(part);
       return node ? node.getWorldPosition(new THREE.Vector3()) : null;
     };
-    this.song = malletSong(plan?.touches ?? [], bpm, contact, this.restAt(), top);
+    // Each face's way out: the contact's own up (a bar's is the world's).
+    const normalOf = (part: string) => {
+      const node = model.contacts.get(part);
+      return node
+        ? new THREE.Vector3(0, 1, 0).applyQuaternion(
+            node.getWorldQuaternion(new THREE.Quaternion()),
+          )
+        : null;
+    };
+    this.song = malletSong(plan?.touches ?? [], bpm, contact, this.restAt(), top, normalOf);
   }
 
   /** At rest: no song. */
@@ -249,7 +304,7 @@ export class TouchLayer {
       model.root.updateMatrixWorld(true);
       return;
     }
-    if (!model.mallets) return;
+    if (!model.mallets && !model.strikeHands) return;
     const song = this.song;
     if (song && songMs !== null) malletsAt(song, songMs, this.heads);
     else {
@@ -257,8 +312,8 @@ export class TouchLayer {
       for (const m of MALLETS) this.heads[m].copy(rest[m]);
     }
     const toRoot = model.root.matrixWorld.clone().invert();
-    for (const m of MALLETS) {
-      const { node, length } = model.mallets[m];
+    for (const m of model.mallets ? MALLETS : []) {
+      const { node, length } = model.mallets![m];
       leanOf(m, dir);
       butt.copy(this.heads[m]).addScaledVector(dir, -length);
       this.placed[m].butt.copy(butt);
@@ -297,6 +352,16 @@ export class TouchLayer {
     const model = this.model;
     if (model?.held) {
       poseHeld(model.held, this.held, this.at, drivers);
+      return;
+    }
+    if (model?.strikeHands) {
+      for (const [side, m] of [
+        ['left', 'L1'],
+        ['right', 'R1'],
+      ] as const) {
+        const normal = this.song && this.at !== null ? normalAt(this.song, m, this.at) : UP;
+        strikeWith(drivers[side], this.heads[m], normal);
+      }
       return;
     }
     for (const [side, m] of [

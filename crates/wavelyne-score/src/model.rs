@@ -990,6 +990,93 @@ pub enum InstrumentId {
     Mallets(MalletModel),
     /// ⛔ The brass (Phase M14.2, TASK-959): valves pressed, or a slide moved.
     Brass(BrassModel),
+    /// ⛔ The woodwinds (Phase M14.2, TASK-958): keys and holes closed by the fingers.
+    Winds(WindModel),
+    /// ⛔ The free reeds (Phase M14.2, TASK-953): keys and buttons, bellows, a harmonica's holes.
+    Reeds(ReedModel),
+    /// ⛔ The hand percussion (Phase M14.2, TASK-960): drums struck by the hands, and the
+    /// percussion table's small instruments struck with sticks.
+    HandDrum(HandDrumModel),
+}
+
+/// ⛔ The hand percussion (TASK-960), each its own model.
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub enum HandDrumModel {
+    /// A conga and a tumba on their stands.
+    Congas,
+    Bongos,
+    Djembe,
+    /// The bayan (the left hand's) and the dayan (the right's).
+    Tabla,
+    Cajon,
+    Darbuka,
+    FrameDrum,
+    Handpan,
+    /// ⛔ One instrument of the percussion table.
+    Table(SmallPercussion),
+}
+
+/// ⛔ The percussion table's instruments (TASK-960), in their places on it from the left.
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub enum SmallPercussion {
+    Woodblock,
+    Claves,
+    Triangle,
+    Tambourine,
+    Cowbell,
+    Agogo,
+    Guiro,
+    Shaker,
+    Castanets,
+    Vibraslap,
+    SleighBells,
+    FingerCymbals,
+    BellTree,
+    TempleBlocks,
+    Timbales,
+}
+
+/// ⛔ The free reeds (TASK-953), each its own model.
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub enum ReedModel {
+    /// The piano accordion: a keyboard for the right hand, bass buttons for the left.
+    Accordion,
+    /// Buttons on both sides.
+    Bandoneon,
+    /// A keyboard blown through a mouthpiece.
+    Melodica,
+    /// The diatonic harmonica in C.
+    Harmonica,
+}
+
+/// ⛔ The woodwinds (TASK-958), each its own model and chart.
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub enum WindModel {
+    /// The alto saxophone, in E♭.
+    Saxophone,
+    Flute,
+    /// Written an octave under what it sounds.
+    Piccolo,
+    /// In B♭.
+    Clarinet,
+    Oboe,
+    /// In F.
+    EnglishHorn,
+    Bassoon,
+    /// The soprano recorder, written an octave under what it sounds.
+    Recorder,
+    /// Twenty pipes in G, carried past the mouth.
+    PanFlute,
+    /// The ten-hole alto in C.
+    Ocarina,
+    /// The 1.8 in D: four holes and the thumb's.
+    Shakuhachi,
+    /// The tin whistle in D: six holes.
+    Whistle,
 }
 
 /// ⛔ The brass instruments (TASK-959), each its own model.
@@ -1016,6 +1103,16 @@ pub enum MalletModel {
     Vibraphone,
     /// Its bars written two octaves under what it sounds.
     Glockenspiel,
+    /// ⛔ The rest of the tuned percussion (TASK-957): the chimes, a hammer in each hand.
+    TubularBells,
+    /// Four drums, a stick in each hand.
+    Timpani,
+    /// The tenor pan, a stick in each hand.
+    Steelpan,
+    /// One gong, one beater.
+    Gong,
+    /// Seventeen tines under the thumbs.
+    Kalimba,
 }
 
 impl Default for InstrumentId {

@@ -662,6 +662,11 @@ export type HandAnchor = { tick: number, hand: Hand,
 thumbPitch: number, spanLow: number, spanHigh: number, };
 
 /**
+ * ⛔ The hand percussion (TASK-960), each its own model.
+ */
+export type HandDrumModel = "congas" | "bongos" | "djembe" | "tabla" | "cajon" | "darbuka" | "frameDrum" | "handpan" | { "table": SmallPercussion };
+
+/**
  * Derived, never persisted: recomputed whenever the arrangement or its voicing changes.
  */
 export type HandPlan = { arrangementId: string, instrument: InstrumentId, 
@@ -741,7 +746,7 @@ export type ImportMix = { hash: string, ext: string, offsetSeconds: number, bpm:
  * Every instrument the stage can show. `v1.0.0` = the pianos, the guitars and
  * the bass guitars; later families add variants.
  */
-export type InstrumentId = { "piano": PianoModel } | "guitar" | "nylonGuitar" | "electricGuitar" | "mutedGuitar" | "pluckBass" | "slapBass" | "uprightBass" | "overdrivenGuitar" | "distortionGuitar" | { "mallets": MalletModel } | { "brass": BrassModel };
+export type InstrumentId = { "piano": PianoModel } | "guitar" | "nylonGuitar" | "electricGuitar" | "mutedGuitar" | "pluckBass" | "slapBass" | "uprightBass" | "overdrivenGuitar" | "distortionGuitar" | { "mallets": MalletModel } | { "brass": BrassModel } | { "winds": WindModel } | { "reeds": ReedModel } | { "handDrum": HandDrumModel };
 
 /**
  * A part's instrument when it is one of the producer's own: which, and its state.
@@ -979,7 +984,7 @@ export type Lyrics = { part: PartKind, text: string, };
 /**
  * ⛔ The mallet instruments (TASK-956), each its own bars and model.
  */
-export type MalletModel = "marimba" | "xylophone" | "vibraphone" | "glockenspiel";
+export type MalletModel = "marimba" | "xylophone" | "vibraphone" | "glockenspiel" | "tubularBells" | "timpani" | "steelpan" | "gong" | "kalimba";
 
 /**
  * What the check found, riding on the arrangement (`arrangement_get`).
@@ -1588,6 +1593,11 @@ hostTempo: number | null,
 hostMeter: [number, number] | null, };
 
 /**
+ * ⛔ The free reeds (TASK-953), each its own model.
+ */
+export type ReedModel = "accordion" | "bandoneon" | "melodica" | "harmonica";
+
+/**
  * A span of a clip, in absolute ticks (TASK-041E).
  *
  * Used for both the loop brace and the clip's own start and end, which are
@@ -1727,6 +1737,11 @@ drumMap: DrumMap,
  * 138; TASK-316), while that import is the loop on stage.
  */
 importMix?: ImportMix, };
+
+/**
+ * ⛔ The percussion table's instruments (TASK-960), in their places on it from the left.
+ */
+export type SmallPercussion = "woodblock" | "claves" | "triangle" | "tambourine" | "cowbell" | "agogo" | "guiro" | "shaker" | "castanets" | "vibraslap" | "sleighBells" | "fingerCymbals" | "bellTree" | "templeBlocks" | "timbales";
 
 /**
  * A full arrangement — what Song Mode produces and what the multi-track SMF
@@ -1999,6 +2014,11 @@ export type View = "front" | "top" | "side" | "leftHand" | "rightHand" | "fretti
  * Playable (by construction, for two hands) or Raw (MIDI Master's notes exactly).
  */
 export type Voicing = "playable" | "raw";
+
+/**
+ * ⛔ The woodwinds (TASK-958), each its own model and chart.
+ */
+export type WindModel = "saxophone" | "flute" | "piccolo" | "clarinet" | "oboe" | "englishHorn" | "bassoon" | "recorder" | "panFlute" | "ocarina" | "shakuhachi" | "whistle";
 
 /**
  * One line of words that differs: its bar (from 0), before and now.

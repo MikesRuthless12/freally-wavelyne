@@ -41,7 +41,14 @@ export interface MalletStrike {
   vel: number;
   /** The bar struck (its part's name). */
   part: string;
+  /**
+   * The way out of its face (world): up on a bar; toward the player on a gong or a chime's cap
+   * (TASK-957) — a stroke rises and falls along it.
+   */
+  normal: THREE.Vector3;
 }
+
+const UP = new THREE.Vector3(0, 1, 0);
 
 /**
  * The mallets' song: each mallet's strikes and its rest. ⛔ One clock (TASK-366): no loop of its
@@ -68,6 +75,7 @@ export function malletSong(
   contact: (part: string) => THREE.Vector3 | null,
   rest: Record<MalletId, THREE.Vector3>,
   top: number,
+  normalOf: (part: string) => THREE.Vector3 | null = () => null,
 ): MalletSong {
   const ms = msPerTick(bpm);
   const strikes = { L1: [], L2: [], R1: [], R2: [] } as Record<MalletId, MalletStrike[]>;
@@ -79,6 +87,7 @@ export function malletSong(
       at: at.clone(),
       vel: touch.vel,
       part: touch.part,
+      normal: normalOf(touch.part)?.clone() ?? UP,
     });
   }
   for (const id of MALLETS) strikes[id].sort((a, b) => a.ms - b.ms);
@@ -114,13 +123,18 @@ function headAt(
   const next = i + 1 < n ? strikes[i + 1]! : null;
   if (!prev && !next) return null;
   if (!prev) {
-    // Before the first strike: down from rest into it.
+    // Before the first strike: from rest to over its face, then down into it along the face's
+    // own way out (a gong's, a chime cap's: toward the player), accelerating.
     const lead = next!.ms - t;
     if (lead > RISE_MS * 2) return null;
-    const u = 1 - lead / (RISE_MS * 2);
-    out.lerpVectors(rest, next!.at, smooth(u));
-    out.y = next!.at.y + (rest.y - next!.at.y) * (1 - u) * (1 - u);
-    return out;
+    const lift = strokeHeight(next!.vel, RISE_MS);
+    if (lead > RISE_MS) {
+      const u = 1 - (lead - RISE_MS) / RISE_MS;
+      above.copy(next!.at).addScaledVector(next!.normal, lift);
+      return out.lerpVectors(rest, above, smooth(u));
+    }
+    const u = lead / RISE_MS;
+    return out.copy(next!.at).addScaledVector(next!.normal, lift * u * u);
   }
   if (!next) {
     // After the last: up from it to rest.
@@ -140,27 +154,27 @@ function headAt(
     const until = next.ms - t;
     if (since > RISE_MS && until > RISE_MS) {
       // A long rest between notes: up, travelling over to where the next note is.
-      out.lerpVectors(prev.at, next.at, smooth(Math.min(1, since / (gap - RISE_MS))));
-      out.y += height;
+      const u = smooth(Math.min(1, since / (gap - RISE_MS)));
+      out.lerpVectors(prev.at, next.at, u);
+      out.addScaledVector(along.lerpVectors(prev.normal, next.normal, u).normalize(), height);
       return out;
     }
     if (since <= RISE_MS) {
       const u = since / RISE_MS;
-      out.copy(prev.at);
-      out.y += height * Math.sin((u * Math.PI) / 2);
+      out.copy(prev.at).addScaledVector(prev.normal, height * Math.sin((u * Math.PI) / 2));
       return out;
     }
     const u = until / RISE_MS;
-    out.copy(next.at);
     // ⛔ Accelerating into the bar: the fall's last part the fastest.
-    out.y += height * u * u;
+    out.copy(next.at).addScaledVector(next.normal, height * u * u);
     return out;
   }
   const u = (t - prev.ms) / gap;
   out.lerpVectors(prev.at, next.at, smooth(u));
   // Up from the bar and back down into the next, the fall faster than the rise.
   const lift = u < 0.4 ? Math.sin((u / 0.4) * (Math.PI / 2)) : 1 - ((u - 0.4) / 0.6) ** 2;
-  out.y += height * Math.max(0, lift);
+  along.lerpVectors(prev.normal, next.normal, smooth(u)).normalize();
+  out.addScaledVector(along, height * Math.max(0, lift));
   return out;
 }
 
@@ -168,6 +182,8 @@ function headAt(
 export type MalletHeads = Record<MalletId, THREE.Vector3>;
 
 const scratch = new THREE.Vector3();
+const along = new THREE.Vector3();
+const above = new THREE.Vector3();
 
 /** Every mallet head at `t` (ms on the song's clock) of `song`, into `out`. */
 export function malletsAt(song: MalletSong, t: number, out: MalletHeads): MalletHeads {
@@ -197,6 +213,13 @@ export const newHeads = (): MalletHeads => ({
   R1: new THREE.Vector3(),
   R2: new THREE.Vector3(),
 });
+
+/** The way out of the face mallet `id` strikes next at `t` (else its last; up with none). */
+export function normalAt(song: MalletSong, id: MalletId, t: number): THREE.Vector3 {
+  const strikes = song.strikes[id];
+  const next = strikes.find((s) => s.ms >= t) ?? strikes[strikes.length - 1];
+  return next?.normal ?? UP;
+}
 
 /** Whether a head is on its bar now: within `slack` (m) of a strike point at its strike's moment. */
 export function onBar(song: MalletSong, id: MalletId, t: number, slackMs = 8): MalletStrike | null {

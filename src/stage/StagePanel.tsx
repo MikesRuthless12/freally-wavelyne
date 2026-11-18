@@ -90,7 +90,18 @@ import { GuitarControls } from './GuitarControls';
 import { TONES } from './hands/tones';
 import { BASSES, FRETTED_NAMES, GUITARS, isFretted } from './guitars/ids';
 import { ACOUSTIC_PIANOS, KEYS, ORGANS, PIANO_NAMES, SYNTHS, isPiano } from './pianos/ids';
-import { BRASS_MODELS, MALLET_MODELS, TOUCH_NAMES, isTouchModel } from './touch/ids';
+import {
+  BRASS_MODELS,
+  HAND_MODELS,
+  MALLET_MODELS,
+  REED_MODELS,
+  SMALL_NAMES,
+  SMALL_PERCUSSION,
+  TOUCH_NAMES,
+  WIND_MODELS,
+  isSmallPercussion,
+  isTouchModel,
+} from './touch/ids';
 import {
   setFingerNumbers,
   setKeyLabels,
@@ -113,13 +124,23 @@ const FAMILIES = [
   { family: 'mallets', models: MALLET_MODELS, names: TOUCH_NAMES },
   // ⛔ TASK-959: the brass.
   { family: 'brass', models: BRASS_MODELS, names: TOUCH_NAMES },
+  // ⛔ TASK-958: the woodwinds.
+  { family: 'woodwinds', models: WIND_MODELS, names: TOUCH_NAMES },
+  // ⛔ TASK-953: the free reeds.
+  { family: 'reeds', models: REED_MODELS, names: TOUCH_NAMES },
+  // ⛔ TASK-960: the hand drums, then the table's instruments (each asked for by its own id).
+  {
+    family: 'handdrums',
+    models: [...HAND_MODELS.filter((m) => m !== 'perctable'), ...SMALL_PERCUSSION],
+    names: { ...TOUCH_NAMES, ...SMALL_NAMES },
+  },
   { family: 'guitars', models: GUITARS, names: FRETTED_NAMES },
   { family: 'basses', models: BASSES, names: FRETTED_NAMES },
 ] as const;
 
 /** Whether `asset` is one of the stage's own instruments. */
 const isStageModel = (asset: string): asset is StageModelId =>
-  isPiano(asset) || isFretted(asset) || isTouchModel(asset);
+  isPiano(asset) || isFretted(asset) || isTouchModel(asset) || isSmallPercussion(asset);
 
 /** The armed MIDI track, if one is: what every keyboard plays (`midiin.rs`' `Keys`). */
 function useArmedTrack(): string | null {
@@ -178,6 +199,9 @@ export function StagePanel() {
     synths: t('score:picker.family.synths'),
     mallets: t('score:picker.family.mallets'),
     brass: t('score:picker.family.brass'),
+    woodwinds: t('score:picker.family.woodwinds'),
+    reeds: t('score:picker.family.reeds'),
+    handdrums: t('score:picker.family.handdrums'),
     guitars: t('score:picker.family.guitars'),
     basses: t('score:picker.family.basses'),
   };

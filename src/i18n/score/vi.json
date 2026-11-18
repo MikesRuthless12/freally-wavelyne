@@ -1135,6 +1135,9 @@
     "family": {
       "basses": "Đàn bass",
       "brass": "Kèn đồng",
+      "woodwinds": "Kèn gỗ",
+      "reeds": "Nhạc cụ lưỡi gà tự do",
+      "handdrums": "Bộ gõ tay",
       "guitars": "Đàn guitar",
       "keys": "Nhạc cụ phím",
       "mallets": "Nhạc cụ gõ phím",

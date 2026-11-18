@@ -1157,6 +1157,9 @@
     "family": {
       "basses": "Bajos",
       "brass": "Metales",
+      "woodwinds": "Maderas",
+      "reeds": "Lengüetas libres",
+      "handdrums": "Percusión de mano",
       "guitars": "Guitarras",
       "keys": "Teclados",
       "mallets": "Láminas",

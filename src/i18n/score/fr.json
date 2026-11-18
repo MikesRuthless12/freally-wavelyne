@@ -1157,6 +1157,9 @@
     "family": {
       "basses": "Basses",
       "brass": "Cuivres",
+      "woodwinds": "Bois",
+      "reeds": "Anches libres",
+      "handdrums": "Percussions à main",
       "guitars": "Guitares",
       "keys": "Claviers",
       "mallets": "Claviers à percussion",

@@ -12,12 +12,13 @@ use freally_library::audition::NoteEvent;
 use freally_library::presets::{Genre, Instrument, PresetId};
 
 use crate::model::{
-    BrassModel, FretWire, FrettedSpec, InstrumentId, InstrumentSpec, MalletModel, PartAssignment,
-    PartKind, PianoModel, View, PIANO_HIGH, PIANO_LOW,
+    BrassModel, FretWire, FrettedSpec, HandDrumModel, InstrumentId, InstrumentSpec, MalletModel,
+    PartAssignment, PartKind, PianoModel, ReedModel, SmallPercussion, View, WindModel, PIANO_HIGH,
+    PIANO_LOW,
 };
 
 /// Every instrument, in the picker's order.
-pub const ALL: [InstrumentId; 31] = [
+pub const ALL: [InstrumentId; 75] = [
     InstrumentId::Piano(PianoModel::Grand),
     InstrumentId::Piano(PianoModel::Acoustic),
     InstrumentId::Piano(PianoModel::Upright),
@@ -45,10 +46,54 @@ pub const ALL: [InstrumentId; 31] = [
     InstrumentId::Mallets(MalletModel::Xylophone),
     InstrumentId::Mallets(MalletModel::Vibraphone),
     InstrumentId::Mallets(MalletModel::Glockenspiel),
+    InstrumentId::Mallets(MalletModel::TubularBells),
+    InstrumentId::Mallets(MalletModel::Timpani),
+    InstrumentId::Mallets(MalletModel::Steelpan),
+    InstrumentId::Mallets(MalletModel::Gong),
+    InstrumentId::Mallets(MalletModel::Kalimba),
     InstrumentId::Brass(BrassModel::Trumpet),
     InstrumentId::Brass(BrassModel::Trombone),
     InstrumentId::Brass(BrassModel::FrenchHorn),
     InstrumentId::Brass(BrassModel::Tuba),
+    InstrumentId::Winds(WindModel::Saxophone),
+    InstrumentId::Winds(WindModel::Flute),
+    InstrumentId::Winds(WindModel::Piccolo),
+    InstrumentId::Winds(WindModel::Clarinet),
+    InstrumentId::Winds(WindModel::Oboe),
+    InstrumentId::Winds(WindModel::EnglishHorn),
+    InstrumentId::Winds(WindModel::Bassoon),
+    InstrumentId::Winds(WindModel::Recorder),
+    InstrumentId::Winds(WindModel::PanFlute),
+    InstrumentId::Winds(WindModel::Ocarina),
+    InstrumentId::Winds(WindModel::Shakuhachi),
+    InstrumentId::Winds(WindModel::Whistle),
+    InstrumentId::Reeds(ReedModel::Accordion),
+    InstrumentId::Reeds(ReedModel::Bandoneon),
+    InstrumentId::Reeds(ReedModel::Melodica),
+    InstrumentId::Reeds(ReedModel::Harmonica),
+    InstrumentId::HandDrum(HandDrumModel::Congas),
+    InstrumentId::HandDrum(HandDrumModel::Bongos),
+    InstrumentId::HandDrum(HandDrumModel::Djembe),
+    InstrumentId::HandDrum(HandDrumModel::Tabla),
+    InstrumentId::HandDrum(HandDrumModel::Cajon),
+    InstrumentId::HandDrum(HandDrumModel::Darbuka),
+    InstrumentId::HandDrum(HandDrumModel::FrameDrum),
+    InstrumentId::HandDrum(HandDrumModel::Handpan),
+    InstrumentId::HandDrum(HandDrumModel::Table(SmallPercussion::Woodblock)),
+    InstrumentId::HandDrum(HandDrumModel::Table(SmallPercussion::Claves)),
+    InstrumentId::HandDrum(HandDrumModel::Table(SmallPercussion::Triangle)),
+    InstrumentId::HandDrum(HandDrumModel::Table(SmallPercussion::Tambourine)),
+    InstrumentId::HandDrum(HandDrumModel::Table(SmallPercussion::Cowbell)),
+    InstrumentId::HandDrum(HandDrumModel::Table(SmallPercussion::Agogo)),
+    InstrumentId::HandDrum(HandDrumModel::Table(SmallPercussion::Guiro)),
+    InstrumentId::HandDrum(HandDrumModel::Table(SmallPercussion::Shaker)),
+    InstrumentId::HandDrum(HandDrumModel::Table(SmallPercussion::Castanets)),
+    InstrumentId::HandDrum(HandDrumModel::Table(SmallPercussion::Vibraslap)),
+    InstrumentId::HandDrum(HandDrumModel::Table(SmallPercussion::SleighBells)),
+    InstrumentId::HandDrum(HandDrumModel::Table(SmallPercussion::FingerCymbals)),
+    InstrumentId::HandDrum(HandDrumModel::Table(SmallPercussion::BellTree)),
+    InstrumentId::HandDrum(HandDrumModel::Table(SmallPercussion::TempleBlocks)),
+    InstrumentId::HandDrum(HandDrumModel::Table(SmallPercussion::Timbales)),
 ];
 
 impl InstrumentId {
@@ -81,10 +126,68 @@ impl InstrumentId {
             Self::Mallets(MalletModel::Xylophone) => Instrument::Xylophone,
             Self::Mallets(MalletModel::Vibraphone) => Instrument::Vibraphone,
             Self::Mallets(MalletModel::Glockenspiel) => Instrument::Glockenspiel,
+            Self::Mallets(MalletModel::TubularBells) => Instrument::TubularBells,
+            Self::Mallets(MalletModel::Timpani) => Instrument::Timpani,
+            Self::Mallets(MalletModel::Steelpan) => Instrument::Steelpan,
+            Self::Mallets(MalletModel::Gong) => Instrument::Gong,
+            Self::Mallets(MalletModel::Kalimba) => Instrument::Kalimba,
             Self::Brass(BrassModel::Trumpet) => Instrument::Trumpet,
             Self::Brass(BrassModel::Trombone) => Instrument::Trombone,
             Self::Brass(BrassModel::FrenchHorn) => Instrument::FrenchHorn,
             Self::Brass(BrassModel::Tuba) => Instrument::Tuba,
+            Self::Winds(WindModel::Saxophone) => Instrument::Saxophone,
+            Self::Winds(WindModel::Flute) => Instrument::Flute,
+            Self::Winds(WindModel::Piccolo) => Instrument::Piccolo,
+            Self::Winds(WindModel::Clarinet) => Instrument::Clarinet,
+            Self::Winds(WindModel::Oboe) => Instrument::Oboe,
+            Self::Winds(WindModel::EnglishHorn) => Instrument::EnglishHorn,
+            Self::Winds(WindModel::Bassoon) => Instrument::Bassoon,
+            Self::Winds(WindModel::Recorder) => Instrument::Recorder,
+            Self::Winds(WindModel::PanFlute) => Instrument::PanFlute,
+            Self::Winds(WindModel::Ocarina) => Instrument::Ocarina,
+            Self::Winds(WindModel::Shakuhachi) => Instrument::Shakuhachi,
+            Self::Winds(WindModel::Whistle) => Instrument::Whistle,
+            Self::Reeds(ReedModel::Accordion) => Instrument::Accordion,
+            Self::Reeds(ReedModel::Bandoneon) => Instrument::Bandoneon,
+            Self::Reeds(ReedModel::Melodica) => Instrument::Melodica,
+            Self::Reeds(ReedModel::Harmonica) => Instrument::Harmonica,
+            Self::HandDrum(HandDrumModel::Congas) => Instrument::Conga,
+            Self::HandDrum(HandDrumModel::Bongos) => Instrument::Bongo,
+            Self::HandDrum(HandDrumModel::Djembe) => Instrument::Djembe,
+            Self::HandDrum(HandDrumModel::Tabla) => Instrument::Tabla,
+            Self::HandDrum(HandDrumModel::Cajon) => Instrument::Cajon,
+            Self::HandDrum(HandDrumModel::Darbuka) => Instrument::Darbuka,
+            Self::HandDrum(HandDrumModel::FrameDrum) => Instrument::FrameDrum,
+            Self::HandDrum(HandDrumModel::Handpan) => Instrument::Handpan,
+            Self::HandDrum(HandDrumModel::Table(SmallPercussion::Woodblock)) => {
+                Instrument::Woodblock
+            }
+            Self::HandDrum(HandDrumModel::Table(SmallPercussion::Claves)) => Instrument::Claves,
+            Self::HandDrum(HandDrumModel::Table(SmallPercussion::Triangle)) => Instrument::Triangle,
+            Self::HandDrum(HandDrumModel::Table(SmallPercussion::Tambourine)) => {
+                Instrument::Tambourine
+            }
+            Self::HandDrum(HandDrumModel::Table(SmallPercussion::Cowbell)) => Instrument::AcCowbell,
+            Self::HandDrum(HandDrumModel::Table(SmallPercussion::Agogo)) => Instrument::Agogo,
+            Self::HandDrum(HandDrumModel::Table(SmallPercussion::Guiro)) => Instrument::Guiro,
+            Self::HandDrum(HandDrumModel::Table(SmallPercussion::Shaker)) => Instrument::AcShaker,
+            Self::HandDrum(HandDrumModel::Table(SmallPercussion::Castanets)) => {
+                Instrument::Castanets
+            }
+            Self::HandDrum(HandDrumModel::Table(SmallPercussion::Vibraslap)) => {
+                Instrument::Vibraslap
+            }
+            Self::HandDrum(HandDrumModel::Table(SmallPercussion::SleighBells)) => {
+                Instrument::SleighBells
+            }
+            Self::HandDrum(HandDrumModel::Table(SmallPercussion::FingerCymbals)) => {
+                Instrument::FingerCymbals
+            }
+            Self::HandDrum(HandDrumModel::Table(SmallPercussion::BellTree)) => Instrument::BellTree,
+            Self::HandDrum(HandDrumModel::Table(SmallPercussion::TempleBlocks)) => {
+                Instrument::TempleBlocks
+            }
+            Self::HandDrum(HandDrumModel::Table(SmallPercussion::Timbales)) => Instrument::Timbale,
             // ⛔ MIDI Master's electric-guitar string, untouched; the scream is Handscore's
             // own amp after it (owner instructions 46 and 126).
             Self::OverdrivenGuitar | Self::DistortionGuitar => Instrument::ElectricGuitar,
@@ -149,10 +252,55 @@ impl InstrumentId {
             Self::Mallets(MalletModel::Xylophone) => "xylophone",
             Self::Mallets(MalletModel::Vibraphone) => "vibraphone",
             Self::Mallets(MalletModel::Glockenspiel) => "glockenspiel",
+            Self::Mallets(MalletModel::TubularBells) => "tubularbells",
+            Self::Mallets(MalletModel::Timpani) => "timpani",
+            Self::Mallets(MalletModel::Steelpan) => "steelpan",
+            Self::Mallets(MalletModel::Gong) => "gong",
+            Self::Mallets(MalletModel::Kalimba) => "kalimba",
             Self::Brass(BrassModel::Trumpet) => "trumpet",
             Self::Brass(BrassModel::Trombone) => "trombone",
             Self::Brass(BrassModel::FrenchHorn) => "frenchhorn",
             Self::Brass(BrassModel::Tuba) => "tuba",
+            Self::Winds(WindModel::Saxophone) => "saxophone",
+            Self::Winds(WindModel::Flute) => "flute",
+            Self::Winds(WindModel::Piccolo) => "piccolo",
+            Self::Winds(WindModel::Clarinet) => "clarinet",
+            Self::Winds(WindModel::Oboe) => "oboe",
+            Self::Winds(WindModel::EnglishHorn) => "englishhorn",
+            Self::Winds(WindModel::Bassoon) => "bassoon",
+            Self::Winds(WindModel::Recorder) => "recorder",
+            Self::Winds(WindModel::PanFlute) => "panflute",
+            Self::Winds(WindModel::Ocarina) => "ocarina",
+            Self::Winds(WindModel::Shakuhachi) => "shakuhachi",
+            Self::Winds(WindModel::Whistle) => "whistle",
+            Self::Reeds(ReedModel::Accordion) => "accordion",
+            Self::Reeds(ReedModel::Bandoneon) => "bandoneon",
+            Self::Reeds(ReedModel::Melodica) => "melodica",
+            Self::Reeds(ReedModel::Harmonica) => "harmonica",
+            Self::HandDrum(HandDrumModel::Congas) => "congas",
+            Self::HandDrum(HandDrumModel::Bongos) => "bongos",
+            Self::HandDrum(HandDrumModel::Djembe) => "djembe",
+            Self::HandDrum(HandDrumModel::Tabla) => "tabla",
+            Self::HandDrum(HandDrumModel::Cajon) => "cajon",
+            Self::HandDrum(HandDrumModel::Darbuka) => "darbuka",
+            Self::HandDrum(HandDrumModel::FrameDrum) => "framedrum",
+            Self::HandDrum(HandDrumModel::Handpan) => "handpan",
+            // ⛔ Every small instrument its own, all on the one table (`spec().model`).
+            Self::HandDrum(HandDrumModel::Table(SmallPercussion::Woodblock)) => "woodblock",
+            Self::HandDrum(HandDrumModel::Table(SmallPercussion::Claves)) => "claves",
+            Self::HandDrum(HandDrumModel::Table(SmallPercussion::Triangle)) => "triangle",
+            Self::HandDrum(HandDrumModel::Table(SmallPercussion::Tambourine)) => "tambourine",
+            Self::HandDrum(HandDrumModel::Table(SmallPercussion::Cowbell)) => "cowbell",
+            Self::HandDrum(HandDrumModel::Table(SmallPercussion::Agogo)) => "agogo",
+            Self::HandDrum(HandDrumModel::Table(SmallPercussion::Guiro)) => "guiro",
+            Self::HandDrum(HandDrumModel::Table(SmallPercussion::Shaker)) => "shaker",
+            Self::HandDrum(HandDrumModel::Table(SmallPercussion::Castanets)) => "castanets",
+            Self::HandDrum(HandDrumModel::Table(SmallPercussion::Vibraslap)) => "vibraslap",
+            Self::HandDrum(HandDrumModel::Table(SmallPercussion::SleighBells)) => "sleighBells",
+            Self::HandDrum(HandDrumModel::Table(SmallPercussion::FingerCymbals)) => "fingerCymbals",
+            Self::HandDrum(HandDrumModel::Table(SmallPercussion::BellTree)) => "bellTree",
+            Self::HandDrum(HandDrumModel::Table(SmallPercussion::TempleBlocks)) => "templeBlocks",
+            Self::HandDrum(HandDrumModel::Table(SmallPercussion::Timbales)) => "timbales",
         }
     }
 
@@ -179,7 +327,10 @@ impl InstrumentId {
 
     /// ⛔ Whether the touch planners play it (Phase M14.2, TASK-950): no keyboard, no fretboard.
     pub fn is_touched(self) -> bool {
-        matches!(self, Self::Mallets(_) | Self::Brass(_))
+        matches!(
+            self,
+            Self::Mallets(_) | Self::Brass(_) | Self::Winds(_) | Self::Reeds(_) | Self::HandDrum(_)
+        )
     }
 
     /// Whether it is a bass, which plays the Bass part alone (the bass guitars and the upright).
@@ -321,7 +472,36 @@ impl InstrumentId {
                 shots: vec![View::Front, View::Top, View::Side, View::Hands],
                 ..keyboard("mallets")
             },
-            // ⛔ The brass (TASK-959): one note at a time, held by the breath.
+            // ⛔ The brass (TASK-959) and the woodwinds (TASK-958): one note at a time, held by
+            // the breath.
+            // ⛔ The hand percussion (TASK-960): struck, let ring.
+            Self::HandDrum(model) => InstrumentSpec {
+                model: if matches!(model, HandDrumModel::Table(_)) {
+                    "perctable".into()
+                } else {
+                    self.asset().into()
+                },
+                manuals: vec![(0, 127)],
+                key_style: "pads".into(),
+                sustain: "none".into(),
+                shots: vec![View::Front, View::Top, View::Side, View::Hands],
+                ..keyboard("handdrums")
+            },
+            // ⛔ The free reeds (TASK-953): keys and buttons held as the bellows breathe.
+            Self::Reeds(_) => InstrumentSpec {
+                manuals: vec![crate::touch::range_of(self)],
+                key_style: "keys".into(),
+                sustain: "held".into(),
+                shots: vec![View::Front, View::Top, View::Side, View::Hands],
+                ..keyboard("reeds")
+            },
+            Self::Winds(_) => InstrumentSpec {
+                manuals: vec![crate::touch::range_of(self)],
+                key_style: "keys".into(),
+                sustain: "held".into(),
+                shots: vec![View::Front, View::Top, View::Side, View::Hands],
+                ..keyboard("woodwinds")
+            },
             Self::Brass(_) => InstrumentSpec {
                 manuals: vec![crate::touch::range_of(self)],
                 key_style: "valves".into(),
@@ -479,12 +659,99 @@ pub fn standing_for(instrument: Instrument) -> Option<InstrumentId> {
 
 /// ⛔ The library sounds that stand another's model (TASK-952): the Rock Organ the organ; a
 /// section its lead instrument (the owner's answer of 2026-11-18): a brass section the trumpet.
-const ALSO: [(Instrument, InstrumentId); 2] = [
+const ALSO: [(Instrument, InstrumentId); 23] = [
     (
         Instrument::RockOrgan,
         InstrumentId::Piano(PianoModel::Organ),
     ),
     (Instrument::Brass, InstrumentId::Brass(BrassModel::Trumpet)),
+    // ⛔ TASK-957: the bells on the chimes, the music box on the glockenspiel, the celesta's bar
+    // on the celesta, every gong on the gong.
+    (
+        Instrument::ChurchBell,
+        InstrumentId::Mallets(MalletModel::TubularBells),
+    ),
+    (
+        Instrument::HandBell,
+        InstrumentId::Mallets(MalletModel::TubularBells),
+    ),
+    (
+        Instrument::Chime,
+        InstrumentId::Mallets(MalletModel::TubularBells),
+    ),
+    (
+        Instrument::MusicBox,
+        InstrumentId::Mallets(MalletModel::Glockenspiel),
+    ),
+    (
+        Instrument::CelestaBar,
+        InstrumentId::Piano(PianoModel::Celesta),
+    ),
+    (
+        Instrument::ChauGong,
+        InstrumentId::Mallets(MalletModel::Gong),
+    ),
+    (
+        Instrument::OperaGongHigh,
+        InstrumentId::Mallets(MalletModel::Gong),
+    ),
+    (
+        Instrument::OperaGongLow,
+        InstrumentId::Mallets(MalletModel::Gong),
+    ),
+    (
+        Instrument::WindGong,
+        InstrumentId::Mallets(MalletModel::Gong),
+    ),
+    (
+        Instrument::NippleGong,
+        InstrumentId::Mallets(MalletModel::Gong),
+    ),
+    // ⛔ TASK-960: the hand percussion's kin on the nearest drum, the shakers on the table's.
+    (
+        Instrument::Riq,
+        InstrumentId::HandDrum(HandDrumModel::FrameDrum),
+    ),
+    (
+        Instrument::OceanDrum,
+        InstrumentId::HandDrum(HandDrumModel::FrameDrum),
+    ),
+    (
+        Instrument::TalkingDrum,
+        InstrumentId::HandDrum(HandDrumModel::Djembe),
+    ),
+    (
+        Instrument::Surdo,
+        InstrumentId::HandDrum(HandDrumModel::Djembe),
+    ),
+    (
+        Instrument::Udu,
+        InstrumentId::HandDrum(HandDrumModel::Darbuka),
+    ),
+    (
+        Instrument::Cuica,
+        InstrumentId::HandDrum(HandDrumModel::Congas),
+    ),
+    (
+        Instrument::Cabasa,
+        InstrumentId::HandDrum(HandDrumModel::Table(SmallPercussion::Shaker)),
+    ),
+    (
+        Instrument::Caxixi,
+        InstrumentId::HandDrum(HandDrumModel::Table(SmallPercussion::Shaker)),
+    ),
+    (
+        Instrument::Maracas,
+        InstrumentId::HandDrum(HandDrumModel::Table(SmallPercussion::Shaker)),
+    ),
+    (
+        Instrument::RainStick,
+        InstrumentId::HandDrum(HandDrumModel::Table(SmallPercussion::Shaker)),
+    ),
+    (
+        Instrument::WoodFish,
+        InstrumentId::HandDrum(HandDrumModel::Table(SmallPercussion::TempleBlocks)),
+    ),
 ];
 
 /// A fretted instrument's range: its lowest open string to its top fret on the highest.

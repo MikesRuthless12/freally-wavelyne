@@ -1135,6 +1135,9 @@
     "family": {
       "basses": "베이스",
       "brass": "금관악기",
+      "woodwinds": "목관악기",
+      "reeds": "프리 리드 악기",
+      "handdrums": "핸드 퍼커션",
       "guitars": "기타",
       "keys": "건반 악기",
       "mallets": "건반 타악기",
