@@ -15,6 +15,7 @@
  */
 
 import {
+  useCallback,
   useEffect,
   useId,
   useLayoutEffect,
@@ -55,6 +56,9 @@ export function PresetMenu({
   readonly testId: string;
 }) {
   const { t } = useTranslation();
+  // ⛔ The tags in the producer's language (TASK-679C, note 5); the English tag stays the id.
+  const { t: tagT } = useTranslation('tags');
+  const wordFor = useCallback((tag: string) => tagT(tag, { defaultValue: tag }), [tagT]);
   const id = useId();
   const listId = `${id}-list`;
   const [entries, setEntries] = useState<readonly FactoryEntry[]>([]);
@@ -78,8 +82,8 @@ export function PresetMenu({
   }, [typeId]);
 
   const groups = useMemo(
-    () => groupPresets(filterPresets(entries, query), t('look.presetOther')),
-    [entries, query, t],
+    () => groupPresets(filterPresets(entries, query, wordFor), t('look.presetOther')),
+    [entries, query, t, wordFor],
   );
   const flat = useMemo(() => groups.flatMap((group) => group.entries), [groups]);
 
@@ -243,7 +247,7 @@ export function PresetMenu({
                   className="wavelyne-look-presets-group"
                 >
                   <div id={`${id}-g-${group.tag}`} className="wavelyne-look-presets-group-name">
-                    {group.tag}
+                    {wordFor(group.tag)}
                   </div>
                   {group.entries.map((entry) => {
                     row += 1;
@@ -266,7 +270,7 @@ export function PresetMenu({
                       >
                         <span className="wavelyne-look-presets-option-name">{entry.name}</span>
                         <span className="wavelyne-look-presets-option-tags">
-                          {entry.tags.slice(1, 3).join(' · ')}
+                          {entry.tags.slice(1, 3).map(wordFor).join(' · ')}
                         </span>
                       </div>
                     );

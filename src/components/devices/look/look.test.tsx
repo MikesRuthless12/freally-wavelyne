@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import '../../../i18n';
+import i18n from '../../../i18n';
 
 import type { DeviceCard } from '../../../bindings/DeviceCard';
 import type { DevicePanelView } from '../../../bindings/DevicePanelView';
@@ -727,6 +727,14 @@ describe('⛔ the preset menu, on the face and on the card', () => {
     expect(filterPresets(LIBRARY, '')).toHaveLength(3);
   });
 
+  it('⛔ finds a preset by its tag in either language (TASK-679C, note 5)', () => {
+    const german: Record<string, string> = { hall: 'Saal', room: 'Raum', bright: 'brillant' };
+    const word = (tag: string) => german[tag] ?? tag;
+    expect(filterPresets(LIBRARY, 'saal', word).map((entry) => entry.index)).toEqual([0, 2]);
+    expect(filterPresets(LIBRARY, 'hall', word).map((entry) => entry.index)).toEqual([0, 2]);
+    expect(filterPresets(LIBRARY, 'brillant', word).map((entry) => entry.index)).toEqual([2]);
+  });
+
   it('⛔ puts a preset on as one undo step, and says the mark the PROJECT holds for it', async () => {
     // ▶ The owner's note on the samples (2026-11-15): *the preset mark isn't saved with the
     // project*. The name and the edited mark were this window's memory. They are the backend's
@@ -787,6 +795,36 @@ describe('⛔ the preset menu, on the face and on the card', () => {
     await settle();
     expect(screen.getByTestId('reverb-presets').textContent).toContain('Velvet Hall');
     expect(screen.getByTestId('reverb-presets-edited')).toBeInTheDocument();
+  });
+
+  it('⛔ says its categories and tags in the producer’s language (TASK-679C, note 5)', async () => {
+    answers = { factory_presets: LIBRARY };
+    await act(async () => {
+      await i18n.changeLanguage('de');
+    });
+    try {
+      face('reverb');
+      await settle();
+      fireEvent.click(screen.getByTestId('reverb-presets'));
+      const names = [...document.querySelectorAll('.wavelyne-look-presets-group-name')].map(
+        (node) => node.textContent,
+      );
+      expect(names).toEqual(['Saal', 'Raum']);
+      const tags = [...document.querySelectorAll('.wavelyne-look-presets-option-tags')].map(
+        (node) => node.textContent,
+      );
+      expect(tags[0]).toBe('Vocal · warm');
+      // ⛔ Found by the word on screen, and still by the English one.
+      const search = screen.getByTestId('reverb-presets-search');
+      fireEvent.change(search, { target: { value: 'Saal' } });
+      expect(screen.getAllByRole('option')).toHaveLength(2);
+      fireEvent.change(search, { target: { value: 'hall' } });
+      expect(screen.getAllByRole('option')).toHaveLength(2);
+    } finally {
+      await act(async () => {
+        await i18n.changeLanguage('en');
+      });
+    }
   });
 
   it('works by keyboard: arrows move, Enter puts one on, Escape closes to the trigger', async () => {

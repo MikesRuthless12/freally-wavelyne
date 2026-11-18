@@ -4027,6 +4027,12 @@
       "tasks": ["TASK-679C"]
     },
     {
+      "id": "devices.preset-tags",
+      "name": "The preset menu in the producer’s language (TASK-679C, the owner’s fifth note): every category and tag of the 1,381 the factory libraries write, worded in all 18 languages; a preset found by the word on screen or by the library’s English one",
+      "specs": [],
+      "tasks": ["TASK-679C"]
+    },
+    {
       "id": "shell.no-outbound",
       "name": "Nothing phones home: the app's own web view makes no connection outside this machine (its background networking switched off)",
       "specs": [],
