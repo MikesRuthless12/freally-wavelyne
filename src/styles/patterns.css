@@ -686,3 +686,9 @@ button.wavelyne-pattern-row-name:focus-visible {
   justify-self: start;
   font-size: var(--text-micro);
 }
+
+/* ⛔ A fold is a toggle (TASK-678): open is Freally green, under the pointer too. */
+.wavelyne-pattern-fold[aria-expanded='true'],
+.wavelyne-pattern-fold[aria-expanded='true']:hover:not(:disabled) {
+  color: var(--color-primary-ink);
+}

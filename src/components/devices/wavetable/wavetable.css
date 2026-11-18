@@ -1122,12 +1122,21 @@
   border-radius: var(--radius-control);
   background: none;
   font-weight: 600;
-  color: var(--color-primary-ink);
+  color: var(--color-text-2);
   cursor: pointer;
 }
 
+/* ⛔ A fold is a toggle (TASK-678): gray shut, white under the pointer, Freally green open —
+   open keeps its green under the pointer, its own `:hover`. */
 .wavelyne-wt-disclosure:hover:not(:disabled) {
   border-color: var(--color-ctl-line-hover);
+  color: var(--color-text);
+}
+
+.wavelyne-wt-disclosure[aria-expanded='true'],
+.wavelyne-wt-disclosure[aria-expanded='true']:hover:not(:disabled) {
+  border-color: var(--color-primary-ink);
+  color: var(--color-primary-ink);
 }
 
 .wavelyne-wt-disclosure:focus-visible {
