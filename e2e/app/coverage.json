@@ -1675,6 +1675,12 @@
       "tasks": ["TASK-638"]
     },
     {
+      "id": "shell.drawings",
+      "name": "Every drawing from data at the display’s standard (TASK-679I): the envelope editors, the device curves, the analysers, the automation lanes and clip waveforms, the roll’s and step lanes’ lines, the meters and the performance meter — smooth through every point with no overshoot, lit crisp lines, nothing drawn before the data; both themes photographed",
+      "specs": [],
+      "tasks": ["TASK-679I"]
+    },
+    {
       "id": "shell.single-instance",
       "name": "One Wavelyne: a second launch hands its file to the first",
       "specs": [],
