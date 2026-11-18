@@ -60,6 +60,7 @@ import {
   guitarShotPose,
   kitShotPose,
   padsShotPose,
+  touchShotPose,
   shotPose,
   type CameraPose,
   type Shot,
@@ -111,6 +112,9 @@ import { guitarSong, palmMuteOf, palmMuted, type GuitarSong, type PalmMute } fro
 import { guitarAt, nearestFret, type NeckHit } from './guitars/play';
 import { trayLevel } from './sheets/fold';
 import { PadsLayer, type PadsGuide } from './pads/layer';
+import { SynthPanel } from './synth/panel';
+import { TouchLayer } from './touch/layer';
+import type { TouchModelId } from './touch/ids';
 import type { PadHit } from './pads/layout';
 import type { PadsReport } from './pads/pose';
 import type { FrameReport } from './hands/pose';
@@ -326,6 +330,11 @@ export class Stage {
   /** A guitar (PRD FR-060): the one asked for, its song (timed from the plan), what it was made from. */
   private readonly guitar = new GuitarLayer();
   private guitarWanted: GuitarOnStage | null = null;
+  /** ⛔ A touched family on stage (Phase M14.2, TASK-950): the mallets first. */
+  private readonly touch = new TouchLayer();
+  private touchWanted: TouchModelId | null = null;
+  /** The touched model standing in the scene, so a new one takes its place. */
+  private touchRoot: THREE.Object3D | null = null;
   private guitarSong: GuitarSong | null = null;
   private guitarFrom: readonly unknown[] = [];
   /** What the instrument plays (PRD FR-063): with Backing off, the other parts are silent and dimmed. */
@@ -392,6 +401,8 @@ export class Stage {
   private readonly pointer = new THREE.Vector2();
   /** The piano's key nodes, for picking. */
   private pianoKeys: THREE.Object3D[] = [];
+  /** ⛔ The synth's panel while the synth stands (TASK-951): its octave lamps. */
+  private synthPanel: SynthPanel | null = null;
   private frame = 0;
   private last = 0;
   private readonly times: number[] = [];
@@ -601,6 +612,9 @@ export class Stage {
     if (this.piano) this.scene.remove(this.piano.root);
     this.piano = next;
     this.pianoKeys = [...next.keys.values()];
+    this.synthPanel?.dispose();
+    this.synthPanel = id === 'synth' ? new SynthPanel(next.root) : null;
+    this.synthSong();
     this.scene.add(next.root);
     // With the drums or a guitar on stage the piano waits, unseen, for its turn.
     next.root.visible = this.stand === 'piano';
@@ -616,9 +630,11 @@ export class Stage {
     // The names hang on the piano, each riding its key (`placeKeys`).
     next.root.updateMatrixWorld(true);
     const toRoot = next.root.matrixWorld.clone().invert();
-    this.keyFrames = this.keys.map((key) =>
-      toRoot.clone().multiply(next.keys.get(key.pitch)!.parent!.matrixWorld),
-    );
+    // ⛔ A shorter keyboard (the synth's 61, TASK-951) has no key past its own: no frame, no name.
+    this.keyFrames = this.keys.map((key) => {
+      const node = next.keys.get(key.pitch);
+      return node ? toRoot.clone().multiply(node.parent!.matrixWorld) : new THREE.Matrix4();
+    });
     next.root.add(this.labels.mesh);
     if (this.quality) setClearcoat(next.root, QUALITY[this.quality].clearcoat);
     // A new piano is a new load on the GPU: Auto measures again (FR-013).
@@ -716,7 +732,30 @@ export class Stage {
   /** What should stand now: the drums' controller or kit while they are on stage, else the instrument. */
   private wantedStand(): StandId {
     if (this.padsOn) return this.kitOn ? 'kit' : 'pads';
+    if (this.touchWanted) return 'touch';
     return this.guitarWanted ? 'guitar' : 'piano';
+  }
+
+  /**
+   * ⛔ A touched family's instrument on stage (Phase M14.2, TASK-950) — the mallets first — or
+   * none: the piano or the guitar again. Rejects if its model could not load, and then what
+   * stood stands on.
+   */
+  async setTouch(id: TouchModelId | null): Promise<void> {
+    if (this.touchWanted === id) return;
+    const was = this.touchWanted;
+    this.touchWanted = id;
+    if (id && !(await this.touch.load(id).catch(() => null))) {
+      if (this.touchWanted === id) this.touchWanted = was;
+      throw new Error(`the ${id} model could not load`);
+    }
+    await this.standWanted();
+  }
+
+  /** The touched family's song from the song on stage's plan (none: at rest). */
+  private planTouch(): void {
+    const loaded = this.song?.loaded ?? null;
+    this.touch.setSong(loaded?.handPlan ?? null, loaded?.arrangement.bpm ?? 120);
   }
 
   /** Stand what is wanted — the pads, the kit, a guitar or the piano — crossfading to it. */
@@ -728,20 +767,27 @@ export class Stage {
     if (want === 'pads') await this.pads.load().catch(() => null);
     if (want === 'guitar' && guitar && !(await this.guitar.load(guitar.id).catch(() => null)))
       want = 'piano';
+    const touch = this.touchWanted;
+    if (want === 'touch' && touch && !(await this.touch.load(touch).catch(() => null)))
+      want = 'piano';
     if (this.disposed) return;
     // A newer ask came while this one loaded: it stands what it wants.
     const now = this.wantedStand();
     if (
       now !== want &&
       !(now === 'kit' && want === 'pads') &&
-      !(now === 'guitar' && want === 'piano')
+      !(now === 'guitar' && want === 'piano') &&
+      !(now === 'touch' && want === 'piano')
     )
       return;
     if (want === 'guitar' && this.guitarWanted !== guitar) return;
+    if (want === 'touch' && this.touchWanted !== touch) return;
     const sameGuitar =
       want !== 'guitar' ||
       (this.guitar.model?.id === guitar?.id && this.guitar.root?.parent === this.scene);
-    if (want === this.stand && sameGuitar) {
+    const sameTouch =
+      want !== 'touch' || (this.touch.root !== null && this.touch.root === this.touchRoot);
+    if (want === this.stand && sameGuitar && sameTouch) {
       // The same model (the electric and the muted guitar): only its song is new — or the hand
       // it is held in, and then what the camera frames, steers clear of and looks from with it.
       if (this.planGuitar()) {
@@ -772,6 +818,14 @@ export class Stage {
       if (!standing.parent) this.scene.add(standing);
       standing.visible = want === 'guitar';
     }
+    // One touched instrument on the stage at a time.
+    const touched = this.touch.root;
+    if (this.touchRoot && this.touchRoot !== touched) this.scene.remove(this.touchRoot);
+    this.touchRoot = touched;
+    if (touched) {
+      if (!touched.parent) this.scene.add(touched);
+      touched.visible = want === 'touch';
+    }
     if (this.piano) this.piano.root.visible = want === 'piano';
     // ⛔ The keys drawn until a piano loads stand in for a piano only (the owner, 2026-10-31:
     // opened straight on the drums, no piano ever loaded to hide them, and a bare keyboard stood
@@ -785,7 +839,9 @@ export class Stage {
     this.hands.setAtPads(want === 'pads');
     this.hands.setAtKit(want === 'kit');
     this.hands.setAtGuitar(want === 'guitar');
+    this.hands.setAtTouch(want === 'touch' ? this.touch : null);
     this.planGuitar();
+    this.planTouch();
     if (want === 'guitar') this.warmGuitar();
     this.standOn();
     this.shots.clear();
@@ -845,6 +901,12 @@ export class Stage {
       // The stand's sheets face the drummer on the throne (Front looks from the audience).
       this.standSheets(anchors, KIT_READER);
       this.body = this.drumKit.body();
+    } else if (this.stand === 'touch' && this.touch.anchors) {
+      // The stand's sheets beyond the instrument face the player, and lie on its desk in Top.
+      const box = this.touch.body();
+      const reader = new THREE.Vector3(0, 1.55, (box?.max.z ?? 0.4) + 0.45);
+      this.standSheets(this.touch.anchors, { position: reader }, true);
+      this.body = box;
     } else if (this.stand === 'pads' && pads) {
       this.standSheets(pads, padsShotPose('front', this.camera.aspect, this.topAnchor));
       this.body = new THREE.Box3().setFromObject(pads);
@@ -1263,6 +1325,8 @@ export class Stage {
         }
       : null;
     this.hands.setSong(loaded, this.song?.index, dropOuts);
+    this.synthSong();
+    this.planTouch();
     this.pads.setSong(
       loaded?.handPlan ?? null,
       loaded?.arrangement.bpm ?? 120,
@@ -1394,16 +1458,19 @@ export class Stage {
     const kit = this.stand === 'kit';
     const pads = this.stand === 'pads';
     const guitar = this.stand === 'guitar' ? this.guitar.model : null;
+    const touch = this.stand === 'touch' ? this.touch.body() : null;
     const count = this.sheets.count;
     // ⛔ A left-handed player's picking hand is at their left: Side looks from there (TASK-374).
     const lefty = guitar !== null && this.guitar.leftHanded;
     const piano = guitar
       ? `guitar ${guitar.id} ${count} ${lefty}`
-      : kit
-        ? `kit ${this.leftHanded}`
-        : pads
-          ? 'pads'
-          : (this.piano?.id ?? 'grand');
+      : touch
+        ? `touch ${this.touch.current?.id}`
+        : kit
+          ? `kit ${this.leftHanded}`
+          : pads
+            ? 'pads'
+            : (this.piano?.id ?? 'grand');
     const a = this.topAnchor;
     const key = `${shot} ${piano} ${this.camera.aspect} ${a.x} ${a.y} ${a.z} ${this.mirror}`;
     const known = this.shots.get(key);
@@ -1411,19 +1478,21 @@ export class Stage {
     const frame = guitar ? this.guitar.frame(count) : null;
     const pose = frame
       ? guitarShotPose(shot, this.camera.aspect, frame, this.mirror !== lefty, guitar?.id)
-      : kit
-        ? kitShotPose(shot, this.camera.aspect, this.topAnchor, this.mirror, this.leftHanded)
-        : pads
-          ? padsShotPose(shot, this.camera.aspect, this.topAnchor, this.mirror)
-          : shotPose(
-              shot,
-              this.piano?.id ?? 'grand',
-              this.camera.aspect,
-              this.topAnchor,
-              this.mirror,
-              // ⛔ TASK-387E: the piano's face, so a short stage still shows all of it.
-              this.piano ? pianoFace(this.piano.root) : null,
-            );
+      : touch
+        ? touchShotPose(shot, this.camera.aspect, touch, this.mirror)
+        : kit
+          ? kitShotPose(shot, this.camera.aspect, this.topAnchor, this.mirror, this.leftHanded)
+          : pads
+            ? padsShotPose(shot, this.camera.aspect, this.topAnchor, this.mirror)
+            : shotPose(
+                shot,
+                this.piano?.id ?? 'grand',
+                this.camera.aspect,
+                this.topAnchor,
+                this.mirror,
+                // ⛔ TASK-387E: the piano's face, so a short stage still shows all of it.
+                this.piano ? pianoFace(this.piano.root) : null,
+              );
     if (this.shots.size > 32) this.shots.clear();
     this.shots.set(key, pose);
     return pose;
@@ -1700,6 +1769,8 @@ export class Stage {
     if (canvas.height !== height) canvas.height = height;
     // The hands' pose and the keys are pure functions of the song's time — and the kit's.
     this.placeKeys(now, ms);
+    // ⛔ The mallets before the hands that hold them (Phase M14.2).
+    if (this.stand === 'touch') this.touch.update(ms);
     this.hands.update(ms);
     if (this.stand === 'kit') this.drumKit.update(ms, this.reduced);
     if (this.stand === 'guitar') this.guitar.update(ms, now, this.reduced);
@@ -1937,6 +2008,7 @@ export class Stage {
     this.untint();
     this.hands.dispose();
     this.guitar.dispose();
+    this.synthPanel?.dispose();
     this.sheets.dispose();
     this.handMaterial.dispose();
     for (const mesh of [this.whites, this.blacks, this.keySlip]) {
@@ -2022,6 +2094,8 @@ export class Stage {
     // Every frame places the keys where the clock says: a frame however late,
     // or mid-fade, never leaves a key half-way (TASK-027's slow-frame bug).
     this.placeKeys(now, songAt);
+    // ⛔ The mallets before the hands that hold them (Phase M14.2).
+    if (this.stand === 'touch') this.touch.update(songAt);
     // The hands: the song where its clock is — paused or stopped too — or at
     // rest with no song.
     this.hands.update(songAt ?? 0);
@@ -2157,7 +2231,14 @@ export class Stage {
    * its own clock). In the spike, a key goes down only under a finger
    * (`keyPress`).
    */
+  /** The synth's lamps told the song's octave shifts (TASK-951). */
+  private synthSong(): void {
+    const loaded = this.song?.loaded;
+    this.synthPanel?.setSong(loaded?.handPlan.octaves ?? [], loaded?.arrangement.bpm ?? 120);
+  }
+
   private placeKeys(now: number, songAt: number | null = null): void {
+    this.synthPanel?.show(songAt);
     let white = 0;
     let black = 0;
     const model = this.piano;
@@ -2176,7 +2257,12 @@ export class Stage {
       this.labels.setOpacity(i, opacity * this.labelFade);
       if (model) {
         // A model's key turns about its own origin, the balance rail; its name rides on it.
-        const node = model.keys.get(key.pitch)!;
+        const node = model.keys.get(key.pitch);
+        // ⛔ A key a shorter keyboard does not have (TASK-951): nothing to turn, no name shown.
+        if (!node) {
+          this.labels.setOpacity(i, 0);
+          return;
+        }
         node.rotation.x = pivotAngle(press * KEY_DIP);
         node.updateMatrix();
         PLACED.multiplyMatrices(this.keyFrames[i]!, node.matrix);

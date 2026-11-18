@@ -1156,8 +1156,13 @@
     "current": "Actuel",
     "family": {
       "basses": "Basses",
+      "brass": "Cuivres",
       "guitars": "Guitares",
-      "pianos": "Pianos"
+      "keys": "Claviers",
+      "mallets": "Claviers à percussion",
+      "organs": "Orgues",
+      "pianos": "Pianos",
+      "synths": "Synthétiseurs"
     },
     "loadFailed": "Impossible de charger cet instrument.",
     "padController": "Contrôleur à pads",

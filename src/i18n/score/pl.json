@@ -1167,8 +1167,13 @@
     "current": "Bieżący",
     "family": {
       "basses": "Basy",
+      "brass": "Instrumenty dęte blaszane",
       "guitars": "Gitary",
-      "pianos": "Fortepiany"
+      "keys": "Klawisze",
+      "mallets": "Instrumenty sztabkowe",
+      "organs": "Organy",
+      "pianos": "Fortepiany",
+      "synths": "Syntezatory"
     },
     "loadFailed": "Nie udało się wczytać tego instrumentu.",
     "padController": "Kontroler padów",

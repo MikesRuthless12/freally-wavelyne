@@ -1134,8 +1134,13 @@
     "current": "当前",
     "family": {
       "basses": "贝斯",
+      "brass": "铜管乐器",
       "guitars": "吉他",
-      "pianos": "钢琴"
+      "keys": "键盘乐器",
+      "mallets": "键盘打击乐器",
+      "organs": "风琴",
+      "pianos": "钢琴",
+      "synths": "合成器"
     },
     "loadFailed": "无法加载此乐器。",
     "padController": "打击垫控制器",

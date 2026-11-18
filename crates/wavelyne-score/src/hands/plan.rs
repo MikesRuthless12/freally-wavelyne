@@ -11,6 +11,49 @@ use crate::sticking::pads;
 use super::costs::{self, WHITE};
 use super::{fingering, slices, split, PlanNote};
 
+/// ⛔ The keys `instrument`'s keyboard has (TASK-951, TASK-952): the 88, or a shorter keyboard's
+/// own — the page's `KEYS_OF` (`src/stage/pianos/ids.ts`) is the same table.
+pub fn keys_of(instrument: InstrumentId) -> (u8, u8) {
+    use crate::model::PianoModel as M;
+    match instrument {
+        InstrumentId::Piano(M::Synth) => crate::instruments::SYNTH_KEYS,
+        InstrumentId::Piano(M::ElectricPiano) => (28, 100),
+        InstrumentId::Piano(M::Wurlitzer) => (33, 96),
+        InstrumentId::Piano(M::Organ | M::ChurchOrgan | M::Celesta) => (36, 96),
+        InstrumentId::Piano(M::Harmonium | M::Harpsichord) => (29, 89),
+        InstrumentId::Piano(M::Clavinet) => (29, 88),
+        InstrumentId::Piano(M::ToyPiano) => (48, 84),
+        _ => (PIANO_LOW, PIANO_HIGH),
+    }
+}
+
+/// ⛔ How `instrument`'s keyboard reaches what its keys do not hold (TASK-951, TASK-952): a
+/// synth with its octave buttons and an organ with its stops' footage move a phrase by whole
+/// octaves onto the keys (`hands::onto`); a celesta's keys are written an octave under what
+/// it sounds; any other leaves a note off its keys unplayed.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Reach {
+    /// Off the keys, unplayed.
+    Keys,
+    /// A phrase at a time, by whole octaves.
+    Octaves,
+    /// Every note pressed this many octaves under the note heard.
+    Written(i8),
+}
+
+/// [`Reach`] for `instrument`.
+pub fn reach_of(instrument: InstrumentId) -> Reach {
+    use crate::model::PianoModel as M;
+    match instrument {
+        InstrumentId::Piano(M::Synth | M::Organ | M::ChurchOrgan) => Reach::Octaves,
+        InstrumentId::Piano(M::Celesta) => Reach::Written(1),
+        // ⛔ A xylophone's bars are written an octave under what it sounds, a glockenspiel's two.
+        InstrumentId::Mallets(crate::model::MalletModel::Xylophone) => Reach::Written(1),
+        InstrumentId::Mallets(crate::model::MalletModel::Glockenspiel) => Reach::Written(2),
+        _ => Reach::Keys,
+    }
+}
+
 /// The notes the hands play: every part that is heard ([`Arrangement::heard`]:
 /// what you hear is what you see), sorted by start, then pitch.
 pub fn notes_of(arrangement: &Arrangement) -> Vec<PlanNote> {
@@ -58,9 +101,11 @@ pub fn plan_given(
     instrument: InstrumentId,
     given: &std::collections::BTreeMap<u32, (Hand, Option<u8>)>,
 ) -> HandPlan {
+    // ⛔ The keys the keyboard has (TASK-951): the 88, or a shorter keyboard's own.
+    let (low, high) = keys_of(instrument);
     let (notes, beyond): (Vec<PlanNote>, Vec<PlanNote>) = notes_of(arrangement)
         .into_iter()
-        .partition(|n| (PIANO_LOW..=PIANO_HIGH).contains(&n.pitch));
+        .partition(|n| (low..=high).contains(&n.pitch));
     let split = split::split(&notes);
     let mut cost = split.cost;
     let hands: Vec<Hand> = notes

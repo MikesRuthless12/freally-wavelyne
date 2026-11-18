@@ -60,6 +60,8 @@ export class HandsLayer {
   /** At the drum kit (PRD FR-148): its song (the stage's), and whether they are. */
   private kit: KitSong | null = null;
   private atKit = false;
+  private atTouch: { poseHands(drivers: { right: HandDriver; left: HandDriver }): void } | null =
+    null;
   /**
    * At a guitar (PRD FR-060): its song (the stage's), the neck's frame on the stage, the wire
    * the fingertips press onto, and the hands' drivers there (the thumb's own limits).
@@ -165,6 +167,17 @@ export class HandsLayer {
   /** The drum kit on stage (PRD FR-148): the hands hold its sticks. */
   setAtKit(on: boolean): void {
     this.atKit = on;
+    this.posed.song = null;
+  }
+
+  /**
+   * ⛔ A touched family on stage (Phase M14.2, TASK-950), or none: the hands posed by what it
+   * holds — the mallets' grip (`touch/layer.ts`), placed before the hands each frame.
+   */
+  setAtTouch(
+    touch: { poseHands(drivers: { right: HandDriver; left: HandDriver }): void } | null,
+  ): void {
+    this.atTouch = touch;
     this.posed.song = null;
   }
 
@@ -300,6 +313,11 @@ export class HandsLayer {
         }
       }
       this.drawMirrored(this.mirrored);
+      return;
+    }
+    if (this.atTouch) {
+      // ⛔ At a touched family's instrument: each hand on what it holds, where it was placed.
+      this.atTouch.poseHands(this.drivers);
       return;
     }
     if (this.atKit) {

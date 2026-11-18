@@ -1134,8 +1134,13 @@
     "current": "現在",
     "family": {
       "basses": "ベース",
+      "brass": "金管楽器",
       "guitars": "ギター",
-      "pianos": "ピアノ"
+      "keys": "鍵盤楽器",
+      "mallets": "鍵盤打楽器",
+      "organs": "オルガン",
+      "pianos": "ピアノ",
+      "synths": "シンセサイザー"
     },
     "loadFailed": "この楽器を読み込めませんでした。",
     "padController": "パッドコントローラー",

@@ -1134,8 +1134,13 @@
     "current": "Saat ini",
     "family": {
       "basses": "Bas",
+      "brass": "Alat tiup logam",
       "guitars": "Gitar",
-      "pianos": "Piano"
+      "keys": "Kibor",
+      "mallets": "Bilah perkusi",
+      "organs": "Organ",
+      "pianos": "Piano",
+      "synths": "Synthesizer"
     },
     "loadFailed": "Instrumen ini tidak dapat dimuat.",
     "padController": "Kontroler pad",

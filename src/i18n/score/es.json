@@ -1156,8 +1156,13 @@
     "current": "Actual",
     "family": {
       "basses": "Bajos",
+      "brass": "Metales",
       "guitars": "Guitarras",
-      "pianos": "Pianos"
+      "keys": "Teclados",
+      "mallets": "Láminas",
+      "organs": "Órganos",
+      "pianos": "Pianos",
+      "synths": "Sintetizadores"
     },
     "loadFailed": "No se pudo cargar este instrumento.",
     "padController": "Controlador de pads",

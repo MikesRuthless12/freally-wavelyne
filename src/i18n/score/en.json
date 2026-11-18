@@ -1145,8 +1145,13 @@
     "current": "Current",
     "family": {
       "basses": "Basses",
+      "brass": "Brass",
       "guitars": "Guitars",
-      "pianos": "Pianos"
+      "keys": "Keys",
+      "mallets": "Mallets",
+      "organs": "Organs",
+      "pianos": "Pianos",
+      "synths": "Synths"
     },
     "loadFailed": "Couldn't load this instrument.",
     "padController": "Pad controller",

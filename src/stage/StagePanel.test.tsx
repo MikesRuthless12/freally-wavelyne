@@ -348,7 +348,7 @@ describe('⛔ the stage panel (TASK-372)', () => {
     expect(asked().at(-1)).toEqual({ trackId: 'd' });
   });
 
-  it('⛔ offers the thirteen over the instrument’s own, by family, and asks the bridge for the one chosen (TASK-373 to TASK-375)', async () => {
+  it('⛔ offers the stage’s own over the instrument’s own, by family, and asks the bridge for the one chosen (TASK-373 to TASK-375, TASK-951, TASK-952)', async () => {
     invoke.mockResolvedValue(answer('5', { kind: 'piano', piano: 'grand' }));
     useMixer.setState({ selected: 'k' });
     render(<StagePanel />);
@@ -361,6 +361,22 @@ describe('⛔ the stage panel (TASK-372)', () => {
       'Acoustic Piano',
       'Upright Piano',
       'Honky-Tonk Piano',
+      'Electric Piano',
+      'Wurlitzer',
+      'Clavinet',
+      'Harpsichord',
+      'Celesta',
+      'Toy Piano',
+      'Organ',
+      'Church Organ',
+      'Harmonium',
+      'Synth',
+      'Marimba',
+      'Xylophone',
+      'Vibraphone',
+      'Glockenspiel',
+      'Trumpet',
+      'Trombone',
       'Guitar',
       'Nylon Guitar',
       'Electric Guitar',
@@ -375,6 +391,11 @@ describe('⛔ the stage panel (TASK-372)', () => {
     expect(kitDetails('stage-instrument')).toEqual([
       '',
       ...Array<string>(4).fill('Pianos'),
+      ...Array<string>(6).fill('Keys'),
+      ...Array<string>(3).fill('Organs'),
+      'Synths',
+      ...Array<string>(4).fill('Mallets'),
+      ...Array<string>(2).fill('Brass'),
       ...Array<string>(6).fill('Guitars'),
       ...Array<string>(3).fill('Basses'),
     ]);

@@ -29,6 +29,7 @@ import type { InstrumentInfo } from '../score/lib/bridge-types';
 // ⚠ Types only — erased from the build — so this module never brings three with it.
 import type { Stage } from './Stage';
 import type { PianoId } from './pianos/ids';
+import type { TouchModelId } from './touch/ids';
 
 /** A song the hands can play: its arrangement, and the core's plan of the hands that play it. */
 export interface StageSong {
@@ -54,7 +55,9 @@ export type StageInstrument =
    * `pads/layout.ts`' `DEFAULT_PAD_NOTES`); the kit mirrored for a left-handed drummer.
    */
   | { kind: 'pads'; notes?: readonly number[] }
-  | { kind: 'kit'; leftHanded: boolean };
+  | { kind: 'kit'; leftHanded: boolean }
+  /** ⛔ A touched family's instrument, by its model (Phase M14.2, TASK-950): the mallets first. */
+  | { kind: 'touch'; model: TouchModelId };
 
 /** Everything the stage is told: what plays, on what. */
 export interface StageInput {
@@ -79,7 +82,10 @@ export function handed(input: StageInput, leftHanded: boolean): StageInput {
 }
 
 /** The stage's methods `play` drives — `Stage`'s own, named so a test can watch them. */
-export type Playable = Pick<Stage, 'setSong' | 'setPiano' | 'setGuitar' | 'setPads' | 'setKit'>;
+export type Playable = Pick<
+  Stage,
+  'setSong' | 'setPiano' | 'setGuitar' | 'setPads' | 'setKit' | 'setTouch'
+>;
 
 /**
  * ⛔ **Stand `input.instrument` and play `input.song` on it**, as Handscore's `StageView` told its
@@ -94,12 +100,19 @@ export async function play(stage: Playable, { song, instrument }: StageInput): P
   switch (instrument.kind) {
     case 'piano':
       await stage.setPads(false);
+      await stage.setTouch(null);
       await stage.setGuitar(null);
       await stage.setPiano(instrument.piano);
       return;
     case 'guitar':
       await stage.setPads(false);
+      await stage.setTouch(null);
       await stage.setGuitar(instrument.card, instrument.leftHanded ?? false);
+      return;
+    case 'touch':
+      await stage.setPads(false);
+      await stage.setGuitar(null);
+      await stage.setTouch(instrument.model);
       return;
     case 'pads':
     case 'kit':

@@ -12,16 +12,26 @@ use freally_library::audition::NoteEvent;
 use freally_library::presets::{Genre, Instrument, PresetId};
 
 use crate::model::{
-    FretWire, FrettedSpec, InstrumentId, InstrumentSpec, PartAssignment, PartKind, PianoModel,
-    View, PIANO_HIGH, PIANO_LOW,
+    BrassModel, FretWire, FrettedSpec, InstrumentId, InstrumentSpec, MalletModel, PartAssignment,
+    PartKind, PianoModel, View, PIANO_HIGH, PIANO_LOW,
 };
 
 /// Every instrument, in the picker's order.
-pub const ALL: [InstrumentId; 13] = [
+pub const ALL: [InstrumentId; 31] = [
     InstrumentId::Piano(PianoModel::Grand),
     InstrumentId::Piano(PianoModel::Acoustic),
     InstrumentId::Piano(PianoModel::Upright),
     InstrumentId::Piano(PianoModel::HonkyTonk),
+    InstrumentId::Piano(PianoModel::ElectricPiano),
+    InstrumentId::Piano(PianoModel::Wurlitzer),
+    InstrumentId::Piano(PianoModel::Clavinet),
+    InstrumentId::Piano(PianoModel::Harpsichord),
+    InstrumentId::Piano(PianoModel::Celesta),
+    InstrumentId::Piano(PianoModel::ToyPiano),
+    InstrumentId::Piano(PianoModel::Organ),
+    InstrumentId::Piano(PianoModel::ChurchOrgan),
+    InstrumentId::Piano(PianoModel::Harmonium),
+    InstrumentId::Piano(PianoModel::Synth),
     InstrumentId::Guitar,
     InstrumentId::NylonGuitar,
     InstrumentId::ElectricGuitar,
@@ -31,6 +41,14 @@ pub const ALL: [InstrumentId; 13] = [
     InstrumentId::PluckBass,
     InstrumentId::SlapBass,
     InstrumentId::UprightBass,
+    InstrumentId::Mallets(MalletModel::Marimba),
+    InstrumentId::Mallets(MalletModel::Xylophone),
+    InstrumentId::Mallets(MalletModel::Vibraphone),
+    InstrumentId::Mallets(MalletModel::Glockenspiel),
+    InstrumentId::Brass(BrassModel::Trumpet),
+    InstrumentId::Brass(BrassModel::Trombone),
+    InstrumentId::Brass(BrassModel::FrenchHorn),
+    InstrumentId::Brass(BrassModel::Tuba),
 ];
 
 impl InstrumentId {
@@ -41,6 +59,17 @@ impl InstrumentId {
             Self::Piano(PianoModel::Acoustic) => Instrument::AcousticPiano,
             Self::Piano(PianoModel::Upright) => Instrument::UprightPiano,
             Self::Piano(PianoModel::HonkyTonk) => Instrument::HonkyTonkPiano,
+            // ⚠ A stand for many sounds ([`synth_sound`]), named for the classic one.
+            Self::Piano(PianoModel::Synth) => Instrument::SawLead,
+            Self::Piano(PianoModel::ElectricPiano) => Instrument::ElectricPiano,
+            Self::Piano(PianoModel::Wurlitzer) => Instrument::Wurlitzer,
+            Self::Piano(PianoModel::Organ) => Instrument::Organ,
+            Self::Piano(PianoModel::ChurchOrgan) => Instrument::ChurchOrgan,
+            Self::Piano(PianoModel::Harmonium) => Instrument::Harmonium,
+            Self::Piano(PianoModel::Harpsichord) => Instrument::Harpsichord,
+            Self::Piano(PianoModel::Clavinet) => Instrument::Clavinet,
+            Self::Piano(PianoModel::Celesta) => Instrument::Celesta,
+            Self::Piano(PianoModel::ToyPiano) => Instrument::ToyPiano,
             Self::Guitar => Instrument::Guitar,
             Self::NylonGuitar => Instrument::NylonGuitar,
             Self::ElectricGuitar => Instrument::ElectricGuitar,
@@ -48,6 +77,14 @@ impl InstrumentId {
             Self::PluckBass => Instrument::PluckBass,
             Self::SlapBass => Instrument::SlapBass,
             Self::UprightBass => Instrument::UprightBass,
+            Self::Mallets(MalletModel::Marimba) => Instrument::Marimba,
+            Self::Mallets(MalletModel::Xylophone) => Instrument::Xylophone,
+            Self::Mallets(MalletModel::Vibraphone) => Instrument::Vibraphone,
+            Self::Mallets(MalletModel::Glockenspiel) => Instrument::Glockenspiel,
+            Self::Brass(BrassModel::Trumpet) => Instrument::Trumpet,
+            Self::Brass(BrassModel::Trombone) => Instrument::Trombone,
+            Self::Brass(BrassModel::FrenchHorn) => Instrument::FrenchHorn,
+            Self::Brass(BrassModel::Tuba) => Instrument::Tuba,
             // ⛔ MIDI Master's electric-guitar string, untouched; the scream is Handscore's
             // own amp after it (owner instructions 46 and 126).
             Self::OverdrivenGuitar | Self::DistortionGuitar => Instrument::ElectricGuitar,
@@ -61,6 +98,8 @@ impl InstrumentId {
         match self {
             Self::OverdrivenGuitar => "Overdriven Guitar",
             Self::DistortionGuitar => "Distortion Guitar",
+            // ⛔ The stage's own keyboard every synth sound stands on (TASK-951), not one sound.
+            Self::Piano(PianoModel::Synth) => "Synth",
             _ => self.library().name(),
         }
     }
@@ -87,6 +126,16 @@ impl InstrumentId {
             Self::Piano(PianoModel::Acoustic) => "acoustic",
             Self::Piano(PianoModel::Upright) => "upright",
             Self::Piano(PianoModel::HonkyTonk) => "honkytonk",
+            Self::Piano(PianoModel::Synth) => "synth",
+            Self::Piano(PianoModel::ElectricPiano) => "epiano",
+            Self::Piano(PianoModel::Wurlitzer) => "wurlitzer",
+            Self::Piano(PianoModel::Organ) => "organ",
+            Self::Piano(PianoModel::ChurchOrgan) => "churchorgan",
+            Self::Piano(PianoModel::Harmonium) => "harmonium",
+            Self::Piano(PianoModel::Harpsichord) => "harpsichord",
+            Self::Piano(PianoModel::Clavinet) => "clavinet",
+            Self::Piano(PianoModel::Celesta) => "celesta",
+            Self::Piano(PianoModel::ToyPiano) => "toypiano",
             Self::Guitar => "guitar",
             Self::NylonGuitar => "nylon",
             Self::ElectricGuitar => "electric",
@@ -96,6 +145,14 @@ impl InstrumentId {
             Self::UprightBass => "uprightBass",
             Self::OverdrivenGuitar => "overdriven",
             Self::DistortionGuitar => "distortion",
+            Self::Mallets(MalletModel::Marimba) => "marimba",
+            Self::Mallets(MalletModel::Xylophone) => "xylophone",
+            Self::Mallets(MalletModel::Vibraphone) => "vibraphone",
+            Self::Mallets(MalletModel::Glockenspiel) => "glockenspiel",
+            Self::Brass(BrassModel::Trumpet) => "trumpet",
+            Self::Brass(BrassModel::Trombone) => "trombone",
+            Self::Brass(BrassModel::FrenchHorn) => "frenchhorn",
+            Self::Brass(BrassModel::Tuba) => "tuba",
         }
     }
 
@@ -106,7 +163,23 @@ impl InstrumentId {
 
     /// Whether it is played on a fretboard (the guitars and the basses).
     pub fn is_fretted(self) -> bool {
-        !matches!(self, Self::Piano(_))
+        matches!(
+            self,
+            Self::Guitar
+                | Self::NylonGuitar
+                | Self::ElectricGuitar
+                | Self::MutedGuitar
+                | Self::OverdrivenGuitar
+                | Self::DistortionGuitar
+                | Self::PluckBass
+                | Self::SlapBass
+                | Self::UprightBass
+        )
+    }
+
+    /// ⛔ Whether the touch planners play it (Phase M14.2, TASK-950): no keyboard, no fretboard.
+    pub fn is_touched(self) -> bool {
+        matches!(self, Self::Mallets(_) | Self::Brass(_))
     }
 
     /// Whether it is a bass, which plays the Bass part alone (the bass guitars and the upright).
@@ -201,7 +274,61 @@ impl InstrumentId {
             ..keyboard(family)
         };
         match self {
+            // ⛔ 61 keys, C2 to C7 (TASK-951): a line past them is played with the octave
+            // buttons (`hands::keys::onto`).
+            Self::Piano(PianoModel::Synth) => InstrumentSpec {
+                manuals: vec![SYNTH_KEYS],
+                key_style: "synth".into(),
+                ..keyboard("synths")
+            },
+            // ⛔ The keys family (TASK-952): each its own keys; the organs held, never struck.
+            Self::Piano(
+                model @ (PianoModel::Organ | PianoModel::ChurchOrgan | PianoModel::Harmonium),
+            ) => InstrumentSpec {
+                manuals: vec![crate::hands::plan::keys_of(Self::Piano(model))],
+                key_style: "waterfall".into(),
+                velocity_sensitive: false,
+                sustain: "held".into(),
+                ..keyboard("organs")
+            },
+            Self::Piano(model @ PianoModel::Harpsichord) => InstrumentSpec {
+                manuals: vec![crate::hands::plan::keys_of(Self::Piano(model))],
+                key_style: "reversed".into(),
+                velocity_sensitive: false,
+                sustain: "none".into(),
+                ..keyboard("keys")
+            },
+            Self::Piano(
+                model @ (PianoModel::ElectricPiano
+                | PianoModel::Wurlitzer
+                | PianoModel::Clavinet
+                | PianoModel::Celesta
+                | PianoModel::ToyPiano),
+            ) => InstrumentSpec {
+                manuals: vec![crate::hands::plan::keys_of(Self::Piano(model))],
+                ..keyboard("keys")
+            },
             Self::Piano(_) => keyboard("pianos"),
+            // ⛔ The mallets (TASK-956): bars, struck, the three shots and the two hands.
+            Self::Mallets(_) => InstrumentSpec {
+                manuals: vec![crate::touch::range_of(self)],
+                key_style: "bars".into(),
+                sustain: if self == Self::Mallets(MalletModel::Vibraphone) {
+                    "damperPedal".into()
+                } else {
+                    "none".into()
+                },
+                shots: vec![View::Front, View::Top, View::Side, View::Hands],
+                ..keyboard("mallets")
+            },
+            // ⛔ The brass (TASK-959): one note at a time, held by the breath.
+            Self::Brass(_) => InstrumentSpec {
+                manuals: vec![crate::touch::range_of(self)],
+                key_style: "valves".into(),
+                sustain: "held".into(),
+                shots: vec![View::Front, View::Top, View::Side, View::Hands],
+                ..keyboard("brass")
+            },
             Self::Guitar => fretted(
                 "guitars",
                 frets(
@@ -309,6 +436,56 @@ impl InstrumentId {
         }
     }
 }
+
+/// ⛔ The synth's keys (TASK-951): C2 to C7, 61 of them.
+pub const SYNTH_KEYS: (u8, u8) = (36, 96);
+
+/// ⛔⛔ **WHETHER A LIBRARY SOUND STANDS ON THE SYNTH** (TASK-951, the owner's 2026-11-18:
+/// *"a synth keyboard … ULTRA-REALISTIC"*, every synth sound on it).
+///
+/// ▶ Read off MIDI Master's own engine map, never a list of names here: an instrument it does
+/// not route to a modelled engine keeps the wavetable (*"the electronic ones stay on the
+/// wavetable path"*), and the expansions' signature voices and the impacts are made on a
+/// synth's engines too. Every modelled one — a piano, a string, a bow, a breath, a reed, a
+/// bar, a voice, a drum — is an acoustic instrument, which stands its own family's model.
+pub fn synth_sound(instrument: Instrument) -> bool {
+    use freally_library::presets::engine_map::{engine_for, EngineChoice};
+    matches!(
+        engine_for(instrument),
+        None | Some(EngineChoice::Signature(_)) | Some(EngineChoice::Impact(_))
+    )
+}
+
+/// ⛔⛔ **THE STAGE'S INSTRUMENT FOR A LIBRARY SOUND** — the one the sound is (its own row
+/// of [`ALL`], by [`InstrumentId::library`]), else the synth for a synth's sound
+/// ([`synth_sound`]), else none (the caller's default keyboard).
+///
+/// ⚠ Not the two rock guitars: their `library()` is the electric's own string, and they are
+/// the electric only through the amp — nor the synth, whose `library()` names one of many.
+pub fn standing_for(instrument: Instrument) -> Option<InstrumentId> {
+    ALL.into_iter()
+        .find(|id| {
+            !id.amped()
+                && *id != InstrumentId::Piano(PianoModel::Synth)
+                && id.library() == instrument
+        })
+        .or_else(|| {
+            ALSO.iter()
+                .find(|(sound, _)| *sound == instrument)
+                .map(|&(_, id)| id)
+        })
+        .or_else(|| synth_sound(instrument).then_some(InstrumentId::Piano(PianoModel::Synth)))
+}
+
+/// ⛔ The library sounds that stand another's model (TASK-952): the Rock Organ the organ; a
+/// section its lead instrument (the owner's answer of 2026-11-18): a brass section the trumpet.
+const ALSO: [(Instrument, InstrumentId); 2] = [
+    (
+        Instrument::RockOrgan,
+        InstrumentId::Piano(PianoModel::Organ),
+    ),
+    (Instrument::Brass, InstrumentId::Brass(BrassModel::Trumpet)),
+];
 
 /// A fretted instrument's range: its lowest open string to its top fret on the highest.
 fn range_of(fretted: &FrettedSpec) -> (u8, u8) {
@@ -647,12 +824,15 @@ mod tests {
     fn every_instrument_has_its_hand_shots_after_the_three() {
         for id in ALL {
             let spec = id.spec();
-            let hands = if spec.fretted.is_some() {
-                [View::FrettingHand, View::PickingHand]
+            let hands: &[View] = if spec.fretted.is_some() {
+                &[View::FrettingHand, View::PickingHand]
+            } else if id.is_touched() {
+                // ⛔ Phase M14.2: both hands and what they play, as at the pads.
+                &[View::Hands]
             } else {
-                [View::LeftHand, View::RightHand]
+                &[View::LeftHand, View::RightHand]
             };
-            assert_eq!(spec.shots[3..], hands, "{id:?}");
+            assert_eq!(spec.shots[3..], *hands, "{id:?}");
         }
     }
 
@@ -681,6 +861,80 @@ mod tests {
         assets.sort_unstable();
         assets.dedup();
         assert_eq!(assets.len(), ALL.len());
+    }
+
+    /// ⛔ TASK-951, TASK-952: every keyboard's spec holds the keys the planner plays on.
+    #[test]
+    fn every_keyboard_spec_holds_the_keys_its_planner_plays() {
+        for id in ALL
+            .into_iter()
+            .filter(|id| matches!(id, InstrumentId::Piano(_)))
+        {
+            let (low, high) = crate::hands::plan::keys_of(id);
+            assert_eq!(id.spec().manuals, vec![(low, high)], "{id:?}");
+            assert!((PIANO_LOW..=PIANO_HIGH).contains(&low), "{id:?}");
+            assert!((PIANO_LOW..=PIANO_HIGH).contains(&high), "{id:?}");
+        }
+        assert_eq!(
+            InstrumentId::Piano(PianoModel::Synth).spec().manuals,
+            vec![SYNTH_KEYS]
+        );
+        for id in ALL.into_iter().filter(|id| id.is_touched()) {
+            assert_eq!(
+                id.spec().manuals,
+                vec![crate::touch::range_of(id)],
+                "{id:?}"
+            );
+        }
+        assert_eq!(SYNTH_KEYS.1 - SYNTH_KEYS.0 + 1, 61);
+    }
+
+    /// ⛔⛔ TASK-951: every synth sound stands the synth; a sound with a row of its own stands
+    /// that; the Rock Organ the organ (TASK-952); a modelled acoustic sound without a model yet
+    /// stands none (the default keyboard).
+    #[test]
+    fn a_sound_stands_its_own_row_else_the_synth_for_a_synth_sound() {
+        let synth = Some(InstrumentId::Piano(PianoModel::Synth));
+        for sound in [
+            Instrument::SawLead,
+            Instrument::SuperSawLead,
+            Instrument::WarmPad,
+            Instrument::ReeseBass,
+        ] {
+            assert!(synth_sound(sound), "{sound:?}");
+            assert_eq!(standing_for(sound), synth, "{sound:?}");
+        }
+        assert_eq!(
+            standing_for(Instrument::GrandPiano),
+            Some(InstrumentId::Piano(PianoModel::Grand))
+        );
+        assert_eq!(standing_for(Instrument::Guitar), Some(InstrumentId::Guitar));
+        assert_eq!(
+            standing_for(Instrument::RockOrgan),
+            Some(InstrumentId::Piano(PianoModel::Organ))
+        );
+        assert_eq!(
+            standing_for(Instrument::Harpsichord),
+            Some(InstrumentId::Piano(PianoModel::Harpsichord))
+        );
+        // A violin is modelled (MIDI Master's bowed engine): no synth, and no model of its own yet.
+        assert!(!synth_sound(Instrument::Violin));
+        // ⚠ Never the two rock guitars by their library voice: the electric's own string.
+        assert_ne!(
+            standing_for(Instrument::ElectricGuitar),
+            Some(InstrumentId::OverdrivenGuitar)
+        );
+    }
+
+    /// ⛔ Every library sound is answered: a row, the synth, or none — and the synth stands
+    /// for at least the whole of the expansions' wavetable patches.
+    #[test]
+    fn the_synth_stands_for_most_of_the_library() {
+        let all = freally_library::presets::Instrument::ALL;
+        let on_synth = all
+            .iter()
+            .filter(|&&i| standing_for(i) == Some(InstrumentId::Piano(PianoModel::Synth)));
+        assert!(on_synth.count() > all.len() / 2);
     }
 
     #[test]

@@ -56,8 +56,10 @@ describe('the mute helper’s command', () => {
     expect(script).toMatch(
       /finally \{\s*Say \('RESTORED ' \+ \[FreallyShowcase\.Quiet\]::Restore\(\)\)/,
     );
-    expect(script).toMatch(/Seen\[id\] = was;/);
-    expect(script).toMatch(/if \(!Seen\.TryGetValue\(id, out was\) \|\| was\) return;/);
+    // ⛔ Since 801582ed it keeps whether each session stays muted at the end (a session the app's
+    // own exe muted before stays so; one a shared runtime left muted is unmuted).
+    expect(script).toMatch(/Seen\[id\] = keeps;/);
+    expect(script).toMatch(/if \(!Seen\.TryGetValue\(id, out keeps\) \|\| keeps\) return;/);
     // and it stops when the caller is gone, so a killed run cannot leave it muting
     expect(script).toMatch(/Get-Process -Id \$Parent/);
   });

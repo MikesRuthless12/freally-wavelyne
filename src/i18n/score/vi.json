@@ -1134,8 +1134,13 @@
     "current": "Hiện tại",
     "family": {
       "basses": "Đàn bass",
+      "brass": "Kèn đồng",
       "guitars": "Đàn guitar",
-      "pianos": "Đàn piano"
+      "keys": "Nhạc cụ phím",
+      "mallets": "Nhạc cụ gõ phím",
+      "organs": "Đàn organ",
+      "pianos": "Đàn piano",
+      "synths": "Đàn synth"
     },
     "loadFailed": "Không thể tải nhạc cụ này.",
     "padController": "Bộ điều khiển pad",

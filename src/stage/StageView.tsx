@@ -114,6 +114,7 @@ import { DEFAULT_PAD_NOTES } from './pads/layout';
 import { AT_REST_WHEELS, playKeys, watchLive, wheelReadings, type WheelReading } from './liveKeys';
 import { loadStage } from './open';
 import { PIANO_NAMES } from './pianos/ids';
+import { TOUCH_NAMES } from './touch/ids';
 import { useStageSettings, wireOf } from './settings';
 import type { Stage } from './Stage';
 import { setStand, standOf, useStageShot } from './views';
@@ -180,6 +181,8 @@ function instrumentName(instrument: StageInstrument, t: TFunction): string {
       return t('score:picker.padController');
     case 'kit':
       return t('score:drums.by.kit');
+    case 'touch':
+      return TOUCH_NAMES[instrument.model];
   }
 }
 
@@ -198,6 +201,9 @@ function deskStandOf(instrument: StageInstrument): DeskStand {
       return { kind: 'pads' };
     case 'kit':
       return { kind: 'kit' };
+    // ⛔ A touched family reads a staff as a piano does (Phase M14.2).
+    case 'touch':
+      return { kind: 'piano' };
   }
 }
 

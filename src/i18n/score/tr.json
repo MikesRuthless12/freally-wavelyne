@@ -1145,8 +1145,13 @@
     "current": "Geçerli",
     "family": {
       "basses": "Baslar",
+      "brass": "Bakır üflemeliler",
       "guitars": "Gitarlar",
-      "pianos": "Piyanolar"
+      "keys": "Tuşlular",
+      "mallets": "Tokmaklı vurmalılar",
+      "organs": "Orglar",
+      "pianos": "Piyanolar",
+      "synths": "Synthesizer'lar"
     },
     "loadFailed": "Bu enstrüman yüklenemedi.",
     "padController": "Pad kontrolcüsü",

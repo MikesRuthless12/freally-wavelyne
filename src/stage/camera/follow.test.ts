@@ -58,12 +58,13 @@ describe('the point a hand shot follows (TASK-380)', () => {
 });
 
 describe('the hand shots each stand has (TASK-380)', () => {
-  it('a piano its left and right hand, a guitar its fretting and picking hand, the kit its hands and feet, the pads their hands', () => {
+  it('a piano its left and right hand, a guitar its fretting and picking hand, the kit its hands and feet, the pads and a touched instrument their hands', () => {
     expect(HAND_SHOTS_OF).toEqual({
       piano: ['leftHand', 'rightHand'],
       guitar: ['frettingHand', 'pickingHand'],
       pads: ['hands'],
       kit: ['hands', 'feet'],
+      touch: ['hands'],
     });
     expect(handFraming('guitar', 'leftHand')).toBeNull();
     expect(isHandShot('front')).toBe(false);

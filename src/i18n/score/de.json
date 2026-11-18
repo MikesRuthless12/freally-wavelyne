@@ -1145,8 +1145,13 @@
     "current": "Aktuell",
     "family": {
       "basses": "Bässe",
+      "brass": "Blechbläser",
       "guitars": "Gitarren",
-      "pianos": "Klaviere"
+      "keys": "Tasteninstrumente",
+      "mallets": "Stabspiele",
+      "organs": "Orgeln",
+      "pianos": "Klaviere",
+      "synths": "Synthesizer"
     },
     "loadFailed": "Dieses Instrument konnte nicht geladen werden.",
     "padController": "Pad-Controller",

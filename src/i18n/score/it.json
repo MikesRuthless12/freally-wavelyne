@@ -1156,8 +1156,13 @@
     "current": "Attuale",
     "family": {
       "basses": "Bassi",
+      "brass": "Ottoni",
       "guitars": "Chitarre",
-      "pianos": "Pianoforti"
+      "keys": "Tastiere",
+      "mallets": "Percussioni a tastiera",
+      "organs": "Organi",
+      "pianos": "Pianoforti",
+      "synths": "Sintetizzatori"
     },
     "loadFailed": "Impossibile caricare questo strumento.",
     "padController": "Controller a pad",

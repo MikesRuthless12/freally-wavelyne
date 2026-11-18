@@ -1134,8 +1134,13 @@
     "current": "현재",
     "family": {
       "basses": "베이스",
+      "brass": "금관악기",
       "guitars": "기타",
-      "pianos": "피아노"
+      "keys": "건반 악기",
+      "mallets": "건반 타악기",
+      "organs": "오르간",
+      "pianos": "피아노",
+      "synths": "신시사이저"
     },
     "loadFailed": "이 악기를 불러올 수 없습니다.",
     "padController": "패드 컨트롤러",

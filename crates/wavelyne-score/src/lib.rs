@@ -88,6 +88,7 @@ pub mod song;
 pub mod steps;
 pub mod sticking;
 pub mod strokes;
+pub mod touch;
 
 // ⛔ `src/bindings/score.ts` — the page's types in one file, and why one file.
 #[cfg(test)]

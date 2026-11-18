@@ -48,7 +48,7 @@ Object.freeze(Object.prototype);
 /** Every module of the stage's own — not its tests — each loaded on first ask. */
 const MODULES = import.meta.glob(['./**/*.{ts,tsx}', '!./**/*.test.{ts,tsx}']);
 
-/** The stage's 16 models: `public/models/manifest.json` names each `*.glb` beside it. */
+/** The stage's models: `public/models/manifest.json` names each `*.glb` beside it (16, then M14.2's). */
 const MODELS_DIR = join(__dirname, '..', '..', 'public', 'models');
 const MANIFEST = JSON.parse(readFileSync(join(MODELS_DIR, 'manifest.json'), 'utf8')) as {
   models: Record<string, unknown>;
@@ -82,7 +82,7 @@ describe('⛔⛔ the stage under the frozen prototype (TASK-371)', () => {
   });
 
   it(
-    'reads all 16 models and both studios through the loaders the app uses',
+    'reads every model and both studios through the loaders the app uses',
     { timeout: 60_000 },
     async () => {
       const { original } = await import('./pianos/load');
@@ -91,7 +91,9 @@ describe('⛔⛔ the stage under the frozen prototype (TASK-371)', () => {
         .filter((file) => file.endsWith('.glb'))
         .map((file) => file.slice(0, -'.glb'.length));
       expect(onDisk.sort()).toEqual([...MODELS].sort());
-      expect(MODELS).toHaveLength(16);
+      // The stage's first sixteen (TASK-371), the synth and the keys family's nine (TASK-951, 952),
+      // the mallets' four (TASK-956), the trumpet and the trombone (TASK-959).
+      expect(MODELS).toHaveLength(32);
       for (const id of MODELS) {
         const root = await original(id);
         expect(root.children.length, id).toBeGreaterThan(0);

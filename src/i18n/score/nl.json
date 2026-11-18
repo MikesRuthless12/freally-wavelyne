@@ -1145,8 +1145,13 @@
     "current": "Huidig",
     "family": {
       "basses": "Bassen",
+      "brass": "Koperblazers",
       "guitars": "Gitaren",
-      "pianos": "Piano's"
+      "keys": "Toetsinstrumenten",
+      "mallets": "Malletinstrumenten",
+      "organs": "Orgels",
+      "pianos": "Piano's",
+      "synths": "Synthesizers"
     },
     "loadFailed": "Dit instrument kon niet worden geladen.",
     "padController": "Padcontroller",

@@ -73,6 +73,18 @@ describe('keyNodes', () => {
       node.name = `key_${String(p).padStart(3, '0')}`;
       root.add(node);
     }
-    expect(() => keyNodes(root)).toThrow(/key_108/);
+    expect(() => keyNodes(root, 'grand')).toThrow(/key_108/);
+  });
+
+  it('⛔ asks a shorter keyboard for its own keys only (TASK-951): the synth’s 61', () => {
+    const root = new THREE.Group();
+    for (let p = 36; p <= 96; p++) {
+      const node = new THREE.Object3D();
+      node.name = `key_${String(p).padStart(3, '0')}`;
+      root.add(node);
+    }
+    const keys = keyNodes(root, 'synth');
+    expect([...keys.keys()]).toEqual(Array.from({ length: 61 }, (_, i) => 36 + i));
+    expect(() => keyNodes(root, 'grand')).toThrow(/no key_21$/);
   });
 });

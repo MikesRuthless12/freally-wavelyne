@@ -21,6 +21,7 @@ function recorder(): { stage: Playable; told: unknown[][] } {
     setGuitar: (...args) => (told.push(['setGuitar', ...args]), Promise.resolve()),
     setPads: (...args) => (told.push(['setPads', ...args]), Promise.resolve()),
     setKit: (...args) => (told.push(['setKit', ...args]), Promise.resolve()),
+    setTouch: (...args) => (told.push(['setTouch', ...args]), Promise.resolve()),
   };
   return { stage, told };
 }
@@ -34,8 +35,20 @@ describe('standing what the input says (play)', () => {
     expect(told).toEqual([
       ['setSong', null],
       ['setPads', false],
+      ['setTouch', null],
       ['setGuitar', null],
       ['setPiano', 'grand'],
+    ]);
+  });
+
+  it('⛔ a touched family’s instrument: by its model, the drums and any guitar taken down (Phase M14.2)', async () => {
+    const { stage, told } = recorder();
+    await play(stage, { song, instrument: { kind: 'touch', model: 'marimba' } });
+    expect(told).toEqual([
+      ['setSong', song],
+      ['setPads', false],
+      ['setGuitar', null],
+      ['setTouch', 'marimba'],
     ]);
   });
 
@@ -47,6 +60,7 @@ describe('standing what the input says (play)', () => {
     expect(told).toEqual([
       ['setSong', song],
       ['setPads', false],
+      ['setTouch', null],
       ['setGuitar', card, false],
     ]);
   });
@@ -100,6 +114,6 @@ describe('standing what the input says (play)', () => {
     await expect(
       play(failing, { song: null, instrument: { kind: 'piano', piano: 'upright' } }),
     ).rejects.toThrow('could not load');
-    expect(told.map(([name]) => name)).toEqual(['setSong', 'setPads', 'setGuitar']);
+    expect(told.map(([name]) => name)).toEqual(['setSong', 'setPads', 'setTouch', 'setGuitar']);
   });
 });

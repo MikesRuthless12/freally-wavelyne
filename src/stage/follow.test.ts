@@ -138,8 +138,17 @@ describe('what stands', () => {
       kind: 'piano',
       piano: 'grand',
     });
-    // ⚠ A piano this stage has no model for stands the grand rather than nothing.
+    // ⛔ A keyboard of the other families stands as itself (TASK-951, TASK-952) …
     expect(instrumentFor({ kind: 'piano', piano: 'harpsichord' })).toEqual({
+      kind: 'piano',
+      piano: 'harpsichord',
+    });
+    expect(instrumentFor({ kind: 'piano', piano: 'synth' })).toEqual({
+      kind: 'piano',
+      piano: 'synth',
+    });
+    // ⚠ … and a keyboard this stage has no model for stands the grand rather than nothing.
+    expect(instrumentFor({ kind: 'piano', piano: 'spinet' })).toEqual({
       kind: 'piano',
       piano: 'grand',
     });

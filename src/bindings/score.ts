@@ -107,6 +107,11 @@ export type Articulation = "ghost" | "accent" | "legato" | "staccato" | "roll" |
 export type Bend = "tension" | "sCurve" | "step";
 
 /**
+ * ⛔ The brass instruments (TASK-959), each its own model.
+ */
+export type BrassModel = "trumpet" | "trombone" | "frenchHorn" | "tuba";
+
+/**
  * A word whose syllables a rest of a beat or more parts.
  */
 export type BrokenWord = { line: number, 
@@ -694,6 +699,15 @@ anchors: Array<HandAnchor>,
  */
 unreachable: Array<number>, 
 /**
+ * ⛔ A short keyboard's octave buttons (TASK-951): from each tick on, how many octaves the
+ * player has shifted, as the synth's lamps show. Empty: never shifted.
+ */
+octaves?: Array<OctaveShift>, 
+/**
+ * ⛔ The other families' touches (Phase M14.2, TASK-950): sorted by `start_tick`.
+ */
+touches?: Array<TouchEvent>, 
+/**
  * Total planner cost (for tests and the debug overlay).
  */
 cost: number, };
@@ -727,7 +741,7 @@ export type ImportMix = { hash: string, ext: string, offsetSeconds: number, bpm:
  * Every instrument the stage can show. `v1.0.0` = the pianos, the guitars and
  * the bass guitars; later families add variants.
  */
-export type InstrumentId = { "piano": PianoModel } | "guitar" | "nylonGuitar" | "electricGuitar" | "mutedGuitar" | "pluckBass" | "slapBass" | "uprightBass" | "overdrivenGuitar" | "distortionGuitar";
+export type InstrumentId = { "piano": PianoModel } | "guitar" | "nylonGuitar" | "electricGuitar" | "mutedGuitar" | "pluckBass" | "slapBass" | "uprightBass" | "overdrivenGuitar" | "distortionGuitar" | { "mallets": MalletModel } | { "brass": BrassModel };
 
 /**
  * A part's instrument when it is one of the producer's own: which, and its state.
@@ -963,6 +977,11 @@ export type LoopMode = "off" | "forward" | "pingPong";
 export type Lyrics = { part: PartKind, text: string, };
 
 /**
+ * ⛔ The mallet instruments (TASK-956), each its own bars and model.
+ */
+export type MalletModel = "marimba" | "xylophone" | "vibraphone" | "glockenspiel";
+
+/**
  * What the check found, riding on the arrangement (`arrangement_get`).
  */
 export type MatchReport = { 
@@ -1190,6 +1209,13 @@ chance?: number | null,
 velRange?: number | null, };
 
 /**
+ * ⛔ A short keyboard's octave shift (TASK-951): from `tick` on, the notes sound `octaves`
+ * octaves from the keys the hands press — the octave buttons a synth player uses to reach a
+ * line its 61 keys do not hold.
+ */
+export type OctaveShift = { tick: number, octaves: number, };
+
+/**
  * The open string nearest a pitch: whose, which (from 0, the lowest), its note, and how far the
  * pitch is from it (cents; positive is sharp).
  */
@@ -1402,9 +1428,11 @@ export type PersistedArrangement = { "type": "full", arrangement: Arrangement, }
 export type Person = "first" | "second" | "third";
 
 /**
- * MIDI Master's four real pianos.
+ * The keyboards the keyboard planner plays: MIDI Master's four real pianos, then the other
+ * keyboards of the stage's families (Wavelyne's Phase M14.2), each with keys of its own
+ * ([`InstrumentSpec::manuals`]) where the 88 put them.
  */
-export type PianoModel = "grand" | "acoustic" | "upright" | "honkyTonk";
+export type PianoModel = "grand" | "acoustic" | "upright" | "honkyTonk" | "synth" | "electricPiano" | "wurlitzer" | "organ" | "churchOrgan" | "harmonium" | "harpsichord" | "clavinet" | "celesta" | "toyPiano";
 
 /**
  * Where to continue (owner instruction 43; TASK-277).
@@ -1915,6 +1943,32 @@ export type Technique = "normal" | "rimshot" | "crossStick" | "bell" | "edge" | 
  * The tool a making step opens under the stage.
  */
 export type Tool = "song" | "lyrics" | "flow" | "mixer" | "notebook";
+
+/**
+ * ⛔ **A touch** (Phase M14.2, TASK-950): a hand's finger — or what it holds — on one part of
+ * the instrument on stage, the counterpart of [`FingerEvent`] at a keyboard. The families the
+ * keyboard and the fretted planners do not play plan touches: a bar struck by a mallet, a
+ * string plucked or stopped, a key or a valve pressed, a head struck.
+ */
+export type TouchEvent = { noteId: number, startTick: number, lenTicks: number, pitch: number, vel: number, hand: Hand, 
+/**
+ * What touches: 1 thumb … 5 little finger; what a hand holds, which (a mallet: 1 the
+ * hand's inner, 2 its outer).
+ */
+finger: number, 
+/**
+ * The part's node in the model (`bar_060`, `valve_2`, `string_1` …).
+ */
+part: string, 
+/**
+ * How: "strike" | "press" | "stop" | "bow" | "slide" …
+ */
+action: string, 
+/**
+ * Where on the part, 0 to 1: a string's stopping place from its nut toward its bridge, a
+ * trombone's slide position from first toward seventh; 0 where a part has one place.
+ */
+at: number, };
 
 /**
  * When a voice's envelope starts again.
