@@ -48,26 +48,42 @@ use crate::filter::OnePole;
 /// ⛔ **A delay line with a fractional read head.**
 #[derive(Clone, Debug)]
 pub struct DelayLine {
-    /// The samples. Length is a power of two so the wrap is a mask.
+    /// The samples: as many as were asked for and the read kernels' reach ([`MARGIN`]), the wrap
+    /// a compare (TASK-679F).
     buffer: Vec<f64>,
     /// Where the next write goes.
     cursor: usize,
-    /// `len − 1`.
-    mask: usize,
+}
+
+/// ⛔ **What a line holds past the longest delay it was asked for** (TASK-679F): the 32-point
+/// sinc kernel's half and the Lagrange kernel's reach, so every read a device makes up to the
+/// length it asked for lands where it did when the line was a power of two long — the same bits.
+pub const MARGIN: usize = 64;
+
+/// `at` folded into a ring of `length`, for an `at` under three lengths (two compares, no
+/// division: the wrap a mask was, for a ring of any length).
+#[inline]
+fn wrap(mut at: usize, length: usize) -> usize {
+    if at >= length {
+        at -= length;
+    }
+    if at >= length {
+        at -= length;
+    }
+    at
 }
 
 impl DelayLine {
     /// A line able to hold at least `max_samples`.
     ///
-    /// ⚠ Rounded up to a power of two, minimum 8. A device asks for the longest
-    /// delay its panel offers, and asks once.
+    /// ⛔ **Exactly that and [`MARGIN`]** (TASK-679F): it was rounded up to a power of two, so a
+    /// line asked for 37 MB of history held 67 (`Wavelyne Stutter`'s two lines at their slowest
+    /// tempo). A device asks for the longest delay its panel offers, and asks once.
     #[must_use]
     pub fn new(max_samples: usize) -> Self {
-        let length = max_samples.max(8).next_power_of_two();
         Self {
-            buffer: vec![0.0; length],
+            buffer: vec![0.0; max_samples.max(8) + MARGIN],
             cursor: 0,
-            mask: length - 1,
         }
     }
 
@@ -92,7 +108,10 @@ impl DelayLine {
     /// Put one sample in.
     pub fn write(&mut self, sample: f64) {
         self.buffer[self.cursor] = sample;
-        self.cursor = (self.cursor + 1) & self.mask;
+        self.cursor += 1;
+        if self.cursor == self.buffer.len() {
+            self.cursor = 0;
+        }
     }
 
     /// Read `delay` samples back, whole samples only.
@@ -101,8 +120,9 @@ impl DelayLine {
     /// modulate, this is the one to use.
     #[must_use]
     pub fn read_integer(&self, delay: usize) -> f64 {
-        let delay = delay.min(self.buffer.len() - 1);
-        self.buffer[(self.cursor + self.buffer.len() - delay - 1) & self.mask]
+        let length = self.buffer.len();
+        let delay = delay.min(length - 1);
+        self.buffer[wrap(self.cursor + length - delay - 1, length)]
     }
 
     /// ⛔ **Read `delay` samples back**, fractionally, fifth-order Lagrange.
@@ -192,11 +212,13 @@ impl DelayLine {
     /// The six samples the Lagrange kernel reads for a delay of `whole`: two
     /// before the read point, three after.
     fn taps(&self, whole: usize) -> [f64; 6] {
-        let base = self.cursor + self.buffer.len() - whole - 1;
+        let length = self.buffer.len();
+        let base = self.cursor + length - whole - 1;
         let mut taps = [0.0_f64; 6];
         for (offset, tap) in taps.iter_mut().enumerate() {
-            // offset 0 is one sample *newer* than the read point.
-            *tap = self.buffer[(base + 2 - offset + self.buffer.len()) & self.mask];
+            // offset 0 is one sample *newer* than the read point. ⚠ `base` is at least four (a
+            // delay is clamped to `len − 5`), so no length need be added before the fold.
+            *tap = self.buffer[wrap(base + 2 - offset, length)];
         }
         taps
     }
@@ -260,7 +282,10 @@ impl DelayLine {
                 continue;
             }
             #[allow(clippy::cast_sign_loss)]
-            let index = (self.cursor + self.buffer.len() - back as usize - 1) & self.mask;
+            let index = wrap(
+                self.cursor + self.buffer.len() - back as usize - 1,
+                self.buffer.len(),
+            );
             sum += self.buffer[index] * kernel.sinc[at] * kernel.window[at];
         }
         sum
@@ -993,6 +1018,54 @@ mod tests {
     use super::*;
 
     const RATE: f64 = 48_000.0;
+
+    /// ⛔ TASK-679F: a line holds what it was asked for and the read kernels' reach — never a
+    /// power of two rounded up (a line asked for 37 MB held 67) — and every read, across many
+    /// wraps, is the same bits a line a power of two long gives. ⚠ From two samples back: nearer,
+    /// the Lagrange kernel's newer taps and the Hermite's nearest point lie past the newest
+    /// sample, on the slot about to be written — the oldest the line holds, on a line of any
+    /// length.
+    #[test]
+    fn a_line_holds_what_it_was_asked_for_and_reads_the_same_bits_across_its_wrap() {
+        let asked = 1_000;
+        let mut exact = DelayLine::new(asked);
+        assert_eq!(exact.len(), asked + MARGIN, "what it holds");
+        let mut ring = DelayLine::new(2_048 - MARGIN);
+        assert!(
+            ring.len().is_power_of_two(),
+            "the reference wraps by its mask"
+        );
+        for n in 0..10_000_u32 {
+            let x = (f64::from(n) * 0.137).sin() + f64::from(n % 7) * 0.01;
+            exact.write(x);
+            ring.write(x);
+            if n % 97 == 0 {
+                for delay in [2.0, 2.5, 37.25, 500.0, 997.75, 1_000.0] {
+                    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+                    let whole = delay as usize;
+                    assert_eq!(
+                        exact.read_integer(whole).to_bits(),
+                        ring.read_integer(whole).to_bits()
+                    );
+                    assert_eq!(
+                        exact.read(delay).to_bits(),
+                        ring.read(delay).to_bits(),
+                        "{n} {delay}"
+                    );
+                    assert_eq!(
+                        exact.read_hermite(delay).to_bits(),
+                        ring.read_hermite(delay).to_bits(),
+                        "{n} {delay}"
+                    );
+                    assert_eq!(
+                        exact.read_sinc(delay).to_bits(),
+                        ring.read_sinc(delay).to_bits(),
+                        "{n} {delay}"
+                    );
+                }
+            }
+        }
+    }
 
     #[test]
     fn an_integer_delay_is_exact() {

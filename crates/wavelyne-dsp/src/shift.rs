@@ -99,23 +99,36 @@ impl Shifter {
     }
 }
 
-/// ⛔ **The ring `delay` samples behind `write`**, by a four-point Hermite. ⚠ The ring is a
-/// power of two long, so a tap wraps by a mask rather than a division — four a tap, twenty taps
-/// a sample at eight voices (TASK-450).
+/// ⛔ **The ring `delay` samples behind `write`**, by a four-point Hermite. ⚠ A ring a power of
+/// two long wraps a tap by a mask rather than a division — four a tap, twenty taps a sample at
+/// eight voices (TASK-450); a ring of any other length (a `DelayLine` exactly as long as it was
+/// asked for, TASK-679F) by one compare for its newest tap and a step back for each older one,
+/// no division either.
 #[inline]
 pub(crate) fn hermite(ring: &[f64], write: usize, delay: f64) -> f64 {
     let length = ring.len();
-    if length < 4 || !length.is_power_of_two() {
+    if length < 4 {
         return 0.0;
     }
-    let mask = length - 1;
     let whole = delay.floor();
     let t = delay - whole;
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     let back = whole as usize;
-    let at = |behind: usize| ring[write.wrapping_sub(behind) & mask];
     // ⚠ Reading backwards: `y1` is `back` behind, `y2` one nearer the past.
-    let (y0, y1, y2, y3) = (at(back), at(back + 1), at(back + 2), at(back + 3));
+    let (y0, y1, y2, y3) = if length.is_power_of_two() {
+        let at = |behind: usize| ring[write.wrapping_sub(behind) & (length - 1)];
+        (at(back), at(back + 1), at(back + 2), at(back + 3))
+    } else {
+        // The newest tap folded once (a delay is clamped inside the ring; the `min` keeps a
+        // stray caller in bounds), each older one a step back that wraps at the start.
+        let mut at = write.min(length - 1) + length - back.min(length - 4);
+        if at >= length {
+            at -= length;
+        }
+        let older = |index: usize| if index == 0 { length - 1 } else { index - 1 };
+        let (i1, i2) = (older(at), older(older(at)));
+        (ring[at], ring[i1], ring[i2], ring[older(i2)])
+    };
     // ⚠ `y0` the newest, so the fraction runs from `y1` toward `y2`... reversed into time order.
     let (p0, p1, p2, p3) = (y3, y2, y1, y0);
     let u = 1.0 - t;
