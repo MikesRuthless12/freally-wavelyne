@@ -9207,7 +9207,25 @@
       "clear": "Eşit tampereye geri dön",
       "names": "Katman adları",
       "layerName": "Katman {{n}} adı",
-      "unnamed": "Katman {{n}}"
+      "unnamed": "Katman {{n}}",
+      "needsScale": "Bir akort, gam dosyasına (.scl) ihtiyaç duyar.",
+      "tooLong": "Bu akort dosyası çok uzun.",
+      "missingDescription": "Bu gam dosyasında açıklama satırı yok.",
+      "missingCount": "Bu gam dosyası kaç perde içerdiğini söylemiyor.",
+      "missingPitch": "Bu gam dosyası söylediğinden daha az perde içeriyor.",
+      "missingMapSize": "Bu klavye haritası boyutunu belirtmiyor.",
+      "missingReference": "Bu klavye haritasında referans frekansı yok.",
+      "missingLine": "Bu akort dosyasında gereken bir satır eksik.",
+      "badNumber": "{{line}}. satırda okunamayan bir sayı var.",
+      "badRatio": "{{line}}. satırda iki pozitif tam sayıdan oluşmayan bir oran var.",
+      "degreeCount": "Bu gamda çok fazla perde var ya da hiç yok.",
+      "outOfRange": "{{line}}. satırdaki perde aralığın dışında.",
+      "badPeriod": "Bu gamın son perdesi unison'da ya da altında, bu yüzden hiç yükselmiyor.",
+      "badKey": "Bu klavye haritası 127'nin üzerinde bir tuş ya da sonuncudan yüksek bir ilk tuş belirtiyor.",
+      "mapTooLong": "Bu klavye haritasının deseni çok uzun.",
+      "badFrequency": "Bu klavye haritasının referans frekansı pozitif bir sayı değil.",
+      "referenceUnmapped": "Bu akort, referans tuşunu çalınamaz bırakıyor.",
+      "unplayable": "Bu akort bir notaya hiç frekans vermiyor."
     },
     "effects": {
       "which": "Efekt rafı",
@@ -9479,6 +9497,17 @@
       "velocities": "Vuruş güçleri",
       "velocity": "Vuruş gücü",
       "velocityAt": "On altılık {{step}} vuruş gücü"
+    },
+    "file": {
+      "tooLarge": "Bu dosya burada okunamayacak kadar büyük.",
+      "unreadable": "Bu dosya okunamadı.",
+      "notText": "Bu dosya metin değil."
+    },
+    "picture": {
+      "tooLarge": "Bu resim çok büyük: kenar başına en fazla 8192 piksel, 32 MB ve tam renkte yaklaşık 25 milyon piksel.",
+      "malformed": "Bu dosya eksiksiz bir PNG resmi değil.",
+      "empty": "Bu resimde hiç piksel yok.",
+      "patch": "Patch'in verisi okunamadı."
     }
   },
   "wavetableEditor": {

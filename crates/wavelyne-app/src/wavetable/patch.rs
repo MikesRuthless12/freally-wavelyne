@@ -41,7 +41,7 @@ use wavelyne_dsp::devices::wavetable::engine::state::{
     Clip, ClipNote, Layers, PatchState, SpectralImage, TuningData, MASK_POINTS, MAX_BYTES,
     VOICE_ROWS,
 };
-use wavelyne_dsp::devices::wavetable::engine::tuning::scala::{KeyboardMap, Scale};
+use wavelyne_dsp::devices::wavetable::engine::tuning::scala::{KeyboardMap, ScalaError, Scale};
 use wavelyne_dsp::devices::wavetable::engine::OSCILLATORS;
 use wavelyne_dsp::devices::wavetable::kinds::multisample::{self, Multisample};
 use wavelyne_dsp::devices::wavetable::rack::units;
@@ -1521,12 +1521,7 @@ pub fn tuning_gesture(
     scale: &str,
     map: Option<&str>,
 ) -> Result<Gesture, String> {
-    let scale = Scale::parse(scale)
-        .map_err(|error| format!("that scale file cannot be read ({error:?})"))?;
-    let map = map
-        .map(KeyboardMap::parse)
-        .transpose()
-        .map_err(|error| format!("that keyboard map cannot be read ({error:?})"))?;
+    let (scale, map) = scale_and_map(scale, map)?;
     let (held_track, held) = found(project, track, device)?;
     let mut patch = patch_of(held)?;
     let tuning = TuningData {
@@ -1535,7 +1530,7 @@ pub fn tuning_gesture(
     };
     tuning
         .tuning()
-        .map_err(|_| "that tuning leaves its reference key unplayed".to_owned())?;
+        .map_err(|_| super::refusals::tuning(&ScalaError::ReferenceUnmapped))?;
     patch.tuning = tuning;
     Ok((
         OpKind::EditDeviceParam,
@@ -1543,13 +1538,30 @@ pub fn tuning_gesture(
     ))
 }
 
+/// ⛔ **A scale file and its keyboard map, read** — each refusal keyed, its line as its argument
+/// (TASK-676.2: it was Rust's debug text).
+///
+/// # Errors
+/// The file's refusal ([`super::refusals::tuning`]).
+pub fn scale_and_map(
+    scale: &str,
+    map: Option<&str>,
+) -> Result<(Scale, Option<KeyboardMap>), String> {
+    let scale = Scale::parse(scale).map_err(|error| super::refusals::tuning(&error))?;
+    let map = map
+        .map(KeyboardMap::parse)
+        .transpose()
+        .map_err(|error| super::refusals::tuning(&error))?;
+    Ok((scale, map))
+}
+
 /// ⛔ A picture read for the patch's spectral image — off the session's lock: a PNG of up to
 /// 32 MB is decoded here, before the edit is planned.
 ///
 /// # Errors
-/// The picture's own refusal, in words.
+/// The picture's own refusal, keyed ([`super::refusals::picture`]).
 pub fn read_image(png: &[u8]) -> Result<SpectralImage, String> {
-    wavelyne_dsp::devices::wavetable::spectral::read_png(png).map_err(|error| error.to_string())
+    wavelyne_dsp::devices::wavetable::spectral::read_png(png).map_err(super::refusals::picture)
 }
 
 /// ⛔ A patch with `image` as its spectral image — one undo step.

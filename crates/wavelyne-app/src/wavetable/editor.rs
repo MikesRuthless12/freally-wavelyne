@@ -284,7 +284,7 @@ pub fn import_audio(
 /// ⛔ **A picture into an open editor** — its rows the frames, read as waveforms or as spectra.
 ///
 /// # Errors
-/// The refusal's key, or the picture's own refusal in words.
+/// The refusal's key, or the picture's own refusal, keyed ([`super::refusals::picture`]).
 pub fn import_image(
     device: DeviceId,
     oscillator_index: usize,
@@ -293,7 +293,7 @@ pub fn import_image(
 ) -> Result<TableEditorView, String> {
     let (pixels, width, height) =
         wavelyne_dsp::devices::wavetable::spectral::luminance(png, IMAGE_COLUMNS, IMAGE_ROWS)
-            .map_err(|error| error.to_string())?;
+            .map_err(super::refusals::picture)?;
     with_session(device, oscillator_index, |editor, at| {
         editor
             .import_image(&pixels, width, height, spectrum)

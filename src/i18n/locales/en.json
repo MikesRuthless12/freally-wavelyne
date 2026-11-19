@@ -9207,7 +9207,25 @@
       "clear": "Back to equal temperament",
       "names": "Layer names",
       "layerName": "Name of layer {{n}}",
-      "unnamed": "Layer {{n}}"
+      "unnamed": "Layer {{n}}",
+      "needsScale": "A tuning needs its scale file (.scl).",
+      "tooLong": "That tuning file is too long.",
+      "missingDescription": "That scale file has no description line.",
+      "missingCount": "That scale file does not say how many pitches it holds.",
+      "missingPitch": "That scale file holds fewer pitches than it says.",
+      "missingMapSize": "That keyboard map does not say its size.",
+      "missingReference": "That keyboard map has no reference frequency.",
+      "missingLine": "That tuning file is missing a line it needs.",
+      "badNumber": "Line {{line}} holds a number that cannot be read.",
+      "badRatio": "Line {{line}} holds a ratio that is not two positive whole numbers.",
+      "degreeCount": "That scale has too many pitches, or none.",
+      "outOfRange": "The pitch on line {{line}} is out of range.",
+      "badPeriod": "That scale's last pitch is at or below the unison, so it never climbs.",
+      "badKey": "That keyboard map names a key past 127, or a first key above its last.",
+      "mapTooLong": "That keyboard map's pattern is too long.",
+      "badFrequency": "That keyboard map's reference frequency is not a positive number.",
+      "referenceUnmapped": "That tuning leaves its reference key unplayed.",
+      "unplayable": "That tuning gives a note no frequency at all."
     },
     "effects": {
       "which": "Effects rack",
@@ -9479,6 +9497,17 @@
       "velocities": "Velocities",
       "velocity": "Velocity",
       "velocityAt": "Velocity at sixteenth {{step}}"
+    },
+    "file": {
+      "tooLarge": "That file is too large to read here.",
+      "unreadable": "That file could not be read.",
+      "notText": "That file is not text."
+    },
+    "picture": {
+      "tooLarge": "That picture is too large: at most 8192 pixels a side, 32 MB, and about 25 million pixels in full colour.",
+      "malformed": "That file is not a whole PNG picture.",
+      "empty": "That picture has no pixels.",
+      "patch": "The patch's data could not be read."
     }
   },
   "wavetableEditor": {

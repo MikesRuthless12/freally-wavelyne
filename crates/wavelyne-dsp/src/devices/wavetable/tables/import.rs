@@ -27,6 +27,11 @@ const HOP: usize = 256;
 /// (an unpitched window costs YIN every lag it looks at).
 pub const MAX_READINGS: usize = 1_000;
 
+/// ⛔ **The fastest rate a pitch is tracked at** (TASK-676.2's review). YIN's first dip costs about
+/// 1.5·P² a reading, P the longest period in samples, and an unpitched window never dips: at a
+/// file's own 192 kHz an import took over a minute. [`HIGHEST_HZ`] is far under this rate's half.
+pub const TRACK_RATE: f64 = 48_000.0;
+
 /// ⛔ A file's two channels as one: their average where it has two, its one where it has one.
 #[must_use]
 pub fn mono(sample: &SampleData) -> Vec<f32> {
@@ -43,6 +48,28 @@ pub fn mono(sample: &SampleData) -> Vec<f32> {
 /// [`MAX_READINGS`].
 #[must_use]
 pub fn pitch_track(samples: &[f32], rate: f64) -> PitchTrack {
+    // ⛔ A file faster than [`TRACK_RATE`] is tracked on a copy decimated by a whole factor (the
+    // mean of each `factor` samples: a box whose first null is the new rate, far above any pitch
+    // read), its hop given back in the file's own samples, so every reading sits where it did.
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    let factor = if rate.is_finite() && rate > TRACK_RATE {
+        (rate / TRACK_RATE).ceil() as usize
+    } else {
+        1
+    };
+    if factor > 1 {
+        #[allow(clippy::cast_precision_loss)]
+        let decimated: Vec<f32> = samples
+            .chunks(factor)
+            .map(|chunk| chunk.iter().sum::<f32>() / chunk.len() as f32)
+            .collect();
+        #[allow(clippy::cast_precision_loss)]
+        let track = pitch_track(&decimated, rate / factor as f64);
+        return PitchTrack {
+            hop: track.hop * factor,
+            hz: track.hz,
+        };
+    }
     #[allow(clippy::cast_possible_truncation)]
     let rate_f32 = rate as f32;
     // ⚠ Exactly two and a half of the longest period, not the next power of two: YIN's work on
@@ -172,6 +199,40 @@ mod tests {
         let long = pitch_track(&tone(98.0, 30.0), RATE);
         assert!(long.hz.len() <= MAX_READINGS, "{}", long.hz.len());
         assert!((long.median().expect("a pitch") - 98.0).abs() < 1.0);
+    }
+
+    /// ⛔ TASK-676.2: YIN ran at the file's own rate, so a 192 kHz recording with no pitch to find
+    /// cost every lag of every reading — a minute or more for two seconds of noise.
+    #[test]
+    fn a_high_rate_file_is_tracked_at_a_bounded_cost() {
+        let rate = 192_000.0;
+        let mut random = wavelyne_wavetable::noise::Random::new(11);
+        #[allow(clippy::cast_possible_truncation)]
+        let noise: Vec<f32> = (0..384_000)
+            .map(|_| (0.5 * random.bipolar()) as f32)
+            .collect();
+        let started = std::time::Instant::now();
+        let track = pitch_track(&noise, rate);
+        let took = started.elapsed();
+        assert!(
+            took < std::time::Duration::from_secs(10),
+            "two seconds of noise at 192 kHz took {took:?}"
+        );
+        assert!(
+            track.hop.is_multiple_of(4),
+            "the hop in the file's own samples: {}",
+            track.hop
+        );
+        // And a pitch at that rate is still heard, where it is.
+        #[allow(clippy::cast_possible_truncation)]
+        let note: Vec<f32> = (0..96_000)
+            .map(|n| {
+                let phase = core::f64::consts::TAU * 110.0 * f64::from(n) / rate;
+                (0.5 * phase.sin() + 0.25 * (2.0 * phase).sin()) as f32
+            })
+            .collect();
+        let heard = pitch_track(&note, rate).median().expect("a pitch");
+        assert!((heard - 110.0).abs() < 1.1, "{heard}");
     }
 
     #[test]

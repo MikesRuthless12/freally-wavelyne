@@ -9227,7 +9227,25 @@
       "clear": "Torna al temperamento equabile",
       "names": "Nomi degli strati",
       "layerName": "Nome dello strato {{n}}",
-      "unnamed": "Strato {{n}}"
+      "unnamed": "Strato {{n}}",
+      "needsScale": "Un'intonazione ha bisogno del suo file di scala (.scl).",
+      "tooLong": "Questo file di intonazione è troppo lungo.",
+      "missingDescription": "Questo file di scala non ha la riga di descrizione.",
+      "missingCount": "Questo file di scala non dice quante altezze contiene.",
+      "missingPitch": "Questo file di scala contiene meno altezze di quante ne dichiari.",
+      "missingMapSize": "Questa mappa di tastiera non indica la sua dimensione.",
+      "missingReference": "Questa mappa di tastiera non ha una frequenza di riferimento.",
+      "missingLine": "A questo file di intonazione manca una riga necessaria.",
+      "badNumber": "La riga {{line}} contiene un numero illeggibile.",
+      "badRatio": "La riga {{line}} contiene un rapporto che non è fatto di due interi positivi.",
+      "degreeCount": "Questa scala ha troppe altezze, oppure nessuna.",
+      "outOfRange": "L'altezza alla riga {{line}} è fuori intervallo.",
+      "badPeriod": "L'ultima altezza di questa scala è all'unisono o sotto, quindi non sale mai.",
+      "badKey": "Questa mappa di tastiera nomina un tasto oltre il 127, o un primo tasto sopra l'ultimo.",
+      "mapTooLong": "Lo schema di questa mappa di tastiera è troppo lungo.",
+      "badFrequency": "La frequenza di riferimento di questa mappa di tastiera non è un numero positivo.",
+      "referenceUnmapped": "Questa intonazione lascia muto il suo tasto di riferimento.",
+      "unplayable": "Questa intonazione non dà alcuna frequenza a una nota."
     },
     "effects": {
       "which": "Rack degli effetti",
@@ -9499,6 +9517,17 @@
       "velocities": "Dinamiche",
       "velocity": "Dinamica",
       "velocityAt": "Dinamica alla semicroma {{step}}"
+    },
+    "file": {
+      "tooLarge": "Questo file è troppo grande per essere letto qui.",
+      "unreadable": "Non è stato possibile leggere questo file.",
+      "notText": "Questo file non è testo."
+    },
+    "picture": {
+      "tooLarge": "Questa immagine è troppo grande: al massimo 8192 pixel per lato, 32 MB e circa 25 milioni di pixel a colori.",
+      "malformed": "Questo file non è un'immagine PNG completa.",
+      "empty": "Questa immagine non ha pixel.",
+      "patch": "Non è stato possibile leggere i dati della patch."
     }
   },
   "wavetableEditor": {

@@ -8,6 +8,7 @@
 use wavelyne_app::wavetable::editor::{self, TableEditorView};
 use wavelyne_app::wavetable::live::WavetableLive;
 use wavelyne_app::wavetable::patch::{self, PatchEdit, PatchView, WavetableCatalogue};
+use wavelyne_app::wavetable::refusals;
 use wavelyne_app::wavetable::sample::{self, SampleView, SpectrumView};
 use wavelyne_app::wavetable::view::{self, CurvesView, TableView};
 use wavelyne_dsp::devices::wavetable::tables::editor::{Command, ImportBy};
@@ -25,13 +26,14 @@ const MOST_PICTURE_BYTES: u64 =
 
 /// A file read whole, if it is no larger than `most` bytes.
 fn read_bounded(path: &std::path::Path, most: u64) -> Result<Vec<u8>, String> {
+    // ⛔ Said in the producer's language (TASK-676.2), never the system's English.
     let size = std::fs::metadata(path)
-        .map_err(|error| error.to_string())?
+        .map_err(|_| refusals::file_unreadable())?
         .len();
     if size > most {
-        return Err("that file is too large".to_owned());
+        return Err(refusals::file_too_large());
     }
-    std::fs::read(path).map_err(|error| error.to_string())
+    std::fs::read(path).map_err(|_| refusals::file_unreadable())
 }
 
 /// The patch as it stands now.
@@ -143,7 +145,7 @@ pub fn wavetable_tuning_pick(
     if let Some(scale) = has("scl") {
         let text = |path: &std::path::Path| -> Result<String, String> {
             String::from_utf8(read_bounded(path, MOST_TUNING_BYTES)?)
-                .map_err(|_| "that file is not text".to_owned())
+                .map_err(|_| refusals::not_text())
         };
         let scale = text(scale)?;
         let map = has("kbm").map(|path| text(path)).transpose()?;
@@ -151,7 +153,7 @@ pub fn wavetable_tuning_pick(
             patch::tuning_gesture(session.project(), track, device, &scale, map.as_deref())
         })?;
     } else if !chosen.is_empty() {
-        return Err("a tuning needs its scale file (.scl)".to_owned());
+        return Err(refusals::needs_scale());
     }
     patch_now(&project, track, device)
 }

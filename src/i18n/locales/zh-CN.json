@@ -9187,7 +9187,25 @@
       "clear": "恢复十二平均律",
       "names": "层名称",
       "layerName": "第 {{n}} 层的名称",
-      "unnamed": "第 {{n}} 层"
+      "unnamed": "第 {{n}} 层",
+      "needsScale": "调律需要它的音阶文件（.scl）。",
+      "tooLong": "这个调律文件太长。",
+      "missingDescription": "这个音阶文件没有描述行。",
+      "missingCount": "这个音阶文件没有说明它包含多少个音高。",
+      "missingPitch": "这个音阶文件包含的音高少于它所说的。",
+      "missingMapSize": "这个键盘映射没有说明它的大小。",
+      "missingReference": "这个键盘映射没有参考频率。",
+      "missingLine": "这个调律文件缺少一行必需的内容。",
+      "badNumber": "第 {{line}} 行的数字无法读取。",
+      "badRatio": "第 {{line}} 行的比率不是两个正整数。",
+      "degreeCount": "这个音阶的音高太多，或者一个也没有。",
+      "outOfRange": "第 {{line}} 行的音高超出范围。",
+      "badPeriod": "这个音阶的最后一个音高在同度或更低，所以它永远不会上升。",
+      "badKey": "这个键盘映射指定了超过 127 的键，或第一个键高于最后一个键。",
+      "mapTooLong": "这个键盘映射的模式太长。",
+      "badFrequency": "这个键盘映射的参考频率不是正数。",
+      "referenceUnmapped": "这个调律让它的参考键无法发声。",
+      "unplayable": "这个调律没有给某个音任何频率。"
     },
     "effects": {
       "which": "效果器机架",
@@ -9459,6 +9477,17 @@
       "velocities": "力度值",
       "velocity": "力度",
       "velocityAt": "第 {{step}} 个十六分音符的力度"
+    },
+    "file": {
+      "tooLarge": "这个文件太大，无法在这里读取。",
+      "unreadable": "无法读取这个文件。",
+      "notText": "这个文件不是文本。"
+    },
+    "picture": {
+      "tooLarge": "这张图片太大：每边最多 8192 像素、32 MB，全彩约 2500 万像素。",
+      "malformed": "这个文件不是完整的 PNG 图片。",
+      "empty": "这张图片没有像素。",
+      "patch": "无法读取音色的数据。"
     }
   },
   "wavetableEditor": {

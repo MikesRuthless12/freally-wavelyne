@@ -9207,7 +9207,25 @@
       "clear": "Terug naar gelijkzwevende stemming",
       "names": "Laagnamen",
       "layerName": "Naam van laag {{n}}",
-      "unnamed": "Laag {{n}}"
+      "unnamed": "Laag {{n}}",
+      "needsScale": "Een stemming heeft haar toonladderbestand (.scl) nodig.",
+      "tooLong": "Dit stemmingsbestand is te lang.",
+      "missingDescription": "Dit toonladderbestand heeft geen beschrijvingsregel.",
+      "missingCount": "Dit toonladderbestand zegt niet hoeveel toonhoogtes het bevat.",
+      "missingPitch": "Dit toonladderbestand bevat minder toonhoogtes dan het zegt.",
+      "missingMapSize": "Deze toetsenbordindeling noemt haar grootte niet.",
+      "missingReference": "Deze toetsenbordindeling heeft geen referentiefrequentie.",
+      "missingLine": "Dit stemmingsbestand mist een regel die het nodig heeft.",
+      "badNumber": "Regel {{line}} bevat een getal dat niet te lezen is.",
+      "badRatio": "Regel {{line}} bevat een verhouding die geen twee positieve gehele getallen is.",
+      "degreeCount": "Deze toonladder heeft te veel toonhoogtes, of geen.",
+      "outOfRange": "De toonhoogte op regel {{line}} valt buiten het bereik.",
+      "badPeriod": "De laatste toonhoogte van deze toonladder ligt op of onder de unisono, dus ze stijgt nooit.",
+      "badKey": "Deze toetsenbordindeling noemt een toets boven 127, of een eerste toets boven de laatste.",
+      "mapTooLong": "Het patroon van deze toetsenbordindeling is te lang.",
+      "badFrequency": "De referentiefrequentie van deze toetsenbordindeling is geen positief getal.",
+      "referenceUnmapped": "Deze stemming laat haar referentietoets onbespeelbaar.",
+      "unplayable": "Deze stemming geeft een noot helemaal geen frequentie."
     },
     "effects": {
       "which": "Effectenrack",
@@ -9479,6 +9497,17 @@
       "velocities": "Aanslagwaarden",
       "velocity": "Aanslag",
       "velocityAt": "Aanslag op zestiende {{step}}"
+    },
+    "file": {
+      "tooLarge": "Dit bestand is te groot om hier te lezen.",
+      "unreadable": "Dit bestand kon niet worden gelezen.",
+      "notText": "Dit bestand is geen tekst."
+    },
+    "picture": {
+      "tooLarge": "Deze afbeelding is te groot: hoogstens 8192 pixels per zijde, 32 MB en ongeveer 25 miljoen pixels in volle kleur.",
+      "malformed": "Dit bestand is geen volledige PNG-afbeelding.",
+      "empty": "Deze afbeelding heeft geen pixels.",
+      "patch": "De gegevens van de patch konden niet worden gelezen."
     }
   },
   "wavetableEditor": {

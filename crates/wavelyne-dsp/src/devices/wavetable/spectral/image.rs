@@ -46,7 +46,11 @@ pub enum ImageError {
 impl std::fmt::Display for ImageError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(match self {
-            Self::TooLarge => "the picture is too large (at most 8192 pixels a side, 32 MB)",
+            // ⚠ All three limits (TASK-676.2): a picture inside the first two is still refused past
+            // the third, and was told only of those two.
+            Self::TooLarge => {
+                "the picture is too large (at most 8192 pixels a side, 32 MB, and 96 MB of pixels)"
+            }
             Self::Malformed => "the file is not a whole PNG",
             Self::Empty => "the picture has no pixels",
             Self::Patch => "the patch's data could not be read",
