@@ -946,16 +946,18 @@ impl Place {
             // ⚠ A star and a saved sound are instruments too: only an
             // instrument can be starred or saved (`crate::soundbook`).
             | Self::Starred
-            | Self::Sounds
-            // ⚠ And every factory chain starts with its instrument, so an
-            // audio lane is told it cannot take one, as for any shelf.
-            | Self::Chains => Some(Domain::Instrument),
+            | Self::Sounds => Some(Domain::Instrument),
             Self::MidiEffects => Some(Domain::Note),
             Self::AudioEffects => Some(Domain::Audio),
             // ⚠ **Plugins is a mixture** — it is filtered per row instead, by the
             // same rule. ⚠ **Drum packs are browsed as folders of one-shots**, and
             // a one-shot is audio that lands happily on an audio lane.
-            Self::Plugins | Self::DrumPacks => None,
+            // ⚠ **And the chains are a mixture since TASK-679H**: a guitar's
+            // starts with its instrument, a vocal chain is effects only, made
+            // for an audio track — so the shelf is never told it needs a MIDI
+            // lane, and a chain its lane cannot take is refused as it loads
+            // (`chain::replace_chain`, device by device).
+            Self::Plugins | Self::DrumPacks | Self::Chains => None,
         }
     }
 
@@ -1235,10 +1237,11 @@ pub fn home(roots: &[std::path::PathBuf], kits: &std::path::Path) -> Home {
             // ⚠ **The packs count themselves.** `devices_in` answers zero for
             // this place because a pack is not a device, and a place that said
             // "0" beside eleven kits would read as an empty library. ⚠ So do
-            // the factory chains (TASK-374A), for the same reason.
+            // the factory chains (TASK-374A), for the same reason — the shelf's
+            // own rows, the vocal chains (TASK-679H) with the guitars'.
             count: u32::try_from(match place {
                 Place::DrumPacks => kits.len(),
-                Place::Chains => crate::chains::FACTORY.len(),
+                Place::Chains => crate::chains::rows().len(),
                 _ => device_count(*place),
             })
             .unwrap_or(u32::MAX),
@@ -2679,16 +2682,19 @@ mod tests {
 
     #[test]
     fn the_factory_chains_are_a_place_that_counts_its_chains() {
-        // ⛔ TASK-374A: a whole rack starts with its instrument, so an audio
-        // lane is told it cannot take one; and the home screen's number is the
-        // chains', never the registry's zero.
+        // ⛔ TASK-374A: the home screen's number is the chains', never the
+        // registry's zero. ⛔ TASK-679H: the vocal chains are effects for an
+        // audio track, so the shelf never tells an audio lane it needs notes.
         let place = Place::Chains;
         assert!(
             Place::ALL.contains(&place),
             "⛔ the chains are not on the home screen"
         );
         assert_eq!(place.label_key(), "places.chains");
-        assert_eq!(place.needs_notes(), Place::Instruments.needs_notes());
+        assert!(
+            !place.needs_notes(),
+            "⛔ an audio lane is told the vocal chains need a MIDI lane"
+        );
         assert!(place.shelf().is_none());
         assert!(
             devices_in(place).is_empty(),
@@ -2700,8 +2706,12 @@ mod tests {
             .iter()
             .find(|row| row.place == place)
             .expect("⛔ no Chains row on the home screen");
-        assert_eq!(row.count as usize, crate::chains::FACTORY.len());
-        assert!(row.count >= 2, "⛔ the shelf is empty");
+        // ⚠ The shelf's rows: the guitars' chains and the vocal chains (TASK-679H).
+        assert_eq!(row.count as usize, crate::chains::rows().len());
+        assert!(
+            row.count as usize > crate::chains::FACTORY.len(),
+            "⛔ the vocal chains are not counted"
+        );
     }
 
     /// A project with one MIDI track holding `notes` (tick, length, pitch) in
