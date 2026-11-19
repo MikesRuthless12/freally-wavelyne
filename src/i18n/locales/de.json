@@ -9207,7 +9207,25 @@
       "clear": "Zurück zur gleichstufigen Stimmung",
       "names": "Ebenennamen",
       "layerName": "Name von Ebene {{n}}",
-      "unnamed": "Ebene {{n}}"
+      "unnamed": "Ebene {{n}}",
+      "needsScale": "Eine Stimmung braucht ihre Skalendatei (.scl).",
+      "tooLong": "Diese Stimmungsdatei ist zu lang.",
+      "missingDescription": "Dieser Skalendatei fehlt die Beschreibungszeile.",
+      "missingCount": "Diese Skalendatei sagt nicht, wie viele Tonhöhen sie enthält.",
+      "missingPitch": "Diese Skalendatei enthält weniger Tonhöhen, als sie angibt.",
+      "missingMapSize": "Diese Tastaturzuordnung nennt ihre Größe nicht.",
+      "missingReference": "Dieser Tastaturzuordnung fehlt die Referenzfrequenz.",
+      "missingLine": "Dieser Stimmungsdatei fehlt eine Zeile, die sie braucht.",
+      "badNumber": "Zeile {{line}} enthält eine Zahl, die sich nicht lesen lässt.",
+      "badRatio": "Zeile {{line}} enthält ein Verhältnis, das nicht aus zwei positiven ganzen Zahlen besteht.",
+      "degreeCount": "Diese Skala hat zu viele Tonhöhen oder gar keine.",
+      "outOfRange": "Die Tonhöhe in Zeile {{line}} liegt außerhalb des Bereichs.",
+      "badPeriod": "Die letzte Tonhöhe dieser Skala liegt auf oder unter dem Einklang, also steigt sie nie.",
+      "badKey": "Diese Tastaturzuordnung nennt eine Taste über 127 oder eine erste Taste über der letzten.",
+      "mapTooLong": "Das Muster dieser Tastaturzuordnung ist zu lang.",
+      "badFrequency": "Die Referenzfrequenz dieser Tastaturzuordnung ist keine positive Zahl.",
+      "referenceUnmapped": "Diese Stimmung lässt ihre Referenztaste unbespielbar.",
+      "unplayable": "Diese Stimmung gibt einer Note gar keine Frequenz."
     },
     "effects": {
       "which": "Effekt-Rack",
@@ -9479,6 +9497,17 @@
       "velocities": "Anschlagwerte",
       "velocity": "Anschlag",
       "velocityAt": "Anschlag auf Sechzehntel {{step}}"
+    },
+    "file": {
+      "tooLarge": "Diese Datei ist zu groß, um sie hier zu lesen.",
+      "unreadable": "Diese Datei konnte nicht gelesen werden.",
+      "notText": "Diese Datei ist kein Text."
+    },
+    "picture": {
+      "tooLarge": "Dieses Bild ist zu groß: höchstens 8192 Pixel pro Seite, 32 MB und etwa 25 Millionen Pixel in Vollfarbe.",
+      "malformed": "Diese Datei ist kein vollständiges PNG-Bild.",
+      "empty": "Dieses Bild hat keine Pixel.",
+      "patch": "Die Daten des Patches konnten nicht gelesen werden."
     }
   },
   "wavetableEditor": {

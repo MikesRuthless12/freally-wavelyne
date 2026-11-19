@@ -9227,7 +9227,25 @@
       "clear": "Volver al temperamento igual",
       "names": "Nombres de las capas",
       "layerName": "Nombre de la capa {{n}}",
-      "unnamed": "Capa {{n}}"
+      "unnamed": "Capa {{n}}",
+      "needsScale": "Una afinación necesita su archivo de escala (.scl).",
+      "tooLong": "Ese archivo de afinación es demasiado largo.",
+      "missingDescription": "Ese archivo de escala no tiene línea de descripción.",
+      "missingCount": "Ese archivo de escala no dice cuántas alturas contiene.",
+      "missingPitch": "Ese archivo de escala contiene menos alturas de las que dice.",
+      "missingMapSize": "Ese mapa de teclado no indica su tamaño.",
+      "missingReference": "Ese mapa de teclado no tiene frecuencia de referencia.",
+      "missingLine": "A ese archivo de afinación le falta una línea que necesita.",
+      "badNumber": "La línea {{line}} tiene un número que no se puede leer.",
+      "badRatio": "La línea {{line}} tiene una proporción que no son dos números enteros positivos.",
+      "degreeCount": "Esa escala tiene demasiadas alturas, o ninguna.",
+      "outOfRange": "La altura de la línea {{line}} está fuera de rango.",
+      "badPeriod": "La última altura de esa escala está en el unísono o por debajo, así que nunca sube.",
+      "badKey": "Ese mapa de teclado nombra una tecla por encima de 127, o una primera tecla por encima de la última.",
+      "mapTooLong": "El patrón de ese mapa de teclado es demasiado largo.",
+      "badFrequency": "La frecuencia de referencia de ese mapa de teclado no es un número positivo.",
+      "referenceUnmapped": "Esa afinación deja su tecla de referencia sin sonar.",
+      "unplayable": "Esa afinación no le da ninguna frecuencia a una nota."
     },
     "effects": {
       "which": "Rack de efectos",
@@ -9499,6 +9517,17 @@
       "velocities": "Velocidades",
       "velocity": "Velocidad",
       "velocityAt": "Velocidad en la semicorchea {{step}}"
+    },
+    "file": {
+      "tooLarge": "Ese archivo es demasiado grande para leerlo aquí.",
+      "unreadable": "No se pudo leer ese archivo.",
+      "notText": "Ese archivo no es texto."
+    },
+    "picture": {
+      "tooLarge": "Esa imagen es demasiado grande: como máximo 8192 píxeles por lado, 32 MB y unos 25 millones de píxeles a todo color.",
+      "malformed": "Ese archivo no es una imagen PNG completa.",
+      "empty": "Esa imagen no tiene píxeles.",
+      "patch": "No se pudieron leer los datos del patch."
     }
   },
   "wavetableEditor": {

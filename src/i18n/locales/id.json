@@ -9187,7 +9187,25 @@
       "clear": "Kembali ke temperamen sama rata",
       "names": "Nama lapisan",
       "layerName": "Nama lapisan {{n}}",
-      "unnamed": "Lapisan {{n}}"
+      "unnamed": "Lapisan {{n}}",
+      "needsScale": "Penalaan memerlukan berkas tangga nadanya (.scl).",
+      "tooLong": "Berkas penalaan itu terlalu panjang.",
+      "missingDescription": "Berkas tangga nada itu tidak punya baris deskripsi.",
+      "missingCount": "Berkas tangga nada itu tidak menyebutkan berapa nada isinya.",
+      "missingPitch": "Berkas tangga nada itu berisi lebih sedikit nada daripada yang disebutkan.",
+      "missingMapSize": "Peta keyboard itu tidak menyebutkan ukurannya.",
+      "missingReference": "Peta keyboard itu tidak punya frekuensi acuan.",
+      "missingLine": "Berkas penalaan itu kekurangan baris yang diperlukan.",
+      "badNumber": "Baris {{line}} berisi angka yang tidak dapat dibaca.",
+      "badRatio": "Baris {{line}} berisi rasio yang bukan dua bilangan bulat positif.",
+      "degreeCount": "Tangga nada itu punya terlalu banyak nada, atau tidak ada sama sekali.",
+      "outOfRange": "Nada di baris {{line}} di luar jangkauan.",
+      "badPeriod": "Nada terakhir tangga nada itu berada di unison atau di bawahnya, jadi tidak pernah naik.",
+      "badKey": "Peta keyboard itu menyebut tuts di atas 127, atau tuts pertama di atas tuts terakhir.",
+      "mapTooLong": "Pola peta keyboard itu terlalu panjang.",
+      "badFrequency": "Frekuensi acuan peta keyboard itu bukan angka positif.",
+      "referenceUnmapped": "Penalaan itu membuat tuts acuannya tidak berbunyi.",
+      "unplayable": "Penalaan itu tidak memberi sebuah not frekuensi apa pun."
     },
     "effects": {
       "which": "Rak efek",
@@ -9459,6 +9477,17 @@
       "velocities": "Nilai velocity",
       "velocity": "Velocity",
       "velocityAt": "Velocity pada seperenambelas ke-{{step}}"
+    },
+    "file": {
+      "tooLarge": "Berkas itu terlalu besar untuk dibaca di sini.",
+      "unreadable": "Berkas itu tidak dapat dibaca.",
+      "notText": "Berkas itu bukan teks."
+    },
+    "picture": {
+      "tooLarge": "Gambar itu terlalu besar: paling banyak 8192 piksel per sisi, 32 MB, dan sekitar 25 juta piksel dalam warna penuh.",
+      "malformed": "Berkas itu bukan gambar PNG yang utuh.",
+      "empty": "Gambar itu tidak punya piksel.",
+      "patch": "Data patch tidak dapat dibaca."
     }
   },
   "wavetableEditor": {

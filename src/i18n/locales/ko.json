@@ -9187,7 +9187,25 @@
       "clear": "평균율로 되돌리기",
       "names": "레이어 이름",
       "layerName": "레이어 {{n}} 이름",
-      "unnamed": "레이어 {{n}}"
+      "unnamed": "레이어 {{n}}",
+      "needsScale": "튜닝에는 스케일 파일(.scl)이 필요합니다.",
+      "tooLong": "이 튜닝 파일은 너무 깁니다.",
+      "missingDescription": "이 스케일 파일에는 설명 줄이 없습니다.",
+      "missingCount": "이 스케일 파일은 음높이 개수를 밝히지 않습니다.",
+      "missingPitch": "이 스케일 파일의 음높이가 밝힌 개수보다 적습니다.",
+      "missingMapSize": "이 키보드 맵은 크기를 밝히지 않습니다.",
+      "missingReference": "이 키보드 맵에는 기준 주파수가 없습니다.",
+      "missingLine": "이 튜닝 파일에는 필요한 줄이 빠져 있습니다.",
+      "badNumber": "{{line}}번째 줄에 읽을 수 없는 숫자가 있습니다.",
+      "badRatio": "{{line}}번째 줄의 비율이 두 양의 정수가 아닙니다.",
+      "degreeCount": "이 스케일은 음높이가 너무 많거나 하나도 없습니다.",
+      "outOfRange": "{{line}}번째 줄의 음높이가 범위를 벗어났습니다.",
+      "badPeriod": "이 스케일의 마지막 음높이가 유니즌 이하라서 올라가지 않습니다.",
+      "badKey": "이 키보드 맵은 127을 넘는 건반이나, 마지막보다 높은 첫 건반을 지정합니다.",
+      "mapTooLong": "이 키보드 맵의 패턴이 너무 깁니다.",
+      "badFrequency": "이 키보드 맵의 기준 주파수가 양수가 아닙니다.",
+      "referenceUnmapped": "이 튜닝은 기준 건반을 연주할 수 없게 둡니다.",
+      "unplayable": "이 튜닝은 어떤 음에도 주파수를 주지 않습니다."
     },
     "effects": {
       "which": "이펙트 랙",
@@ -9459,6 +9477,17 @@
       "velocities": "벨로시티 값",
       "velocity": "벨로시티",
       "velocityAt": "{{step}}번째 16분음표 벨로시티"
+    },
+    "file": {
+      "tooLarge": "이 파일은 너무 커서 여기서 읽을 수 없습니다.",
+      "unreadable": "이 파일을 읽을 수 없습니다.",
+      "notText": "이 파일은 텍스트가 아닙니다."
+    },
+    "picture": {
+      "tooLarge": "이 그림은 너무 큽니다: 한 변 최대 8192픽셀, 32MB, 풀 컬러로 약 2,500만 픽셀까지입니다.",
+      "malformed": "이 파일은 온전한 PNG 그림이 아닙니다.",
+      "empty": "이 그림에는 픽셀이 없습니다.",
+      "patch": "패치 데이터를 읽을 수 없습니다."
     }
   },
   "wavetableEditor": {

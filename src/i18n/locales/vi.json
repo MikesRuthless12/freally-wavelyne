@@ -9187,7 +9187,25 @@
       "clear": "Trở về bình quân luật",
       "names": "Tên các lớp",
       "layerName": "Tên lớp {{n}}",
-      "unnamed": "Lớp {{n}}"
+      "unnamed": "Lớp {{n}}",
+      "needsScale": "Một cách lên dây cần tệp âm giai của nó (.scl).",
+      "tooLong": "Tệp lên dây đó quá dài.",
+      "missingDescription": "Tệp âm giai đó không có dòng mô tả.",
+      "missingCount": "Tệp âm giai đó không cho biết có bao nhiêu cao độ.",
+      "missingPitch": "Tệp âm giai đó có ít cao độ hơn số nó ghi.",
+      "missingMapSize": "Sơ đồ bàn phím đó không cho biết kích thước.",
+      "missingReference": "Sơ đồ bàn phím đó không có tần số tham chiếu.",
+      "missingLine": "Tệp lên dây đó thiếu một dòng cần thiết.",
+      "badNumber": "Dòng {{line}} có một số không đọc được.",
+      "badRatio": "Dòng {{line}} có một tỉ lệ không phải hai số nguyên dương.",
+      "degreeCount": "Âm giai đó có quá nhiều cao độ, hoặc không có cao độ nào.",
+      "outOfRange": "Cao độ ở dòng {{line}} nằm ngoài phạm vi.",
+      "badPeriod": "Cao độ cuối của âm giai đó ở mức đồng âm hoặc thấp hơn, nên nó không bao giờ đi lên.",
+      "badKey": "Sơ đồ bàn phím đó nêu một phím vượt quá 127, hoặc phím đầu cao hơn phím cuối.",
+      "mapTooLong": "Mẫu của sơ đồ bàn phím đó quá dài.",
+      "badFrequency": "Tần số tham chiếu của sơ đồ bàn phím đó không phải số dương.",
+      "referenceUnmapped": "Cách lên dây đó khiến phím tham chiếu không phát ra tiếng.",
+      "unplayable": "Cách lên dây đó không cho một nốt tần số nào cả."
     },
     "effects": {
       "which": "Giá hiệu ứng",
@@ -9459,6 +9477,17 @@
       "velocities": "Các mức lực nhấn",
       "velocity": "Lực nhấn",
       "velocityAt": "Lực nhấn tại móc kép thứ {{step}}"
+    },
+    "file": {
+      "tooLarge": "Tệp đó quá lớn để đọc ở đây.",
+      "unreadable": "Không đọc được tệp đó.",
+      "notText": "Tệp đó không phải văn bản."
+    },
+    "picture": {
+      "tooLarge": "Hình đó quá lớn: tối đa 8192 điểm ảnh mỗi cạnh, 32 MB và khoảng 25 triệu điểm ảnh khi đủ màu.",
+      "malformed": "Tệp đó không phải một hình PNG trọn vẹn.",
+      "empty": "Hình đó không có điểm ảnh nào.",
+      "patch": "Không đọc được dữ liệu của patch."
     }
   },
   "wavetableEditor": {

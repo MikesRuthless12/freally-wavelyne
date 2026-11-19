@@ -9247,7 +9247,25 @@
       "clear": "Wróć do stroju równomiernie temperowanego",
       "names": "Nazwy warstw",
       "layerName": "Nazwa warstwy {{n}}",
-      "unnamed": "Warstwa {{n}}"
+      "unnamed": "Warstwa {{n}}",
+      "needsScale": "Strój potrzebuje swojego pliku skali (.scl).",
+      "tooLong": "Ten plik stroju jest za długi.",
+      "missingDescription": "W tym pliku skali brakuje wiersza opisu.",
+      "missingCount": "Ten plik skali nie podaje, ile wysokości zawiera.",
+      "missingPitch": "Ten plik skali zawiera mniej wysokości, niż podaje.",
+      "missingMapSize": "Ta mapa klawiatury nie podaje swojego rozmiaru.",
+      "missingReference": "Ta mapa klawiatury nie ma częstotliwości odniesienia.",
+      "missingLine": "W tym pliku stroju brakuje potrzebnego wiersza.",
+      "badNumber": "Wiersz {{line}} zawiera liczbę, której nie da się odczytać.",
+      "badRatio": "Wiersz {{line}} zawiera proporcję, która nie jest parą dodatnich liczb całkowitych.",
+      "degreeCount": "Ta skala ma za dużo wysokości albo nie ma żadnej.",
+      "outOfRange": "Wysokość w wierszu {{line}} jest poza zakresem.",
+      "badPeriod": "Ostatnia wysokość tej skali leży na unisonie lub niżej, więc skala nigdy nie rośnie.",
+      "badKey": "Ta mapa klawiatury wskazuje klawisz powyżej 127 albo pierwszy klawisz wyżej niż ostatni.",
+      "mapTooLong": "Wzór tej mapy klawiatury jest za długi.",
+      "badFrequency": "Częstotliwość odniesienia tej mapy klawiatury nie jest liczbą dodatnią.",
+      "referenceUnmapped": "Ten strój zostawia klawisz odniesienia niegrający.",
+      "unplayable": "Ten strój nie daje nucie żadnej częstotliwości."
     },
     "effects": {
       "which": "Rack efektów",
@@ -9519,6 +9537,17 @@
       "velocities": "Wartości dynamiki",
       "velocity": "Dynamika",
       "velocityAt": "Dynamika na szesnastce {{step}}"
+    },
+    "file": {
+      "tooLarge": "Ten plik jest za duży, by go tu odczytać.",
+      "unreadable": "Nie udało się odczytać tego pliku.",
+      "notText": "Ten plik nie jest tekstem."
+    },
+    "picture": {
+      "tooLarge": "Ten obraz jest za duży: najwyżej 8192 piksele na bok, 32 MB i około 25 milionów pikseli w pełnym kolorze.",
+      "malformed": "Ten plik nie jest pełnym obrazem PNG.",
+      "empty": "Ten obraz nie ma pikseli.",
+      "patch": "Nie udało się odczytać danych patcha."
     }
   },
   "wavetableEditor": {

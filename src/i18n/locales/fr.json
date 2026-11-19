@@ -9227,7 +9227,25 @@
       "clear": "Revenir au tempérament égal",
       "names": "Noms des couches",
       "layerName": "Nom de la couche {{n}}",
-      "unnamed": "Couche {{n}}"
+      "unnamed": "Couche {{n}}",
+      "needsScale": "Un accordage a besoin de son fichier de gamme (.scl).",
+      "tooLong": "Ce fichier d'accordage est trop long.",
+      "missingDescription": "Ce fichier de gamme n'a pas de ligne de description.",
+      "missingCount": "Ce fichier de gamme ne dit pas combien de hauteurs il contient.",
+      "missingPitch": "Ce fichier de gamme contient moins de hauteurs qu'il n'en annonce.",
+      "missingMapSize": "Cette carte de clavier n'indique pas sa taille.",
+      "missingReference": "Cette carte de clavier n'a pas de fréquence de référence.",
+      "missingLine": "Il manque à ce fichier d'accordage une ligne dont il a besoin.",
+      "badNumber": "La ligne {{line}} contient un nombre illisible.",
+      "badRatio": "La ligne {{line}} contient un rapport qui n'est pas fait de deux entiers positifs.",
+      "degreeCount": "Cette gamme a trop de hauteurs, ou aucune.",
+      "outOfRange": "La hauteur de la ligne {{line}} est hors limites.",
+      "badPeriod": "La dernière hauteur de cette gamme est à l'unisson ou en dessous : elle ne monte jamais.",
+      "badKey": "Cette carte de clavier nomme une touche au-delà de 127, ou une première touche au-dessus de la dernière.",
+      "mapTooLong": "Le motif de cette carte de clavier est trop long.",
+      "badFrequency": "La fréquence de référence de cette carte de clavier n'est pas un nombre positif.",
+      "referenceUnmapped": "Cet accordage laisse sa touche de référence muette.",
+      "unplayable": "Cet accordage ne donne aucune fréquence à une note."
     },
     "effects": {
       "which": "Rack d’effets",
@@ -9499,6 +9517,17 @@
       "velocities": "Vélocités",
       "velocity": "Vélocité",
       "velocityAt": "Vélocité sur la double croche {{step}}"
+    },
+    "file": {
+      "tooLarge": "Ce fichier est trop volumineux pour être lu ici.",
+      "unreadable": "Ce fichier n'a pas pu être lu.",
+      "notText": "Ce fichier n'est pas du texte."
+    },
+    "picture": {
+      "tooLarge": "Cette image est trop grande : au plus 8192 pixels de côté, 32 Mo et environ 25 millions de pixels en couleurs.",
+      "malformed": "Ce fichier n'est pas une image PNG complète.",
+      "empty": "Cette image n'a aucun pixel.",
+      "patch": "Les données du patch n'ont pas pu être lues."
     }
   },
   "wavetableEditor": {
