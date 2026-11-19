@@ -1940,9 +1940,9 @@
     },
     {
       "id": "shell.splash",
-      "name": "The splash: the Freally logo animation",
+      "name": "The Freally intro (the hands play the beat on the icon, its sound with it), and only then the app's window: never behind it, whether the intro plays to its end, is skipped (Settings ▸ General, read from the app's own preferences) or is not shown; reduced motion shows the still, silent",
       "specs": [],
-      "tasks": ["TASK-022", "TASK-134A"]
+      "tasks": ["TASK-022", "TASK-134A", "TASK-679M", "TASK-963"]
     },
     {
       "id": "shell.eula",
