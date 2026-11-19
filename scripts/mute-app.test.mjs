@@ -50,14 +50,15 @@ describe('the mute helper’s command', () => {
   });
 
   it('⛔ restores what it muted, and never leaves a session muted it found sounding', () => {
-    // The script's contract, read from it: a session's state before is kept, the
-    // restore is in a `finally`, and it unmutes only those that were not muted.
+    // The script's contract, read from it: whether a session keeps its mute is kept, the
+    // restore is in a `finally`, and it unmutes every one it muted but those that keep theirs
+    // (801582ed: one already muted by the app's own program stays so; a shared one is never touched).
     const script = readFileSync(MUTE_SCRIPT, 'utf8');
     expect(script).toMatch(
       /finally \{\s*Say \('RESTORED ' \+ \[FreallyShowcase\.Quiet\]::Restore\(\)\)/,
     );
-    expect(script).toMatch(/Seen\[id\] = was;/);
-    expect(script).toMatch(/if \(!Seen\.TryGetValue\(id, out was\) \|\| was\) return;/);
+    expect(script).toMatch(/Seen\[id\] = keeps;/);
+    expect(script).toMatch(/if \(!Seen\.TryGetValue\(id, out keeps\) \|\| keeps\) return;/);
     // and it stops when the caller is gone, so a killed run cannot leave it muting
     expect(script).toMatch(/Get-Process -Id \$Parent/);
   });
