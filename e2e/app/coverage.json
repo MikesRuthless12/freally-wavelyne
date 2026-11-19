@@ -1033,6 +1033,12 @@
       "tasks": ["TASK-081", "TASK-641"]
     },
     {
+      "id": "devices.tube-saturator.auto-gain",
+      "name": "Wavelyne Tube Saturator's Auto Gain: the output held within 1 dB of the input's loudness across the drive, before the Output trim; off by default",
+      "specs": [],
+      "tasks": ["TASK-641", "TASK-679E"]
+    },
+    {
       "id": "devices.tape",
       "name": "Wavelyne Tape, a core effect",
       "specs": [],
@@ -1109,6 +1115,12 @@
       "name": "Wavelyne Pitch Delay, a core effect",
       "specs": [],
       "tasks": ["TASK-081", "TASK-646"]
+    },
+    {
+      "id": "devices.pitch-delay.morph-edit",
+      "name": "Wavelyne Pitch Delay's morph corners and shape targets edited on the face and heard under the morph and the shapes",
+      "specs": [],
+      "tasks": ["TASK-654", "TASK-646"]
     },
     {
       "id": "devices.reverb",
@@ -1189,10 +1201,28 @@
       "tasks": ["TASK-191", "TASK-652"]
     },
     {
+      "id": "devices.stutter.locks",
+      "name": "Wavelyne Stutter's per-step locks: a control held on its block only, moving with the block, one undo per move",
+      "specs": [],
+      "tasks": ["TASK-654", "TASK-652"]
+    },
+    {
+      "id": "devices.stutter.mixer",
+      "name": "Wavelyne Stutter's lane mixers: filter, frequency, resonance, mix, pan, level and timing per lane, each heard, one undo per move",
+      "specs": [],
+      "tasks": ["TASK-654", "TASK-652"]
+    },
+    {
       "id": "devices.lo-fi",
       "name": "Wavelyne Lo-Fi, a signature device",
       "specs": [],
       "tasks": ["TASK-191", "TASK-647"]
+    },
+    {
+      "id": "devices.lo-fi.order",
+      "name": "Wavelyne Lo-Fi's module order and locks: a module moved is heard in its new place; a locked module keeps its controls through a factory preset",
+      "specs": [],
+      "tasks": ["TASK-654", "TASK-647"]
     },
     {
       "id": "devices.ducking-delay",
@@ -3674,7 +3704,7 @@
     },
     {
       "id": "devices.wavetable.fx",
-      "name": "Wavelyne Wavetable's effects rack, Wavelyne's own devices inside",
+      "name": "Wavelyne Wavetable's effects rack, Wavelyne's own devices inside; the rack's Synth Filter with Shape, Stereo and Clean Drive (live-routable)",
       "specs": [],
       "tasks": ["TASK-671"]
     },
@@ -3747,6 +3777,12 @@
     {
       "id": "devices.smart-gate.face",
       "name": "Wavelyne Smart Gate's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-635"]
+    },
+    {
+      "id": "devices.smart-gate.readings",
+      "name": "Wavelyne Smart Gate's own readings on its face: open or closed, its detector against both thresholds, the gain it applied and the peaks in and out",
       "specs": [],
       "tasks": ["TASK-635"]
     },
@@ -3986,7 +4022,7 @@
     },
     {
       "id": "devices.racks.fold",
-      "name": "Every stock device's card, collapsed, is Ableton's small card: its head, its picture, its main knobs and its Open, Reload and Remove, every card one height; its Sidechain from, its latency and its notes wait for the rack to be expanded; a main knob turned on a folded card reaches the engine, Open on it shows its face with the rack still folded, Remove takes its device off",
+      "name": "Every stock device's card, collapsed, is the small card: its head, its picture, its main knobs and its Open, Reload and Remove, every card one height; its Sidechain from, its latency and its notes wait for the rack to be expanded; a main knob turned on a folded card reaches the engine, Open on it shows its face with the rack still folded, Remove takes its device off",
       "specs": [],
       "tasks": ["TASK-102"]
     },
@@ -3998,13 +4034,13 @@
     },
     {
       "id": "devices.racks.select",
-      "name": "Devices grouped Ableton's way: a card's head pressed selects it, Ctrl adds or takes it out, Shift selects the run, a selected head lit; Ctrl+G (or the rack's Group) groups the selection, Ctrl+Shift+G takes the selected card's group apart, a group's Add takes the selected cards in; no checkbox between the cards",
+      "name": "Devices grouped: a card's head pressed selects it, Ctrl adds or takes it out, Shift selects the run, a selected head lit; Ctrl+G (or the rack's Group) groups the selection, Ctrl+Shift+G takes the selected card's group apart, a group's Add takes the selected cards in; no checkbox between the cards",
       "specs": [],
       "tasks": ["TASK-102"]
     },
     {
       "id": "devices.cards.head",
-      "name": "A device card's head, Ableton's way: the hardware set's lamp is the device's switch (on its card, its group's bar and its open face), clicked to switch it off and on in the engine; beside it, where the card opens to more, the arrow that expands the card to its face (up) and retracts it (down, lit), every stock device's face carrying every one of its controls; a hosted plugin keeps its worded Open",
+      "name": "A device card's head: the hardware set's lamp is the device's switch (on its card, its group's bar and its open face), clicked to switch it off and on in the engine; beside it, where the card opens to more, the arrow that expands the card to its face (up) and retracts it (down, lit), every stock device's face carrying every one of its controls; a hosted plugin keeps its worded Open",
       "specs": [],
       "tasks": ["TASK-102"]
     },

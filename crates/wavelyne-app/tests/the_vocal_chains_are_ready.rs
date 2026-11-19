@@ -112,7 +112,11 @@ fn voice() -> Vec<f64> {
         #[allow(clippy::cast_precision_loss)]
         let t = i as f64 / RATE;
         // Two notes a second apart, with a 5.5 Hz vibrato of a fifth of a semitone.
-        let base = if (t as u64).is_multiple_of(2) { 196.0 } else { 220.0 };
+        let base = if (t as u64).is_multiple_of(2) {
+            196.0
+        } else {
+            220.0
+        };
         let freq = base * 2f64.powf(0.2 / 12.0 * (std::f64::consts::TAU * 5.5 * t).sin());
         phase = (phase + freq / RATE).fract();
         // The glottal pulse: a sawtooth's falling edge, softened.

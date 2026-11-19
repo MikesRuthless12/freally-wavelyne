@@ -1207,5 +1207,12 @@
   "changelog.a37a41bc0948": "**Wavelyne Guitar Amp 的 Output 是一切之后的最终电平。** 以前 Mix 低于 100 % 时，它只调节放大器一侧，干声保持不变；现在它调节整个输出，其后的限制器也会对干声保持其上限。",
   "changelog.cb49066b4a59": "**一个损坏的采样只是一个损坏的采样。** 传出非数字采样的设备，不再让通道条上它之后的所有设备都静音。",
   "changelog.14dd43bc5dd8": "**窗口不会向外部回传任何东西。** 绘制 Wavelyne 窗口的引擎不再在后台自行连接 Microsoft 和内容分发网络。",
-  "changelog.f1fc66b76b0e": "**Wavelyne Guitar Amp、Wavelyne Cabinet 和 Wavelyne Doubler 上不再有看似可用却毫无作用的控件。** 在音箱为 Paired 的 Crunch 和 High Gain 上，Guitar Amp 播放它自己固定的 4×12，所以 Mic Type、Mic Position、Mic Distance 和 Room Blend 看起来可以转动，却毫无作用；选 No Cabinet 时，它们在任何放大器上都毫无作用；Bright、Bias 和供电控件在没有这些部件的 Crunch 和 High Gain 上毫无作用。Cabinet 自制箱体的旋钮在选定音箱后毫无作用，Port Tune 在没有倒相孔时毫无作用；Doubler 的 Seeded 控件在 Voices 模式下毫无作用，它的 Voices 控件在 Seeded 模式下毫无作用。现在它们在面板和机架卡片上都显示为禁用，指向时会说明原因；选择唤醒它的设置，它就能再次转动。"
+  "changelog.f1fc66b76b0e": "**Wavelyne Guitar Amp、Wavelyne Cabinet 和 Wavelyne Doubler 上不再有看似可用却毫无作用的控件。** 在音箱为 Paired 的 Crunch 和 High Gain 上，Guitar Amp 播放它自己固定的 4×12，所以 Mic Type、Mic Position、Mic Distance 和 Room Blend 看起来可以转动，却毫无作用；选 No Cabinet 时，它们在任何放大器上都毫无作用；Bright、Bias 和供电控件在没有这些部件的 Crunch 和 High Gain 上毫无作用。Cabinet 自制箱体的旋钮在选定音箱后毫无作用，Port Tune 在没有倒相孔时毫无作用；Doubler 的 Seeded 控件在 Voices 模式下毫无作用，它的 Voices 控件在 Seeded 模式下毫无作用。现在它们在面板和机架卡片上都显示为禁用，指向时会说明原因；选择唤醒它的设置，它就能再次转动。",
+  "changelog.9c2ee8cc4438": "**人声设备链。** 设备链货架上有七十九条现成的链，供说唱歌手、歌手、和声、播客和旁白使用，还有刻意变得奇特的声音——每条链都带有均衡器、齿音消除器、压缩器、温暖感、加倍、回声和空间，按混音工程师公开的数值设置，最后是一个轻度限幅器。选中一条，它就会作为一个撤销步骤落到所选的音频轨上。",
+  "changelog.5610df71f6d6": "**预设标签使用你的语言。** 设备预设菜单中的每个类别和标签都能以全部十八种语言显示，搜索既能按屏幕上的词也能按英文名称找到预设。",
+  "changelog.0c957211f618": "**设备更轻了。** 每条延迟线只保存所要求的长度，不多占用；Wavelyne Stutter 只有在某个样式演奏某条通道时才保存该通道的历史：一个 Wavelyne Stutter 现在只占以前一半的内存（52 MB），Wavelyne Pitch Delay、Echo Reverb、Lo-Fi、Tape Echo、Guitar Amp 和 Reverb 约少四分之一。声音没有任何变化。",
+  "changelog.29cb9f0868ae": "**折叠区域与其他开关一样显示。** 可以展开和收起的区域——Wavelyne Wavetable 的效果路由、机架编组、配方、复合轨的其他录音、键盘面板、鼓行的声音——收起时为灰色，指针悬停时为白色，展开时为绿色。",
+  "changelog.5247f622ca5f": "**高分辨率录音能快速导入 Wavelyne Wavetable。** 一个没有清晰音高的 192 kHz 文件曾可能让导入卡上好几分钟；现在会以 48 kHz 读取它的音高。",
+  "changelog.b03153a09240": "**Wavelyne Wavetable 的文件提示使用你的语言。** 无法读取的图片、音阶或键盘映射会以全部十八种语言提示，并指出出错的那一行——不再是程序员的文字——过大的图片会列出它超出的每一项限制。",
+  "changelog.025f05e1e07b": "**Wavelyne Grain Layers 在界面关闭时释放其图形内存。**"
 }

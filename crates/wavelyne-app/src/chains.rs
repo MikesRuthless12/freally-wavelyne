@@ -430,10 +430,10 @@ mod tests {
     }
 
     /// ⛔ TASK-679H: every control a vocal chain sets has its sources written beside it
-    /// (`docs/vocal-chains-sources.md`'s table, `type_id.control`).
+    /// (`crates/wavelyne-app/vocal-chains-sources.md`'s table, `type_id.control`).
     #[test]
     fn the_sources_cover_every_setting() {
-        const SOURCES: &str = include_str!("../../../docs/vocal-chains-sources.md");
+        const SOURCES: &str = include_str!("../vocal-chains-sources.md");
         for vocal in crate::vocal_chains::VOCAL {
             for link in vocal.links {
                 for setting in link.settings {
@@ -443,7 +443,7 @@ mod tests {
                     let key = format!("`{}.{id}`", link.type_id);
                     assert!(
                         SOURCES.contains(&key),
-                        "⛔ {}: {key} has no source in docs/vocal-chains-sources.md",
+                        "⛔ {}: {key} has no source in crates/wavelyne-app/vocal-chains-sources.md",
                         vocal.id
                     );
                 }

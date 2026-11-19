@@ -9,7 +9,7 @@
 //! set by its stable id over the device's defaults, loaded as one undo step. They are effects only,
 //! so they go on an audio track (a recorded voice) or after an instrument.
 //!
-//! ⛔ **Every figure from a published range** (`docs/vocal-chains-sources.md`, a source for each
+//! ⛔ **Every figure from a published range** (`crates/wavelyne-app/vocal-chains-sources.md`, a source for each
 //! control a chain sets — `the_sources_cover_every_setting` holds it): the high-pass at 80–150 Hz,
 //! the mud cut at 250–400 Hz, presence at 2.5–5 kHz, air from 9–14 kHz; the de-esser at 5.5–8 kHz,
 //! 4–9 dB; a lead compressed in two stages, the faster first (a FET 4:1–12:1, 1–3 ms in, about

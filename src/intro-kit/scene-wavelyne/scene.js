@@ -1,5 +1,5 @@
 /**
- * ⛔⛔ FREALLY WAVELYNE'S INTRO: THE HANDS PLAY (the owner, 2026-11-17: "for "Freally Wavelyne"
+ * ⛔⛔ Freally Wavelyne's intro: the hands play (the owner, 2026-11-17: "for "Freally Wavelyne"
  * using this image instead for it's icon and the hands actually playing the music"; "like the
  * hands starting where they are on the exact icon, then starting to play some chords, that it
  * actually plays a trap beat dark chord and melody, and then the hands go back to the original

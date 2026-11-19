@@ -35,6 +35,13 @@ import { DeviceRack } from './DeviceRack';
 import { LOOKS } from './look/layouts';
 import roster from './look/roster.json';
 
+/**
+ * ⚠ A sweep over a whole face takes seconds: 2.5–3.5 s alone, past vitest's 5 s default with
+ * the full suite beside a cargo build on half the CPU (676.4's run, 2026-11-18). The work is the
+ * sweep's, not a hang; what it checks is reachability, never speed.
+ */
+const SWEEP_TIMEOUT_MS = 30_000;
+
 const { callBackend } = vi.hoisted(() => ({
   callBackend: vi.fn((_command: string, _args?: Record<string, unknown>) =>
     Promise.resolve(undefined as unknown),
@@ -302,61 +309,67 @@ describe.each(TYPES)('⛔ %s', (type) => {
     }
   });
 
-  it('its expanded card: its face open, every control it has reachable on it', async () => {
-    const view = {
-      track: TRACK,
-      cards: [cardOf(type)],
-      totalLatencySamples: 0,
-      totalLatencyMs: 0,
-      collapsed: false,
-      groups: [],
-      drops: [],
-    };
-    // ⚠ The engine answers the rack and the device's panel as it does in the app; anything else
-    // a face asks for (its pictures, its library) is answered with nothing.
-    callBackend.mockImplementation((command: string) =>
-      Promise.resolve(
-        (command === 'device_rack'
-          ? view
-          : command === 'device_panel'
-            ? panelOf(type)
-            : undefined) as unknown,
-      ),
-    );
-    useMixer.setState({ selected: TRACK });
-    useRack.setState({ view, collapsed: false, refusal: undefined });
-    render(<DeviceRack />);
-    // ⛔ Opened the producer's way: the arrow on its card's head.
-    const arrow = await screen.findByTestId(`device-open-${ID}`);
-    await act(async () => {
-      fireEvent.click(arrow);
-      await Promise.resolve();
-    });
-    const panel = await screen.findByTestId(`device-panel-${type}`);
-    await waitFor(() => {
-      expect(screen.getByTestId(`device-open-${ID}`)).toHaveAttribute('aria-pressed', 'true');
-    });
-    const ids = device.params.map((param) => param.id);
-    const syncs = syncsOf(type);
-    const reached = new Set<string>();
-    walk(panel, () => {
-      shown(reached, ids, syncs);
-    });
-    const own = OWN_WALKS[type];
-    if (own !== undefined) {
-      // ⛔ Its main controls are on it, opened by its arrow; every one is its own test's walk.
-      const [file, title] = own;
-      expect(readFileSync(join(__dirname, file), 'utf8'), `${file} lost its walk`).toContain(title);
+  it(
+    'its expanded card: its face open, every control it has reachable on it',
+    { timeout: SWEEP_TIMEOUT_MS },
+    async () => {
+      const view = {
+        track: TRACK,
+        cards: [cardOf(type)],
+        totalLatencySamples: 0,
+        totalLatencyMs: 0,
+        collapsed: false,
+        groups: [],
+        drops: [],
+      };
+      // ⚠ The engine answers the rack and the device's panel as it does in the app; anything else
+      // a face asks for (its pictures, its library) is answered with nothing.
+      callBackend.mockImplementation((command: string) =>
+        Promise.resolve(
+          (command === 'device_rack'
+            ? view
+            : command === 'device_panel'
+              ? panelOf(type)
+              : undefined) as unknown,
+        ),
+      );
+      useMixer.setState({ selected: TRACK });
+      useRack.setState({ view, collapsed: false, refusal: undefined });
+      render(<DeviceRack />);
+      // ⛔ Opened the producer's way: the arrow on its card's head.
+      const arrow = await screen.findByTestId(`device-open-${ID}`);
+      await act(async () => {
+        fireEvent.click(arrow);
+        await Promise.resolve();
+      });
+      const panel = await screen.findByTestId(`device-panel-${type}`);
+      await waitFor(() => {
+        expect(screen.getByTestId(`device-open-${ID}`)).toHaveAttribute('aria-pressed', 'true');
+      });
+      const ids = device.params.map((param) => param.id);
+      const syncs = syncsOf(type);
+      const reached = new Set<string>();
+      walk(panel, () => {
+        shown(reached, ids, syncs);
+      });
+      const own = OWN_WALKS[type];
+      if (own !== undefined) {
+        // ⛔ Its main controls are on it, opened by its arrow; every one is its own test's walk.
+        const [file, title] = own;
+        expect(readFileSync(join(__dirname, file), 'utf8'), `${file} lost its walk`).toContain(
+          title,
+        );
+        expect(
+          device.card.filter((id) => !reached.has(id)),
+          'main controls not on the face',
+        ).toEqual([]);
+        return;
+      }
+      const missing = ids.filter((id) => !reached.has(id));
       expect(
-        device.card.filter((id) => !reached.has(id)),
-        'main controls not on the face',
+        missing,
+        `${String(missing.length)} of ${String(ids.length)} controls never shown`,
       ).toEqual([]);
-      return;
-    }
-    const missing = ids.filter((id) => !reached.has(id));
-    expect(
-      missing,
-      `${String(missing.length)} of ${String(ids.length)} controls never shown`,
-    ).toEqual([]);
-  });
+    },
+  );
 });

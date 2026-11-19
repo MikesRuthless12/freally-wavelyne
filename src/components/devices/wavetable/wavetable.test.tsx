@@ -37,6 +37,13 @@ import { resetCatalogue } from './patch';
 import { WavetableFace } from './WavetableFace';
 import { WaveView } from './WaveView';
 
+/**
+ * ⚠ A sweep over a whole face takes seconds: 2.5–3.5 s alone, past vitest's 5 s default with
+ * the full suite beside a cargo build on half the CPU (676.4's run, 2026-11-18). The work is the
+ * sweep's, not a hang; what it checks is reachability, never speed.
+ */
+const SWEEP_TIMEOUT_MS = 30_000;
+
 vi.mock('../../../lib/backend', () => ({
   callBackend: vi.fn(() => Promise.resolve(undefined)),
   callBackendResult: vi.fn(() => Promise.resolve({})),
@@ -220,67 +227,71 @@ describe("Wavelyne Wavetable's face", () => {
       expect(screen.getByTestId(`wt-param-macro${String(n)}`)).toBeTruthy();
   });
 
-  it('⛔⛔ draws every one of its controls somewhere, each reachable', async () => {
-    const seen = new Set<string>();
-    const kinds = ['0', '1', '2', '3', '4'];
-    for (const kind of kinds) {
-      const params = paramsWith({
-        osc1_kind: Number(kind),
-        osc2_kind: Number(kind),
-        osc3_kind: Number(kind),
-      });
-      const view = await shown(params);
-      for (const source of ['osc1', 'osc2', 'osc3', 'sub', 'noise']) {
-        await press(
-          within(screen.getByTestId('wt-sources-which')).getAllByRole('radio')[
-            ['osc1', 'osc2', 'osc3', 'sub', 'noise'].indexOf(source)
-          ] as HTMLElement,
-        );
-        drawn().forEach((id) => seen.add(id));
-      }
-      if (kind === '0') {
-        for (const section of ['shape', 'sequence', 'tuning', 'global']) {
-          await press(screen.getByTestId(`wt-sections-${section}`));
+  it(
+    '⛔⛔ draws every one of its controls somewhere, each reachable',
+    { timeout: SWEEP_TIMEOUT_MS },
+    async () => {
+      const seen = new Set<string>();
+      const kinds = ['0', '1', '2', '3', '4'];
+      for (const kind of kinds) {
+        const params = paramsWith({
+          osc1_kind: Number(kind),
+          osc2_kind: Number(kind),
+          osc3_kind: Number(kind),
+        });
+        const view = await shown(params);
+        for (const source of ['osc1', 'osc2', 'osc3', 'sub', 'noise']) {
+          await press(
+            within(screen.getByTestId('wt-sources-which')).getAllByRole('radio')[
+              ['osc1', 'osc2', 'osc3', 'sub', 'noise'].indexOf(source)
+            ] as HTMLElement,
+          );
           drawn().forEach((id) => seen.add(id));
         }
-        await press(screen.getByTestId('wt-sections-motion'));
-        for (const page of [
-          'envelopes',
-          'lfos',
-          'msegs',
-          'randoms',
-          'maths',
-          'trackers',
-          'variation',
-        ]) {
-          await press(screen.getByTestId(`wt-motion-pages-${page}`));
-          drawn().forEach((id) => seen.add(id));
-          if (page === 'envelopes') {
-            for (let n = 2; n <= 4; n += 1) {
-              await press(screen.getByTestId(`wt-motion-envelope-${String(n)}`));
-              drawn().forEach((id) => seen.add(id));
-            }
+        if (kind === '0') {
+          for (const section of ['shape', 'sequence', 'tuning', 'global']) {
+            await press(screen.getByTestId(`wt-sections-${section}`));
+            drawn().forEach((id) => seen.add(id));
           }
-          if (page === 'lfos') {
-            for (let n = 2; n <= 10; n += 1) {
-              await press(screen.getByTestId(`wt-motion-lfo-${String(n)}`));
-              drawn().forEach((id) => seen.add(id));
+          await press(screen.getByTestId('wt-sections-motion'));
+          for (const page of [
+            'envelopes',
+            'lfos',
+            'msegs',
+            'randoms',
+            'maths',
+            'trackers',
+            'variation',
+          ]) {
+            await press(screen.getByTestId(`wt-motion-pages-${page}`));
+            drawn().forEach((id) => seen.add(id));
+            if (page === 'envelopes') {
+              for (let n = 2; n <= 4; n += 1) {
+                await press(screen.getByTestId(`wt-motion-envelope-${String(n)}`));
+                drawn().forEach((id) => seen.add(id));
+              }
             }
-          }
-          if (page === 'msegs' || page === 'trackers') {
-            const tabs = page === 'msegs' ? 'wt-motion-mseg' : 'wt-motion-tracker';
-            for (let n = 2; n <= 4; n += 1) {
-              await press(screen.getByTestId(`${tabs}-${String(n)}`));
-              drawn().forEach((id) => seen.add(id));
+            if (page === 'lfos') {
+              for (let n = 2; n <= 10; n += 1) {
+                await press(screen.getByTestId(`wt-motion-lfo-${String(n)}`));
+                drawn().forEach((id) => seen.add(id));
+              }
+            }
+            if (page === 'msegs' || page === 'trackers') {
+              const tabs = page === 'msegs' ? 'wt-motion-mseg' : 'wt-motion-tracker';
+              for (let n = 2; n <= 4; n += 1) {
+                await press(screen.getByTestId(`${tabs}-${String(n)}`));
+                drawn().forEach((id) => seen.add(id));
+              }
             }
           }
         }
+        view.unmount();
       }
-      view.unmount();
-    }
-    const missing = PARAMS.map((param) => param.id).filter((id) => !seen.has(id));
-    expect(missing).toEqual([]);
-  });
+      const missing = PARAMS.map((param) => param.id).filter((id) => !seen.has(id));
+      expect(missing).toEqual([]);
+    },
+  );
 
   it('⛔ turns a knob through the one door, in its own units', async () => {
     const { onParam } = await shown();

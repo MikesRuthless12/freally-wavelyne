@@ -40,6 +40,13 @@ import { LO_FI, PITCH_DELAY, STUTTER, VOICE_RING, repeatsOf } from './readings';
 import { blockStarts, runOrder } from './seams';
 import { LANE_FAMILIES, STUTTER_LAYOUT, StutterFace } from './StutterFace';
 
+/**
+ * ⚠ A sweep over a whole face takes seconds: 2.5–3.5 s alone, past vitest's 5 s default with
+ * the full suite beside a cargo build on half the CPU (676.4's run, 2026-11-18). The work is the
+ * sweep's, not a hang; what it checks is reachability, never speed.
+ */
+const SWEEP_TIMEOUT_MS = 30_000;
+
 vi.mock('../../../lib/backend', () => ({
   callBackend: vi.fn(() => Promise.resolve(undefined)),
   callBackendResult: vi.fn(() => Promise.resolve({ value: undefined })),
@@ -862,44 +869,48 @@ describe('the fleet’s rules', () => {
 });
 
 describe.each(['dark', 'light'] as const)('⛔ axe over the three faces — %s theme', (theme) => {
-  it('finds nothing in the seams’ editors: a lock, the modules’ tools, the corners and shapes', async () => {
-    document.documentElement.dataset.theme = theme;
-    const shown = grid?.patterns[0];
-    if (shown !== undefined) {
-      shown.on[0] = 1;
-      shown.start[0] = 1;
-    }
-    grid?.locks.push({
-      pattern: 0,
-      lane: 0,
-      step: 0,
-      slot: 2,
-      moving: false,
-      control: at(control(STUT, 'repeat_decay'), 40, '40 %'),
-    });
-    morph = {
-      ...emptyMorph(),
-      corners: [[at(control(PITCH, 'feedback'), 80, '80 %')], [], [], []],
-      shapes: [
-        { form: 1, drawn: true, targets: [{ control: 'time', depth: DEPTH }] },
-        { form: null, drawn: false, targets: [] },
-      ],
-    };
-    render(
-      <>
-        <PitchDelayFace track="t1" device="d1" params={PITCH} onParam={vi.fn()} />
-        <LoFiFace track="t1" device="d2" params={LOFI} onParam={vi.fn()} />
-        <StutterFace track="t1" device="d3" params={STUT} onParam={vi.fn()} />
-      </>,
-    );
-    await settle();
-    fireEvent.click(screen.getByTestId('pitch-delay-sections-motion'));
-    await settle();
-    expect(screen.getByTestId('pitch-delay-motion-edit')).toBeTruthy();
-    expect(screen.getByTestId('stutter-lock-value')).toBeTruthy();
-    expect(screen.getByTestId('lo-fi-lock-grit')).toBeTruthy();
-    expect(await violations()).toEqual([]);
-  });
+  it(
+    'finds nothing in the seams’ editors: a lock, the modules’ tools, the corners and shapes',
+    { timeout: SWEEP_TIMEOUT_MS },
+    async () => {
+      document.documentElement.dataset.theme = theme;
+      const shown = grid?.patterns[0];
+      if (shown !== undefined) {
+        shown.on[0] = 1;
+        shown.start[0] = 1;
+      }
+      grid?.locks.push({
+        pattern: 0,
+        lane: 0,
+        step: 0,
+        slot: 2,
+        moving: false,
+        control: at(control(STUT, 'repeat_decay'), 40, '40 %'),
+      });
+      morph = {
+        ...emptyMorph(),
+        corners: [[at(control(PITCH, 'feedback'), 80, '80 %')], [], [], []],
+        shapes: [
+          { form: 1, drawn: true, targets: [{ control: 'time', depth: DEPTH }] },
+          { form: null, drawn: false, targets: [] },
+        ],
+      };
+      render(
+        <>
+          <PitchDelayFace track="t1" device="d1" params={PITCH} onParam={vi.fn()} />
+          <LoFiFace track="t1" device="d2" params={LOFI} onParam={vi.fn()} />
+          <StutterFace track="t1" device="d3" params={STUT} onParam={vi.fn()} />
+        </>,
+      );
+      await settle();
+      fireEvent.click(screen.getByTestId('pitch-delay-sections-motion'));
+      await settle();
+      expect(screen.getByTestId('pitch-delay-motion-edit')).toBeTruthy();
+      expect(screen.getByTestId('stutter-lock-value')).toBeTruthy();
+      expect(screen.getByTestId('lo-fi-lock-grit')).toBeTruthy();
+      expect(await violations()).toEqual([]);
+    },
+  );
 
   it('finds nothing, with the engine’s readings drawn', async () => {
     document.documentElement.dataset.theme = theme;

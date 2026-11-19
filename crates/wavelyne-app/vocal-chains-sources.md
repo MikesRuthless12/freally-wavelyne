@@ -1,4 +1,4 @@
-# The vocal chains' sources (TASK-679H)
+# The vocal chains' sources
 
 The shelf's vocal chains (`crates/wavelyne-app/src/vocal_chains.rs`) set every figure from the ranges
 below: published guidance from mix engineers, makers' guides and teaching pages, read on 2026-11-18.
