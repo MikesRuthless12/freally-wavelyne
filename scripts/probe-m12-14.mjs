@@ -185,8 +185,8 @@ function walkOf(ctx, control, all) {
 }
 /** A device's sweep stops here and the inventory says what it never reached. */
 const SWEEP_MS = 20 * 60_000;
-/** ⛔ Set to `true` when `work/midi-to-effects` merges (the coordinator); until then section 4 SKIPs. */
-const MIDI_TO_EFFECTS_MERGED = false;
+/** ⛔ `work/midi-to-effects` has merged into `integrate/m12-14` (checked 2026-11-19), so section 4 runs. */
+const MIDI_TO_EFFECTS_MERGED = true;
 const NO_CURSOR = readFileSync(join(ROOT, 'e2e', 'screenshot.css'), 'utf8');
 
 const ARGS = parseProbeArgs(process.argv.slice(2));
