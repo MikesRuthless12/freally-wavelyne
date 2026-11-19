@@ -4,9 +4,9 @@
  * fast enough to draw every frame (`@perf.grain-layers-face`: the picture's own work, far under
  * the 4 ms the plan gives a frame).
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
-import { drillAt, MOST_GLINTS, rgb, scene } from './scene';
+import { drillAt, glPainter, MOST_GLINTS, rgb, scene } from './scene';
 import { section, type Section } from './section';
 
 const DEFAULTS: Record<string, number> = {
@@ -107,5 +107,40 @@ describe('the cross-section’s picture', () => {
     const each = (performance.now() - started) / frames;
     // ⚠ The plan's frame is 4 ms; the picture's own work is a small part of it.
     expect(each).toBeLessThan(1);
+  });
+});
+
+describe('⛔ the cross-section painter lets its WebGL context go (TASK-679F: memory let go when a panel closes)', () => {
+  it('loses its context on dispose, not when the collector gets round to the canvas', () => {
+    // ▶ A WebGL context holds its GPU and process memory until its canvas is collected, and
+    // Chromium keeps about sixteen alive: every face opened and closed left one behind.
+    const lose = vi.fn();
+    const objects = new Set([
+      'createShader',
+      'createProgram',
+      'createBuffer',
+      'getUniformLocation',
+    ]);
+    const gl = new Proxy(
+      {},
+      {
+        get: (_target, name: string) => {
+          if (name === 'getExtension') {
+            return (extension: string) =>
+              extension === 'WEBGL_lose_context' ? { loseContext: lose } : null;
+          }
+          if (name === 'getShaderParameter' || name === 'getProgramParameter') return () => true;
+          if (name === 'getAttribLocation') return () => 0;
+          if (objects.has(name)) return () => ({});
+          if (/^[A-Z_]+$/.test(name)) return 0;
+          return () => undefined;
+        },
+      },
+    );
+    const canvas = { getContext: () => gl } as unknown as HTMLCanvasElement;
+    const painter = glPainter(canvas);
+    expect(painter).not.toBeNull();
+    painter?.dispose();
+    expect(lose).toHaveBeenCalledTimes(1);
   });
 });
