@@ -1,7 +1,7 @@
 /**
  * The first-run agreement — § F-27.
  *
- * ⛔⛔ **ONE EULA FORM: FREALLY FILE MANAGER'S LOOK** (TASK-679N; the owner, 2026-11-17: *"i want
+ * ⛔⛔ **One EULA form: Freally File Manager's look** (TASK-679N; the owner, 2026-11-17: *"i want
  * all the EULA forms to be uniform across my apps like in "Freally File Manager", not all
  * different from one app to the other"*). The form is the fleet's kit (`src/eula-kit`, synced
  * from `Freally Bugs/eula-kit` and never edited here): one panel on the window's ground, the
