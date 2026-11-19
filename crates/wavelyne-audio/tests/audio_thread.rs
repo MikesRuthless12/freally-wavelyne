@@ -9321,7 +9321,10 @@ fn no_device_holds_more_than_its_ceiling() {
     /// ⛔ The most one more of any device may hold, built at 48 kHz for a block
     /// of 512: a little over what the heaviest holds today (Wavelyne Stutter,
     /// its four bars at the slowest tempo), so none can grow past it unseen.
-    const CEILING: isize = 112 * 1024 * 1024;
+    /// ⚠ TASK-679F: 112 MiB until the delay lines held exactly what they were
+    /// asked for and a Stutter's lane rings only the lanes a pattern plays —
+    /// the Stutter 105 MB → 52, the Shaper 45 → 42, Pitch Delay 26 → 20.
+    const CEILING: isize = 56 * 1024 * 1024;
 
     // `(the device, what one more holds, what the first took once)`.
     let mut held: Vec<(&str, isize, isize)> = Vec::new();

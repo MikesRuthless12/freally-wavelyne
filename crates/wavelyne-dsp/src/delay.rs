@@ -76,13 +76,24 @@ fn wrap(mut at: usize, length: usize) -> usize {
 impl DelayLine {
     /// A line able to hold at least `max_samples`.
     ///
-    /// ⛔ **Exactly that and [`MARGIN`]** (TASK-679F): it was rounded up to a power of two, so a
-    /// line asked for 37 MB of history held 67 (`Wavelyne Stutter`'s two lines at their slowest
-    /// tempo). A device asks for the longest delay its panel offers, and asks once.
+    /// ⛔ **That and [`MARGIN`], rounded up to a power of two only where that costs at most an
+    /// eighth more** (TASK-679F). Every line was rounded up, so a line asked for 37 MB of history
+    /// held 67 (`Wavelyne Stutter`'s two lines at their slowest tempo); held exactly, every line
+    /// lost the mask its Hermite reads wrap by, and `Wavelyne Delay` — 64 Hermite taps a line —
+    /// ran a tenth slower (the A/B of 2026-11-18). So a line whose rounding is cheap keeps it, and
+    /// one whose rounding is dear is held exactly: the same bits either way. A device asks for the
+    /// longest delay its panel offers, and asks once.
     #[must_use]
     pub fn new(max_samples: usize) -> Self {
+        let wanted = max_samples.max(8) + MARGIN;
+        let rounded = wanted.next_power_of_two();
+        let length = if rounded - wanted <= wanted / 8 {
+            rounded
+        } else {
+            wanted
+        };
         Self {
-            buffer: vec![0.0; max_samples.max(8) + MARGIN],
+            buffer: vec![0.0; length],
             cursor: 0,
         }
     }
@@ -214,6 +225,14 @@ impl DelayLine {
     fn taps(&self, whole: usize) -> [f64; 6] {
         let length = self.buffer.len();
         let base = self.cursor + length - whole - 1;
+        // ⚠ The newest tap's place: clear of the start (nearly always), the six read straight.
+        let newest = wrap(base + 2, length);
+        if let Some(run) = newest
+            .checked_sub(5)
+            .and_then(|oldest| self.buffer.get(oldest..=newest))
+        {
+            return [run[5], run[4], run[3], run[2], run[1], run[0]];
+        }
         let mut taps = [0.0_f64; 6];
         for (offset, tap) in taps.iter_mut().enumerate() {
             // offset 0 is one sample *newer* than the read point. ⚠ `base` is at least four (a
@@ -276,6 +295,25 @@ impl DelayLine {
         kernel.solve(fraction);
 
         let mut sum = 0.0;
+        // ⚠ The delay is clamped at `HALF - 1`, so no tap reaches before the write; the taps run
+        // back one sample each. Clear of the start (nearly always), they are one run read in the
+        // same order — the same sum, the same bits.
+        #[allow(clippy::cast_sign_loss, clippy::cast_possible_truncation)]
+        let first = wrap(
+            self.cursor + self.buffer.len() - (whole - (HALF - 1)) as usize - 1,
+            self.buffer.len(),
+        );
+        #[allow(clippy::cast_sign_loss, clippy::cast_possible_truncation)]
+        let span = (2 * HALF - 1) as usize;
+        if let Some(run) = first
+            .checked_sub(span)
+            .and_then(|last| self.buffer.get(last..=first))
+        {
+            for (at, sample) in run.iter().rev().enumerate() {
+                sum += sample * kernel.sinc[at] * kernel.window[at];
+            }
+            return sum;
+        }
         for (at, tap) in (-(HALF - 1)..=HALF).enumerate() {
             let back = whole + tap;
             if back < 0 {
@@ -1030,6 +1068,8 @@ mod tests {
         let asked = 1_000;
         let mut exact = DelayLine::new(asked);
         assert_eq!(exact.len(), asked + MARGIN, "what it holds");
+        // ⚠ Where a power of two costs at most an eighth more it is kept: the mask's reads.
+        assert_eq!(DelayLine::new(1_900).len(), 2_048, "a cheap rounding kept");
         let mut ring = DelayLine::new(2_048 - MARGIN);
         assert!(
             ring.len().is_power_of_two(),
