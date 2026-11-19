@@ -1316,3 +1316,44 @@ fn a_pattern_copied_onto_itself_keeps_its_locks() {
     state.copy(1, 1);
     assert_eq!(state, before, "copying pattern 1 onto itself changed it");
 }
+
+/// ⛔ TASK-679F, part 2: the census weighed every lane's ring in every Stutter (20 MB) whether or
+/// not a pattern ever played the lane. A lane holds a ring only while some pattern plays it.
+#[test]
+fn a_lane_no_pattern_plays_holds_no_ring() {
+    use crate::device::StockDevice;
+    let spec = crate::registry::find("stutter").expect("in the roster");
+    let mut device = Stutter::new(spec);
+    device.prepare(48_000.0, 512);
+    let held = |device: &Stutter| -> Vec<usize> {
+        device
+            .lanes
+            .rings
+            .iter()
+            .map(|ring| ring[0].len())
+            .collect()
+    };
+    assert!(
+        held(&device).iter().all(|length| *length < 1_000),
+        "an empty bank keeps rings: {:?}",
+        held(&device)
+    );
+    // A block on the Reverse lane: its ring is built (off the audio thread), the rest stay tokens.
+    let mut state = StutterState::default();
+    state.paint(0, lane::REVERSE, 0, 4);
+    assert!(device.load_state(&state.encode()));
+    let reverse = CAPTURING
+        .iter()
+        .position(|which| *which == lane::REVERSE)
+        .expect("a capturing lane");
+    for (at, length) in held(&device).iter().enumerate() {
+        if at == reverse {
+            assert!(*length >= 120_000, "the Reverse lane's ring: {length}");
+        } else {
+            assert!(*length < 1_000, "lane {at} keeps a ring of {length}");
+        }
+    }
+    // And played again with the block gone, it gives the ring back.
+    assert!(device.load_state(&StutterState::default().encode()));
+    assert!(held(&device).iter().all(|length| *length < 1_000));
+}

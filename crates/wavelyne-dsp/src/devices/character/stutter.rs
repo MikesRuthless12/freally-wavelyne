@@ -799,6 +799,17 @@ impl Default for StutterState {
 /// The state blob's first four bytes.
 const STATE_MAGIC: &[u8; 4] = b"STS1";
 
+impl StutterState {
+    /// ⛔ **The lanes some pattern plays** (TASK-679F) — a lane with no block in any pattern is
+    /// never started, so its ring need hold nothing.
+    pub(crate) fn lanes_played(&self) -> [bool; LANES] {
+        core::array::from_fn(|lane| self.patterns.iter().any(|pattern| pattern.on[lane] != 0))
+    }
+}
+
+/// ⛔ The ring a lane no pattern plays keeps (TASK-679F): a token, never read.
+const IDLE_RING: usize = 8;
+
 /// The most locks a bank holds.
 pub(crate) const MAX_LOCKS: usize = 4_096;
 
@@ -1273,23 +1284,36 @@ impl Lanes {
         }
     }
 
-    /// ⛔ Sized and built for `sample_rate` — off the audio thread.
-    fn prepare(&mut self, sample_rate: f64) {
+    /// ⛔⛔ **Each capturing lane's ring as long as its lane needs — if a pattern plays it**
+    /// (TASK-679F: the census found every ring built whether or not a block ever used it, 20 MB a
+    /// Stutter). A lane no pattern plays keeps a token ring it never reads; a ring is rebuilt only
+    /// when what its lane needs changed. ⚠ Off the audio thread: `prepare` and `load_state`.
+    fn size_rings(&mut self, sample_rate: f64, played: &[bool; LANES]) {
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let ring = (LANE_RING_S * sample_rate) as usize + 64;
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let repeat_ring = (REPEAT_RING_S * sample_rate) as usize + 64;
-        self.rings = CAPTURING
-            .iter()
-            .map(|which| {
-                let length = if *which == lane::REPEAT {
-                    repeat_ring
-                } else {
-                    ring
-                };
-                [DelayLine::new(length), DelayLine::new(length)]
-            })
-            .collect();
+        if self.rings.len() != CAPTURING.len() {
+            self.rings = CAPTURING
+                .iter()
+                .map(|_| [DelayLine::new(IDLE_RING), DelayLine::new(IDLE_RING)])
+                .collect();
+        }
+        for (rings, which) in self.rings.iter_mut().zip(CAPTURING) {
+            let length = match (played[which], which == lane::REPEAT) {
+                (false, _) => IDLE_RING,
+                (true, true) => repeat_ring,
+                (true, false) => ring,
+            };
+            if rings[0].len() != DelayLine::new(length).len() {
+                *rings = [DelayLine::new(length), DelayLine::new(length)];
+            }
+        }
+    }
+
+    /// ⛔ Sized and built for `sample_rate` — off the audio thread. ⚠ The rings are
+    /// [`Self::size_rings`]'s, from the bank.
+    fn prepare(&mut self, sample_rate: f64) {
         // ⚠ Each comb's line is built for the lowest note the lane offers (24, 32.7 Hz, and an
         // octave below it for the chords that reach down), so tuning one never grows it.
         let longest = sample_rate / 16.0;
@@ -1764,6 +1788,8 @@ impl StockDevice for Stutter {
         let reserve = (STUTTER_BARS * 4.0 * 60.0 / 20.0 * sample_rate) as usize + 8;
         self.lines = (0..CHANNELS).map(|_| DelayLine::new(reserve)).collect();
         self.lanes.prepare(sample_rate);
+        self.lanes
+            .size_rings(sample_rate, &self.state.lanes_played());
         self.mix.prepare(sample_rate);
         self.output.prepare(sample_rate);
         self.solve();
@@ -1827,6 +1853,9 @@ impl StockDevice for Stutter {
         };
         self.state = decoded;
         self.solve();
+        // ⛔ TASK-679F: the rings the bank's lanes need, here, off the audio thread.
+        self.lanes
+            .size_rings(self.sample_rate, &self.state.lanes_played());
         true
     }
 

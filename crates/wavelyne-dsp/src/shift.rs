@@ -125,9 +125,14 @@ pub(crate) fn hermite(ring: &[f64], write: usize, delay: f64) -> f64 {
         if at >= length {
             at -= length;
         }
-        let older = |index: usize| if index == 0 { length - 1 } else { index - 1 };
-        let (i1, i2) = (older(at), older(older(at)));
-        (ring[at], ring[i1], ring[i2], ring[older(i2)])
+        if at >= 3 {
+            // ⚠ Clear of the start (nearly always): the four read straight.
+            (ring[at], ring[at - 1], ring[at - 2], ring[at - 3])
+        } else {
+            let older = |index: usize| if index == 0 { length - 1 } else { index - 1 };
+            let (i1, i2) = (older(at), older(older(at)));
+            (ring[at], ring[i1], ring[i2], ring[older(i2)])
+        }
     };
     // ⚠ `y0` the newest, so the fraction runs from `y1` toward `y2`... reversed into time order.
     let (p0, p1, p2, p3) = (y3, y2, y1, y0);
