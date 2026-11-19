@@ -418,6 +418,9 @@ export function glPainter(canvas: HTMLCanvasElement): GlPainter | null {
       gl.deleteProgram(program);
       gl.deleteShader(vertex);
       gl.deleteShader(fragment);
+      // ⛔ TASK-679F: the context let go now, not when the collector reaches the canvas — each
+      // face opened and closed left one holding its memory, of the sixteen Chromium keeps.
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
     },
   };
 }
