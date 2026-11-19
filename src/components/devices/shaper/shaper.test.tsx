@@ -25,6 +25,13 @@ import { everyDrawnId, KIND_IDS } from './controls';
 import { useCurveClipboard } from './live';
 import { ShaperFace } from './ShaperFace';
 
+/**
+ * ⚠ A sweep over a whole face takes seconds: 2.5–3.5 s alone, past vitest's 5 s default with
+ * the full suite beside a cargo build on half the CPU (676.4's run, 2026-11-18). The work is the
+ * sweep's, not a hang; what it checks is reachability, never speed.
+ */
+const SWEEP_TIMEOUT_MS = 30_000;
+
 vi.mock('../../../lib/backend', () => ({
   callBackend: vi.fn(() => Promise.resolve(undefined)),
   callBackendResult: vi.fn(() => Promise.resolve({})),
@@ -420,28 +427,32 @@ describe('the details', () => {
     });
   });
 
-  it('reaches every one of the 335 controls: the stack’s switches and each tab, for every kind', async () => {
-    face();
-    await screen.findByTestId('shaper-stack');
-    const reached = new Set<string>();
-    const all = new Set(everyDrawnId());
-    const collect = () => {
-      for (const element of document.querySelectorAll('[data-testid]')) {
-        const id = element.getAttribute('data-testid') ?? '';
-        const param = id.replace(/^shaper-param-/, '');
-        if (id.startsWith('shaper-param-') && all.has(param)) reached.add(param);
-        if (id.startsWith('shaper-on-')) reached.add(`${id.replace('shaper-on-', '')}_on`);
+  it(
+    'reaches every one of the 335 controls: the stack’s switches and each tab, for every kind',
+    { timeout: SWEEP_TIMEOUT_MS },
+    async () => {
+      face();
+      await screen.findByTestId('shaper-stack');
+      const reached = new Set<string>();
+      const all = new Set(everyDrawnId());
+      const collect = () => {
+        for (const element of document.querySelectorAll('[data-testid]')) {
+          const id = element.getAttribute('data-testid') ?? '';
+          const param = id.replace(/^shaper-param-/, '');
+          if (id.startsWith('shaper-param-') && all.has(param)) reached.add(param);
+          if (id.startsWith('shaper-on-')) reached.add(`${id.replace('shaper-on-', '')}_on`);
+        }
+      };
+      for (const kind of KIND_IDS) {
+        fireEvent.click(screen.getByTestId(`shaper-pick-${kind}`));
+        for (const tab of ['timing', 'triggers', 'bands', 'follower', 'own', 'bank', 'device']) {
+          fireEvent.click(screen.getByTestId(`shaper-tabs-${tab}`));
+          collect();
+        }
       }
-    };
-    for (const kind of KIND_IDS) {
-      fireEvent.click(screen.getByTestId(`shaper-pick-${kind}`));
-      for (const tab of ['timing', 'triggers', 'bands', 'follower', 'own', 'bank', 'device']) {
-        fireEvent.click(screen.getByTestId(`shaper-tabs-${tab}`));
-        collect();
-      }
-    }
-    expect([...all].filter((id) => !reached.has(id))).toEqual([]);
-  });
+      expect([...all].filter((id) => !reached.has(id))).toEqual([]);
+    },
+  );
 });
 
 describe('the fleet’s rules', () => {
