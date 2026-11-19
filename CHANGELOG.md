@@ -94,9 +94,26 @@ Wavelyne Voice Changer, Wavelyne Echo Reverb and Wavelyne Wavetable.
   heaviest tracks and devices.
 - **Every device choice in your language.** Each mode, style, sync value and
   shape reads in all eighteen languages.
+- **Vocal chains.** Seventy-nine ready chains on the Chains shelf for rappers,
+  singers, backing voices, podcasts and voice-overs, and voices made strange on
+  purpose — each one equaliser, de-esser, compressors, warmth, doubling, echo
+  and space set from what mix engineers publish, a light limiter last. Pick one
+  and it lands on the selected audio track as one undo step.
+- **Preset tags in your language.** Every category and tag in the device preset
+  menus reads in all eighteen languages, and a search finds a preset by the
+  word on screen or by its English name.
 
 ### Changed
 
+- **The devices are lighter.** Every delay line holds what it was asked for and
+  no more, and Wavelyne Stutter keeps a lane's history only once a pattern
+  plays the lane: an Wavelyne Stutter takes half the memory it did (52 MB),
+  and Wavelyne Pitch Delay, Echo Reverb, Lo-Fi, Tape Echo, Guitar Amp and
+  Reverb about a quarter less. Nothing sounds different.
+- **A fold reads like every other switch.** A section that opens and shuts —
+  Wavelyne Wavetable's effect routes, a rack group, a recipe, the comp's other
+  takes, the keyboard panel, a drum row's sounds — is gray shut, white under the
+  pointer and green open.
 - **Wavelyne Saturator oversamples four times by default.** Eight and sixteen
   times are still there, and a project saved before keeps eight.
 - **Every stock device is called `Wavelyne <what it is>`.** The EQ is
@@ -133,6 +150,14 @@ Wavelyne Voice Changer, Wavelyne Echo Reverb and Wavelyne Wavetable.
 
 ### Fixed
 
+- **A high-resolution recording comes into Wavelyne Wavetable quickly.** A
+  192 kHz file with no clear pitch could hold the import for minutes; it is read
+  for its pitch at 48 kHz now.
+- **Wavelyne Wavetable's file messages in your language.** A picture, a scale or
+  a keyboard map it cannot read is told so in all eighteen languages, naming the
+  line that is wrong — no more programmer's text — and a picture too large names
+  every limit it is past.
+- **Wavelyne Grain Layers lets go of its graphics memory when its face closes.**
 - **One broken sample stays one broken sample.** A device that hands on a sample
   that is not a number no longer silences every device after it on the strip.
 - **Nothing phones home from the window.** The engine that draws Wavelyne's
