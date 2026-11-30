@@ -40,6 +40,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { published } from './check-no-private-docs.mjs';
 import { ROOT, committableFiles } from './lib/files.mjs';
 import {
   HYGIENE_ROOT_FILES,
@@ -516,6 +517,9 @@ if (wouldPublish.length === 0) {
   fail('⛔ this check listed no files under docs/ at all — it is not reading the repository');
 } else {
   for (const path of wouldPublish) {
+    // ⛔ 2026-11-30: the planning docs are committed (the owner: every doc on
+    // GitHub), and `publish.py` never serves them (`published()`, its `private()`).
+    if (!published(path)) continue;
     if (PUBLISHED_ON_PURPOSE.some((shape) => shape.test(path))) continue;
     fail(
       `⛔⛔ ${path} is not part of the site and would be served at ` +
