@@ -6,6 +6,14 @@
  * private-documents rule*, 2026-08-24: the repository is public, so a planning
  * document committed is public the moment it is pushed, and stays public).
  *
+ * ⛔ **Since 2026-11-30 the planning documents ARE committed** (the owner, after
+ * the folder that kept them only on one PC was lost on 2026-11-26: every doc on
+ * GitHub; this repository has been private since 2026-09-30). So a private
+ * document in the repository is no finding any more; one on the SITE still is.
+ * The site is what Freally Bugs' `publish.py` publishes ({@link published}): it
+ * never publishes Markdown but this site's {@link PUBLISHED_MARKDOWN}, nor
+ * {@link NEVER_PUBLISHED}'s shapes, whatever git carries.
+ *
  * ▶ Copied from Freally Handscore's, and adapted to this repository, where
  * `docs/` is two things at once: the planning documents (gitignored) and the
  * site's root, which Freally Bugs' `publish.py` serves whole from what git
@@ -84,6 +92,29 @@ export const MARKERS = [
  */
 export const NOT_PUBLISHED = new Set(['docs/legal/collaboration.md']);
 
+/**
+ * ⛔ The only Markdown `publish.py` publishes for this site (its `markdown`,
+ * 2026-11-30): the licence proofs and the crash page, as `check-docs-site.mjs`'
+ * `PUBLISHED_ON_PURPOSE` has them.
+ */
+// ⚠ `.+`, not `[^/]+`: publish.py's `legal/*.md` is fnmatch, whose `*` crosses folders.
+export const PUBLISHED_MARKDOWN = [/^docs\/legal\/.+\.md$/, /^docs\/runbooks\/crash\.md$/];
+
+/** ⛔ What `publish.py` never publishes, whatever git carries (its `PRIVATE_SHAPES`), under `docs/`. */
+export const NEVER_PUBLISHED =
+  /^docs\/(?:.*\/)?(?:vision\.json|[^/]*\.records-\d{4}-\d{2}-\d{2}[^/]*|[^/]*\.bak)$|^docs\/(?:.*\/)?(?:private|research|\.claude|\.agents)\//i;
+
+/**
+ * Whether `publish.py` serves `path` (a repository path) on the site.
+ *
+ * @param {string} path
+ */
+export const published = (path) =>
+  path.startsWith('docs/') &&
+  !NOT_PUBLISHED.has(path) &&
+  !(/\.md$/i.test(path) && !PUBLISHED_MARKDOWN.some((shape) => shape.test(path))) &&
+  !NEVER_PUBLISHED.test(path);
+
 /** The site's text, by extension; images and fonts are not read. */
 const TEXT = /\.(?:html|js|mjs|json|css|xml|txt|svg|webmanifest|md|ts)$/i;
 
@@ -116,13 +147,15 @@ export function problemsOf(root, files) {
   const findings = [];
   let scanned = 0;
   for (const path of files) {
+    // ⛔ 2026-11-30: committed is fine (every doc on GitHub); published is not.
+    if (!published(path)) continue;
     const within = foldersAndSelf(path);
     for (const [pattern, what] of PRIVATE) {
       if (within.some((at) => pattern.test(at))) {
         findings.push(`${path}: ${what}, which is never published`);
       }
     }
-    if (!path.startsWith('docs/') || NOT_PUBLISHED.has(path) || !TEXT.test(path)) continue;
+    if (!TEXT.test(path)) continue;
     scanned += 1;
     const text = readFileSync(join(root, path), 'utf8');
     // ⚠ The whole file first: almost none carries a marker, and only one that
@@ -157,7 +190,7 @@ if (isMain(import.meta.url)) {
     exit(1);
   }
   console.log(
-    `check-no-private-docs: ${files.length} files a commit would carry, none private; ` +
-      `${scanned} site files, no private fingerprint`,
+    `check-no-private-docs: ${files.length} files a commit would carry; ` +
+      `${scanned} site files, no private document or fingerprint`,
   );
 }

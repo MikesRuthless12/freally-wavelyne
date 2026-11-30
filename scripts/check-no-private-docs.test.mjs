@@ -1,8 +1,9 @@
 /**
- * ⛔⛔ **NO PRIVATE DOCUMENT IN THE PUBLIC REPOSITORY, NONE OF ITS FINGERPRINTS
- * ON THE SITE — TASK-341.** `check-no-private-docs.mjs`, copied from Freally
- * Handscore and watched failing here on a planted private file name and on a
- * task id in a site page, as its task asks.
+ * ⛔⛔ **NO PRIVATE DOCUMENT ON THE SITE, NONE OF ITS FINGERPRINTS EITHER —
+ * TASK-341.** `check-no-private-docs.mjs`, copied from Freally Handscore and
+ * watched failing here on a planted private file name and on a task id in a site
+ * page, as its task asks. Since 2026-11-30 the planning docs are committed (the
+ * owner: every doc on GitHub); what the site would serve is what is judged.
  */
 
 import { execFileSync } from 'node:child_process';
@@ -12,7 +13,7 @@ import { dirname, join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { problemsOf } from './check-no-private-docs.mjs';
+import { problemsOf, published } from './check-no-private-docs.mjs';
 import { committableFiles } from './lib/files.mjs';
 
 const PAGE = '<p>Four producers in one session. VST 3 and CLAP, out of process.</p>';
@@ -54,42 +55,49 @@ describe('check-no-private-docs', () => {
     expect(scanned).toBe(6);
   });
 
-  it('⛔⛔ fails a planted private file name, wherever git would carry it', () => {
-    for (const [path, why] of [
-      ['docs/product-roadmap.md', /the roadmap/],
-      // ⚠ The near miss of 2026-08-26: a middle segment the old pattern did not allow for.
-      ['docs/build-instruments-prompts.md', /a build specification/],
-      ['docs/unique-features-approval.md', /the unique features/],
-      ['docs/product-vision.md', /the product vision/],
-      ['docs/style-deep-research-11.md', /a research volume/],
-      ['docs/prd.md', /a planning document/],
-      ['docs/competitor-ableton.md', /competitor analysis/],
-      ['vision.json', /the vision source/],
-      ['HANDOFF.md', /a handoff/],
-      ['docs/handoff-2026-10-28.md', /a handoff/],
-      ['Live-To-Do-Now.md', /the live to-do list/],
-      ['docs/runbooks/release.md', /an internal runbook/],
-      ['notes.private.md', /a private document/],
-      ['private/plan.txt', /the private folder/],
+  it('⛔⛔ commits a planning doc anywhere, and the site publishes none (owner, 2026-11-30)', () => {
+    // Every doc lives on GitHub now; publish.py's private() keeps them all off the site.
+    for (const path of [
+      'docs/product-roadmap.md',
+      'docs/build-instruments-prompts.md',
+      'docs/unique-features-approval.md',
+      'docs/product-vision.md',
+      'docs/style-deep-research-11.md',
+      'docs/prd.md',
+      'docs/competitor-ableton.md',
+      'vision.json',
+      'docs/vision.json',
+      'HANDOFF.md',
+      'docs/handoff-2026-10-28.md',
+      'Live-To-Do-Now.md',
+      'docs/runbooks/release.md',
+      'notes.private.md',
+      'private/plan.txt',
+      'docs/private/plan.txt',
+      'docs/research/corpus/a.json',
+      'docs/product-roadmap.records-2026-11-24.md',
+      'docs/product-roadmap.md.before-fleet-display.bak',
     ]) {
-      const { findings } = check({ ...PUBLIC, [path]: '# plan' });
-      expect(findings.join('\n'), path).toMatch(why);
-      expect(findings.join('\n'), path).toContain(path);
+      expect(check({ ...PUBLIC, [path]: '# plan, TASK-12' }).findings, path).toEqual([]);
+      expect(published(path), path).toBe(false);
     }
+    expect(published('docs/legal/vst3-sdk.md')).toBe(true);
+    expect(published('docs/runbooks/crash.md')).toBe(true);
+    expect(published('docs/index.html')).toBe(true);
   });
 
-  it('⛔⛔ fails a file inside a FOLDER a private name matches, as .gitignore would', () => {
-    // ⚠ `*[Rr]oadmap*` ignores a folder and everything in it; a name rule that
-    // read only the path's last part let a force-added `docs/roadmap/x.md` by.
+  it('⛔⛔ fails a private name the site WOULD serve, a FOLDER of one included', () => {
+    // ⚠ `*[Rr]oadmap*` ignored a folder and everything in it; a name rule that
+    // read only the path's last part let a force-added `docs/roadmap/x.txt` by.
     for (const [path, why] of [
-      ['docs/roadmap/x.md', /the roadmap/],
+      ['docs/product-roadmap.html', /the roadmap/],
+      ['docs/roadmap/x.txt', /the roadmap/],
       ['docs/Roadmap/phase-1/notes.txt', /the roadmap/],
-      ['drafts/build-audio-prompts/a.md', /a build specification/],
-      ['notes/unique-features/a.md', /the unique features/],
-      ['docs/product-vision/brand.md', /the product vision/],
-      ['research/style-deep-research/vol-1.txt', /a research volume/],
-      ['old.private.md/plan.txt', /a private document/],
-      ['private/x.md', /the private folder/],
+      ['docs/build-audio-prompts/a.html', /a build specification/],
+      ['docs/unique-features/a.txt', /the unique features/],
+      ['docs/product-vision/brand.png', /the product vision/],
+      ['docs/style-deep-research/vol-1.txt', /a research volume/],
+      ['docs/old.private.md/plan.txt', /a private document/],
     ]) {
       const { findings } = check({ ...PUBLIC, [path]: '# plan' });
       expect(findings.join('\n'), path).toMatch(why);
