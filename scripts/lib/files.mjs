@@ -83,9 +83,14 @@ export function walk(dir, options = {}) {
 export function withoutIgnored(paths) {
   if (paths.length === 0) return [];
 
+  // ⛔ `--no-index`: `.gitignore`'s lines decide, tracked or not. Since
+  // 2026-11-30 the planning documents are committed (the owner: every doc on
+  // GitHub, after the folder that kept them only on one PC was lost), and plain
+  // `check-ignore` never calls a tracked file ignored, so the roadmap was read
+  // as public again. They are still what `.gitignore` lists, and never published.
   let ignored = new Set();
   try {
-    const out = execFileSync('git', ['check-ignore', '--stdin'], {
+    const out = execFileSync('git', ['check-ignore', '--no-index', '--stdin'], {
       cwd: ROOT,
       input: paths.map(repoPath).join('\n'),
       encoding: 'utf8',
