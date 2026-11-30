@@ -1,0 +1,1839 @@
+# ⛔⛔⛔ 2026-11-23 — 676: EVERY GATE GREEN, THE RELEASE CHECK DONE; WAITING FOR THE OWNER (install, tag) — read the ⛔ WHERE 676 STANDS line below first, then ⛔ OPEN NOTES AND THE FIXES STILL TO MAKE under it
+
+(2026-11-22's start: two tasks ahead of 676's rebuild, TASK-679O and TASK-679P — both done.)
+
+**TASK-679O, NOTHING MOVES WHILE IDLE** (the fleet's rule of 2026-11-22: the wordmark stands still, the status logo is a still, no frame loop while nothing changes) and **TASK-679P, THE INTRO TAKES NO MOUSE** (the owner, 2026-11-22: the cursor is never the ring during the intro, and every click goes through it to the other apps; a fleet rule, MIDI Master's TASK-264 the same). Both on `integrate/m12-14`, before the release rebuild below, so one build carries them. Their state is in the live roadmap (this checkout's `docs/product-roadmap.md`).
+
+**Progress (2026-11-22, session 1754864c):**
+- ✅ **TASK-679P done and proven** on the release app (`e749fe61`; `scripts/idle-probe.mjs` `81aaebb6`, 3 of 3 PASS at 11:40, the screen's picture shows the intro drawn). Ticked in the roadmap.
+- ✅ **TASK-679O done and proven** (`8a6fc174`, `b8d7ae03`; the exe of 12:00, idle probe 6 of 6). Ticked.
+- The release check on the 12:00 exe (`closeout/probe_triage.md` › 2026-11-22): Stutter clean; Delay and Saturator each left the matrix's LFO 2–4 and Follower 2 unopened — a PROBE fault (the app checked right directly), fixed in `4aee9bdf`; then ✅ **Delay 28/28, Saturator 27/27** (each alone, `--max-old-space-size=8192`).
+- **The owner's intro note (2026-11-22):** the thumbs played in front of the keys and the black rail dipped with a key → fixed in Freally Bugs' intro-kit (`3930d85`, local, NOT pushed; sealed `1bb19723d18c`) and synced (`522da9de`): the hands rise onto the keys while they play, a key's dip stops at the keys' front edge. Pictures: `Desktop\Freally Wavelyne - look samples\intro-thumbs-*`. ⏳ The owner watches it on the release app.
+- **ci:local full run (18:54–20:26): 36 of 41 green, 2 red, 3 skipped, 92.1 min** (cold target after the 11-19 clean, plus a 10-minute hang). Red: `cargo test` (one flaky test: a 400 ms stand-in deadline under load → 2 s, `0cba6697`) and `cargo deny advisories` (RUSTSEC-2026-0592 → `url` 2.5.9, `7e72f6a3`; ✅ re-run green alone). ⏳ `--only=cargo-test` re-run from 20:29 (launcher `closeout/cilocal-only.cmd "<log>" "<ids>"`, node directly: npm's shim splits `a,b`).
+- **CI optimized, the owner's word (2026-11-22, "to the fullest without sharding"; "i don't want you to re-run the entire ci:local", "just the one's that need run again"):** `f35c270e` the preset gate in one pool (it alone held cargo test's run 1,182 s); `97e0eecd` the side lane (static gates beside the Rust build: 2 on Windows, 1 light one in the container), `test-build` split out, the clock wrapper's `Start-Process -Wait` hang fixed (the busiest studio's 15.9 min was mostly waiting on the linker's `vctip.exe`), that gate `--workspace` (no 67-crate rebuild), `cargo fmt` 8 at a time.
+- **The Wavetable's first whole run** (16:24–17:55): 28 PASS / 12 FAIL, each checked on the release app: the filter toggles and the clip cells WORK — probe faults (a hover that silently missed; point Levels read as the device's `level`; the 90-min cap) fixed in `706a5631`; the clip cell's at-rest ink set like Stutter's (`e986fe3b`, app CSS). ⏳ Rebuild (from ~18:33), then ci:local, then the Wavetable alone again (200-min cap; `PROBE_TRACE='wt-clip-cell-(72-4|69-3|63-1)$'` to see why some cells read "wrong"), then ci:linux. Freally Sourcerer's session (`freally-sourcerer-3a`) shares the screen and RAM: tell it before each heavy run.
+- The worktree's `docs/product-roadmap.md` (git-ignored) is a copy of the live one, refreshed 2026-11-22 for `check-app-coverage.mjs` (green, 693 features); TASK-963's note no longer quotes MIDI Master's spec with an `@`.
+- **ci:linux full (21:46–22:31): 33 of 42 green, 7 skipped, 44.8 min** (39.9 on 11-19; the `url` bump rebuilt most of the tree). Red, each fixed and re-run alone: **licences** (the credits named `url` 2.5.8: `9f5a2b3f`; green in both legs) and **cargo-test**, whose report had lost both causes. On Linux the runner's `process.exit` threw away all but 64 KB of a pipe's queued output (`5eae3052`, reproduced in the CI image, `end-run.test.mjs`); and `--only=cargo-test` failed in 8 s on a fresh volume without the staged sandbox (`8a4db6ae`: it now `needs` hostproc and oneshots). **The quiet re-run: 3 of 3 green, cargo test 21.6 min.**
+- ⛔ **The M13 budget (the Saturator, line 60 %) is red only beside another session's heavy run**, on both legs: Windows passed at 72 s and failed at 86 s tonight; Linux failed beside Sourcerer's ci:local and passed quiet. The test already keeps each block's fastest of five passes. ⟨Windows `--only=cargo-test`, quiet, to confirm; if it is still over, the owner's call: raise the line, or make the Saturator cheaper.⟩ `wavelyne_app` died mid-run on Linux twice in five runs (11-15, tonight) with its cause lost; the next one will print it.
+- **What the CI work bought, measured (2026-11-22):** in the container the side lane ran 4.5 min of gates beside the main lane (45.9 min of gates in 41.4 min; 11-19's ran one after another, 38.7 = 38.7); the run was still longer, with 7 min more work (the `url` bump's rebuild: clippy +1.8 min, the test build and tests +3) and a peer's ci:local beside it from 21:55. ⚠ A clean before/after is the next full run of each leg on a quiet machine. Windows: `cargo test` alone, quiet, 25.8 min (28.9 on 11-18); the studio budget's hang is gone.
+- ✅ **Both legs green on the line** (00:48 and 01:16, 2026-11-23): Windows `--only=cargo-test` quiet 3 of 3 (the M13 budget passed), then clippy + cargo deny 2 of 2 (the two the `url` bump and the store fix `344d1286` had not reached). `344d1286`: the app crate's one test that wrote the process's environment checks the rule by value — the likeliest cause of `wavelyne_app`'s two Linux deaths.
+- **The Wavetable alone (2026-11-23):** run 1 died of the probe's own heap (`1997d2c7` fixed it); run 2 (04:16–07:50): 29 PASS / 11 FAIL — 0 late blocks in 599,800, every toggle, presets + Undo, no error. FAILs: an APP fault (voice-table bars and clip velocities ignored Home/End: `b1e54ad9`) and a PROBE fault (the rack band's nested devices ate ~135 of the 200 min: `5416e3ae`). For the app change, ci:local's typecheck, ESLint, Prettier green (08:08) and vitest green alone and quiet (08:22, 634 files, 7,845 tests, 2.6 min; red twice beside Sourcerer's screen filming and once unpinned on all 32 cores: timeouts in the sheets, the PDF book and face sweeps, never the changed code). Run 3 (08:25, the exe of 08:08) and run 4 (09:57): **0 wrong** through 1,480 and 1,438 controls — the Home/End fix holds; each stopped by hand once it was clear the effects rack's cards (each a whole module, with modulation routes of 75–280 choices) would again eat the 200 minutes: `915f0915`, then `a8d1571f` keep a card past the first to its frame (card 1 swept in full proves the wiring). Run 5 (12:54–16:35): **every one of the Wavetable's own features swept and read back** for the first time (36 PASS / 4 FAIL; 0 late blocks in 641,300). It found one more APP fault — a full rack's add stayed open and every pick was refused, in English: `d49f2923` closes it at the catalogue's `rackHolds` (16) and says why in 18 languages — and probe faults (`875ab907`: the oscillators' root and Curve Map points read as the device's; the add, the formula factory, morph and sort said in the spec, each held by its test, `9cce91a4` adding `formula.test.tsx`). Run 6 (17:18): the sweep finished inside its time; it showed a fresh Wavetable's racks are empty (runs 2–5's cards were the probe's own adds) and a routing's shaping had no ids, past depth 4 → `55cb66ef` (APP: ids) and `a20b55e0` (probe: the add walked twice, depth 6). **Run 7 (19:13–20:42) on the exe of 19:12: 39 PASS / 1 FAIL — the sweep PASSES (every control worked, 0 wrong), all 15 features, 496 toggles, 0 late blocks, a clean guard.** The 1 FAIL is a probe nit: 9 inventory controls on the probe's own transient second card (`probe_triage.md`). For those app changes, both legs green (2026-11-23 21:04–21:22): ci:local bindings, typecheck, ESLint, Prettier, vitest (vitest red once on a 5 s axe timeout → 30 s like its sibling, `b5eecd4a`; green alone); ci:linux the same five (bindings red on a fresh volume without the staged sandbox → `needs: ['hostproc']`, `a7074b2f`; green alone). `target:clean` done (49 GB → 866 MB: the release app and both signed installers kept for 676.6). ci:linux's typecheck, ESLint, Prettier green beside the probe (08:44); its vitest red twice on 5 s timeouts (Delay's whole-face reach, the PDF book: under 3 s alone), given 30 s each as `e6b44fdc` did (`321bb541`), then green alone (08:57, 632 files). **Both legs green for the app change.**
+- ⛔ **WHERE 676 STANDS (2026-11-23 21:30): every gate green on both legs, the release check done, `target:clean` done. WAITING FOR THE OWNER:** 676.6 the install (UAC; the installer is `.claude/worktrees/integration/target/release/bundle/nsis/Freally Wavelyne_0.20.0_x64-setup.exe`, built 19:12 with every fix); watching the intro's thumbs fix on it; 676.7 commit + push (`merge/m12-eq-dynamics`, `integrate/m12-14`); 676.8 the tag `v0.20.0`; pushing intro-kit `3930d85` (Freally Bugs); then 676.9 `release:local`, 676.11 close on paper, and closeouts 2 (TASK-994, `v0.20.1`) and 3 (TASK-969, `v0.20.2`), each after the previous tag. Open notes and the fixes still to make: the block just below.
+
+## ⛔ OPEN NOTES AND THE FIXES STILL TO MAKE (written 2026-11-23 late, at the owner's word: *"put the open notes and any other bug fixes that i need in the handoff for the next session"*)
+
+None of these blocks the `v0.20.0` tag: run 7's sweep passed with 0 wrong, and both legs are green. ⛔ **Do not land them on 676's line**: the installer built at 19:12 is the release check's proof, and any app edit trips the probe's stale-exe check until a rebuild. **Recommended: closeout 2's line** (TASK-994, `v0.20.1`, after the tag), each fix tested failing first. Then rebuild and run the Wavetable probe alone (`--only=devices.wavetable,perf.wavetable`, its own process, `--max-old-space-size=8192`, about 90 min) to prove all three.
+
+**A. Fixes to make**
+1. **APP: give the Wavetable's id-less option switches test ids.** This is the real cause of most of run 7's only FAIL. The note above wrongly put all 9 controls on the probe's second card; only the 4 colour swatches are there (fix 2). The log (`probe-m12-14-20261123-1912-wavetable.log:319`) names `radiogroup:Level#2`, `radiogroup:Direction#2`, `radiogroup:Applies to#2`, `radiogroup:Read the rows as#2`, and one more it cut off with `…`. A control with no id is keyed by role, name and count (`keyed()`, `scripts/probe-m12-14.mjs:1795`). Two copies on screen make the second `#2`, which no step works. The 5 `Segmented` controls with no `testId`:
+   - `src/components/devices/wavetable/Sources.tsx` › `SampleEdits`:
+     - Level (`wavetable.sample.normalise`, ~l.254) → `wt-osc${n}-normalise`
+     - Direction (~l.264) → `wt-osc${n}-direction`
+     - Their group already uses `wt-osc${n}-edits`, so the second oscillator's copies are the `#2`s. Fade in and Fade out have no ids either: give them `-fade-in` and `-fade-out` in the same pass.
+   - `src/components/devices/wavetable/TableEditor.tsx`:
+     - the harmonics tool's *Applies to* (~l.759) → `wt-editor-harmonics-over`
+     - the process tool's *Applies to* (~l.893) → `wt-editor-process-over`
+     - the picture's *Read the rows as* (~l.972) → `wt-editor-picture-read-as`
+     - The formula's *Applies to* already has `wt-editor-formula-over`. ⚠ Before choosing names, find out where `Read the rows as#2` comes from: there is only one per editor. If two oscillators' editors can be open at once (`Sources.tsx:572` opens one per oscillator), every `wt-editor-*` id needs the oscillator's number. Run with `PROBE_TRACE='Read the rows as'`, or check in vitest.
+   - The test goes in `wavetable.test.tsx` (each id present, for both oscillators), watched failing first. `55cb66ef` (the routing's shaping ids) is the model.
+2. **PROBE: the inventory honours the spec's skip for a radio group's members.** The 4 swatches `wt-card-master-2-colour-0…3` sit on the probe's own second card, which is added and then undone. `a20b55e0` leaves a card past the first to card 1's proof (`skipMatching`). The sweep works swatches through their group, though, and `inventoryVerdict` (`scripts/lib/probe-sweep.mjs:346`) counts a control as skipped only when the sweep reached it. So the members of a skipped group show as "never worked". The fix: before the verdict, check every seen key against `skipWhy` (`skipMatching` included), the same way the sweep checks the ones it reaches, so these are counted as skipped, with the reason given. The test goes in `scripts/probe-sweep.test.mjs` first: a skipped group's members count as said, not untouched.
+3. **OPEN, NOT REPRODUCED: run 6's clip cell `wt-clip-cell-50-15`.** Pressed once it went on. A second press left it on, drawn as held (gray) rather than green. The second press's edit got an answer, but nothing moved. That is 1 of 485 cells. Runs 3–5 and 7 pressed the whole grid with 0 wrong, and run 7 did not see it again (`probe_triage.md` › Run 6). The likeliest cause is a race between the second press's edit and the patch's re-read. Next steps:
+   - write a vitest that presses a cell twice before the delayed re-read answers. If it goes red, fix it where the clip grid keeps its state (a stale re-read must not undo a newer press);
+   - ask why a held cell is `aria-pressed` while drawn gray. The fleet's toggle rule makes every pressed toggle green, so either a held cell isn't a toggle state, or it is drawn wrong.
+
+**B. To watch (no code now)**
+4. **The M13 budget** (the Saturator, line 60 %): red only beside another session's heavy run; it passed quiet on both legs (Windows 2026-11-23 00:21, Linux 2026-11-22 22:47; line 17's ⟨…⟩ above is answered). If it goes red on a quiet machine, it's the owner's call: raise the line, or make the Saturator cheaper. Ask the peers for a quiet window before any `cargo test` whose benches read the clock.
+5. **`wavelyne_app`'s deaths on Linux** (2 in 5 runs, 11-15 and 11-22, cause lost): the likeliest cause was fixed by `344d1286` (a test that wrote the process's environment beside ALSA's `getenv`). That isn't proven, but a death now prints its cause (`5eae3052`). If one recurs, read the cause before anything else.
+6. **What the CI speed-up bought:** a clean before/after needs the next full run of each leg on a quiet machine. Take it at closeout 2's full runs, against the full runs of 2026-11-22:
+   - ci:local: 92.1 min, but that run started from a cold target and lost 10 minutes to a hang;
+   - ci:linux: 44.8 min, with a peer running beside it.
+
+**C. The owner's decisions still open** (each written under its task in the live roadmap, `docs/product-roadmap.md`)
+- **TASK-679G:** the meters through WebView2's shared buffer. This adds a new `unsafe` site and a path only Windows has.
+- **TASK-679C:**
+  - his yes on the three look samples;
+  - when a choice is a segmented switch and when a dropdown (row 51, `SEGMENT_ROOM`).
+- **TASK-679F:** whether the Wavetable's factory tables are built only once a patch chooses one. Building them all at once takes 55 MB, and the change needs the table selector off the audio thread.
+- **TASK-679N, seen but not changed:** the EULA's three header lines run into one paragraph. The fix goes in `EULA.md` (a hard break, which changes its `versionHash`) or in the kit for every app.
+- **Carried from 2026-11-19, check whether still open:**
+  - MIDI Master bumps its version at its `v1.0.0`, so the bundled pin can move off `v1.0.0RC`.
+  - The 2.7 GB scratch clone `C:\Users\miken\AppData\Local\Temp\claude\0f2b0cbf8e556928\6553a552-34b8-41d7-8bb3-77c29459016d\scratchpad\mm` is his to delete; the safety check refused it.
+
+**D. Paperwork 676 still owes (676.11)**
+- `Live-To-Do.md` has no *TEST THESE FIRST — `v0.20.0`* block yet; the newest is `v0.17.0`'s. Write it from the roadmap's M12–M14 rows: what needs him at the top, what CDP proved ticked with the spec named.
+- `private/session-2026-11-19/closeout/done_676.md`: fill in the ⟨…⟩ (676.6 installed, the release check's Delay/Saturator/Wavetable totals, 676.7–676.11).
+
+**E. Branches, for 676.7 (checked 2026-11-23 late)**
+- `integrate/m12-14`: `a7074b2f`, **51 commits ahead of origin**.
+- `merge/m12-eq-dynamics` (the main checkout, `fffa3637`):
+  - it has no branch on origin yet;
+  - it is an ancestor of `integrate/m12-14`, 571 commits behind, so it fast-forwards.
+- `phase/m14-2-stage-families` (`89838949`): 53 commits behind `integrate/m12-14`. It gets them by merge at closeout 3; `coverage.json` conflicts take the union by id.
+- Freally Bugs `main`: 1 ahead (`3930d85`, the intro kit's hands).
+- The main checkout's `src/reticle-dev.ts` (modified), `.claude/CLAUDE.md` and `.claude/src/` (untracked) are not this session's. Leave them.
+
+---
+# ⛔⛔⛔ NEXT SESSION, FIRST — TASK-676'S RELEASE CHECK, MID-RUN (2026-11-19)
+
+**Read first:** `private/session-2026-11-19/handoff-676-release-check.md` › START HERE. Two app faults found and fixed today (`0a1d3155`, `3d87bbb4`); `target` was cleaned at the owner's word, so rebuild the release app first, then the stopped Delay/Saturator/Stutter run, the Wavetable, ci:local + ci:linux, and the rest of closeout 1. `integrate/m12-14` is 22 commits ahead of origin (not pushed).
+
+---
+# ⛔⛔⛔ NEXT SESSION, FIRST — PHASE M14.2 IN PROGRESS: THE STAGE'S OTHER FAMILIES AND THE SYNTH (2026-11-18)
+
+**Read first:** `private/session-2026-11-18/handoff-m14-2.md` › START HERE. The owner's order: Phase M14.2's building (every acoustic instrument + a synth keyboard on the stage, Blender models, hands, three views; a 150-Day course per family), then M12–M14's open tasks, then the three closeouts, each its own (TASK-676 `v0.20.0`, TASK-994 `v0.20.1`, TASK-969 `v0.20.2`). Branch `phase/m14-2-stage-families` in `.claude/worktrees/integration`.
+
+---
+# ⛔⛔⛔ NEXT SESSION, FIRST — PHASES M12–M14 MID-CLOSEOUT, THE OWNER'S LOOK DECISION WAITING (2026-11-15)
+
+> ⛔⛔ **EVERY SESSION FROM NOW ON — MAIN WINDOW FIRST** (the owner, 2026-11-15): *"only use an agent if it is 100% necessary for any and all tasks, other than that always code in the main window and test in the main window if it is not 100% needed to complete a task"*. Build, test, bench, review and fix in the main window, one task at a time, the handoff updated after each.
+
+**Read first:** `private/session-2026-11-14/handoff-m12-14-overnight.md` — ⛔ start at its **START HERE — 2026-11-15 ~18:30** block: step 0 recreates the task list from `private/session-2026-11-14/task-list-2026-11-15.md` (the owner's word), then ⛔ ci:linux FIRST (never run on this tree yet), then the gates-phase tasks, the one merge and the rest of TASK-676. Every Windows gate is green; 0.20.0 is built, signed and installed.
+
+- **Branches:** `integrate/m12-14` holds the merged work; `merge/m12-eq-dynamics` is the phase branch (local commits since 1c9c6b5b, not pushed); `look/samples` is HELD for his yes.
+- **Queue:** `private/session-2026-11-14/carried-scratchpad/integrator-brief-and-queue.md`; reports in `…/carried-scratchpad/reports/`.
+- **Tag:** `v0.20.0` not yet; the closeout (676.1–676.11) is still ahead.
+
+---
+# ⛔⛔⛔ NEXT SESSION, FIRST — PHASE M11 CLOSED, PHASE M12 NEXT (2026-11-12)
+
+**Read first:** `private/session-2026-11-12/handoff-m11-closeout.md` (where M11 left everything, what is open for the owner, the traps, and the carries to M12). Then `docs/product-roadmap.md` › *⛔⛔⛔ THE MERGE*, *⛔⛔ THE FLAGSHIP STANDARD* and PART M › Phase M12's phase prompt: TASK-620's questions first.
+
+- **Phase M11 (the flagship standard and the low-end pair, `v0.17.0`) is closed** (TASK-614): `e67a7e84` on `merge/m11-flagship-pair` (179 files) and the tag `v0.17.0` (`c1d8cb8b`), both pushed, on 2026-11-12. No workflow ran.
+- **What it brought:**
+  - **The flagship standard's machinery**, which every later flagship phase uses: the register, counted and private (`check-flagship-register.mjs`); the clean-room gate (`check-clean-room.mjs`, `data/clean-room-denylist.json`, `the_clean_room.rs`); the preset gate (`wavelyne-dsp/src/factory/`, `the_preset_gate.rs`: every factory preset rendered over a phrase and held to its bounds).
+  - **Wavelyne Sub** (TASK-605–607): Sub 1, the tracking sub (Align); Sub 2, the band sub (Best, Balanced, Light, an octave and two down); Tone (Tube, Tape, Transistor, Rectifier, with oversampling); Steady; the range; the readings. 50 factory presets.
+  - **Wavelyne Width** (TASK-608–609): the bands and the mono-safe width (the shared `Shifter`, `wavelyne-dsp/src/shift.rs`), Strength, monitoring (Side, Mid), the level and the scopes. 50 factory presets.
+  - **The pair** (TASK-610): one shared crossover, linked on one track or across two by name (`wavelyne-app/src/pair.rs`; `pair::follow` in `commit()`); *Insert the pair* from the File Explorer; 12 pair presets; a clone or a recalled chain relinks to its own Sub.
+  - **The carried four:** the device labels in nl, ar, uk and ru read again (TASK-615); the getting-started screenshot (TASK-616); **the phone's *Generate*** (TASK-617: the sidecar's `/door` and `/generate` behind the token, the app's `watch_door` and `press`; it waits on MIDI Master's door); **per-note expression for hosted plugins** (TASK-618: CLAP note expressions, VST 3 note expression and poly pressure, one per-strike note id table, `wavelyne-host/src/noteids.rs`).
+  - The roster: **85 built of 91**.
+- **The closeout:**
+  - **614.1** `/simplify`: four reviewers, five fixers; the pair's coupling moved into `commit()`.
+  - **614.2** `/code-review` + `/security-review`: ten findings and the gate suite's red, each fixed red-first; security: nothing at the bar.
+  - **614.4** `ci:local -- --slow`: 34 gates green, 0 red, 3 skipped (the old Playwright three); the device budget benches now run ALONE after the lanes.
+  - **614.5** `ci:linux`: 30 green, 7 skipped by design, 11.4 min. Its first run found a real race, fixed red-first: Learn's Esc listener (`PadController`) went up a task after the ask showed.
+  - **614.5a:** 12 features added to `coverage.json`, now 551 in 38 areas. The leg itself is SKIPPED until Phase MR.
+  - **The release window over CDP (`scripts/probe-m11.mjs`): all PASS.** It found two bugs, each fixed red-first: *Insert the pair* sat on rows that never show; it asked for a place ahead of the track's instrument.
+- **`release:local`** (2026-11-12, 10:39–11:13): NSIS `Freally Wavelyne_0.17.0_x64-setup.exe` (SHA-256 `181EF9FD…99C4241F`) and the MSI (`5AD7FDD4…93C8D74A`), each with its `.sig`. `target:clean`: 53 GB down to 1.4 GB, the 0.17.0 app and installers kept.
+- **The site is published** on the owner's TASK-600 (h): Freally Bugs `f3261b4`, pages `fbcee75`, 65 files, all Wavelyne's; the ladder shows `v0.17.0`–`v0.24.0`. No downloads.
+- **614.6, installed** (2026-11-12, 13:39–13:42, the owner at the keyboard): the NSIS installer above, interactive, over the per-machine 0.16.0, exit code 0. Apps lists one Wavelyne, `0.17.0`; the desktop shortcut is on the Public Desktop and points at the Program Files exe. An earlier try of his own showed an error (not captured); this one showed none. **TASK-614 is closed.**
+- ⛔ **Open for the owner** (`Live-To-Do.md` › *TEST THESE FIRST — `v0.17.0`*): the factory preset counts against the references (provisional, 50 each); Sub and Width by ear; Tone's Amount on a slow turn; the two faces' spacing; per-note expression in a plugin that reads it. Still open from before: TASK-437L/437M, `probe-m7`, TASK-424.
+- ⛔ **Waiting on MIDI Master's session:** the door (*Generate* in *Freally Door v1*). Its roadmap holds it, waiting on the owner's word.
+- **New for M12, the owner's (2026-11-12): TASK-638, the performance meter in the titlebar**, left of the panel buttons: the audio thread's load (`BlockLoad`, measured but shown nowhere yet), Wavelyne's CPU and RAM against the machine's totals, and a detail popover (per process, per thread, the heaviest tracks, 60 s graphs). It's written into Phase M12 before the closeout. **He approved the layout as drawn** (`48 kHz · 256 │ Audio 3 % ▮▯▯▯ │ CPU 6 % / 31 % ▮▮▯▯ │ RAM 1.4 / 9.8 of 16 GB ▮▮▮▯ │ ▾`, Live 12's control bar made more detailed), so TASK-620 asks only whether the per-track timing goes in.
+- **Carried to M12:** MIDI Master's `synth/` fixes (nine, from its RC review: its `93b18597`, local, arriving in `shared-v28` at its closeout), re-imported from that tag (`the_synth_is_not_forked` checks the copy); Stance and Width share one width algorithm (TASK-633, the owner's answer to TASK-600); device automation lanes, when played to stock devices, must carry a linked Sub's crossover to its Width (`pair::follow`).
+- Heavy runs stay on half the CPU at below-normal priority; fail fast; no report until every task is done.
+- ⛔ **The machine is busy at M12's start (2026-11-12, from about 13:30):** MIDI Master's session (`freally-midi-master-72`) is running its closeout. First a full `ci:local` (60–90 min, one of the two CI slots), then its `ci:linux` in Docker, which it will announce before the container starts. M12 opens with TASK-620's questions and the plan (TASK-621), which need no heavy work, so do those first. Before any cargo build, CI run or release build: `ci-slots.ps1`, `ListAgents`, and a message to MIDI Master to agree who goes first (memory `shared-machine-heavy-work`). Ask it for a quiet window before any cargo test whose benches read the clock.
+
+---
+
+# (RECORD, 2026-11-10) PHASES M7 TO M10 CLOSED, PHASE M11 NEXT
+
+**Read first:** `private/session-2026-11-10/handoff-m7-m10-closeout.md` (where M7–M10 left everything, what is open for the owner, the traps, and the carries to M11). Then `docs/product-roadmap.md` › *⛔⛔⛔ THE MERGE*, *⛔⛔ THE FLAGSHIP STANDARD* and PART M › Phase M11's phase prompt: TASK-600's questions first.
+
+- **Phases M7, M8, M9 and M10 are closed under one closeout** (TASK-488, the owner's *"do all of these waves together"*): `c8db7456` on `merge/m7-mixsir` (915 files) and the tag `v0.16.0` (`4be91ef2`), both pushed, on 2026-11-10. `v0.13.0`, `v0.14.0` and `v0.15.0` are marked done with no tag, as `v0.11.0` was. The site is published on the owner's word: Freally Bugs `fc421aa`, the public pages `91c4f8d`, 62 files, all Wavelyne's. No downloads.
+- **What the four phases brought:**
+  - **MixSir is wired and shipped** (TASK-437): *Send to my phone* in the Room panel spawns `wavelyne-mixsir` (in `externalBin`), renders the mix and a stem per track with clips, and shows the QR (`qrcode`; `rqrr` decodes it in a test). The phone's page loads every part, mixes (gain, pan, mute, solo), saves a part as WAV or MP3, and plays the mix as Opus at the desk. ⚠ The phone's *Generate* is carried (TASK-437N): the note for MIDI Master's session is `private/session-2026-11-04/for-midi-master-mixsir-door.md`.
+  - **THE LAYOUT PASS** (TASK-437A–437K): direction C, Hardware Modern (`design-system/freally-wavelyne/MASTER.md`), the kit's components in `src/components/kit/`, every panel laid out with one main key; the piano roll's room, its three tools always, the snap grid; the Lessons panel's journey track; the stage's several parts and the uncrossed hands.
+  - **The arrangement and the piano roll at FL Studio's bar** (TASK-437O–437T): pattern painting and the picker, the zoom bar, the tool letters (P B D T S C V Y, scoped to the arrangement), every gap of both parity tables built, several arrangements, the clip launcher with scenes, follow actions and the performance recorded; release velocity, slide and glide-in notes and per-note Mod X/Y heard where an instrument takes them.
+  - **Device wave 1** (TASK-441–450): the low-end core, Wavelyne Kick Carve, Wavelyne Bass Unison, Kick and Bass Match in the explorer, Wavelyne Groove (forty feels) and Wavelyne Groove Kit, Wavelyne Chord Trigger, Wavelyne Glide.
+  - **Device wave 2** (TASK-461–470): Wavelyne Siren, Wavelyne Dispersion Delay, Wavelyne Grain Layers, Wavelyne Storm — all four within the CPU line, nothing allocated.
+  - **Wave 3** (TASK-481–486): Wavelyne Retro Record (memory only until saved, the indicator, the wipe, never in a bounce; the hotkey and tray opt-in) and the explorer's Find Similar (its index `find-similar.index`, the synthesized corpus kept out of git).
+  - The roster: **83 built of 89** (`the_public_claims_match_the_roster.rs`).
+- **The closeout:**
+  - **488.1** `/simplify`, in nine slices; no sound and no figure moved.
+  - **488.2** `/code-review` + `/security-review`: 81 findings in nine slices, then cross fixes C1–C14 and a verify pass. Every one was fixed with a test watched failing first.
+  - **488.4** `ci:local -- --slow`: 32 gates green, 0 red, 3 skipped (the old Playwright three); the full run took 40.1 min.
+  - **488.5** `ci:linux`: 28 gates green, 7 skipped by design in the container.
+  - **488.5a:** 78 features added to `e2e/app/coverage.json`, now 539 in 38 areas. The leg itself is SKIPPED until Phase MR.
+  - **The release window over CDP (`probe-m7`):** put off with TASK-437L, on the owner's word (2026-11-09).
+  - **His three finds on the release build**, each fixed red-first and rebuilt (488.9): the Lessons clocks strip wraps instead of overlapping; the wheel over the zoom bar zooms; the bar's left end holds, so from bar 1 it stays on bar 1. Each leg's CI ran green on the gates they touch.
+  - On 2026-11-10, Windows Defender's definitions quarantined the CI's scratch installer, a false positive. The owner excluded the repo and `%TEMP%\wavelyne-*`; memory `defender-exclusions`.
+- ✅ **488.6, the install, is done** (2026-11-10, 22:56, on his word): 0.16.0 per-machine over 0.12.0. Apps lists one Wavelyne, and the desktop shortcut points at the Program Files exe. The NSIS installer's SHA-256 is `A0EFABCB…01A9D87F`.
+- ⛔ **Open for the owner** (`Live-To-Do.md` › *TEST THESE FIRST — `v0.16.0`*):
+  - **TASK-437L, his judgment of the layout pass**, put off on 2026-11-09 (*"i will do them some other time"*), with `probe-m7`; then TASK-437M, the pass offered to the fleet, after his OK;
+  - the review's questions, listed in that block;
+  - MixSir with a real phone, and whether the mix strip should be a master fader over the parts (R7-8 made the mix and the parts never play together); the forty feels by ear (each `reviewed = false`); Retro Record with a real input, its hotkey, tray and a real pedal; the foot-switch's default (Off, not CC 64); the Grain Cap and the baseline target's software `mul_add` (build for FMA, keep 64, or choose at run time); and still **TASK-424**, the busiest studio's budget.
+- **Carried, each with its home:** the phone's *Generate* (TASK-437N, a door into the hosted plugin); release velocity for the shared synth's instruments (`SynthEngine::note_off` takes none — MIDI Master's API); per-note expression for hosted plugins (`wavelyne_host::Event` carries none); editable ghosts (B5-1, on purpose) and a scripting host (the owner's call); a switch of several arrangements in a room, at the RC mark.
+- Heavy runs stay on half the CPU at below-normal priority; fail fast; no report until every task is done.
+
+---
+
+# (RECORD, 2026-11-04) PHASES M5 AND M6 CLOSED, PHASE M7 NEXT
+
+**Read first:** `private/session-2026-11-04/handoff-m5m6-closeout.md` (where M5 and M6 left everything, what is open for the owner, the traps, and the carries to M7). Then `docs/product-roadmap.md` › *⛔⛔⛔ THE MERGE* and PART M › Phase M7's phase prompt: TASK-430's questions first, then TASK-430A.
+
+- **Phases M5 (Lessons) and M6 (The studio's own) are closed under one closeout:** `fc71ba35` on `merge/m5-lessons` and the tag `v0.12.0` (no `v0.11.0`), both pushed; the site is published (no downloads).
+- ✅ **Its install (425.6) is done** (2026-11-04, 15:29, on his word): 0.12.0 per-machine over 0.10.0, one Wavelyne in Apps, the desktop shortcut on the Program Files exe. The plugins already in `Common Files` were kept (`keep-unknown`): MIDI Master's and Flipcopy's are his own builds, not the lock's.
+- ⛔ **TASK-424 is open, for the owner**: the busiest studio's audio-thread line (25 % of a block) reads about 100–112 %, and every remedy left changes the sound.
+- Heavy runs stay on half the CPU at below-normal priority; fail fast; no report until every task is done.
+
+---
+
+# ⛔⛔⛔ PHASE M4 CLOSED, PHASE M5 NEXT (2026-11-03)
+
+**Read first:** `private/session-2026-11-03/handoff-m4-closeout.md` (where M4 left everything, the owner's standing choices of that night, the traps, and the carries to M5). Then `docs/product-roadmap.md` › *⛔⛔⛔ THE MERGE* and PART M › Phase M5's phase prompt: TASK-400's questions first.
+
+- **Phase M4 (Sheets, `v0.10.0`) is closed:** `c74d0f13` on `merge/m4-sheets` and the tag `v0.10.0`, both pushed; the site is published (no downloads).
+- ✅ **Its install (398.6) is done** (2026-11-03, on his word): 0.10.0 per-machine over 0.9.0, one Wavelyne in Apps, the desktop shortcut on the Program Files exe.
+- ⛔ **Heavy runs go on half the CPU at below-normal priority** (the owner, 2026-11-03), memory `half-cpu-for-heavy-runs`. **Fail fast:** a whole run, each gate watched; on a red, fix and run again.
+- Phase M3's own handoff is `private/session-2026-10-31/handoff-m3-closeout.md`. The sections below are the record of M0–M2.
+
+---
+
+# ⛔⛔⛔ NEXT SESSION, FIRST — THE MERGE: PHASE M2 CLOSED, PHASE M3 NEXT (2026-10-30)
+
+**Read first:** `docs/product-roadmap.md` › *⛔⛔⛔ THE MERGE*, then PART M › Phase M3 (its phase prompt). The sections below this one are the record of M0–M2.
+
+**Where it stands:**
+- **Phase M2 is closed:** `a643513c` on `merge/m2-bundled-plugins`, pushed, and the annotated tag **`v0.8.0`** (`8c9f9ed8`), pushed. No workflow runs on a push or a tag. Nothing is published, and there are no downloads.
+- ⏳ **369.6, the per-machine install, waits for the owner's UAC** (his answer, 2026-10-30: *go on; the install waits*).
+  - The installer: `target/release/bundle/nsis/Freally Wavelyne_0.8.0_x64-setup.exe`, SHA-256 `5A4709E2…B304F8`. The MSI beside it is `D91D142A…A64D086`. Both are signed, each with its `.sig`.
+  - Remove the per-user `0.7.0` first (`AppData\Local\Freally Wavelyne`), then run the installer: one UAC prompt.
+  - Check afterwards: Program Files and Common Files `\VST3` and `\CLAP`, a newer plugin kept, and an uninstall that leaves the three.
+- **What M2 brought:** MIDI Master, Flipcopy and Takelight ship in the installer, pinned by hash (`bundled-plugins.lock`), as stock plugins in the browser, with a seven-step walkthrough. Also:
+  - a Song Mode song dropped whole;
+  - exports that carry hosted plugins;
+  - a sidechain into a hosted plugin;
+  - Import as parts;
+  - the hit-readiness grade;
+  - drags out;
+  - every factory preset variant, and a preset's own vibrato kept.
+- **The review (369.2):** 44 findings in five slices, none critical. Every one was fixed with a test watched red first, and then a second review checked the fixes and found regressions, fixed the same way. The roadmap's 369.2 holds the headlines.
+- **Left red by the session before:** two mixer loop tests, a channel-pairing test, and the bundled-version test, all written red at its own start of 369.2 and never fixed. All four are green now.
+- **CI at the close:** `ci:local --slow` 29 of 33 green in 32.2 min (Prettier red, re-run alone green); `ci:linux` 27 of 33 green, 0 red, in 18.1 min, peak 5.36 GiB of 7 GB.
+- **The release window:** `node scripts/probe-m2.mjs <out>` passed 29 of 29 in both themes. It found two defects, both fixed: the Plugins place showed no names, and the walkthrough drew no ring on a control cut off by a short Editor panel. `scripts/lib/probe-window.mjs` holds the shared probe helpers for the next probe.
+- **The docs site is live from `merge/m2-bundled-plugins`** (owner, 2026-10-30): the merged ladder and the 0.8.0 changelog in 18 languages. Freally Bugs' `publish.py` names the branch (`44ef88c`). ⚠ Each later rung moves it to its own branch.
+
+**Carried, each with its home:**
+- **TASK-387A (M3):** MIDI Master's preset carrier (was TASK-361D/361E). MIDI Master's session has not answered the asks at the top of its roadmap.
+- **TASK-384A (M3):** tracks across cores.
+- ⚠ **Engine trade-off, written in `graph.rs`:** a track that plays its own notes into an instrument that also emits notes publishes the emitted notes a block late. Delaying the passed notes would lose note-offs across plan rebuilds.
+- ⚠ **Installer edge, written in `bundled-plugins.mjs`:** an NSIS upgrade, then the plugin removed, then the same MSI repaired leaves the NSIS build's notices until the next NSIS run.
+- ⚠ **The machine:** an earlier one-off MSI experiment probably left two harmless Windows Installer component registrations (explicit GUIDs ending `…A1` and `…A3`, `Permanent`), and removing them needs elevation. The vitest MSI tests now install, repair and uninstall a per-user test MSI on every Windows `ci:local`, leaving nothing.
+
+**The other sessions:** none running. The CI-slot rule stands (at most two runs, Wavelyne and MIDI Master sharing one slot).
+
+**Next: Phase M3, *The stage*** (`v0.9.0`, on a new `merge/m3-stage` cut from `merge/m2-bundled-plugins`). TASK-370 is answered (all instruments in M3, measure and keep the better, PACK stays). Work from TASK-371 in order, closing with TASK-387, every closeout step its own. Step 5a adds M3's features to `coverage.json`; the leg itself is SKIPPED until Phase MR.
+
+---
+
+# (RECORD, 2026-10-28) THE MERGE: PHASE M1 CLOSED, PHASE M2 NEXT
+
+**Read first:** `docs/product-roadmap.md` › *⛔⛔⛔ THE MERGE*, then PART M › Phase M2 (its phase prompt). The sections below this one are the record of M0 and M1.
+
+**Where it stands:**
+- **Phase M1 is closed:** `161ed87` on `merge/m1-one-engine`, pushed, and the annotated tag **`v0.7.0`** (`df1c5b5c`) pushed. No workflow runs on a push or a tag (both are `workflow_dispatch` only). Nothing is published, and there are no downloads.
+- **One library.** The vendored `synth/` and `factory/` are gone. `synth`, `freally-library`, `engine` and `freally-extract` come from MIDI Master's repository at **`shared-v25`** (`ff51db15`). All 4,983 factory renders are identical (`the_factory_sounds_the_same.rs`). `deny.toml` allows exactly that repository, by tag.
+- **Handscore's pure crates are in:** `crates/wavelyne-score` (no generator, no roster), `crates/wavelyne-amp` and `crates/wavelyne-studio`, plus `tools/drumsynth` and `tools/listensynth`.
+- **Tauri 2.12** (owner's word, for eight cargo-deny advisories). `cargo deny` (bans, licences, sources) now runs in every `ci:local`.
+- **Installed on the owner's machine:** Wavelyne `0.7.0` (NSIS, per user, `AppData\Local\Freally Wavelyne`). No older copy was installed.
+- **CI at the close:** `ci:local --slow` 29 of 32 green in 23.9 min; `ci:linux` 26 of 32 green, 0 red, in 18.3 min, peak 5.65 GiB of 7 GB. The skips are the three old Playwright gates (off for good); WASM parity, which runs only with `--slow`; and cargo-deny's two, which `ci:local` runs.
+- **The release window, over CDP:** `node scripts/probe-m1.mjs <out>` passed 32 of 32. It covered Convert to MIDI and Render to audio by mouse, the cursor, the toggles, About and the guard.
+- **The signed installers** (`release:local`) are in `target\release\bundle\`, each with its `.sig`, kept on this machine: NSIS `Freally Wavelyne_0.7.0_x64-setup.exe` 213.5 MB, SHA-256 `51DD4C672C2FBC73CB85477C3DCF19CB6B140B7C221760A5F6228A68FB99A7F8`; MSI `Freally Wavelyne_0.7.0_x64_en-US.msi` 242.0 MB, SHA-256 `32D4F75992315B793F67879AF752319EB1A8FBDBEE969E9F2FB6CEA4D043FB0F`. `target/` was cleaned to them and the release app (`target:clean`).
+
+**Carried out of M1, each with its home:**
+- **TASK-368A (M2):** a clip revision in the seam. Until then, peer ops reach the clip read through the coalesced `projectChanged`.
+- **`freally-encode`, `-drag` and `-report` (M2):** they come in with the seams (owner, 2026-10-28).
+- **TASK-384A (M3):** spreading tracks across cores. The busiest project (24 instruments) runs at 137 % of the block on average, swap or no swap.
+- **For M3:** under a harsher edit, the hand plan's look-ahead reached back more than a bar in 2 of 10 songs.
+- **For M5:**
+  - a song's drums play the 808;
+  - about 1,000 lesson steps naming a style are unresolved;
+  - the guard that lesson text names no roster artist left with the roster.
+- **Linux factory goldens are not recorded yet.** The render-hash test is *ignored* off Windows, never a silent pass, until they are blessed.
+- **The splash turns pointer events off except on its logo**, so the ring may not move over the rest of it. This is a `Live-To-Do.md` owner check.
+
+**The owner's checks for `0.7.0`** are in `Live-To-Do.md`: the cursor, the splash, undo, the toggles, Convert to MIDI and About.
+
+**The other sessions:** MIDI Master's (`freally-midi-master-c6`) and Takelight's (`freally-takelight-5f`) were closed by the end of M1. The CI-slot rule still stands: at most two runs, Wavelyne and MIDI Master share one slot, and the sessions message each other before and after each run.
+
+**Next: Phase M2, *MIDI Master, Flipcopy and Takelight in the box*** (`v0.8.0`, a new branch `merge/m2-bundled-plugins` cut from `merge/m1-one-engine`):
+1. Ask TASK-350's two open questions first: the tutorial's form, and what MIDI Master's whole-song drag carries.
+2. Send TASK-361E's, TASK-361F's and TASK-361H's asks to MIDI Master's, Flipcopy's and Takelight's sessions. A session that isn't running gets a note in the owner's hands.
+3. Then work from TASK-351 in order, closing with TASK-369, every closeout step its own. Step 5a adds M2's features to `coverage.json`; the leg itself is SKIPPED until Phase MR.
+
+---
+
+# (RECORD, 2026-10-28) THE MERGE: PHASE M0 CLOSED, PHASE M1 NEXT
+
+**Read first:** `docs/product-roadmap.md` › *⛔⛔⛔ THE MERGE* (every answer table, the testing one included), then PART M › Phase M1. The section below this one (2026-10-27) is the record of M0's start.
+
+**Where it stands:**
+- **Phase M0 (the plan) is closed on paper.** The PRD, the vision and the GTM are rewritten for the merged DAW (TASK-305). Each PART M phase cites its FRs: FR-066 to FR-160.
+- **The ladder moved on both sides** (TASK-306). It now runs `v0.7.0` … `v0.16.0`, then `v1.0.0-beta`, `v1.0.0-rc` and `v1.0.0`, in the roadmap, `ladder.json`, `CHANGELOG.md` and the site, in 18 languages. The site is not published.
+- **`scripts/lib/version.mjs` takes the fleet's spelling.** It refuses the shelved `v1.0.0RC` / `v2.0.0b` by name, and its copy in the bundle (`src/lib/version.ts`) moved with it.
+- **The branch:** `merge/m0-plan` (cut from `rc/1.0.0`), committed as `1a822f4` and pushed. `ci:local` and `ci:linux` were both 23 of 23 green. M1 goes on `merge/m1-one-engine`, cut from it.
+- **TASK-312 waits for `shared-v25`.** The owner's answer (2026-10-28): MIDI Master merges its shared tags v16–v24 into its `v1` line, because Wavelyne's vendored synth is `v1`'s `88965f0a`, which `shared-v24` lacks. Its session was told and will message when the tag is cut.
+- **The three old Playwright gates stay off for good** (the owner, 2026-10-28). The `coverage.json` app leg is this app's Playwright testing.
+
+**⛔⛔ The testing, the owner's answers of 2026-10-28** (the roadmap's *THE WEBKIT LEG › Freally Wavelyne: three times*; memory `app-leg-after-v1-features`):
+- His *"configure.json Playwright tests"* are **Freally Handscore's app leg**: `npm run test:e2e:app`, Playwright over CDP on the release app, one spec per feature of `e2e/app/coverage.json`.
+- **It is built after `v1.0.0`'s features**, in Phase MR: TASK-320–335, moved there from M1. It runs in full at **`v1.0.0`, `v2.0.0` and `v3.0.0`**, and the WebKit leg runs at the same three.
+- **Every closeout still adds its phase's features to `coverage.json`.** The list is started in M1 by TASK-319A, with `check-app-coverage.mjs` holding its shape. Step 5a of every closeout before MR does that and says the run is SKIPPED.
+- Until MR, a user-facing task is proven by its own tests plus a drive of the release window over CDP, never on a Reticle green alone.
+
+**⛔ CI slots, agreed 2026-10-28 on the owner's word:** at most two CI runs at once, from different projects. Wavelyne, Freally MIDI Master (`freally-midi-master-c6`) and Freally Takelight (`freally-takelight-5f`) each check `ci-slots.ps1` and message the other two at the start and finish of every `ci:local`, `ci:linux` and app leg, with its expected minutes. On that day Wavelyne's `ci:local` took about 15 min and `ci:linux` about 15–20.
+
+**For Phase M1, from MIDI Master's session (2026-10-28):**
+- **Pin `shared-v24`.** `shared/v25` touches only the plugin's webview adapter.
+- `freally-library` has no `instruments` feature (its one feature is `fs`), and it links `engine` unconditionally. Wavelyne links `engine` as a library, which Handscore's core needs anyway, and calls no generation.
+- **Do not cut a shared tag in MIDI Master's repo for now:** it is mid-change. Message its session for a crate change.
+
+**Notes in the owner's hands** (TASK-308): `private/merge-notes-for-sessions-2026-10-28.md` carries Flipcopy's and Unloop's (no session was running). Takelight's was sent by message.
+
+**Next:** Phase M1 on `merge/m1-one-engine`. TASK-310's questions are answered by the MIDI Master notes above. Then TASK-311 onward in order, closing with TASK-344, every closeout step its own.
+
+---
+
+# (RECORD, 2026-10-27) NEXT SESSION, FIRST — THE MERGE: PART M, PHASE M0 (2026-10-27)
+
+**Freally Handscore and the fleet's music plugins Flipcopy, Takelight and Unloop merge into *Freally Wavelyne*** — one free standalone DAW, built in this repo on this engine (the owner, 2026-10-27; Handscore's roadmap instructions 159–165). ⛔ **Freally MIDI Master does not:** it stays a generation plugin that Wavelyne hosts (the owner's answers below). The plan: `Freally Handscore/docs/handoff-merge-plan.md` (private; § START HERE). This session's owner instruction, 2026-10-27: *"create all new tasks for everything including the closeout"*.
+
+**Where it stands:** `docs/product-roadmap.md` carries it all, nothing in the code has changed.
+- *⛔⛔⛔ THE MERGE* at the top: the owner's words, the decisions, the five rules the merge put to him (TASK-300, answered below), and his answers.
+- **PART M** (after Phase 13, before Part II): 15 phases, M0 → M10, MB (beta), MR (RC), MV (`v1.0.0`) and ME (the move finished), 203 tasks. Every phase starts with a questions-first task. Every closeout is the Definition of Done with each step its own checkbox, step 5a included (the whole app leg, now added to THE DEFINITION OF DONE).
+- **Phase 12's `v1.0.0RC` is shelved** (tag kept, never published). Its open tasks and Phase 10.6's are marked *MOVED by the merge* where they stand; TASK-303 has the table. The WebKit leg and THE RC MARK now run at the merged RC (Phase MR).
+
+✅ **The owner answered on 2026-10-27; the table is at the top of the roadmap.**
+- **Confirmed:** notation comes in; everything is free (no Polar); the freeze is lifted; the RC's testing moves to the merged RC.
+- **The generators (settled 2026-10-28):** **no generator is built into Wavelyne**, Handscore's included. **MIDI Master stays a free product and ships inside Wavelyne's installer** as its generators and song tool. It is installed for every DAW. Song Mode stays in MIDI Master and its songs are dragged in. Its repo is kept and its crates are pinned by tag for good. Wavelyne syncs no dataset.
+- **Which MIDI Master:** Wavelyne's beta, RC and `v1.0.0` ship MIDI Master's own `v1.0.0` (a gate, TASK-361B). Earlier phases bundle its newest tag.
+- **Placement:** Unloop's *arrange this loop* moves into MIDI Master. The stage and the lessons become a **view**.
+- **Every TASK-301 question answered by 2026-10-28** (the last table at the top of the roadmap):
+  - **Flipcopy and Takelight both stay their own plugins**, shipped in the installer like MIDI Master. Neither is rebuilt in Wavelyne (TASK-431–436 are void), and neither repo is frozen. Wavelyne's beta, RC and `v1.0.0` ship each one's own `v1.0.0`, Takelight's included (it was at `v0.5.6` on 2026-10-28), so Wavelyne's beta waits on all three.
+  - All three bundled plugins show up **in the browser as stock plugins, with no Generate or Copy keys**, plus a tutorial (TASK-361G) that also shows Takelight on a vocal (TASK-361H). Uninstalling Wavelyne leaves them in place.
+  - **M7 is now only MixSir.** Of the plugins, only Unloop folds in, and its arranging goes into MIDI Master. (▶ 2026-11-04: M7 also took THE LAYOUT PASS and the arrangement's and piano roll's parity work, and closed with M8–M10 as `v0.16.0`.)
+  - Songbench and Glowform are dropped. The device waves run as drafted.
+  - MixSir uses the `qrcode` crate.
+  - **No public download at `v1.0.0`** until the owner decides.
+  - Everything ships in the installer, and Handscore's stores are brought over.
+  - The instrument browser is Wavelyne's own, and Handscore's grade is kept.
+- **Ladder:** `v0.7.0` … `v1.0.0-rc.N`. This session may cut shared tags in MIDI Master's repo.
+- **Re-planned around these answers:**
+  - Phase M2 is now *MIDI Master in the box* (TASK-361 to TASK-361E, plus TASK-368 for exports with hosted plugins, moved from M6).
+  - Phase ME is reduced to Handscore's repo and the frozen plugin repos.
+  - Void: TASK-314, TASK-355–360, TASK-363, TASK-365, TASK-551, TASK-552 and TASK-554.
+- **Written into Handscore's and MIDI Master's roadmaps on the owner's word** (their sessions were closed): Handscore's instructions 166–167 and a note atop its merge plan; MIDI Master's new top section.
+
+**Next: TASK-301's remaining questions** (each asked by the phase that needs it at the latest), then TASK-302 onward. Still open: MixSir's QR (✅ answered 2026-10-28: the `qrcode` crate, as above); Songbench and Glowform; the folded-in products' pages; a public installer and update feed at `v1.0.0`; the device waves' order; Flipcopy's uncommitted instrument-browser port; the installer's size; Handscore's stores migrated or fresh. MIDI Master's `shared/v25` worktree is now its own session's call.
+
+⚠ **Uncommitted work elsewhere that the merge takes from:**
+- Handscore's `studio/` crate exists only in Handscore's working tree. TASK-317 copies it from there, never from git.
+- Flipcopy's instrument-browser port is in Flipcopy's working tree (TASK-301 (j)).
+
+⛔ The section below (*ALL RELEASE TESTING IN THIS RC PHASE*) is **superseded by the merge**. It is kept as the record: its tasks moved to Phase MR (TASK-528–533), and the per-feature CDP test at every closeout starts at M1's closeout, once TASK-320 builds the app leg.
+
+---
+
+# ⛔⛔ (SUPERSEDED 2026-10-27 by the merge, above) NEXT SESSION, FIRST — ALL RELEASE TESTING IN THIS RC PHASE (the owner, 2026-10-24)
+
+The owner, verbatim: *"i want all release testing done in the rc phase, that includes midi master's next handoff and wavelyne's next handoff which are in the rc phase now"* · *"ensure that the webkit is moved to the RC phase for all apps across the board for v1.0.0RC and v2.0.0RC"*.
+
+This app is in its RC phase now, so its release testing is done in this phase: TASK-150A (THE WEBKIT LEG) and TASK-150B (THE RC MARK), both in Phase 12 of `docs/product-roadmap.md`. Read the sections *⛔⛔ THE WEBKIT LEG* and *⛔⛔ THE RC MARK* there first. In short:
+1. whole-tree `/simplify`;
+2. whole-tree `/code-review` + `/security-review`, every bug fixed with a test watched failing first;
+3. the wiring check: every control traced to its handler and back;
+4. the release app in full, on release builds only: the per-feature CDP app leg over every feature from Phase 0 (`e2e/app/coverage.json`, with the sweep and the guard), plus the fast per-feature WebKit leg in the Linux container;
+5. `Live-To-Do.md` ticked from the runs.
+
+From now on, every closeout also runs the fast per-feature CDP test of the release app, every feature from Phase 0, under 10 minutes, with the phase's new features added to `coverage.json` first (Freally Takelight's way: 23 tests in 22 s). See `~/.claude/CLAUDE.md`.
+
+---
+
+# HANDOFF — what a new session needs to know before touching anything
+
+⛔ Private (`.gitignore`). Read this, then `docs/build-prompts-guide.md`, then the
+phase you are working.
+
+⚠ **Rewritten whole on 2026-09-09.** The previous file was 1 968 lines, of which
+~1 800 were the 2026-09-05 handoff describing a worktree that no longer exists.
+Everything below was checked against the live repository on the day it was
+written; where a claim could not be re-verified cheaply it says so and names the
+date it was last true.
+
+---
+
+## ⛔⛔ START HERE
+
+⛔ **The current state is *RESUME HERE — 2026-10-10, EVENING* below this table**:
+1.0.0 built and gated (`ci:local --slow` 28/0, `ci:linux` 26/0), committed and pushed,
+held for the owner's testing. The rows below were last re-checked on 2026-09-19 unless
+they say otherwise.
+
+⚠ **Table re-checked against the live repository on 2026-09-19.** Rows carrying
+an older date were not re-verified and say so.
+
+| | |
+|---|---|
+| Tree | **ONE working tree** — `C:\Users\miken\Desktop\Havoc Software\Freally Wavelyne`. ⚠ The path said *Freally Ronin* until 2026-09-17; the product was renamed and this file had not caught up |
+| Branch | **`rc/1.0.0`** — created and pushed 2026-09-19. ⛔ The old name was `phase-8/writing-tools`, which had been carrying Phases **8, 9, 10, 11 and the RC**: no `phase-9`, `phase-10` or `phase-11` branch was ever cut, so *"one phase per branch"* had been broken for three phases. Renamed rather than rewritten — `phase-8/writing-tools` still sits at `f579dbb` locally and on the remote |
+| Head | **`e20d1b3`** · **78 ahead of `origin/main`**, 0 behind. Three commits landed 2026-09-19: `1f3103b` rack + placement + `op.*` labels, `0ad89f2` the BEL and the MSI decision, `e20d1b3` the searchable chooser |
+| ✅ Working tree | **CLEAN, committed AND pushed.** `origin/rc/1.0.0` is at `e20d1b3`, confirmed against the remote's own SHA rather than the tracking count |
+| Version | `1.0.0-rc` in `package.json` and `Cargo.toml`. ⚠ Tag is `v1.0.0RC` — the updater's scheme is `v2.0.0b` / `v2.0.0RC` for betas and RCs, plain `v2.2.0` otherwise |
+| Tags | ⚠ **Only `v0.0.1` and `v0.4.0` exist.** `v0.4.0` is annotated at **`feb88db`**. `v0.1.0`, `v0.2.0`, `v0.2.5`, `v0.3.0` were never tagged |
+| Actions | ⛔ **`disabled_manually`** as of 2026-09-11, not re-checked since. Every `[skip ci]` in the log is belt-and-braces; nothing would have run either way |
+| Commands | ✅ **Declared and registered sets identical** — the `commands` gate passed inside the 2026-09-19 `ci:local`. ⚠ It has a **third direction**: registered-but-never-called |
+| Gates | ✅ **All green over `e20d1b3`.** `ci:local` **23 / 0 · 1118.3s**; `ci:linux` **23 / 0 · 1083.3s**, peak 3.74 GiB of 7g, headroom 3.26. ⚠ An earlier run that day hid **`1 flaky`** — `smoke.spec.ts:143`, a *region* hint answering where a keyboard hint belonged. The final run was 159/0, `flaky: 0`. **A flaky test counts as passed and never reaches the summary line — grep every run for `flaky`.** Trap-25 shape; NOT investigated, and one clean run does not disprove a race |
+| Slow gates | ✅ **Both run 2026-09-19 — the first `parity` since 2026-09-05.** `cargo deny`: advisories, bans, licenses, sources all ok. `parity`: **`libm` 128/128 bit-identical**. ⚠ Its `std` line reads 123/128 and that is the *expected finding* TASK-098D exists for, not a failure. ⛔ A 23/23 still EXCLUDES both — pass `--slow`, and the runner says so in its own footer |
+| ⛔ GitHub CI | **Has NEVER run against this branch.** Actions are `disabled_manually`, so every verdict here is from the self-hosted local runners. ⚠ PR **#18** (`rc/1.0.0` → `main`) was opened and **closed** on 2026-09-19; it is reopenable. ⛔ `ci.yml`'s `pull_request:` trigger is **unqualified**, so re-enabling Actions while a PR is open starts a full run instantly — close or draft first |
+| ⚠ `main`'s ruleset | GitHub reported PR #18 **`MERGEABLE`**, which **contradicts** the catch-22 recorded below from 2026-09-11 (three required checks a disabled workflow can never report, `bypass_actors` empty). Either the ruleset changed or the note was wrong. **Re-check before trusting either** |
+| ✅ Release build | `npm run release:local` produces a **signed NSIS installer + `.sig`**, 223 MB, at `target/release/bundle/nsis/`. ⛔ **Nothing is published** and `docs/download.html` still says there is nothing to download — owner's instruction, 2026-09-19 |
+| ⚠ The verdict | ⛔⛔ **NOT the shell's exit code.** A runner line ending in `; echo "EXIT=$?"` makes the *echo's* status its own — on 2026-09-19 a deliberately killed run reported **exit 0**. Read `23 passed · 0 failed` or `✅ ci:local is green`, nothing else |
+| ⚠ An OOM and a kill look identical | Stages that never started report `` `npx` is not on PATH `` and `exit 3221225794` (`0xC0000142`, DLL init failed). **Neither says "out of memory", and a deliberate stop prints exactly the same thing.** Check free memory before believing the code is broken |
+| ⛔ Reticle | **Cannot verify the shipped Tauri window at all** — `freezePrototype` breaks its SDK, silently. A Reticle green is a *browser* verdict over `npm run dev` and never the product. See `CLAUDE.md` |
+
+---
+
+## ⛔⛔ RESUME HERE — 2026-10-10, EVENING: PART A IS DONE, THE OWNER'S TESTING IS NEXT
+
+⚠ **This supersedes the morning's part A below** (kept for its reasons). Part B (the
+owner's own work) and part C (other repositories) below are unchanged except where this
+section says so.
+
+### Where it stands, 17:45 on 2026-10-10
+
+| | |
+|---|---|
+| Branch / head | `rc/1.0.0` at **`a6e21b5`** (*"1.0.0, gated: the motion pair, the review fixes, and the owner's first look"*), pushed at 17:5x; `origin/rc/1.0.0` confirmed at `a6e21b5` by the remote's own SHA. 202 files; the working tree is clean. ⛔ **No tag** — `v1.0.0` waits on the owner |
+| ✅ `ci:local --slow` | **28 passed · 0 failed · 0 not run · 817.8 s**, "✅ ci:local is green", **0 flaky** (17:10–17:24, the committed tree). Playwright 175 + 37 + 3; parity `libm` 128/128 (`std` 123/128 is TASK-098D's expected finding); `cargo deny` advisories, bans, licenses, sources ok |
+| ✅ `ci:linux` | **26 passed · 0 failed · 2 not run** (parity and `cargo deny` are Windows-only by default) · 927.9 s, **0 flaky**, over the same source |
+| ✅ Installers | `target\release\bundle\` (17:31), each with its `.sig`, binary `ProductVersion 1.0.0`: **NSIS** `Freally Wavelyne_1.0.0_x64-setup.exe` 213.9 MB SHA-256 `513CBAABF7798EA6BC4341EAAA63B9999B69EFB57E154D4A339D6CD360693C09`; **MSI** `Freally Wavelyne_1.0.0_x64_en-US.msi` 241.4 MB SHA-256 `95B4F7066D5C67A6EED739B108830059FC02614326E5C8FF3A2A65AE56BDAD7A`. Also in `Live-To-Do-Now.md`. ⛔ Nothing uploaded, tagged or published |
+| ✅ The shipped window | `node private/session-2026-10-10/verify-shipped-100.mjs private/session-2026-10-10` — **47/47 PASS**, no console errors. Screens in `private/session-2026-10-10/shipped/` |
+| Machine | Docker Desktop was started by this session for `ci:linux` and **stopped again** afterwards (`docker desktop stop`), which released `vmmemWSL`'s 6.6 GB. Start it for the next `ci:linux` |
+| ⚠ A recovery offer | The app offers *Recover my work / Discard* for an unsaved Untitled session — the owner's own test session from 15:2x. Left untouched for him |
+
+### What the day did
+
+1. **Part A, as written.** Factory/synth are byte-identical to MIDI Master `9216f20c`
+   (no re-import). `cargo check`, clippy and the fixers' targeted tests ran in gaps Unloop
+   gave (all green — ⚠ green only: the new tests were not watched red first). Then
+   `ci:local --slow` found one red (below) and went 28/0; `release:local`; CDP 41/41.
+2. **The owner's first look (15:2x), four changes he asked for — all built, tested red
+   first, and seen in the shipped window:**
+   - **Settings ▸ General was empty again** (it held only the crash notice). It now holds
+     **Skip the splash screen** and **Interface sounds** (moved from Appearance, as MIDI
+     Master's General did after the same complaint on 2026-10-06) and **Crash reports**
+     with an accurate privacy line (`settings.crashReports` / `crashPrivacy`, 18
+     locales — `report.privacy` said "the report below" with nothing below it).
+   - **The mixer's seven knobs on every strip took too much room.** They fold away by
+     default behind a **Knobs** key beside Loudness and Radar (`Preferences.mixerKnobs`,
+     off unless exactly `true`, remembered; `mixer.knobs` / `knobsHint` in 18 locales).
+     Folded, the effects still sound and follow automation.
+   - **"Don't I have these under the piano roll?"** — the rack above the keyboard had
+     Room/Echo/Heat/Pitch Mod as the **instrument's** macros while the strip had its own
+     four: two reverbs under one name. The rack's four are now **the strip's**, one value
+     in two views, like Gain and Pan already were (`MacroRow` → `setStripFx`; one table,
+     `src/components/mixer/stripFx.ts`).
+   - ⛔ **"The dark mode knobs look weird … it's for all apps."** The playbook's
+     `Freally/blender/fader.py` rendered the dark knob as a black cap on a black body —
+     one flat disc. With no Blender on this machine, the dark folder now carries the
+     **light knob's bytes** and `fader.py` renders the knob the light way in both
+     variants (`KNOB_AS_LIGHT`), so a re-render reproduces it. **Re-synced into
+     Wavelyne (committed), Flipcopy, MIDI Master and Unloop (their working trees only —
+     NOT committed there; each one's `sync-fader-art.mjs --check` is green).** Their
+     sessions should commit it with their next work. The playbook folder is not a git
+     repository.
+3. **Reds the runs found, all fixed without loosening a check:**
+   - `splash.reduce.test.tsx` red on this machine's **Node 26** (`.nvmrc` 22.12): Node ≥ 25
+     defines its own `localStorage` (undefined without `--localstorage-file`) and hides
+     jsdom's. `vitest.config.ts` → `execArgv: ['--no-experimental-webstorage']`
+     (confirmed on Node 22 inside `ci:linux`).
+   - Three docs blocks (Speed/Reduce, the "five skins" fix ×2) were re-worded without
+     re-keying; keys moved, translations kept. `packaging/SIGNING_UPGRADE.md` would have been
+     served publicly → **`packaging/SIGNING_UPGRADE.md`** (publishing it is the owner's
+     call). The names gate misread a regex in `e2e/titlebar.spec.ts`. ESLint linted the
+     git-ignored `private/`.
+   - `e2e/splash.spec.ts` timed the wrong backend call (the new `preferences_read`).
+   - ⛔ **`ci:linux` had never run since `46fa940`**: 18 key labels in 10 languages
+     overflowed the one 260 px key under **DejaVu Sans**, the Linux image's only font (a
+     common Linux default). Shortened (19 with de `eula.readAgain` at −0.4 px), measured
+     with a temporary probe that reproduced Linux to the pixel
+     (`scratchpad/zz-dejavu-probe.spec.ts.keep`, not in the repo); tightest now 1.4 px.
+     The French docs name the new *Vérifier les mises à jour*.
+
+### ⛔ Traps paid for today
+
+- ⛔⛔ **`cp -p` / Windows `CopyFile` keep the SOURCE's mtime — and cargo's
+  `include_bytes!` rebuild check is mtime-based.** New dark knob bytes arrived with the
+  light files' 6 October time, so MixSir's compiled-in art stayed stale and two
+  `wavelyne-link` tests went red. Fixed by touching the playbook files and re-syncing.
+  ▶ After copying art by hand, `touch` it.
+- ⛔⛔ **A test that kills its child only on success hangs the runner on failure.**
+  `the_sidecar_actually_serves` panicked before `child.kill()`; the orphaned
+  `wavelyne-mixsir` held the test's inherited output pipe and `cargo-test-parallel`
+  waited ~15 min. Now a `Sidecar` guard kills it on drop — proved by sabotage (a panic
+  after start fails in 1 s, no orphan). ▶ Any test that spawns a process needs a drop guard.
+- ⚠ **The low-memory guard stops background shells while the session is idle** — it
+  stopped Unloop's `ci:local` twice and a timer of mine. Long runs were started in the
+  background and **attended from the foreground** in 9-minute chunks
+  (`scratchpad/watch.mjs`); none was stopped.
+- ⚠ **After `ci:linux`, `vmmemWSL` held 6.6 GB.** `docker desktop stop` (Docker Desktop
+  was this session's own) released it without `wsl --shutdown`.
+
+### Left open — none of it holds up the owner's testing
+
+- **The owner:** `Live-To-Do-Now.md` **V1–V20** (V17–V20 are today's four), then
+  **RC1–RC57**. Then part B below.
+- **Fleet:** commit the synced knob in Flipcopy, MIDI Master and Unloop (their sessions).
+- **TASK-204, 205, 207, 209** (◐) and **211, 212, 213** keep Phase Gates 10.5/10.6
+  (TASK-210/214) open — statuses written in the roadmap. **TASK-157** stays open until the
+  owner's testing.
+- **Changed in part B:** `packaging/SIGNING_UPGRADE.md` is now `packaging/SIGNING_UPGRADE.md`.
+
+---
+
+## ⛔⛔ RESUME HERE — 2026-10-10: EVERYTHING LEFT, written before the owner's reboot
+
+⚠ **This replaces the "STATE AT 01:05" notes and the morning list that were here.** It is
+every open item: **A** is a session's work, in order; **B** is the owner's own; **C** waits
+on other repositories. The 2026-10-09 section below it still holds the owner's decisions
+(Polar, no public installer, notify-only updates, licence keys) and the turn order on the
+shared machine. **Read both before touching anything.**
+
+### Where it stands, 07:30 on 2026-10-10
+
+| | |
+|---|---|
+| Branch / head | `rc/1.0.0` at **`46fa940`**, the same as `origin/rc/1.0.0`. Newest tag is still `v1.0.0RC`. ⛔ **No `v1.0.0` tag until the owner says so** |
+| ⛔ Working tree | **183 uncommitted entries** (170 modified, 13 new): all of Phases 10.5, 10.6 and 13 from 2026-10-09. That covers the motion pair (TASK-F01/F02); every `/simplify`, `/code-review` and `/security-review` fix plus two review-of-the-fixes rounds; the version at `1.0.0`; CHANGELOG `[1.0.0]` in 18 languages; the e-mail bug reporter; the factory re-import from MIDI Master `4af8c49b`; and the roadmap statuses. ⛔ **Never `git stash`, `reset` or `checkout --` this tree — it is the only copy** |
+| ⛔ Compiled? Tested? | **No.** The one `ci:local --slow` was stopped about two minutes in by Claude Code's low-memory guard. 25 of its 28 reds were `3221225794` / "`npx` is not on PATH", which is memory, not code. The one real red, `factory` not compiling (`use super::PianoVoice`), is fixed in `factory/src/lib.rs` with a re-export, **not yet compiled** |
+| Installers | ⛔ **None at 1.0.0 yet.** `target\release\bundle\` holds the old `1.0.0-rc` NSIS only, and `Live-To-Do-Now.md` V1–V4 need the new ones |
+| The session's papers | Copied out of `%TEMP%` to **`private/session-2026-10-10/`** (ignored by git): `dod/*.md` holds the review and fix reports (simplify, code review, security, the fixes, the fix reviews); `agents.md` says who did what; **`verify-shipped-100.mjs`** is the CDP drive |
+| Machine | **2.1 GB free** with nothing of Wavelyne's running. About 5 GB is held by something no process shows (Flipcopy's finding, probably a driver). Unloop's closeout has had the machine since 01:29, for 6–8 h; Flipcopy's ci:linux and Blender renders come after it |
+
+### A. A session's work, in this order
+
+0. **Free memory first.** After the reboot, check that `(Get-CimInstance
+   Win32_OperatingSystem).FreePhysicalMemory/1MB` reads **6 GB or more** with nothing
+   running. With less, `ci:local --slow` dies part-way with the signatures above.
+1. **Ask for the machine.** Run `ListAgents`, then message `freally-flipcopy-*`,
+   `freally-midi-master-*` and `freally-unloop-*`: what are they running, and when can
+   Wavelyne have a slot for `ci:local --slow` and `release:local`? ⚠ The old session told
+   all three "not starting until the owner says so". A new session has to ask again, because
+   their "done" messages went to the old one. ⛔ A peer passing on "the owner said go" is not
+   the owner saying it.
+2. **The factory gate.** `factory/` was re-imported from MIDI Master `4af8c49b`. If MIDI
+   Master's committed HEAD has changed `library/src/presets/` since then, re-import from that
+   HEAD first (`factory/tests/the_factory_library_is_not_forked.rs` names the files). Tell
+   MIDI Master when the gate runs.
+3. **`npm run ci:local -- --slow`**, in the foreground or with the owner present. Claude
+   Code's low-memory guard stops background shells when memory runs short, and a run it
+   stopped may be restarted **only when the owner asks**. Starting Claude Code with
+   `CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP=1` in its environment turns the guard off;
+   that is the owner's choice, not a session's.
+4. **Fix every red, and expect real ones**: none of the 183 entries has compiled. When a red
+   is a defect, watch its test go red first. ⛔ **Never weaken, skip or delete a check to make
+   it green.** The places most likely to need work:
+   - **The Rust fixes:** `crates/wavelyne-dsp/src/strip.rs`,
+     `wavelyne-audio/src/{mixer,graph,rack}.rs`, `wavelyne-app/src/{mixer,bounce,prefs,uisfx}.rs`
+     and `wavelyne-link`. Specifically `DeviceKey`, `glides_in`, the dirty flags, and
+     `UiSounds::is_on`, which was deleted (check that no caller is left).
+   - **`semver`:** added by hand as a dev-dependency to `src-tauri/Cargo.toml` and to
+     `Cargo.lock`, together with the new test `src-tauri/tests/an_rc_install_is_offered_stable.rs`.
+   - **The new `crates/wavelyne-app/src/external.rs`** (`may_open`), which sits behind
+     `open_external`.
+   - **The `licences`, `docs-shots` and `sweep` gates.** Settings gained two selectors, so
+     the screenshots may move: re-shoot them, don't loosen the check.
+
+   The reports in `private/session-2026-10-10/dod/` say what each change was for.
+5. **One full green `--slow` run, start to finish.** Read the summary (`✅ ci:local is
+   green`, `0 failed`), not the shell's exit code, and **grep the log for `flaky`**.
+6. **`npm run release:local`**: **MSI and NSIS** at `1.0.0`, each with its `.sig`. A
+   pre-release could make no MSI; 1.0.0 should. Record both SHA-256s
+   (`Get-FileHash -Algorithm SHA256`) here and in `Live-To-Do-Now.md` V1. ⛔ **Build only:
+   no tag, no upload, no release, no site change.**
+7. **Drive the built app over CDP:**
+   `node private/session-2026-10-10/verify-shipped-100.mjs private/session-2026-10-10`.
+   Screens land in its `shipped\`. Every line should read `PASS`: the 1.0.0 title, Quick
+   turning the title in 3.5 s, Reduce laying it flat, the hardware art, the key widths, and
+   the interface sounds. ⛔ A Reticle green cannot stand in for this (`CLAUDE.md`).
+8. **`npm run ci:linux`.** Ask the peers again first, and start Docker Desktop.
+   `DOCKER_API_VERSION=1.51` may be needed. It must report `0 failed`; grep it for `flaky`.
+9. **The roadmap, as the results allow.**
+   - Tick **TASK-F01** and **TASK-F02**: their Done blocks are written, but the boxes are
+     still `[ ]`. TASK-208 stays `[x]`.
+   - Write the gate status for **TASK-210** (Phase Gate 10.5) and **TASK-214** (10.6). Its
+     *"tag `v0.6.5`"* is the owner's call; see B6.
+   - Write it for **TASK-157** (Phase Gate 13) too. That gate stays open until the owner's
+     testing and all of `Live-To-Do-Now.md` are done.
+   - Then bring *START HERE* and this section up to date with the runs' numbers.
+10. **Commit and push `rc/1.0.0`.** ⛔ **No tag.** Before staging, run `git status --ignored`
+    and make sure no private file is staged: the roadmap, HANDOFF, Live-To-Do,
+    `private/`, `packaging/secrets/`. Make one commit with the `Co-Authored-By` line. ⛔ No
+    pack names in the message (`CLAUDE.md`).
+11. **Tell Flipcopy, MIDI Master and Unloop "done".**
+
+**Still open after the block.** None of this holds up the owner's testing:
+
+- **TASK-205:** the knob-gesture parity table against MIDI Master's, and the screenshots at
+  DPR 2.
+- **TASK-207:** a bounce made while interface sounds fire, compared bit for bit with one
+  made without them. A structural gate stands in for it today.
+- **TASK-209:** the targeted shots (the mixer, a device face, Settings, a pressed key, a
+  popped-out panel) at DPR 1 and 2; a light set of the documentation shots; and capture from
+  the real app with a CDP recorder like MIDI Master's `showcase/`.
+- **TASK-204:** name the kit commit and Flipcopy's TASK-083S approval once they exist (C).
+
+### B. The owner's own work: only he can do these
+
+1. **Reboot**, then open Claude Code in this folder and say **"go"**, or *"read the
+   2026-10-10 section of the HANDOFF and do part A"*. A session starts the heavy runs only on
+   your own word in its own terminal.
+2. ⛔⛔ **Test the build. This is the release gate.** Once step A6 has made the installers,
+   work through `Live-To-Do-Now.md` **V1–V16**, then **RC1–RC57**. V1–V4 need a second Windows
+   PC, RC1–RC13 a real MIDI keyboard, and V11 a phone. Write down whatever fails and hand the
+   list to a session.
+3. **When the testing passes, decide the release:** the `v1.0.0` tag, the release, and the
+   downloads (TASK-153, 154, 157). Until then the site's three download bans stay.
+4. **Set up Polar before anything is sold.**
+   - Create the organisation, with a trial product and a paid product for each app.
+   - Add the *File Downloads* benefit (the installers, never public) and the *License Keys*
+     benefit.
+   - A session then builds licence activation and the notify-only version file once, in the
+     playbook, and replaces `MANIFEST_ENDPOINT` in `update.rs` in the build that turns sales
+     on.
+
+   The full plan is the *SELLING, THROUGH POLAR* block at the top of `docs/product-roadmap.md`.
+5. **Tax and legal, with a lawyer or accountant.** As merchant of record, Polar collects and
+   files sales tax and VAT; income tax (federal, self-employment, Illinois) stays yours. This
+   is not tax advice.
+6. **Calls that are his.** Each is written where it lives:
+   - **SEC-2:** the updater's signing key has no passphrase and sits in the repository folder
+     (`packaging/README.md`). Keep it as it is, add a passphrase, or move it.
+   - **TASK-208:** a popped-out panel's title bar names its region (*Mixer*, *Explorer*…) so
+     windows can be told apart. A session decided that; overrule it if you want no title
+     there either.
+   - **TASK-212:** which sound did you hear as *"Freally Default"*? The roadmap's TASK-212
+     lists five candidates.
+   - **The `v0.6.5` tag:** the roadmap puts it at Phase Gate 10.6 (TASK-214) and it was never
+     cut. Cut it along with the rest, or drop it.
+   - **TASK-211:** opening `allow-git` in `deny.toml` and the licence review, once MIDI
+     Master has a shared tag to pin.
+   - **TASK-204:** your TASK-083S approval of the UI kit, in Freally Flipcopy.
+   - **Code signing:** `packaging/SIGNING_UPGRADE.md` is the paid way past SmartScreen. It is
+     optional: 1.0.0 ships unsigned, with the click-through documented.
+   - **GitHub:** Actions stay off (your call, 2026-10-09). After testing, decide on merging
+     `rc/1.0.0` into `main` (PR #18 is closed and can be reopened), and settle the question
+     about `main`'s ruleset in *START HERE*.
+
+### C. Waiting on other repositories
+
+- **Freally MIDI Master:**
+  - TASK-237, a shared tag Wavelyne can pin. Until then `factory/` and `synth/` stay
+    byte-for-byte copies.
+  - TASK-234, `genre_defaults.rs`, for TASK-212.
+  - TASK-235 and 236, the piano-attack and per-family set checks, for TASK-213.
+- **Freally Flipcopy:** TASK-083S, the kit approval, for TASK-204. The kit at
+  `Freally Bugs/ui-kit` has no commit to name yet.
+
+---
+
+## ⛔⛔ RESUME HERE — 2026-10-09
+
+⚠ **This supersedes the 2026-09-25 section below for ordering.** The *START
+HERE* table above describes 2026-09-19; the rows that moved are corrected here
+rather than there, so the table keeps its dated history.
+
+### ✅ WHERE IT STANDS — 2026-10-09, start of session
+
+| | |
+|---|---|
+| Head | **`46fa940`** (2026-10-07), *The Freally family's controls, theme and sounds, Flipcopy's mixer with real strip effects, and the new pianos*. `rc/1.0.0` == `origin/rc/1.0.0`, tree clean |
+| Tags | **`v1.0.0RC`** is annotated at `46fa940` (tagger Mike Weaver), beside `v0.4.0`, `v0.0.1` and `explorer-v1`. ⚠ **`v0.6.5` was never cut**, though the roadmap tags it at Phase Gate 10.6 |
+| What `46fa940` built | The 2026-10-06 fleet instructions (roadmap front matter): the Freally UI kit synced into `src/ui-kit/`, the playbook's Blender hardware set in `public/ui/fader/{dark,light}` (`npm run art:fader`), one key width (`e2e/hardware-keys.spec.ts`, 18 locales), interface sounds (`public/ui/sfx`, `crates/wavelyne-audio/src/uisfx.rs`, Settings ▸ Appearance ▸ Interface sounds), Flipcopy's channel strip with seven real effects (`crates/wavelyne-dsp/src/strip.rs`), MixSir in the same set, and MIDI Master's rebuilt pianos (`synth/src/{piano,resonator,signature}.rs`, `factory/src/generator.rs` @ `60d444e2`) |
+| ⛔ What it did NOT do | **Tick a single roadmap box.** Phase 10.5 (TASK-203…210), Phase 10.6 (TASK-211…214) and the fleet tasks TASK-F01/F02 are all `- [ ]`. **Neither phase gate ran** — no `/simplify`, `/code-review` or `/security-review` over that diff — and `HANDOFF.md` and `Live-To-Do-Now.md` were not touched |
+| ⚠ Gates over `46fa940` | ⛔ **The last FULL `ci:local -- --slow` was RED: 23 passed · 5 failed** (licences drift, clippy, Playwright, the docs site, the documentation screenshots). The failures were fixed and re-run **as subsets** (12/0, 7/0, 13/0). **No single full run is green over the committed tree.** Logs: `…\3e20cf83-…\scratchpad\ci-*.log` |
+| Release build | `release5.log`: `Freally Wavelyne_1.0.0-rc_x64-setup.exe` + `.sig`, built from the final tree. CDP drive `verify-shipped.mjs`; screenshots in that scratchpad's `shipped\` |
+| ⛔ GitHub CI | Workflow **`CI` is `disabled_manually`** (re-checked 2026-10-09). The repository is `MikesRuthless12/freally-wavelyne`, private. DoD step 11 cannot run until the owner enables it |
+| ⛔ Factory gate | Freally MIDI Master merged `4af8c49b` (`library/src/presets/{generator,mod}.rs`: `PianoVoice { Classic, Acoustic }`, `build_with`; `build()` still Acoustic). **`factory/tests/the_factory_library_is_not_forked.rs` goes red until re-imported** — do it from MIDI Master's committed HEAD just before `ci:local`, and tell MIDI Master when the gate runs |
+
+### ⛔⛔ THE OWNER'S DECISIONS OF 2026-10-09 — read before anything about releasing
+
+1. **The next phase is Phase 13 (`v1.0.0`)**, gated by **`ci:local` + `ci:linux` only** — *"i am not changing it to allow the macOS ci on github, go ahead and only run the local:ci and linux:ci self-hosted only"*. GitHub Actions stay `disabled_manually`; DoD step 11 is those two runners.
+2. **Windows only** for `v1.0.0` (MSI + NSIS). macOS and Linux later.
+3. ⛔⛔ **HELD FOR HIS TESTING:** *"i need to do testing and major testing before releasing it to the public and posting downloads, that's all we are waiting on … i need to do major testing across the DAW with the 'Live-To-Do' and ensure everything works as planned before posting any downloads"*. So: **no `v1.0.0` tag, no GitHub release, no public repository, no download on the site** until he says so. `Live-To-Do-Now.md` (V1–V11, then RC1–RC57) is the release gate.
+4. ⛔⛔ **SOLD THROUGH POLAR, NEVER A PUBLIC INSTALLER** — every Freally app, Wavelyne included, present and future: free for now; a **trial and a paid version** later; **Polar** the store; **freallyproducts.com stays** (links to checkout); *"i do not want installers to be public at all"*. ⛔ Charter rule 1 (*free, permanently*) is superseded (roadmap front matter). Recorded in Wavelyne's roadmap/README/runbook/packaging README, in **36 planning files across 17 other app repos**, in the **playbook's `Freally/README.md`** (for repos not yet started), and by the Flipcopy, MIDI Master (at closeout) and Unloop sessions.
+5. **Updates: Option 1, notify only** — *"this is the option i am going with as long as people that already own a serial key can get access to the updates"*: a small public version file on freallyproducts.com, and the buyer downloads from their Polar *My Orders* (Polar confirms existing buyers get every new file). ⚠ So `update.rs`'s `MANIFEST_ENDPOINT` (still the retired `FreallyProducts/freally-wavelyne`, answering nothing) is **replaced** in the build that turns sales on — it was briefly moved tonight and moved back.
+5b. **The store is Polar** (switched from Lemon Squeezy the same night — Polar is the merchant of record and files the sales tax/VAT; the owner pays only income tax), and **licence (serial) keys come from Polar**: one activation call when the producer presses *Activate*, then offline, re-checked only on a user-chosen online action; built once in the playbook when sales are turned on. The full plan is the *Licence (serial) keys through Polar* bullet in the roadmap front matter, and the same block is in the playbook and 36 files across 17 other app repos.
+6. ⚠ **Not yet decided / flagged to him:** his own `Freally-Business-Setup.md` recommended **Polar**, and he switched to it the same night once he knew Polar is a merchant of record (Lemon Squeezy, bought by Stripe, is moving sellers to *Stripe Managed Payments*); the bug reporter's GitHub-issue button pointed at a repository that never existed (fixed to email — see below); SEC-2 (the updater key has no passphrase and sits in the repo folder) is his call (`packaging/README.md`).
+
+### ⛔ THE MACHINE IS SHARED WITH THREE OTHER SESSIONS
+
+`freally-flipcopy-*`, `freally-midi-master-*` and `freally-unloop-*` run on this
+16 GB machine at the same time. Agreed turn order on 2026-10-09: **Flipcopy
+(ci:local + ci:linux) → MIDI Master ci:local (~2.5 h) → MIDI Master ci:linux
+(~80 min) → Wavelyne ci:local → Unloop's closeout.** Message all three before
+any `cargo test`, `ci:local`, `ci:linux` or release build, and again when it
+ends. See trap 2 of the 2026-09-25 section.
+
+---
+
+## ⛔⛔ RESUME HERE — 2026-09-25
+
+⚠ **This supersedes the 2026-09-19 section below for ordering, and three rows
+of *START HERE* are stale**: *Head*, *Working tree* and *Gates* describe
+`e20d1b3` on 2026-09-19. Tonight's pass left **~470 files changed and
+uncommitted** when this was written; the coordinator's plan was one commit
+`[skip ci]` to `rc/1.0.0` at the end, no tag. Check `git status` and `git log`
+before believing either.
+
+### ✅ WHERE IT STANDS — 2026-09-25, afternoon
+
+⚠ **Gated, built and driven; the owner's Live-To-Do pass is what remains.**
+
+- ✅ **Every fixer finished**, the last two being **F1** (final reviews A and B)
+  and **F3** (plugin hosting). A read-only review of F1 found five more, all
+  fixed with tests: the bulk MIDI-to-audio bounce writing a pattern twice (and
+  so never reaching a room), an undo of a delete dropped behind a newer
+  recolour, a shared parking budget a stranger could fill, a re-greeting
+  counted as a strike, and parked edits that never reached the plugin host.
+- ✅ **`ci:local -- --slow`: 25 passed, 0 failed, 0 not run** on the final tree,
+  WASM/native parity and `cargo deny` included.
+- ✅ **`ci:linux`: 23 passed, 0 failed** (the two slow gates run on Windows
+  only by default). ⚠ The first run went red on `the_profile` alone — room
+  opening and saving timed while the other three lanes held every core. Run
+  alone the numbers were linear and far inside their bounds (815 → 1 657 µs for
+  twice the log; 0.29–0.40 µs per saved operation). ▶ `scripts/cargo-test-parallel.mjs`
+  now runs the six clock-reading test binaries one at a time after the lanes
+  (`ALONE`, about 2 s in all); a name there that matches no binary fails the run.
+- ✅ **`npm run release:local`**:
+  `target\release\bundle\nsis\Freally Wavelyne_1.0.0-rc_x64-setup.exe` (213.2 MB,
+  SHA-256 `2165F99DFBEF84F67861E2EF53A696447F04807831B3A372A24C160EC8B56878`)
+  and its `.sig` (minisign, Tauri key). The binary reports `1.0.0-rc`.
+- ✅ **CDP drive of the built binary — 12 PASS, 0 FAIL, 0 UNKNOWN, no page
+  errors** (`scratchpad\cdp-drive.mjs`, log `cdp_drive_1.log`):
+  - ⛔⛔ **The playback worker runs in the shipped app** — a factory Saw Lead
+    pattern drove its track meter to −4 dBFS, the transport moved ~6 beats in
+    3 s and the ruler's playhead with it. This is the double-`setup` bug.
+  - Loudness (−9.4 → −5.0 LUFS momentary) and the Masking Radar both run.
+  - `Ctrl+Z` / `Ctrl+Shift+Z` redraw the window without a reload (IT1).
+  - Session Rewind's *Return to now* puts the live arrangement back (CRB1).
+  - Settings ▸ MIDI draws the real keyboard (‹vendor› Pinch).
+  - The smoke song's recovery offer was discarded afterwards, after checking it
+    was that song (Untitled, unsaved, 17 operations).
+- **Docs:** `CHANGELOG.md` is `## [1.0.0-rc] — 2026-09-25` (the updater notes
+  extract cleanly: 3,448 lines, which is long for a pre-install dialog — the
+  owner's call); `docs:site` regenerated; `Live-To-Do-Now.md` RC1–RC57.
+
+⚠ **Two traps this afternoon paid for:** the low-memory reaper stops a
+background shell but NOT its children, which then run on as orphans (and the
+permission check refused stopping them — the owner ended them with
+`! taskkill //T //F //PID <root>`; `!` is Git Bash, so double the slashes); and
+after `ci:linux` Docker's `vmmemWSL` kept **5.3 GB**, which starved the release
+build until `wsl --shutdown`.
+
+**What is left:** the owner installs the NSIS build and works through the top
+of `Live-To-Do-Now.md` (RC1–RC57); anything found there is fixed before the
+`v1.0.0` tag.
+
+### ✅ WHAT THE PASS DID, SHORT
+
+- **2026-09-24, day:** `/simplify`, `/code-review` and `/security-review` over
+  the **whole tree**, then the simplify fixers (RF-1 DSP, RF-2a app/explorer/
+  link, RF-2b project/audio, RF-3 tauri/host; FE-A/B/H/S front end), then the
+  bug fixers: **FE-1/FE-2/FE-3** (about 90 front-end defects), **SCRIPTS** (all
+  18 CR/CRH items in scripts, CI and release), and the page half of SEC-R2.
+- **2026-09-24 evening → 09-25 night, Rust waves:** wave 1 — **A1** engine
+  graph, **B** project/sync, **D1** export/playback/loop, **DSP1** effects,
+  **C2** plugin hosting. Wave 2 — **A2** recording/export formats/denormals,
+  **C1** session/journal/room/security/prefs, **D2** editors/panels/explorer,
+  **DSP2** instruments and note devices, **M1** hardware MIDI input. Wave 3 —
+  **R1** engine/loop/record regressions, **R2** export regressions, **R3** editor
+  review fixes. Every wave was then reviewed read-only.
+- **One feature, by owner decision:** hardware MIDI input (TASK-034), which had
+  been ticked since Phase 2 over a driver nothing called.
+- **Found and fixed by the coordinator:** ⛔⛔ `main.rs` called Tauri's
+  `Builder::setup` **twice** from 2026-08-27 (`436df8d`). The second replaced the
+  first, so `start_playback`, `start_masking` and `start_loudness` **never ran in
+  the shipped app** — no arrangement audio, no MIDI clips, no automation feed,
+  no Masking Radar, no loudness. Merged; gate
+  `src-tauri/tests/the_builder_has_one_setup.rs`. Also the SEC-I1 fork guard on
+  `gates-windows` in `ci.yml`.
+- **The producer's version** is at the top of `CHANGELOG.md` `[Unreleased]`;
+  the roadmap's is `RC-REVIEW`, just before REL-1.0.0RC; the owner's checklist is
+  the top of `Live-To-Do-Now.md`.
+
+### ⛔ WHERE THE REPORTS ARE — and they are in `%TEMP%`, so copy what matters
+
+- **This session's scratchpad:**
+  `C:\Users\miken\AppData\Local\Temp\claude\C--Users-miken-Desktop-Havoc-Software-Freally-Wavelyne\ee4af641-2cab-4cad-be96-bf2ae3f5ead9\scratchpad\`
+  - `agents.md` — the running log: agent ids, decisions, peer coordination.
+  - `wave1\` — `B_report.md`, `D1_report.md`, `C2_report.md`,
+    `DSP1_report.md`, `DSP1_review.md` (its *SOUND CHANGES IN SAVED PROJECTS* is
+    the changelog's *Changed*).
+  - `wave2\` — `A1_D2_handbacks_via_C1.md`, `A2_report.md`, `C1_report.md`,
+    `D2_report.md`, `DSP2_report.md`, `M1_report.md` (with the real-keyboard
+    test list).
+  - `wave3\` — `audio_review.md`, `editor_review.md` (what R1, R2 and R3 fix).
+  - `cargo-slot.sh` — the shared cargo gate (trap 2).
+- **The earlier half, the previous session:**
+  `C:\Users\miken\AppData\Local\Temp\claude\C--Users-miken-Desktop-Havoc-Software-Freally-Wavelyne\33c4ace1-bf28-437b-a296-7b6386b3d5b4\scratchpad\ledger.md`
+  — every finding id (CR, CRA, CRB, CRS, CRH, CRT, CRPA, CRAPP, CRD, SEC-*) with
+  its file:line and scenario, and *FIXER RESULTS*, *APPLIED BY ME*, *FE-1/2/3
+  BUGFIX DONE*, *SCRIPTS BUGFIX DONE*.
+
+### ⛔⛔ TRAPS THIS PASS PAID FOR
+
+1. ⛔⛔ **Tauri's `Builder::setup` REPLACES; it does not add.** It is
+   `self.setup = Box::new(setup)`. A second `.setup(..)` in the chain silently
+   drops the first, compiles, and passes every test that does not run the
+   builder. Before adding a closure to the builder, read Tauri's source for
+   whether that method adds or replaces.
+2. ⛔ **Cargo only through the shared gate.** `scratchpad\cargo-slot.sh` runs
+   one cargo command per slot (2 slots; drop to 1 the moment a peer starts
+   `ci:local`, `ci:linux` or a release), waits while free RAM is under 3 GB,
+   and sets `CARGO_BUILD_JOBS=2`. `touch scratchpad\cargo-PAUSE` holds every new
+   command. ⚠ **Take turns with the *Freally MIDI Master* and *Freally Unloop*
+   sessions** on this 16 GB machine — tell them before `ci:local`, `ci:linux` or
+   a release build, and wait for their *resume*. A priority switch in the gate
+   was refused by the permission system as interfering with other workloads;
+   it is first come, first served.
+3. ⚠ **A foreground wait loop outlives the tool.** A `while …; sleep …; done`
+   run in the foreground is abandoned at the tool's timeout, and the loop goes
+   on running, orphaned. Use `run_in_background` and wait for the notification.
+4. ⛔ **The permission classifier refuses "temporarily disable the fix to watch
+   the test go red"** when the code is security-shaped (SEC-R1 app-level,
+   SEC-F1, M1's red-run switches) — it reads it as weakening the product.
+   ▶ **Write the test first and run it against the unfixed code**, then fix.
+   Several fixes here are *green-only* because that order was not followed.
+5. ⚠ **Python on Windows writes CRLF** unless told otherwise. Use
+   `open(p, 'w', encoding='utf-8', newline='')`. The source-scanning gates
+   misread CRLF. Sweep before finishing: `grep -l $'\r' <files>`.
+6. ⚠ **The workspace is edition 2021**, and `rustfmt --edition 2024` reorders
+   imports. The fix waves' shared notes said 2024 and were wrong. Run
+   `cargo fmt`, which reads the edition from `Cargo.toml`, never bare `rustfmt`
+   with an edition flag.
+7. ⚠ **A subagent's final report goes to whichever agent's message resumed
+   it.** A1's and D2's hand-backs reached C1, because C1's FYI messages woke
+   them. After a wave, check every agent's output, not just your inbox.
+8. ⛔ **The synth and factory fork gates read *Freally MIDI Master*'s LIVE
+   tree** (`synth/tests/the_synth_is_not_forked.rs`,
+   `factory/tests/the_factory_library_is_not_forked.rs`). MIDI Master moved to
+   **`5c742266`** tonight (`synth/src/{engine,lib,modal,patch}.rs` and a new
+   `pitch_fx.rs`; `presets` shrank), so **a re-import is due before `ci:local`**
+   — then re-check the baked one-shot gates, and tell MIDI Master when our
+   commit lands.
+9. ⚠ **Playwright's Chromium 1234 is not installed** (MIDI Master holds 1228,
+   Unloop 1243). Install with `PLAYWRIGHT_SKIP_BROWSER_GC=1 npx playwright
+   install chromium` so the peers' builds survive, and check they are still
+   there afterwards.
+
+### ⚠ WHAT IS OPEN
+
+- ✅ **Every fix agent finished.** Waves 1–2, then three review rounds whose
+  findings were fixed by R1 (engine), R2 (export), R3 (editors), H1 (plugin
+  hosting), H2 (live notes and MIDI), S1 (room sync) and S2 (sessions). Their
+  reports are in the session scratchpad under `wave3/` (`*_report.md`), with the
+  review findings beside them (`*_review.md`). ⛔⛔ H2 fixed a **release-blocking
+  bug that predates tonight**: live notes were addressed by channel id while the
+  engine reads by position, so after a track was deleted or a project opened, the
+  keyboards and auditions played the wrong track or nothing. `Live-To-Do-Now.md`
+  row RC13 is the owner's check. A final read-only review of the last round ran
+  before the gates.
+- **The gates phase:** `cargo fmt --all`; workspace clippy; the synth/factory
+  re-import (trap 8); Chromium 1234 (trap 9); `ci:local`; `ci:linux`. DSP1's
+  final `test -p wavelyne-dsp` and clippy, DSP2's `sample::tests::a_looped_read…`
+  re-run, and the Crucible native-vs-WASM parity (`ci-local --slow`) were not run
+  by their agents.
+- ⛔⛔ **CDP in the shipped app** (`npm run release:local`): play an arrangement
+  clip and watch the meters and playhead move (the setup bug — a source gate
+  cannot prove it); undo and peer edits redraw other windows (IT1); *Return to
+  now* after a scrub (CRB1); preferences propagate between windows.
+- **`CHANGELOG.md`**: rename `## [Unreleased]` to `## [1.0.0-rc] — <date>` at
+  release time, then `npm run docs:site`. ⚠ Never leave an HTML comment in it:
+  the renderer has no raw-HTML passthrough, so a comment shows as text on the
+  public changelog page and in the updater's notes.
+- **Known limits, written down:** exports without VST 3/CLAP (TASK-098);
+  MIDI bend, mod wheel and pressure; a clip placed on a track a collaborator deletes
+  at the same instant can still diverge; a plugin that failed to spawn is not retried by an edit-triggered
+  reconcile (Open, Reload and Locate do retry); a plugin's latency change lands
+  one 20 ms tick late; captured plugin state is not sent to room peers (by
+  design); clock drift during a long take is not corrected; the offline
+  audition renderers have no FTZ guard; on macOS and Linux `is_local_file` is
+  only *absolute*, so an automounted network path passes.
+- **The owner's own list**, unchanged by this pass: CRH2 (RC→RC2 updates are
+  impossible through `releases/latest`), CRH14 (macOS universal enforced
+  nowhere), CRH20 (`checkout clean: true` wipes `target/`), and detaching the
+  self-hosted runner before the repository goes public.
+
+### ✅ OWNER DECISIONS, 2026-09-24/25
+
+- **A new `unsafe` site**, `crates/wavelyne-audio/src/denormal.rs` (FTZ/DAZ) —
+  approved, and registered in `Cargo.toml`.
+- **Hardware MIDI input ships in 1.0**: notes, velocity, sustain. Pitch bend,
+  the mod wheel and pressure follow.
+- **Recording ignores the loop** — loop off while recording, audio and MIDI
+  alike. The loop still applies to playback.
+- **Export is capped at ten minutes at any sample rate**, refused up front when
+  the memory is not there.
+- ⚠ **Taken conservatively by the coordinator while the owner slept**, and
+  listed for review: the branch-picker claim in `docs/build-prompts-guide.md` was
+  **corrected, not built**; a crashed host's battle is a **known limit**; MIDI
+  bend and the mod wheel are **after 1.0**.
+
+---
+
+## ⛔⛔ RESUME HERE — 2026-09-19
+
+⚠ **This section supersedes the ordering in *WHAT IS OPEN* below**, which is the
+older backlog and still worth reading for anything not listed here. The
+2026-09-17 order — the Pattern Rack, then live-reference placement, then the
+close-out — was worked through on 2026-09-19 and this is what is left of it.
+
+### ✅ WHAT 2026-09-19 ACTUALLY CHANGED, IN ONE PLACE
+
+▶ **Every item the 2026-09-17 handoff left open is closed.** Three commits on a
+new branch, `origin/rc/1.0.0` at `e20d1b3`, working tree clean.
+
+**Five defects fixed — three of which no gate could see:**
+
+1. ⛔ ***New pattern* did not open what it made.** The owner's report. The edit
+   always landed; the **selection** was broken.
+2. ⛔ **Duplicate pattern names** after a delete, from `length + 1` — while the
+   comment beside it claimed to prevent exactly that.
+3. ⛔⛔ **Three `op.*` labels missing in eighteen languages**, so every gesture
+   in the rack read *"Undo op.addPattern"*. **Visible only in the shipped
+   window.** Now gated by `src/i18n/op-labels.test.ts`, both directions.
+4. ⛔⛔ **A BEL character live on the public docs site** — §5B.
+5. ⛔⛔ **`1.0.0-rc` could not build any installer** — §5A.
+
+**Two things built:** live-reference pattern placement (§2) and the searchable
+pattern chooser (§1).
+
+# ⛔⛔ THE THREE METHOD LESSONS, WHICH COST MORE THAN THE CODE
+
+1. ⛔ **A green total can hide a flaky test.** `ci:local` reported 23/0 while
+   Playwright logged `1 flaky` inside it. **Flaky counts as passed and never
+   reaches the summary line.** Grep every run for `flaky`.
+2. ⛔ **The verdict is never the shell's exit code.** A runner invoked as
+   `…; echo "EXIT=$?"` reports the *echo's* status — a deliberately **killed**
+   run reported exit 0 twice that day, and so did a release build that had
+   failed. Read the runner's own summary line.
+3. ⛔ **Verify a red line by hand before reporting it.** Four reds that day were
+   the harness, not the app: a double-click aimed under an occluding panel, a
+   right-click 5 px outside a clip at 150 % scaling, a `fill()` of the value the
+   field already held (no `input` event, so React never saw it), and a memory
+   figure read off `vmmemWSL` instead of the container that owns the cap.
+
+⚠ **And one process failure worth not repeating:** a new test file passed
+`vitest` and failed `tsc`, `eslint` and `prettier`, costing a full CI run.
+**`vitest` does not typecheck.** Run the fast gates over a new file before
+running the slow ones.
+
+### 1. ✅ THE PATTERN RACK — ALL THREE PARTS CLOSED
+
+- ✅ **The patterns ↔ arrangement toggle** was checked rather than rebuilt.
+  `useCentreView()` / `setCentreView()` / `toggleCentreView()` in
+  `src/state/layout.ts`. Confirmed in the shipped window.
+- ✅ **"Fix New Pattern".** ▶ Owner, 2026-09-19: it *"looks like it does
+  nothing"*. The edit landed every time; the **selection** was the broken half.
+  `refreshPatternRack` keeps the open pattern *when it still exists*, and after
+  an add the previous one always does. `addPattern()` now opens what it made,
+  found by **set difference** rather than by position.
+  - A second defect in the same button: the name came from
+    `patterns.length + 1`, so *Pattern 1 / 2 / 3* minus *Pattern 2* minted a
+    second *Pattern 3* — while the comment beside it claimed that shape
+    prevented exactly this. `freshName` counts forward past any name in use.
+  - ⚠ The test that existed asserted the edit was **sent**. It was. Trap 8.
+- ✅ **"Rework the combobox" — the pattern chooser is searchable.** Owner
+  specified it on 2026-09-19. `components/patterns/PatternChooser.tsx`.
+  - ⛔ **It is a full ARIA combobox**, because HANDOFF's warning was right:
+    a `<select>` is keyboard- and screen-reader-correct for free and a custom
+    widget is correct only if somebody writes it down. `role="combobox"`,
+    `aria-expanded`, `aria-controls`, `aria-autocomplete`,
+    `aria-activedescendant`, over a `listbox` of `option`s.
+  - ⛔ **Focus stays in the input — `aria-activedescendant`, NOT roving
+    focus.** `explorer/Browser.tsx` moves real focus between rows and is right
+    to; here it would end the search the instant `↓` was pressed. Two widgets,
+    two correct patterns.
+  - ⛔ **Deliberately NOT `useModalKeys`.** It traps `Tab` and moves focus to
+    the first child on open; both are wrong for a combobox. Only `Escape` and
+    outside-press are reimplemented. ⚠ A test exists that goes red if somebody
+    "tidies" it onto that hook.
+  - ⚠ `toLocaleLowerCase`, not `toLowerCase` — Turkish dotted/dotless `I`.
+  - ⛔ **The control it replaced had NO TEST AT ALL.** Nothing named
+    `pattern-open`, which is why swapping the element left all 25 rack cases
+    green. 15 cases now; three proven red by sabotage.
+
+
+### 2. ✅ LIVE-REFERENCE PATTERN PLACEMENT — BUILT 2026-09-19
+
+▶ **A producer can now put a pattern on the timeline, and it is a reference.**
+
+- `ArrangementEdit::PlacePattern` gained `source: Option<String>` — **one
+  variant, not a sibling**, because `[[two-doors-onto-one-field]]` is what
+  `SetClipLoop` was deleted for. `None` is the old empty-pattern behaviour
+  exactly, and `Timeline.tsx`'s double-click now says `source: null` out loud.
+- The handler validates the source exists, keeps the MIDI-track rule **before**
+  the new branch, and names the clip after the pattern rather than *Pattern N*.
+- `PatternRackRow` gained `source` and `lengthTicks`, both read off the row's
+  own clip so they cannot disagree with the strip above them.
+- **UI: a Place button per row, at the playhead** — the handoff offered either
+  that or a drag, and trap 27 makes an HTML5 drag green under Playwright and
+  dead in the shipped app. ⚠ A pointer-event drag is still the richer gesture if
+  the owner wants it; this is not it.
+- ⛔ **Placing reveals the arrangement**, because the rack and the timeline are
+  the same centre slot and otherwise a successful placement changes nothing on
+  screen. ⚠ **This is a judgement call and reversible**: it costs a producer who
+  wants to place three rows in a row, who must now return to the rack each time.
+  The owner has not ruled on it.
+- ⛔ **The gate is the live reference itself** — place twice, edit once, assert
+  both changed; then *Make unique* on one and assert the other did not. Proven by
+  writing the copy-on-place implementation and watching **only** that test go red
+  while the other eighteen stayed green.
+
+### 3. ⛔⛔ A DEFECT ONLY THE SHIPPED APP COULD SHOW — and it was not in any plan
+
+⚠ **`op.rs` emitted 22 translation keys; `en.json` carried 19.** The three
+missing were `op.addPattern`, `op.editPattern` and `op.removePattern` — so
+**every gesture in the pattern rack** rendered a raw key in Edit ▸ Undo, reading
+literally *"Undo op.addPattern"*, in all eighteen languages. ⛔ `ops.rs`
+documents the intent in its own comment — *"so `Undo` says 'Add pattern' rather
+than 'Edit pattern'"* — and it said neither.
+
+▶ **Every gate was green over it.** It was visible only by driving the shipped
+window. Fixed in all eighteen catalogues, and `src/i18n/op-labels.test.ts` now
+parses `op.rs` and compares the sets **in both directions**, with an
+anti-vacuity floor, proven red by deleting a key.
+
+⚠ **`op.editSource` is labelled *"Edit pattern"* and is NOT the rack's
+`Pattern`** — it covers `add_midi_source`, `add_audio_source` and
+`rename_midi_source`, so it is wrong for audio outright and now collides with
+the new `op.editPattern`. **Left alone deliberately**: renaming it touches
+eighteen catalogues for a string nobody asked about. It is a real finding and it
+is the owner's call.
+
+### 4. ⚠ TWO THINGS THE CDP RUN LEARNED ABOUT THE WINDOW ITSELF
+
+Both cost time on 2026-09-19 and both look exactly like a broken feature:
+
+1. ⛔ **`arrangement-canvas` extends UNDERNEATH the editor panel.** Its
+   `boundingBox()` is the full 456px and only the top ~163 are hit-testable;
+   below the splitter `elementFromPoint` answers `editor-empty`. At the default
+   window size **only the two AUDIO rows of the four-track template are
+   reachable**, so a double-click aimed at Drums by arithmetic lands on nothing
+   and reports no error. Close the editor panel first.
+2. ⚠ **The window runs at 150% OS scaling.** A right-click placed by arithmetic
+   landed ~5 CSS px outside a clip's left edge and opened nothing. ▶ Trap 22 in
+   miniature: **scan for the element, do not compute where it is.**
+
+---
+### 5. ✅ THE RC IS CLOSED OUT — and here is exactly how far that goes
+
+▶ The owner's sequence was `ci:local` green → `ci:linux` green → commit and push
+with `[skip ci]`, then a signed release build. **All of it is done.**
+
+| | |
+|---|---|
+| `ci:local` | ✅ 23 / 0 · 1118.3s |
+| `ci:linux` | ✅ 23 / 0 · 1083.3s · peak 3.74 GiB of 7g |
+| `cargo deny` | ✅ advisories, bans, licenses, sources ok |
+| `parity` | ✅ `libm` 128/128 — first run since 2026-09-05 |
+| Shipped app, CDP | ✅ 17/17 (rack + placement) and 15/15 (chooser) |
+| Commit + push | ✅ `e20d1b3` on `origin/rc/1.0.0` |
+| Release build | ✅ signed NSIS + `.sig`, local only |
+
+⛔⛔ **AND YET NOTHING HAS BEEN PROVEN ON GITHUB.** Actions are
+`disabled_manually`; every figure above is a self-hosted local runner. The
+runner says so itself in its footer: *"that is step 7, not step 11."*
+
+**What is genuinely left:**
+
+1. ⛔ **`rc/1.0.0` → `main`.** PR **#18** was opened and closed on 2026-09-19 at
+   the owner's instruction; reopening it is a click. ⚠ GitHub called it
+   **`MERGEABLE`**, contradicting the catch-22 recorded in §0 below — re-check
+   which is true before planning around either.
+2. ⛔ **Re-enabling Actions is not free while a PR is open.** `ci.yml`'s
+   `pull_request:` trigger is **unqualified**, so enabling with #18 reopened
+   starts a full run immediately. Close or draft first. ⚠ The macOS job carries
+   a second guard (`workflow_dispatch && inputs.macos`) and cannot be started by
+   a PR at all.
+3. ⚠ **The MSI is gone until `1.0.0` final, deliberately.** See below.
+4. ⚠ **Nothing is published.** `docs/download.html` still reads *"There is
+   nothing to download yet, and that is on purpose"*, and `release:upload` has
+   not been run. Owner's instruction, 2026-09-19.
+
+### 5A. ⛔⛔ `1.0.0-rc` COULD NOT BUILD AN INSTALLER, AND THE FAILURE IS SILENT-ISH
+
+⚠ Tauri refuses a **non-numeric pre-release identifier** for the `msi` target:
+*"optional pre-release identifier in app version must be numeric-only and cannot
+be greater than 65535"*. `rc` is not numeric.
+
+⛔ **`msi` is FIRST in `bundle.targets`, so the whole bundling step aborts before
+`nsis` is attempted** — a release build of the release candidate produced **no
+installer whatsoever**, after a four-minute compile that had already succeeded.
+
+▶ First time this repository was asked for an installer at a suffixed version:
+every MSI on disk is `0.1.0`, `0.3.0`, `0.4.0` or `0.5.5`.
+
+▶ **Fix, owner's decision 2026-09-19:** `src-tauri/tauri.updater.conf.json` pins
+`targets` to `["nsis"]`. Taken over renumbering the version, because the scheme
+(`v1.0.0RC`, `v2.0.0b`) is deliberate and **MSI returns by itself at `1.0.0`
+final** when the suffix goes away. ⛔ **Do not "restore" MSI** — it will not fail
+visibly, it will take the NSIS build down with it. The reasoning is in
+`scripts/release-local.mjs`'s header.
+
+⚠ **What it costs:** the MSI is the only artifact carrying both sidecars **by
+name** — the NSIS payload is compressed, so a name search finds nothing in it at
+all. That verification path is unavailable until final.
+
+### 5B. ⛔ A CONTROL CHARACTER WAS ON THE PUBLIC SITE, AND EVERY GATE PASSED IT
+
+⚠ `CHANGELOG.md` carried a raw **U+0007**, already propagated into
+`docs/changelog.html`, which GitHub Pages serves. The corrupted line was the
+entry describing the `_up_` installer-path trap: a generator wrote `\assets`,
+`\a` was taken as BEL and ate the backslash and the `a`. **An entry documenting
+a path-escaping bug, destroyed by a path-escaping bug** — trap 38 in the wild.
+
+⛔ **It survived markdown lint, the docs checker and BOTH CI legs for one
+reason: a control character is valid UTF-8.** Nothing that validates encoding
+will ever object.
+
+▶ **Sweep generated and published artifacts for
+`[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]` and U+FFFD**, not just source. Fixed and
+the site regenerated; zero control characters under `docs/` as of 2026-09-19.
+
+⚠ Found only because the *Freally MIDI Master* session reported an octal escape
+mangling a codepoint on its side. ▶ **Its rule is the better one and is worth
+adopting: do not put a backslash in a generated literal at all** — build it with
+`chr(92)`, or choose a construction that needs no escape.
+
+
+### 6. ⚠ THINGS THAT ARE THE OWNER'S, NOT A SESSION'S
+
+- **`CHANGELOG.md`'s `[Unreleased]` must become `## [1.0.0-rc]` at tag time.**
+  ⛔ `release.yml` extracts the body by that exact heading and will publish an
+  empty release note otherwise.
+- **Delete the `writes` preferences migration at v1.0.0.** It is marked
+  `DELETE THIS AT v1.0.0` in `src/state/preferences.ts` with the test that
+  proves it runs.
+- **The four owner-only items** in *WHAT IS OPEN* §0 below — signing-key backup,
+  `gh secret set`, enabling Actions, re-labelling the runner — ⚠ **still
+  unverified as of 2026-09-17**; that section was written 2026-09-11 and nothing
+  since has re-checked them.
+
+---
+
+### 7. ⚠ WHAT THE SYNTH RE-IMPORT LEFT BEHIND — done, but know this
+
+✅ **Complete.** `synth/src` is byte-identical to `Freally MIDI Master` at
+**`ff99972c`**, and all **1,648** baked one-shots are byte-identical to the
+pre-import bake across both imports. The EQ that came with it is flat by default
+and bypassed outright when flat.
+
+⛔ **The fork gate reads the sibling's LIVE WORKING TREE, and that bit.** On
+2026-09-17 `ci:local` went green at 23/0 and **stopped being true minutes later**
+because the other session pushed to `synth/` while `cargo test` was running —
+with nothing in this repository having moved. ▶ **A red gate announces itself; a
+silently-stale green does not.** Worth raising as a design question: a gate whose
+answer is not a property of this repository alone cannot give a verdict with a
+shelf life.
+
+⚠ **The other session has frozen `synth/` until this tree is committed.** Tell it
+when the commit lands so it can move again — it is reachable by cross-session
+message and has been holding since 2026-09-17.
+
+⚠ **Two test files now assert one contract from two repositories.**
+`synth/tests/the_tone_control.rs` here and `tone_control.rs` there. Only `src` is
+gated between them, so **nothing will report it when they disagree.** The other
+session's suggestion, recorded rather than acted on: if the contract matters in
+both places it wants to live *inside* `synth/`, where the byte gate covers it for
+free. Two files agreeing by discipline is the same shape as the two headers that
+both went stale.
+
+---
+
+## ⛔ HISTORY — EARLIER SESSIONS, NEWEST FIRST
+
+⚠ Everything below was true when it was written and carries its own date. Where
+it conflicts with *RESUME HERE* above, the newer section wins.
+
+### ⛔⛔ WHAT CHANGED ON 2026-09-11 — Phase 11, and three things that were shipping
+
+1. ⛔ **`ReportDialog.tsx`'s *Open a pre-filled GitHub issue* pointed at the
+   repository's PREVIOUS OWNER.** Every producer who pressed it got a 404 —
+   a bug report written, formatted, and thrown away at the last step, by the one
+   path the entire crash reporter exists to reach. `wavelyne-host`'s CLAP
+   `HostInfo` introduced Wavelyne to every plugin with the same dead address.
+2. ⛔ **`settings.privacy` and EULA § 5 both claimed *"no automatic connections
+   of any kind"***, in eighteen languages, which an opt-in launch check makes
+   false. Both now say *no connection you did not ask for* and name the three.
+3. ⛔ **`registry.rs`'s `build()` lost its doc comment in `31dda7d`**, which is a
+   `-D warnings` failure. ⚠ That commit never had `ci:local` run over it — the
+   2026-09-10 handoff says so in its own first item.
+
+⚠ **And two gates were not gates.** `vitest.config.ts` collected `src/**` only,
+so a test beside a script was green by never running; and the version ladder was
+missing `v0.4.5` from **both** the public and the private table, for a phase
+built on 2026-09-04.
+
+### ⛔ Where the phases actually stand
+
+| Phase | State |
+|---|---|
+| 8 · writing tools · `v0.4.0` | ✅ Built and tagged |
+| 8.5 · web go/no-go · `v0.4.5` | ✅ Built (`f20f1f1`) — the drop, the faces, the groups, WASAPI exclusive |
+| 9 · the room · `v0.5.0` | ✅ **Every task `[x]`** — TASK-099 … 107 and 106A/B/C/D. ⛔ **TASK-108, Phase Gate 9, is `[~]`** |
+| 9.5 · the room, live · `v0.5.5` | ⛔ **Nothing built. Deferred by the owner.** The plan is on disk — see below |
+| 10 · identity · `v0.6.0` | ◑ **Seven of eight.** 118, 119, 121, 122, 123, 124, 125 are `[x]`; ⛔ **TASK-120 is `[ ]`** and TASK-126, Phase Gate 10, is `[ ]` |
+| 11 · freeze, updater, docs, beta · `v1.0.0b` | ◑ **Built 2026-09-11.** TASK-127 … 136 are `[x]` except TASK-135, which is `[◐]`. ⛔ **REL-1.0.0b and TASK-137 are BLOCKED ON THE OWNER** — see § 0 below |
+
+⚠ **"Phase 10's definition of done" was run as a review pass** — `/simplify`,
+then `/code-review` and `/security-review` — **not as TASK-126.** The formal
+phase gate, its eleven steps and the `v0.6.0` tag are all still owed.
+
+---
+
+## ⛔⛔ WHAT IS OPEN, IN THE ORDER IT IS WORTH DOING
+
+⚠ **Written 2026-09-11. `RESUME HERE` above sets the current order** — the
+owner put the Pattern Rack and live-reference placement first on 2026-09-17.
+This list is still the right backlog for everything not named there, but its
+numbering is no longer the running order, and §0 has not been re-verified since
+it was written.
+
+### 0. ⛔⛔ FOUR THINGS ONLY THE OWNER CAN DO, AND THE BETA WAITS ON ALL FOUR
+
+⚠ **Added 2026-09-11 with Phase 11.** Everything else in Phase 11 is built; the
+release cannot run until these exist, and `release.yml` fails loudly on the first
+two rather than publishing something broken.
+
+1. ⛔⛔ **BACK UP THE UPDATER SIGNING KEY.** It was generated on 2026-09-11 and it
+   exists on **one machine**, at `packaging/secrets/wavelyne-updater.key`
+   (gitignored three separate ways). **If it is lost, no installation already in
+   the world can ever be updated again** — the public key is compiled into every
+   copy. ▶ `packaging/README.md` is the full version, including the rotation
+   procedure, which has to be started *before* it is needed.
+2. **`gh secret set TAURI_SIGNING_PRIVATE_KEY < packaging/secrets/wavelyne-updater.key`**
+3. **Enable Actions.** Still `disabled_manually`.
+   ⚠ `ci.yml` also has `tags: ['v*']`; enabling *that* one means a tag push runs
+   the full sweep, macOS included.
+4. **Re-label the self-hosted Windows runner `ronin` → `wavelyne`.**
+   ⛔ A `runs-on` nobody matches **queues for ever rather than failing**, so this
+   presents as a hang and not an error.
+
+⚠ **And one thing worth knowing before a tester asks:** the beta's *automatic*
+update path genuinely will not work. `releases/latest/download/latest.json` does
+not resolve to a **pre-release**, so an installed beta cannot reach the endpoint
+until the first non-pre-release exists. `verify-downloads.yml` says exactly that
+rather than failing over it, and TASK-154 is where it changes.
+
+### 1. ⛔ TASK-120 — the last unbuilt task in Phase 10, and it was re-specified today
+
+▶ **Session Timelapse.** The owner answered Q5 on 2026-09-09 and the answer
+**voids the capture loop entirely**:
+
+- ⛔⛔ **There is no capture loop.** The timelapse is **derived from the operation
+  log at export time** — `rewind::replay_to` plus `Operation::timestamp` already
+  make every past moment reconstructible. **0 % CPU instead of 1 %**, no worker,
+  no per-frame IPC, no scratch files — and it works for a session nobody thought
+  to record, which is § F-25's own worst case.
+- ⛔ **The titlebar toggle and the recording dot are VOID**, along with § F-25's
+  *"off by default"*, *"a dot shows it is running"*, *"never more than 1 % CPU"*
+  and *"never leave capture running silently"*. All four describe a mechanism
+  that no longer exists. **`timelapse_cost.rs` is not the gate to build** — what
+  must be measured is the cost and correctness of the **replay** over a long log.
+- ✅ **The container is an APNG, written in Rust.** The `png` crate is already in
+  `Cargo.lock` and already in `THIRD-PARTY-NOTICES.md`: no new dependency, no
+  licence review, no credits regeneration. ⛔ **Say plainly in the export dialog
+  that an APNG is not a video** — it cannot go to YouTube or TikTok, and that is
+  most of why the feature exists.
+- ⛔ **Two of the six chapter sources are DROPPED, not stubbed** — *"the first
+  export"* (see § 2 below) and *"the start of a Kumite battle"* (TASK-114 is
+  unbuilt, there is no `kumite` module). ▶ Leave them as a **compile error
+  waiting in the chapter-cause enum**, not a TODO: adding one later must not
+  compile until its derivation, its translation key and all eighteen catalogues
+  are updated.
+
+### 2. ⛔⛔ TASK-097/097A — `bounce::stems` STILL has no production caller
+
+⚠ **Half of this closed on 2026-09-09 and the old handoff has not caught up.**
+Verified today:
+
+| Symbol | Reached from the page? |
+|---|---|
+| `bounce::render` | ✅ **YES, now** — `companion.rs:295` |
+| `ronin_audio::export::write` | ✅ **YES, now** — `companion.rs:436` |
+| `export_companion` command | ✅ registered at `main.rs:8238`, invoked at `src/state/project.ts:227`, and `FileMenu` has the item |
+| **`bounce::stems`** | ⛔ **NO.** Only comments and tests name it |
+| **`absorbBouncing`** (`src/state/exporting.ts:42`) | ⛔ **ZERO callers anywhere** |
+| `ExportDialog.tsx`, which TASK-097A names | ⛔ **does not exist** |
+
+▶ TASK-125 built the door for the *companion* export. **The MixSir stem delivery
+still has none**, and `absorbBouncing` is a live instance of the signature
+defect sitting in the front end. ⚠ The mute-before-solo defect is inside the
+`stems` path.
+✅ **Closed 2026-11-04 by TASK-437** (`v0.16.0`) — this paragraph is the
+September record. The stem delivery's door is `phone_pair` (`src-tauri/src/phone.rs`,
+registered in `main.rs`, called from `src/phone/api.ts`), which renders the mix
+and a stem per track with clips through `bounce::stems_hosted` (your plugins
+included) for the phone.
+
+### 3. ⛔ The room transport handles NO ICE state transitions
+
+Verified today: `src/lib/room/peer.ts` adds exactly one listener,
+`icegatheringstatechange` (line 164), used to know when the offer is complete.
+**Nothing anywhere in `src/` listens to `iceconnectionstatechange` or
+`connectionstatechange`** — so there is no dead-peer detection at all.
+
+⛔⛔ **BUILD THE REPORTING — Open / Wobbling / Down — NOT A RE-DIAL.** The
+*Freally MIDI Master* session confirmed that fixing the reporting removes the
+need for the re-dial, and a re-dial built first is a mechanism that fights the
+one that should have existed.
+
+### 4. ⛔ OWNER'S CALL — the session card's room-code toggle
+
+§ F-31 sanctions a room code on the card. **Ronin's room code cannot go on one.**
+It is the deflated SDP offer — kilobytes, carrying the host's public IP, as
+`ronin_link::code` states in its own header.
+
+⚠ **Shipped behaviour now:** an oversized code is not drawn, the toggle is
+disabled with an inline reason (`sessionCard.codeTooLong`), and the warning says
+what the code actually carries, in all eighteen catalogues. ⛔ Since every code
+this build can mint is far past the bound, **the toggle is permanently disabled
+in practice.**
+
+▶ Options: **(a)** leave it, present and honest about why it cannot be used;
+**(b)** drop it from § F-31; **(c)** give the room a **short identifier** the
+sidecar exchanges for an offer — the only one that delivers what § F-31 wanted,
+and a Phase 9.5 transport question.
+
+### 5. ⚠ The companion export decodes every stream once per track
+
+`companion::export` calls `bounce::render` per track; each calls
+`Playback::plan`, which — verified today at `playback.rs:538` — loops over **all**
+`self.streams` with no solo or mute filter. A 32-track export does 32×32 track
+passes; the disk read is squared in the track count.
+
+▶ The fix is a filter in `Playback::plan`: a soloed render needs only the soloed
+track's stream, because every other channel is muted in the graph and
+contributes nothing, so the output is identical. ⛔ Not done at the review
+because `Playback::plan` is live playback code, outside the reviewed diff.
+
+### 6. ⛔ Phase 9.5 — DEFERRED, and the plan is ON DISK
+
+▶ **`docs/phase-9-5-implementation-plan.md`** — 2 300 lines, gitignored, written
+from a recon pass. ⛔ **Do NOT scout it again**; read it. ⚠ **Five of its tasks
+are not in the roadmap**, so `product-roadmap.md` alone under-counts the phase.
+
+⛔⛔ **THE MEDIA ARCHITECTURE IS DECIDED: it is the WEBVIEW's WebRTC, not Rust
+codecs.** Owner, 2026-09-09. That voids the aec3 work, `nokhwa` and the VP8
+encoder wherever an older document still names them. The decision block is at
+the top of Phase 9.5 in the roadmap.
+
+### 7. ⛔ Release and CI debt
+
+1. **Actions are `disabled_manually`.** One command turns them on, and it is
+   **the owner's switch, not a session's** — it changes what runs on their
+   self-hosted runner:
+
+       gh api -X PUT repos/FreallyProducts/freally-ronin/actions/workflows/ci.yml/enable
+
+   ⛔ `ci.yml` has `tags: ['v*']`, which is the **full sweep** including the macOS
+   job at ~250 billed minutes. **Do not enable Actions while a `v*` tag push is
+   in flight.**
+2. **PR `phase-8/writing-tools` → `main`** — 48 commits, no PR open. It will hit
+   the same catch-22 #16 and #17 did: the ruleset requires three checks a
+   disabled workflow can never report, and `bypass_actors` is empty.
+   ✅ PR #17 is **MERGED** (2026-09-03) — an older handoff called it open.
+3. **Four missing tags** — `v0.1.0`, `v0.2.0`, `v0.2.5`, `v0.3.0`.
+4. **Installer steps 3–6 need a machine that is not this one**: install, launch
+   cold, upgrade, uninstall. ⚠ They are also the only thing that can prove the
+   **NSIS payload carries both sidecars** — a name search finds nothing in it at
+   all, not even `freally-ronin`, because the payload is compressed. The MSI
+   carries both **by name**.
+5. ⚠ **`ronin-mixsir` is built by nothing and shipped by nothing.** It is not in
+   `externalBin` (which is `["binaries/ronin-hostproc", "binaries/ronin-room"]`)
+   and no command spawns it. `ronin-room` is the worked example of how to close
+   this.
+   ✅ **Closed 2026-11-04 by TASK-437** (`v0.16.0`) — an older handoff called it
+   open. Now `wavelyne-mixsir`: in `externalBin` (`src-tauri/tauri.conf.json`),
+   built by `scripts/build-hostproc.mjs`, spawned by `phone_pair` and ended by
+   *Stop*, a new pairing, the main window closing or the app quitting.
+
+---
+
+## ⛔⛔ WHAT PHASE 10'S REVIEW PASS FOUND — read this before trusting a meter
+
+`/simplify`, then `/code-review` and `/security-review`. **Three shipped figures
+were not measurements of what they named**, and the gates written beside each
+were green.
+
+1. ⛔⛔ **The loudness meter read a DISPLAY ring.** `SampleRing::read_latest`
+   returns the newest window **however far behind the caller is** — right for a
+   spectrum, wrong for anything that integrates. ~15 % of the master never
+   reached the meter, and the **true-peak meter could not see a transient** in
+   the first 704 samples of every tick. ▶ `read_since` is the lossless read;
+   `LoudnessView.complete` says when audio was lost.
+   ⚠ **A LUFS assertion cannot gate this** — a steady tone reads the same over
+   85 % of itself. A maximum cannot be fooled that way.
+2. ⛔⛔ **The masking radar's cell rule was inverted.** Every clean pair shipped
+   as a zero; every **unheard** pair was dropped — and an absent cell is drawn as
+   clean. ⚠ The test written for exactly that passed, because `cells` was empty.
+3. ⛔⛔ **The export folder was built from a RAW project name.** On Windows
+   `\\host\share\x` has a prefix and a root, so `join` **discards the folder the
+   producer picked** — the export would have opened an SMB session to a machine
+   the attacker names and written the stems onto it.
+4. ⛔⛔ **A two-form plural falls through to ENGLISH.** ru/uk/pl need `_few` and
+   `_many`, ar needs six categories, and i18next does **not** fall back to
+   `_other` within a language. ⚠ **The parity gate FORBADE the correct shape.**
+
+⚠⚠ **Three of the worst findings were regressions introduced by `/simplify`
+itself**, and every one was invisible to the tests written alongside the change.
+▶ **A cleanup pass needs a review pass exactly as a feature does.**
+
+---
+
+## ⛔⛔ THE LINUX RUNNER FOUND A RED THAT WINDOWS STRUCTURALLY CANNOT SEE
+
+▶ **First `ci:linux` of the night, against a tree whose Windows gates had just
+gone 20/20 twice.** Two clippy errors in
+`crates/ronin-audio/tests/the_low_latency_stream_opens.rs`, fixed in `727fdf7`
+(both fixes verified in the file today):
+
+1. `unused import: AtomicI32` — its only use is inside a
+   `#[cfg(target_os = "windows")]` test. Now `#[cfg(target_os = "windows")]` on
+   the import itself, at line 29.
+2. `drop(stream)` on `wasapi::LowLatencyStream`, which implements `Drop` **only
+   on Windows**. Off Windows it is the uninhabited stub whose `open` never
+   answers `Ok`, so the line is unreachable — and clippy type-checks it anyway.
+   Now `#[allow(clippy::drop_non_drop)]` at line 219.
+
+⛔ **Neither line can be wrong on Windows**, so no number of Windows runs reports
+them. It had been red since TASK-097C wrote it; nothing had run Linux since.
+▶ Same shape as `externalBin`. **`npm run ci:all` before any phase gate.**
+
+⚠ **`#[allow]`, not `#[expect]`** for a lint like this — an `#[expect]` is itself
+unfulfilled on the platform where the lint never fires, which just moves the red.
+
+---
+
+---
+
+## ⛔⛔ 2026-09-09, LATE: WHAT DRIVING THE SHIPPED APP FOUND IN TASK-121
+
+▶ **The method paid for itself again, on the same night the handoff was written.**
+`ci:local` 20/20, `vitest` 1 383/0 and **153 Playwright specs were all green over
+a modal that could not be closed from the keyboard.**
+
+`SessionCard.tsx:79` called `useModalKeys(open, closeSessionCard)` and **threw the
+return value away**, so neither the `ref` nor the `onKeyDown` was ever attached:
+
+1. ⛔ `Esc` did nothing, with focus on the card's own Close button.
+2. ⛔ Focus never entered the dialog on open.
+3. ⛔⛔ `Tab` walked the chrome **behind the scrim** — five presses reached
+   `window-close`, one `Enter` from closing the application with a modal up.
+
+⚠ Every other modal binds it (`Settings.tsx:106`, `ReportDialog`, `FileMenu`).
+▶ **The contract now lives in one place** — `components/menus/Menu.tsx` — so the
+six menus cannot repeat it.
+
+⚠ **And the same component had a layout defect the owner saw immediately:**
+`.ronin-modal` is `height: min(620px, 100%)`, a shell shaped for Settings, so the
+card drew 900×620 around ~500 px of content with `padding: 0` — dead white space,
+title flush in the corner, and **Save/Copy/Close as `<button>`s carrying no class
+at all**, rendering as bare text. Now `.ronin-modal-card`, 680×524.
+
+### ⛔ A GATE I WROTE FOR IT WAS UN-FAILABLE, AND ONLY SABOTAGE FOUND THAT
+
+The Tab-trap test asserted `dialog.contains(document.activeElement)`. ⚠ **With no
+handler bound, focus does not move — so it is still inside the dialog, and the
+test passed over the exact defect it was written for.** It only went red once it
+named where focus must **land** (`expect(document.activeElement).toBe(first)`).
+
+⚠ A second version then failed *with* the fix, because it used a hand-written
+`querySelectorAll` that counted the **disabled** room-code checkbox, which
+`focusableIn` excludes on purpose. ▶ **A gate and the code must mean the same
+thing by a word, or the gate measures the difference between two definitions.**
+
+### ⚠ TRAPS ADDED TONIGHT
+
+- ⛔⛔ **A RUNNING APP LOCKS ITS OWN EXE.** `tauri build` fails with
+  *"failed to remove file … `freally-ronin.exe`. Access is denied. (os error 5)"*
+  — which reads as a permissions problem and is not one. ▶ **Close the CDP-driven
+  app before every rebuild.** It cost a full relink.
+- ⚠ **`reuseExistingServer: process.env.CI === undefined`.** A bare
+  `npx playwright test` **attaches to whatever is on 4173** instead of starting
+  its own. ▶ **Always `CI=1 npx playwright test`** outside `ci:local`.
+- ⚠ **A menu moves focus, and the editor gesture set dispatches BY focus.** An
+  Edit ▸ Quantize item that asked `document.activeElement` at press time would
+  always find the arrangement and never the piano roll — silently wrong for a
+  producer working in the roll. `menuFocus.ts` captures the surface **as the menu
+  opens**.
+- ⚠ **`strip.id` is a number; the master strip is `trackId === null`.** The
+  compiler caught the first, and `MixerRack`'s own `order` is the rule for the
+  second.
+
+### ✅ WHAT WAS BUILT WITH IT
+
+**A six-menu bar** — File, Edit, View, Track, Transport, Help — centred between
+the identity block and the panel buttons, with a drawn rule before the project
+name. Owner's request, 2026-09-09.
+
+- ⛔ **Undo/Redo MOVED from File to Edit**, keeping their `canUndo` guard and
+  their gesture labels. Copying them would have shipped two disagreeing answers
+  to *"can I undo?"*.
+- ⛔ **`useSettingsOpen` now owns the section**, so Help ▸ Shortcuts/Credits/About
+  opens Settings **at** a page. It was `useState` inside `Settings.tsx` — the same
+  defect `useEditorFace` records, from the same direction. ⚠ Typing `SectionEntry.id`
+  as the union immediately found **three** sections nobody had named.
+- ⚠ `menu.*` and `hints.*Menu` are in all eighteen catalogues. Eleven genuine
+  English-jargon collisions (`Transport` in six languages, `Track` in nl/vi) are
+  recorded in `SAME_AS_ENGLISH`, not mistranslated.
+
+⚠ **The driver is not repo code.** It lives in the session scratchpad; a root
+`.mjs` touching `window` fails ESLint. **45 checks, 0 failures** against the
+shipped binary at the end.
+
+---
+
+## ⛔ THE SIGNATURE DEFECT — a mechanism that outlived its only caller
+
+**Seventeen recorded instances** (the count `scripts/check-commands.mjs` carries
+in its own header). It is the defect this project ships more often than any
+other, and it has appeared at every scale: a function, a gate, a command, a
+whole feature, and once — Phase 9 — **an entire phase**, because
+`contentFor('room')` had no caller.
+
+✅ **What now guards it:** `npm run check:commands`, gate `commands` in
+`ci:local`. Every `#[tauri::command]` must appear in `generate_handler!`, and it
+fails in **both** directions. It is a **set comparison, not a substring search**,
+which is why it cannot match its own text the way five earlier gates did.
+⚠ It has an anti-vacuity floor: fewer than `MIN_COMMANDS` found means the parse
+broke, and it fails rather than reporting a clean sweep of nothing.
+
+⛔ **But read what it actually proves.** Its title is *"Every command is
+reachable"* and it proves **registration**, not that anything on the page calls
+it. The second hop — a registered command nothing invokes, or a front-end
+function nothing calls — is still unguarded, and `absorbBouncing` (zero callers)
+and `bounce::stems` are live proof.
+
+▶ **The general remedy, which has worked twice: make the TYPE SYSTEM the gate.**
+Instance 10 was shipped *while fixing instance 8*, and no test could see it.
+
+---
+
+## ⚠ TRAPS CONFIRMED OR ADDED IN THE LAST TWO SESSIONS
+
+- ⛔⛔ **RECLAIM WSL BEFORE A LINUX RUN.** `vmmemWSL` holds memory it is not
+  using and does not give it back: available was **4.18 GB** with commit charge
+  at 15.9 of 23.2 GB, and `wsl --shutdown` (no containers running) took it to
+  **9.17 GB** in six seconds. Docker restarts its VM lean. Without that, the
+  Linux build is a third OOM kill.
+  ⚠ Check `docker ps` first — the *Freally MIDI Master* session runs
+  `fmm-ci-linux` on this same machine, and its `fmm-lin-01` has an
+  `Exited (137)` in its history, which is an OOM kill.
+- ⚠⚠ **`vmmemWSL` IS NOT THE CONTAINER, AND CONFUSING THE TWO COSTS AN HOUR.**
+  ▶ Re-measured 2026-09-19, and the original figure in this slot was **right**:
+  `ci:linux` reports its own peak and it was **3.74 GiB of a 7 GiB cap, headroom
+  3.26 GiB, "serial is comfortable"** — in line with the 2.31 / 3.63 GiB already
+  recorded here.
+  ⛔ **What misled a session that day:** `vmmemWSL` on the *Windows* side read
+  **7.4 GB**, with Windows at 829 MB free (5.2 %), and that was read as the
+  container pinned at its ceiling. It was not. `vmmemWSL` is the whole WSL2 VM —
+  container **plus kernel, plus page cache** — and WSL2 balloons to hold cache and
+  returns it lazily. A green run looks alarming from outside and is fine inside.
+  ▶ **Measure the thing that has the cap.** The runner prints
+  `peak N GiB of 7g · headroom N GiB` in its own footer; trust that. A
+  Task-Manager-shaped number from the host answers a different question.
+  ⚠ Windows itself was never at risk either: commit charge was 65 % of 32 GB
+  with 11 GB spare, and 5 % *free physical* is just what the box looks like when
+  something legitimately holds 7 GB — the page file absorbs it.
+  ⚠ The real constraint is unchanged and is a **Windows** one: two Rust builds
+  on the host do not fit. That is why the legs run serially, not the Linux cap.
+- ⛔ **`ci:local` can be OOM-killed on this 16 GB machine.** It was, once, here.
+  ⚠ Check `src/bindings/` afterwards — its bindings gate **deletes that directory
+  mid-run**, so a kill inside that window leaves the tree broken.
+  `CARGO_BUILD_JOBS=2` holds the peak down, and never `git add -A` while it runs.
+- ⛔⛔ **AN OUT-OF-MEMORY KILL LOOKS LIKE BROKEN CODE.** Stages that have not
+  started yet report `` `npx` is not on PATH `` and `exit 3221225794`.
+  `0xC0000142` is *DLL initialisation failed* — Windows could not start the
+  process at all. **Neither message says "out of memory".** ⚠ Check free memory
+  and `Get-CimInstance Win32_Process -Filter "Name='rustc.exe'"` before believing
+  anything else the runner says. ⛔ **Two Rust builds do not fit on this
+  machine**; leave the other session's `rustc` processes alone.
+- ⛔ **`ci:local`'s `npm audit` gate is `--audit-level=high`**, not `moderate`.
+  Two moderate `vitest` advisories are below it and do **not** fail the gate;
+  clearing them needs vitest **3.2.7 → 5.0.0**, a major bump that should be its
+  own change.
+- ⚠ **e2e is port 4173** (`vite preview`), not 1420. And a green from a Playwright
+  run in **reuse mode** is not a green — `--strictPort` does not protect you.
+- ⛔ A `git checkout <commit> -- <path>` on this tree can flip line endings and
+  produce a 657-line diff with **zero content change**. Check before committing.
+  ⚠ The fork gates compare **raw bytes**, so CRLF vs LF reports a fork that is
+  not there — and it fails only on the dev machine, never on CI.
+- ✅ **DISCHARGED 2026-09-06: the review skills no longer read the wrong tree.**
+  They used to open on the MAIN checkout with an empty diff and a green result,
+  three times in one session. **Fixed by consolidating to one working tree**
+  rather than by working around it. ⚠ The lesson survives the fix: *if a review
+  comes back clean in one pass, check which tree it read before believing it.*
+- ⛔ **Don't do FMM work from a Ronin session.** Owner, 2026-09-02. A
+  carried-forward handoff item about another product is not a live instruction.
+
+---
+
+## Where the truth lives
+
+| Question | File |
+|---|---|
+| What am I building, and when? | `docs/product-roadmap.md` — Part I, in order |
+| How is this feature actually built? | `docs/build-prompts-guide.md` § F-nn — named on every feature task |
+| What are the rules I must not break? | `docs/build-prompts-guide.md` Part C, and the roadmap's charter |
+| What does the architecture look like? | `docs/prd.md` |
+| Why does the product exist, and what does it look like? | `docs/product-vision.md` |
+| What can CI not check? | `Live-To-Do.md`, and `Live-To-Do-Now.md` for what is waiting on the owner right now |
+| Where is the project model? | `crates/ronin-project/` — start at `src/lib.rs`, which names the three decisions that cannot be retrofitted |
+| How does an edit reach the model? | `ops::` builds a gesture → `Project::commit` stamps and applies it → `OperationLog` keeps it. ⛔ There is no other path, and `tests/every_mutation_is_an_op.rs` proves it |
+| What is public? | `README.md`, `docs/*.html`, `CHANGELOG.md`, `SECURITY.md`, `LICENSE`, `EULA.md` — and **nothing else in `docs/`** |
+
+---
+
+## TRAPS — things that have already cost this family of projects real time
+
+Each is inherited from Freally Ronin, Freally MIDI Master, Freally Teleprompt or
+Freally File Manager. **None is hypothetical.**
+
+1. **A test that has never been red has never been tested.** Freally MIDI Master
+   shipped five silent-pass tests. Break the code every new gate guards, watch it
+   fail, restore it, watch it pass.
+2. **A GPL dependency can arrive transitively at any moment.** `vst3-sys` is
+   GPLv3 and is the obvious Rust choice for VST3 hosting. `cargo deny` is what
+   catches this; do not weaken it, and do not add an exception.
+3. **An untrusted length prefix handed to an allocator is an abort, not an
+   error.** Bounds-check before allocating, in all five untrusted parsers.
+4. **`.gitignore` protects a file only from the moment the pattern exists.** If a
+   private document is ever committed, adding the pattern later does nothing —
+   the history is public forever.
+5. **`git commit` on an ignored file says "nothing to commit"**, which reads as
+   "already committed" and means the opposite.
+6. **Positioned siblings paint over static ones.** An element beside something
+   `position: absolute; inset: 0` needs positioning of its own or it is invisible.
+7. **A generic font family must come last in a stack.** Anything after one is
+   unreachable.
+8. ⛔ **A feature can be fully built, fully unit-tested, and not work AT ALL.**
+   Phase Gate 2 found three: recording never ran (the callback passed no tap),
+   every track meter was dead (the seam assigned a slot only to the master), and
+   no meter could move in a packaged build (the snapshot is a different origin
+   and carried no CORS header — **CSP is not CORS**, and `vite dev` skips the
+   backend entirely). **The tests covered the pieces and never the seam.** Grep
+   the production call site for a `None`, a hard-coded index, or a constant that
+   should be a variable.
+9. ⛔ **Review the FIXES, not just the bugs.** A second review scoped to the fix
+   commit found six more defects — including a saturating-arithmetic fix that
+   missed the loop's own increment and turned a panic into an **infinite loop in
+   the audio callback**. Fixes written under review pressure are where the next
+   defect hides. ⚠ Phase 10 proved the same for `/simplify`.
+10. **A parameter nobody reads is decorative and nobody can tell by looking.**
+    Freally MIDI Master shipped authored-but-unread dataset keys three times. The
+    fix is the `READ_KEYS` gate, not vigilance.
+11. **String vocabularies are silently droppable.** A typo in a scale name, a
+    lane name or a roman numeral costs that feature in total silence. Every
+    string vocabulary needs a test that walks the shipped data.
+12. **A meter through a JSON IPC channel lies under load.** Meters read a
+    shared-memory ring. ⚠ And see trap 31 — the ring you read matters too.
+13. **Two copies of a document drift; one does not.** THE DEFINITION OF DONE, the
+    version ladder and the token values each exist exactly once.
+14. **The public ladder and the private roadmap must move together**, or the site
+    describes a build that no longer exists.
+15. ⛔ **A gate that selects nothing must never look like a pass.** Phase 0
+    shipped a runner where `--only=<typo>` ran zero gates, printed
+    *"✅ ci:local is green"* and exited 0 — while three CI jobs selected their
+    share by hard-coded id. An empty selection is a failure, everywhere.
+16. ⛔ **`AND` is not `OR` in a licence expression.** `MIT AND GPL-3.0` means both
+    apply. The licence gate split on both operators and passed on the first
+    allowed term, defeating the entire copyleft denial with one conjunction —
+    and conjunctions were already in the graph.
+17. ⚠ **A gate can be un-failable for a reason that has nothing to do with what
+    it checks.** The locale sweep's "did this render in English?" assertion
+    compared text that included the theme toggle's own label, so it was really
+    comparing two theme states. It was green, it looked right, and it could not
+    fail. **Sabotage is the only thing that finds this.**
+18. ⛔ **An operation is ONE gesture, so an edit inside it may depend on the one
+    before it.** Phase 3's `apply` validated every edit against the project as it
+    stood *before* the operation, so *Make unique* — which adds a forked pattern
+    and then points a clip at it — was refused as a dangling reference. ⚠ Both
+    halves' unit tests passed. Only a test that asked *"what would a producer
+    see"* found it. `Staged` is the fix, and it does not weaken all-or-nothing.
+19. ⛔ **Opening a thing must not destroy the thing you were about to offer.**
+    `Session::adopt` reset the journal, so opening a project after a crash threw
+    away the recovery it was one line from presenting. ⚠ On Windows, drop the
+    file handle **before** removing the file, or the delete fails silently and
+    the same journal is offered for ever.
+20. ⚠ **`#[serde(rename_all)]` renames enum VARIANTS, not a struct variant's
+    FIELDS.** `rename_all_fields` is the second half. Without it Ronin's wire
+    format sent `source_id` where the protocol says `sourceId`, and **a
+    round-trip test cannot see it** — Rust wrote and read the same wrong name.
+    Assert the literal text of anything that crosses a wire.
+21. ⚠ **Scaffolding a producer did not do must not be undoable.** A new session
+    offered *Undo Add track* four times before anybody had touched anything, so
+    `Ctrl+Z` on a fresh project deleted a template's track. The fix used a
+    mechanism already in the tree — undo is per author, so the template authors
+    as `AuthorId::nil()` — rather than a new flag.
+22. ⚠ **Measure DPI-aware before believing a layout is broken.** A DPI-unaware
+    process gets virtualised window coordinates, so a correct 1440×900 window on
+    a 150 % display measures as garbage and the app looks broken. The obvious
+    "fix" would have damaged a layout that was already right.
+23. ⛔ **A generated binding can be a type that is wrong at runtime.** ts-rs maps
+    a Rust `u64` to `bigint`; Tauri's IPC is **JSON**, so a `u64` arrives as a
+    JavaScript `number`. Fifty-six fields said `bigint` across three phases and
+    not one had ever been added to anything — Phase 4 was the first code to try.
+    ⚠ Fixed with `#[ts(type = "number")]` at the field, and
+    `scripts/check-bindings.mjs` now **fails on any `bigint`**. What makes
+    `number` safe is a *bound* — ticks are capped by the two-hour ceiling.
+24. ⛔ **A perf gate finds algorithmic bugs that review does not.** TASK-052's
+    gate found, on its first run, that `placements_of` walked every clip in the
+    project **once per visible clip**: a screenful of a 400 000-clip project took
+    **57 seconds**. Both that and `content_end_tick` read like ordinary code and
+    both are O(everything). ⚠ Write the gate at the size the requirement names.
+25. ⛔ **A rule can stop being true because something else became correct.** The
+    status bar's "the pointer always wins" was right while a resting pointer
+    usually resolved to nothing. Putting hints on whole regions made a
+    **stationary** mouse always answer, so an abandoned pointer silenced the
+    keyboard for the rest of the session. ⚠ The failing test was not wrong to
+    exist; its *premise* had expired. Change the rule and say why.
+26. ⛔ **A canvas cannot use `var(--token)`, so its colours are invisible to the
+    token gate.** Write them as `var(--x)` strings and strip the wrapper — see
+    `components/arrangement/draw.ts`. **Never** hard-code a hex fallback.
+27. ⛔ **Tauri's WebView2 swallows HTML5 drag-and-drop inside the page.**
+    `dragDropEnabled` defaults to **true**, and on Windows that hands every drag
+    gesture to Tauri's OS file-drop handler before the page sees it — so
+    `draggable` + `onDragStart` + `onDrop` is wired, correct, covered by a
+    passing Playwright test, and **does nothing in the shipped app**. ⚠ Chromium
+    has no Tauri layer under it, which is why the suite stays green. ⛔ Use
+    **pointer events** for in-page dragging. Do **not** turn `dragDropEnabled`
+    off — that is what receives files dragged in from Explorer, which TASK-049
+    needs.
+28. ⛔⛔ **A SELECTION CAN REMOVE A BUILD INPUT, NOT JUST A CHECK.**
+    `ci:local --only=fmt,clippy` fails with *"resource path
+    `binaries/ronin-hostproc-…` doesn't exist"*, because `externalBin` makes
+    Tauri's build script refuse to build `src-tauri` at all — under a plain
+    `cargo clippy`, not only `tauri build` — unless the sidecar is staged for the
+    host triple. A **full** run passes because `hostproc` is gate one. ⛔ The same
+    defect made PR #16 red on all three operating systems while `ci:local` stayed
+    green.
+29. ⛔⛔ **AN ENVIRONMENT LEFT BEHIND BY AN EARLIER COMMAND IS NOT THIS RUN.**
+    `rsync` was added to the Dockerfile; the image on disk was two hours older;
+    the runner asked only whether an image **existed**. It did, so nothing
+    rebuilt, and every gate ran in an environment that predated the change.
+    ⚠ **Existence is not freshness.** The image now carries a `ronin.recipe`
+    label holding a digest of the Dockerfile and `entrypoint.sh`. ▶ **Grep the
+    thing that decides whether work is skipped, and ask what it compares.**
+30. ⚠ **A pinned tool version in an image can silently test the wrong thing.**
+    Chromium is deliberately **not** baked into the Linux CI image: its version
+    is decided by `@playwright/test` in `package.json`. ⛔ The general rule:
+    **when two places can name a version, only one may be authoritative**, and
+    the other must derive it rather than repeat it.
+31. ⛔⛔ **A DISPLAY RING IS NOT A MEASUREMENT RING.** `read_latest` returns the
+    newest window however far behind the caller is. Right for a spectrum, wrong
+    for anything that integrates or takes a maximum. ▶ `read_since` is the
+    lossless read, and the view must be able to say it fell behind.
+32. ⛔⛔ **A TWO-FORM PLURAL FALLS THROUGH TO ENGLISH.** i18next does **not** fall
+    back to `_other` within a language. ru/uk/pl need `_few` and `_many`; ar
+    needs six. ⚠ And the parity gate forbade the correct shape, so the gate had
+    to change with the catalogues.
+33. ⛔ **A path from untrusted text must be sanitised before `join`.** On Windows
+    `\\host\share\x` has a prefix and a root, so `join` **discards** the base the
+    user picked. A raw project name reached a folder builder and would have
+    written an export onto an attacker-named SMB share.
+34. ⛔ **A dropped file must be taken IN, not referenced.** A stem dragged from
+    another application can live in `%TEMP%`; the clip outlived the file.
+35. ⛔ **`../` in `bundle.resources` becomes `_up_`** in the installed layout.
+    The dev build is fine and the installed build is silent.
+36. ⛔ **A `cfg` naming another crate's feature is always false** — silent
+    deletion, not an error. Six guards vanished and a plugin got a null window.
+37. ⛔ **`app.emit` reaches NOBODY in this product.** No capabilities are granted.
+    Twice in one day a mechanism published into a dead channel.
+38. ⛔⛔ **A HEREDOC EATS ONE BACKSLASH LEVEL — EVEN A QUOTED ONE.** `\n` written
+    in a generator script becomes a real newline in the generated file.
+    ⚠ **`<<'EOF'` does not save you.** A quoted heredoc is supposed to be literal,
+    and bash treats it so — but the tool layer above it does not, so `\\a` still
+    arrives at Python as `\a` and lands on disk as **BEL**.
+    ▶ **THE RULE, and it is stronger than "count the backslashes": do not put
+    a backslash in a generated literal at all.** Build it with `chr(92)`, or
+    pick a construction that needs no escape. Write the script to a FILE with a
+    file tool rather than piping a heredoc, which removes the eating layer.
+    ⚠ **Python `\25` is OCTAL, not Unicode** — `content: '\25b8'` in CSS becomes
+    `chr(0o25)` + `b8`. The *Freally MIDI Master* session lost a codepoint that
+    way on the same day.
+    ⛔ **Three separate instances on 2026-09-19**, one of them while writing
+    this very note: nine control characters went into `HANDOFF.md`, including a
+    BEL from the word `\assets`, in the paragraph explaining how a BEL from the
+    word `\assets` reached the public site.
+    ⛔ **And NOTHING CATCHES IT: a control character is valid UTF-8.** Markdown
+    lint, the docs checker and both CI legs all passed one that was live on
+    GitHub Pages. ▶ Sweep for `[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]` and
+    U+FFFD over **generated and published** artifacts, not only source. `grep`
+    calling a text file "binary" is the cheapest tell there is.
+
+---
+
+## The five things that are hardest here, in order
+
+1. **The audio thread.** Everything about it is a discipline problem, and the
+   counting allocator is the only thing that keeps it honest.
+2. **VST3 hosting.** A C++ bridge and somebody else's code running near your
+   process. ✅ The licence question is settled — the VST 3 SDK is **MIT since
+   3.8.0**; read `docs/legal/vst3-sdk.md`, not general knowledge.
+3. ~~**The operation log.**~~ ✅ **Built at Phase 3**, and reachable since Phase 4
+   — the log existed and nothing in the interface wrote to it, so Undo was
+   permanently greyed out and the journal always empty. ⚠ *"The model can do it"
+   and "a producer can do it" are two different claims, and only the second one
+   ships.*
+4. **NAT traversal.** It will work on your network and fail on somebody's.
+   ⚠ And see § 3 above: it currently cannot even tell you when it has failed.
+5. **Cross-platform verification with one machine.** `npm run ci:all` and
+   `Live-To-Do.md` are the whole answer.
+
+---
+
+## Session hygiene
+
+- One phase per branch, one task at a time, in order.
+- ⛔ **Drive the phase's own demoable outcome through the SHIPPED UI before
+  ticking its gate.** This is the first thing to do at a gate, not the last. It
+  is the only question that finds the class: *can the owner do the thing this
+  phase promised?*
+
+  **How, concretely.** The window is a real WebView2, so it speaks CDP and
+  Playwright can attach to it:
+
+  ```bash
+  npx tauri build --no-bundle
+  WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="--remote-debugging-port=9222" \
+    ./target/release/freally-ronin.exe &
+  ```
+
+  ```js
+  const browser = await chromium.connectOverCDP('http://127.0.0.1:9222');
+  const page = browser.contexts()[0].pages()
+    .find((p) => p.url().includes('tauri.localhost'));
+  // ⚠ Never call browser.close() — on a CDP attachment it shuts the real app down.
+  ```
+
+  ⛔ **`cargo build --release` is NOT the shipped app.** It bakes in the
+  dev-server URL and the window shows *"can't reach this page"* with no dev
+  server running. Only `tauri build` bundles the front end — check the CDP
+  target's URL says `tauri.localhost` before trusting a run. That mistake handed
+  the owner a broken binary mid-session at Phase Gate 4.
+
+  ⚠ The script has to sit in the **repo root** to resolve `@playwright/test`, and
+  must be deleted afterwards or ESLint fails on `window` being undefined in a
+  root `.mjs`.
+
+  ⛔ **Why it is not optional.** The Playwright suite runs against `vite preview`,
+  where `hasBackend()` is false — it can prove a gesture *sends* a command and
+  can never prove what the answer *does*. At Phase Gate 4 the suite was 474 unit
+  + 131 e2e + 16/16 `ci:local` green while, in the shipped app: Undo was greyed
+  out after every mixer edit, `File ▸ Undo` threw a `TypeError`, the menu read a
+  literal `Undo {{gesture}}`, the unsaved dot never lit, and no fader drew a
+  unity mark. **Five bugs, none visible anywhere else.**
+
+  ⚠ It cannot see everything, and a red line is not proof on its own. **Verify a
+  red line by hand before reporting it.**
+- Stop at task boundaries with `ci:local` green. ⛔ Never mid-task, never with a
+  red gate — the next session cannot tell a deliberate red from a broken tree.
+- ⛔ **Validate locally; don't push to test.** `ci:local` runs the same gates, and
+  Actions are disabled anyway. Ask before using the 16 GB machine heavily.
+- Tick the checkbox **and** write a "Done" block saying what was decided and why.
+- ⚠ **Keep every ⛔ and ⚠ note you find.** They encode decisions that were paid
+  for once already. Losing one is expensive; keeping one that turned out to be
+  obvious costs nothing.
