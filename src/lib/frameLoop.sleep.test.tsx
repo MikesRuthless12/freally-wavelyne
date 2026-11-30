@@ -16,7 +16,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { idleSnapshot } from '../test/snapshot';
 
-const { HEARTBEAT_MS, SLEEP_AFTER_FRAMES, useFrameLoop, usePaintGate } =
+const { HEARTBEAT_MS, HEARTBEATS_ASLEEP, SLEEP_AFTER_FRAMES, useFrameLoop, usePaintGate } =
   await import('./paintGate');
 const { publishSnapshot, resetMetersForTest } = await import('../state/meters');
 
@@ -142,5 +142,40 @@ describe('⛔ a still canvas loop sleeps', () => {
     const after = asked;
     frames(30);
     expect(asked - after).toBe(0);
+  });
+
+  /** Lets every beat still to come run, its frame answered; how many frames they asked for. */
+  function beatsLeft(): number {
+    const before = asked;
+    for (let second = 0; second < 30; second += 1) {
+      act(() => {
+        vi.advanceTimersByTime(HEARTBEAT_MS);
+      });
+      frame();
+    }
+    return asked - before;
+  }
+
+  /**
+   * ⛔⛔ TASK-679O, the fleet's rule (the owner, 2026-11-22: nothing moves while idle; the release
+   * app's idle window asks for no frame at all over two seconds). The beat was for ever: one frame
+   * a second from every sleeping surface for as long as the window was open. Now it is the net
+   * just after something could have changed a picture, and then the loop asks for nothing.
+   */
+  it('⛔ the heartbeat beats only so many times, then asks for nothing until woken', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    settled();
+    expect(HEARTBEATS_ASLEEP).toBeGreaterThan(0);
+    expect(beatsLeft()).toBe(HEARTBEATS_ASLEEP);
+    expect(beatsLeft()).toBe(0);
+  });
+
+  it('⛔ and whatever can change a picture starts the beats again', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    settled();
+    beatsLeft();
+    window.dispatchEvent(new Event('pointermove'));
+    frames(SLEEP_AFTER_FRAMES + 5);
+    expect(beatsLeft()).toBe(HEARTBEATS_ASLEEP);
   });
 });

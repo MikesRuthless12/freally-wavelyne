@@ -16,7 +16,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { shellLine } from './lib/spawn.mjs';
+import { launchAsync, shellLine } from './lib/spawn.mjs';
 
 describe('shellLine — the one string cmd.exe is given', () => {
   it("keeps today's callers byte-for-byte (the control)", () => {
@@ -48,5 +48,20 @@ describe('shellLine — the one string cmd.exe is given', () => {
 
   it('⛔⛔ refuses an empty argument, which cmd.exe would drop without a word', () => {
     expect(() => shellLine('npm', ['run', '', 'next'])).toThrow(/empty/i);
+  });
+});
+
+describe('launchAsync — a gate run beside another', () => {
+  it('answers the exit status and, captured, the whole output', async () => {
+    const ok = await launchAsync(
+      process.execPath,
+      ['-e', "process.stdout.write('one'); console.error('two')"],
+      { capture: true },
+    );
+    expect(ok.status).toBe(0);
+    expect(ok.output).toContain('one');
+    expect(ok.output).toContain('two');
+    const red = await launchAsync(process.execPath, ['-e', 'process.exit(3)'], { capture: true });
+    expect(red.status).toBe(3);
   });
 });

@@ -25,9 +25,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
-import { encodeGif } from './lib/gif.mjs';
 import { decodePng, encodePng, resize } from './lib/png.mjs';
-import { statusLogo } from './lib/status-logo.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SOURCE = join(ROOT, 'images', 'icon-main.png');
@@ -52,17 +50,18 @@ const OUT = join(ROOT, 'src', 'assets', 'splash');
  * 14 MB of decoded frames held per window, 90,000 pixels decoded and uploaded
  * twenty times a second to draw 256. It is made at [`STATUS_SIDE`].
  *
- * ⛔⛔ **AND SINCE 2026-11-17 IT IS DRAWN FROM THE ICON** (`lib/status-logo.mjs`): the icon
- * became Freally Handscore's hands at the piano, and the old GIF was a picture of the old F. The
- * waveform bars bounce to a bar of the intro's beat and a gleam crosses the glass, replaying for
- * the session as the owner asked.
+ * ⛔⛔ **AND SINCE 2026-11-22 IT IS A STILL** — TASK-679O, the fleet's rule (the owner,
+ * 2026-11-22: nothing moves while idle, no turning logo). From 2026-11-17 it was drawn from the
+ * icon, its bars bouncing to a bar of the intro's beat, replaying for the whole session; a GIF
+ * cannot be paused, so the mark is the icon as it is, a PNG at [`STATUS_SIDE`]
+ * (`make-splash-assets.test.mjs`).
  */
 /**
  * ⚠ The old logo animation, kept for macOS alone: its splash is native (`splash_macos.rs`), not a
  * page, and still plays this GIF; the intro engine's scene plays everywhere a page can.
  */
 const SPLASH = { from: join(ROOT, 'images', 'freally-logo-gif.gif'), to: join(OUT, 'splash.gif') };
-const STATUS = join(ROOT, 'src', 'assets', 'status', 'logo.gif');
+const STATUS = join(ROOT, 'src', 'assets', 'status', 'logo.png');
 
 /**
  * ⛔ **The status logo's side, in pixels**: three times the 16 px it is drawn
@@ -97,8 +96,7 @@ const face = resize(source, FACE_SIDE, FACE_SIDE);
 const faceBytes = encodePng(face);
 writeFileSync(join(OUT, 'intro-face.png'), faceBytes);
 
-const logo = statusLogo(source, STATUS_SIDE);
-const status = encodeGif(logo);
+const status = encodePng(resize(source, STATUS_SIDE, STATUS_SIDE));
 mkdirSync(dirname(STATUS), { recursive: true });
 writeFileSync(STATUS, status);
 
@@ -113,8 +111,8 @@ process.stdout.write(
 ` +
     `   intro-face.png  ${FACE_SIDE}x${FACE_SIDE}  ${kB(faceBytes.length)}
 ` +
-    `✔ the status logo from ${local(SOURCE)}, at the size it is drawn
+    `✔ the status logo from ${local(SOURCE)}, a still at the size it is drawn
 ` +
-    `   ${local(STATUS)}  ${STATUS_SIDE}x${STATUS_SIDE}, ${logo.frames.length} frames, ${kB(status.length)}
+    `   ${local(STATUS)}  ${STATUS_SIDE}x${STATUS_SIDE}  ${kB(status.length)}
 `,
 );

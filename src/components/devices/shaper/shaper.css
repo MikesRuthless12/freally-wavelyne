@@ -135,6 +135,12 @@
 .wavelyne-shaper-graph {
   position: relative;
   block-size: 220px;
+  /* ⛔ A point or a bend on the top or bottom edge hangs half its 22 px target past the graph:
+     that half is the graph's own, so no words follow into it (676's release check: the playhead
+     note lay under the bottom handles). ⛔ And at either end, for a point at 0 % or 100 % across
+     (676's run 9: Point 2 at 100 % poked 10 px past the panel's edge, which clips it). */
+  margin-block: 11px;
+  margin-inline: 11px;
   border: 1px solid var(--color-ctl-line);
   border-radius: 10px;
   background:

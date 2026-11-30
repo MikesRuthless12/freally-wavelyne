@@ -44,7 +44,13 @@ pub const PREFERENCES_FILE: &str = "preferences.json";
 /// `env::var_os`, and joining onto it produces a relative path that writes into
 /// whatever directory the process happened to start in.
 fn non_empty_var(key: &str) -> Option<OsString> {
-    env::var_os(key).filter(|value| !value.is_empty())
+    non_empty(env::var_os(key))
+}
+
+/// [`non_empty_var`]'s rule on the value itself, so a test never writes the
+/// process's environment (see its test).
+fn non_empty(value: Option<OsString>) -> Option<OsString> {
+    value.filter(|value| !value.is_empty())
 }
 
 /// The per-machine data directory for this application, or `None` when the
@@ -421,13 +427,16 @@ mod tests {
     fn an_empty_environment_variable_is_treated_as_absent() {
         // ⛔ Watched failing: without the `.filter`, `%APPDATA%=""` produces
         // `Freally Wavelyne/preferences.json` relative to the working directory.
-        let key = "WAVELYNE_STORE_TEST_EMPTY";
-        // SAFETY-adjacent: single-threaded test, variable is unique to it.
-        env::set_var(key, "");
-        assert_eq!(non_empty_var(key), None);
-        env::set_var(key, "x");
-        assert_eq!(non_empty_var(key), Some(OsString::from("x")));
-        env::remove_var(key);
+        // ⛔⛔ Through the value, never `env::set_var` (2026-11-22): libtest runs
+        // this binary's tests on parallel threads, and on Linux a C `getenv`
+        // (ALSA's, linked through cpal) racing a `setenv` can crash the whole
+        // binary. `wavelyne_app` died mid-run on ci:linux twice in five runs.
+        assert_eq!(non_empty(Some(OsString::new())), None);
+        assert_eq!(
+            non_empty(Some(OsString::from("x"))),
+            Some(OsString::from("x"))
+        );
+        assert_eq!(non_empty(None), None);
     }
 
     /// ⛔⛔ **CRS4/CRB3 — TWO WRITERS OF DIFFERENT KEYS BOTH SURVIVE.**

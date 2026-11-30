@@ -38,7 +38,10 @@
  * input in the window, a meter snapshot with news (the playhead, a level, a drag
  * — `state/meters.ts`), a drop let go (`state/drop.ts`), and a new `frame` from
  * React. ⚠ The heartbeat still comes round while it sleeps, one frame a second,
- * so a key that forgot something is a second late, never lost.
+ * so a key that forgot something is a second late — ⛔ but only
+ * [[HEARTBEATS_ASLEEP]] times (TASK-679O, the fleet's rule: nothing moves while
+ * idle). After that, what a key forgot waits for the next thing that wakes the
+ * loop: the pointer coming over the window is one.
  */
 
 import { useEffect, useState } from 'react';
@@ -53,6 +56,17 @@ export const HEARTBEAT_MS = 1_000;
  * coming to rest are all painted first.
  */
 export const SLEEP_AFTER_FRAMES = 30;
+
+/**
+ * ⛔⛔ TASK-679O, the fleet's rule (the owner, 2026-11-22: nothing moves while idle): **how many
+ * times the heartbeat comes round for a sleeping loop**, after which the loop asks for nothing
+ * until something that can change its picture wakes it (and the beats start again). ▶ The beat was
+ * for ever: one frame a second from every sleeping surface for as long as the window was open,
+ * the one caller the release app's idle window still had. Five seconds keeps the net where it
+ * catches anything (a result arriving just after a gesture or a load), and then the window is
+ * still.
+ */
+export const HEARTBEATS_ASLEEP = 5;
 
 /**
  * ⚠ What counts as input. Capturing, on the window, so a handler that stops
@@ -185,24 +199,31 @@ export function usePaintGate(): PaintGate {
  * ⛔⛔ TASK-679D (L8): **it sleeps once its gate has had nothing new for
  * [[SLEEP_AFTER_FRAMES]] frames** — no frame asked for — and [[wakeFrameLoops]]
  * brings it back for the next frame. ⚠ Asleep, the heartbeat still asks for one
- * frame every [[HEARTBEAT_MS]], and sleeps again after it if it was only the
- * beat. A surface whose `frame` returns before its gate (no canvas yet) never
- * reaches the count, and runs every frame as it did.
+ * frame every [[HEARTBEAT_MS]], [[HEARTBEATS_ASLEEP]] times (TASK-679O), and
+ * sleeps again after each if it was only the beat. A surface whose `frame`
+ * returns before its gate (no canvas yet) never reaches the count, and runs
+ * every frame as it did.
  */
 export function useFrameLoop(frame: () => void, gate: PaintGate): void {
   useEffect(() => {
     gate.reset();
     let handle: number | undefined;
     let beat: ReturnType<typeof setTimeout> | undefined;
+    let beats = 0;
     let stopped = false;
     const ask = (): void => {
       if (!stopped && handle === undefined) handle = requestFrame(tick);
     };
-    const wake = (): void => {
+    const resume = (): void => {
       sleepers.delete(wake);
       if (beat !== undefined) clearTimeout(beat);
       beat = undefined;
       ask();
+    };
+    // ⚠ Something that can change the picture: the beats start again.
+    const wake = (): void => {
+      beats = 0;
+      resume();
     };
     function tick(): void {
       handle = undefined;
@@ -212,9 +233,14 @@ export function useFrameLoop(frame: () => void, gate: PaintGate): void {
         return;
       }
       // ⚠ Asleep: the next input, snapshot with news or drop wakes it; the beat
-      // is the net.
+      // is the net, for [[HEARTBEATS_ASLEEP]] beats, and then nothing at all.
       sleepers.add(wake);
-      beat = setTimeout(wake, HEARTBEAT_MS);
+      if (beats < HEARTBEATS_ASLEEP) {
+        beat = setTimeout(() => {
+          beats += 1;
+          resume();
+        }, HEARTBEAT_MS);
+      }
     }
     ask();
     return () => {

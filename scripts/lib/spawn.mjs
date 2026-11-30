@@ -22,7 +22,7 @@
  * and survived only because none of its arguments happened to need quoting.
  */
 
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 
 const NODE_SHIMS = new Set(['npm', 'npx', 'yarn', 'pnpm']);
 const needsShell = (command) => process.platform === 'win32' && NODE_SHIMS.has(command);
@@ -84,4 +84,33 @@ export function shellLine(command, args) {
 export function launch(command, args, options) {
   if (!needsShell(command)) return spawnSync(command, args, options);
   return spawnSync(shellLine(command, args), { ...options, shell: true });
+}
+
+/**
+ * ⚠ **`launch`, without waiting** — for a gate run beside another (`ci-local.mjs`' side lane,
+ * the owner 2026-11-22). Answers `{ status, output }` when the command ends. `capture` pipes
+ * both streams into `output`, printed whole when the gate ends so it never interleaves with the
+ * gate beside it; otherwise it inherits the console, as `launch` does.
+ *
+ * @param {string} command
+ * @param {string[]} args
+ * @param {{ capture?: boolean } & import('node:child_process').SpawnOptions} [options]
+ * @returns {Promise<{ status: number | null, output: string }>}
+ */
+export function launchAsync(command, args, { capture = false, ...options } = {}) {
+  const stdio = capture ? ['ignore', 'pipe', 'pipe'] : 'inherit';
+  const child = needsShell(command)
+    ? spawn(shellLine(command, args), { ...options, stdio, shell: true })
+    : spawn(command, args, { ...options, stdio });
+  const chunks = [];
+  if (capture) {
+    child.stdout?.on('data', (chunk) => chunks.push(chunk));
+    child.stderr?.on('data', (chunk) => chunks.push(chunk));
+  }
+  return new Promise((settle) => {
+    child.on('error', (error) => settle({ status: null, output: String(error) }));
+    child.on('close', (code) =>
+      settle({ status: code, output: Buffer.concat(chunks).toString('utf8') }),
+    );
+  });
 }

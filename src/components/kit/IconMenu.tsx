@@ -17,7 +17,7 @@ import { createPortal } from 'react-dom';
 
 import type { GlyphName } from '../glyphs/geometry';
 import { Face } from './IconButton';
-import { edge, nextEnabled, pageIsRtl, place, tipOf } from './layer';
+import { anchorMoved, edge, nextEnabled, pageIsRtl, place, tipOf } from './layer';
 
 export interface MenuItem {
   readonly id: string;
@@ -54,6 +54,8 @@ export function IconMenu({
   const [at, setAt] = useState<{ left: number; top: number } | null>(null);
   const button = useRef<HTMLButtonElement | null>(null);
   const menu = useRef<HTMLUListElement | null>(null);
+  /** Where the icon stood when the menu was placed: a scroll that leaves it there moved nothing. */
+  const stood = useRef<{ top: number; left: number } | null>(null);
   const disabledRows = items.map((item) => item.disabled === true);
 
   const close = (refocus: boolean) => {
@@ -73,8 +75,10 @@ export function IconMenu({
   useLayoutEffect(() => {
     if (!open || button.current === null || menu.current === null) return;
     const size = menu.current.getBoundingClientRect();
+    const from = button.current.getBoundingClientRect();
+    stood.current = { top: from.top, left: from.left };
     const spot = place(
-      button.current.getBoundingClientRect(),
+      from,
       { width: size.width, height: size.height },
       { width: window.innerWidth, height: window.innerHeight },
       { rtl: pageIsRtl() },
@@ -113,8 +117,9 @@ export function IconMenu({
       const { target } = event;
       const anchor = button.current;
       if (
-        target === window ||
-        (target instanceof Node && anchor !== null && target.contains(anchor))
+        (target === window ||
+          (target instanceof Node && anchor !== null && target.contains(anchor))) &&
+        (anchor === null || anchorMoved(anchor, stood.current))
       )
         close(false);
     };

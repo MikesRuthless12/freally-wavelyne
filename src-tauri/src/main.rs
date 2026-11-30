@@ -14627,6 +14627,17 @@ fn open_splash(app: &tauri::AppHandle) -> Option<u64> {
         return None;
     };
 
+    // ⛔⛔ **IT TAKES NO MOUSE** — TASK-679P, the owner, 2026-11-22: *"ensure that
+    // the mouse cursor doesn't change to the circle with the dot during the intro
+    // and that I can still click on other apps while the intro is going"*. The
+    // window covers the monitor and sits on top, so it took every click on the
+    // screen for the whole intro. Now every click and move goes through it to
+    // the window beneath, whose own pointer shows. ⚠ Here, before `setup`
+    // returns: the event loop handles no mouse message before then, so none
+    // reaches the window first. A Mac's native splash does the same
+    // (`setIgnoresMouseEvents`). `splash.cursor.test.ts` holds it.
+    let _ = window.set_ignore_cursor_events(true);
+
     // ⚠ Physical pixels, like every other size in this file. `centered_on`'s
     // display bounds are physical, and mixing the two is what made the
     // application's own window open screen-sized at 150 % scaling.

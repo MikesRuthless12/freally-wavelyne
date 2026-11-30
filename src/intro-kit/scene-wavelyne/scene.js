@@ -38,6 +38,137 @@ export const WRISTS = Object.freeze([
   [330, 1090],
   [880, 1090],
 ]);
+/**
+ * ⛔⛔ HOW FAR EACH HAND RISES ONTO THE KEYS WHILE IT PLAYS (source px; up is −y), the whole hand,
+ * never a longer finger (the owner, 2026-11-22: "the thumbs play in front of the piano keys … it
+ * needs to actually only play the piano, you can move the hands a little if you need to, just do
+ * not try to only make the thumbs longer"). In the icon's own pose the right thumb hangs over the
+ * black rail below the keys and the left thumb rests on the keys' front edge: each lift is the
+ * least that puts its thumb's strike on a key. The hands rise before the first note and are back
+ * in the icon's pose by the last frame.
+ */
+export const LIFTS = Object.freeze([
+  [0, -18],
+  [0, -40],
+]);
+/**
+ * Each sleeve, as an ellipse [centre x, centre y, half width, half height] (source px): a hand
+ * rises less toward its cuff and not at all at it, so the hand stays on its arm.
+ */
+export const SLEEVES = Object.freeze([
+  [250, 1110, 130, 110],
+  [990, 1110, 150, 90],
+]);
+/** The white keys' front edge (y, source px): a key dips above it; the black rail below it stays. */
+export const KEY_FRONT = 1007;
+/**
+ * Each hand's outline (source px, 48 points: left, then right), traced from the icon by
+ * `tools/trace-hands-wavelyne.mjs`: what a risen hand carries with it. ⚠ Traced, never edited by
+ * hand: run the tool again if the icon changes.
+ */
+export const HANDS = Object.freeze([
+  [
+    [350, 828],
+    [397, 839],
+    [413, 831],
+    [434, 834],
+    [462, 858],
+    [469, 881],
+    [478, 878],
+    [498, 884],
+    [511, 911],
+    [494, 919],
+    [468, 947],
+    [456, 967],
+    [452, 998],
+    [462, 1001],
+    [498, 975],
+    [525, 970],
+    [545, 983],
+    [547, 1000],
+    [555, 1001],
+    [550, 1012],
+    [484, 1068],
+    [434, 1084],
+    [399, 1086],
+    [372, 1101],
+    [358, 1093],
+    [333, 1048],
+    [303, 1024],
+    [269, 1011],
+    [215, 1007],
+    [210, 1001],
+    [219, 1000],
+    [215, 993],
+    [227, 967],
+    [225, 943],
+    [211, 916],
+    [218, 898],
+    [230, 890],
+    [250, 891],
+    [265, 907],
+    [274, 872],
+    [281, 863],
+    [298, 858],
+    [309, 864],
+    [323, 856],
+    [335, 834],
+    [335, 834],
+    [335, 834],
+    [335, 834],
+  ],
+  [
+    [850, 843],
+    [872, 846],
+    [881, 859],
+    [890, 856],
+    [900, 862],
+    [913, 858],
+    [930, 860],
+    [943, 870],
+    [948, 881],
+    [963, 886],
+    [983, 885],
+    [1000, 897],
+    [1004, 907],
+    [1000, 954],
+    [1006, 968],
+    [1004, 997],
+    [1013, 1001],
+    [1017, 1010],
+    [1015, 1027],
+    [1001, 1035],
+    [956, 1042],
+    [921, 1057],
+    [889, 1079],
+    [852, 1120],
+    [842, 1124],
+    [827, 1117],
+    [806, 1120],
+    [761, 1103],
+    [719, 1065],
+    [705, 1029],
+    [716, 1007],
+    [724, 1001],
+    [764, 1001],
+    [775, 1009],
+    [774, 1001],
+    [782, 1000],
+    [773, 954],
+    [746, 925],
+    [746, 907],
+    [756, 897],
+    [773, 892],
+    [832, 918],
+    [835, 886],
+    [829, 877],
+    [823, 875],
+    [809, 887],
+    [799, 876],
+    [820, 851],
+  ],
+]);
+
 /** The hammer heads visible in the open piano (x, source px), left to right. */
 export const HAMMERS = Object.freeze([
   131, 147, 162, 172, 186, 201, 217, 232, 249, 265, 278, 525, 539, 553, 567, 581, 596, 612, 626,
@@ -155,6 +286,9 @@ uniform sampler2D uImage;
 uniform vec2 uSize;
 uniform vec4 uFinger[10];
 uniform vec2 uWrist[2];
+uniform vec2 uHand[2];
+uniform vec4 uSleeve[2];
+uniform vec2 uOutline[96];
 uniform vec2 uHammer[33];
 uniform vec4 uBar[13];
 uniform float uLow;
@@ -162,6 +296,40 @@ uniform float uFlash;
 
 float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
 bool skin(vec3 c) { return c.r > c.g * 1.02 && c.r > c.b * 1.12 && c.r > 0.22; }
+
+const float KEY_FRONT = ${KEY_FRONT}.0;
+
+// How far inside a hand's outline a point is, 0 (out) to 1 (in), soft over 2 px of its edge.
+float handCover(vec2 at, int h) {
+  int base = h * 48;
+  bool inside = false;
+  float d = 1e9;
+  for (int i = 0; i < 48; i++) {
+    vec2 a = uOutline[base + i];
+    vec2 b = uOutline[base + (i + 1) % 48];
+    if ((a.y > at.y) != (b.y > at.y) && at.x < (b.x - a.x) * (at.y - a.y) / (b.y - a.y) + a.x) inside = !inside;
+    vec2 ab = b - a;
+    float k = clamp(dot(at - a, ab) / max(dot(ab, ab), 0.0001), 0.0, 1.0);
+    d = min(d, length(at - a - ab * k));
+  }
+  float edge = smoothstep(0.0, 2.0, d);
+  return inside ? 0.5 + 0.5 * edge : 0.5 - 0.5 * edge;
+}
+// How far out of its sleeve's ellipse a point is: 1 on the cuff's edge.
+float sleeveOut(vec2 at, int h) {
+  vec4 s = uSleeve[h];
+  return length((at - s.xy) / s.zw);
+}
+// What a risen hand leaves where it was: what is beside it, outside its outline, the nearer side.
+vec2 behind(vec2 at, int h) {
+  for (int s = 1; s <= 60; s++) {
+    vec2 a = at - vec2(3.0 * float(s), 0.0);
+    if (handCover(a, h) < 0.02) return a;
+    vec2 b = at + vec2(3.0 * float(s), 0.0);
+    if (handCover(b, h) < 0.02) return b;
+  }
+  return at;
+}
 
 void main() {
   vec2 p = vUv * uSize;
@@ -180,9 +348,11 @@ void main() {
     float d = length(p - (base + ba * h));
     float w = smoothstep(54.0, 20.0, d) * h * h;
     q -= vec2(-dir.x * 0.18, 1.0) * 13.0 * f.z * w;
-    // its key goes down a little, under and in front of the tip
+    // its key goes down a little, under and in front of the tip, and only the key: the black
+    // rail below the keys' front edge stays where it is
     float dx = abs(p.x - tip.x);
-    if (dx < 28.0 && p.y > tip.y - 10.0 && p.y < 1030.0) q.y -= 3.5 * f.w * smoothstep(28.0, 16.0, dx);
+    if (dx < 28.0 && p.y > tip.y - 10.0 && p.y < KEY_FRONT)
+      q.y -= 3.5 * f.w * smoothstep(28.0, 16.0, dx) * smoothstep(KEY_FRONT, KEY_FRONT - 8.0, p.y);
   }
 
   // 2. the hammers: a struck head jumps up toward its string and falls back
@@ -203,7 +373,24 @@ void main() {
     if (abs(p.x - bar.x) < bar.z + 3.0 && abs(p.y - bar.y) < 150.0) q.y = bar.y + (q.y - bar.y) / bar.w;
   }
 
+  // 0. the hands, risen onto the keys while they play: each samples its hand from below, less
+  // toward its cuff and nothing at it, so it stays on its arm; where a hand was and is no more,
+  // what was behind it (the rail, the keys)
+  vec2 handFrom = q;
+  float handOver = 0.0;
+  if (q.y > 790.0) {
+    int h = q.x < 630.0 ? 0 : 1;
+    vec2 lift = uHand[h];
+    if (dot(lift, lift) > 0.0001) {
+      float t = smoothstep(1.05, 1.9, sleeveOut(q, h));
+      handFrom = q - lift * t;
+      handOver = handCover(handFrom, h);
+      if (handOver < 0.98 && handCover(q, h) > 0.02) q = behind(q, h);
+    }
+  }
+
   vec4 c = texture(uImage, q / uSize);
+  if (handOver > 0.0) c = mix(c, texture(uImage, handFrom / uSize), handOver);
 
   // 4. the key under each finger, lit green where it shows, and the light under the finger
   for (int i = 0; i < 10; i++) {
@@ -211,7 +398,7 @@ void main() {
     if (f.w < 0.001) continue;
     vec2 tip = f.xy;
     float dx = abs(p.x - tip.x);
-    if (dx < 30.0 && p.y > tip.y - 20.0 && p.y < 1030.0) {
+    if (dx < 30.0 && p.y > tip.y - 20.0 && p.y < KEY_FRONT) {
       vec3 col = c.rgb / max(c.a, 0.001);
       if (!skin(col) && luma(col) > 0.33) {
         float k = f.w * smoothstep(30.0, 17.0, dx);
@@ -219,7 +406,7 @@ void main() {
       }
     }
     vec2 r = (p - tip - vec2(0.0, 22.0)) / vec2(62.0, 40.0);
-    c.rgb += vec3(0.45, 1.0, 0.18) * f.w * 0.26 * exp(-dot(r, r) * 2.2) * c.a;
+    c.rgb += vec3(0.45, 1.0, 0.18) * f.w * 0.26 * exp(-dot(r, r) * 2.2) * c.a * smoothstep(KEY_FRONT + 6.0, KEY_FRONT - 6.0, p.y);
   }
 
   // 5. the strings flash warm where the hammers strike
@@ -249,6 +436,19 @@ export function wavelyneScene(music, { canvas = 560, fit = 0.84 } = {}) {
   const hammerStarts = HAMMERS.map(() => []);
   for (const note of piano) hammerStarts[hammerOf.get(note.pitch)].push(at(note.beat));
 
+  // ⛔⛔ The hands rise onto the keys before the first note and are back in the icon's pose by
+  // the last frame (the owner: "you can move the hands a little").
+  const firstDown = Math.min(...piano.map((note) => at(note.beat)));
+  const lastUp = Math.max(...piano.map((note) => at(note.beat + note.len)));
+  const back = Math.min(lastUp, duration - 180);
+  const risen = (ms) =>
+    ms <= back ? ease((ms - 40) / Math.max(1, firstDown - 60 - 40)) : 1 - ease((ms - back) / Math.max(1, duration - back));
+  // ⚠ Exactly the icon's pose at rest (never −0).
+  const handNow = (ms) => {
+    const k = risen(ms);
+    return LIFTS.map(([x, y]) => (k === 0 ? [0, 0] : [x * k, y * k]));
+  };
+
   const hits = (id, scale = 1) => part(id).map((note) => [at(note.beat), (note.vel / 127) * scale]);
   const low = hits('808');
   const claps = [...hits('clap'), ...hits('snare', 0.7)];
@@ -259,7 +459,9 @@ export function wavelyneScene(music, { canvas = 560, fit = 0.84 } = {}) {
   // the sparks: each piano note throws a few from its key, the same every launch
   const random = seeded(0x05c1);
   const throws = piano.map((note) => {
-    const tip = TIPS[fingerOf(note)];
+    const finger = fingerOf(note);
+    const lift = LIFTS[finger < 5 ? 0 : 1];
+    const tip = [TIPS[finger][0] + lift[0], TIPS[finger][1] + lift[1]];
     return {
       start: at(note.beat),
       sparks: Array.from({ length: 9 }, () => ({
@@ -296,7 +498,15 @@ export function wavelyneScene(music, { canvas = 560, fit = 0.84 } = {}) {
     /** The sound's beats, for a test: when each piano note starts, ms. */
     pianoStarts: piano.map((note) => at(note.beat)),
     frame(ms) {
-      const fingers = TIPS.map((tip, i) => [tip[0], tip[1], pressAt(fingerWindows[i], ms), glowAt(fingerWindows[i], ms)]);
+      const hands = handNow(ms);
+      // ⚠ A finger presses only as far as its hand is risen, and lets go a little ahead of it: as
+      // the hands go back after the last chord, the fingers come off the keys first, never
+      // pressing in front of the keys.
+      const up = risen(ms) ** 2;
+      const fingers = TIPS.map((tip, i) => {
+        const [dx, dy] = hands[i < 5 ? 0 : 1];
+        return [tip[0] + dx, tip[1] + dy, pressAt(fingerWindows[i], ms) * up, glowAt(fingerWindows[i], ms)];
+      });
       const hammers = HAMMERS.map((x, j) => [x, liftAt(hammerStarts[j], ms)]);
       const lowNow = envelopeAt(low, ms, 220);
       const highNow = envelopeAt(hats, ms, 70);
@@ -332,6 +542,9 @@ export function wavelyneScene(music, { canvas = 560, fit = 0.84 } = {}) {
         face: {
           uFinger: fingers,
           uWrist: WRISTS,
+          uHand: hands,
+          uSleeve: SLEEVES,
+          uOutline: HANDS,
           uHammer: hammers,
           uBar: bars,
           uLow: lowNow,

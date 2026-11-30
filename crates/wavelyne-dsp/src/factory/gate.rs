@@ -422,16 +422,27 @@ pub fn phrase_of(library: &Library, preset: &FactoryPreset) -> Category {
     preset.phrase.unwrap_or(library.category)
 }
 
+/// One category's dry phrase and its integrated loudness, shared by every library heard
+/// through it ([`Phrases::of_shared`]).
+type Made = std::sync::Arc<(Category, Rendered, f64)>;
+
 /// ⛔ **Every phrase a library's presets are heard through, each made once** — the library's
 /// own and each preset's own ([`phrase_of`]) — with its integrated loudness.
 pub struct Phrases {
-    made: Vec<(Category, Rendered, f64)>,
+    made: Vec<Made>,
 }
 
 impl Phrases {
     /// The phrases `library` needs, at `rate`.
     #[must_use]
     pub fn of(library: &Library, rate: f64) -> Self {
+        Self::of_shared(library, rate, &mut Vec::new())
+    }
+
+    /// The phrases `library` needs, each taken from `made` when another library asked for it
+    /// first. ⚠ A phrase is its category's and the rate's alone (`phrase::of`), so every library
+    /// heard through it hears the same one, made once ([`check_all`]).
+    fn of_shared(library: &Library, rate: f64, made: &mut Vec<Made>) -> Self {
         let mut wanted = vec![library.category];
         for preset in &library.presets {
             let category = phrase_of(library, preset);
@@ -439,23 +450,28 @@ impl Phrases {
                 wanted.push(category);
             }
         }
-        let made = wanted
+        let mine = wanted
             .into_iter()
             .map(|category| {
+                if let Some(found) = made.iter().find(|one| one.0 == category) {
+                    return std::sync::Arc::clone(found);
+                }
                 let (left, right) = phrase::of(category, rate);
                 let dry = Rendered { left, right };
                 let loudness = lufs(&dry, rate);
-                (category, dry, loudness)
+                let one = std::sync::Arc::new((category, dry, loudness));
+                made.push(std::sync::Arc::clone(&one));
+                one
             })
             .collect();
-        Self { made }
+        Self { made: mine }
     }
 
     /// `category`'s phrase and its loudness (the library's when it was not asked for).
     fn find(&self, category: Category) -> &(Category, Rendered, f64) {
         self.made
             .iter()
-            .find(|(made, ..)| *made == category)
+            .find(|made| made.0 == category)
             .unwrap_or(&self.made[0])
     }
 
@@ -1030,11 +1046,58 @@ pub fn alone(library: &Library, phrases: &Phrases, at: usize, rate: f64) -> Alon
 /// one render after another took a minute and a half over the pair's 112.
 #[must_use]
 pub fn check(library: &Library, rate: f64) -> Vec<(String, Finding)> {
-    let phrases = Phrases::of(library, rate);
-    let indices: Vec<usize> = (0..library.presets.len()).collect();
-    let mut renders = crate::testing::in_parallel(&indices, |at| {
-        Some((*at, alone(library, &phrases, *at, rate)))
+    check_all(std::slice::from_ref(library), rate)
+        .pop()
+        .unwrap_or_default()
+}
+
+/// ⛔⛔ **THE WHOLE GATE OVER EVERY LIBRARY AT ONCE** — each library's findings, in the
+/// libraries' order, exactly as [`check`] gives one library alone. ⚠ Every preset of every
+/// library renders in ONE pool (`crate::testing::in_parallel`), the largest libraries first so
+/// the pool's tail is the small ones', and each phrase is made once for every library heard
+/// through it ([`Phrases::of_shared`]). ▶ One library at a time, the pool waited on each
+/// library's slowest render before the next began: 676's check (2026-11-22) timed the gate at
+/// 1,182 s, the whole of `cargo test`'s run beside it. ⚠ The findings pass is each library's own,
+/// in its order, after every render: the first of two alike is still the one kept.
+#[must_use]
+pub fn check_all(libraries: &[Library], rate: f64) -> Vec<Vec<(String, Finding)>> {
+    let mut made = Vec::new();
+    let phrases: Vec<Phrases> = libraries
+        .iter()
+        .map(|library| Phrases::of_shared(library, rate, &mut made))
+        .collect();
+    let mut items: Vec<(usize, usize)> = libraries
+        .iter()
+        .enumerate()
+        .flat_map(|(which, library)| (0..library.presets.len()).map(move |at| (which, at)))
+        .collect();
+    items.sort_by_key(|(which, at)| {
+        (
+            std::cmp::Reverse(libraries[*which].presets.len()),
+            *which,
+            *at,
+        )
     });
+    let rendered = crate::testing::in_parallel(&items, |(which, at)| {
+        Some((
+            *which,
+            *at,
+            alone(&libraries[*which], &phrases[*which], *at, rate),
+        ))
+    });
+    let mut by_library: Vec<Vec<(usize, Alone)>> = libraries.iter().map(|_| Vec::new()).collect();
+    for (which, at, one) in rendered {
+        by_library[which].push((at, one));
+    }
+    libraries
+        .iter()
+        .zip(by_library)
+        .map(|(library, renders)| findings_of(library, renders))
+        .collect()
+}
+
+/// One library's findings from its presets' renders (`at`, its render), in the library's order.
+fn findings_of(library: &Library, mut renders: Vec<(usize, Alone)>) -> Vec<(String, Finding)> {
     renders.sort_by_key(|(at, _)| *at);
     let mut findings = Vec::new();
     let mut seen: Vec<(String, Heard)> = Vec::new();
@@ -1082,6 +1145,37 @@ mod tests {
             "[[preset]]\nname = \"{name}\"\ntags = {{ type = [\"bus\"], genre = [\"any\"], character = [\"clean\"] }}\n\
              macros = [{{ label = \"Level\", param = \"gain\" }}]\nprovenance = \"{provenance}\"\n[preset.set]\n{set}\n"
         )
+    }
+
+    /// ⛔⛔ **Every library at once is every library one at a time** (676's check, 2026-11-22: the
+    /// gate in one pool, [`check_all`]): each library's findings, in the libraries' order, the
+    /// same as [`check`] gives it alone — near-copies still within a library, never across two.
+    #[test]
+    fn every_library_at_once_finds_what_each_finds_alone() {
+        let first = utility_library(
+            &[
+                preset("Good Width", "code:planted", "width = 150.0"),
+                preset("Hot", "code:planted", "gain = 24.0"),
+                preset("Twin A", "code:planted", "gain = -1.0\nwidth = 80.0"),
+                preset("Twin B", "code:planted", "gain = -1.1\nwidth = 80.0"),
+            ]
+            .concat(),
+        );
+        // ⚠ The same twin in a second library: alike across libraries is no finding.
+        let second = utility_library(
+            &[
+                preset("Twin A", "code:planted", "gain = -1.0\nwidth = 80.0"),
+                preset(
+                    "Borrowed",
+                    "sample:a-sample-site/12345",
+                    "gain = 2.0\nwidth = 120.0",
+                ),
+            ]
+            .concat(),
+        );
+        let together = check_all(&[first.clone(), second.clone()], RATE);
+        assert_eq!(together, vec![check(&first, RATE), check(&second, RATE)]);
+        assert!(!together[0].is_empty() && !together[1].is_empty());
     }
 
     /// ⛔⛔ **TASK-604's Verify: four planted failures, each caught by its own rule** — a silent

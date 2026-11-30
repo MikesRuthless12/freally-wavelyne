@@ -37,6 +37,14 @@ export interface IntroMusic {
 export const FACE: number;
 export const TIPS: readonly (readonly [number, number])[];
 export const WRISTS: readonly (readonly [number, number])[];
+/** How far each hand rises onto the keys while it plays (source px; up is −y): left, right. */
+export const LIFTS: readonly (readonly [number, number])[];
+/** Each sleeve as an ellipse: [centre x, centre y, half width, half height]. */
+export const SLEEVES: readonly (readonly [number, number, number, number])[];
+/** The white keys' front edge (y, source px): a key dips above it, the rail below stays. */
+export const KEY_FRONT: number;
+/** Each hand's outline (48 points), traced by `tools/trace-hands-wavelyne.mjs`. */
+export const HANDS: readonly (readonly (readonly [number, number])[])[];
 export const HAMMERS: readonly number[];
 export const BARS: readonly (readonly [number, number, number, number])[];
 export const SHADER: string;

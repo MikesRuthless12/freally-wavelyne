@@ -38,16 +38,12 @@ body {
   height: 100%;
   background: transparent;
   overflow: hidden;
-  /* ⛔⛔ **The page TAKES the pointer** — `/code-review`, 2026-10-28. ▶ It had
-   * `pointer-events: none` here, and that left hit-testing over no element at
-   * all: the cursor came from the document's default, the system's arrow, with
-   * the kit mounted, and the kit heard no pointer to draw its ring at. ⚠ It
-   * never let a click through either. **The window takes every click**, whatever
-   * the page says: a click over the splash lands on its window and goes nowhere,
-   * never through to the desktop behind it. Passing clicks through would take
-   * `set_ignore_cursor_events(true)` in `open_splash` (`src-tauri/src/main.rs`),
-   * which is not called. ⚠ The logo alone takes none (below), and nothing here
-   * can be selected. `splash.cursor.test.ts` holds all three. */
+  /* ⛔⛔ **The window takes no mouse** — TASK-679P, the owner, 2026-11-22: every
+   * click and move goes through it to the window beneath, whose own pointer
+   * shows (`set_ignore_cursor_events(true)` in `open_splash`,
+   * `src-tauri/src/main.rs`), and no cursor kit is mounted here. So nothing on
+   * this page ever hears the pointer, and nothing can be selected.
+   * `splash.cursor.test.ts` holds it. */
   user-select: none;
 }
 
@@ -97,8 +93,7 @@ body {
 /*
  * ⛔ **THE INTRO'S STAGE** (2026-11-17): the fleet's intro engine draws Wavelyne's scene on this
  * canvas, 560 px square at the device's pixel ratio; the scene's own glow reaches into the
- * transparency around the icon. ⚠ It takes no pointer: the pointer lands on the stage behind it,
- * whose cursor is the kit's ring.
+ * transparency around the icon. ⚠ It takes no pointer, like the whole window (TASK-679P).
  */
 .wavelyne-splash-intro {
   display: block;

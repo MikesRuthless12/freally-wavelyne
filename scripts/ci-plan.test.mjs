@@ -32,7 +32,10 @@ import {
   needsBrowser,
   onlyFrom,
   playwrightOn,
+  asideFor,
+  quietFor,
   selectGates,
+  sideLanesFrom,
 } from './lib/ci-plan.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -89,6 +92,36 @@ describe('selectGates — --only with its prerequisites', () => {
  * Playwright back on by flipping `PLAYWRIGHT_BY_DEFAULT`, and these must stay
  * green on both sides of that.
  */
+describe('⛔ --only=cargo-test runs what its build and its tests need', () => {
+  it('stages the plugin sandbox and bakes the one-shots first (676 ci:linux re-run, 2026-11-22)', () => {
+    // ▶ On a fresh volume `--only=cargo-test` failed in 8 s: `resource path
+    // binaries/wavelyne-hostproc-… doesn't exist`, and two of its tests read the baked clips.
+    // ⚠ Text, not import — `ci-local.mjs` runs CI at import time.
+    const text = readFileSync(join(ROOT, 'scripts', 'ci-local.mjs'), 'utf8');
+    const gates = text
+      .split(/\n {2}\{\n|\n {2}\{ /)
+      .slice(1)
+      .map((block) => block.split(/\n {2}\},?\n| \},?\n/)[0] ?? block)
+      .map((block) => ({
+        id: /id: '([^']+)'/.exec(block)?.[1],
+        needs: /needs: \[([^\]]*)\]/
+          .exec(block)?.[1]
+          .split(',')
+          .map((need) => need.trim().replace(/'/g, ''))
+          .filter(Boolean),
+      }))
+      .filter((gate) => gate.id !== undefined);
+    const { selected } = selectGates(gates, ['cargo-test']);
+    expect(selected.map((gate) => gate.id)).toEqual(['hostproc', 'oneshots', 'cargo-test']);
+    // ▶ And the bindings' export builds the app too: `--only=bindings` failed the same way in the
+    // container (2026-11-23 21:18).
+    expect(selectGates(gates, ['bindings']).selected.map((gate) => gate.id)).toEqual([
+      'hostproc',
+      'bindings',
+    ]);
+  });
+});
+
 describe('the Playwright switch — off by default since 2026-10-17', () => {
   it('reads --only= the way the runner always has', () => {
     expect(onlyFrom(['--slow'])).toBeUndefined();
@@ -186,6 +219,57 @@ describe('containerSkip — what ci:linux leaves to the Windows leg', () => {
       'x86_64-unknown-linux-gnu',
     ]) {
       expect(targets, `deny.toml's [graph] no longer checks ${target}`).toContain(`"${target}"`);
+    }
+  });
+});
+
+/**
+ * ⛔ **THE SIDE LANE** (the owner, 2026-11-22: *"optimize my ci local and ci linux to the fullest
+ * without sharding"*): the gates that read no clock and hold no cargo lock run beside the Rust
+ * build, a few at a time; what reads a clock waits for them to finish first. Nothing is split or
+ * skipped: every gate still runs, in one invocation.
+ */
+describe('the side lane', () => {
+  it('runs two beside the main lane on Windows, one in the 7 GB container, as many as asked', () => {
+    expect(sideLanesFrom({})).toBe(2);
+    expect(sideLanesFrom({ WAVELYNE_CI_LEG: 'container' })).toBe(1);
+    expect(sideLanesFrom({ WAVELYNE_CI_SIDE_LANES: '3' })).toBe(3);
+    expect(sideLanesFrom({ WAVELYNE_CI_SIDE_LANES: '0' })).toBe(0);
+    expect(sideLanesFrom({ WAVELYNE_CI_SIDE_LANES: 'lots' })).toBe(2);
+  });
+
+  it('⛔ keeps a heavy gate in line in the container: its 7 GB holds the Rust build or ESLint', () => {
+    const container = { WAVELYNE_CI_LEG: 'container' };
+    expect(asideFor({ id: 'format', side: true }, container)).toBe(true);
+    expect(asideFor({ id: 'lint', side: true, heavy: true }, container)).toBe(false);
+    expect(asideFor({ id: 'lint', side: true, heavy: true }, {})).toBe(true);
+    expect(asideFor({ id: 'clippy' }, {})).toBe(false);
+  });
+
+  it('⛔ waits for the side lane before a gate that reads a clock, needs another, or opens a browser', () => {
+    expect(quietFor({ id: 'cargo-test', quiet: true })).toBe(true);
+    expect(quietFor({ id: 'studio-budget', clock: true })).toBe(true);
+    expect(quietFor({ id: 'e2e', needs: ['build'] })).toBe(true);
+    expect(quietFor({ id: 'e2e', playwright: true })).toBe(true);
+    expect(quietFor({ id: 'clippy' })).toBe(false);
+  });
+
+  it('⛔ never puts aside a gate that reads a clock or holds a cargo lock', () => {
+    // ⚠ Text, not import — `ci-local.mjs` runs CI at import time.
+    const text = readFileSync(join(ROOT, 'scripts', 'ci-local.mjs'), 'utf8');
+    // ⚠ Each gate's own text: up to its closing brace, never the comment before the next.
+    const blocks = text
+      .split(/\n {2}\{\n|\n {2}\{ /)
+      .slice(1)
+      .map((block) => block.split(/\n {2}\},?\n| \},?\n/)[0] ?? block);
+    const aside = blocks.filter((block) => /\bside: true\b/.test(block));
+    expect(aside.length).toBeGreaterThan(10);
+    for (const block of aside) {
+      const id = /id: '([^']+)'/.exec(block)?.[1];
+      expect(/\bclock: true\b|\bquiet: true\b|\bplaywright: true\b|needs:/.test(block), id).toBe(
+        false,
+      );
+      expect(/command: 'cargo'/.test(block), `${id} holds cargo's build lock`).toBe(false);
     }
   });
 });

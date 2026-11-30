@@ -30,8 +30,10 @@ fn every_factory_preset_passes_the_gate() {
         factory::load().unwrap_or_else(|error| panic!("a library will not parse: {error}"));
     assert_eq!(libraries.len(), factory::FILES.len());
     let mut failures = Vec::new();
-    for library in &libraries {
-        for (preset, finding) in gate::check(library, RATE) {
+    // ⚠ Every library at once, in one pool (`gate::check_all`): one at a time, the pool waited
+    // on each library's slowest render (676's check, 2026-11-22: 1,182 s).
+    for (library, found) in libraries.iter().zip(gate::check_all(&libraries, RATE)) {
+        for (preset, finding) in found {
             failures.push(format!("{} · {preset}: {finding:?}", library.id));
         }
     }

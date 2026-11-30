@@ -66,4 +66,25 @@ describe('clockLaunch', () => {
     },
     30_000,
   );
+
+  it.runIf(process.platform === 'win32')(
+    '⛔ returns when its command ends, not when something its command started ends',
+    () => {
+      // ▶ 676's check, 2026-11-22: the busiest studio's bench ended green and its gate hung ten
+      // minutes more. `Start-Process -Wait` waits for every process in the tree, and the MSVC
+      // linker had left `vctip.exe` running; last run's 15.9-minute gate was the same wait.
+      const comspec = process.env.ComSpec ?? 'cmd.exe';
+      const { command, args } = clockLaunch(
+        comspec,
+        ['/c', 'start', '/b', 'ping', '-n', '20', '127.0.0.1', '&', 'exit', '7'],
+        { WAVELYNE_CLOCK_AFFINITY: '1' },
+      );
+      const started = Date.now();
+      // ⚠ No pipes, as `ci-local.mjs` runs a gate: a pipe would wait for the leftover too.
+      const run = spawnSync(command, args, { stdio: 'ignore' });
+      expect(run.status).toBe(7);
+      expect(Date.now() - started).toBeLessThan(10_000);
+    },
+    60_000,
+  );
 });

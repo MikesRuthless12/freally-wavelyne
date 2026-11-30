@@ -1970,9 +1970,15 @@
     },
     {
       "id": "shell.splash",
-      "name": "The splash: the Freally logo animation",
+      "name": "The splash: the Freally intro, taking no mouse (every click goes through to the apps beneath)",
       "specs": [],
-      "tasks": ["TASK-022", "TASK-134A"]
+      "tasks": ["TASK-022", "TASK-134A", "TASK-679M", "TASK-679P"]
+    },
+    {
+      "id": "shell.still-while-idle",
+      "name": "Nothing moves while idle: the wordmark and the status mark stand still, no animation runs for ever or out of sight, no frame asked for (scripts/idle-probe.mjs)",
+      "specs": [],
+      "tasks": ["TASK-679O"]
     },
     {
       "id": "shell.eula",

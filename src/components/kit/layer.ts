@@ -22,6 +22,19 @@ export interface Rect {
   readonly height: number;
 }
 
+/**
+ * ⛔ **Whether a scroll moved `anchor` from where it stood when its layer was placed** (`was`) —
+ * VC-2's rule, a scroll that moves the anchor closes the layer, read on the anchor itself. ▶ 676's
+ * release check: a scroll of the pane holding the field that left it where it stood (the face's
+ * `overflow: hidden` panel, 733.9 px before and after) shut every list in it. ⚠ Nothing known of
+ * where it stood (`null`): moved, as before.
+ */
+export function anchorMoved(anchor: Element, was: { top: number; left: number } | null): boolean {
+  if (was === null) return true;
+  const now = anchor.getBoundingClientRect();
+  return Math.abs(now.top - was.top) > 0.5 || Math.abs(now.left - was.left) > 0.5;
+}
+
 /** Where a layer of `size` goes beside `anchor`, inside a `view` wide and tall. */
 export function place(
   anchor: Rect,

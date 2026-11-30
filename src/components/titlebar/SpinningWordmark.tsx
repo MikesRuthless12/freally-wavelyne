@@ -1,5 +1,6 @@
 /**
- * The product name and its build, turning on the Y axis (2026-09-16).
+ * The product name and its build, an extruded mark in the titlebar (turning on its Y axis from
+ * 2026-09-16; standing still, facing front, since 2026-11-22: see the last section).
  *
  * Owner, in order: *"is there anyway to have the name 'Freally Wavelyne'
  * flipping on it's Y-Axis in the green color and in 3d so that when it turns
@@ -39,40 +40,18 @@
  * still reads as one solid green object. ⚠ Freally Flipcopy's
  * `SpinningWordmark` is the reference; Wavelyne keeps its own sizes.
  *
- * ## ⛔ IT MUST STOP FOR ANYONE WHO ASKS IT TO
+ * ## ⛔⛔ AND SINCE 2026-11-22 IT STANDS STILL, FACING FRONT
  *
- * A turning mark runs for as long as the application is open, which is exactly
- * the kind of perpetual motion `prefers-reduced-motion` exists for. The rule
- * lives in `shell.css` beside the keyframes: reduced motion stops the turn and
- * holds the mark flat and square to the viewer, as the family's does.
- *
- * ▶ **Transform only, so it composites on the GPU.** Nothing that forces layout
- * or a repaint is animated, which is what makes it safe to leave running inside
- * somebody's DAW — the spare cycles belong to the audio thread.
- *
- * ## ⛔⛔ AND IT TURNS SIXTY TIMES A SECOND, NOT AT THE DISPLAY'S RATE
- *
- * ▶ TASK-679D, measured on the release build (2026-11-16): on the owner's 240 Hz
- * screen this turn was the idle window's whole cost — the GPU process at 13 % of
- * a core and the page's compositor at 5 %, for as long as the app was open.
- * "Composited on the GPU" is not free when the GPU is asked 240 times a second.
- * So the same turn is said as steps, sixty a second (`wordmarkTurn.ts`, held to
- * the stylesheet's own keyframes), through `Element.animate`: between two steps
- * nothing changes and the display's frames in between draw nothing. A fifth of
- * the cost, and the eye cannot tell.
- *
- * ⚠ The stylesheet's turn still runs where this does not: the frame rate set to
- * the display's own (Settings ▸ Appearance), and a page that cannot animate this
- * way. Reduced motion stops both.
+ * ▶ TASK-679O, the fleet's rule (the owner, 2026-11-22, on Freally File Manager: *"if it costs
+ * that much of the cpu core plus some gpu, let's ensure we stop that as a global rule on all my
+ * apps"*; *"The family's turning wordmark stands still, facing front"*). The turn ran for as long
+ * as the app was open: TASK-679D measured it, with the status strip's mark, as most of the idle
+ * window's cost, and every other program on the machine paid for it. So the name keeps its
+ * extrusion and its build and turns no more: square to the viewer, the pose reduced motion always
+ * held. `SpinningWordmark.test.tsx` and `styles/still.test.ts` hold it.
  */
 
-import { useEffect, useRef } from 'react';
-
-import { FRAMES_PER_SECOND } from '../../lib/frameClock';
 import { tagOf } from '../../lib/version';
-import { useFrameRate, useReducedMotion } from '../../state/motion';
-import { usePreferences } from '../../state/preferences';
-import { millisecondsOf, turnFrames } from './wordmarkTurn';
 
 /** How many stacked copies make the extruded edge. */
 const DEPTH = 10;
@@ -100,38 +79,6 @@ function layerColour(depth: number): string {
 }
 
 export function SpinningWordmark({ version }: { readonly version: string }) {
-  const spin = useRef<HTMLSpanElement>(null);
-  const reduced = useReducedMotion();
-  const frameRate = useFrameRate();
-  // ⚠ Read so the turn is said again when Quick halves its length (`--duration-wordmark`).
-  const speed = usePreferences((state) => state.motion.speed);
-
-  // ⛔⛔ TASK-679D: the turn, sixty steps a second (see the header).
-  useEffect(() => {
-    const element = spin.current;
-    if (
-      element === null ||
-      reduced ||
-      frameRate === 'display' ||
-      typeof element.animate !== 'function'
-    ) {
-      return undefined;
-    }
-    // ⚠ The turn's length is the stylesheet's token, so Quick and the tokens stay in charge.
-    const duration = millisecondsOf(
-      getComputedStyle(element).getPropertyValue('--duration-wordmark'),
-    );
-    const frames = turnFrames(FRAMES_PER_SECOND, duration);
-    if (frames.length === 0) return undefined;
-    const turning = element.animate(frames, { duration, iterations: Infinity });
-    // ⚠ Said to the stylesheet, which stands its own turn down (`shell.css`).
-    element.dataset.turn = 'stepped';
-    return () => {
-      turning.cancel();
-      delete element.dataset.turn;
-    };
-  }, [reduced, frameRate, speed]);
-
   /**
    * ⛔ **The tag, as the release is cut under it** (`v1.0.0-rc.2`). Since the
    * merge the ladder's tag is the version with a `v` in front (the shelved
@@ -153,7 +100,7 @@ export function SpinningWordmark({ version }: { readonly version: string }) {
       dir="ltr"
       data-testid="spinning-wordmark"
     >
-      <span className="wavelyne-wordmark__spin" ref={spin}>
+      <span className="wavelyne-wordmark__spin">
         {/* ⛔ **Back to front**, so the painter's order matches the depth order.
             Emitted face-first, the nearest layer is drawn first and every layer
             behind it paints over the top — an extrusion pointing the wrong way. */}

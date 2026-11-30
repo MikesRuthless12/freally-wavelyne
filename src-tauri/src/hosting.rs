@@ -4668,13 +4668,17 @@ mod tests {
             start: vec![nova(device, b"")],
             absent: Vec::new(),
         };
-        // ⚠ It answers the block that primes it, and nothing after.
+        // ⚠ It answers the block that primes it, and nothing after. ⚠ Two seconds to answer, not
+        // 400 ms: under `cargo test`'s six lanes beside another session's CI, the stand-in's
+        // thread missed 400 ms on the PRIMING block and the test failed before it tested
+        // anything (676's check, 2026-11-22). A rewind that waited on the hung instance still
+        // fails below, by far: its bound is 100 ms.
         let mut voices = OfflineVoices::start(plan, 48_000, |_| {
             Ok(a_quartering_child_that_hangs_after(
                 1,
                 0,
                 log_tx.clone(),
-                std::time::Duration::from_millis(400),
+                std::time::Duration::from_secs(2),
             ))
         });
         assert_eq!(
