@@ -284,7 +284,6 @@
   "features.40cbef707220": "Chạy trên Windows, macOS và Linux",
   "features.41e8da85de51": "Cubase Pro 15",
   "features.45a1b4ecfbf5": "Một phòng không có máy chủ phía sau",
-  "features.4ade5154bd22": "Hiện tại miễn phí",
   "features.4c5f872abb2f": "Trao một track cho cộng sự, rồi lấy lại",
   "features.4c8d11154068": "tuỳ chọn, chỉ VST",
   "features.4da4dbb45aea": "Soundtrap",
@@ -370,7 +369,6 @@
   "features.d6f79cef6f38": "nhạc cụ và hiệu ứng của riêng nó",
   "features.d91ad4caafa2": "Diện mạo chung của gia đình",
   "features.d9d391384838": "Những điều 1.0 sẽ không làm",
-  "features.da9afac0d7b7": "Hiện tại nó miễn phí. Tất cả mọi thứ.",
   "features.dac11b27d868": "Piano roll",
   "features.db3a0428cdec": "Không mô hình, không suy luận, không có gì mang tính tạo sinh. Một cổng kiểm tra đi khắp đồ thị phụ thuộc và thất bại trước bất kỳ runtime suy luận hay tệp mô hình nào, nên đó là tính chất của bản dựng chứ không phải một câu trên website.",
   "features.dbdcc26cbc1a": "Freally Wavelyne 1.0 và bảy DAW thương mại, so từng tính năng",
@@ -399,7 +397,7 @@
   "features.room.body": "Tối đa bốn nhà sản xuất, nối thẳng máy với máy, không tài khoản và không máy chủ. Con trỏ trực tiếp, trò chuyện, giọng nói, ô camera và chia sẻ màn hình. Lệnh hoàn tác của bạn lấy lại thay đổi của bạn và không bao giờ của người khác.",
   "features.room.title": "Phòng",
   "features.title": "Bên trong có gì",
-  "footer.licence": "Phần mềm độc quyền — Bảo lưu mọi quyền. © Mike Weaver. Hiện miễn phí sử dụng; các phiên bản sau này có thể được bán. Không phải mã nguồn mở.",
+  "footer.licence": "Độc quyền — Bảo lưu mọi quyền. © Mike Weaver. Miễn phí sử dụng, mãi mãi. Chưa phải mã nguồn mở.",
   "footer.yours": "Những gì bạn làm ra bằng nó là của bạn. Tác giả Wavelyne không đòi quyền sở hữu với các dự án, MIDI, âm thanh hay bản kết xuất mà bạn tạo bằng nó.",
   "hero.cycle": "Không máy chủ.|Không tài khoản.|Không AI.",
   "hero.headline": "<span class=\"hl-muted\">Một phiên.</span> <span class=\"hl-bright\">Bốn nhà sản xuất.</span> <span class=\"cycle\" data-cycle=\"hero.cycle\">Không máy chủ.</span>",
@@ -804,5 +802,7 @@
   "features.2f5121eceda5": "đã công bố cho mùa đông 2026",
   "features.df976a7fe00c": "từ phiên bản 2026.11",
   "features.61b56f9cf521": "chỉ tính năng tách stem riêng, được làm tại đây từ chất liệu riêng",
-  "features.addbfcfc22e6": "Hàng về tách stem được thêm vào ngày 1 tháng 12 năm 2026, dựa trên thông báo của từng hãng vào ngày đó."
+  "features.addbfcfc22e6": "Hàng về tách stem được thêm vào ngày 1 tháng 12 năm 2026, dựa trên thông báo của từng hãng vào ngày đó.",
+  "features.56f9c1ca9d9a": "Miễn phí mãi mãi",
+  "features.def92566354d": "Miễn phí, mãi mãi. Tất cả."
 }

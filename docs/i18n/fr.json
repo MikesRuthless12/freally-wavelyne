@@ -284,7 +284,6 @@
   "features.40cbef707220": "Fonctionne sous Windows, macOS et Linux",
   "features.41e8da85de51": "Cubase Pro 15",
   "features.45a1b4ecfbf5": "Un salon sans serveur derrière",
-  "features.4ade5154bd22": "Gratuit aujourd'hui",
   "features.4c5f872abb2f": "Confier une piste à un collaborateur, puis la reprendre",
   "features.4c8d11154068": "en option, VST uniquement",
   "features.4da4dbb45aea": "Soundtrap",
@@ -370,7 +369,6 @@
   "features.d6f79cef6f38": "instruments et effets qui lui sont propres",
   "features.d91ad4caafa2": "L'air de famille",
   "features.d9d391384838": "Ce que la 1.0 ne fera pas",
-  "features.da9afac0d7b7": "C'est gratuit aujourd'hui. Entièrement.",
   "features.dac11b27d868": "Le piano roll",
   "features.db3a0428cdec": "Aucun modèle, aucune inférence, rien de génératif. Un contrôle de compilation parcourt le graphe de dépendances et échoue devant tout moteur d'inférence ou tout fichier de modèle : c'est donc une propriété du build, pas une phrase sur un site.",
   "features.dbdcc26cbc1a": "Freally Wavelyne 1.0 et sept DAW commerciaux, fonctionnalité par fonctionnalité",
@@ -399,7 +397,7 @@
   "features.room.body": "Jusqu'à quatre producteurs, de pair à pair, sans compte et sans serveur. Curseurs en direct, discussion, voix, vignettes caméra et partage d'écran. Votre annulation reprend votre modification et jamais celle d'un autre.",
   "features.room.title": "Le salon",
   "features.title": "Ce qu'il contient",
-  "footer.licence": "Propriétaire — Tous droits réservés. © Mike Weaver. Utilisation gratuite aujourd'hui ; les versions futures pourraient être vendues. Ce n'est pas un logiciel libre.",
+  "footer.licence": "Propriétaire — Tous droits réservés. © Mike Weaver. Gratuit à utiliser, pour toujours. Pas encore open source.",
   "footer.yours": "Ce que vous faites avec lui vous appartient. L'auteur d'Wavelyne ne revendique aucune propriété sur les projets, le MIDI, l'audio ou les rendus que vous créez avec.",
   "hero.cycle": "Sans serveur.|Sans compte.|Sans IA.",
   "hero.headline": "<span class=\"hl-muted\">Une session.</span> <span class=\"hl-bright\">Quatre producteurs.</span> <span class=\"cycle\" data-cycle=\"hero.cycle\">Sans serveur.</span>",
@@ -804,5 +802,7 @@
   "features.2f5121eceda5": "annoncé pour l'hiver 2026",
   "features.df976a7fe00c": "depuis la version 2026.11",
   "features.61b56f9cf521": "seulement sa propre séparation de stems, faite ici à partir de son propre matériau",
-  "features.addbfcfc22e6": "La ligne sur la séparation de stems a été ajoutée le 1er décembre 2026, d'après les annonces de chaque éditeur à cette date."
+  "features.addbfcfc22e6": "La ligne sur la séparation de stems a été ajoutée le 1er décembre 2026, d'après les annonces de chaque éditeur à cette date.",
+  "features.56f9c1ca9d9a": "Gratuit pour toujours",
+  "features.def92566354d": "C'est gratuit, pour toujours. Tout."
 }

@@ -284,7 +284,6 @@
   "features.40cbef707220": "Draait op Windows, macOS en Linux",
   "features.41e8da85de51": "Cubase Pro 15",
   "features.45a1b4ecfbf5": "Een ruimte zonder server erachter",
-  "features.4ade5154bd22": "Vandaag gratis",
   "features.4c5f872abb2f": "Een track aan een medewerker geven en hem terugnemen",
   "features.4c8d11154068": "optioneel, alleen VST",
   "features.4da4dbb45aea": "Soundtrap",
@@ -370,7 +369,6 @@
   "features.d6f79cef6f38": "eigen instrumenten en effecten",
   "features.d91ad4caafa2": "De familielook",
   "features.d9d391384838": "Wat 1.0 niet zal doen",
-  "features.da9afac0d7b7": "Het is vandaag gratis. Helemaal.",
   "features.dac11b27d868": "De piano roll",
   "features.db3a0428cdec": "Geen model, geen inferentie, niets generatiefs. Een bouwcontrole loopt de afhankelijkheidsgraaf af en faalt bij elke inferentieruntime of elk modelbestand, dus het is een eigenschap van de build en geen zin op een website.",
   "features.dbdcc26cbc1a": "Freally Wavelyne 1.0 en zeven commerciële DAW's, functie voor functie",
@@ -399,7 +397,7 @@
   "features.room.body": "Tot vier producers, van computer naar computer, zonder account en zonder server. Live cursors, chat, spraak, cameravensters en schermdeling. Jouw ongedaan maken haalt jouw wijziging terug en nooit die van een ander.",
   "features.room.title": "De ruimte",
   "features.title": "Wat erin zit",
-  "footer.licence": "Eigendomssoftware — alle rechten voorbehouden. © Mike Weaver. Vandaag gratis te gebruiken; toekomstige versies kunnen worden verkocht. Geen open source.",
+  "footer.licence": "Eigendom — Alle rechten voorbehouden. © Mike Weaver. Gratis te gebruiken, voor altijd. Nog geen open source.",
   "footer.yours": "Wat je ermee maakt is van jou. De auteur van Wavelyne claimt geen eigendom van de projecten, MIDI, audio of renders die je ermee maakt.",
   "hero.cycle": "Geen server.|Geen account.|Geen AI.",
   "hero.headline": "<span class=\"hl-muted\">Eén sessie.</span> <span class=\"hl-bright\">Vier producers.</span> <span class=\"cycle\" data-cycle=\"hero.cycle\">Geen server.</span>",
@@ -804,5 +802,7 @@
   "features.2f5121eceda5": "aangekondigd voor winter 2026",
   "features.df976a7fe00c": "sinds versie 2026.11",
   "features.61b56f9cf521": "alleen de eigen stem-scheiding, hier gemaakt uit eigen materiaal",
-  "features.addbfcfc22e6": "De rij over stem-scheiding is toegevoegd op 1 december 2026, op basis van de aankondigingen van elke maker op die datum."
+  "features.addbfcfc22e6": "De rij over stem-scheiding is toegevoegd op 1 december 2026, op basis van de aankondigingen van elke maker op die datum.",
+  "features.56f9c1ca9d9a": "Voor altijd gratis",
+  "features.def92566354d": "Het is gratis, voor altijd. Alles."
 }

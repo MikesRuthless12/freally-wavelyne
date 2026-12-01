@@ -284,7 +284,6 @@
   "features.40cbef707220": "Windows, macOS ve Linux'ta çalışır",
   "features.41e8da85de51": "Cubase Pro 15",
   "features.45a1b4ecfbf5": "Arkasında sunucu olmayan bir oda",
-  "features.4ade5154bd22": "Bugün ücretsiz",
   "features.4c5f872abb2f": "Bir parçayı ortak çalışana verip sonra geri almak",
   "features.4c8d11154068": "isteğe bağlı, yalnızca VST",
   "features.4da4dbb45aea": "Soundtrap",
@@ -370,7 +369,6 @@
   "features.d6f79cef6f38": "kendine ait enstrüman ve efekt",
   "features.d91ad4caafa2": "Aile görünümü",
   "features.d9d391384838": "1.0'ın yapmayacakları",
-  "features.da9afac0d7b7": "Bugün ücretsiz. Tamamı.",
   "features.dac11b27d868": "Piyano rulosu",
   "features.db3a0428cdec": "Model yok, çıkarım yok, üretken hiçbir şey yok. Bir derleme denetimi bağımlılık grafiğini dolaşır ve herhangi bir çıkarım çalışma zamanı ya da model dosyası karşısında başarısız olur; yani bu, bir web sitesindeki cümle değil derlemenin bir özelliğidir.",
   "features.dbdcc26cbc1a": "Freally Wavelyne 1.0 ve yedi ticari DAW, özellik özellik",
@@ -399,7 +397,7 @@
   "features.room.body": "Dört yapımcıya kadar, uçtan uca, hesapsız ve sunucusuz. Canlı imleçler, sohbet, ses, kamera kutucukları ve ekran paylaşımı. Senin geri alman senin değişikliğini geri alır, asla başkasınınkini.",
   "features.room.title": "Oda",
   "features.title": "İçinde ne var",
-  "footer.licence": "Özel mülk yazılım — Tüm Hakları Saklıdır. © Mike Weaver. Bugün kullanımı ücretsizdir; gelecekteki sürümler satılabilir. Açık kaynak değildir.",
+  "footer.licence": "Tescilli — Tüm hakları saklıdır. © Mike Weaver. Kullanımı ücretsiz, sonsuza dek. Henüz açık kaynak değil.",
   "footer.yours": "Onunla yaptığın şey senindir. Wavelyne'in yazarı, onunla oluşturduğun projeler, MIDI, ses veya render'lar üzerinde hiçbir mülkiyet iddia etmez.",
   "hero.cycle": "Sunucu yok.|Hesap yok.|Yapay zekâ yok.",
   "hero.headline": "<span class=\"hl-muted\">Tek oturum.</span> <span class=\"hl-bright\">Dört yapımcı.</span> <span class=\"cycle\" data-cycle=\"hero.cycle\">Sunucu yok.</span>",
@@ -804,5 +802,7 @@
   "features.2f5121eceda5": "2026 kışı için duyuruldu",
   "features.df976a7fe00c": "2026.11 sürümünden beri",
   "features.61b56f9cf521": "yalnızca kendi stem ayırma özelliği, burada kendi malzemesinden yapıldı",
-  "features.addbfcfc22e6": "Stem ayırma satırı, her üreticinin o tarihteki duyurularına göre 1 Aralık 2026'da eklendi."
+  "features.addbfcfc22e6": "Stem ayırma satırı, her üreticinin o tarihteki duyurularına göre 1 Aralık 2026'da eklendi.",
+  "features.56f9c1ca9d9a": "Sonsuza dek ücretsiz",
+  "features.def92566354d": "Ücretsiz, sonsuza dek. Hepsi."
 }

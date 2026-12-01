@@ -284,7 +284,6 @@
   "features.40cbef707220": "Roda no Windows, macOS e Linux",
   "features.41e8da85de51": "Cubase Pro 15",
   "features.45a1b4ecfbf5": "Uma sala sem servidor por trás",
-  "features.4ade5154bd22": "Gratuito hoje",
   "features.4c5f872abb2f": "Entregar uma faixa a um colaborador e depois pegá-la de volta",
   "features.4c8d11154068": "opcional, só VST",
   "features.4da4dbb45aea": "Soundtrap",
@@ -370,7 +369,6 @@
   "features.d6f79cef6f38": "instrumentos e efeitos próprios",
   "features.d91ad4caafa2": "A cara da família",
   "features.d9d391384838": "O que a 1.0 não vai fazer",
-  "features.da9afac0d7b7": "Hoje é gratuito. Por completo.",
   "features.dac11b27d868": "O piano roll",
   "features.db3a0428cdec": "Sem modelo, sem inferência, nada generativo. Uma checagem de build percorre o grafo de dependências e falha diante de qualquer runtime de inferência ou arquivo de modelo, então isso é uma propriedade do build, não uma frase num site.",
   "features.dbdcc26cbc1a": "Freally Wavelyne 1.0 e sete DAWs comerciais, recurso por recurso",
@@ -399,7 +397,7 @@
   "features.room.body": "Até quatro produtores, de ponta a ponta, sem conta e sem servidor. Cursores ao vivo, chat, voz, câmeras e compartilhamento de tela. Seu desfazer volta a sua mudança e nunca a de outra pessoa.",
   "features.room.title": "A sala",
   "features.title": "O que tem dentro",
-  "footer.licence": "Proprietário — Todos os direitos reservados. © Mike Weaver. Gratuito para usar hoje; versões futuras poderão ser vendidas. Não é de código aberto.",
+  "footer.licence": "Proprietário — Todos os direitos reservados. © Mike Weaver. De uso gratuito, para sempre. Ainda não é código aberto.",
   "footer.yours": "O que você faz com ele é seu. O autor do Wavelyne não reivindica propriedade sobre os projetos, MIDI, áudio ou renderizações que você cria com ele.",
   "hero.cycle": "Sem servidor.|Sem conta.|Sem IA.",
   "hero.headline": "<span class=\"hl-muted\">Uma sessão.</span> <span class=\"hl-bright\">Quatro produtores.</span> <span class=\"cycle\" data-cycle=\"hero.cycle\">Sem servidor.</span>",
@@ -804,5 +802,7 @@
   "features.2f5121eceda5": "anunciado para o inverno de 2026",
   "features.df976a7fe00c": "desde a versão 2026.11",
   "features.61b56f9cf521": "só a própria separação de stems, feita aqui com material próprio",
-  "features.addbfcfc22e6": "A linha de separação de stems foi adicionada em 1º de dezembro de 2026, com base nos anúncios de cada fabricante nessa data."
+  "features.addbfcfc22e6": "A linha de separação de stems foi adicionada em 1º de dezembro de 2026, com base nos anúncios de cada fabricante nessa data.",
+  "features.56f9c1ca9d9a": "Grátis para sempre",
+  "features.def92566354d": "É grátis, para sempre. Tudo."
 }

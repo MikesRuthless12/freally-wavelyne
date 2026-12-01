@@ -284,7 +284,6 @@
   "features.40cbef707220": "Berjalan di Windows, macOS dan Linux",
   "features.41e8da85de51": "Cubase Pro 15",
   "features.45a1b4ecfbf5": "Ruang tanpa server di belakangnya",
-  "features.4ade5154bd22": "Gratis hari ini",
   "features.4c5f872abb2f": "Serahkan trek ke kolaborator, lalu ambil kembali",
   "features.4c8d11154068": "opsional, hanya VST",
   "features.4da4dbb45aea": "Soundtrap",
@@ -370,7 +369,6 @@
   "features.d6f79cef6f38": "instrumen dan efek miliknya sendiri",
   "features.d91ad4caafa2": "Tampilan keluarga",
   "features.d9d391384838": "Yang tidak akan dilakukan 1.0",
-  "features.da9afac0d7b7": "Gratis hari ini. Semuanya.",
   "features.dac11b27d868": "Piano roll",
   "features.db3a0428cdec": "Tidak ada model, tidak ada inferensi, tidak ada yang generatif. Sebuah gerbang build menelusuri graf dependensi dan gagal pada runtime inferensi atau berkas model apa pun, jadi itu sifat dari build, bukan kalimat di sebuah situs.",
   "features.dbdcc26cbc1a": "Freally Wavelyne 1.0 dan tujuh DAW komersial, fitur demi fitur",
@@ -399,7 +397,7 @@
   "features.room.body": "Sampai empat produser, langsung antar komputer, tanpa akun dan tanpa server. Kursor langsung, obrolan, suara, kotak kamera dan berbagi layar. Undo-mu menarik kembali perubahanmu dan tidak pernah milik orang lain.",
   "features.room.title": "Ruang",
   "features.title": "Apa isinya",
-  "footer.licence": "Berpemilik — Seluruh Hak Dilindungi. © Mike Weaver. Gratis digunakan saat ini; versi mendatang mungkin dijual. Bukan sumber terbuka.",
+  "footer.licence": "Proprietari — Hak cipta dilindungi. © Mike Weaver. Gratis digunakan, selamanya. Belum open source.",
   "footer.yours": "Apa yang kamu buat dengannya adalah milikmu. Penulis Wavelyne tidak mengklaim kepemilikan atas proyek, MIDI, audio atau render yang kamu buat dengannya.",
   "hero.cycle": "Tanpa server.|Tanpa akun.|Tanpa AI.",
   "hero.headline": "<span class=\"hl-muted\">Satu sesi.</span> <span class=\"hl-bright\">Empat produser.</span> <span class=\"cycle\" data-cycle=\"hero.cycle\">Tanpa server.</span>",
@@ -804,5 +802,7 @@
   "features.2f5121eceda5": "diumumkan untuk musim dingin 2026",
   "features.df976a7fe00c": "sejak versi 2026.11",
   "features.61b56f9cf521": "hanya pemisahan stem miliknya sendiri, dibuat di sini dari materi sendiri",
-  "features.addbfcfc22e6": "Baris pemisahan stem ditambahkan pada 1 Desember 2026, berdasarkan pengumuman setiap pembuat pada tanggal itu."
+  "features.addbfcfc22e6": "Baris pemisahan stem ditambahkan pada 1 Desember 2026, berdasarkan pengumuman setiap pembuat pada tanggal itu.",
+  "features.56f9c1ca9d9a": "Gratis selamanya",
+  "features.def92566354d": "Gratis, selamanya. Semuanya."
 }
