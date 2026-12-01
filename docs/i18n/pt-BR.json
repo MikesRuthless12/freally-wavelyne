@@ -384,7 +384,6 @@
   "features.e81deb2b9e8b": "Dezesseis pads em quatro kits embutidos, cada ataque escolhido pela força com que você toca, com até quatro camadas por pad, chokes, reverso e normalização. A grade de bateria é um sequenciador de passos com suingue e velocity, um Mapa de bateria toca no seu kit baterias escritas para outro, e o seu próprio controlador de pads pode aprender os pads. Novidade da v0.9.0.",
   "features.ea63c07ebd35": "Um teclado MIDI toca a faixa armada com transposição, um alcance de pitch bend, uma curva de velocity e acordes na escala do projeto. A roda de afinação, a roda de modulação e a pressão chegam aos instrumentos da biblioteca e aos seus plugins. Novidade da v0.9.0.",
   "features.ef0a07e0d7a5": "Um atalho renderiza uma imagem de 1200×630 da sessão para postar. O Timelapse da sessão reconstrói a sessão inteira a partir do log de edições como uma imagem animada com capítulos — até uma sessão que ninguém pensou em gravar.",
-  "features.f0774f2a34b1": "garantido por uma checagem de build",
   "features.f28162be8d9f": "posse de faixas, por solicitação",
   "features.f4d5f7765113": "Kumite",
   "features.f997324cb19b": "Todos os recursos, para todo mundo. Sem plano pago, sem teste que expira, sem chave de licença, sem conta e sem compra dentro do aplicativo.",
@@ -798,5 +797,12 @@
   "ladder.rung.v0.22.0": "Wavelyne Retake — o editor de notas e o cantor do Freally Retake, integrados.",
   "ladder.rung.v0.23.0": "Wavelyne Master, a suíte de reparo e o editor espectral, e os modelos treinados aqui.",
   "ladder.rung.v0.24.0": "Cada dispositivo incluso e cada preset de fábrica no padrão topo de linha.",
-  "docs.aeadaa3d9693": "Agrupar os dispositivos selecionados, ou desfazer o grupo do dispositivo selecionado, enquanto o rack de dispositivos tem o foco"
+  "docs.aeadaa3d9693": "Agrupar os dispositivos selecionados, ou desfazer o grupo do dispositivo selecionado, enquanto o rack de dispositivos tem o foco",
+  "features.170557f4cd55": "Separa uma mixagem em stems",
+  "features.3c421eab5f31": "um modelo próprio, treinado aqui com material próprio, offline",
+  "features.792623720cc2": "só na edição Suite",
+  "features.2f5121eceda5": "anunciado para o inverno de 2026",
+  "features.df976a7fe00c": "desde a versão 2026.11",
+  "features.61b56f9cf521": "só a própria separação de stems, feita aqui com material próprio",
+  "features.addbfcfc22e6": "A linha de separação de stems foi adicionada em 1º de dezembro de 2026, com base nos anúncios de cada fabricante nessa data."
 }

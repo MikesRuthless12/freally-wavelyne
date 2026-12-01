@@ -384,7 +384,6 @@
   "features.e81deb2b9e8b": "Dieciséis pads con cuatro kits integrados, cada golpe elegido según la fuerza con que tocas, con hasta cuatro capas por pad, cortes, inversión y normalización. La cuadrícula de batería es un secuenciador por pasos con swing y velocidad, un Mapa de batería toca en tu kit las baterías escritas para otro, y tu propio controlador de pads puede aprender los pads. Novedad de la v0.9.0.",
   "features.ea63c07ebd35": "Un teclado MIDI toca la pista armada con transposición, un rango de pitch bend, una curva de velocidad y acordes en la escala del proyecto. La rueda de tono, la rueda de modulación y la presión llegan a los instrumentos de la biblioteca y a tus plugins. Novedad de la v0.9.0.",
   "features.ef0a07e0d7a5": "Un atajo renderiza una imagen de 1200×630 de la sesión para publicarla. El Timelapse de la sesión reconstruye toda la sesión a partir de su registro de ediciones como una imagen animada con capítulos — incluso una sesión que a nadie se le ocurrió grabar.",
-  "features.f0774f2a34b1": "lo impone una comprobación de compilación",
   "features.f28162be8d9f": "propiedad de pistas, a petición",
   "features.f4d5f7765113": "Kumite",
   "features.f997324cb19b": "Todas las funciones, para todo el mundo. Sin nivel de pago, sin prueba que caduque, sin clave de licencia, sin cuenta y sin compras dentro de la aplicación.",
@@ -798,5 +797,12 @@
   "ladder.rung.v0.22.0": "Wavelyne Retake — el editor de notas y el cantante de Freally Retake, integrados.",
   "ladder.rung.v0.23.0": "Wavelyne Master, la suite de reparación y el editor espectral, y los modelos entrenados aquí.",
   "ladder.rung.v0.24.0": "Cada dispositivo de serie y cada preset de fábrica al nivel insignia.",
-  "docs.aeadaa3d9693": "Agrupar los dispositivos seleccionados, o deshacer el grupo del dispositivo seleccionado, mientras el rack de dispositivos tiene el foco"
+  "docs.aeadaa3d9693": "Agrupar los dispositivos seleccionados, o deshacer el grupo del dispositivo seleccionado, mientras el rack de dispositivos tiene el foco",
+  "features.170557f4cd55": "Separa una mezcla en stems",
+  "features.3c421eab5f31": "su propio modelo, entrenado aquí con material propio, sin conexión",
+  "features.792623720cc2": "solo en la edición Suite",
+  "features.2f5121eceda5": "anunciado para el invierno de 2026",
+  "features.df976a7fe00c": "desde la versión 2026.11",
+  "features.61b56f9cf521": "solo su propia separación de stems, hecha aquí con material propio",
+  "features.addbfcfc22e6": "La fila de separación de stems se añadió el 1 de diciembre de 2026, según los anuncios de cada fabricante en esa fecha."
 }

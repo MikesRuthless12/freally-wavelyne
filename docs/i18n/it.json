@@ -384,7 +384,6 @@
   "features.e81deb2b9e8b": "Sedici pad su quattro set integrati, ogni colpo scelto in base a quanto forte suoni, con fino a quattro strati per pad, choke, reverse e normalizzazione. La griglia della batteria è un sequencer a passi con shuffle e velocity, una Mappa batteria suona sulla tua batteria le parti scritte per un'altra, e il tuo controller a pad può apprendere i pad. Novità della v0.9.0.",
   "features.ea63c07ebd35": "Una tastiera MIDI suona la traccia armata con trasposizione, un'estensione del pitch bend, una curva di velocity e accordi nella scala del progetto. La rotella del pitch, la rotella di modulazione e la pressione arrivano agli strumenti della libreria e ai tuoi plugin. Novità della v0.9.0.",
   "features.ef0a07e0d7a5": "Una scorciatoia crea un'immagine 1200×630 della sessione da pubblicare. Il Timelapse della sessione ricostruisce l'intera sessione dal suo log delle modifiche come un'immagine animata con capitoli — anche una sessione che nessuno aveva pensato di registrare.",
-  "features.f0774f2a34b1": "imposto da un controllo di build",
   "features.f28162be8d9f": "proprietà delle tracce, su richiesta",
   "features.f4d5f7765113": "Kumite",
   "features.f997324cb19b": "Ogni funzionalità, per tutti. Nessun livello a pagamento, nessuna prova che scade, nessuna chiave di licenza, nessun account e nessun acquisto in-app.",
@@ -798,5 +797,12 @@
   "ladder.rung.v0.22.0": "Wavelyne Retake — l'editor di note e il cantante di Freally Retake, integrati.",
   "ladder.rung.v0.23.0": "Wavelyne Master, la suite di riparazione e l'editor spettrale, e i modelli addestrati qui.",
   "ladder.rung.v0.24.0": "Ogni dispositivo incluso e ogni preset di fabbrica al livello di punta.",
-  "docs.aeadaa3d9693": "Raggruppa i dispositivi selezionati, o separa il gruppo del dispositivo selezionato, mentre il rack dei dispositivi ha il focus"
+  "docs.aeadaa3d9693": "Raggruppa i dispositivi selezionati, o separa il gruppo del dispositivo selezionato, mentre il rack dei dispositivi ha il focus",
+  "features.170557f4cd55": "Separa un mix in stem",
+  "features.3c421eab5f31": "un modello proprio, addestrato qui su materiale proprio, offline",
+  "features.792623720cc2": "solo nell'edizione Suite",
+  "features.2f5121eceda5": "annunciato per l'inverno 2026",
+  "features.df976a7fe00c": "dalla versione 2026.11",
+  "features.61b56f9cf521": "solo la propria separazione degli stem, fatta qui con materiale proprio",
+  "features.addbfcfc22e6": "La riga sulla separazione degli stem è stata aggiunta il 1° dicembre 2026, in base agli annunci di ciascun produttore a quella data."
 }

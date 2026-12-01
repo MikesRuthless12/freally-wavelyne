@@ -384,7 +384,6 @@
   "features.e81deb2b9e8b": "Mười sáu pad trên bốn bộ trống tích hợp, mỗi nhát đánh được chọn theo độ mạnh bạn đánh, với tối đa bốn lớp cho mỗi pad, nhóm chặn tiếng, đảo ngược và chuẩn hoá. Lưới trống là một bộ trình tự bước có swing và velocity, Bản đồ trống chơi phần trống được viết cho bộ trống khác trên bộ của bạn, và chính bộ điều khiển pad của bạn có thể học các pad. Mới trong v0.9.0.",
   "features.ea63c07ebd35": "Một bàn phím MIDI chơi track đã bật sẵn sàng thu với dịch giọng, phạm vi bend, đường cong lực nhấn và hợp âm trong âm giai của dự án. Bánh xe cao độ, bánh xe điều biến và lực nhấn đi tới các nhạc cụ trong thư viện và plugin của bạn. Mới trong v0.9.0.",
   "features.ef0a07e0d7a5": "Một phím tắt kết xuất một bức ảnh 1200×630 của phiên để đăng lên. Bản tua nhanh phiên dựng lại toàn bộ phiên từ nhật ký chỉnh sửa thành một ảnh động chia theo chương — kể cả một phiên mà không ai nghĩ tới việc ghi lại.",
-  "features.f0774f2a34b1": "được một cổng kiểm tra bảo đảm",
   "features.f28162be8d9f": "quyền sở hữu track, theo yêu cầu",
   "features.f4d5f7765113": "Kumite",
   "features.f997324cb19b": "Mọi tính năng, cho mọi người. Không có gói trả phí, không có bản dùng thử hết hạn, không khoá bản quyền, không tài khoản và không mua hàng trong ứng dụng.",
@@ -798,5 +797,12 @@
   "ladder.rung.v0.22.0": "Wavelyne Retake — trình sửa nốt và giọng hát của Freally Retake, tích hợp sẵn.",
   "ladder.rung.v0.23.0": "Wavelyne Master, bộ công cụ sửa chữa và trình chỉnh sửa phổ, cùng các mô hình được huấn luyện ngay tại đây.",
   "ladder.rung.v0.24.0": "Mọi thiết bị đi kèm và mọi preset gốc đạt chuẩn hàng đầu.",
-  "docs.aeadaa3d9693": "Nhóm các thiết bị đã chọn, hoặc bỏ nhóm của thiết bị đã chọn, khi giá thiết bị đang được chọn"
+  "docs.aeadaa3d9693": "Nhóm các thiết bị đã chọn, hoặc bỏ nhóm của thiết bị đã chọn, khi giá thiết bị đang được chọn",
+  "features.170557f4cd55": "Tách bản mix thành các stem",
+  "features.3c421eab5f31": "mô hình riêng, được huấn luyện tại đây trên chất liệu riêng, ngoại tuyến",
+  "features.792623720cc2": "chỉ ở phiên bản Suite",
+  "features.2f5121eceda5": "đã công bố cho mùa đông 2026",
+  "features.df976a7fe00c": "từ phiên bản 2026.11",
+  "features.61b56f9cf521": "chỉ tính năng tách stem riêng, được làm tại đây từ chất liệu riêng",
+  "features.addbfcfc22e6": "Hàng về tách stem được thêm vào ngày 1 tháng 12 năm 2026, dựa trên thông báo của từng hãng vào ngày đó."
 }
