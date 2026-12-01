@@ -77,8 +77,9 @@ const PROVENANCE = 'code:wavelyne-authored';
 const PEAK_DB = -0.5;
 /** The furthest under its dry phrase a preset is matched to keep its peaks (LU): inside ±3. */
 const FLOOR_LU = 2.7;
-/** ⛔ The names the owner's standing rule keeps out of every repo, beside the clean-room list. */
-const NEVER = new RegExp(`\b(${['cym' + 'atics', 'ben' + 'zo', 'star' + 'light'].join('|')})\b`, 'i');
+/** ⛔ The names the owner's standing rule keeps out of every repo, beside the clean-room list: built from
+ *  fragments, so the names themselves are never written here. */
+const NEVER = new RegExp(`\\b(${['cym' + 'atics', 'ben' + 'zo', 'star' + 'light'].join('|')})\\b`, 'i');
 const LEVELS = join(ROOT, 'scripts', 'presets', 'm13a-levels.json');
 const OUT = join(ROOT, 'crates', 'wavelyne-dsp', 'presets');
 
