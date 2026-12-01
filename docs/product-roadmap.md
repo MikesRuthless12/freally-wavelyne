@@ -17657,7 +17657,7 @@ Written 2026-10-27 from `Freally Handscore/docs/handoff-merge-plan.md` (private)
 ### The defects: features marked done that do not work (each red first; each Done block says how it was found)
 - [ ] **TASK-801** — **Every parameter automatable, and the controls record automation.** ⚠ Found 2026-11-12 by reading code: TASK-058 is ticked and `editors.automation-modes` lists four modes, but `AutomationMode` is only stored (`editor.rs` `SetAutomationMode`; `mixer.rs` tests only `!= Off`); the only writer of points is the drawing panel (`AutomationPanel.tsx`); its picker (`TARGETS`) offers no device parameter (*"a device's own parameters are not offered here"*), though the engine carries `AutomationTarget::Device` and FR-017 claims hosted parameters. Build: *Automate* on every knob's, fader's and hosted parameter's menu (its lane named *device ▸ parameter*, kept across renames) and *Automate the last control moved* (a key); the picker lists every stock and hosted parameter; **Write, Latch and Touch record** the fader, pan, mute, sends, strip knobs, device knobs and hosted parameters (their begin/end gestures), one Operation per pass, each point where it was **heard** (the playhead less the output latency and PDC), thinned on release; Touch glides back; in Read a hand move overrides the curve until a lit *Back to the curve* key or the release. (Live 12/13, REAPER 7.15–7.84, FL 20.9–26.1.)
   Verify: `every_parameter_is_automatable.rs` (a stock and a hosted parameter driven by a lane, heard live and in a bounce; red against today's picker); a fader ramp in Touch lands within one block of where it was heard at 0, 10 and 100 ms of PDC; Latch holds to the pass end; thinning within 0.1 dB; one undo per pass; the app leg's `@editors.automate-any`, `@editors.automation-record`
-- [ ] **TASK-802** — **A solo keeps what it sends to, and stems sum to the mix.** ⚠ Found 2026-11-12: `mixer.rs` `audible_with` looks only along the group tree and a send from an inaudible channel is zeroed, so a soloed vocal loses its reverb and delay returns; `bounce.rs` makes each stem by soloing (*"the stems sum to the mix"*): the vocal stem has no reverb and a return's stem is silent. Build: a channel fed by a soloed channel's send stays audible (only the soloed sends); a per-strip solo-safe switch; stems carry their sends into the returns, or the returns render as stems of their own (a named choice on the export bar). (REAPER 7.46–7.70.)
+- [ ] **TASK-802** — *(▶ M14.7 adds to this task: TASK-1280 (Ardour).)* **A solo keeps what it sends to, and stems sum to the mix.** ⚠ Found 2026-11-12: `mixer.rs` `audible_with` looks only along the group tree and a send from an inaudible channel is zeroed, so a soloed vocal loses its reverb and delay returns; `bounce.rs` makes each stem by soloing (*"the stems sum to the mix"*): the vocal stem has no reverb and a return's stem is silent. Build: a channel fed by a soloed channel's send stays audible (only the soloed sends); a per-strip solo-safe switch; stems carry their sends into the returns, or the returns render as stems of their own (a named choice on the export bar). (REAPER 7.46–7.70.)
   Verify: a solo with a send keeps the return sounding and everything else silent; the stems' sum nulls against the mix to −90 dB with a linear master (a non-linear master chain said honestly); the app leg's `@mixer.solo-sends`, `@project.stems-sum`
 - [ ] **TASK-803** — *(▶ M14.7 adds to this task: TASK-1270 (Reason).)* **Freeze reachable; flatten; bounce in place and to a new track.** ⚠ Found 2026-11-12: TASK-074 is ticked and `@audioedit.freeze` listed, but nothing outside `wavelyne-audio/src/freeze.rs` uses `Freeze`/`Fingerprint`/`is_stale`, no command sets `TrackField::Frozen`, and the engine never reads `track.frozen`. Build: Freeze/Unfreeze in the header and strip menus through `bounce.rs`'s one renderer, the plugin sandboxes released, a stale freeze thawed by an edit; Flatten (the chain replaced by its audio, one undo); bounce the loop span or chosen clips of any track (audio, MIDI or a group) in place or to a new track, post-chain, the source muted and its input routing copied; group bounce; *Paste as audio*; a Freeze key beside each of TASK-638's five heaviest tracks. (Live 12.0–12.3.)
   Verify: a frozen track renders bit-identical to live and its sandboxes exit; an edit thaws it; flatten undoes in one press; a group bounce equals the group's stem; the app leg's `@audioedit.freeze`, `@audioedit.bounce-in-place`, `@arrange.bounce-new-track`, `@arrange.paste-as-audio`
@@ -17679,13 +17679,13 @@ Written 2026-10-27 from `Freally Handscore/docs/handoff-merge-plan.md` (private)
   Verify: 4 passes over 2 bars give 4 takes aligned to the sample; a note held across the wrap is closed and continued; one undo per pass; the app leg's `@record.loop-audio`, `@record.loop-midi`, `@patterns.record`
 - [ ] **TASK-811** — **Low-latency monitoring.** A transport switch, on automatically while any armed track monitors (if Settings ▸ Recording says so): every device or hosted plugin over a ceiling (3 ms by default) on a monitored input's path and the master bypassed or switched to its zero-latency mode for monitoring only, PDC recomputed; the bar names what is out and the monitoring latency in ms; takes still land where played; playback and renders keep full compensation. (REAPER 7.34–7.47, FL 2024.2.)
   Verify: with a 50 ms device on the master the monitored round trip falls to the block plus what remains; a take's onset within one sample; the app leg's `@record.low-latency`
-- [ ] **TASK-812** — **Resampling, and Retro Record of the master and the knobs.** An audio track's input can be another track, a bus or the master (pre- or post-devices, or post-fader), armed, monitored and comped like an interface input, cycles refused by the graph's sort, the take aligned for the source's PDC. Retro Record gains a source choice (the master post-limiter, any track) and **keeps every parameter move** made while the transport rolls in its bounded ring without writing a lane: *Save automation* writes the last pass or a span as lanes across all tracks, one undo; with the transport stopped, a MIDI capture reads the tempo and loop length played and offers to set the tempo and land a looping clip. Its memory shown, the panic wipe clears it. (FL 20.9, 26.1; Live 10–13.)
+- [ ] **TASK-812** — *(▶ M14.7 adds to this task: TASK-1280 (Ardour).)* **Resampling, and Retro Record of the master and the knobs.** An audio track's input can be another track, a bus or the master (pre- or post-devices, or post-fader), armed, monitored and comped like an interface input, cycles refused by the graph's sort, the take aligned for the source's PDC. Retro Record gains a source choice (the master post-limiter, any track) and **keeps every parameter move** made while the transport rolls in its bounded ring without writing a lane: *Save automation* writes the last pass or a span as lanes across all tracks, one undo; with the transport stopped, a MIDI capture reads the tempo and loop length played and offers to set the tempo and land a looping clip. Its memory shown, the panic wipe clears it. (FL 20.9, 26.1; Live 10–13.)
   Verify: a live resample equals its bounce; a cycle refused; a knob turned while playing lands as its lane, and nothing is written until asked; a free take's tempo read within 0.5 BPM; `retro_record_is_never_printed.rs` extended; `no_alloc`; the app leg's `@record.resample`, `@record.backroll-master`, `@record.backroll-automation`, `@record.backroll-tempo`
 - [ ] **TASK-813** — *(▶ M14.7 adds Bitwig's findings to this task: TASK-1230.)* **Step input** in the roll, the drum grid and the Pattern Rack: a key or chord writes notes at the cursor at the snap's length and advances; tie (a key or the pedal), rest, back-step; velocity from the key; scale lock and the track lock respected; one undo per step. (Live 12.0, FL 20–21.)
   Verify: vitest key sequences; Rust note operations; the app leg's `@editors.step-input`
-- [ ] **TASK-814** — **A metronome you can set; tap tempo; follow a player; outputs beyond the master.** The click: level, sounds synthesised here, an accent pattern per metre (odd and compound defaults, the pattern following metre changes), subdivisions, half and double, always / while recording / count-in only; **any track, bus, send, the click and the explorer's preview** can feed an interface pair as well as or instead of the master (a cue mix), pairs kept per machine, a missing pair falling back and saying so; **tap tempo** on the BPM readout or a key, shown before applied; **follow the input** tracks a drummer or player on a chosen input with a bounded change per bar (never while a room holds the tempo). (REAPER 7.19–7.56, FL 21–2026, Live 9–11.)
+- [ ] **TASK-814** — *(▶ M14.7 adds to this task: TASK-1280 (Ardour).)* **A metronome you can set; tap tempo; follow a player; outputs beyond the master.** The click: level, sounds synthesised here, an accent pattern per metre (odd and compound defaults, the pattern following metre changes), subdivisions, half and double, always / while recording / count-in only; **any track, bus, send, the click and the explorer's preview** can feed an interface pair as well as or instead of the master (a cue mix), pairs kept per machine, a missing pair falling back and saying so; **tap tempo** on the BPM readout or a key, shown before applied; **follow the input** tracks a drummer or player on a chosen input with a bounded change per bar (never while a room holds the tempo). (REAPER 7.19–7.56, FL 21–2026, Live 9–11.)
   Verify: a 7/8 pattern's accents sample-accurate; the click never in a bounce or a take; four taps at 120 set 120; the follower tracks a rendered drummer within 1 BPM; renders never include hardware-only routes; the app leg's `@record.metronome-setup`, `@record.tap-tempo`, `@record.tempo-follow`, `@mixer.outputs`
-- [ ] **TASK-815** — *(▶ M14.7 adds to this task: TASK-1230 (Bitwig), TASK-1250 (Cubase).)* **Warp markers you can see; a song beat-mapped; the tempo from a clip** (TASK-173 pulled forward per TASK-800 (c)). The audio editor shows warp markers over the transients (add, drag, delete); *Beat-map this clip* places them by DSP beat and downbeat tracking, following a drifting tempo, and *From here* re-maps after a marker; *Set the song's tempo from this clip* writes the tempo map in one undo; half and double; a selection warped as an N-bar loop; stretch, repitch and a beats mode that keeps transients. (Live 9.2–11.3, FL 2024.2.)
+- [ ] **TASK-815** — *(▶ M14.7 adds to this task: TASK-1230 (Bitwig), TASK-1250 (Cubase), TASK-1280 (Ardour).)* **Warp markers you can see; a song beat-mapped; the tempo from a clip** (TASK-173 pulled forward per TASK-800 (c)). The audio editor shows warp markers over the transients (add, drag, delete); *Beat-map this clip* places them by DSP beat and downbeat tracking, following a drifting tempo, and *From here* re-maps after a marker; *Set the song's tempo from this clip* writes the tempo map in one undo; half and double; a selection warped as an N-bar loop; stretch, repitch and a beats mode that keeps transients. (Live 9.2–11.3, FL 2024.2.)
   Verify: a drifting take mapped within 10 ms per beat; the tempo map follows the clip; a marker drag is one undo; the app leg's `@audioedit.warp-markers`, `@audioedit.beat-map`, `@arrange.tempo-from-clip`
 - [ ] **TASK-816** — **Track delay**: a ± ms offset per track on the strip and the header, applied by the scheduler (earlier through the PDC lookahead), in renders and stems too. (Live 12.0.)
   Verify: a click at −10 ms renders 480 samples earlier at 48 kHz; the app leg's `@mixer.track-delay`
@@ -17707,7 +17707,7 @@ Written 2026-10-27 from `Freally Handscore/docs/handoff-merge-plan.md` (private)
   Verify: ticks land right through a tempo change and render equals live; a row of five against sixteen realigns after 80 steps; a shifted step lands where it says; serde defaults mean "no repeat"; the app leg's `@editors.ratchet`, `@patterns.step-shift-gate-repeat`, `@patterns.row-length`
 - [ ] **TASK-824** — **Curves inside a note, and MPE in** (TASK-184 pulled forward per TASK-800 (c)). Per-note pitch, pressure and timbre envelopes in the roll, a *Glide to the next* tool and a per-note LFO; Settings ▸ MIDI marks a port as MPE (zone, bend range); per-note pitch, slide and pressure recorded into the expression lanes and heard live through stock instruments and plugins (CLAP/VST3 note expression); MPE out to hardware. (Live 11.0–12.3.)
   Verify: a curve reaches a test plugin per note, sample-accurate; a recorded MPE take replays its expression; the app leg's `@editors.note-curves`, `@record.mpe`
-- [ ] **TASK-825** — **Print the note chain; name the chord; name the keys.** A MIDI clip's *Print what the note devices play* (offline, seeded on the project seed, as a new clip or replacing the old, the devices bypassed in the same undo, several clips at once); a chord readout on the transport bar and the roll's toolbar (the chord held on the armed track, the chosen notes, or at the playhead; a Roman numeral option; the one existing namer); hosted plugins' note names (VST3 note names, CLAP's note-name extension) on the roll's keys and drum rows, and any key renamed per track and in label sets. (FL 20.6–2026.)
+- [ ] **TASK-825** — *(▶ M14.7 adds to this task: TASK-1280 (Ardour).)* **Print the note chain; name the chord; name the keys.** A MIDI clip's *Print what the note devices play* (offline, seeded on the project seed, as a new clip or replacing the old, the devices bypassed in the same undo, several clips at once); a chord readout on the transport bar and the roll's toolbar (the chord held on the armed track, the chosen notes, or at the playhead; a Roman numeral option; the one existing namer); hosted plugins' note names (VST3 note names, CLAP's note-name extension) on the roll's keys and drum rows, and any key renamed per track and in label sets. (FL 20.6–2026.)
   Verify: printed and bypassed renders byte-identical to unprinted for every note device; voicings named as `name_chord` names them; a plugin's note names reach the roll; the app leg's `@editors.print-notes`, `@editors.chord-readout`, `@editors.key-labels`
 - [ ] **TASK-888** — **A Euclidean step fill** (per TASK-800 (g), answered 2026-11-14). In the Pattern Rack's step rows, the drum grid and the step sequencer (TASK-380A), *Fill ▸ Spread…* places k hits over n steps as evenly as they go, with a rotation. k, n and the rotation are typed or dragged and heard while chosen; the row's existing hits are replaced or kept (a switch); velocity at the row's default, an accent on the first hit optional. ⛔ It writes only what the producer set (k, n and rotation fix every step), so MIDI Master stays the only generator. One undo.
   Verify: (3, 8) gives `x..x..x.` and (5, 8) gives `x.xx.xx.`; for every k ≤ n ≤ 64 the gaps between hits differ by at most one step (a property test, red first against an empty stub); a rotation wraps; Keep merges without doubling a hit; one undo; the app leg's `@editors.step-spread`
@@ -17729,7 +17729,7 @@ Written 2026-10-27 from `Freally Handscore/docs/handoff-merge-plan.md` (private)
   Verify: renders with sleep on and off are bit-identical across the whole registry; `no_alloc`; the CPU lower in a budget bench; the app leg's `@perf.device-sleep`
 - [ ] **TASK-831** — **A plugin's extra outputs and every drum pad on strips of their own.** Up to 32 stereo aux outputs of a hosted VST3/CLAP instrument, and any Wavelyne Drum Machine pad or choke group, each a child strip under the track (fader, pan, sends, chain, routing; named for the plugin's bus); the sandbox's pipe carries every active bus; PDC per output; freeze, bounce, stems and the companion export follow; one undo. (Live 10.1–12.4.15.)
   Verify: a 4-output test plugin puts each bus on its own strip only; a pad on its own strip sums back to the track; a PDC null across the outputs; the app leg's `@host.multi-out`, `@devices.drum-machine.pad-outs`
-- [ ] **TASK-832** — **A hardware synth as a track (Wavelyne Hardware built).** Notes, CC, bend and program/bank out to a port and channel, its audio back on an input; the round trip measured by a ping and compensated; freeze, bounce and export in real time, said so. (FL 20.6–26.1; the roster's declared Wavelyne Hardware.)
+- [ ] **TASK-832** — *(▶ M14.7 adds to this task: TASK-1280 (Ardour).)* **A hardware synth as a track (Wavelyne Hardware built).** Notes, CC, bend and program/bank out to a port and channel, its audio back on an input; the round trip measured by a ping and compensated; freeze, bounce and export in real time, said so. (FL 20.6–26.1; the roster's declared Wavelyne Hardware.)
   Verify: a loopback port test, SKIPPED with why where none exists; a real synth a `Live-To-Do.md` row; the app leg's `@host.external-instrument`
 - [ ] **TASK-833** — *(▶ M14.7 adds to this task: TASK-1230 (Bitwig), TASK-1250 (Cubase).)* **Plugins told their track; MIDI learn everywhere** (TASK-182 pulled forward per TASK-800 (c)). VST3's channel context and CLAP's track-info get each track's name, colour, index and kind, live. *Learn* on every control's menu and a learn mode that lights every mappable control: the next CC, note or bend takes it; range, curve, **pickup** (no jump) and relative encoders; maps per project and per-controller profiles. (Live 10.1.2–13.0b.)
   Verify: a test plugin reads a track's new name after a rename; a learned CC turns its knob; pickup waits for the value; the app leg's `@host.track-info`, `@shell.midi-learn`
@@ -17745,13 +17745,13 @@ Written 2026-10-27 from `Freally Handscore/docs/handoff-merge-plan.md` (private)
   Verify: 4 sections give 4 files each its section's length to the sample at 44.1, 48 and 96 kHz; common-gain stems null against the normalised mix; tags read back from every format; a 4.1 GiB stream round-trips; the app leg's `@project.export-range`, `@project.export-sections`, `@project.export-tags`, `@project.export-rf64`
 - [ ] **TASK-838** — **Safe open; keep awake; reopen the devices.** File ▸ Open without plugins (and the same choice on the crash-recovery offer), states kept, each plugin's card its own On key and *All on, one at a time*, a bar naming the plugin loading and a local load-time report; the system (not the display) kept awake while recording, playing, exporting, Retro Record capturing or MixSir paired, released at once (an optional display switch; ⚠ a new platform call site needs the owner's word, as `denormal.rs` did); a *Reopen audio and MIDI* key beside the xrun counter. (REAPER 7.53–7.79.)
   Verify: opening without plugins keeps each state byte-identical; the wake request taken and released on each path (a `Live-To-Do.md` row checks `powercfg /requests`); the app leg's `@project.open-safe`, `@shell.keep-awake`
-- [ ] **TASK-839** — *(▶ M14.7 adds to this task: TASK-1230 (Bitwig), TASK-1250 (Cubase).)* **Collect and clean up; tracks from another project; track templates** (collect per TASK-800 (b)). *File ▸ Collect samples…* copies external sources beside the project or embeds them, relinked, sizes reported, one undo; *Find missing…* matches a chosen folder by sha256 (relink's matcher), then by name; *Clean up…* lists unused audio, empty tracks, unused patterns and empty buses, each ticked before removal, files to the recycle bin, one undo; the explorer unfolds a `.wavelyne` into its tracks and chains and a dragged track brings its clips and sources (de-duplicated by sha256), chain, state and automation, sends re-pointed to same-named buses or reported, fresh ids, untrusted-file checks; one or several tracks saved as a template (chains, groups, sends with their returns created if missing, colours, names, inputs) and dropped as one Operation. (Live 12.0–12.4, FL 21–25, REAPER 7.37–7.81.)
+- [ ] **TASK-839** — *(▶ M14.7 adds to this task: TASK-1230 (Bitwig), TASK-1250 (Cubase), TASK-1280 (Ardour).)* **Collect and clean up; tracks from another project; track templates** (collect per TASK-800 (b)). *File ▸ Collect samples…* copies external sources beside the project or embeds them, relinked, sizes reported, one undo; *Find missing…* matches a chosen folder by sha256 (relink's matcher), then by name; *Clean up…* lists unused audio, empty tracks, unused patterns and empty buses, each ticked before removal, files to the recycle bin, one undo; the explorer unfolds a `.wavelyne` into its tracks and chains and a dragged track brings its clips and sources (de-duplicated by sha256), chain, state and automation, sends re-pointed to same-named buses or reported, fresh ids, untrusted-file checks; one or several tracks saved as a template (chains, groups, sends with their returns created if missing, colours, names, inputs) and dropped as one Operation. (Live 12.0–12.4, FL 21–25, REAPER 7.37–7.81.)
   Verify: a collected project opened from another folder renders bit-identical; an imported track renders as in its source project and a hostile or newer-schema file is refused; a template inserted into an empty project routes and renders as the original; the app leg's `@project.collect`, `@project.find-missing`, `@project.cleanup`, `@arrange.import-tracks`, `@arrange.track-templates`
 
 ### Racks, performance and views
 - [ ] **TASK-840** — *(▶ M14.7 adds to this task: TASK-1230 (Bitwig), TASK-1250 (Cubase).)* **Racks that branch: parallel chains, your own macros, snapshots, band and mid/side splits** (per TASK-800 (e): a schema bump and a migration; makes M18's TASK-743 possible). A rack becomes parallel chains, each with level, pan, mute and solo, chosen by key, velocity, a chain-select value or round robin; up to 32 macros, dragged onto any control, each mapping with its own range, a drawn curve (presets, flip) and an absolute or offset mode; snapshots stored, named, recalled and glided between; randomize leaving excluded macros alone; a three-band split (6 or 24 dB minimum-phase, or 24 dB linear-phase, its latency to PDC) and a mid/side split; an older project's rack opens as a one-chain rack; macro moves synced in a room. (Live 11.0–13.0b.)
   Verify: an empty band split and an empty mid/side split each null; a mapping curve lands on its points; a snapshot recalls every macro exactly; an old group opens as one chain; `no_alloc` with 32 macros moving; the app leg's `@devices.rack.chains`, `@devices.rack.macros`, `@devices.rack.snapshots`, `@devices.rack.splits`
-- [ ] **TASK-841** — **Scenes that set the tempo; clips that follow.** A scene carries a tempo and a metre, applied when it launches; each clip slot a pair of follow actions (next, previous, first, last, any, other, jump to N, stop) with a seeded chance split; recorded into the arrangement as performances are. (Live 11.0.)
+- [ ] **TASK-841** — *(▶ M14.7 adds to this task: TASK-1280 (Ardour).)* **Scenes that set the tempo; clips that follow.** A scene carries a tempo and a metre, applied when it launches; each clip slot a pair of follow actions (next, previous, first, last, any, other, jump to N, stop) with a seeded chance split; recorded into the arrangement as performances are. (Live 11.0.)
   Verify: a scene sets its tempo on its boundary; chance splits by the seed; the app leg's `@launch.scene-tempo`, `@launch.clip-follow`
 - [ ] **TASK-842** — **Views: pinned tracks, a large clock, taller waveforms, a colour-vision palette.** A pin keeps a track above the scrolling rest at its own height, saved per arrangement; a pop-out clock (bars.beats or time in large type, the current section and a countdown to the next, the loop-record pass, recording time left; red while recording); a view-only ×1–×16 waveform gain in the arrangement and the clip editor; a second clip palette distinguishable under the three common colour-vision deficiencies, and a grid-line strength slider. (REAPER 7.36–7.62, Live 11–12.)
   Verify: vitest for the pin's scroll and the waveform's draw; each simulated colour vision above a Î”E floor; the app leg's `@arrange.pin-tracks`, `@shell.big-clock`, `@arrange.waveform-zoom`, `@shell.appearance-cvd`
@@ -17804,7 +17804,7 @@ Clean-room as the rest of this phase: behaviour from public descriptions only, u
   - the PDF prints the lane's symbols;
   - a track whose switch is off is untouched by a chord change, and turning it on moves its notes as one undo;
   - the app leg's `@arrange.chord-lane`, `@arrange.chord-detect`, `@devices.follow-chords`.
-- [ ] **TASK-876** — **Clip chains: devices on a clip, and a span processed in place.**
+- [ ] **TASK-876** — *(▶ M14.7 adds to this task: TASK-1280 (Ardour).)* **Clip chains: devices on a clip, and a span processed in place.**
   - **A clip's own chain.** Any audio clip carries a device chain ahead of its track's: stock devices, and hosted plugins in the track's sandbox.
   - **Opening it:** a badge in the clip's corner, or a double-click (a Settings choice).
   - **Copies** share the chain until *Make unique*. Clip-chain presets save and load.
@@ -17820,7 +17820,7 @@ Clean-room as the rest of this phase: behaviour from public descriptions only, u
   - a processed span changes only its own samples and its edge crossfades;
   - one undo each;
   - the app leg's `@clips.clip-chain`, `@audioedit.process-selection`.
-- [ ] **TASK-877** — *(▶ M14.7 adds to this task: TASK-1260 (Studio One).)* **Control faders and linked strips.**
+- [ ] **TASK-877** — *(▶ M14.7 adds to this task: TASK-1260 (Studio One), TASK-1280 (Ardour).)* **Control faders and linked strips.**
   - **A control fader** (the console idea): a strip that carries no audio. Strips assigned to it have their levels offset in dB, with no bus anywhere; each member keeps its routing, and its sends follow its fader.
   - Its mute and solo act on its members.
   - Its automation lane combines with each member's and is drawn on the member's lane as a second line. *Write into the members* folds it in, one undo.
@@ -17868,7 +17868,7 @@ Clean-room as the rest of this phase: behaviour from public descriptions only, u
   - *Load onto* is one undo when kept and none on Esc;
   - `@perf.doppel-scan`'s budget holds;
   - the app leg's `@browser.hosted-presets`, `@browser.saved-searches`, `@browser.link-to-track`, `@host.plugin-manager`.
-- [ ] **TASK-880** — **Every mix version in one pass** (TASK-187 pulled forward per TASK-800 (o)).
+- [ ] **TASK-880** — *(▶ M14.7 adds to this task: TASK-1280 (Ardour).)* **Every mix version in one pass** (TASK-187 pulled forward per TASK-800 (o)).
   - **Versions,** in the export dialog: the main mix plus versions defined once per project. Each is a recipe applied to the render only, never to the project.
   - **The set:**
     - *Instrumental*: tracks marked lead vocal (a role on the header) muted;
@@ -17902,7 +17902,7 @@ Clean-room as the rest of this phase: behaviour from public descriptions only, u
   - a recorded switch becomes the next note's style;
   - a style list round-trips through its file;
   - the app leg's `@editors.note-styles`, `@host.note-styles`.
-- [ ] **TASK-882** — **Find anything; hide tracks; rename many at once.**
+- [ ] **TASK-882** — *(▶ M14.7 adds to this task: TASK-1280 (Ardour).)* **Find anything; hide tracks; rename many at once.**
   - **One search box,** on a key and in the title bar, finds:
     - commands, shown with their keys and run by Enter;
     - Settings pages and options, opened at the option;
@@ -18449,7 +18449,7 @@ Phase M14.5 holds the first study (2026-11-12/14: Live 10–13 beta, REAPER 7.0�
 | Cubase | 11–16 (Steinberg's release-notes pages); 10 and older from its version-history PDFs | ✅ 11–16 read 2026-11-30: TASK-1250–1259 (TASK-1203); 10 and older to read |
 | Studio One / Fender Studio Pro | 1–7, Studio Pro 8 (PreSonus's version-history articles, Fender's notes) | ✅ 4 read 2026-11-30 (the only one public): TASK-1260–1269; 3, 5–7 and Studio Pro 8 publish their notes only inside the app |
 | Reason | 4.0.1–14.1 (Reason Studios' release-notes page; 1–3 are not on it) | ✅ read 2026-11-30: TASK-1270–1279 (TASK-1205) |
-| Ardour (free, open source) | every release (ardour.org/news) | to read (TASK-1206) |
+| Ardour (free, open source) | 3.0–9.10 (every release page on ardour.org; 2.x and older are not there) | ✅ read 2026-11-30: TASK-1280–1289 (TASK-1206) |
 | Cakewalk / Sonar | Cakewalk by BandLab 2017–2024, Sonar 2024 on | to read (TASK-1207) |
 | Digital Performer | its notes ship inside the installer, so press and manuals only | to read (TASK-1208) |
 | REAPER | 0.20–6.x and 7.86 (`whatsnew.txt`); 7.0–7.85 were M14.5's | to read (TASK-1209) |
@@ -18488,7 +18488,7 @@ Phase M14.5 holds the first study (2026-11-12/14: Live 10–13 beta, REAPER 7.0�
 - [ ] **TASK-1203** — **The study: Cubase 11–16**, and 10 and older from Steinberg's version-history PDFs. Same method. ▶ **11–16 done 2026-11-30:** gaps TASK-1251–1256, additions TASK-1250, lessons TASK-1259 (with ⚠ the 2 GiB save trap); evidence `private/session-2026-11-30/changelogs/cubase.md`. Left: 10 and older.
 - [ ] **TASK-1204** — **The study: Studio One 1–7 and Fender Studio Pro 8.** Same method. ▶ **4 done 2026-11-30** (TASK-1260–1269). The rest keep their notes inside the app (*Help ▸ View Release Notes*), not online; read them from the app or the manuals' *what's new* chapters.
 - [x] **TASK-1205** — **The study: Reason** (every release with notes). Same method. ✅ **Done 2026-11-30:** 4.0.1–14.1 read (1–3 are not published); additions TASK-1270, gaps TASK-1271–1273, lessons TASK-1279; evidence `private/session-2026-11-30/changelogs/reason.md`.
-- [ ] **TASK-1206** — **The study: Ardour, every release** (free and open source; GPL code is never read for its code, only its release notes for behaviours). Same method.
+- [x] **TASK-1206** — **The study: Ardour, every release** (free and open source; GPL code is never read for its code, only its release notes for behaviours). Same method. ✅ **Done 2026-11-30:** 3.0–9.10 read; additions TASK-1280, gaps TASK-1281–1286, lessons TASK-1289; evidence `private/session-2026-11-30/changelogs/ardour.md`. It also found that eight items of the earlier studies were already planned in M14.5; they are marked so (commit `28b4522a`).
 - [ ] **TASK-1207** — **The study: Cakewalk by BandLab and Sonar.** Same method.
 - [ ] **TASK-1208** — **The study: Digital Performer** (MOTU publishes no changelog online, so its manuals' *what's new* chapters and press coverage stand in, each named in the evidence file).
 - [ ] **TASK-1209** — **The study: REAPER 0.20–6.x and 7.86.** The longest log of all, about 860 versions; read in slices, each slice's findings committed as it is done.
@@ -18598,7 +18598,7 @@ Phase M14.5 holds the first study (2026-11-12/14: Live 10–13 beta, REAPER 7.0�
 
   DSP and rules only; pitch detection is TASK-405's.
   Verify: a recorded scale played from one key comes out at the played pitch within 10 cents; a tuned multisample from five files maps each to its root; `@instruments.sampler-pitch-follow`, `@instruments.drop-build`. M.
-- [ ] **TASK-1240** — *(▶ also TASK-1270: parameter groups from VST3 units.)* **Plugin hosting, to the best of the field.**
+- [ ] **TASK-1240** — *(▶ also TASK-1270: parameter groups from VST3 units; TASK-1280: ⚠ a plugin marking the project unsaved, and VST3's knob mode.)* **Plugin hosting, to the best of the field.**
   - Changes made in a plugin's own window are **undo steps**; after a crash, the plugin's last state comes back from them.
   - **A plugin window is told its monitor's scale** (VST3's content-scale interface, CLAP `gui.set_scale`), when opened and when moved between monitors. Neither is used today, so high-DPI windows can open the wrong size.
   - Sandboxes grouped by maker or by plugin, beside one per instance (memory, and one maker's plugins able to talk).
@@ -18936,7 +18936,129 @@ Phase M14.5 holds the first study (2026-11-12/14: Live 10–13 beta, REAPER 7.0�
 
   Verify: one test per lesson not already prevented, watched failing first; the Done block lists each verdict.
 
-*(The gap and lesson tasks found by TASK-1206–1212 are added below as each study finishes, from TASK-1280 on.)*
+### From Ardour (TASK-1206; evidence `private/session-2026-11-30/changelogs/ardour.md`)
+
+Checked against the full text of every M14.5, M14.6 and M14.7 task, not only their titles. Control faders (TASK-877), devices on a clip (TASK-876), tracks switched off (TASK-878), drafts (TASK-874) and renaming many (TASK-882) were already planned, so Ardour only adds to them.
+
+- [ ] **TASK-1280** — **Ardour's additions to tasks already planned** (each target carries a pointer here):
+  - **TASK-185 (clock):** LTC in and out; a time-of-day timecode source; incoming MIDI clock smoothed, its tempo optionally rounded; outgoing clock sending the song position at each loop; follow-edits and auto-return off while chasing.
+  - **TASK-183 (control surfaces):** OSC, off by default and only on the local network: faders, transport, markers and mixer scenes (TASK-1281), with feedback and banks, found by zero-configuration discovery.
+  - **TASK-802 (solo):** solo *in front* (the others dimmed, not cut); a dim and a mono check on what you hear, never in a render.
+  - **TASK-812 (resampling):** a track records its own input after a chosen device (wet) or post-fader, without a second track.
+  - **TASK-814 (tap tempo):** tapped from a MIDI key or pedal.
+  - **TASK-815 (tempo maps):** bar and beat lines dragged by hand onto the beats heard in a free performance, writing the tempo map beside detection.
+  - **TASK-825 and TASK-832 (names):** patch, program and note names read from MIDNAM files (General MIDI's included) for hardware synths and instruments that give none.
+  - **TASK-839 (templates, collect):** a track template dropped onto an existing track replaces its devices; *collect* into one compressed archive, its audio inside as FLAC, an option.
+  - **TASK-841 (scenes):** scene markers on the arrangement launch a launcher scene as the playhead passes; jumping between them works out the launcher's state there; a clip kept out of scene launches.
+  - **TASK-876 (clip chains):** stretching a clip stretches its chain's automation and its gain envelope too.
+  - **TASK-877 (control faders):** *spill* (the mixer shows only a control fader's members); the chosen strips assigned to one by a single command.
+  - **TASK-880 (mix versions):** a *preview* version carrying the producer's own tag (a sample) or a short noise burst at a set interval, so a client's preview can't be released.
+  - **TASK-882 (rename many):** a pattern (`Stem 1..8`, `A..Z`) numbering the chosen tracks, also when adding tracks.
+  - **TASK-899 (picture):** audio clips locked to the picture; a strip of frame thumbnails; the video exported with the mix as its sound.
+  - **TASK-1240 (plugin hosting):**
+    - ⚠ **Found: a plugin cannot tell Wavelyne its project changed.** `wavelyne-host` implements neither VST3's `IComponentHandler2::setDirty` nor CLAP's `state.mark_dirty`, and `session.rs`'s `keep_plugin_states` keeps plugin states without making the project dirty (as its comment says). A change made only inside a plugin (a sample loaded into it, a setting that is not a parameter) leaves the project looking saved, and it can be closed without asking. Both calls mark the project unsaved; the test first.
+    - VST3's knob mode (linear, circular, circular without a jump) set from a Setting.
+- [ ] **TASK-1281** — **Mixer scenes.** Several mixes stored and recalled by name, each holding every fader, pan, mute, solo, send and device parameter (not which devices exist):
+  - recalled for every track, or for the chosen ones only;
+  - auditioned while a key is held, and back on release;
+  - recalled by key, by MIDI and by OSC;
+  - the monitor level never part of one.
+
+  TASK-840's snapshots hold one rack's macros, and TASK-880's versions change only a render; neither keeps a whole mix.
+  Verify: a scene recalled nulls against the mix it stored; a recall for chosen tracks leaves the others bit-identical; the held audition returns exactly; `@mixer.scenes`. M.
+- [ ] **TASK-1282** — **The recording room.**
+  - The interface's inputs named once ("Vocal mic", "Bass DI"), kept per interface across projects, shown in every input picker.
+  - **A recording view:** every input with a peak-hold meter and a scrolling waveform of its last seconds, each armed track, and the time left on the disk.
+  - ***Record-safe*** on a track: no group, selection or *arm all* ever arms it.
+  - Inputs and outputs remembered **per audio interface**, so a laptop moved between the studio and home gets each place's routing back (TASK-814 keeps output pairs per machine).
+
+  Verify: a named input keeps its name after the interface is unplugged and plugged back; a record-safe track survives *arm all*; switching interfaces restores each one's routing; `@record.input-names`, `@record.room-view`, `@record.safe`, `@record.routing-per-interface`. S–M.
+- [ ] **TASK-1283** — **Varispeed.** The whole song played faster or slower with its pitch following, as tape does (semitones and cents, or percent), for practice and for recording at another speed. Shown on the transport; never in a render unless asked.
+  Verify: at +12 semitones a 1 kHz tone plays at 2 kHz and the song in half the time; a render with varispeed on is bit-identical to one with it off unless asked; `@transport.varispeed`. S–M.
+- [ ] **TASK-1286** — **Small ones from Ardour,** each its own commit:
+  - **Notes:** split into 2, 3, 4… equal parts by pressing a key again, joined back; coloured by velocity, pitch or track (by channel is TASK-1234's).
+  - **Clips:** two mono files dropped together as one stereo clip when their lengths match; a polarity switch per clip (TASK-819 flips it only by correlation); the waveform redrawn with the clip's gain envelope, a setting.
+  - **Editing:**
+    - points of several automation lanes dragged together;
+    - a drag locked to one axis by a modifier;
+    - ripple when deleting or moving clips: off, the selected tracks, every track, or *interview* (only when more than one track is chosen).
+  - **Transport:** stop at the next grid line, a setting.
+  - **MIDI files:** `.kar` lyric events into the Lyric Lane, marker events into the markers.
+  - **The performance popover (TASK-638):** each device's own time.
+  - **Accessibility:** a setting, and the system's *reduce motion*, stop every blink and flash (photosensitivity).
+
+  Verify: one test each; `@editors.note-split`, `@clips.stereo-from-mono`, `@clips.polarity`, `@arrange.ripple-modes`, `@lyrics.kar-import`, `@shell.no-flash`. S each.
+- [ ] **TASK-1289** — **Ardour's lessons, as tests** (the evidence file's *LESSON*; worked with TASK-808, 1249, 1259, 1269, 1279):
+  - **Data safety** (Ardour's worst bugs lost users' files):
+    - clean-up never deletes a file that any clip, take, draft, frozen track or undo step still uses, stretched and pitch-shifted copies included;
+    - unlinking or duplicating a MIDI clip never deletes the file another copy uses;
+    - every operation that writes a changed copy (stretch, pitch, reverse) survives a save and a reopen;
+    - copying clips that carry devices never damages the project;
+    - an unchanged project saved twice writes the same bytes; saving never needs the audio device;
+    - backups are never deleted on stop;
+    - a project with missing files opens and lists them;
+    - a track's name always becomes a safe file name, and names like "Master" never break routing;
+    - invalid UTF-8 in the recent list never stops the start; MIDI files' Latin-1 or Shift-JIS names become UTF-8;
+    - a project in a OneDrive folder is never taken for read-only;
+    - six hours of playback grow no memory, and days of running deadlock nothing.
+  - **The engine:**
+    - reordering devices or moving the meter point never clicks or drops out;
+    - fades at loop boundaries, stops and locates without amplitude modulation;
+    - a fader change reaches its target within about 20 ms with no zipper noise;
+    - delay compensation along sends, sidechain sends, returns, external inserts, fader and mute automation, the recorded metronome and timecode out;
+    - a device fed fewer channels than it has leaves no noise in the others;
+    - an edit during playback never gaps, shifts what plays, or underruns a loop;
+    - Windows refusing an MMCSS registration is handled;
+    - the worker count measured against physical cores;
+    - a 44.1 kHz project on a 48 kHz-only device plays at its own pitch and speed, said so, its click resampled;
+    - quarter notes against beats in compound metres, bar-beat-tick differences, the 0 to −1 beat range, inclusive against exclusive ends, no 32-bit overflow in tempo maths.
+  - **MIDI:**
+    - a loop never drops or holds a note at its boundary;
+    - events at the same time keep their order;
+    - a note starting at the playhead plays;
+    - notes held when recording starts are captured with their velocity;
+    - loop-recorded takes have the right length and place, before bar 1 included;
+    - MIDI files: the tempo in quarter notes per minute even in 6/8, long meta events, type 0 split by channel, duplicate track names, 24,000 tempo changes loading in seconds, badly formed time signatures;
+    - poly aftertouch throughout;
+    - 14-bit controllers and NRPNs, and controller defaults as the MIDI spec gives them;
+    - nothing sent on a locate for a controller whose automation is off;
+    - fast playing on the computer keyboard never sticks a note, and panic works while looping;
+    - a muted MIDI clip is silent;
+    - long SysEx in and out.
+  - **Plugins:**
+    - a parameter change at a block's last sample carries the right value and offset;
+    - a copied plugin copies its state;
+    - a plugin answering oddly when asked for its editor never crashes Wavelyne;
+    - VST3 modules unloaded when a project closes;
+    - track information not sent while a project loads;
+    - a stereo plugin on a mono track;
+    - a plugin of 10,000 parameters keeps its lists fast;
+    - plugins scanned only once the engine runs;
+    - presets matched to the parameter count;
+    - a latency change on a preset load never deadlocks;
+    - a plugin in a second project gets that project's rate.
+  - **Editing:**
+    - automation: the first point takes the current value, cutting a range adds edge points, writing replaces, touch on an empty lane writes the current value, a mode switched while rolling never clicks, one undo per pass, drags follow snap, no point past a clip's end, right when looping;
+    - tempo: markers dragged snap to the new grid; notes keep their length across tempo changes; clips locked to bars move right after a tempo change;
+    - ripple undone right, in order, its automation with it;
+    - duplicates land exactly, and pastes onto several tracks never drift;
+    - the top clip is what plays after a layering change;
+    - no waveform shift when splitting or trimming;
+    - swing quantize, and quantizing trimmed or off-grid clips, correct;
+    - drawn notes have a minimum length and sound once;
+    - while recording: no delay punching in, undo safe, no track added, the loop unchanged, an armed track's rename never breaks its file;
+    - extra mouse buttons never break a drag, and Esc cancels every drag.
+  - **Import and export:**
+    - a file imported at another rate keeps its last moments;
+    - normalising and trimming silence never writes an empty or corrupt file;
+    - UTF-8 export names;
+    - a real-time export reports its dropouts;
+    - an export lists the files it will replace before it starts.
+  - **The interface:** a value typed into a field never triggers a shortcut; names sorted naturally (EQ 8 before EQ 16).
+
+  Verify: one test per lesson not already prevented, watched failing first; the Done block lists each verdict.
+
+*(The gap and lesson tasks found by TASK-1207–1212 are added below as each study finishes, from TASK-1290 on.)*
 
 - [ ] **TASK-1299** — **Phase M14.7 closeout: THE DEFINITION OF DONE, its steps each their own.**
   - [ ] **1299.1** `/simplify` — fix everything
@@ -19726,10 +19848,10 @@ It also reads back: a project summary, the tracks and devices with their control
 
 - [ ] **TASK-182** — MIDI learn on every parameter, and MIDI-controller mapping profiles.
   ▶ **Pulled forward to Phase M14.5, as TASK-833** (the owner's answer of 2026-11-14 to TASK-800 (c)/(o)). Ticked when that task is.
-- [ ] **TASK-183** — MCU / Mackie control-surface support.
+- [ ] **TASK-183** — *(▶ M14.7 adds to this task: TASK-1280 (Ardour).)* MCU / Mackie control-surface support.
 - [ ] **TASK-184** — MPE input.
   ▶ **Pulled forward to Phase M14.5, as TASK-824** (the owner's answer of 2026-11-14 to TASK-800 (c)/(o)). Ticked when that task is.
-- [ ] **TASK-185** — *(▶ M14.7 adds to this task: TASK-1230 (Bitwig), TASK-1270 (Reason).)* MIDI clock and MTC in and out.
+- [ ] **TASK-185** — *(▶ M14.7 adds to this task: TASK-1230 (Bitwig), TASK-1270 (Reason), TASK-1280 (Ardour).)* MIDI clock and MTC in and out.
 
 ## `v1.8.0` — Build N8: the long tail
 
@@ -19742,7 +19864,7 @@ It also reads back: a project summary, the tracks and devices with their control
   the arrangement and the mixer.
 - [ ] **TASK-898** — **Immersive mixing, clean-room: a phase of its own after `v1.0.0`** (the owner's answer of 2026-11-14 to TASK-800 (m): *plan it after v1.0.0*). Logic and Pro Tools make object-based immersive mixing a headline; their renderers are licensed (Dolby's, Fraunhofer's, Sony's), so none is used. Wavelyne's own route: an object panner on any track (position, size and movement, automatable), beds of 5.1, 7.1 and 7.1.4, ADM BWF written and read to the open ITU-R BS.2076 model, and a binaural renderer whose head responses are computed here (rule 5: no measured data from outside). Downpour's 5.1 and 7.1 outputs (TASK-460) carry it to speakers. Planned as its own phase when `v1.0.0` ships, with its questions asked then.
   Verify: written when the phase is planned; at least an ADM BWF round trip through our own reader and a second, independent reader, and a binaural render's level and image checked against the panner's positions
-- [ ] **TASK-899** — **A picture track for scoring: after `v1.0.0`** (the owner's answer of 2026-11-14 to TASK-800 (r): *plan it after v1.0.0*). A video file played in sync with the transport on a track of its own, a frame ruler (timecode at the file's frame rate), markers placed at its cuts (found by the picture's changes), and its sound brought in as an audio clip. ⛔ PRD § 14's *"No video editing"* stands: the picture is played to score against, never cut or rendered. Planned with its questions when `v1.0.0` ships.
+- [ ] **TASK-899** — *(▶ M14.7 adds to this task: TASK-1280 (Ardour).)* **A picture track for scoring: after `v1.0.0`** (the owner's answer of 2026-11-14 to TASK-800 (r): *plan it after v1.0.0*). A video file played in sync with the transport on a track of its own, a frame ruler (timecode at the file's frame rate), markers placed at its cuts (found by the picture's changes), and its sound brought in as an audio clip. ⛔ PRD § 14's *"No video editing"* stands: the picture is played to score against, never cut or rendered. Planned with its questions when `v1.0.0` ships.
   Verify: written when it is planned; at least the picture's frame at a bar matching the transport within one frame, and cut markers on a fixture film's known cuts
 
 ---
