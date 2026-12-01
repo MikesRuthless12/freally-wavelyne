@@ -94,6 +94,14 @@ For Phase M14.7 (and how M14.5 was done), owner 2026-11-30: *"just ensure that t
    - Not prevented → a hardening task with a test watched failing first.
 5. **The evidence:** `private/session-2026-11-30/changelogs/<daw>.md`, in our own words, listing the versions read, the kept ideas with their tasks, the lessons with their verdicts, and the rejections with their reasons. Commit and push each DAW's file when it is done.
 6. **A task written from a study** names the behaviour, the reference only as *the reference*, its *Verify* (unit or property tests, its app-leg id in `coverage.json`), and its size (S, M, L).
+7. **New only when completely different** (owner, 2026-11-30): a feature that updates one Wavelyne has, built or planned, joins that feature's task; only what is wholly new is a new task.
+8. **Every fix is filed under its feature** (owner, 2026-11-30): an entry in the known-bugs register (`private/session-2026-11-30/changelogs/known_bugs.py`) under the task of the feature it touches. It gives:
+   - the DAWs and versions that had it, counted over every DAW read;
+   - how they fixed it, each way named where they differ;
+   - where Wavelyne stands;
+   - **the fix in Wavelyne's own stack**, in `known_bugs_how.py`: the crate or component, and the test written first.
+
+   `render_known_bugs.py` writes the *Known bugs from the field* block at the end of each task and `known-bugs.md`. Re-run it after every study, so the counts stay true.
 
 ---
 
