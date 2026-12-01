@@ -18769,6 +18769,14 @@ Phase M14.5 holds the first study (2026-11-12/14: Live 10–13 beta, REAPER 7.0�
         3. the Reference feature.
 
         Wavelyne doesn't ship MIDI Master until those are cleared, or changed to the clear path the global rule names.
+
+        ⛔ **Found 2026-12-01 (the overnight release build):** `bundled-plugins.lock` (TASK-361B) still pins **MIDI Master `v1.0.0RC`** (`60d444e2`). That tag holds:
+        - all 1,805 files MIDI Master removed on 2026-11-30 (`a43d7fb3`: the pack-derived statistics and the melodic loops);
+        - 2,355 real artists' and producers' models.
+
+        The pinned build is also gone: `target/bundled-plugins-source/` didn't survive the 2026-11-26 loss. It can't be rebuilt to its hash either (the lock's own `reproducible` note: the linker stamps differ on every link). So the night's build was **Wavelyne alone** (`tauri build`, no `--config` overlay: no bundled plugins, no updater artifacts), and `release:local` stays refused, as it should.
+
+        **Before any Wavelyne installer that carries plugins:** re-pin MIDI Master to its first build after its real-names task (its roadmap's first task since 2026-12-01). Re-read Takelight `v0.6.1` and Flipcopy `v1.0.0-beta` against the same rule (Takelight's roster is the same names question).
       - the intro beat's samples;
       - the in-house models' training data;
       - the plugin SDKs' terms.
