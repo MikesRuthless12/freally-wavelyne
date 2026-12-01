@@ -1,3 +1,40 @@
+# ⛔⛔⛔ 2026-11-30 — FIRST IN THE NEXT SESSION: WAVELYNE GOES PUBLIC, GPL-3.0 (the owner's word), then M14.7 goes on
+
+**His words (2026-11-30, late, during the changelog study):** *"i am using nothing that is not 100% free to use and my app will be fully open-sourced, and i don't care if i even need to change the license right now"*; *"i can even go public as soon as overnight tonight"*; *"ensure that you put it in the handoff just for Wavelyne that as soon as i start the next session i can do just that, make it fully-public/update just that part of my "freallyproducts.com" site/docs site/Wavelyne's page as well"*. Later he wants every app the same (GPL-3.0, open source), once he has a job. *"i still want to ensure that my version will always be free"*; *"i don't have to EVER take down or not keep any of my code available"*.
+
+**What to tell him first (checked 2026-11-30):**
+- GPL-3.0 lets anyone copy, change and sell Wavelyne. No open-source licence can forbid ads or selling: a clause that did would make the licence non-free.
+- Every fork must stay GPL-3.0 with its source public.
+- His copyright stays his.
+- He never has to take anything down, and his own version stays free for good.
+- **A trademark policy** on *Freally* and *Wavelyne* (a `TRADEMARKS.md`, free to write; registration later, which costs money) is what stops an ad-funded fork from using his names and logos.
+
+**The steps, in order. ⛔ Each outward-facing one waits for his yes at the time.** A public repository cannot be made private again in any way that matters: forks and caches keep it.
+1. **Ask him to confirm,** naming what becomes public: the whole history, every branch, `private/`, `HANDOFF.md`, the roadmap, the GTM and business docs. Freally OS's way: its docs are public with it.
+2. **The pre-public audit, every finding fixed before step 5:**
+   - **Secrets:** the whole history scanned (gitleaks or trufflehog over every commit), and keys, `.pfx` files and tokens found. Releases' signing keys live outside the repository; confirm none were ever committed.
+   - **The scrubbed pack names** (the global rule): none in any file or commit message (they were scrubbed; prove it with `git log -p` and `git grep` over all refs).
+   - **Raw samples** never tracked (only the mixed `intro.wav`). Third-party audio's redistribution confirmed for what is tracked.
+   - **Personal data:** his private email, phone, address, account ids. Owner-facing notes that should not be public: ask him file by file for `private/` and the business docs.
+   - **Licences of everything bundled:**
+     - `cargo deny` and the credits gate (`credits.generated.json`) show every dependency GPL-3.0-compatible (MIT, Apache-2.0, BSD, ISC, Zlib and MPL-2.0 are; proprietary and unknown are not);
+     - fonts, icons and the factory content have redistributable licences;
+     - the VST3 SDK is MIT, CLAP is MIT, ARA is Apache-2.0; ASIO is not in the tree yet.
+3. **The licence switch, one commit:**
+   - `LICENSE` → the GPL-3.0 text (ask: *GPL-3.0-only* or *-or-later*);
+   - every `Cargo.toml` and `package.json` `license` field;
+   - the About box and credits;
+   - `EULA.md` becomes the GPL notice and the warranty disclaimer, since a GPL program can't carry extra restrictions (the fleet's EULA form keeps its look and shows this text);
+   - charter rule 4: GPL dependencies now allowed;
+   - the roadmap's header and *⛔⛔⛔ THE OWNER'S DIRECTION*;
+   - `CONTRIBUTING.md`, and a `SECURITY.md` with a contact address he chooses (not his private one).
+4. **`TRADEMARKS.md`:** the names and logos are his; forks keep the code and choose their own names; no use of them on anything that carries ads.
+5. **Public:** `gh repo edit MikesRuthless12/freally-wavelyne --visibility public --accept-visibility-change-consequences`, run only on his yes at the time (the global rule *visibility never changes* is lifted for Wavelyne by his word, and for Wavelyne alone). Then update memory's `github-account` (Wavelyne joins `freally-os` as public).
+6. **The site:** freallyproducts.com's Wavelyne page and Wavelyne's docs site say *free, open source, GPL-3.0* with the repository's link, as Freally OS's page does. It goes through Freally Bugs' `publish.py` and the site kit. The docs sites still carry no planning doc (the fleet rule; `publish.py`'s `private()` filter).
+7. **Then M14.7 goes on** where it stopped: memory's `free-forever-open-source` and `known-bugs-under-features` say where. Digital Performer (TASK-1208) is next, then REAPER 0.20–6.x, Live 8–9, Pro Tools 12.0–12.4, M14.5's fixes (TASK-1212), Cubase 10 and older; each adds its fixes to the known-bugs register and re-runs `render_known_bugs.py`.
+
+---
+
 # ⛔⛔⛔ 2026-11-23 — 676: EVERY GATE GREEN, THE RELEASE CHECK DONE; WAITING FOR THE OWNER (install, tag) — read the ⛔ WHERE 676 STANDS line below first, then ⛔ OPEN NOTES AND THE FIXES STILL TO MAKE under it
 
 (2026-11-22's start: two tasks ahead of 676's rebuild, TASK-679O and TASK-679P — both done.)
