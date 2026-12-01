@@ -4808,7 +4808,7 @@ build, which is what the gate's hands-on pass is for.
 
 - **One instance of Wavelyne, not several.** Launching Wavelyne while it is already
   running brings the existing window to the front instead of starting a second
-  process. ⛔ Two Oscillates would fight over the audio device, over
+  process. ⛔ Two Wavelynes would fight over the audio device, over
   `preferences.json` and over the takes folder — and the first of those shows up
   as a banner that reads like broken hardware.
 - **The operation log.** Every change a producer makes is one `Operation`, and
