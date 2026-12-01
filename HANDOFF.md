@@ -1,6 +1,12 @@
-# ⛔⛔⛔ 2026-11-30 — FIRST IN THE NEXT SESSION: WAVELYNE GOES PUBLIC, GPL-3.0 (the owner's word), then M14.7 goes on
+# ⛔⛔⛔ 2026-11-30 — NEXT SESSION: THE LEGAL REVIEW FIRST; WAVELYNE GOES PUBLIC (GPL-3.0) ONLY IF NOTHING IS LEFT FLAGGED; then M14.7 goes on
 
 **His words (2026-11-30, late, during the changelog study):** *"i am using nothing that is not 100% free to use and my app will be fully open-sourced, and i don't care if i even need to change the license right now"*; *"i can even go public as soon as overnight tonight"*; *"ensure that you put it in the handoff just for Wavelyne that as soon as i start the next session i can do just that, make it fully-public/update just that part of my "freallyproducts.com" site/docs site/Wavelyne's page as well"*. Later he wants every app the same (GPL-3.0, open source), once he has a job. *"i still want to ensure that my version will always be free"*; *"i don't have to EVER take down or not keep any of my code available"*.
+
+⛔ **Public only when nothing is left that needs a lawyer** (the owner, later the same night: *"i don't even want it on my GitHub if i cannot fully be sure without checking with lawyers unless the lawyer is literally always (and i know this will never be true) be free"*; *"i will let you know if i never will be able to afford it"*):
+- **The repository stays private** until TASK-1320 has cleared every feature. It stays on GitHub as his private backup, as every doc does (the global rule): what waits is only the switch to public.
+- **A flag only a lawyer can settle** keeps it private until it is settled, or until he decides otherwise.
+- **He will say** if a lawyer is never going to be possible.
+- **Free help comes first:** non-profit legal help for free-software developers, law-school clinics.
 
 **What to tell him first (checked 2026-11-30):**
 - GPL-3.0 lets anyone copy, change and sell Wavelyne. No open-source licence can forbid ads or selling: a clause that did would make the licence non-free.
@@ -29,10 +35,18 @@
    - the roadmap's header and *⛔⛔⛔ THE OWNER'S DIRECTION*;
    - `CONTRIBUTING.md`, and a `SECURITY.md` with a contact address he chooses (not his private one).
 4. **`TRADEMARKS.md`:** the names and logos are his; forks keep the code and choose their own names; no use of them on anything that carries ads.
-5. **Public:** `gh repo edit MikesRuthless12/freally-wavelyne --visibility public --accept-visibility-change-consequences`, run only on his yes at the time (the global rule *visibility never changes* is lifted for Wavelyne by his word, and for Wavelyne alone). Then update memory's `github-account` (Wavelyne joins `freally-os` as public).
+5. **Public, only if step 2 left no open flag** (else the repository stays private and this step waits): `gh repo edit MikesRuthless12/freally-wavelyne --visibility public --accept-visibility-change-consequences`, run only on his yes at the time (the global rule *visibility never changes* is lifted for Wavelyne by his word, and for Wavelyne alone). Then update memory's `github-account` (Wavelyne joins `freally-os` as public).
 5a. ⛔ **The local CI stays exactly as it is** (owner, 2026-11-30: *"even if i do make anything public … that i keep my local ci runner (code) in case github's public free available way … ever goes down"*; the global rule in `~/.claude/CLAUDE.md`). `ci:local`, `ci:linux`, the app leg and their scripts are kept whole. A hosted run (GitHub Actions is free for public repositories) may be added **beside** them, never in their place, and every hosted gate also runs locally. ⚠ He owns no Mac. A hosted macOS runner is the only real macOS build, an extra; locally, the WebKit leg in Docker stands in. Never claim macOS passed unless a run on macOS happened.
 6. **The site:** freallyproducts.com's Wavelyne page and Wavelyne's docs site say *free, open source, GPL-3.0* with the repository's link, as Freally OS's page does. It goes through Freally Bugs' `publish.py` and the site kit. The docs sites still carry no planning doc (the fleet rule; `publish.py`'s `private()` filter).
-7. **Then M14.7 goes on** where it stopped: memory's `free-forever-open-source` and `known-bugs-under-features` say where. Digital Performer (TASK-1208) is next, then REAPER 0.20–6.x, Live 8–9, Pro Tools 12.0–12.4, M14.5's fixes (TASK-1212), Cubase 10 and older; each adds its fixes to the known-bugs register and re-runs `render_known_bugs.py`.
+7. **Then M14.7 goes on** where it stopped: memory's `free-forever-open-source` and `known-bugs-under-features` say where.
+   - Done since: DP (`8df5b026`), Live 8–9 (`5a218547`).
+   - Still open, in order:
+     - REAPER v6 → v0, in slices (TASK-1209);
+     - FL Studio's own `WhatsNew.htm` in the installed FL Studio 2026, which may reach before FL 20;
+     - Pro Tools 12.0 (its PDF needs his OK to download);
+     - M14.5's fixes (TASK-1212);
+     - Cubase 10 and older.
+   - Each study each adds its fixes to the known-bugs register and re-runs `render_known_bugs.py`.
 
 ---
 
