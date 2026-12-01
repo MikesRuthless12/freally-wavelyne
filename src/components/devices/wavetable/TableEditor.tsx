@@ -643,8 +643,8 @@ function DrawTool({
   );
 }
 
-/** ⛔ A formula over a frame or the whole table. */
-function FormulaTool({
+/** ⛔ A formula over a frame or the whole table. Exported for `formula.test.tsx`. */
+export function FormulaTool({
   frame,
   run,
   formulas,
