@@ -11,7 +11,7 @@
 
 **The steps, in order. ⛔ Each outward-facing one waits for his yes at the time.** A public repository cannot be made private again in any way that matters: forks and caches keep it.
 1. **Ask him to confirm,** naming what becomes public: the whole history, every branch, `private/`, `HANDOFF.md`, the roadmap, the GTM and business docs. Freally OS's way: its docs are public with it.
-2. **The pre-public audit, every finding fixed before step 5:**
+2. **The pre-public audit, every finding fixed before step 5.** It includes the roadmap's **TASK-1320, THE LEGAL REVIEW** (the owner, late the same night: *"i want to be 100% sure that i am not doing anything illegal"*): every feature cleared, changed or flagged for a lawyer, and nothing flagged made public until cleared.
    - **Secrets:** the whole history scanned (gitleaks or trufflehog over every commit), and keys, `.pfx` files and tokens found. Releases' signing keys live outside the repository; confirm none were ever committed.
    - **The scrubbed pack names** (the global rule): none in any file or commit message (they were scrubbed; prove it with `git log -p` and `git grep` over all refs).
    - **Raw samples** never tracked (only the mixed `intro.wav`). Third-party audio's redistribution confirmed for what is tracked.

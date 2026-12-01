@@ -18723,6 +18723,47 @@ Phase M14.5 holds the first study (2026-11-12/14: Live 10–13 beta, REAPER 7.0�
     - **KB-025 · ASIO: driver panel changes, reset requests and a driver held by another program hang or desync the host** — **1 of 7** DAWs read: Cakewalk 2019.11, Sonar 2025.07, 2025.11. *Their fix:* honour the driver's reset and buffer-change requests, release the device while its panel is open, time out. *Here:* future (ASIO not built). *Fix in Wavelyne:* With `cpal`'s ASIO host (`asio-sys`): handle the driver's reset and buffer-size messages on a non-audio thread by restarting the stream; release the device while its panel is open; time out an open held by another program.
     - **KB-026 · ASIO: 24-bit recordings phase-inverted, large buffers crashing, rate switches failing** — **1 of 7** DAWs read: Bitwig 1.x. *Their fix:* fixed sample-format conversion and buffer handling per driver. *Here:* future (ASIO not built). *Fix in Wavelyne:* Unit tests per ASIO sample type (Int24LSB, Int32LSB, Float32LSB) in `wavelyne-audio`'s conversion, and a 2,048-frame buffer test.
     - **KB-027 · ASIO: forcing the driver's thread into MMCSS breaks some interfaces** — **1 of 7** DAWs read: Cakewalk 2022.11. *Their fix:* leave MMCSS to the driver by default, a setting to force it. *Here:* future. *Fix in Wavelyne:* Don't call `AvSetMmThreadCharacteristicsW` on the ASIO callback thread by default; a Settings switch forces it.
+- [ ] **TASK-1320** — ⛔ **THE LEGAL REVIEW: every feature cleared before it ships or goes public** (the owner, 2026-11-30, late: *"i want to do everything legally … i still want to ensure that EVERY feature/similar feature is ensured to be able to be used/coded/approved by myself, you, any lawyer, any end users (all fully legally)"*; *"i want to be 100% sure that i am not doing anything illegal"*; and earlier the same night: *"i am not trying to get a copyright claim filed against me, break any laws EVER"*).
+  - **What this can and can't do:**
+    - no one can promise legal certainty without a lawyer reading the specific question;
+    - this task makes the check a standing step;
+    - each feature is **cleared**, **changed**, or **flagged for a lawyer**, and nothing flagged ships or goes public until it is cleared.
+    - Free help for open-source projects exists (non-profits that advise free-software developers); asking one is the first step for a flag, a paid review the next.
+  - **When:** before the repository goes public (`HANDOFF.md`'s first section), again at `v1.0.0-rc` (with *THE RC MARK*), and for every new feature from then on, in its own task.
+  - **The checks, per feature:**
+    1. **Copyright:**
+       - no vendor's code, text, art, sounds, presets or manuals in the product or the repository (the clean-room rule);
+       - every bundled file (fonts, icons, samples, impulses, factory presets, model weights) with a licence that allows redistribution in an open-source project, recorded in the credits.
+    2. **Patents** (an independent implementation can still read on a live patent):
+       - **audio codecs:** AAC encoding (TASK-1260) may need a patent licence, or should use the encoder the operating system ships; MP3's patents have expired; FLAC, Opus and Vorbis are royalty-free;
+       - **techniques named in the roadmap:**
+         - polyphonic note-level pitch editing (Freally Retake, ARA-class features);
+         - time-stretch and pitch-shift;
+         - stem separation;
+         - beat-mapping.
+
+       Each technique gets a search for live patents, or a lawyer's flag.
+    3. **Trademarks:**
+       - other companies' names (Ableton, Steinberg, VST, ASIO, Dolby Atmos, Melodyne, FL Studio …) only to say what Wavelyne reads, writes or works with, never as the name of an Wavelyne feature, and with no logos unless a logo licence allows it (the VST logo has its own terms);
+       - *Freally* and *Wavelyne* protected by `TRADEMARKS.md`.
+    4. **Licences of what Wavelyne links:**
+       - every dependency compatible with GPL-3.0 (`cargo deny` and the credits gate);
+       - each SDK's own terms read and recorded: VST3 (MIT), CLAP (MIT), ARA (Apache-2.0), ASIO (Steinberg's licence or GPLv3), Ableton Link (GPLv2-or-later), Dolby's renderer (licensed, never bundled: TASK-898).
+    5. **Interoperability** (other DAWs' projects, presets, maps; TASK-863, TASK-999, TASK-881, TASK-1290):
+       - the user's own files read for compatibility only;
+       - no copy-protection or encryption bypassed;
+       - no vendor content shipped.
+    6. **Data and privacy:** the in-house models' training data has a licence that allows the use (THE FLAGSHIP STANDARD's provenance rule); the MCP server and any network feature collect nothing about users without a stated, opt-in purpose.
+    7. **Platform rules:** macOS only on Apple hardware or Apple's own hosted runners (the owner owns no Mac); code-signing and store terms read before any store.
+  - **The result:** a register `docs/legal-review.md` with each feature's verdict, its reason and its date. A feature *flagged* names the exact question for a lawyer.
+
+  Verify:
+  - the register lists every feature in `coverage.json` and every planned task that adds one;
+  - nothing goes public or ships while flagged;
+  - the credits gate passes with every bundled file's licence named.
+
+  M.
+
 - [x] **TASK-1202** — **The study: Bitwig Studio 1.0–6.1.** ✅ **Done 2026-11-30:** every version read; its gaps are TASK-1231–1245, its additions to planned tasks TASK-1230, its ~90 lessons TASK-1249; the evidence in `private/session-2026-11-30/changelogs/bitwig.md`. Every version's features and fixes read and checked, its gaps and lessons tasks below, `private/session-2026-11-30/changelogs/bitwig.md` written. ▶ Started 2026-11-30 with 6.0 (about 50 entries checked; about half built or planned, such as patterns with *make unique*, the paint, slice and audition tools, step input TASK-813, release velocity, scenes and follow actions, the song's key TASK-807, the solo fix TASK-802).
 - [ ] **TASK-1203** — **The study: Cubase 11–16**, and 10 and older from Steinberg's version-history PDFs. Same method. ▶ **11–16 done 2026-11-30:** gaps TASK-1251–1256, additions TASK-1250, lessons TASK-1259 (with ⚠ the 2 GiB save trap); evidence `private/session-2026-11-30/changelogs/cubase.md`. Left: 10 and older.
 - [ ] **TASK-1204** — **The study: Studio One 1–7 and Fender Studio Pro 8.** Same method. ▶ **4 done 2026-11-30** (TASK-1260–1269). The rest keep their notes inside the app (*Help ▸ View Release Notes*), not online; read them from the app or the manuals' *what's new* chapters.
@@ -19379,7 +19420,7 @@ Ableton's pages hold Live 8.2–8.4.2 and 9.0.1–9.7.7. Their features grew int
 
   Verify: each target's own tests when it is built; for TASK-041, a vitest (`@project.recent-clean`). S each.
 
-*(The gap tasks found by TASK-1209, 1211 and 1212 are added below as each study finishes, from TASK-1320 on; their fixed bugs go into the known-bugs register.)*
+*(The gap tasks found by TASK-1209, 1211 and 1212 are added below as each study finishes, from TASK-1330 on; their fixed bugs go into the known-bugs register.)*
 
 - [ ] **TASK-1299** — **Phase M14.7 closeout: THE DEFINITION OF DONE, its steps each their own.**
   - [ ] **1299.1** `/simplify` — fix everything
