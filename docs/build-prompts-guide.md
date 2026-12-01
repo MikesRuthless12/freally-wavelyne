@@ -1,0 +1,148 @@
+# Freally Wavelyne — Build Prompts Guide
+
+**Started again 2026-11-30.** The guide written from 2026-08-24 on was **lost on 2026-11-26**, with the `Havoc Software` folder. Neither Windows' snapshot nor Claude's records hold a copy. This file is rebuilt **only from what survives**: `docs/product-roadmap.md` (its tasks, Done blocks and owner's answers), the PRD, the code and `git log`. **Never by guessing.** A section not yet rebuilt says so, and names where its content can be recovered from.
+
+⛔ **It lives in git now:** committed and pushed with every change (the owner's global rule of 2026-11-30, *"i don't want to lose roadmaps like this or anything else for my apps/projects ever again"*).
+
+---
+
+## Part 1: The rules every prompt is held to
+
+Read these in the roadmap first, in this order. They outrank every section below.
+
+1. **⛔⛔⛔ THE OWNER'S DIRECTION OF 2026-11-30** (roadmap, top):
+   - free forever, never an ad, never sold;
+   - the licence unchanged until after `v1.0.0`, then GPL-3.0;
+   - `v1.0.0`'s bar is the best commercial DAWs (the date moves, never the bar);
+   - no AI but the MCP server and the in-house models;
+   - never a clone.
+2. **⛔⛔⛔ THE MERGE** (2026-10-27): every Freally music app becomes Wavelyne; MIDI Master's generator is the only generator.
+3. **⛔⛔ THE FLAGSHIP STANDARD** (2026-10-31): every device as good as the most famous one of its kind, under a name of its own; the in-house models (§ F-47 below).
+4. **The charter's six rules:** free; no AI but as narrowed; nothing phones home; permissive dependencies (one GPL exception at the switch, the ASIO SDK); no downloads before `v1.0.0`; both themes, 18 locales, WCAG 2.1 AA.
+
+### The clean-room rule, for every feature (owner, 2026-11-30)
+
+*"never clones of even code/likeness and always, ALWAYS, ALLLWAYS, being fully 100% mine, not even trying to EVER commit copyright issues with any of my apps, i am not trying to even steal ideas"*
+
+- **May match another DAW or plugin:** a **behaviour** (what it lets a producer do, its parameter ranges, how it responds), learned from its public changelog, manual or specification.
+- **Never matches:**
+  - its code (not even an open-source one's: Ardour, LMMS and the rest are read for behaviour only);
+  - its names for views, modes, devices or tools;
+  - its art, icons and layout;
+  - its text: manual, changelog or help.
+- **Each prompt states the behaviour in our own words**, names the reference only as *the reference*, and is built from Wavelyne's own design.
+- **Patents and trademarks:** the roadmap's FLAGSHIP STANDARD table (patent checks, *trademarks, not patents*) holds.
+
+### The licence and the drivers (owner, 2026-11-30; checked the same night)
+
+- **Until after `v1.0.0`:** proprietary, All Rights Reserved, free.
+- **Then GPL-3.0, open source.** He chose GPL so Wavelyne can ship ASIO in the open.
+- **The facts:**
+  - **VST3:** the VST 3 SDK has been **MIT** since VST 3.8 (October 2025), so hosting VST3 never needs GPL.
+  - **ASIO:** the ASIO SDK has been **dual-licensed** since 2025-10-15: Steinberg's own (no fee, closed source allowed, signed) or **GPLv3**.
+  - So: before the switch, ASIO under Steinberg's own licence; after it, under GPLv3 (TASK-1201).
+  - The SDK is fetched by the build and never committed.
+- **No licence can forbid ads or selling;** GPL-3.0 keeps forks open source. Only registered trademarks keep a fork from the name.
+
+---
+
+## Part 2: The sections
+
+### § F-47: The in-house models — the only machine learning in Wavelyne
+
+*Rebuilt 2026-11-30 from the roadmap:*
+- THE FLAGSHIP STANDARD's table and its *in-house models* list (owner, 2026-10-31);
+- TASK-800 (f) and (q) (2026-11-14);
+- Phase M17 (TASK-720–734);
+- the owner's answer of 2026-11-30 (*"Keep the in-house models"*).
+
+**The rule** (owner, 2026-10-31: *"allow ML if you can create it only, not using another ML"*): machine learning is allowed **only** for the features listed here, and only when the model is made in this project.
+- **Made here, from scratch.** The architecture is written in this repo; the weights start from random. ⛔ No pretrained weights, checkpoint, third-party model or embedding, fine-tune of another's model, or hosted API.
+- **Trained on what this project makes:** multitracks Wavelyne renders from MIDI Master's library and from code, with their stems known exactly. ⛔ No outside dataset, recording or scrape, free or not.
+- **Trained on the owner's machine**, unless he says otherwise. No rented cloud.
+- **Run offline, on the device**, off the audio thread, by one permissively licensed Rust runtime (chosen in M16/M17). Nothing phones home.
+- **Proven:** every model file under `models/` with a provenance record (the training code's commit, the data generator's version and seed, the weights' hash). `scripts/check-denylist.mjs` allows that runtime and those files and fails the build on any other ML crate or model file (TASK-721).
+- **Honest:** every model-driven feature also has a DSP or rules path, and the docs say which features use a model trained here.
+
+**The features it covers, as the roadmap names them** (the original list was lost; nothing is added here without the owner's word):
+
+| Feature | Where | Note |
+|---|---|---|
+| Separating a mix into stems (drums, bass, vocals, other; then guitar, piano and keys, the drum kit's pieces) | TASK-720, TASK-723, TASK-851, TASK-887 (M17) | answered 2026-11-14, TASK-800 (f) and (q) |
+| What the reference mastering and mixing suites do with models: an assistant that suggests a master or a mix, rebalancing parts inside a mix, vocal clarity | Phase M17 (Wavelyne Master, the repair suite) | THE FLAGSHIP STANDARD's table, 2026-10-31 |
+| Notes inside chords (polyphonic note editing): the note finder | **Freally Retake** (moved 2026-10-31; was TASK-706C) | Celemony's patent row, § F-46 |
+| A singer for lyrics on notes, only if its DSP falls short | **Freally Retake** (was TASK-766B) | § F-49 |
+
+**Never:** a model that generates music (MIDI Master's rules are the only generator), any outside AI service, or a model in the audio thread.
+
+### § F-51: Every DAW's changelog — how a study becomes tasks (new, 2026-11-30)
+
+For Phase M14.7 (and how M14.5 was done), owner 2026-11-30: *"just ensure that the roadmap has all the features that i don't have or any bug fixes that i will need"*.
+
+1. **The source:** the vendor's official changelog page or file (`DAW Changelogs - Official Sources.txt`, on the owner's Desktop and in the `Havoc Software` root). It is read, **never copied**: no vendor text in this repository, a commit, code or the site. The owner's own saved copies stay on his Desktop only.
+2. **Each entry, two questions:**
+   - **A feature:** what can a producer do with it? Write that in our words, as a behaviour.
+   - **A fix:** what went wrong, in general terms? (Example: *a plugin that changes its latency while playing leaves the tracks out of time.*) That is a **lesson**.
+3. **Check each one against Wavelyne:** `e2e/app/coverage.json`, the PRD, the roadmap (every phase and Part II), and **the code**.
+   - **built** → dropped (named in the evidence file);
+   - **built but wrong** → a defect task, its test written red first;
+   - **planned** → a line added to that task if the reference adds something;
+   - **missing** → a new task;
+   - **out of charter** (outside AI, a cloud, an account, a subscription, a generator other than MIDI Master's, a scripting language) → the rejection list.
+4. **A lesson is checked in the code:** find the place in Wavelyne where the same failure could happen.
+   - Already prevented → name the line that prevents it.
+   - Not prevented → a hardening task with a test watched failing first.
+5. **The evidence:** `private/session-2026-11-30/changelogs/<daw>.md`, in our own words, listing the versions read, the kept ideas with their tasks, the lessons with their verdicts, and the rejections with their reasons. Commit and push each DAW's file when it is done.
+6. **A task written from a study** names the behaviour, the reference only as *the reference*, its *Verify* (unit or property tests, its app-leg id in `coverage.json`), and its size (S, M, L).
+
+---
+
+## Part 3: The sections still to rebuild
+
+The roadmap cites each section below. **Rebuild one from the task that cites it**: that task's description, its Done block (if it is done), the code it produced and `git log -- <its files>`. Until then, that task's own entry is the spec.
+
+| § | Cited by (roadmap) | Subject, as the citing task names it |
+|---|---|---|
+| F-01 | TASK-108, TASK-114 | (see TASK-114) |
+| F-02 | TASK-112 | (see TASK-112) |
+| F-03 | TASK-115 | (see TASK-115) |
+| F-04 | TASK-165 | (see TASK-165) |
+| F-06 | TASK-108, TASK-113 | (see TASK-113) |
+| F-07 | TASK-100, 101, 102, 103C | plugin windows, device faces, device racks |
+| F-08 | TASK-168 | (see TASK-168) |
+| F-09 | TASK-061 | (see TASK-061) |
+| F-10 | TASK-063 | (see TASK-063) |
+| F-11 | TASK-099A; Freally Retake's own § F-11 (the seam) | (see TASK-099A) |
+| F-12 | TASK-062 | (see TASK-062) |
+| F-13 | TASK-060 | (see TASK-060) |
+| F-14 | TASK-118, TASK-119 | (see TASK-118) |
+| F-16 | TASK-123 | (see TASK-123) |
+| F-17 | TASK-124 | (see TASK-124) |
+| F-18 | TASK-084 | (see TASK-084) |
+| F-19 | TASK-077 | (see TASK-077) |
+| F-20 | TASK-083, TASK-126 | (see TASK-083) |
+| F-21 | TASK-022 | (see TASK-022) |
+| F-22 | TASK-021 | (see TASK-021) |
+| F-23 | TASK-181 | (see TASK-181) |
+| F-24 | TASK-004 | (see TASK-004) |
+| F-25 | TASK-120 | (see TASK-120) |
+| F-26 | TASK-172 | the tuner (built as TASK-843) |
+| F-27 | TASK-024A | (see TASK-024A) |
+| F-28 | TASK-024B, TASK-214 | (see TASK-024B) |
+| F-29 | TASK-125 | (see TASK-125) |
+| F-30 | TASK-012, TASK-122 | (see TASK-012) |
+| F-31 | TASK-121 | (see TASK-121) |
+| F-32 | TASK-128, TASK-214 | (see TASK-128) |
+| F-33 | TASK-132A | (see TASK-132A) |
+| F-34 | TASK-017A, TASK-126 | (see TASK-017A) |
+| F-35 | TASK-018A | (see TASK-018A) |
+| F-36 | TASK-194 | (see TASK-194) |
+| F-37 | TASK-126, TASK-203, TASK-204 | (see TASK-203) |
+| F-38 | the MERGE's rules (sounds) | a library sound that needs fixing is fixed in MIDI Master, never here |
+| F-39 | THE FLAGSHIP STANDARD; TASK-488, TASK-614 | the rules every flagship task is held to |
+| F-40 | TASK-488, TASK-602, TASK-614, M17 | the register of references, counted |
+| F-42 | TASK-614 | (see TASK-614) |
+| F-46 | THE FLAGSHIP STANDARD; TASK-692, TASK-700 | notes inside chords (now Freally Retake's) |
+| F-48 | TASK-614, TASK-749 | the preset gate's provenance rule |
+| F-49 | THE FLAGSHIP STANDARD | lyrics on notes and a singer (now Freally Retake's) |
+| F-50 | TASK-749 | (see TASK-749) |
