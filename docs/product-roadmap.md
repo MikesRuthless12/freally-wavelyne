@@ -18689,7 +18689,7 @@ Phase M14.5 holds the first study (2026-11-12/14: Live 10–13 beta, REAPER 7.0�
 | Digital Performer | DP 12's features from MOTU's own page; its notes and fixes ship only inside the installer | ✅ read 2026-11-30: TASK-1300 (TASK-1208); no fixes published |
 | REAPER | 0.20–6.x and 7.86 (`whatsnew.txt`); 7.0–7.85 were M14.5's | to read (TASK-1209) |
 | Ableton Live | 8 and 9; 10–13 beta were M14.5's | ✅ 8.2–8.4.2 and 9.0.1–9.7.7 read 2026-11-30 (Ableton keeps nothing older): TASK-1310, fixes in the known-bugs register (TASK-1210) |
-| Pro Tools | 12.0–12.4 (M14.5 read 12.5 on) | to read (TASK-1211) |
+| Pro Tools | 12.0–12.4 (M14.5 read 12.5 on) | ⚠ not online any more (checked 2026-11-30): Avid's pages for 12.1 and 12.4 are empty shells, 12.2–12.3.1 answer 404; only 12.0's *What's New* is left, as a PDF on Avid's media server (read only with the owner's OK to download it) (TASK-1211) |
 | FL Studio, Logic Pro | the fixes of the versions M14.5 read, as lessons; FL before 20 and Logic before 10 have no official log online | to read (TASK-1212) |
 
 **Goal:** by `v1.0.0`, nothing a producer reaches for in any of these DAWs is missing in Wavelyne or done worse, and no bug they fixed is waiting in Wavelyne's code. All of it built Wavelyne's way: clean-room, free, offline, no outside AI, no scripting language, MIDI Master still the only generator.
@@ -18773,7 +18773,7 @@ Phase M14.5 holds the first study (2026-11-12/14: Live 10–13 beta, REAPER 7.0�
 - [x] **TASK-1208** — **The study: Digital Performer** (MOTU publishes no changelog online, so its manuals' *what's new* chapters and press coverage stand in, each named in the evidence file). ✅ **Done 2026-11-30** from MOTU's own DP 12 page (official sources only, so no press): additions TASK-1300; no fixes are published; evidence `private/session-2026-11-30/changelogs/digital-performer.md`. Its in-app notes can be read if the owner installs it.
 - [ ] **TASK-1209** — **The study: REAPER 0.20–6.x and 7.86.** The longest log of all, about 860 versions; read in slices, each slice's findings committed as it is done.
 - [x] **TASK-1210** — **The study: Ableton Live 8 and 9.** Same method. ✅ **Done 2026-11-30:** 8.2–8.4.2 and 9.0.1–9.7.7; additions TASK-1310; 24 new fixes and 35 more DAW counts in the known-bugs register (`known_bugs_live89.py`); evidence `private/session-2026-11-30/changelogs/live-8-9.md`.
-- [ ] **TASK-1211** — **The study: Pro Tools 12.0–12.4**, and what Avid still publishes of 11 and older. Same method.
+- [ ] **TASK-1211** — **The study: Pro Tools 12.0–12.4**, and what Avid still publishes of 11 and older. Same method. ⚠ **Checked 2026-11-30:** Avid's knowledge-base articles for 12.1 and 12.4 now render no text, and 12.2, 12.2.1, 12.3 and 12.3.1 answer 404. Only *What's New in Pro Tools 12.0* is left, as a PDF on Avid's media server. Reading it needs the owner's OK to download the file. Nothing older is published. Left open until he says.
 - [ ] **TASK-1212** — **The lessons in what M14.5 read:** the *fixes* of Live 10–13 beta, REAPER 7.x, FL 20–26, Logic 10–13 and Pro Tools 12.5–2026.11. M14.5 took their features, not their fixes. Same method.
 - [ ] **TASK-1220** — **THE CODE READ AGAINST THE FIELD.** Once TASK-1202–1212 are done, every crate and every UI area is read against the lessons they gathered, slice by slice (a crate, a module, a group of components). Each real defect fixed with a test watched failing first; each lesson ruled out names the code that prevents it. The Done block lists the slices and what each found.
 
