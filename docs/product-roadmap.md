@@ -2798,7 +2798,7 @@ and traps 8 and 9 in `HANDOFF.md`.
     - **KB-098 · Arming a track interrupts the audio** — **1 of 6** DAWs read: Cubase 11–16. *Their fix:* arm without rebuilding the graph. *Here:* check. *Fix in Wavelyne:* Arming changes a flag, never the graph; a no-late-block test under load.
     - **KB-100 · Undo, adding tracks, moving the loop or renaming an armed track while recording corrupts the take** — **1 of 6** DAWs read: Ardour 5.1, 5.4, 8.10. *Their fix:* refuse or defer those actions while recording. *Here:* check. *Fix in Wavelyne:* The session refuses those operations while recording, with a sentence; a Rust test and a vitest for the disabled controls.
 
-- [x] **TASK-034** — MIDI input. ⛔ **Ticked in Phase 2 over a driver nothing
+- [x] **TASK-034** — *(▶ M14.7 adds to this built feature: TASK-1300 (Digital Performer).)* MIDI input. ⛔ **Ticked in Phase 2 over a driver nothing
   called; actually shipped 2026-09-25** (owner decision: in 1.0).
   Files: `crates/wavelyne-audio/src/midi.rs`, `crates/wavelyne-audio/src/live.rs`,
   `crates/wavelyne-app/src/midiin.rs`, `src-tauri/src/main.rs` (`midi_inputs`,
@@ -3875,7 +3875,7 @@ trimmed, split, faded, snapped, looped — at 60 fps.
     - **KB-199 · After a layering change, the clip underneath still plays** — **1 of 6** DAWs read: Ardour 4.4. *Their fix:* the top clip always plays. *Here:* check. *Fix in Wavelyne:* A layering test.
     - **KB-225 · Renaming makes an undo step per letter** — **1 of 6** DAWs read: Bitwig 1.x. *Their fix:* one undo per rename. *Here:* check. *Fix in Wavelyne:* One undo per rename; a test.
 
-- [x] **TASK-049** — Drag-and-drop from the File Explorer onto the right kind of track.
+- [x] **TASK-049** — *(▶ M14.7 adds to this built feature: TASK-1300 (Digital Performer).)* Drag-and-drop from the File Explorer onto the right kind of track.
 
   ### ✅ DONE 2026-09-04 — and the third design is the one that works
 
@@ -18103,7 +18103,7 @@ Clean-room as the rest of this phase: behaviour from public descriptions only, u
   - the app leg's `@editors.note-styles`, `@host.note-styles`.
   - ⚠ **Known bugs from the field** (Phase M14.7, the owner's rule of 2026-11-30): bugs other DAWs fixed that touch this feature, most common first, counted over the 6 DAWs read so far. Generated from `private/session-2026-11-30/changelogs/known_bugs.py` by `render_known_bugs.py`; edit the register, not this block.
     - **KB-215 · A transform deletes articulations** — **1 of 6** DAWs read: Cakewalk Sonar 2025.11. *Their fix:* transforms leave articulations alone. *Here:* planned. *Fix in Wavelyne:* TASK-881.
-- [ ] **TASK-882** — *(▶ M14.7 adds to this task: TASK-1280 (Ardour), TASK-1290 (Cakewalk).)* **Find anything; hide tracks; rename many at once.**
+- [ ] **TASK-882** — *(▶ M14.7 adds to this task: TASK-1280 (Ardour), TASK-1290 (Cakewalk), TASK-1300 (Digital Performer).)* **Find anything; hide tracks; rename many at once.**
   - **One search box,** on a key and in the title bar, finds:
     - commands, shown with their keys and run by Enter;
     - Settings pages and options, opened at the option;
@@ -18313,7 +18313,7 @@ The owner, 2026-11-14, a list of 22 ideas (*"go through the ideas below and add 
   Verify: every lesson's targets exist in the app (a test over the data, red first against a missing id); a step waits for the change and makes none (a test that drives no control and sees no state change); the ring follows its control through scroll and resize; the app leg's `@help.point-mode`
 - [ ] **TASK-861** — **A dropped loop in the song's key too, and Shuffle per layer** (the owner's *"Loops automatically warp to match your project's BPM and key, while a "shuffle" feature lets you randomly swap sounds per layer across libraries and synths"*). On top of TASK-834 (the tempo, the key detection and the preview in key), **a dropped loop also follows the song's key**: shifted to the nearest match within ±6 semitones (a switch per drop, a Settings default), while drums and unpitched loops are never shifted. **Shuffle** on a track (a layer) swaps its sound for another of the same role: a one-shot or loop from the explorer's index (role tag; tempo and key matched as above), an instrument preset from the library (its category), or a preset of a stock synth (Wavelyne Wavetable's, M9's). Each press is seeded, so Undo and Redo give the same pick. There is a lock per track, *Shuffle every unlocked layer*, and ◀ ▶ through the earlier picks. ⛔ Sounds only: it never writes or changes a note (MIDI Master stays the only generator).
   Verify: a 90 BPM loop in A minor dropped into a 120 BPM C-minor song lands in time and in C minor within 2 cents; a drum loop is never shifted; the same seed gives the same pick; role and lock respected; one undo each; the app leg's `@explorer.drop-in-key`, `@arrange.shuffle-layer`
-- [ ] **TASK-862** — **Keymaps from other DAWs; optional panels off** (the owner's *"Supports importing custom keyboard shortcuts from other DAWs (such as FL Studio) and toggling off optional AI panels"*). Settings ▸ Shortcuts gains key sets laid out the way FL Studio's, Live's and REAPER's are (the key → action mapping only, never their names for views), each a base to edit. **Import** reads a keymap file another DAW writes, where it writes one (REAPER's `reaper-kb.ini`), mapping each action to Wavelyne's and listing the unmapped, never guessing. Wavelyne's own keymap exports and imports as a file, and clashes are shown before anything is kept. **Optional panels off:** Wavelyne has no outside AI (charter rule 2). Its in-house models (§ F-47's features) and every optional panel can be turned off in Settings ▸ Panels; once off, they leave every menu, the panel bar and the shortcut list until turned back on.
+- [ ] **TASK-862** — *(▶ M14.7 adds to this task: TASK-1300 (Digital Performer).)* **Keymaps from other DAWs; optional panels off** (the owner's *"Supports importing custom keyboard shortcuts from other DAWs (such as FL Studio) and toggling off optional AI panels"*). Settings ▸ Shortcuts gains key sets laid out the way FL Studio's, Live's and REAPER's are (the key → action mapping only, never their names for views), each a base to edit. **Import** reads a keymap file another DAW writes, where it writes one (REAPER's `reaper-kb.ini`), mapping each action to Wavelyne's and listing the unmapped, never guessing. Wavelyne's own keymap exports and imports as a file, and clashes are shown before anything is kept. **Optional panels off:** Wavelyne has no outside AI (charter rule 2). Its in-house models (§ F-47's features) and every optional panel can be turned off in Settings ▸ Panels; once off, they leave every menu, the panel bar and the shortcut list until turned back on.
   Verify: a REAPER file maps its actions and lists the rest; the FL-style set answers FL's letters (TASK-437Q's table); a clash is shown, not kept; a panel turned off is in no menu; the app leg's `@shell.keymap-sets`, `@shell.keymap-import`, `@shell.panels-off`
 - [ ] **TASK-863** — **Projects in and out of Ableton Live, REAPER and FL Studio** (the owner's *"open sessions directly in Ableton Live"*, widened by him the same day: *"if it's at all possible in code, can we ensure that we can load other DAW's project files and save my project files as other DAW's project files? I have Ableton, Reaper, and FL Studio that I can test on"*).
   - **Both directions.** File ▸ Open reads a Live Set (`.als`), a REAPER project (`.rpp`) or an FL Studio project (`.flp`). File ▸ Export ▸ *As a Live Set… / As a REAPER project… / As an FL Studio project…* writes one, in a folder with its audio.
@@ -18661,7 +18661,7 @@ Phase M14.5 holds the first study (2026-11-12/14: Live 10–13 beta, REAPER 7.0�
 | Reason | 4.0.1–14.1 (Reason Studios' release-notes page; 1–3 are not on it) | ✅ read 2026-11-30: TASK-1270–1279 (TASK-1205) |
 | Ardour (free, open source) | 3.0–9.10 (every release page on ardour.org; 2.x and older are not there) | ✅ read 2026-11-30: TASK-1280–1289 (TASK-1206) |
 | Cakewalk / Sonar | Cakewalk by BandLab 2018.04–2023.09 (its 130 *New features* pages) and Sonar 2025.06–2025.11 (staff release posts); Sonar 2024.xx–2025.02 posts are gone | ✅ read 2026-11-30: TASK-1290–1298 (TASK-1207) |
-| Digital Performer | its notes ship inside the installer, so press and manuals only | to read (TASK-1208) |
+| Digital Performer | DP 12's features from MOTU's own page; its notes and fixes ship only inside the installer | ✅ read 2026-11-30: TASK-1300 (TASK-1208); no fixes published |
 | REAPER | 0.20–6.x and 7.86 (`whatsnew.txt`); 7.0–7.85 were M14.5's | to read (TASK-1209) |
 | Ableton Live | 8 and 9; 10–13 beta were M14.5's | to read (TASK-1210) |
 | Pro Tools | 12.0–12.4 (M14.5 read 12.5 on) | to read (TASK-1211) |
@@ -18704,7 +18704,7 @@ Phase M14.5 holds the first study (2026-11-12/14: Live 10–13 beta, REAPER 7.0�
 - [x] **TASK-1205** — **The study: Reason** (every release with notes). Same method. ✅ **Done 2026-11-30:** 4.0.1–14.1 read (1–3 are not published); additions TASK-1270, gaps TASK-1271–1273, lessons TASK-1279; evidence `private/session-2026-11-30/changelogs/reason.md`.
 - [x] **TASK-1206** — **The study: Ardour, every release** (free and open source; GPL code is never read for its code, only its release notes for behaviours). Same method. ✅ **Done 2026-11-30:** 3.0–9.10 read; additions TASK-1280, gaps TASK-1281–1286, lessons TASK-1289; evidence `private/session-2026-11-30/changelogs/ardour.md`. It also found that eight items of the earlier studies were already planned in M14.5; they are marked so (commit `28b4522a`).
 - [x] **TASK-1207** — **The study: Cakewalk by BandLab and Sonar.** Same method. ✅ **Done 2026-11-30:** Cakewalk by BandLab 2018.04–2023.09 and Sonar 2025.06–2025.11 read; additions TASK-1290, gaps TASK-1291–1293, fixed bugs TASK-1298; evidence `private/session-2026-11-30/changelogs/cakewalk.md`.
-- [ ] **TASK-1208** — **The study: Digital Performer** (MOTU publishes no changelog online, so its manuals' *what's new* chapters and press coverage stand in, each named in the evidence file).
+- [x] **TASK-1208** — **The study: Digital Performer** (MOTU publishes no changelog online, so its manuals' *what's new* chapters and press coverage stand in, each named in the evidence file). ✅ **Done 2026-11-30** from MOTU's own DP 12 page (official sources only, so no press): additions TASK-1300; no fixes are published; evidence `private/session-2026-11-30/changelogs/digital-performer.md`. Its in-app notes can be read if the owner installs it.
 - [ ] **TASK-1209** — **The study: REAPER 0.20–6.x and 7.86.** The longest log of all, about 860 versions; read in slices, each slice's findings committed as it is done.
 - [ ] **TASK-1210** — **The study: Ableton Live 8 and 9.** Same method.
 - [ ] **TASK-1211** — **The study: Pro Tools 12.0–12.4**, and what Avid still publishes of 11 and older. Same method.
@@ -19330,7 +19330,20 @@ Checked against the full text of every M14.5, M14.6 and M14.7 task, not only the
   Verify: one test each; `@midi.velocity-offset`, `@tempo.shapes`, `@automation.cc-convert`, `@devices.copy-settings`, `@shell.dropout-reason`. S each.
 - [ ] **TASK-1298** — **Cakewalk's fixed bugs, filed under Wavelyne's own features** (the owner's rule of 2026-11-30, *Known bugs from the field*): each sits under the task of the feature it touches, with how many of the DAWs read share it and how they fixed it. The evidence file's *LESSON* list is the source.
 
-*(The gap tasks found by TASK-1208–1212 are added below as each study finishes, from TASK-1300 on; their fixed bugs go under the features they touch.)*
+### From Digital Performer (TASK-1208; evidence `private/session-2026-11-30/changelogs/digital-performer.md`)
+
+MOTU's site keeps only DP 12's features; its notes and fixes ship inside the installer. So DP adds to tasks already planned or built, and nothing to the known-bugs register.
+
+- [ ] **TASK-1300** — **Digital Performer's additions to tasks already planned or built** (each target carries a pointer here):
+  - **TASK-862 (keymaps):** keysets, small named sets of bindings switched on and off over the main map for a kind of work (editing, tracking, spotting to picture).
+  - **TASK-882 (find, rename):** tags on tracks and on arrangements, searchable and sortable; the search box choosing names, tags or comments; commands found by their key or by the MIDI message bound to them.
+  - **TASK-034 (MIDI input, built):** a *main controller* setting naming the device or devices whose input every MIDI track takes, the others filtered out unless chosen.
+  - **TASK-049 (dropping files, built):** a file dropped between two tracks makes a new track there; several files dropped on one track placed one after another or on lanes, the choice kept; a broadcast WAV dropped on the track list lands at its own time stamp.
+  - **TASK-999 (other DAWs' sessions):** a damaged AAF or OMF imported as far as it can be read, the rest listed.
+
+  Verify: each target's own tests when it is built; for the built two, a vitest and a Rust test each (`@midi.main-controller`, `@import.drop-between-tracks`, `@import.bwf-timestamp`). S each.
+
+*(The gap tasks found by TASK-1209–1212 are added below as each study finishes, from TASK-1310 on; their fixed bugs go into the known-bugs register.)*
 
 - [ ] **TASK-1299** — **Phase M14.7 closeout: THE DEFINITION OF DONE, its steps each their own.**
   - [ ] **1299.1** `/simplify` — fix everything
@@ -20407,7 +20420,7 @@ It also reads back: a project summary, the tracks and devices with their control
 
 > ⛔ **Last of all, on the owner's word** (2026-11-14): *"put Pro Tools as a last resort, i do not want to ask a lawyer about it until WAAAAYYYY down the road, like after the entire project is done and i have everything else tested and working for the entire roadmap e2e, so put that as a very last roadmap task after everything is shipped and working and everything else is tested and proven to work for asking a lawyer and coding that by itself"*. Nothing here starts before every other task of this roadmap is shipped, working and proven end to end. Until then Pro Tools comes in and goes out through TASK-863's AAF.
 
-- [ ] **TASK-999** — **Pro Tools' own sessions read by our own reader** (was TASK-863B).
+- [ ] **TASK-999** — *(▶ M14.7 adds to this task: TASK-1300 (Digital Performer).)* **Pro Tools' own sessions read by our own reader** (was TASK-863B).
   - **First, and alone: the attorney.** `.ptx` sessions are encrypted, and reading them means getting around that, which US anti-circumvention law (DMCA §1201, its interoperability exception §1201(f)) and Avid's licence terms may bear on. The attorney's written answer comes before any code.
   - **Then, if cleared, coded by itself:** read-only and best-effort, the same rules as TASK-863A. It reads tracks, regions and positions, MIDI and automation where readable, and Pro Tools' own stock plugins (mapped onto Wavelyne's nearest devices); the import report names what didn't carry.
   - **Third-party plugins** are AAX there, which Wavelyne never hosts (Avid licenses it to Pro Tools alone): the same plugin's VST3 or AU version is given the state where the maker shares one format, else its defaults with a note.
