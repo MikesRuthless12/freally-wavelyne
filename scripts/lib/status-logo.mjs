@@ -9,19 +9,12 @@
  * ⛔ **What moves is what the intro moves, to a bar of its beat** (140 BPM, the intro's): the
  * waveform bars beside the F bounce, the inner ones with the 808 and the outer ones with the
  * hats; the snare lights the neon; a gleam crosses the icon in the bar's first half. Between
- * hits the bars fall back to the icon's own. The bars' measurements are the intro's own
- * (`src/intro-kit/scene-wavelyne/scene.js`), so the two never disagree about where they are.
+ * hits the bars fall back to the icon's own. The bars' measurements are the icon's own
+ * (`icon-geometry.mjs`, taken from the intro's scene before it was removed on 2026-11-30).
  */
 
-import { pathToFileURL } from 'node:url';
-import { join } from 'node:path';
-
-import { ROOT } from './files.mjs';
+import { BARS, FACE } from './icon-geometry.mjs';
 import { resize } from './png.mjs';
-
-const { BARS, FACE } = await import(
-  pathToFileURL(join(ROOT, 'src', 'intro-kit', 'scene-wavelyne', 'scene.js')).href
-);
 
 /** One bar at the intro's 140 BPM, ms. */
 export const BAR_MS = (4 * 60_000) / 140;

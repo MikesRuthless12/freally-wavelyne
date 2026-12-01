@@ -18,21 +18,13 @@
 import { render, waitFor } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { parsePreferences } from '../state/preferences';
 import { stripComments } from '../styles/tokens.parse';
 
 import { reducesIn } from './reduce';
 
-// ⚠ jsdom loads no images and has no WebGL: the face failing to load is the path that holds the
-// still and starts anyway, as a broken face would in the window.
-vi.mock('../intro-kit/core/intro.js', () => ({
-  createIntro: () => {
-    throw new Error('no WebGL2 here');
-  },
-  loadImage: () => Promise.reject(new Error('no image here')),
-}));
 import { Splash } from './Splash';
 
 const CSS = stripComments(readFileSync(join(__dirname, 'window.css'), 'utf8'));
