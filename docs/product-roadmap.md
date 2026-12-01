@@ -19725,7 +19725,7 @@ Ableton's pages hold Live 8.2–8.4.2 and 9.0.1–9.7.7. Their features grew int
 
 **Reference sections:** `build-prompts-guide.md` § F-39, § F-40 (M17's rows), **§ F-47**; this file's Phase M6 (a master per destination, the checks, *Mix it for me*) and the charter (rule 2 as narrowed); `scripts/check-denylist.mjs`.
 
-- [ ] **TASK-720** — **Phase M17 planned with the owner's questions first.** The inference runtime: **the crate Freally Retake chose** (its TASK-070), so the fleet runs one; training on his machine; **vocal training data**: MIDI Master's library and code-synthesized singing are the only allowed sources, so the vocal models' quality depends on how well vocals can be synthesized here — he decides whether vocal-model features ship or wait; the codec preview (permissively licensed encoders only, so Opus and Vorbis; MP3 and AAC a gap unless one exists); the source of factory tonal-balance targets (reference tracks the user picks, or targets made here); techniques checked for patents.
+- [ ] **TASK-720** — **Phase M17 planned with the owner's questions first.** The inference runtime: **the crate Freally Retake chose** (its TASK-070), so the fleet runs one; training on his machine; **vocal training data**: MIDI Master's library and code-synthesized singing are the only allowed sources, so the vocal models' quality depends on how well vocals can be synthesized here — he decides whether vocal-model features ship or wait; the codec preview (permissively licensed encoders only, so Opus and Vorbis; MP3 and AAC a gap unless one exists); the source of factory tonal-balance targets (reference tracks the user picks, or targets made here); techniques checked for patents. **Added 2026-12-01 (TASK-723A):** may CC0 or CC-BY multitracks, his own recordings and released recordings by others join the separation model's training data, each licence recorded? Until he says yes, the renders alone (§ F-47). Purchased music is never an option.
 
 - [ ] **TASK-721** — **The in-house model rules as gates** (back here 2026-10-31: the note finder became Freally Retake's, so the separation model is Wavelyne's first own; Retake's provenance records accepted too, TASK-717). `scripts/check-denylist.mjs` narrowed to allow the one runtime and the files under `models/` only; a provenance record per model (the training code's commit, the data generator's version and seed, the weights' hash) checked by CI; the charter and the PRD say so.
   Verify: a planted unknown model file and a planted second ML crate each fail the build; a model with no provenance fails
@@ -19735,6 +19735,47 @@ Ableton's pages hold Live 8.2–8.4.2 and 9.0.1–9.7.7. Their features grew int
 
 - [ ] **TASK-723** — **The separation model** (drums, bass, vocals per TASK-720, other), trained here, measured honestly (signal-to-distortion on held-out renders, written in the register).
   Verify: the measured numbers written down; inference off the audio thread; the app leg's `@ml.separate`
+
+- [ ] **TASK-723A** — ⛔⛔ **THE OWNER'S STEM SEPARATION, START TO FINISH, BEFORE `v1.0.0`** (owner, 2026-12-01: *"if i can literally code my own by using Demucs, i DEFINITELY want to go that route"*; *"put that in my roadmap to start and finish as a task … to be done before v1.0.0 of Wavelyne is fully complete"*). Wavelyne's own separator: free for everyone forever, GPL-3.0 with the app, with no service and no fee, ever. This task carries TASK-720–723, TASK-726, TASK-733, TASK-851 and TASK-887 to the end. Each keeps its own spec; this one keeps them moving and says what *finished* means. Build guide § F-47 (amended 2026-12-01).
+  - **The design:** the Hybrid Transformer Demucs architecture, from its MIT-licensed code (`facebookresearch/demucs`, continued as `adefossez/demucs`). It uses the code only, with its MIT notice in `THIRD-PARTY-NOTICES.md`.
+    - ⛔ **Never its released weights.** No licence for them is confirmed, and they were trained on MUSDB18-HQ (research terms) plus 800 songs nobody outside can see.
+    - Ours start from random.
+  - **The data, clean or not at all:**
+    1. multitracks Wavelyne renders from MIDI Master's library and code (TASK-722), with every stem exact, as many as training wants, varied in tempo, key, kit, mix, effects and room;
+    2. augmentation: those stems re-mixed, re-pitched, re-timed and re-gained;
+    3. ⚠ **only if he says yes at TASK-720:**
+       - multitracks under CC0 or CC-BY, each one's licence and source recorded in `docs/legal-review.md`;
+       - recordings of his own;
+       - recordings by anyone else, only with a written release kept on file;
+       - (asked 2026-12-01) **a cappellas and instrumentals generated separately by Google's Lyria** (his Gemini plan), mixed here so every stem is known. Allowed only after Google's terms at that date are read for this exact use (training a model that is not a generator, then giving its weights away) and recorded in `docs/legal-review.md`. The open points are the *"develop models that compete"* clause, no explicit right to distribute, and the SynthID watermark in every output. AI vocals carry their generator's artifacts, so real voices come first;
+    3a. **His own material first, always** (owner, 2026-12-01: *"i would rather just do it with my own stuff that i know 100% is legal"*): the renders and his recordings lead, and everything else is an extra on top;
+    4. ⛔ **never** a purchased or streamed album, single or download, his own purchases included (asked 2026-12-01). Nor a purchased sample pack, royalty-free or not, nor the sounds bundled with another DAW (asked the same day). Their licences allow them inside his songs, not inside software or a model; the global rule *No purchased sample, ever* names models. A purchase licenses listening, not training a model that is given away. Training on recorded music is unsettled law and under suit. And a finished mix has no stems to learn from.
+  - **Two modes:**
+    - *Quick*, DSP only, about real time: harmonic/percussive by median filtering, repetition, the mid/side centre, a pitch-guided harmonic mask, a low band for the bass, and Wiener refinement;
+    - *High quality*: the model.
+  - **Trained on his machine** (an RTX 4070 Laptop GPU, 8 GB):
+    - mixed precision, short segments and gradient accumulation, to fit 8 GB;
+    - run while he is away, with the RAM floor holding;
+    - every run logged with its data seed and its commit (TASK-721's provenance).
+  - **Measured honestly:**
+    - SDR per stem (vocals, drums, bass and other; then guitar and piano, TASK-887) on held-out renders;
+    - also on a clean real-recording test set, if one is allowed;
+    - the numbers go in the register and the docs, beside the published figures for the reference separators;
+    - no claim to match them until a measurement says so.
+  - **Shipped:**
+    - inference in Rust on the fleet's runtime (TASK-720), offline and off the audio thread, a three-minute song inside TASK-733's budget;
+    - the weights as a GitHub Release asset and in the installer. No Git LFS: its bandwidth is paid;
+    - their hash and provenance in the repo;
+    - because the weights are GPL-3.0 with the app, their corresponding source in the repo too: the training code, the data generator and the seed.
+  - **Legal before it ships:** the techniques checked for patents (TASK-720), its register row *cleared*, and nothing flagged (the global rule).
+  - **Done when:**
+    - both modes ship in *Separate to tracks* (TASK-851) and the stem features (TASK-726, TASK-887);
+    - the numbers are written down;
+    - the gates (TASK-721) pass;
+    - the app leg's `@ml.separate`, `@ml.separate-to-tracks` and `@perf.ml` are green on the release build.
+
+    TASK-547A holds `v1.0.0` until then.
+  Verify: the corpus regenerated byte-identical from its seed; a planted pretrained-weights file fails `check-denylist.mjs`; the stems sum back to the source within the model's written error; the measured SDR table in the register; the app leg's ids above
 
 - [ ] **TASK-724** — **Wavelyne Master's chain.** Modules that are Wavelyne's devices in a mastering mode (Whetstone, its dynamic EQ, Strata, Wavelyne Width, an exciter from the multiband saturator, Ceiling as the maximizer, Oxide, Temper, Weld, Wavelyne Resonance's Balance, Peen's multiband, Wavelyne Sub's Steady for the low end), re-ordered by drag; delta per module; transient and sustain targeting; mid/side per module; reference tracks loudness-matched; M6's destinations; dither; the codec preview per TASK-720.
   Verify: a module bypassed nulls; the app leg's `@master.chain`, `@master.delta`, `@master.reference`
@@ -20058,6 +20099,8 @@ Ableton's pages hold Live 8.2–8.4.2 and 9.0.1–9.7.7. Their features grew int
 - [ ] **TASK-545** — **Launch** (TASK-156 carried) — ⛔ waits with the downloads (2026-10-28); until then, only `gtm.md`'s launch week rewritten for a free product; `CHANGELOG.md`'s `## [1.0.0]` in 18 languages; the README's *no downloads* paragraph removed, the only time it ever is.
 - [ ] **TASK-546** — **The QA matrix** — every `Live-To-Do.md` row on Windows; macOS and Linux as TASK-540 decided (from source, or built), the WebKit leg's verdict standing for their engine.
 - [ ] **TASK-547** — **The end-to-end release build for `v1.0.0`** (REL-1.0.0 carried) — all eight steps, MIDI Master's, Flipcopy's and Takelight's `v1.0.0` inside (TASK-361B's gate green); step 8 stays *retain, do not publish* (2026-10-28: not public yet) until the owner opens downloads.
+- [ ] **TASK-547A** — ⛔ **No `v1.0.0` without Wavelyne's own stem separation** (owner, 2026-12-01: *"to be done before v1.0.0 of Wavelyne is fully complete"*). TASK-723A must be done: both modes shipped, measured and legally cleared. Until then `v1.0.0` is not tagged.
+  Verify: TASK-723A's Done block; its app-leg ids green in 548.5a
 - [ ] **TASK-548** — **Phase MV closeout: THE DEFINITION OF DONE, its steps each their own** (TASK-157 carried; the release steps live for the first time).
   - [ ] **548.1** `/simplify` — over what changed since the last RC
   - [ ] **548.2** `/code-review` + `/security-review` — the same

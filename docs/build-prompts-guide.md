@@ -75,6 +75,27 @@ Read these in the roadmap first, in this order. They outrank every section below
 
 **Never:** a model that generates music (MIDI Master's rules are the only generator), any outside AI service, or a model in the audio thread.
 
+**Amended 2026-12-01: the stem separator (owner, *"if i can literally code my own by using Demucs, i DEFINITELY want to go that route"*):**
+- The separation model may be built on **Hybrid Transformer Demucs's MIT-licensed code**, with its MIT notice kept. That counts as made here: the code is the design, and the weights still start from random.
+- ⛔ **Demucs's released weights never enter.** Their licence is unconfirmed, and their training data (MUSDB18-HQ's research terms, plus 800 unpublished songs) is not ours to use.
+- **Training data:** the renders above. Also CC0 or CC-BY multitracks, his own recordings and released recordings by others, **only if he says yes at TASK-720**, each licence recorded in `docs/legal-review.md`.
+- ⛔ **Never purchased or streamed music**, his own purchases included. A purchase licenses listening, not training a model that is given away, and a finished mix has no stems to learn from.
+- **It ships before `v1.0.0`** (TASK-723A; TASK-547A holds the tag).
+
+**The build prompt for TASK-723A** (one session, Phase M17, after TASK-720's answers):
+> "Read `docs/product-roadmap.md` TASK-720–723A, TASK-726, TASK-733, TASK-851, TASK-887 and this § F-47.
+> 1. Write the training-data generator (TASK-722) and prove it byte-identical from a seed.
+> 2. Write the DSP *Quick* mode with its tests, watched failing first.
+> 3. Vendor Demucs's MIT code for the architecture, never its weights, and write the training loop: mixed precision, segments and gradient accumulation sized for the RTX 4070 Laptop's 8 GB.
+> 4. Train on his machine while he is away, the RAM floor holding, every run logged with its seed and commit.
+> 5. Measure SDR per stem on held-out renders, and write the table into the register and the docs.
+> 6. Export, and run it in Rust on the fleet's runtime, off the audio thread, inside TASK-733's budget.
+> 7. Ship the weights as a release asset with their provenance, and the training code, generator and seed in the repo as their source.
+> 8. Wire *Separate to tracks* (TASK-851) and the stem features.
+> 9. Record the patent check and the register's verdict.
+>
+> Report the SDR table and what the data limited, honestly."
+
 ### § F-51: Every DAW's changelog — how a study becomes tasks (new, 2026-11-30)
 
 For Phase M14.7 (and how M14.5 was done), owner 2026-11-30: *"just ensure that the roadmap has all the features that i don't have or any bug fixes that i will need"*.
