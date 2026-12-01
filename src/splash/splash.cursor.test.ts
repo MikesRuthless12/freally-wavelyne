@@ -93,7 +93,7 @@ describe('the splash stylesheet', () => {
     document.documentElement.classList.add('freally-cursor-on');
     document.body.innerHTML =
       '<div id="splash-root"><div class="wavelyne-splash-stage">' +
-      '<img class="wavelyne-splash-logo" alt="" /></div></div>';
+      '<img class="wavelyne-splash-icon" alt="" /></div></div>';
     const at = (selector: string): Element => {
       const found = document.querySelector(selector);
       if (found === null) throw new Error(`no ${selector}`);
@@ -114,7 +114,7 @@ describe('the splash stylesheet', () => {
       );
       // ⚠ **And the logo still takes none**: no drag, no image menu on a right
       // click. That is the one thing the root's rule was there for.
-      expect(getComputedStyle(at('.wavelyne-splash-logo')).pointerEvents).toBe('none');
+      expect(getComputedStyle(at('.wavelyne-splash-icon')).pointerEvents).toBe('none');
     } finally {
       sheet.remove();
       document.documentElement.classList.remove('freally-cursor-on');
