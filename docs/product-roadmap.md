@@ -18759,6 +18759,19 @@ Phase M14.5 holds the first study (2026-11-12/14: Live 10–13 beta, REAPER 7.0�
     - **no installer, `.exe`, archive or download is posted anywhere** (GitHub releases, freallyproducts.com, any store or mirror) while `docs/legal-review.md` lists an open flag for anything in it;
     - **a feature that can't be cleared** (no free help answers it, and no lawyer is affordable) is **left out of the build**: compiled out or never built, its task marked *held for legal reasons*. It is never shipped in the hope that it's fine;
     - **the release scripts enforce it:** the release and publish steps (`release:local`, the installer upload, `publish.py`) refuse while the register holds an open flag, with a test for that refusal.
+  - ⛔ **The history audit comes first, before any other task** (the owner, later the same night: *"whatever i have to do to ensure that everything is fully legal and fully disclosed of everything i have ever done up to this point and from now on"*; the global rule *Always legal, always disclosed, always free*).
+    - **What is reviewed:** the whole history, meaning every commit, branch and release, and Wavelyne's pages on the site.
+    - **Where it is written:** the history section of `docs/legal-review.md`, which lists everything from outside that Wavelyne has ever used, with its licence and status.
+    - **Known items, as of 2026-11-30:**
+      - **Freally MIDI Master, bundled here,** brings its three open questions (`Havoc Software\Lawyer-Review-Brief-MIDI-Master.md`):
+        1. about 2,350 real artists' and producers' names;
+        2. style statistics derived from sample packs and free MIDI files;
+        3. the Reference feature.
+
+        Wavelyne doesn't ship MIDI Master until those are cleared, or changed to the clear path the global rule names.
+      - the intro beat's samples;
+      - the in-house models' training data;
+      - the plugin SDKs' terms.
   - **The result:** a register `docs/legal-review.md` with each feature's verdict, its reason and its date. A feature *flagged* names the exact question for a lawyer.
 
   Verify:
