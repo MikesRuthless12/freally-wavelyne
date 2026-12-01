@@ -17695,7 +17695,7 @@ Written 2026-10-27 from `Freally Handscore/docs/handoff-merge-plan.md` (private)
   Verify: gesture vitest; a pasted span renders bit-identical over its length, automation included; the app leg's `@arrange.range`
 - [ ] **TASK-818** — **Crossfades you can shape, made by themselves.** Overlapping clips crossfade as an editable equal-power crossfade (a project switch, on for new projects; older ones open unchanged); double-clicking the overlap opens an editor (both sides drawn, length and offset, each side's curvature and S, a correlation readout, audition left / right / both with pre- and post-roll, nudge); default shapes in Settings; a low-pass fade; fades copied and pasted between clips; a short declick on every clip edge with no fade of its own (on by default, its length in Settings). (REAPER 7.40–7.81, FL 21, Live 10–11.)
   Verify: equal-power at correlation 0 and linear at 1 within 0.1 dB; S at 0 equals linear; a clip split mid-cycle renders no step above −72 dBFS; the app leg's `@clips.crossfade-editor`, `@clips.auto-crossfade`, `@clips.edge-fades`
-- [ ] **TASK-819** — **Line up multi-mic recordings, and edit groups.** Pick a reference (kick in/out, snare top/bottom, overheads, a DI and its amp): each clip moved to its sub-sample correlation peak within a maximum shift, its polarity flipped if that correlates better, per clip or per track, the correlation before and after shown, one Operation. **Edit groups**: linked tracks edit as one (split, trim, move, fade, crossfade, take choice, quantize on the same span of each), arming and take lanes follow, a link icon, one undo. (REAPER 7.40–7.70, Live 11.0.)
+- [ ] **TASK-819** — *(▶ M14.7 adds to this task: TASK-1260 (Studio One).)* **Line up multi-mic recordings, and edit groups.** Pick a reference (kick in/out, snare top/bottom, overheads, a DI and its amp): each clip moved to its sub-sample correlation peak within a maximum shift, its polarity flipped if that correlates better, per clip or per track, the correlation before and after shown, one Operation. **Edit groups**: linked tracks edit as one (split, trim, move, fade, crossfade, take choice, quantize on the same span of each), arming and take lanes follow, a link icon, one undo. (REAPER 7.40–7.70, Live 11.0.)
   Verify: a copy delayed 37 samples and inverted comes back within 0.1 sample with the right polarity; a comp choice on the snare mic comps the kit; linked splits stay phase-aligned; the app leg's `@audioedit.align`, `@arrange.edit-groups`
 - [ ] **TASK-820** — **Strip silence; normalise many clips.** On chosen audio clips across tracks: a threshold drawn live on the waveform, minimum silence and clip lengths, pre- and post-padding, fades, the cuts previewed before they apply. Normalise chosen clips each, to the loudest (common gain) or as one, to a peak, true-peak or LUFS target, written as clip gain. One Operation each. (REAPER 7.07–7.41.)
   Verify: synthetic hits and silence yield exactly the hits plus padding; common gain keeps the clips' differences to 0.01 dB; the app leg's `@audioedit.strip-silence`, `@audioedit.normalise-many`
@@ -17703,7 +17703,7 @@ Written 2026-10-27 from `Freally Handscore/docs/handoff-merge-plan.md` (private)
   Verify: thin keeps the curve within half a percent; a tilt is one undo; the app leg's `@editors.automation-transform`
 - [ ] **TASK-822** — **Chance by group, and Select ▸ Where….** A note group gets a mode — independent (the default, so old files are unchanged), together (all or none) or one of them — with one chance, on the same deterministic roll. *Select ▸ Where…*: pitch classes, ranges for velocity, length and chance, in or out of the scale, every Nth note or chord, chosen beats of the bar, AND-combined, add-to or within, a live count. (Live 12.0–12.1.)
   Verify: *together* is all-or-none at every (subtick, pass); *one of* plays exactly one, uniformly over 10,000 passes; note-on and note-off agree; each filter alone and in pairs on a fixture; the app leg's `@editors.chance-groups`, `@editors.find-select`
-- [ ] **TASK-823** — **Ratchets, and deeper steps.** A per-note Repeat (2–16, or a rate from 1/16 to 1/64 and triplets) with a velocity slope and a gate, drawn as ticks, played by the scheduler so the note stays one note, chance per hit or per note, *Make the repeats notes*; the step graph gains Shift (±half a step), Gate, Repeats and Octave; **each Pattern Rack row its own length (1–64), rate, swing and direction** (forward, back, ping-pong, seeded random), drawn wrapped; *Make the row the pattern's length*. Steps are written as the row's notes, so every export sees what plays. (FL 20.1–24, Live 13.0b.)
+- [ ] **TASK-823** — *(▶ M14.7 adds to this task: TASK-1260 (Studio One).)* **Ratchets, and deeper steps.** A per-note Repeat (2–16, or a rate from 1/16 to 1/64 and triplets) with a velocity slope and a gate, drawn as ticks, played by the scheduler so the note stays one note, chance per hit or per note, *Make the repeats notes*; the step graph gains Shift (±half a step), Gate, Repeats and Octave; **each Pattern Rack row its own length (1–64), rate, swing and direction** (forward, back, ping-pong, seeded random), drawn wrapped; *Make the row the pattern's length*. Steps are written as the row's notes, so every export sees what plays. (FL 20.1–24, Live 13.0b.)
   Verify: ticks land right through a tempo change and render equals live; a row of five against sixteen realigns after 80 steps; a shifted step lands where it says; serde defaults mean "no repeat"; the app leg's `@editors.ratchet`, `@patterns.step-shift-gate-repeat`, `@patterns.row-length`
 - [ ] **TASK-824** — **Curves inside a note, and MPE in** (TASK-184 pulled forward per TASK-800 (c)). Per-note pitch, pressure and timbre envelopes in the roll, a *Glide to the next* tool and a per-note LFO; Settings ▸ MIDI marks a port as MPE (zone, bend range); per-note pitch, slide and pressure recorded into the expression lanes and heard live through stock instruments and plugins (CLAP/VST3 note expression); MPE out to hardware. (Live 11.0–12.3.)
   Verify: a curve reaches a test plugin per note, sample-accurate; a recorded MPE take replays its expression; the app leg's `@editors.note-curves`, `@record.mpe`
@@ -17741,7 +17741,7 @@ Written 2026-10-27 from `Freally Handscore/docs/handoff-merge-plan.md` (private)
   Verify: a sliced loop replays its source; classification F1 on in-house rendered kits; the app leg's `@clips.slice-to-pads`, `@clips.drums-to-midi`
 - [ ] **TASK-836** — *(▶ M14.7 adds Bitwig's findings to this task: TASK-1230.)* **Next sound-alike; SFZ and SF2 into the Multisampler.** A sounds-alike descriptor per one-shot (envelope, spectral shape, noisiness, pitch; Kick and Bass Match's features generalised): ◀ ▶ swap, back to the reference, lock and swap-all on Drum Machine pads, Sampler, Drum Sampler and Multisampler zones, one undo each. Wavelyne Multisampler opens the producer's own SFZ and SF2 (zones, ranges, loops, round robins, envelopes onto its groups; opcodes it lacks listed, never guessed; malformed files refused and fuzzed as TASK-522 does). (Live 12.0, FL 20.9–2026.)
   Verify: variants of a kick rank above the snares on a synthesised corpus; an SFZ and an SF2 map as written; the app leg's `@instruments.similar-swap`, `@instruments.sfz-import`
-- [ ] **TASK-837** — *(▶ M14.7 adds to this task: TASK-1250 (Cubase).)* **Export a part, each section, or tagged** (and RF64). The range: the whole song, the loop span, the chosen clips (each or as one) or each marker-to-marker section (listed with lengths and a tick per row); name tokens (section name and number, date, a counter that never overwrites, or overwrite / only new / cancel); stems normalised each or together (common gain); silence trimmed and padded; silent tracks skipped and named; **tags** from the project (title, the Ledger's artists, album, year, ISRC per destination; WAV `bext` and cue points from the markers, a tempo chunk for loops; FLAC, OGG and MP3 tags, checked by the Spec Gate); **RF64** written past 4 GiB (today refused) and RF64/BW64 read. (REAPER 7.37–7.83, FL 20, Live 12.0.)
+- [ ] **TASK-837** — *(▶ M14.7 adds to this task: TASK-1250 (Cubase), TASK-1260 (Studio One).)* **Export a part, each section, or tagged** (and RF64). The range: the whole song, the loop span, the chosen clips (each or as one) or each marker-to-marker section (listed with lengths and a tick per row); name tokens (section name and number, date, a counter that never overwrites, or overwrite / only new / cancel); stems normalised each or together (common gain); silence trimmed and padded; silent tracks skipped and named; **tags** from the project (title, the Ledger's artists, album, year, ISRC per destination; WAV `bext` and cue points from the markers, a tempo chunk for loops; FLAC, OGG and MP3 tags, checked by the Spec Gate); **RF64** written past 4 GiB (today refused) and RF64/BW64 read. (REAPER 7.37–7.83, FL 20, Live 12.0.)
   Verify: 4 sections give 4 files each its section's length to the sample at 44.1, 48 and 96 kHz; common-gain stems null against the normalised mix; tags read back from every format; a 4.1 GiB stream round-trips; the app leg's `@project.export-range`, `@project.export-sections`, `@project.export-tags`, `@project.export-rf64`
 - [ ] **TASK-838** — **Safe open; keep awake; reopen the devices.** File ▸ Open without plugins (and the same choice on the crash-recovery offer), states kept, each plugin's card its own On key and *All on, one at a time*, a bar naming the plugin loading and a local load-time report; the system (not the display) kept awake while recording, playing, exporting, Retro Record capturing or MixSir paired, released at once (an optional display switch; ⚠ a new platform call site needs the owner's word, as `denormal.rs` did); a *Reopen audio and MIDI* key beside the xrun counter. (REAPER 7.53–7.79.)
   Verify: opening without plugins keeps each state byte-identical; the wake request taken and released on each path (a `Live-To-Do.md` row checks `powercfg /requests`); the app leg's `@project.open-safe`, `@shell.keep-awake`
@@ -18447,7 +18447,7 @@ Phase M14.5 holds the first study (2026-11-12/14: Live 10–13 beta, REAPER 7.0�
 |---|---|---|
 | Bitwig Studio | 1.0–6.1 (the release notes of 1.3.16, 2.5.1, 3.3.11, 4.4.10, 5.2, 6.0, 6.1) | ✅ read 2026-11-30: TASK-1230–1249 (TASK-1202) |
 | Cubase | 11–16 (Steinberg's release-notes pages); 10 and older from its version-history PDFs | ✅ 11–16 read 2026-11-30: TASK-1250–1259 (TASK-1203); 10 and older to read |
-| Studio One / Fender Studio Pro | 1–7, Studio Pro 8 (PreSonus's version-history articles, Fender's notes) | to read (TASK-1204) |
+| Studio One / Fender Studio Pro | 1–7, Studio Pro 8 (PreSonus's version-history articles, Fender's notes) | ✅ 4 read 2026-11-30 (the only one public): TASK-1260–1269; 3, 5–7 and Studio Pro 8 publish their notes only inside the app |
 | Reason | 13–14 (release notes), older from its help centre | to read (TASK-1205) |
 | Ardour (free, open source) | every release (ardour.org/news) | to read (TASK-1206) |
 | Cakewalk / Sonar | Cakewalk by BandLab 2017–2024, Sonar 2024 on | to read (TASK-1207) |
@@ -18486,7 +18486,7 @@ Phase M14.5 holds the first study (2026-11-12/14: Live 10–13 beta, REAPER 7.0�
   - `@audio.asio`.
 - [x] **TASK-1202** — **The study: Bitwig Studio 1.0–6.1.** ✅ **Done 2026-11-30:** every version read; its gaps are TASK-1231–1245, its additions to planned tasks TASK-1230, its ~90 lessons TASK-1249; the evidence in `private/session-2026-11-30/changelogs/bitwig.md`. Every version's features and fixes read and checked, its gaps and lessons tasks below, `private/session-2026-11-30/changelogs/bitwig.md` written. ▶ Started 2026-11-30 with 6.0 (about 50 entries checked; about half built or planned, such as patterns with *make unique*, the paint, slice and audition tools, step input TASK-813, release velocity, scenes and follow actions, the song's key TASK-807, the solo fix TASK-802).
 - [ ] **TASK-1203** — **The study: Cubase 11–16**, and 10 and older from Steinberg's version-history PDFs. Same method. ▶ **11–16 done 2026-11-30:** gaps TASK-1251–1256, additions TASK-1250, lessons TASK-1259 (with ⚠ the 2 GiB save trap); evidence `private/session-2026-11-30/changelogs/cubase.md`. Left: 10 and older.
-- [ ] **TASK-1204** — **The study: Studio One 1–7 and Fender Studio Pro 8.** Same method.
+- [ ] **TASK-1204** — **The study: Studio One 1–7 and Fender Studio Pro 8.** Same method. ▶ **4 done 2026-11-30** (TASK-1260–1269). The rest keep their notes inside the app (*Help ▸ View Release Notes*), not online; read them from the app or the manuals' *what's new* chapters.
 - [ ] **TASK-1205** — **The study: Reason** (every release with notes). Same method.
 - [ ] **TASK-1206** — **The study: Ardour, every release** (free and open source; GPL code is never read for its code, only its release notes for behaviours). Same method.
 - [ ] **TASK-1207** — **The study: Cakewalk by BandLab and Sonar.** Same method.
@@ -18629,7 +18629,7 @@ Phase M14.5 holds the first study (2026-11-12/14: Live 10–13 beta, REAPER 7.0�
   Verify: `@devices.copy-to-layers`, `@devices.learn-makeup`. S.
 - [ ] **TASK-1244** — **Several projects open at once,** one tab each, with tracks, clips and devices copied between them (TASK-839's track import is the reader).
   Verify: a track copied between two open projects renders bit-identical; `@project.tabs`. M.
-- [ ] **TASK-1245** — **Small ones from Bitwig,** each its own commit:
+- [ ] **TASK-1245** — *(▶ also TASK-1260: pad triggers quantized live.)* **Small ones from Bitwig,** each its own commit:
   - **Recording:** input quantize (notes quantized as recorded, by a setting); a MIDI file with a tempo map asks whether to take its tempo.
   - **The performance popover (TASK-638):** a scheduling-jitter reading.
   - **Display:** tune parameters show the note they tune to; a tempo lane with a visible range; clip names that say where a clip is (scene, bar); a light shade on each loop pass; track names on two lines.
@@ -18786,7 +18786,59 @@ Phase M14.5 holds the first study (2026-11-12/14: Live 10–13 beta, REAPER 7.0�
 
   Verify: one test per lesson that isn't already prevented, watched failing first; the Done block lists each verdict.
 
-*(The gap and lesson tasks found by TASK-1204–1212 are added below as each study finishes, from TASK-1260 on.)*
+### From Studio One 4 (TASK-1204; evidence `private/session-2026-11-30/changelogs/studio-one.md`)
+
+- [ ] **TASK-1260** — **Studio One's additions to tasks already planned** (each target carries a pointer here):
+  - **TASK-819:** mix groups with attributes (volume, pan, mute and solo, inserts, sends), groups nested inside groups, a key to suspend one or all, the group's name on its channels.
+  - **TASK-823:** note repeat while a pad is held, at a rate.
+  - **TASK-1245:** pad triggers quantized to the grid when played live.
+  - **TASK-837:** ALAC and AAC export, MP3 at a variable bit rate, a mono mixdown option.
+- [ ] **TASK-1261** — **Small ones from Studio One,** each its own commit:
+  - **Locks:** a clip locked in time or against edits, beside the track lock.
+  - **Note actions:** mirror, thin out, fill at the grid, distribute evenly, apply a scale, repeat to the clip's end.
+  - **Navigation:** markers 1–9 recalled by keys.
+  - **Arrangement:** *remove gaps* between selected events.
+  - **Rendering:** a rendered click carries the tempo map.
+  - **Routing:** a sidechain's targets picked from its source.
+  - **The instrument list:** *disable all* and *remove unused*.
+
+  Verify: one test each; `@editors.note-actions`, `@arrange.event-lock`. S each.
+- [ ] **TASK-1262** — **Sampling live.** The sampler records from any input, send, track output or another instrument, and slices as it records by a gate (threshold, hold) or by onsets; each slice lands on its own key or pad. Retro Record's buffer can be the source.
+  Verify: a drum loop played into it lands as one slice per hit (onsets within 5 ms); `@instruments.live-sampling`. M.
+- [ ] **TASK-1269** — **Studio One's lessons, as tests** (the evidence file's *LESSON*; worked with TASK-808, 1249, 1259):
+  - **Notes:**
+    - short notes at large buffers;
+    - a bounce's first notes;
+    - note-offs on a loop's first pass;
+    - velocity 0 never played as 1;
+    - count-in notes' lengths;
+    - notes before the loop's start.
+  - **Plugin latency:**
+    - bounces not cut by it;
+    - on/off events right past 120 ms of it;
+    - track delay with ARA;
+    - no half-sample waveform offset.
+  - **Automation:**
+    - volume following the fader's dB taper;
+    - drawing backwards;
+    - a send's first point after reloading;
+    - sections moved with their automation.
+  - **Clicks:** applying mute, a tempo ramp, the drum sampler following tempo.
+  - **Tempo and metre:**
+    - *delete range* inserting no metre change;
+    - section edits respecting metre changes;
+    - transients kept when stretching;
+    - saved bend markers honoured.
+  - **Files:** REX at another rate, very short MP3s, MIDI markers in exported MIDI, AAF clip gain.
+  - **The rest:**
+    - stock instruments' sustain as a switch;
+    - groove quantize leaving velocity alone;
+    - ping-pong on very short samples;
+    - an exponential amp envelope.
+
+  Verify: one test per lesson not already prevented, watched failing first.
+
+*(The gap and lesson tasks found by TASK-1205–1212 are added below as each study finishes, from TASK-1270 on.)*
 
 - [ ] **TASK-1299** — **Phase M14.7 closeout: THE DEFINITION OF DONE, its steps each their own.**
   - [ ] **1299.1** `/simplify` — fix everything
