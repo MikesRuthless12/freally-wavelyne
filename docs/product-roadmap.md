@@ -19749,6 +19749,11 @@ Ableton's pages hold Live 8.2–8.4.2 and 9.0.1–9.7.7. Their features grew int
        - recordings by anyone else, only with a written release kept on file;
        - (asked 2026-12-01) **a cappellas and instrumentals generated separately by Google's Lyria** (his Gemini plan), mixed here so every stem is known. Allowed only after Google's terms at that date are read for this exact use (training a model that is not a generator, then giving its weights away) and recorded in `docs/legal-review.md`. The open points are the *"develop models that compete"* clause, no explicit right to distribute, and the SynthID watermark in every output. AI vocals carry their generator's artifacts, so real voices come first;
     3a. **His own material first, always** (owner, 2026-12-01: *"i would rather just do it with my own stuff that i know 100% is legal"*): the renders and his recordings lead, and everything else is an extra on top;
+    3b. **Recorded in Wavelyne itself** (owner, 2026-12-01: *"i can literally record it using Wavelyne"*):
+       - a training-session template that records his vocals dry, take by take, each on its own track (in different rooms and on different mics), so every stem is exact;
+       - processed with Wavelyne's own devices and his own library;
+       - bought effect plugins (EQ, dynamics, reverb) only after each one's licence is read and recorded. Plugins that carry sounds (sample-based instruments, their libraries) are sample packs and stay out;
+       - then rendered many ways through Wavelyne's mix and master for each platform, so one session becomes many training mixes. The stems and the mixes are exported as pairs by a command, not by hand;
     4. ⛔ **never** a purchased or streamed album, single or download, his own purchases included (asked 2026-12-01). Nor a purchased sample pack, royalty-free or not, nor the sounds bundled with another DAW (asked the same day). Their licences allow them inside his songs, not inside software or a model; the global rule *No purchased sample, ever* names models. A purchase licenses listening, not training a model that is given away. Training on recorded music is unsettled law and under suit. And a finished mix has no stems to learn from.
   - **Two modes:**
     - *Quick*, DSP only, about real time: harmonic/percussive by median filtering, repetition, the mid/side centre, a pitch-guided harmonic mask, a low band for the bass, and Wiener refinement;
@@ -19761,6 +19766,11 @@ Ableton's pages hold Live 8.2–8.4.2 and 9.0.1–9.7.7. Their features grew int
     - SDR per stem (vocals, drums, bass and other; then guitar and piano, TASK-887) on held-out renders;
     - also on a clean real-recording test set, if one is allowed;
     - the numbers go in the register and the docs, beside the published figures for the reference separators;
+    - **the benchmark against the other DAWs** (owner, 2026-12-01: *"i can completely compare mine with theirs"*):
+      - a held-out set of his own songs that are never trained on;
+      - each separated by Wavelyne and by every DAW he owns that has a separator, scored with the same SDR;
+      - their outputs are measured only, never trained on;
+      - each one's licence read for benchmarking before any number is published;
     - no claim to match them until a measurement says so.
   - **Shipped:**
     - inference in Rust on the fleet's runtime (TASK-720), offline and off the audio thread, a three-minute song inside TASK-733's budget;
