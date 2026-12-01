@@ -17659,7 +17659,7 @@ Written 2026-10-27 from `Freally Handscore/docs/handoff-merge-plan.md` (private)
   Verify: `every_parameter_is_automatable.rs` (a stock and a hosted parameter driven by a lane, heard live and in a bounce; red against today's picker); a fader ramp in Touch lands within one block of where it was heard at 0, 10 and 100 ms of PDC; Latch holds to the pass end; thinning within 0.1 dB; one undo per pass; the app leg's `@editors.automate-any`, `@editors.automation-record`
 - [ ] **TASK-802** — **A solo keeps what it sends to, and stems sum to the mix.** ⚠ Found 2026-11-12: `mixer.rs` `audible_with` looks only along the group tree and a send from an inaudible channel is zeroed, so a soloed vocal loses its reverb and delay returns; `bounce.rs` makes each stem by soloing (*"the stems sum to the mix"*): the vocal stem has no reverb and a return's stem is silent. Build: a channel fed by a soloed channel's send stays audible (only the soloed sends); a per-strip solo-safe switch; stems carry their sends into the returns, or the returns render as stems of their own (a named choice on the export bar). (REAPER 7.46–7.70.)
   Verify: a solo with a send keeps the return sounding and everything else silent; the stems' sum nulls against the mix to −90 dB with a linear master (a non-linear master chain said honestly); the app leg's `@mixer.solo-sends`, `@project.stems-sum`
-- [ ] **TASK-803** — **Freeze reachable; flatten; bounce in place and to a new track.** ⚠ Found 2026-11-12: TASK-074 is ticked and `@audioedit.freeze` listed, but nothing outside `wavelyne-audio/src/freeze.rs` uses `Freeze`/`Fingerprint`/`is_stale`, no command sets `TrackField::Frozen`, and the engine never reads `track.frozen`. Build: Freeze/Unfreeze in the header and strip menus through `bounce.rs`'s one renderer, the plugin sandboxes released, a stale freeze thawed by an edit; Flatten (the chain replaced by its audio, one undo); bounce the loop span or chosen clips of any track (audio, MIDI or a group) in place or to a new track, post-chain, the source muted and its input routing copied; group bounce; *Paste as audio*; a Freeze key beside each of TASK-638's five heaviest tracks. (Live 12.0–12.3.)
+- [ ] **TASK-803** — *(▶ M14.7 adds to this task: TASK-1270 (Reason).)* **Freeze reachable; flatten; bounce in place and to a new track.** ⚠ Found 2026-11-12: TASK-074 is ticked and `@audioedit.freeze` listed, but nothing outside `wavelyne-audio/src/freeze.rs` uses `Freeze`/`Fingerprint`/`is_stale`, no command sets `TrackField::Frozen`, and the engine never reads `track.frozen`. Build: Freeze/Unfreeze in the header and strip menus through `bounce.rs`'s one renderer, the plugin sandboxes released, a stale freeze thawed by an edit; Flatten (the chain replaced by its audio, one undo); bounce the loop span or chosen clips of any track (audio, MIDI or a group) in place or to a new track, post-chain, the source muted and its input routing copied; group bounce; *Paste as audio*; a Freeze key beside each of TASK-638's five heaviest tracks. (Live 12.0–12.3.)
   Verify: a frozen track renders bit-identical to live and its sandboxes exit; an edit thaws it; flatten undoes in one press; a group bounce equals the group's stem; the app leg's `@audioedit.freeze`, `@audioedit.bounce-in-place`, `@arrange.bounce-new-track`, `@arrange.paste-as-audio`
 - [ ] **TASK-804** — **A span of the song is one thing: time edits move everything.** ⚠ Found 2026-11-12: `wavelyne-app/src/spans.rs` (`@arrange.insert-time`, `@arrange.delete-time`) moves clips and markers only; automation, the tempo and metre maps, the Lyric Lane, take lanes, comps and Kata stamps stay behind, and a straddling clip overlaps what moves in. Build: insert, delete, **duplicate after itself** and **copy/paste** the loop span across every track (or the chosen ones): clips split at the edges with short fades (a switch), automation carried with edge points so values hold, tempo and metre marks (a switch, on), markers, lyrics, takes, comps, Kata stamps and the loop brace; one Operation, one undo, one room op. (REAPER 7.31–7.62, Live 12.3–12.4.)
   Verify: inserting 8 bars before a tempo change and a ramp puts every event 8 bars later; every automation value at t + length equals the old one at t; a delete leaves no overlap; insert then delete is the identity; a duplicated section nulls against the original; the app leg's `@arrange.time-edits`, `@arrange.duplicate-span`, `@arrange.copy-time`
@@ -17739,7 +17739,7 @@ Written 2026-10-27 from `Freally Handscore/docs/handoff-merge-plan.md` (private)
   Verify: a 4-bar 90 BPM loop dropped at 120 BPM lands exactly 4 bars with its pitch within 2 cents; tempo within 0.5 BPM and key ≥ 90 % (or marked estimated) on a synthesised corpus; a label survives a move; `@perf.doppel-scan`'s budget held; the app leg's `@explorer.tempo-key`, `@explorer.preview-in-key`, `@explorer.drop-portion`, `@explorer.collections`
 - [ ] **TASK-835** — *(▶ M14.7 adds Bitwig's findings to this task: TASK-1230.)* **Slice to pads; drums to a pattern** (TASK-174 pulled forward per TASK-800 (c)). A clip or an explorer file sliced at transients, the grid, its regions or by hand (markers editable); each slice cropped onto a pad (16, then a second bank, or the Drum Sampler past that) with tune, reverse, envelope and choke, and a MIDI clip written that replays the loop at the project tempo; *Drums to a drum track*: hits classified kick, snare, hat or other by DSP with velocities, landing as a pattern on a new Drum Machine track. One undo each; drum material only, never a finished record (PRD § 14). (FL 2025.2, Live 9–13.0b.)
   Verify: a sliced loop replays its source; classification F1 on in-house rendered kits; the app leg's `@clips.slice-to-pads`, `@clips.drums-to-midi`
-- [ ] **TASK-836** — *(▶ M14.7 adds Bitwig's findings to this task: TASK-1230.)* **Next sound-alike; SFZ and SF2 into the Multisampler.** A sounds-alike descriptor per one-shot (envelope, spectral shape, noisiness, pitch; Kick and Bass Match's features generalised): ◀ ▶ swap, back to the reference, lock and swap-all on Drum Machine pads, Sampler, Drum Sampler and Multisampler zones, one undo each. Wavelyne Multisampler opens the producer's own SFZ and SF2 (zones, ranges, loops, round robins, envelopes onto its groups; opcodes it lacks listed, never guessed; malformed files refused and fuzzed as TASK-522 does). (Live 12.0, FL 20.9–2026.)
+- [ ] **TASK-836** — *(▶ M14.7 adds to this task: TASK-1230 (Bitwig), TASK-1270 (Reason).)* **Next sound-alike; SFZ and SF2 into the Multisampler.** A sounds-alike descriptor per one-shot (envelope, spectral shape, noisiness, pitch; Kick and Bass Match's features generalised): ◀ ▶ swap, back to the reference, lock and swap-all on Drum Machine pads, Sampler, Drum Sampler and Multisampler zones, one undo each. Wavelyne Multisampler opens the producer's own SFZ and SF2 (zones, ranges, loops, round robins, envelopes onto its groups; opcodes it lacks listed, never guessed; malformed files refused and fuzzed as TASK-522 does). (Live 12.0, FL 20.9–2026.)
   Verify: variants of a kick rank above the snares on a synthesised corpus; an SFZ and an SF2 map as written; the app leg's `@instruments.similar-swap`, `@instruments.sfz-import`
 - [ ] **TASK-837** — *(▶ M14.7 adds to this task: TASK-1250 (Cubase), TASK-1260 (Studio One).)* **Export a part, each section, or tagged** (and RF64). The range: the whole song, the loop span, the chosen clips (each or as one) or each marker-to-marker section (listed with lengths and a tick per row); name tokens (section name and number, date, a counter that never overwrites, or overwrite / only new / cancel); stems normalised each or together (common gain); silence trimmed and padded; silent tracks skipped and named; **tags** from the project (title, the Ledger's artists, album, year, ISRC per destination; WAV `bext` and cue points from the markers, a tempo chunk for loops; FLAC, OGG and MP3 tags, checked by the Spec Gate); **RF64** written past 4 GiB (today refused) and RF64/BW64 read. (REAPER 7.37–7.83, FL 20, Live 12.0.)
   Verify: 4 sections give 4 files each its section's length to the sample at 44.1, 48 and 96 kHz; common-gain stems null against the normalised mix; tags read back from every format; a 4.1 GiB stream round-trips; the app leg's `@project.export-range`, `@project.export-sections`, `@project.export-tags`, `@project.export-rf64`
@@ -18448,7 +18448,7 @@ Phase M14.5 holds the first study (2026-11-12/14: Live 10–13 beta, REAPER 7.0�
 | Bitwig Studio | 1.0–6.1 (the release notes of 1.3.16, 2.5.1, 3.3.11, 4.4.10, 5.2, 6.0, 6.1) | ✅ read 2026-11-30: TASK-1230–1249 (TASK-1202) |
 | Cubase | 11–16 (Steinberg's release-notes pages); 10 and older from its version-history PDFs | ✅ 11–16 read 2026-11-30: TASK-1250–1259 (TASK-1203); 10 and older to read |
 | Studio One / Fender Studio Pro | 1–7, Studio Pro 8 (PreSonus's version-history articles, Fender's notes) | ✅ 4 read 2026-11-30 (the only one public): TASK-1260–1269; 3, 5–7 and Studio Pro 8 publish their notes only inside the app |
-| Reason | 13–14 (release notes), older from its help centre | to read (TASK-1205) |
+| Reason | 4.0.1–14.1 (Reason Studios' release-notes page; 1–3 are not on it) | ✅ read 2026-11-30: TASK-1270–1279 (TASK-1205) |
 | Ardour (free, open source) | every release (ardour.org/news) | to read (TASK-1206) |
 | Cakewalk / Sonar | Cakewalk by BandLab 2017–2024, Sonar 2024 on | to read (TASK-1207) |
 | Digital Performer | its notes ship inside the installer, so press and manuals only | to read (TASK-1208) |
@@ -18487,7 +18487,7 @@ Phase M14.5 holds the first study (2026-11-12/14: Live 10–13 beta, REAPER 7.0�
 - [x] **TASK-1202** — **The study: Bitwig Studio 1.0–6.1.** ✅ **Done 2026-11-30:** every version read; its gaps are TASK-1231–1245, its additions to planned tasks TASK-1230, its ~90 lessons TASK-1249; the evidence in `private/session-2026-11-30/changelogs/bitwig.md`. Every version's features and fixes read and checked, its gaps and lessons tasks below, `private/session-2026-11-30/changelogs/bitwig.md` written. ▶ Started 2026-11-30 with 6.0 (about 50 entries checked; about half built or planned, such as patterns with *make unique*, the paint, slice and audition tools, step input TASK-813, release velocity, scenes and follow actions, the song's key TASK-807, the solo fix TASK-802).
 - [ ] **TASK-1203** — **The study: Cubase 11–16**, and 10 and older from Steinberg's version-history PDFs. Same method. ▶ **11–16 done 2026-11-30:** gaps TASK-1251–1256, additions TASK-1250, lessons TASK-1259 (with ⚠ the 2 GiB save trap); evidence `private/session-2026-11-30/changelogs/cubase.md`. Left: 10 and older.
 - [ ] **TASK-1204** — **The study: Studio One 1–7 and Fender Studio Pro 8.** Same method. ▶ **4 done 2026-11-30** (TASK-1260–1269). The rest keep their notes inside the app (*Help ▸ View Release Notes*), not online; read them from the app or the manuals' *what's new* chapters.
-- [ ] **TASK-1205** — **The study: Reason** (every release with notes). Same method.
+- [x] **TASK-1205** — **The study: Reason** (every release with notes). Same method. ✅ **Done 2026-11-30:** 4.0.1–14.1 read (1–3 are not published); additions TASK-1270, gaps TASK-1271–1273, lessons TASK-1279; evidence `private/session-2026-11-30/changelogs/reason.md`.
 - [ ] **TASK-1206** — **The study: Ardour, every release** (free and open source; GPL code is never read for its code, only its release notes for behaviours). Same method.
 - [ ] **TASK-1207** — **The study: Cakewalk by BandLab and Sonar.** Same method.
 - [ ] **TASK-1208** — **The study: Digital Performer** (MOTU publishes no changelog online, so its manuals' *what's new* chapters and press coverage stand in, each named in the evidence file).
@@ -18598,7 +18598,7 @@ Phase M14.5 holds the first study (2026-11-12/14: Live 10–13 beta, REAPER 7.0�
 
   DSP and rules only; pitch detection is TASK-405's.
   Verify: a recorded scale played from one key comes out at the played pitch within 10 cents; a tuned multisample from five files maps each to its root; `@instruments.sampler-pitch-follow`, `@instruments.drop-build`. M.
-- [ ] **TASK-1240** — **Plugin hosting, to the best of the field.**
+- [ ] **TASK-1240** — *(▶ also TASK-1270: parameter groups from VST3 units.)* **Plugin hosting, to the best of the field.**
   - Changes made in a plugin's own window are **undo steps**; after a crash, the plugin's last state comes back from them.
   - **A plugin window is told its monitor's scale** (VST3's content-scale interface, CLAP `gui.set_scale`), when opened and when moved between monitors. Neither is used today, so high-DPI windows can open the wrong size.
   - Sandboxes grouped by maker or by plugin, beside one per instance (memory, and one maker's plugins able to talk).
@@ -18627,7 +18627,7 @@ Phase M14.5 holds the first study (2026-11-12/14: Live 10–13 beta, REAPER 7.0�
   Verify: slip keeps the join seamless (sample test); a pre-fade's gain curve; `@audioedit.slip`, `@audioedit.prefade`, `@editors.scale-time`, `@arrange.sections-list`. S each.
 - [ ] **TASK-1243** — **Copy to every layer; matched levels.** Right-click a parameter in a rack, a kit or a layered instrument: copy its value, or one of its modulations, to the same device in every layer. A compressor learns its make-up gain by listening.
   Verify: `@devices.copy-to-layers`, `@devices.learn-makeup`. S.
-- [ ] **TASK-1244** — **Several projects open at once,** one tab each, with tracks, clips and devices copied between them (TASK-839's track import is the reader).
+- [ ] **TASK-1244** — *(▶ also TASK-1270: a device's samples travel with it.)* **Several projects open at once,** one tab each, with tracks, clips and devices copied between them (TASK-839's track import is the reader).
   Verify: a track copied between two open projects renders bit-identical; `@project.tabs`. M.
 - [ ] **TASK-1245** — *(▶ also TASK-1260: pad triggers quantized live.)* **Small ones from Bitwig,** each its own commit:
   - **Recording:** input quantize (notes quantized as recorded, by a setting); a MIDI file with a tempo map asks whether to take its tempo.
@@ -18838,7 +18838,106 @@ Phase M14.5 holds the first study (2026-11-12/14: Live 10–13 beta, REAPER 7.0�
 
   Verify: one test per lesson not already prevented, watched failing first.
 
-*(The gap and lesson tasks found by TASK-1205–1212 are added below as each study finishes, from TASK-1270 on.)*
+### From Reason (TASK-1205; evidence `private/session-2026-11-30/changelogs/reason.md`)
+
+- [ ] **TASK-1270** — **Reason's additions to tasks already planned** (each target carries a pointer here):
+  - **TASK-185:** Link's start and stop shared with its peers, a setting; MIDI clock sent to several outputs at once; no offset when the peer is a Windows machine; a new project never starts playing because Link is on.
+  - **TASK-803:** a track bounced to a new track keeps the source's fader, pan, sends and the inserts after the bounce point, so a heavy instrument is printed and the mix goes on.
+  - **TASK-836:** a SoundFont browsed like a folder: its presets and samples each listed, tagged and loaded alone.
+  - **TASK-1240:** a VST3's parameter groups (its *units*) used in the automation menu and in MIDI learn's list. Today `vst3.rs` sets `unitId` to 0.
+  - **TASK-1244:** a sample-based device copied into another project brings its own samples, never a same-named one.
+- [ ] **TASK-1271** — **The explorer's index never downloads a cloud file.**
+  - A file in a OneDrive, Dropbox or Google Drive folder that is only a placeholder on this PC is listed but never read (no tempo, length or peaks), because reading it downloads it. ⚠ **Found:** `wavelyne-explorer` reads no cloud attribute today (`RECALL_ON_DATA_ACCESS`, `RECALL_ON_OPEN`, `OFFLINE`); `peaks.rs` refuses network paths, but a placeholder's path is an ordinary local one.
+  - Cloud folders left out of the index by default; any folder left out in Settings.
+  - An unplugged drive or an unreachable share never stalls the index or quitting. A drive plugged back in is matched by size and time, not read again whole.
+  - The index shows its progress, and one location can be rescanned on its own.
+
+  Verify: a test file carrying the placeholder attributes is listed and never opened; an unreachable share ends its part of the scan within a second; `@explorer.cloud-placeholders`, `@explorer.index-exclude`. S–M.
+- [ ] **TASK-1272** — **The engine on hybrid processors and many cores.**
+  - The process opts out of Windows' power throttling, so a minimised or hidden Wavelyne is never slowed or moved to efficiency cores. Nothing does this today (no `SetProcessInformation` or `SetThreadInformation`); the MMCSS *Pro Audio* class stays as it is (`wasapi.rs`, `pool.rs`).
+  - A setting caps how many worker threads the engine uses, leaving the rest for other programs.
+  - Past 64 logical processors (Windows' processor groups), the pool counts and uses them all, with TASK-1259's *scaling to 128 threads*.
+
+  Verify: the busiest song plays a minute with the window minimised and no late block, on the owner's hybrid CPU (a bench); the cap holds the pool to its number; the processor count read across groups; `@perf.hybrid`. S–M.
+- [ ] **TASK-1273** — **Small ones from Reason,** each its own commit:
+  - **Looped clips:** one pass made a clip of its own; a looped clip cut into its passes; a plain clip laid over a looped one plays instead for its span.
+  - **The roll:**
+    - *velocity ramp*: the chosen notes' velocities in a straight line from the first to the last;
+    - a note moved by the arrow keys is heard, as a click on it already is;
+    - Shift-double-click chooses a note and every note after it in the clip;
+    - the keyboard lights the keys played on a MIDI keyboard and the chosen notes' pitches (check first: nothing in `pianoroll/` was found that does it).
+  - **Snap:** relative (a moved event keeps its distance from the grid) or absolute (its start lands on the grid); a setting, and a modifier for the other.
+  - **The device list:**
+    - favourite and hidden devices and plugins;
+    - filtered by the plugin's own category (VST3 subcategories, CLAP features) and by format;
+    - a plugin installed as both CLAP and VST3 listed once, the preferred format a setting, the other behind a *duplicates* filter.
+  - **Presets:** while browsing, a click loads a preset to be heard; *Revert* goes back to the one loaded before browsing.
+  - **Plugins:** *try every blocked plugin again* in one command, beside each one's *Try again*.
+  - **The inspector:** a position or length finer than the display shows is marked, so two values that look the same are never taken as the same.
+
+  Verify: one test each; `@clips.loop-passes`, `@editors.velocity-ramp`, `@arrange.snap-relative`, `@devices.list-filters`, `@devices.preset-browse`. S each.
+- [ ] **TASK-1279** — **Reason's lessons, as tests** (the evidence file's *LESSON*; worked with TASK-808, 1249, 1259, 1269):
+  - **Latency and the engine:**
+    - compensation after an instrument inside a rack, on mono tracks, when exporting at another rate, and for recording;
+    - a device that is off reports the delay it really adds;
+    - nothing plays a block early or late;
+    - a quiet plugin is woken for its tail, never cut by silence detection;
+    - a hard-panned effect never touches another channel's audio;
+    - a sample-rate change never leaves the engine silent.
+  - **Renders:**
+    - an effect with memory renders the same at an export's start as playback does there;
+    - the mixer's EQ, filter and input gain hold their values from a render's first sample;
+    - switching an effect on or off never hiccups.
+  - **The devices:**
+    - every built-in device right at 44.1 to 192 kHz and after a rate change;
+    - every feedback path dies away;
+    - pitched samples keep their highs;
+    - loading a preset never sounds a burst from the last one's state.
+  - **Notes:**
+    - several MIDI channels recorded onto one track paired by channel and pitch, with no notes cut short and no added latency;
+    - notes sharing a start or an end keep one order;
+    - very short notes doubled on two tracks never phase;
+    - a take's pitch bend and mod wheel are one undo step;
+    - a velocity raised past 127 stays 127, never wrapping to 0;
+    - a chance of 0 never plays;
+    - a sustain held into a VST3's offline bounce stays held;
+    - stopping silences every plugin's notes;
+    - the first note plays after a start and after a jump;
+    - a MIDI file's duplicate notes are filtered on import;
+    - a `.mid` dragged out of a plugin's window lands on the track and bar it is dropped on;
+    - a note heard while editing sounds at once, and long enough;
+    - *chop to* a division ignores a coarser snap;
+    - `120.5` typed as the tempo gives 120.5.
+  - **Files and projects:**
+    - a project saved on Windows opens on macOS and Linux, names with a slash included;
+    - a damaged audio file never hangs opening or quitting;
+    - a project with thousands of devices opens;
+    - a file at another sample rate, imported unstretched, plays at its own pitch;
+    - a recording takes the project's tempo as its own;
+    - recording into a project on a network or external drive works, or says why before it starts;
+    - a disk filling while recording stops cleanly and keeps what was written;
+    - free-space checks never stall the interface;
+    - a sample without a root note maps to C3 (MIDI 60);
+    - joining two crossfaded clips keeps the crossfade and leaves the track's effects out;
+    - a corrupt or unreachable favourites list, setting file or content folder never stops Wavelyne starting;
+    - a project of thousands of samples never runs out of file handles (macOS allows 256 by default).
+  - **Plugins:**
+    - text typed into a plugin's window reaches the plugin, not Wavelyne's shortcuts;
+    - a shell plugin with hundreds of classes is scanned within the per-file timeout (`scan.rs`: 15 s), each class listed;
+    - *skip* during a scan skips one plugin, not the rest;
+    - removing a plugin's last instance unloads it cleanly;
+    - a plugin window moved to a monitor of another scale never goes black (with TASK-1240).
+  - **The interface:**
+    - an 8 kHz gaming mouse never slows it (pointer events handled once a frame);
+    - zooming never makes audio or a waveform vanish;
+    - on-disk caches of peaks and pictures have a size limit;
+    - panel and splitter sizes are remembered;
+    - extreme numbers typed into position and tempo fields never hang;
+    - editing while recording never crashes.
+
+  Verify: one test per lesson not already prevented, watched failing first; the Done block lists each verdict.
+
+*(The gap and lesson tasks found by TASK-1206–1212 are added below as each study finishes, from TASK-1280 on.)*
 
 - [ ] **TASK-1299** — **Phase M14.7 closeout: THE DEFINITION OF DONE, its steps each their own.**
   - [ ] **1299.1** `/simplify` — fix everything
@@ -19631,7 +19730,7 @@ It also reads back: a project summary, the tracks and devices with their control
 - [ ] **TASK-183** — MCU / Mackie control-surface support.
 - [ ] **TASK-184** — MPE input.
   ▶ **Pulled forward to Phase M14.5, as TASK-824** (the owner's answer of 2026-11-14 to TASK-800 (c)/(o)). Ticked when that task is.
-- [ ] **TASK-185** — *(▶ M14.7 adds Bitwig's findings to this task: TASK-1230.)* MIDI clock and MTC in and out.
+- [ ] **TASK-185** — *(▶ M14.7 adds to this task: TASK-1230 (Bitwig), TASK-1270 (Reason).)* MIDI clock and MTC in and out.
 
 ## `v1.8.0` — Build N8: the long tail
 
