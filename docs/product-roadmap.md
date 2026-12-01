@@ -3,15 +3,55 @@
 **Date:** 2026-08-24
 **Product:** Freally Ronin — a free, cross-platform (Windows/macOS/Linux) DAW with native peer-to-peer collaboration · Mike Weaver
 **Baseline:** nothing exists yet. Phase 0 creates the repository.
-**Licence:** Proprietary, All Rights Reserved · **Price:** free, permanently · **AI:** none, by charter
+**Licence:** Proprietary, All Rights Reserved **until after `v1.0.0`; then GPL-3.0, open source** (owner, 2026-11-30: *⛔⛔⛔ THE OWNER'S DIRECTION OF 2026-11-30* below) · **Price:** free, permanently, never an ad · **AI:** none, by charter, but the MCP server (Build N0) and the in-house models (THE FLAGSHIP STANDARD)
 **Current phase (2026-11-10):** ▶ **PART M — THE MERGE, Phase M11: the flagship standard and the low-end pair** (`v0.17.0`) is next, on a new branch from `merge/m7-mixsir`, with TASK-600's questions first. **Phases M7 to M10 closed together 2026-11-10** under one closeout (TASK-488; the owner, 2026-11-04: *"do all of these waves together"*): `c8db7456` on `merge/m7-mixsir`, tag `v0.16.0`, both pushed; no `v0.13.0`–`v0.15.0` tags. 488.6, the per-machine install, was done on his word the same evening, and the site was published on his word, with no downloads. ⛔ **Open for the owner:** TASK-437L, his judgment of the layout pass, put off on 2026-11-09 with the release window's probe; then TASK-437M. **Phases M5 (Lessons) and M6 (The studio's own) closed together 2026-11-04** under one closeout (TASK-425; owner, 2026-11-04): `fc71ba35` on `merge/m5-lessons`, tag `v0.12.0` (no `v0.11.0`), both pushed; the site published with no downloads; 425.6, the per-machine install, done on his word the same evening. ⛔ **TASK-424 is open, for the owner:** the busiest studio's audio-thread line (PRD § 7, 25 % of a block) reads about 100–112 %, and every remedy left changes the sound (`Live-To-Do.md`'s first decision). **Phase M4 closed 2026-11-03** (`c74d0f13`, tag `v0.10.0`, the site published with no downloads; installed per-machine the same day). Phase M3 closed 2026-10-31 (`23974cdf`, tag `v0.9.0`, installed per-machine). Phase M2 closed 2026-10-30 (`a643513c`, tag `v0.8.0`; its 369.6, the per-machine install, waits for the owner's UAC). M1 closed 2026-10-28 (`161ed87`, `v0.7.0`). TASK-370's questions are answered; TASK-387A carries MIDI Master's preset carrier. ⛔ The testing: the `coverage.json` app leg is built in Phase MR and run at `v1.0.0`, `v2.0.0` and `v3.0.0`; every closeout adds its features to `coverage.json` (*THE WEBKIT LEG › Freally Wavelyne: three times*). Read *⛔⛔⛔ THE MERGE* below first.
 
-> ⛔ **This file and every other mission-critical planning document are private,
-> and they stay private by `.gitignore` rather than by anybody remembering.**
-> See *The private-documents rule* below for the exact patterns. ⚠ A consequence
-> that has cost Freally MIDI Master time already: `git commit` on a change to an
-> ignored file reports *"nothing to commit"*, and **that reads as "already
-> committed" and means the opposite.**
+> ⛔ **Superseded 2026-11-30: this file and every planning document are committed
+> and pushed to this (private) repository** (the owner's global rule, after the
+> docs kept only on his PC were lost on 2026-11-26: *"i don't want to lose
+> roadmaps like this or anything else for my apps/projects ever again"*). Where
+> `.gitignore` still lists them, they are tracked with `git add -f`, and the docs
+> site still publishes none of them (Freally Bugs' `publish.py` `private()`). ⚠ A
+> consequence that has cost Freally MIDI Master time already: `git commit` on a
+> change to an ignored, *untracked* file reports *"nothing to commit"*, and **that
+> reads as "already committed" and means the opposite** — `git add -f` it.
+
+---
+
+## ⛔⛔⛔ THE OWNER'S DIRECTION OF 2026-11-30 — free forever, the best DAW there is, GPL-3.0 after `v1.0.0` (read with THE MERGE; above everything else below)
+
+Given in the `Havoc Software` session on 2026-11-30, the night the folder came back from the snapshot. His words:
+
+- *"i just want my app to completely CRUSH every other paid/free DAW that there will EVER be, and i will keep updating it as long as i live"*
+- *"i also want the quality to be as good as all the "BEST COMMERCIAL" DAWs/apps that there are currently feature-wise and quality wise from v1.0.0 forward, with the best quality/bang for the buck (even though mine will ALWAYS BE free"*
+- *"i want my app to be fully functional starting with v1.0.0 and be the best FREE MIT/Apache 2.0 and ALWAYS NO AD DAW there will ever be from even tonight forward, i just don't want to change my license until after i get to v1.0.0, even if i have to push the deadline waaaayyyy back"*
+- *"never clones of even code/likeness and always, ALWAYS, ALLLWAYS, being fully 100% mine, not even trying to EVER commit copyright issues with any of my apps, i am not trying to even steal ideas"*
+- *"i want to ensure that i change the license to mine to GPL even if i need to for using the Steinberg for free, i am not even literally EVER going to sell Osillate"*, on ASIO: *"(because i AM SURE) that it is the best driver for recording"*.
+- *"no AI … (Only MCP that you will build and will be the "AI" that is still free for my end users to use"*. Asked the same night, he kept the in-house models: *"Keep the in-house models"*.
+
+| # | Decided (owner, 2026-11-30) |
+|---|---|
+| 1 | **Free forever, never an ad, never sold.** Charter rule 1 stands for good. No ad, sponsorship slot or paid tier is ever built. |
+| 2 | **The licence is unchanged until after `v1.0.0`** (proprietary, All Rights Reserved, free). **Then Wavelyne becomes open source under GPL-3.0**: the ASIO SDK's open licence is GPLv3, and he chose ASIO. A task does not change the licence before then. |
+| 3 | **`v1.0.0`'s bar is the best commercial DAWs**: their features, quality and efficiency, met or beaten in Wavelyne's own way. **The date moves, never the bar.** |
+| 4 | **No AI but two:** the MCP server (Build N0, TASK-1101–1109) and the in-house models (THE FLAGSHIP STANDARD, rule 2 narrowed on 2026-10-31). Nothing else changes in rule 2. |
+| 5 | **Never a clone.** The clean-room rule (THE FLAGSHIP STANDARD, 1) covers every feature, not only the devices. What may match another DAW is a behaviour, learned from its public changelog or manual. Never its code, its names for views, modes or devices, its art, its text or its look. |
+| 6 | **Every DAW's changelog, start to finish, read against Wavelyne:** **Phase M14.7.** Every gap in features, and every bug another DAW fixed that Wavelyne could have too, becomes a task, checked against the whole of Wavelyne's code. |
+
+**The facts behind 2, checked 2026-11-30:**
+- **VST3:** the VST 3 SDK has been **MIT** since VST 3.8 (Steinberg, October 2025). Its GPLv3 and proprietary licences are no longer offered, so VST3 hosting needs no GPL.
+- **ASIO:** the ASIO SDK has had **two licences since 2025-10-15**:
+  - Steinberg's own: no fee, signed with Steinberg, closed source allowed;
+  - **GPLv3**, which requires the whole program to be GPL-3.0.
+
+  That is why *"There is NO MIT/Apache route to ASIO"* (below) is still true: GPL-3.0 is the open route. Before the licence switch, a `v1.0.0` that ships ASIO uses Steinberg's own ASIO licence (his signature); after it, the GPLv3 option. TASK-1201 builds it.
+- ⚠ **No licence can forbid ads or selling.** GPL-3.0 keeps every fork open source, but a fork may still be sold or carry ads under another name. **The name** is what a fork cannot take, if he registers *Freally* and *Wavelyne* as trademarks (his IP lawyer). His own build stays free and ad-free forever.
+- **Charter rule 4 gains one exception at the switch:** the ASIO SDK under GPLv3. Every other dependency stays permissive.
+
+**The other DAWs' changelogs: what may be kept, and where** (his condition: *"i will only allow it to even be on my desktop, is if it is fully stated in my roadmap what i am doing"*):
+- **The official sources** are listed in `DAW Changelogs - Official Sources.txt`, on his Desktop and in the `Havoc Software` root (not a repository). They are the vendors' own pages and files.
+- **His own saved copies** of those changelogs live **only on his Desktop**. They are never put in this repository or any other, never pushed to GitHub, never published on a site, and never quoted into a doc, a commit or code. They are read only to compare against Wavelyne.
+- **Claude reads the official pages and never copies their text.** The study's findings are written in our own words, as behaviours and as tasks: `private/session-2026-11-30/changelogs/` and Phase M14.7.
 
 ---
 
@@ -468,6 +508,12 @@ that was called off.
 > ⛔⛔⛔ **Reversed by the merge (owner, 2026-10-27) — see *⛔⛔⛔ THE MERGE* at the top of this file.** Rule 1 (*free, permanently*) stands again (164 (3, 8)). The charter's out-of-scope *notation* is reversed (159): Handscore's sheets come in. ⛔ **The *no generators* rule is NOT reversed:** the owner declined it (2026-10-27/28, TASK-300). No generator is built into Wavelyne, and the bundled MIDI Master is its generator. Rules 2–6 are unchanged. Kept as the record; re-read against TASK-300's answers in TASK-304 (2026-10-28).
 
 > ⛔⛔ **Rule 2 narrowed (owner, 2026-10-31) — see *⛔⛔ THE FLAGSHIP STANDARD* at the top of this file.** Machine learning is allowed only for the features `build-prompts-guide.md` § F-47 lists, and only when the model is made here: designed and trained from scratch in this project, on data this project renders, run offline. *"allow ML if you can create it only, not using another ML."* Everything else in rule 2 stands, and `scripts/check-denylist.mjs` still fails on any other ML crate or model file.
+
+> ⛔⛔ **Rule 4 amended, and the licence's future set (owner, 2026-11-30) — see *⛔⛔⛔ THE OWNER'S DIRECTION OF 2026-11-30* at the top of this file.**
+> - The product stays proprietary and All Rights Reserved **until after `v1.0.0`**, then becomes **GPL-3.0**.
+> - At that switch, rule 4 allows **one** GPL dependency: **the ASIO SDK under GPLv3** (TASK-1201). Before it, a build that ships ASIO uses Steinberg's own ASIO licence.
+> - Every other dependency stays permissive, and `cargo deny` keeps failing on any other GPL or LGPL crate.
+> - Rule 1 stands for good: never an ad, never sold.
 
 A task that cannot be done without breaking one of these is not a task; it is a
 decision to bring back to the owner.
@@ -7210,6 +7256,8 @@ conversion acts **on a clip**, so patterns and clip landing come first. See
   - ⛔ **The measured round trip still governs.** `latency::report` prefers a
     measurement over any driver's claim — unchanged, and it is what proves this
     task rather than a spec sheet.
+
+  ⛔⛔ **Changed 2026-11-30: ASIO is now planned (TASK-1201).** The owner chose ASIO and GPL-3.0 for it (*⛔⛔⛔ THE OWNER'S DIRECTION OF 2026-11-30*). Since 2025-10-15 the ASIO SDK has had two licences: Steinberg's own (no fee, closed source allowed) and GPLv3. Before the licence switch, after `v1.0.0`, Wavelyne ships ASIO under Steinberg's own licence (his signature); after it, under GPLv3. Everything below stays true as the reason there is still no MIT/Apache route. The ASIO4ALL wording rule stands until TASK-1201 ships.
 
   ⛔ **There is NO MIT/Apache route to ASIO, and the reason is structural —
   do not go looking for one.** Every cross-platform wrapper is permissively
@@ -18368,6 +18416,102 @@ The owner, 2026-11-14, a list of 22 ideas (*"go through the ideas below and add 
   - [ ] **897.9** `release:local`, kept off GitHub
   - [ ] **897.10** `target:clean`
   - [ ] **897.11** close on paper (the site on the owner's word)
+
+---
+
+## Phase M14.7: Every DAW's changelog, start to finish — every gap and every lesson  ·  rung `v0.20.7`
+
+**Why it exists:** the owner, 2026-11-30 (*⛔⛔⛔ THE OWNER'S DIRECTION OF 2026-11-30*):
+- He asked for every fully featured DAW's complete changelog, paid or free, *"from the beginning of the app to the end of the app"*, compared with every Wavelyne feature, built or not yet built.
+- *"just ensure that the roadmap has all the features that i don't have or any bug fixes that i will need (you can even look through every ounce of code … and compare my full code to their full changelogs"*
+- *"just compare and fix bugs of my already exsiting ideas/tasks/future tasks"*
+- *"start just the roadmap for right now and the build-prompts-guide and change it as you see fit"*
+
+Phase M14.5 holds the first study (2026-11-12/14: Live 10–13 beta, REAPER 7.0–7.85, FL 20–26.1, Logic 10.0–13.0, Pro Tools 12.5–2026.11). This phase reads **everything else**, plus every version's **fixes** as lessons for Wavelyne's own code.
+
+**⛔ How it is done:**
+- **Read from the official pages only** (`DAW Changelogs - Official Sources.txt`). Never copied: no vendor text in this repository, a commit, code or the site. The owner's own saved copies stay on his Desktop (*THE OWNER'S DIRECTION*, *what may be kept*).
+- **Clean-room:** a task names a behaviour in our words, never another DAW's names for its views, modes or devices. Never its code, art or look.
+- **Each idea is checked** against `coverage.json`, the PRD, PART M, M14.5, M14.6, MB, MR, Part II and **the code**:
+  - built → dropped;
+  - built with a defect → a defect task, red first;
+  - planned → a line added to that task, if the reference adds something;
+  - missing → a task here;
+  - out of charter (outside AI, a cloud, a subscription, a generator other than MIDI Master's, scripting) → the rejection list.
+- **Each version's fixes** are read as **lessons**: a fix another DAW needed points at a place Wavelyne can break the same way (solo with routing, a plugin's latency changing while playing, a malformed MIDI file, a cancelled render leaving a file). Each lesson is checked in Wavelyne's code; a real one becomes a hardening task with a test watched failing first.
+- **The evidence:** each DAW's findings, kept ideas and rejections in `private/session-2026-11-30/changelogs/<daw>.md`, in our own words, committed and pushed as each DAW is finished.
+
+**What was read** (filled in as each DAW is finished):
+
+| DAW | Versions read | Status |
+|---|---|---|
+| Bitwig Studio | 1.0–6.1 (the release notes of 1.3.16, 2.5.1, 3.3.11, 4.4.10, 5.2, 6.0, 6.1) | in progress (TASK-1202) |
+| Cubase | 11–16 (Steinberg's release-notes pages); 10 and older from its version-history PDFs | to read (TASK-1203) |
+| Studio One / Fender Studio Pro | 1–7, Studio Pro 8 (PreSonus's version-history articles, Fender's notes) | to read (TASK-1204) |
+| Reason | 13–14 (release notes), older from its help centre | to read (TASK-1205) |
+| Ardour (free, open source) | every release (ardour.org/news) | to read (TASK-1206) |
+| Cakewalk / Sonar | Cakewalk by BandLab 2017–2024, Sonar 2024 on | to read (TASK-1207) |
+| Digital Performer | its notes ship inside the installer, so press and manuals only | to read (TASK-1208) |
+| REAPER | 0.20–6.x and 7.86 (`whatsnew.txt`); 7.0–7.85 were M14.5's | to read (TASK-1209) |
+| Ableton Live | 8 and 9; 10–13 beta were M14.5's | to read (TASK-1210) |
+| Pro Tools | 12.0–12.4 (M14.5 read 12.5 on) | to read (TASK-1211) |
+| FL Studio, Logic Pro | the fixes of the versions M14.5 read, as lessons; FL before 20 and Logic before 10 have no official log online | to read (TASK-1212) |
+
+**Goal:** by `v1.0.0`, nothing a producer reaches for in any of these DAWs is missing in Wavelyne or done worse, and no bug they fixed is waiting in Wavelyne's code. All of it built Wavelyne's way: clean-room, free, offline, no outside AI, no scripting language, MIDI Master still the only generator.
+
+**Demoable outcome:** the M14.7 table above complete; every kept idea a task below with its *Verify*; every lesson either a hardening task with a test watched failing first, or written off with the line of Wavelyne's code that already prevents it.
+
+**Phase prompt:**
+> "Read *⛔⛔⛔ THE OWNER'S DIRECTION OF 2026-11-30*, then Phase M14.5 and this phase, and `private/session-2026-11-30/changelogs/`. Finish the studies still marked *to read* (TASK-1202–1212) before building; then fix the defects and lessons first, red first; then the gaps in order; finish with the closeout — every step its own."
+
+- [ ] **TASK-1200** — **Phase M14.7 planned** (2026-11-30): the method above, the sources file, and the owner's rule for his own copies (Desktop only, never in a repository) written down. ✅ The roadmap part done 2026-11-30. Left: the owner's questions this phase raises, asked before its building starts. At least two:
+  - **(a)** ASIO before or after the licence switch (TASK-1201);
+  - **(b)** M14.7 alone or paired with M14.5/M14.6 under one closeout ([[phases-share-closeouts]]).
+- [ ] **TASK-1201** — **ASIO, Windows' recording driver** (owner, 2026-11-30: *"i AM SURE"*):
+  - **How:** `cpal`'s ASIO backend (`asio-sys`, Apache-2.0). It builds against Steinberg's ASIO SDK, fetched by the build (`CPAL_ASIO_DIR`) and **never committed**. Its LLVM/`bindgen` toolchain goes in `xtask doctor`'s list.
+  - **What the producer gets:** the driver picker with ASIO beside WASAPI; buffer size and sample rate from the driver; the driver's own control panel from Settings; every input and output channel by its driver name.
+  - **Recording:** the measured round trip still governs (`latency::report`).
+  - **The licence:**
+    - before the switch: **Steinberg's own ASIO licence**, the owner's signature, no fee, before the first build that ships it;
+    - after the switch: **GPLv3**.
+    - `cargo deny` and `check-denylist.mjs` allow the SDK and nothing else.
+    - The docs' ASIO4ALL sentence (*There is NO MIT/Apache route to ASIO*, above) is rewritten when this ships.
+  - ⚠ **Needs the owner:** an ASIO interface on his machine for the real-device check, and the licence signature.
+
+  Verify:
+  - the dummy backend's test still covers the engine;
+  - an ASIO device listed, opened, recorded and played at a 64-sample buffer on the owner's interface (a `Live-To-Do.md` row, *needs you*);
+  - a recorded click onset within 1 ms of the beat after the measured offset;
+  - `cargo deny` fails a planted GPL crate and passes the SDK;
+  - `@audio.asio`.
+- [ ] **TASK-1202** — **The study: Bitwig Studio 1.0–6.1.** Every version's features and fixes read and checked, its gaps and lessons tasks below, `private/session-2026-11-30/changelogs/bitwig.md` written. ▶ Started 2026-11-30 with 6.0 (about 50 entries checked; about half built or planned, such as patterns with *make unique*, the paint, slice and audition tools, step input TASK-813, release velocity, scenes and follow actions, the song's key TASK-807, the solo fix TASK-802).
+- [ ] **TASK-1203** — **The study: Cubase 11–16**, and 10 and older from Steinberg's version-history PDFs. Same method.
+- [ ] **TASK-1204** — **The study: Studio One 1–7 and Fender Studio Pro 8.** Same method.
+- [ ] **TASK-1205** — **The study: Reason** (every release with notes). Same method.
+- [ ] **TASK-1206** — **The study: Ardour, every release** (free and open source; GPL code is never read for its code, only its release notes for behaviours). Same method.
+- [ ] **TASK-1207** — **The study: Cakewalk by BandLab and Sonar.** Same method.
+- [ ] **TASK-1208** — **The study: Digital Performer** (MOTU publishes no changelog online, so its manuals' *what's new* chapters and press coverage stand in, each named in the evidence file).
+- [ ] **TASK-1209** — **The study: REAPER 0.20–6.x and 7.86.** The longest log of all, about 860 versions; read in slices, each slice's findings committed as it is done.
+- [ ] **TASK-1210** — **The study: Ableton Live 8 and 9.** Same method.
+- [ ] **TASK-1211** — **The study: Pro Tools 12.0–12.4**, and what Avid still publishes of 11 and older. Same method.
+- [ ] **TASK-1212** — **The lessons in what M14.5 read:** the *fixes* of Live 10–13 beta, REAPER 7.x, FL 20–26, Logic 10–13 and Pro Tools 12.5–2026.11. M14.5 took their features, not their fixes. Same method.
+- [ ] **TASK-1220** — **THE CODE READ AGAINST THE FIELD.** Once TASK-1202–1212 are done, every crate and every UI area is read against the lessons they gathered, slice by slice (a crate, a module, a group of components). Each real defect fixed with a test watched failing first; each lesson ruled out names the code that prevents it. The Done block lists the slices and what each found.
+
+*(The gap and lesson tasks found by TASK-1202–1212 are added below as each study finishes, from TASK-1230 on.)*
+
+- [ ] **TASK-1299** — **Phase M14.7 closeout: THE DEFINITION OF DONE, its steps each their own.**
+  - [ ] **1299.1** `/simplify` — fix everything
+  - [ ] **1299.2** `/code-review` + `/security-review` (TASK-1201's driver code and every reader of an outside file above all) — every bug fixed with a test watched failing first
+  - [ ] **1299.3** `version:set 0.20.7` and every doc, the site; the phase's features in `coverage.json` first
+  - [ ] **1299.4** `ci:local -- --slow` green, gate by gate
+  - [ ] **1299.5** `ci:linux` green, gate by gate
+  - [ ] **1299.5a** **the phase's features added to `e2e/app/coverage.json`**, `check-app-coverage.mjs` green; the leg itself **SKIPPED until Phase MR**, and the Done block says so
+  - [ ] **1299.6** the release build installed (the owner's UAC)
+  - [ ] **1299.7** commit `Phase M14.7: Every DAW's changelog [skip ci]` and push
+  - [ ] **1299.8** tag `v0.20.7` and push it
+  - [ ] **1299.9** `release:local`, kept off GitHub
+  - [ ] **1299.10** `target:clean`
+  - [ ] **1299.11** close on paper (the site on the owner's word)
 
 ---
 
