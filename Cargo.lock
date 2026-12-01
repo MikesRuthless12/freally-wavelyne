@@ -1463,14 +1463,6 @@ dependencies = [
  "objc2-app-kit",
  "objc2-foundation",
  "objc2-quartz-core",
- "wavelyne-app",
- "wavelyne-audio",
- "wavelyne-dsp",
- "wavelyne-explorer",
- "wavelyne-fetch",
- "wavelyne-host",
- "wavelyne-ledger",
- "wavelyne-project",
  "semver",
  "serde",
  "serde_json",
@@ -1481,6 +1473,14 @@ dependencies = [
  "tauri-plugin-single-instance",
  "tauri-plugin-updater",
  "ts-rs",
+ "wavelyne-app",
+ "wavelyne-audio",
+ "wavelyne-dsp",
+ "wavelyne-explorer",
+ "wavelyne-fetch",
+ "wavelyne-host",
+ "wavelyne-ledger",
+ "wavelyne-project",
  "webkit2gtk",
  "webview2-com",
  "windows-core 0.62.2",
@@ -3229,197 +3229,6 @@ dependencies = [
  "serde_json",
  "thiserror 2.0.20",
 ]
-
-[[package]]
-name = "wavelyne-amp"
-version = "0.20.0"
-
-[[package]]
-name = "wavelyne-app"
-version = "0.20.0"
-dependencies = [
- "engine",
- "freally-extract",
- "freally-library",
- "wavelyne-audio",
- "wavelyne-dsp",
- "wavelyne-explorer",
- "wavelyne-host",
- "wavelyne-project",
- "wavelyne-score",
- "wavelyne-studio",
- "png",
- "qrcode",
- "rqrr",
- "serde",
- "serde_json",
- "sha2",
- "synth",
- "sysinfo",
- "thiserror 2.0.20",
- "ts-rs",
-]
-
-[[package]]
-name = "wavelyne-audio"
-version = "0.20.0"
-dependencies = [
- "cpal",
- "crossbeam-channel",
- "flacenc",
- "midir",
- "wavelyne-dsp",
- "wavelyne-studio",
- "rusty_mp3",
- "rusty_vorbis",
- "serde",
- "thiserror 2.0.20",
- "ts-rs",
- "windows 0.61.3",
-]
-
-[[package]]
-name = "wavelyne-drumsynth"
-version = "0.20.0"
-dependencies = [
- "libm",
- "serde",
- "sha2",
- "toml 0.8.2",
-]
-
-[[package]]
-name = "wavelyne-dsp"
-version = "0.20.0"
-dependencies = [
- "freally-library",
- "wavelyne-amp",
- "wavelyne-drumsynth",
- "wavelyne-studio",
- "wavelyne-wavetable",
- "png",
- "serde",
- "serde_json",
- "synth",
- "thiserror 2.0.20",
- "toml 0.8.2",
- "ts-rs",
-]
-
-[[package]]
-name = "wavelyne-explorer"
-version = "0.20.0"
-dependencies = [
- "blake3",
- "serde",
- "sha2",
- "ts-rs",
-]
-
-[[package]]
-name = "wavelyne-fetch"
-version = "0.20.0"
-dependencies = [
- "reqwest",
- "rustls",
- "thiserror 2.0.20",
-]
-
-[[package]]
-name = "wavelyne-host"
-version = "0.20.0"
-dependencies = [
- "clack-extensions",
- "clack-host",
- "libloading 0.8.9",
- "wavelyne-project",
- "serde",
- "serde_json",
- "thiserror 2.0.20",
- "ts-rs",
- "vst3",
- "windows 0.61.3",
-]
-
-[[package]]
-name = "wavelyne-hostproc"
-version = "0.20.0"
-dependencies = [
- "wavelyne-host",
- "wavelyne-project",
-]
-
-[[package]]
-name = "wavelyne-ledger"
-version = "0.20.0"
-dependencies = [
- "wavelyne-project",
- "serde",
- "ts-rs",
-]
-
-[[package]]
-name = "wavelyne-link"
-version = "0.20.0"
-dependencies = [
- "miniz_oxide",
- "opus-pure",
- "wavelyne-audio",
- "rusty_mp3",
- "thiserror 2.0.20",
-]
-
-[[package]]
-name = "wavelyne-listensynth"
-version = "0.20.0"
-dependencies = [
- "libm",
- "wavelyne-drumsynth",
- "serde",
- "sha2",
- "toml 0.8.2",
-]
-
-[[package]]
-name = "wavelyne-project"
-version = "0.20.0"
-dependencies = [
- "serde",
- "serde_json",
- "syn 2.0.119",
- "thiserror 2.0.20",
- "ts-rs",
- "uuid",
-]
-
-[[package]]
-name = "wavelyne-score"
-version = "0.20.0"
-dependencies = [
- "engine",
- "freally-library",
- "include_dir",
- "midly",
- "wavelyne-audio",
- "wavelyne-listensynth",
- "serde",
- "serde_json",
- "sha2",
- "toml 0.8.2",
- "ts-rs",
-]
-
-[[package]]
-name = "wavelyne-studio"
-version = "0.20.0"
-dependencies = [
- "serde",
- "ts-rs",
-]
-
-[[package]]
-name = "wavelyne-wavetable"
-version = "0.20.0"
 
 [[package]]
 name = "pango"
@@ -5881,6 +5690,197 @@ dependencies = [
  "wasm-bindgen-futures",
  "web-sys",
 ]
+
+[[package]]
+name = "wavelyne-amp"
+version = "0.20.0"
+
+[[package]]
+name = "wavelyne-app"
+version = "0.20.0"
+dependencies = [
+ "engine",
+ "freally-extract",
+ "freally-library",
+ "png",
+ "qrcode",
+ "rqrr",
+ "serde",
+ "serde_json",
+ "sha2",
+ "synth",
+ "sysinfo",
+ "thiserror 2.0.20",
+ "ts-rs",
+ "wavelyne-audio",
+ "wavelyne-dsp",
+ "wavelyne-explorer",
+ "wavelyne-host",
+ "wavelyne-project",
+ "wavelyne-score",
+ "wavelyne-studio",
+]
+
+[[package]]
+name = "wavelyne-audio"
+version = "0.20.0"
+dependencies = [
+ "cpal",
+ "crossbeam-channel",
+ "flacenc",
+ "midir",
+ "rusty_mp3",
+ "rusty_vorbis",
+ "serde",
+ "thiserror 2.0.20",
+ "ts-rs",
+ "wavelyne-dsp",
+ "wavelyne-studio",
+ "windows 0.61.3",
+]
+
+[[package]]
+name = "wavelyne-drumsynth"
+version = "0.20.0"
+dependencies = [
+ "libm",
+ "serde",
+ "sha2",
+ "toml 0.8.2",
+]
+
+[[package]]
+name = "wavelyne-dsp"
+version = "0.20.0"
+dependencies = [
+ "freally-library",
+ "png",
+ "serde",
+ "serde_json",
+ "synth",
+ "thiserror 2.0.20",
+ "toml 0.8.2",
+ "ts-rs",
+ "wavelyne-amp",
+ "wavelyne-drumsynth",
+ "wavelyne-studio",
+ "wavelyne-wavetable",
+]
+
+[[package]]
+name = "wavelyne-explorer"
+version = "0.20.0"
+dependencies = [
+ "blake3",
+ "serde",
+ "sha2",
+ "ts-rs",
+]
+
+[[package]]
+name = "wavelyne-fetch"
+version = "0.20.0"
+dependencies = [
+ "reqwest",
+ "rustls",
+ "thiserror 2.0.20",
+]
+
+[[package]]
+name = "wavelyne-host"
+version = "0.20.0"
+dependencies = [
+ "clack-extensions",
+ "clack-host",
+ "libloading 0.8.9",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.20",
+ "ts-rs",
+ "vst3",
+ "wavelyne-project",
+ "windows 0.61.3",
+]
+
+[[package]]
+name = "wavelyne-hostproc"
+version = "0.20.0"
+dependencies = [
+ "wavelyne-host",
+ "wavelyne-project",
+]
+
+[[package]]
+name = "wavelyne-ledger"
+version = "0.20.0"
+dependencies = [
+ "serde",
+ "ts-rs",
+ "wavelyne-project",
+]
+
+[[package]]
+name = "wavelyne-link"
+version = "0.20.0"
+dependencies = [
+ "miniz_oxide",
+ "opus-pure",
+ "rusty_mp3",
+ "thiserror 2.0.20",
+ "wavelyne-audio",
+]
+
+[[package]]
+name = "wavelyne-listensynth"
+version = "0.20.0"
+dependencies = [
+ "libm",
+ "serde",
+ "sha2",
+ "toml 0.8.2",
+ "wavelyne-drumsynth",
+]
+
+[[package]]
+name = "wavelyne-project"
+version = "0.20.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "syn 2.0.119",
+ "thiserror 2.0.20",
+ "ts-rs",
+ "uuid",
+]
+
+[[package]]
+name = "wavelyne-score"
+version = "0.20.0"
+dependencies = [
+ "engine",
+ "freally-library",
+ "include_dir",
+ "midly",
+ "serde",
+ "serde_json",
+ "sha2",
+ "toml 0.8.2",
+ "ts-rs",
+ "wavelyne-audio",
+ "wavelyne-listensynth",
+]
+
+[[package]]
+name = "wavelyne-studio"
+version = "0.20.0"
+dependencies = [
+ "serde",
+ "ts-rs",
+]
+
+[[package]]
+name = "wavelyne-wavetable"
+version = "0.20.0"
 
 [[package]]
 name = "wayland-backend"
