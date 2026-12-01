@@ -29,10 +29,6 @@ import { stripComments } from '../styles/tokens.parse';
 
 const CSS = stripComments(readFileSync(join(__dirname, 'window.css'), 'utf8'));
 const SPLASH_TSX = readFileSync(join(__dirname, 'Splash.tsx'), 'utf8');
-const MUSIC = JSON.parse(
-  readFileSync(join(__dirname, '..', 'intro-kit', 'scene-wavelyne', 'music.json'), 'utf8'),
-) as { bpm: number; leadInMs: number; endBeat: number };
-const SOUND = readFileSync(join(__dirname, '..', 'intro-kit', 'scene-wavelyne', 'intro.wav'));
 const MAIN_RS = readFileSync(join(__dirname, '..', '..', 'src-tauri', 'src', 'main.rs'), 'utf8');
 
 /** A `--name: 1234ms` duration from the stylesheet, in milliseconds. */
@@ -47,20 +43,6 @@ function tsConstant(name: string): number {
   const found = new RegExp(`const ${name} = (\\d+);`).exec(SPLASH_TSX);
   expect(found, `Splash.tsx declares no ${name}`).not.toBeNull();
   return Number(found?.[1]);
-}
-
-/** The sound's length, ms, read out of its WAV header (its `data` chunk over its byte rate). */
-function soundMs(): number {
-  let at = 12;
-  let rate = 0;
-  while (at < SOUND.length - 8) {
-    const id = SOUND.toString('latin1', at, at + 4);
-    const size = SOUND.readUInt32LE(at + 4);
-    if (id === 'fmt ') rate = SOUND.readUInt32LE(at + 16);
-    if (id === 'data') return (size / rate) * 1000;
-    at += 8 + size + (size & 1);
-  }
-  return 0;
 }
 
 describe('the splash window keeps one schedule', () => {
@@ -79,17 +61,21 @@ describe('the splash window keeps one schedule', () => {
   });
 
   /**
-   * ⛔⛔ **THE INTRO PLAYS ITS WHOLE PHRASE, AND ITS SOUND COVERS IT** (the owner, 2026-11-17:
-   * *"you can make the intro longer if you need to, no longer than 12 seconds though for like a 4
-   * bar loop"*). `PLAY_MS` is the scene's own length (the lead-in, the bars and the last chord's
-   * ring), measured from its music, so the window never fades half way through the phrase; and
-   * the rendered sound lasts the play and the fade, so it never stops before the picture.
+   * ⛔⛔ **THE ICON ALONE** (the owner, 2026-11-30: *"i just want the icon for the intro of the app,
+   * and i want it the same size as the intro picture/blender render is even now, just remove
+   * everything accept for the image"*). Its beat and its melody came from purchased sample packs
+   * and loops, which no sample licence allows inside an app: no scene, no canvas, no sound; the
+   * icon at the size the scene drew it (84 % of the 560 px window), shown for `STILL_MS`.
    */
-  it('⛔ plays its whole phrase, under twelve seconds, and its sound lasts it out', () => {
-    const play = tsConstant('PLAY_MS');
-    expect(play).toBe(Math.round(MUSIC.leadInMs + (MUSIC.endBeat * 60000) / MUSIC.bpm));
-    expect(play + tsConstant('LEAVE_MS')).toBeLessThanOrEqual(12_000);
-    expect(soundMs()).toBeGreaterThanOrEqual(play + tsConstant('LEAVE_MS') - 5);
+  it('⛔ shows the icon alone, the size the scene drew it, and no sound', () => {
+    expect(SPLASH_TSX).toMatch(/<img[\s\S]*?className="wavelyne-splash-icon"/);
+    expect(SPLASH_TSX).not.toMatch(/<canvas|intro-kit\/scene-|\.wav'|AudioContext|createIntro/);
+    expect(tsConstant('STILL_MS')).toBeLessThan(tsConstant('PLAY_MS'));
+    expect(tsConstant('PLAY_MS') + tsConstant('LEAVE_MS')).toBeLessThanOrEqual(12_000);
+    const icon = /\.wavelyne-splash-icon\s*\{([^}]*)\}/.exec(CSS)?.[1] ?? '';
+    expect(icon).toMatch(/width:\s*470px/);
+    expect(icon).toMatch(/height:\s*470px/);
+    expect(Math.round(560 * 0.84)).toBe(470);
   });
 
   /**
@@ -134,17 +120,12 @@ describe('the splash window keeps one schedule', () => {
   });
 
   /**
-   * ⛔ **Reduced motion is a different picture, not a faster one:** the icon's own pose, still and
-   * silent (no sound is played on that path), and the stage does not fade.
+   * ⛔ **Reduced motion:** the same icon, still and silent, and the stage does not fade.
    */
-  it('⛔ draws the still, silent, under reduced motion', () => {
+  it('⛔ does not fade under reduced motion', () => {
     const block = /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{([\s\S]*?)\n\}/.exec(CSS)?.[1];
     expect(block, 'window.css has no reduced-motion block').toBeDefined();
     expect(block).toContain('transition: none');
-    const path =
-      /if \(reduced \|\| engine === null\) \{([\s\S]*?)\n {4}\}/.exec(SPLASH_TSX)?.[1] ?? '';
-    expect(path, 'the reduced path draws the still').toContain('engine?.still()');
-    expect(path, 'the reduced path plays nothing').not.toContain('play(');
   });
 
   /**
