@@ -35,13 +35,13 @@ Read these in the roadmap first, in this order. They outrank every section below
 
 ### The licence and the drivers (owner, 2026-11-30; checked the same night)
 
-- **Until after `v1.0.0`:** proprietary, All Rights Reserved, free.
-- **Then GPL-3.0, open source.** He chose GPL so Wavelyne can ship ASIO in the open.
+- **GPL-3.0, open source, no later than `v1.0.0`** (corrected 2026-12-01: *"ASIO needs to be by v1.0.0 because i am using GPL 3.0"*). He chose GPL so Wavelyne can ship ASIO in the open. The repository stays private until its audit is clean (the open-source rule).
 - **The facts:**
   - **VST3:** the VST 3 SDK has been **MIT** since VST 3.8 (October 2025), so hosting VST3 never needs GPL.
   - **ASIO:** the ASIO SDK has been **dual-licensed** since 2025-10-15: Steinberg's own (no fee, closed source allowed, signed) or **GPLv3**.
-  - So: before the switch, ASIO under Steinberg's own licence; after it, under GPLv3 (TASK-1201).
-  - The SDK is fetched by the build and never committed.
+  - So: **ASIO by `v1.0.0`, under GPLv3 only (TASK-1201; TASK-547A holds the tag).** ⛔ Never Steinberg's signed licence: nothing is signed with a vendor (the global rule).
+  - **Nothing of Steinberg's is uploaded:** the SDK is fetched by the build and never committed, and the denylist refuses it in the tree.
+  - **The name only:** *ASIO* written as words; no Steinberg or ASIO logo.
 - **No licence can forbid ads or selling;** GPL-3.0 keeps forks open source. Only registered trademarks keep a fork from the name.
 
 ---

@@ -59,7 +59,7 @@ Given in the `Havoc Software` session on 2026-11-30, the night the folder came b
 
 Decided in Freally Handscore's session (its roadmap's owner instructions 159–165, verbatim there) and handed to this repo in `Freally Handscore/docs/handoff-merge-plan.md` (private; read § START HERE). The owner's words:
 
-- *"what i am talking about doing is getting rid of Wavelyne completely, and creating a DAW using this project with all of Oscillates features, as a standalone app instead of just a learning app … if i had all these lessons and stuff as a standalone app only, it would run faster than the VST3, it would already have Takelight, plus we can use a bunch of code from Oscillates stock plugins, and this app could contain instruments and a file browser … i think that we could take this to a DAW on a completely different level with everything that Wavelyne and Handscore were both ever going to have and reach heights never seen before within a DAW"* (159).
+- *"what i am talking about doing is getting rid of Wavelyne completely, and creating a DAW using this project with all of Wavelynes features, as a standalone app instead of just a learning app … if i had all these lessons and stuff as a standalone app only, it would run faster than the VST3, it would already have Takelight, plus we can use a bunch of code from Wavelynes stock plugins, and this app could contain instruments and a file browser … i think that we could take this to a DAW on a completely different level with everything that Wavelyne and Handscore were both ever going to have and reach heights never seen before within a DAW"* (159).
 - *"would i get rid of MIDI Master as well … do I keep all the research and pretty much keep the generation side of MIDI Master for Wavelyne because that engine is killer"* (161) → the generation engine and all the research stay, whatever is decided.
 - *"what about all the other plugins i have planned in the "Havoc Software" folder, do you think those would be better suited as a stock plugin for Wavelyne … I think that it makes the most sense to plan those for Wavelyne and make my DAW just all around a "KILLER" project"* (162) · *"i want them as stock devices for Wavelyne and standalone's if they need to be"* (163).
 - *"get rid of all the tasks that you don't need now because i am going to open Wavelyne's project as soon as you are done with the planning phases and start the next phase of that"* (164, eight questions answered).
@@ -18714,18 +18714,20 @@ Phase M14.5 holds the first study (2026-11-12/14: Live 10–13 beta, REAPER 7.0�
 > "Read *⛔⛔⛔ THE OWNER'S DIRECTION OF 2026-11-30*, then Phase M14.5 and this phase, and `private/session-2026-11-30/changelogs/`. Finish the studies still marked *to read* (TASK-1202–1212) before building; then fix the defects and lessons first, red first; then the gaps in order; finish with the closeout — every step its own."
 
 - [ ] **TASK-1200** — **Phase M14.7 planned** (2026-11-30): the method above, the sources file, and the owner's rule for his own copies (Desktop only, never in a repository) written down. ✅ The roadmap part done 2026-11-30. Left: the owner's questions this phase raises, asked before its building starts. At least two:
-  - **(a)** ASIO before or after the licence switch (TASK-1201);
+  - **(a)** ASIO before or after the licence switch (TASK-1201). ✅ **Answered 2026-12-01:** ASIO by `v1.0.0`, under GPLv3, with Wavelyne GPL-3.0 by then;
   - **(b)** M14.7 alone or paired with M14.5/M14.6 under one closeout ([[phases-share-closeouts]]).
 - [ ] **TASK-1201** — *(▶ M14.7 adds to this task: TASK-1290 (Cakewalk).)* **ASIO, Windows' recording driver** (owner, 2026-11-30: *"i AM SURE"*):
   - **How:** `cpal`'s ASIO backend (`asio-sys`, Apache-2.0). It builds against Steinberg's ASIO SDK, fetched by the build (`CPAL_ASIO_DIR`) and **never committed**. Its LLVM/`bindgen` toolchain goes in `xtask doctor`'s list.
   - **What the producer gets:** the driver picker with ASIO beside WASAPI; buffer size and sample rate from the driver; the driver's own control panel from Settings; every input and output channel by its driver name.
   - **Recording:** the measured round trip still governs (`latency::report`).
-  - **The licence:**
-    - before the switch: **Steinberg's own ASIO licence**, the owner's signature, no fee, before the first build that ships it;
-    - after the switch: **GPLv3**.
+  - **The licence** (⛔ corrected 2026-12-01, owner: *"ASIO needs to be by v1.0.0 because i am using GPL 3.0 and i need to ensure i don't upload anything to github that i cannot"*; the global rule of 2026-11-30, *never Steinberg's signed licence*):
+    - **by `v1.0.0`, under the ASIO SDK's GPLv3 option only.** Wavelyne is GPL-3.0 no later than the first build that ships ASIO (the open-source rule). Never Steinberg's own signed licence: nothing is signed with a vendor;
+    - it is confirmed, and recorded in `docs/legal-review.md`, that the GPLv3 option is obtained without signing or accepting anything beyond the GPL. If it isn't, stop and ask him;
+    - **nothing of Steinberg's is uploaded:** the SDK is fetched by the build (`CPAL_ASIO_DIR`), never committed, never in a release asset as source; `.gitignore` and `check-denylist.mjs` refuse it in the tree;
+    - **the name only:** *ASIO* written as words where the driver is named; no Steinberg or ASIO logo anywhere (logos need a separate agreement);
     - `cargo deny` and `check-denylist.mjs` allow the SDK and nothing else.
     - The docs' ASIO4ALL sentence (*There is NO MIT/Apache route to ASIO*, above) is rewritten when this ships.
-  - ⚠ **Needs the owner:** an ASIO interface on his machine for the real-device check, and the licence signature.
+  - ⚠ **Needs the owner:** an ASIO interface on his machine for the real-device check. (No signature: corrected 2026-12-01.)
 
   Verify:
   - the dummy backend's test still covers the engine;
@@ -20109,8 +20111,12 @@ Ableton's pages hold Live 8.2–8.4.2 and 9.0.1–9.7.7. Their features grew int
 - [ ] **TASK-545** — **Launch** (TASK-156 carried) — ⛔ waits with the downloads (2026-10-28); until then, only `gtm.md`'s launch week rewritten for a free product; `CHANGELOG.md`'s `## [1.0.0]` in 18 languages; the README's *no downloads* paragraph removed, the only time it ever is.
 - [ ] **TASK-546** — **The QA matrix** — every `Live-To-Do.md` row on Windows; macOS and Linux as TASK-540 decided (from source, or built), the WebKit leg's verdict standing for their engine.
 - [ ] **TASK-547** — **The end-to-end release build for `v1.0.0`** (REL-1.0.0 carried) — all eight steps, MIDI Master's, Flipcopy's and Takelight's `v1.0.0` inside (TASK-361B's gate green); step 8 stays *retain, do not publish* (2026-10-28: not public yet) until the owner opens downloads.
-- [ ] **TASK-547A** — ⛔ **No `v1.0.0` without Wavelyne's own stem separation** (owner, 2026-12-01: *"to be done before v1.0.0 of Wavelyne is fully complete"*). TASK-723A must be done: both modes shipped, measured and legally cleared. Until then `v1.0.0` is not tagged.
-  Verify: TASK-723A's Done block; its app-leg ids green in 548.5a
+- [ ] **TASK-547A** — ⛔ **No `v1.0.0` without Wavelyne's own stem separation and ASIO** (owner, 2026-12-01: *"to be done before v1.0.0 of Wavelyne is fully complete"*; *"ASIO needs to be by v1.0.0"*).
+  - TASK-723A must be done: both modes shipped, measured and legally cleared.
+  - TASK-1201 must be done: ASIO under GPLv3, Wavelyne GPL-3.0, nothing of Steinberg's in the repository.
+
+  Until both are done, `v1.0.0` is not tagged.
+  Verify: TASK-723A's and TASK-1201's Done blocks; `@ml.separate-to-tracks` and `@audio.asio` green in 548.5a
 - [ ] **TASK-548** — **Phase MV closeout: THE DEFINITION OF DONE, its steps each their own** (TASK-157 carried; the release steps live for the first time).
   - [ ] **548.1** `/simplify` — over what changed since the last RC
   - [ ] **548.2** `/code-review` + `/security-review` — the same
