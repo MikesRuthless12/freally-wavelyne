@@ -8,6 +8,14 @@ Everything happens in **Freally Wavelyne**, with **Freally MIDI Master** and you
 
 ---
 
+## Before you start: three tasks first (your word, 2026-12-01)
+
+- [ ] **TASK-1201, ASIO:** the lowest latency for recording.
+- [ ] **TASK-810, loop recording:** takes back to back.
+- [ ] **TASK-722, the training-data generator:** thousands of songs from MIDI Master, with every stem exact.
+
+Your two models start only after these three: the stem separator (TASK-723A) and the vocal chain for the bundled Takelight (TASK-723B, section 12).
+
 ## 0. The rules, before anything is recorded
 
 - [ ] **Only your own material, or material you have written permission for.** That means your voice, your playing, your renders, and friends who sign a release (section 7).
@@ -110,6 +118,15 @@ Everything happens in **Freally Wavelyne**, with **Freally MIDI Master** and you
 - [ ] Score everything with the **same SDR script**, per stem (vocals, drums, bass, other).
 - [ ] ⛔ **Their outputs are measured only, never trained on.**
 - [ ] The numbers go in the register and the docs. Nothing is claimed until a measurement says so.
+
+## 12. The vocal-chain model for Takelight (TASK-723B)
+
+- [ ] **Your raw takes, kept raw:** every vocal session from section 4 also exports the comped lead and the raw takes **dry**, with no effects printed.
+- [ ] **Your own mix of the same take:** for each session, export the finished vocal you made in Wavelyne, through its devices and Takelight. Name it `…_vocal-lead_mixed.wav`, beside `…_vocal-lead.wav`.
+- [ ] **Say the style in words** in the session log: *"bright, upfront, dry rap vocal"*, *"dark, wide, wet R&B vocal"*. ⛔ Never an artist's name.
+- [ ] Wavelyne then makes thousands of training pairs from your raw takes on its own: random chains of its own devices, with every setting known. You only leave the PC on.
+- [ ] **The A/B:** on takes it never trained on, you compare its suggested chain blind against your own mix, and against the old chain, before that is retired.
+- [ ] ⛔ No purchased record, ever. The old chains built from the bought album are disclosed in Takelight's legal review and replaced by this model.
 
 ## 11. Done when
 

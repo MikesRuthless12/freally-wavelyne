@@ -1,3 +1,25 @@
+## ▶▶▶ NEXT SESSION, FIRST — 2026-12-01 (from the Havoc Software session)
+
+Read **`Havoc Software\HANDOFF.md` › *HANDOFF 2026-12-01*** first: the fleet-wide part (the intros, free forever, what was published and pushed). This app's part:
+
+- **The intro:** the icon alone, silent, at the size the scene drew it. It holds for 0.9 s today; make it hold for **the old intro's length (8,409 ms)**, then fade, then open the app (the owner: *"stay there … as long as the intro was before … and then go to the app"*). The hold is a per-app value in Freally Bugs' intro-kit, never edited here.
+  - The music and the Blender re-render come later, with him: from this project's own sounds only.
+  - The old design is in git history (the fleet handoff, § 1).
+- **TASK-723A:** the own stem separator, start to finish, before `v1.0.0`. The owner's checklist is `docs/stem-separator-training-checklist.md`; his own material only.
+- **TASK-1201:** ASIO by `v1.0.0` under GPLv3 only: nothing signed, nothing of Steinberg's uploaded, the name without a logo. TASK-547A holds the tag for both.
+- **TASK-1212:** the fixes of Logic 10–13, Pro Tools 12.5–2026.11 (its Avid PDF needs his OK), Studio One and Cubase ≤ 10 are still to read into the known-bugs register.
+- **#52, the bundled plugins:** `bundled-plugins.lock` pins MIDI Master `v1.0.0RC` (pack material and real names), and Flipcopy's and Takelight's builds, all lost on 2026-11-26.
+  - MIDI Master's cleared build is `3fc3d07e` (`_release-builds\2026-12-01\…descriptive style names…`). It needs a tag and its provenance, built from the tag as the lock's rules say.
+  - Takelight's real-names question comes first, and Flipcopy's notices.
+  - Until then the installer ships without them.
+- **Small:** a comment in `src-tauri/src/main.rs` (by `SPLASH_MS`) names an artist ("…-type beat"); reword it.
+- **Done today:**
+  - the history rewrite force-pushed (no "Oscillate" in any commit);
+  - the site published from `recovered/integrate-m12-14` (the stem-separation row in the comparison, free forever);
+  - TASK-723A and TASK-547A written.
+
+---
+
 # ⛔⛔⛔ 2026-11-30 — NEXT SESSION: THE LEGAL REVIEW FIRST; WAVELYNE GOES PUBLIC (GPL-3.0) ONLY IF NOTHING IS LEFT FLAGGED; then M14.7 goes on
 
 **His words (2026-11-30, late, during the changelog study):** *"i am using nothing that is not 100% free to use and my app will be fully open-sourced, and i don't care if i even need to change the license right now"*; *"i can even go public as soon as overnight tonight"*; *"ensure that you put it in the handoff just for Wavelyne that as soon as i start the next session i can do just that, make it fully-public/update just that part of my "freallyproducts.com" site/docs site/Wavelyne's page as well"*. Later he wants every app the same (GPL-3.0, open source), once he has a job. *"i still want to ensure that my version will always be free"*; *"i don't have to EVER take down or not keep any of my code available"*.

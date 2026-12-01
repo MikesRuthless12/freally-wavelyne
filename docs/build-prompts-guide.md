@@ -71,6 +71,7 @@ Read these in the roadmap first, in this order. They outrank every section below
 | Separating a mix into stems (drums, bass, vocals, other; then guitar, piano and keys, the drum kit's pieces) | TASK-720, TASK-723, TASK-851, TASK-887 (M17) | answered 2026-11-14, TASK-800 (f) and (q) |
 | What the reference mastering and mixing suites do with models: an assistant that suggests a master or a mix, rebalancing parts inside a mix, vocal clarity | Phase M17 (Wavelyne Master, the repair suite) | THE FLAGSHIP STANDARD's table, 2026-10-31 |
 | Notes inside chords (polyphonic note editing): the note finder | **Freally Retake** (moved 2026-10-31; was TASK-706C) | Celemony's patent row, § F-46 |
+| A vocal chain suggested from a raw vocal, for the bundled Takelight | TASK-723B (M17) | the owner's word, 2026-12-01; trained on his own voice only |
 | A singer for lyrics on notes, only if its DSP falls short | **Freally Retake** (was TASK-766B) | § F-49 |
 
 **Never:** a model that generates music (MIDI Master's rules are the only generator), any outside AI service, or a model in the audio thread.
@@ -81,6 +82,17 @@ Read these in the roadmap first, in this order. They outrank every section below
 - **Training data:** the renders above. Also CC0 or CC-BY multitracks, his own recordings and released recordings by others, **only if he says yes at TASK-720**, each licence recorded in `docs/legal-review.md`.
 - ⛔ **Never purchased or streamed music**, his own purchases included. A purchase licenses listening, not training a model that is given away, and a finished mix has no stems to learn from.
 - **It ships before `v1.0.0`** (TASK-723A; TASK-547A holds the tag).
+
+**Before either model: three tasks** (owner, 2026-12-01): TASK-1201 (ASIO), TASK-810 (loop recording) and TASK-722 (the training-data generator).
+
+**The build prompt for TASK-723B, the vocal-chain model** (after TASK-723A's pipeline exists):
+> "Read TASK-723B and this § F-47.
+> 1. Write the pair generator: his raw takes through random chains of Wavelyne's and Takelight's own devices, every setting recorded, byte-identical from a seed.
+> 2. Write the model that reads a chain's settings back from the sound (parameter estimation), then the one that suggests a chain toward a style named by its sound, trained on his own raw-and-mixed pairs.
+> 3. Measure it on held-out takes against his own mixes (spectral and loudness distance, and a blind A/B with him), and against the old album-derived chain before that is retired.
+> 4. Ship *Suggest a chain*, every setting editable, offline, with its provenance.
+>
+> Never a purchased record, never an artist's name."
 
 **The build prompt for TASK-723A** (one session, Phase M17, after TASK-720's answers):
 > "Read `docs/product-roadmap.md` TASK-720–723A, TASK-726, TASK-733, TASK-851, TASK-887 and this § F-47.
