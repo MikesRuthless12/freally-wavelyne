@@ -18755,6 +18755,10 @@ Phase M14.5 holds the first study (2026-11-12/14: Live 10–13 beta, REAPER 7.0�
        - no vendor content shipped.
     6. **Data and privacy:** the in-house models' training data has a licence that allows the use (THE FLAGSHIP STANDARD's provenance rule); the MCP server and any network feature collect nothing about users without a stated, opt-in purpose.
     7. **Platform rules:** macOS only on Apple hardware or Apple's own hosted runners (the owner owns no Mac); code-signing and store terms read before any store.
+  - ⛔ **A hard gate on every release** (the owner, 2026-11-30, late: *"even if i cannot afford a lawyer … i still want to ensure that i don't even post it/release the download (besides what i legally can) (even the installers anywhere/app/.exe) without doing it 100% legally"*):
+    - **no installer, `.exe`, archive or download is posted anywhere** (GitHub releases, freallyproducts.com, any store or mirror) while `docs/legal-review.md` lists an open flag for anything in it;
+    - **a feature that can't be cleared** (no free help answers it, and no lawyer is affordable) is **left out of the build**: compiled out or never built, its task marked *held for legal reasons*. It is never shipped in the hope that it's fine;
+    - **the release scripts enforce it:** the release and publish steps (`release:local`, the installer upload, `publish.py`) refuse while the register holds an open flag, with a test for that refusal.
   - **The result:** a register `docs/legal-review.md` with each feature's verdict, its reason and its date. A feature *flagged* names the exact question for a lawyer.
 
   Verify:
