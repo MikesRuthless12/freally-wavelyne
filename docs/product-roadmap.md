@@ -17655,7 +17655,7 @@ Written 2026-10-27 from `Freally Handscore/docs/handoff-merge-plan.md` (private)
 
 
 ### The defects: features marked done that do not work (each red first; each Done block says how it was found)
-- [ ] **TASK-801** — *(▶ M14.7 adds to this task: TASK-1250 (Cubase).)* **Every parameter automatable, and the controls record automation.** ⚠ Found 2026-11-12 by reading code: TASK-058 is ticked and `editors.automation-modes` lists four modes, but `AutomationMode` is only stored (`editor.rs` `SetAutomationMode`; `mixer.rs` tests only `!= Off`); the only writer of points is the drawing panel (`AutomationPanel.tsx`); its picker (`TARGETS`) offers no device parameter (*"a device's own parameters are not offered here"*), though the engine carries `AutomationTarget::Device` and FR-017 claims hosted parameters. Build: *Automate* on every knob's, fader's and hosted parameter's menu (its lane named *device ▸ parameter*, kept across renames) and *Automate the last control moved* (a key); the picker lists every stock and hosted parameter; **Write, Latch and Touch record** the fader, pan, mute, sends, strip knobs, device knobs and hosted parameters (their begin/end gestures), one Operation per pass, each point where it was **heard** (the playhead less the output latency and PDC), thinned on release; Touch glides back; in Read a hand move overrides the curve until a lit *Back to the curve* key or the release. (Live 12/13, REAPER 7.15–7.84, FL 20.9–26.1.)
+- [ ] **TASK-801** — **Every parameter automatable, and the controls record automation.** ⚠ Found 2026-11-12 by reading code: TASK-058 is ticked and `editors.automation-modes` lists four modes, but `AutomationMode` is only stored (`editor.rs` `SetAutomationMode`; `mixer.rs` tests only `!= Off`); the only writer of points is the drawing panel (`AutomationPanel.tsx`); its picker (`TARGETS`) offers no device parameter (*"a device's own parameters are not offered here"*), though the engine carries `AutomationTarget::Device` and FR-017 claims hosted parameters. Build: *Automate* on every knob's, fader's and hosted parameter's menu (its lane named *device ▸ parameter*, kept across renames) and *Automate the last control moved* (a key); the picker lists every stock and hosted parameter; **Write, Latch and Touch record** the fader, pan, mute, sends, strip knobs, device knobs and hosted parameters (their begin/end gestures), one Operation per pass, each point where it was **heard** (the playhead less the output latency and PDC), thinned on release; Touch glides back; in Read a hand move overrides the curve until a lit *Back to the curve* key or the release. (Live 12/13, REAPER 7.15–7.84, FL 20.9–26.1.)
   Verify: `every_parameter_is_automatable.rs` (a stock and a hosted parameter driven by a lane, heard live and in a bounce; red against today's picker); a fader ramp in Touch lands within one block of where it was heard at 0, 10 and 100 ms of PDC; Latch holds to the pass end; thinning within 0.1 dB; one undo per pass; the app leg's `@editors.automate-any`, `@editors.automation-record`
 - [ ] **TASK-802** — **A solo keeps what it sends to, and stems sum to the mix.** ⚠ Found 2026-11-12: `mixer.rs` `audible_with` looks only along the group tree and a send from an inaudible channel is zeroed, so a soloed vocal loses its reverb and delay returns; `bounce.rs` makes each stem by soloing (*"the stems sum to the mix"*): the vocal stem has no reverb and a return's stem is silent. Build: a channel fed by a soloed channel's send stays audible (only the soloed sends); a per-strip solo-safe switch; stems carry their sends into the returns, or the returns render as stems of their own (a named choice on the export bar). (REAPER 7.46–7.70.)
   Verify: a solo with a send keeps the return sounding and everything else silent; the stems' sum nulls against the mix to −90 dB with a linear master (a non-linear master chain said honestly); the app leg's `@mixer.solo-sends`, `@project.stems-sum`
@@ -17695,7 +17695,7 @@ Written 2026-10-27 from `Freally Handscore/docs/handoff-merge-plan.md` (private)
   Verify: gesture vitest; a pasted span renders bit-identical over its length, automation included; the app leg's `@arrange.range`
 - [ ] **TASK-818** — **Crossfades you can shape, made by themselves.** Overlapping clips crossfade as an editable equal-power crossfade (a project switch, on for new projects; older ones open unchanged); double-clicking the overlap opens an editor (both sides drawn, length and offset, each side's curvature and S, a correlation readout, audition left / right / both with pre- and post-roll, nudge); default shapes in Settings; a low-pass fade; fades copied and pasted between clips; a short declick on every clip edge with no fade of its own (on by default, its length in Settings). (REAPER 7.40–7.81, FL 21, Live 10–11.)
   Verify: equal-power at correlation 0 and linear at 1 within 0.1 dB; S at 0 equals linear; a clip split mid-cycle renders no step above −72 dBFS; the app leg's `@clips.crossfade-editor`, `@clips.auto-crossfade`, `@clips.edge-fades`
-- [ ] **TASK-819** — *(▶ M14.7 adds to this task: TASK-1260 (Studio One).)* **Line up multi-mic recordings, and edit groups.** Pick a reference (kick in/out, snare top/bottom, overheads, a DI and its amp): each clip moved to its sub-sample correlation peak within a maximum shift, its polarity flipped if that correlates better, per clip or per track, the correlation before and after shown, one Operation. **Edit groups**: linked tracks edit as one (split, trim, move, fade, crossfade, take choice, quantize on the same span of each), arming and take lanes follow, a link icon, one undo. (REAPER 7.40–7.70, Live 11.0.)
+- [ ] **TASK-819** — **Line up multi-mic recordings, and edit groups.** Pick a reference (kick in/out, snare top/bottom, overheads, a DI and its amp): each clip moved to its sub-sample correlation peak within a maximum shift, its polarity flipped if that correlates better, per clip or per track, the correlation before and after shown, one Operation. **Edit groups**: linked tracks edit as one (split, trim, move, fade, crossfade, take choice, quantize on the same span of each), arming and take lanes follow, a link icon, one undo. (REAPER 7.40–7.70, Live 11.0.)
   Verify: a copy delayed 37 samples and inverted comes back within 0.1 sample with the right polarity; a comp choice on the snare mic comps the kit; linked splits stay phase-aligned; the app leg's `@audioedit.align`, `@arrange.edit-groups`
 - [ ] **TASK-820** — **Strip silence; normalise many clips.** On chosen audio clips across tracks: a threshold drawn live on the waveform, minimum silence and clip lengths, pre- and post-padding, fades, the cuts previewed before they apply. Normalise chosen clips each, to the loudest (common gain) or as one, to a peak, true-peak or LUFS target, written as clip gain. One Operation each. (REAPER 7.07–7.41.)
   Verify: synthetic hits and silence yield exactly the hits plus padding; common gain keeps the clips' differences to 0.01 dB; the app leg's `@audioedit.strip-silence`, `@audioedit.normalise-many`
@@ -17703,7 +17703,7 @@ Written 2026-10-27 from `Freally Handscore/docs/handoff-merge-plan.md` (private)
   Verify: thin keeps the curve within half a percent; a tilt is one undo; the app leg's `@editors.automation-transform`
 - [ ] **TASK-822** — **Chance by group, and Select ▸ Where….** A note group gets a mode — independent (the default, so old files are unchanged), together (all or none) or one of them — with one chance, on the same deterministic roll. *Select ▸ Where…*: pitch classes, ranges for velocity, length and chance, in or out of the scale, every Nth note or chord, chosen beats of the bar, AND-combined, add-to or within, a live count. (Live 12.0–12.1.)
   Verify: *together* is all-or-none at every (subtick, pass); *one of* plays exactly one, uniformly over 10,000 passes; note-on and note-off agree; each filter alone and in pairs on a fixture; the app leg's `@editors.chance-groups`, `@editors.find-select`
-- [ ] **TASK-823** — *(▶ M14.7 adds to this task: TASK-1260 (Studio One).)* **Ratchets, and deeper steps.** A per-note Repeat (2–16, or a rate from 1/16 to 1/64 and triplets) with a velocity slope and a gate, drawn as ticks, played by the scheduler so the note stays one note, chance per hit or per note, *Make the repeats notes*; the step graph gains Shift (±half a step), Gate, Repeats and Octave; **each Pattern Rack row its own length (1–64), rate, swing and direction** (forward, back, ping-pong, seeded random), drawn wrapped; *Make the row the pattern's length*. Steps are written as the row's notes, so every export sees what plays. (FL 20.1–24, Live 13.0b.)
+- [ ] **TASK-823** — **Ratchets, and deeper steps.** A per-note Repeat (2–16, or a rate from 1/16 to 1/64 and triplets) with a velocity slope and a gate, drawn as ticks, played by the scheduler so the note stays one note, chance per hit or per note, *Make the repeats notes*; the step graph gains Shift (±half a step), Gate, Repeats and Octave; **each Pattern Rack row its own length (1–64), rate, swing and direction** (forward, back, ping-pong, seeded random), drawn wrapped; *Make the row the pattern's length*. Steps are written as the row's notes, so every export sees what plays. (FL 20.1–24, Live 13.0b.)
   Verify: ticks land right through a tempo change and render equals live; a row of five against sixteen realigns after 80 steps; a shifted step lands where it says; serde defaults mean "no repeat"; the app leg's `@editors.ratchet`, `@patterns.step-shift-gate-repeat`, `@patterns.row-length`
 - [ ] **TASK-824** — **Curves inside a note, and MPE in** (TASK-184 pulled forward per TASK-800 (c)). Per-note pitch, pressure and timbre envelopes in the roll, a *Glide to the next* tool and a per-note LFO; Settings ▸ MIDI marks a port as MPE (zone, bend range); per-note pitch, slide and pressure recorded into the expression lanes and heard live through stock instruments and plugins (CLAP/VST3 note expression); MPE out to hardware. (Live 11.0–12.3.)
   Verify: a curve reaches a test plugin per note, sample-accurate; a recorded MPE take replays its expression; the app leg's `@editors.note-curves`, `@record.mpe`
@@ -17820,7 +17820,7 @@ Clean-room as the rest of this phase: behaviour from public descriptions only, u
   - a processed span changes only its own samples and its edge crossfades;
   - one undo each;
   - the app leg's `@clips.clip-chain`, `@audioedit.process-selection`.
-- [ ] **TASK-877** — **Control faders and linked strips.**
+- [ ] **TASK-877** — *(▶ M14.7 adds to this task: TASK-1260 (Studio One).)* **Control faders and linked strips.**
   - **A control fader** (the console idea): a strip that carries no audio. Strips assigned to it have their levels offset in dB, with no bus anywhere; each member keeps its routing, and its sends follow its fader.
   - Its mute and solo act on its members.
   - Its automation lane combines with each member's and is drawn on the member's lane as a second line. *Write into the members* folds it in, one undo.
@@ -18554,7 +18554,7 @@ Phase M14.5 holds the first study (2026-11-12/14: Live 10–13 beta, REAPER 7.0�
   Verify: the view follows the last touched parameter; *all tracks to Volume* sets every lane; `@arrange.automation-view`. M.
 - [ ] **TASK-1233** — **Automation editing, to the best of the field.**
   - **Moving:** points dragged past their neighbours; the segment nearest the pointer dragged; the whole curve moved up or down.
-  - **Over a time selection:** offset, scale from the top or the bottom, tilt the start or the end.
+  - ~~**Over a time selection:** offset, scale from the top or the bottom, tilt the start or the end.~~ ⚠ *already planned (found 2026-11-30, M14.7's check against M14.5's full text)*: TASK-821 (handles that stretch, scale, offset and tilt a selection; *Thin*).
   - **Drawing:** a drawn stroke simplified to a few clean points; stepped drawing at the grid.
   - **New point kinds:** points that **hold** to the next, and a per-point **random spread** with a seed (repeatable per pass).
   - **Values:** curvature typed in; several points edited together (mean, scale, chaos).
@@ -18589,7 +18589,7 @@ Phase M14.5 holds the first study (2026-11-12/14: Live 10–13 beta, REAPER 7.0�
   Verify: two clips launched two bars apart are still two bars apart after stop and play; a 10,000-pass run shows no drift; `@launch.status`, `@launch.retrigger`. M.
 - [ ] **TASK-1239** — **The sampler follows a sample's pitch; dropped files build instruments.**
   - A sample's changing pitch tracked and compensated moment by moment, so a sung or played line plays from the keyboard; *root from a click*, *root to the average pitch*.
-  - Files dropped on a track build a plain, stretched or sliced sampler for one file. For several files: a round-robin multisample, a drum kit from the first pad, or a tuned multisample (roots from the file names or the detected pitch).
+  - Files dropped on a track build a plain, stretched or sliced sampler for one file. For several files: a round-robin multisample, a drum kit from the first pad, or a tuned multisample (roots from the file names or the detected pitch). ⚠ *already planned (found 2026-11-30, M14.7's check against M14.5's full text)* in part: TASK-886's addition to TASK-835 puts a clip or file onto Wavelyne Sampler (root found, loop found) and one-shots onto pads or a Multisampler's keys. Only the round-robin multisample and roots read from file names are new here; build them there.
   - A note stolen by the same key fades over a set time.
   - A spectral stretch mode with formant shift, and harmonics bent or pulled to the song's key.
   - Tape-warm and vintage-digital playback characters (per-note sample rate, bit depth).
@@ -18620,7 +18620,7 @@ Phase M14.5 holds the first study (2026-11-12/14: Live 10–13 beta, REAPER 7.0�
   - An event's gain dragged from its top edge.
   - **Slip edits:** two touching events trimmed together at their join.
   - **Pre-fades:** a fade that starts before the edit point.
-  - An **auto-crossfade** command for every join.
+  - ~~An **auto-crossfade** command for every join.~~ ⚠ *already planned (found 2026-11-30, M14.7's check against M14.5's full text)*: TASK-818 (overlaps crossfade by themselves; a declick on every clip edge).
   - **Time scaled:** by a typed percent or by dragging a selection's edge, keeping each start or not; *scale each* 50 % and 200 %.
   - **A list of every section and scene**, to pick, play or loop over.
 
@@ -18630,7 +18630,7 @@ Phase M14.5 holds the first study (2026-11-12/14: Live 10–13 beta, REAPER 7.0�
 - [ ] **TASK-1244** — *(▶ also TASK-1270: a device's samples travel with it.)* **Several projects open at once,** one tab each, with tracks, clips and devices copied between them (TASK-839's track import is the reader).
   Verify: a track copied between two open projects renders bit-identical; `@project.tabs`. M.
 - [ ] **TASK-1245** — *(▶ also TASK-1260: pad triggers quantized live.)* **Small ones from Bitwig,** each its own commit:
-  - **Recording:** input quantize (notes quantized as recorded, by a setting); a MIDI file with a tempo map asks whether to take its tempo.
+  - **Recording:** ~~input quantize (notes quantized as recorded, by a setting)~~ (⚠ *already planned (found 2026-11-30, M14.7's check against M14.5's full text)*: TASK-886's addition to TASK-810); a MIDI file with a tempo map asks whether to take its tempo.
   - **The performance popover (TASK-638):** a scheduling-jitter reading.
   - **Display:** tune parameters show the note they tune to; a tempo lane with a visible range; clip names that say where a clip is (scene, bar); a light shade on each loop pass; track names on two lines.
   - **Meters:** one command clears every peak and clip light, and they clear on play.
@@ -18702,7 +18702,7 @@ Phase M14.5 holds the first study (2026-11-12/14: Live 10–13 beta, REAPER 7.0�
     - the absolute and relative change shown while moving.
   - **TASK-1241:** a range resized by keys; slip by key; an event's start or end to the cursor; a nudge step of its own.
   - **TASK-1242:** notes slowed or sped along a curve (ritardando, accelerando) without touching the tempo.
-  - **Freeze (TASK-801):** several tracks frozen and unfrozen at once.
+  - ~~**Freeze (TASK-801):** several tracks frozen and unfrozen at once.~~ ⚠ *already planned (found 2026-11-30, M14.7's check against M14.5's full text)*: TASK-826 (freeze applies to every selected track). The task named here was wrong too: freeze is TASK-803.
   - **The sheets:**
     - tab staves with custom tunings and capo;
     - rhythm slashes, bar repeats, ottavas, rehearsal marks, tremolos, grace notes;
@@ -18715,7 +18715,7 @@ Phase M14.5 holds the first study (2026-11-12/14: Live 10–13 beta, REAPER 7.0�
   - `@perf.two-speeds`; a bench against today's engine.
 
   L.
-- [ ] **TASK-1252** — **MIDI 2.0, Windows MIDI Services and Bluetooth MIDI.**
+- [ ] **TASK-1252** — **MIDI 2.0, Windows MIDI Services and Bluetooth MIDI.** ⚠ *already planned (found 2026-11-30, M14.7's check against M14.5's full text)*: MIDI 2.0 through Windows MIDI Services is TASK-886's addition to TASK-824; build it there, once. This task keeps Bluetooth MIDI and what Cubase adds (articulation in note-on), folded into the same work.
   - MIDI 2.0 devices through Windows MIDI Services (Windows 11 25H2 and later): high-resolution velocity and controllers, per-note controllers, articulation in note-on. They reach instruments as note expression (VST3) and per-note events (CLAP).
   - Bluetooth MIDI through Windows' own MIDI interface.
   - MIDI 1.0 devices unchanged.
@@ -18725,10 +18725,10 @@ Phase M14.5 holds the first study (2026-11-12/14: Live 10–13 beta, REAPER 7.0�
   Verify: the pane names every control of one area under test; no control in a written area is missing its entry (the inventory); `@shell.quick-help`. M.
 - [ ] **TASK-1254** — **Clip gain, a word at a time.** Over an audio event, the app finds its segments (words, hits, phrases) off the UI thread. With a modifier, hovering shows one, and dragging raises or lowers only it, written as the event's gain envelope with short ramps at its edges.
   Verify: on a spoken test file, each detected word's boundary within 20 ms of the reference; a segment raised 6 dB changes only that span; `@audioedit.segment-gain`. M.
-- [ ] **TASK-1255** — **Chasing.** When playback starts or jumps mid-song, or a muted part or track is unmuted, each instrument first receives the last values before that point: controllers, program, pitch bend, channel and poly pressure, sustain. A setting chooses which.
+- [ ] **TASK-1255** — ⚠ *already planned (found 2026-11-30, M14.7's check against M14.5's full text)*: TASK-808 (h) chases notes and controllers at a start or a loop, per track. What this line adds joins (h): a part or track **unmuted** mid-song is chased too, and a setting chooses what is chased. **Chasing.** When playback starts or jumps mid-song, or a muted part or track is unmuted, each instrument first receives the last values before that point: controllers, program, pitch bend, channel and poly pressure, sustain. A setting chooses which.
   Verify: starting inside a sustained passage, the plugin receives sustain on before the first note; a program change before the start is sent; `@midi.chase`. S–M.
 - [ ] **TASK-1256** — **Small ones from Cubase,** each its own commit:
-  - **Settings and menus:** Settings with a search; long menus with a search.
+  - ~~**Settings and menus:** Settings with a search; long menus with a search.~~ ⚠ *already planned (found 2026-11-30, M14.7's check against M14.5's full text)*: TASK-882 (Settings' own search; filter as you type in the routing, send and device menus).
   - **MIDI:** CC numbers named, globally or per track.
   - **Devices:**
     - a device's parameters randomized within limits, one undo;
@@ -18789,8 +18789,8 @@ Phase M14.5 holds the first study (2026-11-12/14: Live 10–13 beta, REAPER 7.0�
 ### From Studio One 4 (TASK-1204; evidence `private/session-2026-11-30/changelogs/studio-one.md`)
 
 - [ ] **TASK-1260** — **Studio One's additions to tasks already planned** (each target carries a pointer here):
-  - **TASK-819:** mix groups with attributes (volume, pan, mute and solo, inserts, sends), groups nested inside groups, a key to suspend one or all, the group's name on its channels.
-  - **TASK-823:** note repeat while a pad is held, at a rate.
+  - **TASK-877** (was written as TASK-819): ~~mix groups with attributes (volume, pan, mute and solo, inserts, sends), a key to suspend one or all~~ (⚠ *already planned (found 2026-11-30, M14.7's check against M14.5's full text)*: TASK-877's linked strips, each attribute a tick, a lit key suspending every link); new: links nested inside links, and the link's name shown on its strips.
+  - ~~**TASK-823:** note repeat while a pad is held, at a rate.~~ ⚠ *already planned (found 2026-11-30, M14.7's check against M14.5's full text)*: TASK-886's addition to TASK-810 (*repeat while held*).
   - **TASK-1245:** pad triggers quantized to the grid when played live.
   - **TASK-837:** ALAC and AAC export, MP3 at a variable bit rate, a mono mixdown option.
 - [ ] **TASK-1261** — **Small ones from Studio One,** each its own commit:
@@ -18868,10 +18868,9 @@ Phase M14.5 holds the first study (2026-11-12/14: Live 10–13 beta, REAPER 7.0�
     - the keyboard lights the keys played on a MIDI keyboard and the chosen notes' pitches (check first: nothing in `pianoroll/` was found that does it).
   - **Snap:** relative (a moved event keeps its distance from the grid) or absolute (its start lands on the grid); a setting, and a modifier for the other.
   - **The device list:**
-    - favourite and hidden devices and plugins;
-    - filtered by the plugin's own category (VST3 subcategories, CLAP features) and by format;
+    - ~~favourite and hidden devices and plugins; filtered by the plugin's own category and by format~~ ⚠ *already planned (found 2026-11-30, M14.7's check against M14.5's full text)*: TASK-879 (hide, rename and file plugins; favourites; filters by kind, maker, plugin and category);
     - a plugin installed as both CLAP and VST3 listed once, the preferred format a setting, the other behind a *duplicates* filter.
-  - **Presets:** while browsing, a click loads a preset to be heard; *Revert* goes back to the one loaded before browsing.
+  - ~~**Presets:** while browsing, a click loads a preset to be heard; *Revert* goes back to the one loaded before browsing.~~ ⚠ *already planned (found 2026-11-30, M14.7's check against M14.5's full text)*: TASK-879's *Load onto the selected track* (each result heard in the song; Esc brings the old sound back).
   - **Plugins:** *try every blocked plugin again* in one command, beside each one's *Try again*.
   - **The inspector:** a position or length finer than the display shows is marked, so two values that look the same are never taken as the same.
 
