@@ -2336,6 +2336,11 @@
     "privacy": "Der Bericht unten liegt nur auf diesem Rechner. Er enthält keine Dateipfade, keine Projektnamen und nichts über andere Personen. Er verlässt Ihren Computer nur, wenn Sie ihn senden.",
     "save": "Kopie speichern",
     "title": "In der Oberfläche ist etwas schiefgegangen",
+    "github": "GitHub-Issue öffnen",
+    "githubHint": "Öffnet ein vorausgefülltes Issue im öffentlichen Freally-Bugs-Tracker auf GitHub (freally-bugs). Jeder kann es lesen; du sendest es.",
+    "gmail": "In Gmail schreiben",
+    "gmailHint": "Öffnet eine vorausgefüllte E-Mail an {{address}} in Gmail; du sendest sie.",
+    "pictureReady": "Ein Bild dieses Fensters liegt in deiner Zwischenablage. Sobald das Issue oder die E-Mail offen ist, drücke im Text Strg+V (auf einem Mac Cmd+V), um es einzufügen.",
     "emailHint": "Diesen Bericht per E-Mail an {{address}} senden. Der ganze Bericht wird auch kopiert, damit du ihn einfügen kannst.",
     "copyHint": "In die Zwischenablage kopieren"
   },

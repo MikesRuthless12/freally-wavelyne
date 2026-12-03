@@ -27,7 +27,7 @@ beforeEach(() => {
   hasBackend.mockReturnValue(true);
 });
 
-describe('⛔ the report dialog, one key and three icons', () => {
+describe('⛔ the report dialog, one key and five icons', () => {
   it('draws Back to work as its one rendered key', () => {
     render(<ReportDialog report="boom" onDismiss={() => undefined} />);
     const keys = Array.from(document.querySelectorAll('.wavelyne-hard-button'));
@@ -41,6 +41,10 @@ describe('⛔ the report dialog, one key and three icons', () => {
     ['report-copy', 'Copy', 'Copy to clipboard'],
     ['report-save', 'Save a copy', null],
     ['report-email', 'Email it', 'freallyproducts@gmail.com'],
+    // ⛔ The owner, 2026-12-03: a GitHub issue and Gmail beside the e-mail, the
+    // same subject and report in all three; the issue in the public inbox.
+    ['report-github', 'Open a GitHub issue', 'freally-bugs'],
+    ['report-gmail', 'Write it in Gmail', 'freallyproducts@gmail.com'],
   ] as const)('%s is a small icon named %s, its tooltip its name', (id, name, said) => {
     render(<ReportDialog report="boom" onDismiss={() => undefined} />);
     const icon = screen.getByTestId(id);

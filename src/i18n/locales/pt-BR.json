@@ -2349,6 +2349,11 @@
     "privacy": "O relatório abaixo está apenas nesta máquina. Não contém caminhos de arquivos, nomes de projetos nem nada sobre outras pessoas. Só sai do seu computador se você escolher enviá-lo.",
     "save": "Salvar uma cópia",
     "title": "Algo deu errado na interface",
+    "github": "Abrir uma issue no GitHub",
+    "githubHint": "Abre uma issue preenchida no rastreador público Freally Bugs no GitHub (freally-bugs). Qualquer pessoa pode ler; quem envia é você.",
+    "gmail": "Escrever no Gmail",
+    "gmailHint": "Abre um e-mail preenchido para {{address}} no Gmail; quem envia é você.",
+    "pictureReady": "Uma imagem desta janela está na sua área de transferência. Depois de abrir a issue ou o e-mail, pressione Ctrl+V (Cmd+V no Mac) no texto para adicioná-la.",
     "emailHint": "Envie este relatório por e-mail para {{address}}. O relatório inteiro também é copiado, para você colar.",
     "copyHint": "Copiar para a área de transferência"
   },

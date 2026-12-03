@@ -2336,6 +2336,11 @@
     "privacy": "Aşağıdaki rapor yalnızca bu bilgisayarda. İçinde dosya yolu, proje adı ya da başkalarına dair hiçbir şey yok. Bilgisayarınızdan yalnızca göndermeyi seçerseniz çıkar.",
     "save": "Bir kopya kaydet",
     "title": "Arayüzde bir şeyler ters gitti",
+    "github": "GitHub sorunu aç",
+    "githubHint": "GitHub'daki herkese açık Freally Bugs izleyicisinde (freally-bugs) önceden doldurulmuş bir sorun açar. Herkes okuyabilir; gönderen sizsiniz.",
+    "gmail": "Gmail'de yaz",
+    "gmailHint": "Gmail'de {{address}} adresine önceden doldurulmuş bir e-posta açar; gönderen sizsiniz.",
+    "pictureReady": "Bu pencerenin bir görüntüsü panonuzda. Sorun ya da e-posta açılınca metninde Ctrl+V'ye (Mac'te Cmd+V) basarak ekleyin.",
     "emailHint": "Bu raporu {{address}} adresine e-postayla gönder. Raporun tamamı da kopyalanır, böylece yapıştırabilirsin.",
     "copyHint": "Panoya kopyala"
   },

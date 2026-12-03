@@ -2349,6 +2349,11 @@
     "privacy": "Le rapport ci-dessous reste sur cette machine. Il ne contient aucun chemin de fichier, aucun nom de projet et rien sur qui que ce soit d’autre. Il ne quitte votre ordinateur que si vous choisissez de l’envoyer.",
     "save": "Enregistrer une copie",
     "title": "Un problème est survenu dans l’interface",
+    "github": "Ouvrir une issue GitHub",
+    "githubHint": "Ouvre une issue préremplie dans le suivi public Freally Bugs sur GitHub (freally-bugs). Tout le monde peut la lire ; c'est vous qui l'envoyez.",
+    "gmail": "L'écrire dans Gmail",
+    "gmailHint": "Ouvre un e-mail prérempli à {{address}} dans Gmail ; c'est vous qui l'envoyez.",
+    "pictureReady": "Une image de cette fenêtre est dans votre presse-papiers. Une fois l'issue ou l'e-mail ouvert, appuyez sur Ctrl+V (Cmd+V sur un Mac) dans son texte pour l'ajouter.",
     "emailHint": "Envoyer ce rapport par e-mail à {{address}}. Le rapport complet est aussi copié, pour que vous puissiez le coller.",
     "copyHint": "Copier dans le presse-papiers"
   },

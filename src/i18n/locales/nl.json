@@ -2336,6 +2336,11 @@
     "privacy": "Het rapport hieronder staat alleen op deze computer. Het bevat geen bestandspaden, geen projectnamen en niets over anderen. Het verlaat uw computer alleen als u ervoor kiest het te versturen.",
     "save": "Een kopie opslaan",
     "title": "Er ging iets mis in de interface",
+    "github": "Open een GitHub-issue",
+    "githubHint": "Open een vooraf ingevulde issue in de openbare Freally Bugs-tracker op GitHub (freally-bugs). Iedereen kan hem lezen; jij verstuurt hem.",
+    "gmail": "Schrijf het in Gmail",
+    "gmailHint": "Open een vooraf ingevulde e-mail aan {{address}} in Gmail; jij verstuurt hem.",
+    "pictureReady": "Een afbeelding van dit venster staat op je klembord. Zodra de issue of de e-mail open is, druk je in de tekst op Ctrl+V (Cmd+V op een Mac) om hem toe te voegen.",
     "emailHint": "Mail dit rapport naar {{address}}. Het hele rapport wordt ook gekopieerd, zodat je het kunt plakken.",
     "copyHint": "Kopiëren naar klembord"
   },

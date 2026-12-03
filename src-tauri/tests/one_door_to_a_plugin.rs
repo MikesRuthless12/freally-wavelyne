@@ -49,6 +49,7 @@ use webkit2gtk as _;
 
 // ⚠ Linked on every platform (TASK-367).
 use freally_drag as _;
+use freally_window_picture as _;
 
 use std::fs;
 

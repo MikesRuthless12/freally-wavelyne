@@ -6,9 +6,14 @@
  * who cannot read what they are about to hand over cannot consent to handing it
  * over, and that is the whole difference between this and telemetry.
  *
- * Three things they can do with it, and **all three are theirs**:
- * *Copy*, *Save a copy*, and *Email it* — a pre-filled e-mail to the Freally
- * contact, opened in their own mail program.
+ * Five things they can do with it, and **all five are theirs**:
+ * *Copy*, *Save a copy*, *Email it* — a pre-filled e-mail to the Freally
+ * contact, opened in their own mail program — and, since 2026-12-03, *Open a
+ * GitHub issue* in the public `freally-bugs` inbox and *Write it in Gmail*, the
+ * same subject and report in each (the owner: *"as long as the subject line,
+ * app name, image, etc. is the same on both"*). Before either of those two
+ * opens, the dialog steps aside and a picture of Wavelyne's own window goes on
+ * the clipboard, and the dialog then says it is waiting to be pasted.
  *
  * ⛔ **That last one hands the text to the mail program through a `mailto:`
  * URL. Wavelyne itself never sends anything** — which is exactly what keeps
@@ -16,6 +21,7 @@
  * third rule true.
  */
 
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { callBackend, hasBackend } from '../../lib/backend';
@@ -23,6 +29,7 @@ import { useCopyText } from '../controls/useCopyText';
 import { useModalKeys, useModalSound } from '../motion/useModal';
 import { HardButton } from '../hardware/HardButton';
 import { IconButton } from '../kit/IconButton';
+import { withWindowPicture } from './windowPicture';
 
 /**
  * ⛔⛔ **Where a report is sent: the Freally contact, by e-mail.** The owner,
@@ -36,6 +43,18 @@ import { IconButton } from '../kit/IconButton';
  * same address and refuses any other recipient (`wavelyne_app::external`).
  */
 const REPORT_ADDRESS = 'freallyproducts@gmail.com';
+
+/**
+ * ⛔ **The public inbox** (the owner, 2026-12-03): Wavelyne's repository is
+ * private, so an issue there is a 404 for everyone else — the failure *Open an
+ * issue* was taken out for. `freally-bugs` is public and takes every private
+ * app's reports, the app's name leading the title.
+ */
+const ISSUES_NEW = 'https://github.com/MikesRuthless12/freally-bugs/issues/new';
+/** Gmail's compose window: nothing is sent until the person presses Send. */
+const GMAIL_COMPOSE = 'https://mail.google.com/mail/?view=cm&fs=1';
+/** The longest web link, ENCODED: GitHub refuses past about eight thousand. */
+const WEB_URL_MAX = 7500;
 
 /**
  * The longest e-mail link handed to the mail program, ENCODED.
@@ -54,14 +73,14 @@ const MAIL_URL_MAX = 1800;
  * cut on whole characters, never inside one (a split surrogate pair makes
  * `encodeURIComponent` throw, and the e-mail would never open).
  */
-function fitted(report: string, link: (body: string) => string): string {
-  if (link(report).length <= MAIL_URL_MAX) return report;
+function fitted(report: string, link: (body: string) => string, max = MAIL_URL_MAX): string {
+  if (link(report).length <= max) return report;
   const characters = Array.from(report);
   let fits = 0;
   let over = characters.length;
   while (over - fits > 1) {
     const middle = Math.floor((fits + over) / 2);
-    if (link(`${characters.slice(0, middle).join('')}\n…`).length <= MAIL_URL_MAX) fits = middle;
+    if (link(`${characters.slice(0, middle).join('')}\n…`).length <= max) fits = middle;
     else over = middle;
   }
   return `${characters.slice(0, fits).join('')}\n…`;
@@ -103,6 +122,13 @@ export function ReportDialog({
   // and unmounts it when dismissed, so it opens on mount.
   useModalSound(true, true);
   const { copied, copy: copyText } = useCopyText();
+  // ⛔ The picture (the owner, 2026-12-03): hidden while the window is taken,
+  // then a line saying it is on the clipboard.
+  const [hidden, setHidden] = useState(false);
+  const [pictured, setPictured] = useState(false);
+  // ⛔ One subject for every road, the app's name first. Still fixed wording:
+  // an error message is the likeliest place for a path to hide.
+  const subject = `[Freally Wavelyne] ${t('report.title')}`;
 
   const copy = () => {
     if (report === null) return;
@@ -130,11 +156,8 @@ export function ReportDialog({
     // when the copy actually landed.
     copyText(report, (copied) => {
       const lead = copied ? `${t('report.emailPaste')}\n\n` : '';
-      // ⚠ A fixed subject. The error's own message is the likeliest place for a
-      // path or a project name to hide.
-      const subject = encodeURIComponent(t('report.title'));
       const link = (body: string) =>
-        `mailto:${REPORT_ADDRESS}?subject=${subject}&body=${encodeURIComponent(`${lead}${body}`)}`;
+        `mailto:${REPORT_ADDRESS}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(`${lead}${body}`)}`;
       const url = link(fitted(report, link));
       // ⛔ Handed to the operating system, which hands it to the mail program.
       // Wavelyne sends nothing itself.
@@ -146,11 +169,45 @@ export function ReportDialog({
     });
   };
 
+  /**
+   * A GitHub issue or a Gmail draft: the window's picture first, then the link,
+   * handed to the operating system like the e-mail. Wavelyne sends nothing.
+   */
+  const openOnWeb = (link: (body: string) => string) => {
+    if (report === null) return;
+    const take = () =>
+      hasBackend()
+        ? callBackend<boolean>('report_picture').then((ok) => ok === true)
+        : Promise.resolve(false);
+    void withWindowPicture(setHidden, take).then((ok) => {
+      setPictured(ok);
+      const url = link(fitted(report, link, WEB_URL_MAX));
+      if (hasBackend()) {
+        void callBackend('open_external', { url });
+        return;
+      }
+      window.open(url, '_blank', 'noopener,noreferrer');
+    });
+  };
+
+  const github = () =>
+    openOnWeb(
+      (body) =>
+        `${ISSUES_NEW}?title=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
+    );
+
+  const gmail = () =>
+    openOnWeb(
+      (body) =>
+        `${GMAIL_COMPOSE}&to=${encodeURIComponent(REPORT_ADDRESS)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
+    );
+
   return (
     <div
       className="wavelyne-modal-scrim"
       data-testid="report-scrim"
       data-below-titlebar={belowTitlebar}
+      style={hidden ? { visibility: 'hidden' } : undefined}
     >
       <div
         ref={keys.ref}
@@ -175,6 +232,11 @@ export function ReportDialog({
           <p className="wavelyne-field-description" data-testid="report-privacy">
             {t('report.privacy')}
           </p>
+          {pictured && (
+            <p className="wavelyne-field-description" data-testid="report-picture">
+              {t('report.pictureReady')}
+            </p>
+          )}
 
           {/* ⛔ The whole thing, before anything happens to it — and the same
               bytes that are on disk, because there is only one report. */}
@@ -217,6 +279,20 @@ export function ReportDialog({
                 description={t('report.emailHint', { address: REPORT_ADDRESS })}
                 testId="report-email"
                 onClick={email}
+              />
+              <IconButton
+                glyph="branch"
+                label={t('report.github')}
+                description={t('report.githubHint')}
+                testId="report-github"
+                onClick={github}
+              />
+              <IconButton
+                glyph="open"
+                label={t('report.gmail')}
+                description={t('report.gmailHint', { address: REPORT_ADDRESS })}
+                testId="report-gmail"
+                onClick={gmail}
               />
             </span>
           )}

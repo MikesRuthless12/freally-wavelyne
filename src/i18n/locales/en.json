@@ -2336,6 +2336,11 @@
     "privacy": "The report below is on this machine only. It contains no file paths, no project names and nothing about anyone else. It leaves your computer only if you choose to send it.",
     "save": "Save a copy",
     "title": "Something went wrong in the interface",
+    "github": "Open a GitHub issue",
+    "githubHint": "Open a pre-filled issue in the public Freally Bugs tracker on GitHub (freally-bugs). Anyone can read it; you send it.",
+    "gmail": "Write it in Gmail",
+    "gmailHint": "Open a pre-filled e-mail to {{address}} in Gmail; you send it.",
+    "pictureReady": "A picture of this window is on your clipboard. Once the issue or the email is open, press Ctrl+V (Cmd+V on a Mac) in its text to add it.",
     "emailHint": "Email this report to {{address}}. The whole report is copied too, so you can paste it.",
     "copyHint": "Copy to clipboard"
   },

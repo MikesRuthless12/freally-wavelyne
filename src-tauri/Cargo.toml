@@ -180,6 +180,7 @@ ts-rs.workspace = true
 # names and bytes, so that crate tests without this dependency's Windows half
 # (see the workspace manifest's note on it).
 freally-drag.workspace = true
+freally-window-picture.workspace = true
 
 # ⛔⛔ **MIXSIR'S ONE-SESSION SECRET — TASK-437.** 32 bytes from the operating
 # system's own random source (`ProcessPrng` on Windows, `getrandom(2)` on

@@ -2323,6 +2323,11 @@
     "privacy": "下面的报告只存在于这台机器上。其中没有文件路径、没有项目名称，也没有关于其他人的任何信息。只有你选择发送时，它才会离开你的电脑。",
     "save": "保存一份副本",
     "title": "界面出了点问题",
+    "github": "打开 GitHub 议题",
+    "githubHint": "在 GitHub 上公开的 Freally Bugs 跟踪器（freally-bugs）中打开预填好的议题。任何人都能阅读；由你发送。",
+    "gmail": "在 Gmail 中撰写",
+    "gmailHint": "在 Gmail 中打开发给 {{address}} 的预填邮件；由你发送。",
+    "pictureReady": "此窗口的图片已在你的剪贴板中。打开议题或邮件后，在正文中按 Ctrl+V（Mac 上按 Cmd+V）即可添加。",
     "emailHint": "将此报告通过邮件发送到 {{address}}。完整报告也会被复制，方便你粘贴。",
     "copyHint": "复制到剪贴板"
   },

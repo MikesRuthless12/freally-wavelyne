@@ -2323,6 +2323,11 @@
     "privacy": "Laporan di bawah hanya ada di komputer ini. Tidak memuat jalur berkas, nama proyek, atau apa pun tentang orang lain. Laporan ini meninggalkan komputer Anda hanya jika Anda memilih mengirimnya.",
     "save": "Simpan salinan",
     "title": "Ada yang salah pada antarmuka",
+    "github": "Buka issue GitHub",
+    "githubHint": "Buka issue yang sudah terisi di pelacak publik Freally Bugs di GitHub (freally-bugs). Siapa pun dapat membacanya; Anda yang mengirimnya.",
+    "gmail": "Tulis di Gmail",
+    "gmailHint": "Buka email yang sudah terisi ke {{address}} di Gmail; Anda yang mengirimnya.",
+    "pictureReady": "Gambar jendela ini ada di papan klip Anda. Setelah issue atau email terbuka, tekan Ctrl+V (Cmd+V di Mac) di teksnya untuk menambahkannya.",
     "emailHint": "Kirim laporan ini lewat email ke {{address}}. Seluruh laporan juga disalin agar bisa kamu tempel.",
     "copyHint": "Salin ke papan klip"
   },

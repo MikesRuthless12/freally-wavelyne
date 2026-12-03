@@ -176,6 +176,42 @@ describe('the report dialog', () => {
     fetchSpy.mockRestore();
   });
 
+  /**
+   * ⛔ The owner, 2026-12-03: reports with no server, the GitHub issue and the
+   * e-mail the same, "the same image on both". The issue goes to the public
+   * `freally-bugs` inbox (Wavelyne's repository is private: a 404 for anyone
+   * else); before it opens, the dialog steps aside and a picture of Wavelyne's
+   * own window goes on the clipboard, and the dialog then says it is waiting.
+   */
+  it.each([
+    ['report-github', 'https://github.com/MikesRuthless12/freally-bugs/issues/new?title=', 'body'],
+    [
+      'report-gmail',
+      'https://mail.google.com/mail/?view=cm&fs=1&to=freallyproducts%40gmail.com&su=',
+      'body',
+    ],
+  ] as const)(
+    '%s takes the picture first, then opens the pre-filled report',
+    async (id, start, field) => {
+      callBackend.mockImplementation((command: string) =>
+        Promise.resolve((command === 'report_picture' ? true : undefined) as unknown),
+      );
+      render(<ReportDialog report={'boom\n\na stack'} onDismiss={() => undefined} />);
+      fireEvent.click(screen.getByTestId(id));
+      const url = await handed();
+      expect(url.startsWith(start), url).toBe(true);
+      const query = new URL(url).searchParams;
+      expect(query.get(id === 'report-github' ? 'title' : 'su')).toBe(
+        '[Freally Wavelyne] Something went wrong in the interface',
+      );
+      expect(query.get(field)).toContain('boom');
+      const order = callBackend.mock.calls.map((call) => call[0]);
+      expect(order.indexOf('report_picture')).toBeGreaterThanOrEqual(0);
+      expect(order.indexOf('report_picture')).toBeLessThan(order.indexOf('open_external'));
+      expect(await screen.findByTestId('report-picture')).toHaveTextContent(/on your clipboard/);
+    },
+  );
+
   /** The `mailto:` URL handed to the operating system, once it has been. */
   const handed = async (): Promise<string> => {
     let url = '';

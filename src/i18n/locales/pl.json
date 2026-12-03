@@ -2362,6 +2362,11 @@
     "privacy": "Poniższy raport jest tylko na tym komputerze. Nie zawiera ścieżek plików, nazw projektów ani niczego o innych osobach. Opuści komputer wyłącznie wtedy, gdy zdecydujesz się go wysłać.",
     "save": "Zapisz kopię",
     "title": "Coś poszło nie tak w interfejsie",
+    "github": "Otwórz zgłoszenie na GitHubie",
+    "githubHint": "Otwiera wypełnione zgłoszenie w publicznym trackerze Freally Bugs na GitHubie (freally-bugs). Każdy może je przeczytać; wysyłasz je ty.",
+    "gmail": "Napisz w Gmailu",
+    "gmailHint": "Otwiera wypełnionego e-maila do {{address}} w Gmailu; wysyłasz go ty.",
+    "pictureReady": "Obraz tego okna jest w schowku. Gdy zgłoszenie lub e-mail będzie otwarte, naciśnij w jego treści Ctrl+V (na Macu Cmd+V), aby go dodać.",
     "emailHint": "Wyślij ten raport e-mailem na {{address}}. Cały raport zostaje też skopiowany, więc możesz go wkleić.",
     "copyHint": "Kopiuj do schowka"
   },

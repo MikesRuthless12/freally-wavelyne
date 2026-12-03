@@ -172,6 +172,9 @@ synth = { git = "https://github.com/MikesRuthless12/freally-midi-master", tag = 
 # `clap-sys` on Windows (about a hundred packages and three git sources) for
 # nothing; `deny.toml` admitted those three, and no longer does.
 freally-drag = { git = "https://github.com/MikesRuthless12/freally-midi-master", tag = "shared-v28", package = "freally-drag", default-features = false }
+# ⛔ A picture of Wavelyne's own window on the clipboard for a report (the owner,
+# 2026-12-03): the family's shared crate, by tag, like `freally-drag`.
+freally-window-picture = { git = "https://github.com/MikesRuthless12/freally-midi-master", tag = "shared-v34", package = "freally-window-picture" }
 
 # The lessons' Days, the classics and CMUdict compiled into `wavelyne-score`
 # (TASK-315), so it relies on no install layout. MIT.

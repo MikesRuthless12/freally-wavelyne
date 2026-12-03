@@ -2323,6 +2323,11 @@
     "privacy": "Báo cáo bên dưới chỉ nằm trên máy này. Nó không chứa đường dẫn tệp, tên dự án hay bất cứ điều gì về người khác. Nó chỉ rời khỏi máy bạn nếu bạn chọn gửi đi.",
     "save": "Lưu một bản",
     "title": "Có gì đó sai trong giao diện",
+    "github": "Mở issue trên GitHub",
+    "githubHint": "Mở một issue đã điền sẵn trong trình theo dõi công khai Freally Bugs trên GitHub (freally-bugs). Ai cũng đọc được; người gửi là bạn.",
+    "gmail": "Viết trong Gmail",
+    "gmailHint": "Mở một email đã điền sẵn gửi {{address}} trong Gmail; người gửi là bạn.",
+    "pictureReady": "Ảnh của cửa sổ này đang ở trong bộ nhớ tạm của bạn. Khi issue hoặc email đã mở, nhấn Ctrl+V (Cmd+V trên Mac) trong nội dung để thêm vào.",
     "emailHint": "Gửi báo cáo này qua email tới {{address}}. Toàn bộ báo cáo cũng được sao chép để bạn dán vào.",
     "copyHint": "Sao chép vào bộ nhớ tạm"
   },

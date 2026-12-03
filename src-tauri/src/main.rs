@@ -14004,6 +14004,29 @@ fn focus_existing(app: &tauri::AppHandle) {
     let _ = window.set_focus();
 }
 
+/// ⛔ **A picture of Wavelyne's own window on the clipboard, for a report** (the
+/// owner, 2026-12-03: *"as long as the subject line, app name, image, etc. is
+/// the same on both"*). Taken when the person opens a GitHub issue or a Gmail
+/// draft from the report dialog, with the dialog stepped aside; `true` when it
+/// is there. Never the screen, never another program's window, nothing sent.
+/// Windows only: elsewhere `false`, and the clipboard is untouched.
+#[tauri::command]
+fn report_picture(window: tauri::WebviewWindow) -> bool {
+    #[cfg(windows)]
+    {
+        window
+            .hwnd()
+            .is_ok_and(|hwnd| freally_window_picture::copy_window(hwnd.0 as isize))
+    }
+    // ⚠ Called here too (it is `false` off Windows), so the crate is used on
+    // every platform `unused_crate_dependencies` is checked on.
+    #[cfg(not(windows))]
+    {
+        let _ = window;
+        freally_window_picture::copy_window(0)
+    }
+}
+
 /// Opens the crash folder in the platform's file manager.
 ///
 /// ⛔ **Wavelyne makes no network request here and never does.** This spawns the
@@ -14807,6 +14830,7 @@ fn main() {
             crash_list,
             crash_write_page,
             crash_open_folder,
+            report_picture,
             splash_finished,
             open_external,
             transport_play,
