@@ -47,9 +47,9 @@
 
 use std::path::Path;
 
-use wavelyne_studio::loudness::PrintMeter;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
+use wavelyne_studio::loudness::PrintMeter;
 
 use super::reading;
 
@@ -576,6 +576,17 @@ pub fn measure_file(path: &Path) -> Result<Measurement, SpecError> {
         .map(str::to_ascii_lowercase)
         .unwrap_or_default();
     let unreadable = |why: &dyn std::fmt::Display| SpecError::Unreadable(why.to_string());
+    // ⛔ **A regular file on this machine, asked before anything opens it** (Gemini's
+    // review, S-21): the WAV reader asked, the others did not, and on Windows an open
+    // of `\\host\share\x.mp3` hands the producer's NetNTLMv2 hash to that host; on
+    // Unix a FIFO waits for ever.
+    if !wavelyne_explorer::peaks::is_local_file(path)
+        || !std::fs::metadata(path).is_ok_and(|meta| meta.is_file())
+    {
+        return Err(SpecError::Unreadable(format!(
+            "{name} is not a file on this machine, so it is not measured"
+        )));
+    }
     if extension == "wav" || extension == "wave" {
         let mut source =
             wavelyne_explorer::stream::Source::open(path).map_err(|e| unreadable(&e))?;
@@ -1103,6 +1114,21 @@ pub fn today() -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// ⛔ Gemini's review (2026-12-01), S-21: a file not ending `.wav` was read with no
+    /// question of where it is. On Windows opening `\\host\share\x.mp3` is an SMB
+    /// session that hands over the producer's NetNTLMv2 hash, and on Unix a FIFO
+    /// waits for ever. Only a regular file on this machine is measured. (The path here
+    /// is this machine's own address, so the run before the fix sent nothing away.)
+    #[test]
+    fn only_a_file_on_this_machine_is_measured() {
+        let refused = measure_file(Path::new(r"\\127.0.0.1\no-such-share-freally\mix.mp3"))
+            .expect_err("a network path was measured");
+        assert!(
+            refused.to_string().contains("not a file on this machine"),
+            "{refused}"
+        );
+    }
 
     fn facts() -> FileFacts {
         FileFacts {
