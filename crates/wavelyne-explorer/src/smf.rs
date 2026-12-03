@@ -18,7 +18,7 @@
 //! guessed at — a preview that plays the wrong notes is worse than one that
 //! says it cannot read the file.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 
 /// ⛔ **One sounding note, in seconds from the start of the file.**
 ///
@@ -743,19 +743,20 @@ struct Paired {
 /// the bass's own off then ended the kick: two notes, both the wrong length. A
 /// note-off is a message to one channel, as a synthesiser hears it.
 fn pair(edges: &[Edge]) -> Vec<Paired> {
-    let mut open: HashMap<(u8, u8), Vec<(u64, u8)>> = HashMap::new();
+    // ⛔ A queue (Gemini's review, S-20): taking the oldest from the front of a `Vec`
+    // moved every other, and a file stacking one key ran in the square of its size.
+    let mut open: HashMap<(u8, u8), VecDeque<(u64, u8)>> = HashMap::new();
     let mut notes: Vec<Paired> = Vec::new();
 
     for edge in edges {
         if edge.on {
             open.entry((edge.channel, edge.key))
                 .or_default()
-                .push((edge.tick, edge.velocity));
+                .push_back((edge.tick, edge.velocity));
         } else if let Some(stack) = open.get_mut(&(edge.channel, edge.key)) {
             // ⚠ **First in, first out.** A note-off releases the OLDEST sounding
             // copy of that key on its channel, which is what a synthesiser does.
-            if !stack.is_empty() {
-                let (from, velocity) = stack.remove(0);
+            if let Some((from, velocity)) = stack.pop_front() {
                 notes.push(Paired {
                     from,
                     to: edge.tick,
@@ -802,6 +803,7 @@ fn pair(edges: &[Edge]) -> Vec<Paired> {
 /// ⛔ **The pairs, as notes in seconds** against the tempo map — the
 /// preview's reading.
 fn pair_notes(edges: &[Edge], tempo_map: &[(u64, u32)], ticks_per_quarter: f64) -> Vec<Note> {
+    let before = tempo_seconds(tempo_map, ticks_per_quarter);
     let mut notes: Vec<Note> = pair(edges)
         .into_iter()
         .map(|paired| {
@@ -811,6 +813,7 @@ fn pair_notes(edges: &[Edge], tempo_map: &[(u64, u32)], ticks_per_quarter: f64) 
                 paired.key,
                 paired.velocity,
                 tempo_map,
+                &before,
                 ticks_per_quarter,
             )
         })
@@ -825,10 +828,11 @@ fn note_between(
     key: u8,
     velocity: u8,
     tempo_map: &[(u64, u32)],
+    before: &[f64],
     ticks_per_quarter: f64,
 ) -> Note {
-    let start = seconds_at(from, tempo_map, ticks_per_quarter);
-    let end = seconds_at(to, tempo_map, ticks_per_quarter);
+    let start = seconds_at_counted(from, tempo_map, before, ticks_per_quarter);
+    let end = seconds_at_counted(to, tempo_map, before, ticks_per_quarter);
     Note {
         start,
         duration: (end - start).max(MIN_NOTE_SECONDS),
@@ -862,6 +866,43 @@ fn seconds_at(tick: u64, tempo_map: &[(u64, u32)], ticks_per_quarter: f64) -> f6
     seconds + span_seconds(tick.saturating_sub(at), micros, ticks_per_quarter)
 }
 
+/// Each tempo change's own second, counted once, in the walk's order.
+///
+/// ⛔ Gemini's review (2026-12-01), S-20: each note's time walked the whole tempo map,
+/// so a file with many changes cost notes × changes. Counted once here, a note's time
+/// is a binary search ([`seconds_at_counted`]), summed in [`seconds_at`]'s own order, so
+/// the answer is the same to the bit.
+fn tempo_seconds(tempo_map: &[(u64, u32)], ticks_per_quarter: f64) -> Vec<f64> {
+    let mut seconds = 0.0_f64;
+    let mut at: u64 = 0;
+    let mut micros = DEFAULT_MICROS_PER_QUARTER;
+    tempo_map
+        .iter()
+        .map(|&(change_tick, next_micros)| {
+            seconds += span_seconds(change_tick.saturating_sub(at), micros, ticks_per_quarter);
+            at = change_tick;
+            micros = next_micros;
+            seconds
+        })
+        .collect()
+}
+
+/// [`seconds_at`], from [`tempo_seconds`]: the changes before `tick` found by binary
+/// search, not walked. ⚠ `tempo_map` is sorted by tick, as [`seconds_at`] needs it.
+fn seconds_at_counted(
+    tick: u64,
+    tempo_map: &[(u64, u32)],
+    before: &[f64],
+    ticks_per_quarter: f64,
+) -> f64 {
+    let passed = tempo_map.partition_point(|&(change_tick, _)| change_tick < tick);
+    let Some(last) = passed.checked_sub(1) else {
+        return span_seconds(tick, DEFAULT_MICROS_PER_QUARTER, ticks_per_quarter);
+    };
+    let (change_tick, micros) = tempo_map[last];
+    before[last] + span_seconds(tick.saturating_sub(change_tick), micros, ticks_per_quarter)
+}
+
 fn span_seconds(ticks: u64, micros_per_quarter: u32, ticks_per_quarter: f64) -> f64 {
     #[allow(clippy::cast_precision_loss)]
     let ticks = ticks as f64;
@@ -871,6 +912,54 @@ fn span_seconds(ticks: u64, micros_per_quarter: u32, ticks_per_quarter: f64) -> 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// ⛔ Gemini's review (2026-12-01), S-20: a crafted file made the reader's work grow
+    /// with the square of its size: each note-off took its note from the front of a
+    /// `Vec`, and each note's time walked the whole tempo map. 50,000 notes stacked on
+    /// one key over 50,000 tempo changes took seconds (4.4 s here, debug); they take milliseconds.
+    #[test]
+    fn a_crafted_file_is_read_in_time_that_grows_with_its_size() {
+        let n = 50_000_u64;
+        let edge = |tick, on| Edge {
+            tick,
+            key: 60,
+            velocity: 100,
+            on,
+            channel: 0,
+        };
+        let mut edges: Vec<Edge> = (0..n).map(|i| edge(i, true)).collect();
+        edges.extend((0..n).map(|i| edge(n + i, false)));
+        let tempo: Vec<(u64, u32)> = (0..n).map(|i| (i * 2, 400_000 + (i as u32 % 7))).collect();
+        let started = std::time::Instant::now();
+        let notes = pair_notes(&edges, &tempo, 480.0);
+        assert_eq!(notes.len(), n as usize);
+        assert!(
+            started.elapsed() < std::time::Duration::from_secs(1),
+            "took {:?}",
+            started.elapsed()
+        );
+    }
+
+    /// The counted-once tempo map gives the walk's own answer, to the bit.
+    #[test]
+    fn a_tick_in_seconds_is_the_same_counted_once_as_walked() {
+        let tempo: Vec<(u64, u32)> = vec![
+            (0, 500_000),
+            (480, 250_000),
+            (960, 750_000),
+            (5_000, 333_333),
+        ];
+        let before = tempo_seconds(&tempo, 480.0);
+        for tick in [
+            0, 1, 479, 480, 481, 959, 960, 961, 4_999, 5_000, 5_001, 1_000_000,
+        ] {
+            assert_eq!(
+                seconds_at_counted(tick, &tempo, &before, 480.0).to_bits(),
+                seconds_at(tick, &tempo, 480.0).to_bits(),
+                "{tick}"
+            );
+        }
+    }
 
     /// A variable-length quantity, as a file would carry it.
     fn varint(mut value: u32) -> Vec<u8> {
