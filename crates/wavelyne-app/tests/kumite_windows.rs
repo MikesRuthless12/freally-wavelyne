@@ -578,3 +578,75 @@ fn a_forged_before_cannot_delete_a_clip_in_somebody_elses_turn() {
         "⛔⛔ the refusal was a message, not an enforcement — the clip is gone"
     );
 }
+
+/// ⛔⛔ **AND NOT BY SAYING THE CLIP WAS NEVER THERE.** Gemini's review
+/// (2026-12-01), S-1: the window for a clip edit was asked of this machine only
+/// when `before` named a clip. An edit whose `before` says *absent* and whose
+/// `after` is the victim's clip, moved into the sender's own bar, named only
+/// the sender's window, so it was theirs, and `Project::apply`, which writes
+/// `after` whatever `before` says, took the clip. Where a clip this machine
+/// knows actually is counts, whatever the operation claims.
+#[test]
+fn a_before_that_says_absent_cannot_take_a_clip_from_somebody_elses_turn() {
+    let dir = scratch("absent-before");
+    let path = shared_project(&dir);
+    let (ada_is, kai_is) = (AuthorId::new(), AuthorId::new());
+    let mut ada_side = session_on(&path, &dir.join("ada"), ada_is);
+    let mut kai_side = session_on(&path, &dir.join("kai"), kai_is);
+    let mut host = session_on(&path, &dir.join("host"), AuthorId::new());
+    let track = first_track(&host);
+
+    open(&mut host, ada_is, kai_is);
+
+    let hers = a_clip(track, 0, BAR);
+    let id = hers.id;
+    let placed = send(&mut ada_side, hers);
+    if let Err(error) = host.admit(&ada(), &placed) {
+        panic!("⛔ THE GATE IS BLIND — ada could not place in her own bar: {error}");
+    }
+    if kai_side.admit(&ada(), &placed).is_err() {
+        panic!("⛔ THE GATE IS BLIND — kai's session never received the clip");
+    }
+    if kai_side.commit(ops::remove_clips(&[id]), 0).is_err() {
+        panic!("the fixture delete did not commit");
+    }
+    let real = match kai_side.drain_outbox().into_iter().next() {
+        Some(raw) => raw,
+        None => panic!("the fixture delete did not reach the outbox"),
+    };
+
+    // ⛔ **The lie:** the clip was never there (`before` is the delete's own
+    // `after`, absent), and here it is again, in kai's own bar.
+    let mut forged: serde_json::Value = match serde_json::from_str(&real) {
+        Ok(value) => value,
+        Err(error) => panic!("the minted delete is not JSON: {error}"),
+    };
+    let mut lied = false;
+    if let Some(edits) = forged["edits"].as_array_mut() {
+        for edit in edits {
+            if edit["before"]["v"]["startTick"].is_number() {
+                let mut moved = edit["before"].clone();
+                moved["v"]["startTick"] = serde_json::json!(BAR);
+                edit["before"] = edit["after"].clone();
+                edit["after"] = moved;
+                lied = true;
+            }
+        }
+    }
+    let before = content(&host, track);
+    assert!(
+        lied,
+        "⛔ THE GATE IS BLIND — the minted delete carries no clip in `before` to hide"
+    );
+
+    let said = host.admit(&kai(), &forged.to_string());
+    assert!(
+        said.is_err(),
+        "⛔⛔ A `before` OF ABSENT TOOK SOMEBODY ELSE'S CLIP, got {said:?}"
+    );
+    assert_eq!(
+        content(&host, track),
+        before,
+        "⛔⛔ the refusal was a message, not an enforcement — the clip moved"
+    );
+}

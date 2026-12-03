@@ -587,8 +587,18 @@ fn spans_of(edit: &crate::op::Edit, clips: &dyn ClipSpans) -> Vec<Option<(u64, u
             let mut spans = Vec::new();
             // ⚠ A clip is being removed or replaced: where it *actually* is
             // matters, and only this machine knows that.
-            if !matches!(edit.before, Value::Absent) {
-                spans.push(clips.span_of_clip(*id));
+            //
+            // ⛔⛔ **Asked whenever this machine knows the clip, whatever
+            // `before` says** (Gemini's review, S-1). It was asked only when
+            // `before` named a clip, so `before: Absent` with the victim's clip,
+            // moved into the sender's own bar, as `after` named only the
+            // sender's window, and `apply` took the clip. A clip this machine
+            // has never seen is an add; one `before` names and this machine
+            // does not know stays unplaceable.
+            match clips.span_of_clip(*id) {
+                Some(here) => spans.push(Some(here)),
+                None if !matches!(edit.before, Value::Absent) => spans.push(None),
+                None => {}
             }
             match &edit.after {
                 // ⚠ `saturating_add`: both fields are raw `u64` off the wire, and
