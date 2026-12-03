@@ -185,7 +185,7 @@
     "stun": "Serwery adresowe",
     "stunDisable": "Nie łącz się z żadnym serwerem",
     "stunDisableHint": "Pokoje będą wtedy działać tylko między komputerami w tej samej sieci.",
-    "stunHint": "Po jednym w wierszu. Zostaw puste, aby użyć tych dołączonych do Oscillatea.",
+    "stunHint": "Po jednym w wierszu. Zostaw puste, aby użyć tych dołączonych do Wavelyne'a.",
     "stunNone": "Żaden serwer nie zostanie odpytany.",
     "turn": "Twój własny serwer przekaźnikowy",
     "turnHint": "Wavelyne nie dostarcza przekaźnika. Ten jest twój, jeśli go prowadzisz.",
@@ -2398,7 +2398,7 @@
     "chatPlaceholder": "Powiedz coś",
     "chatSend": "Wyślij",
     "consent": {
-      "handlerNeverRan": "Wavelyne poprosił o mikrofon, a jego własna obsługa uprawnień nigdy się nie uruchomiła. To błąd Oscillatea, nie twoja decyzja.",
+      "handlerNeverRan": "Wavelyne poprosił o mikrofon, a jego własna obsługa uprawnień nigdy się nie uruchomiła. To błąd Wavelyne'a, nie twoja decyzja.",
       "runtimeTooOld": "Webview na tym komputerze jest zbyt stary, by Wavelyne mógł poprawnie poprosić o mikrofon. Aktualizacja powinna to naprawić."
     },
     "contacted": "Skontaktowano: {{servers}}",
@@ -2478,7 +2478,7 @@
     "voiceProblem": {
       "inUse": "Inny program zajmuje mikrofon. Zamknij go i spróbuj ponownie.",
       "noDevice": "Nie znaleziono mikrofonu na tym komputerze.",
-      "refused": "Odmówiono Oscillateowi dostępu do mikrofonu. Zezwól i naciśnij Mów ponownie.",
+      "refused": "Odmówiono Wavelyne'owi dostępu do mikrofonu. Zezwól i naciśnij Mów ponownie.",
       "unavailable": "Ta wersja w ogóle nie może sięgnąć po mikrofon. To problem zainstalowanej aplikacji, nie twojego komputera.",
       "unknown": "Nie udało się otworzyć mikrofonu, a powód nie jest jednym z tych, które ta wersja rozpoznaje.",
       "unsupported": "Żaden mikrofon tutaj nie potrafi tego, czego wymaga pokój."
@@ -2487,7 +2487,7 @@
     "cameraProblem": {
       "inUse": "Inny program zajmuje kamerę. Zamknij go i spróbuj ponownie.",
       "noDevice": "Nie znaleziono kamery na tym komputerze.",
-      "refused": "Odmówiono Oscillateowi dostępu do kamery. Zezwól i naciśnij Kamera ponownie.",
+      "refused": "Odmówiono Wavelyne'owi dostępu do kamery. Zezwól i naciśnij Kamera ponownie.",
       "unavailable": "Ta wersja w ogóle nie może sięgnąć po kamerę. To problem zainstalowanej aplikacji, nie twojego komputera.",
       "unknown": "Nie udało się otworzyć kamery, a powód nie jest jednym z tych, które ta wersja rozpoznaje.",
       "unsupported": "Żadna kamera tutaj nie potrafi tego, czego wymaga pokój."
@@ -2522,7 +2522,7 @@
     "close": "Zamknij",
     "codeTooLong": "Ten kod pokoju jest za długi na obraz, a dopasowanie go opublikowałoby twój adres sieciowy. Udostępnij kod osobno.",
     "copy": "Kopiuj",
-    "copyUnavailable": "Ta platforma nie pozwala Oscillateowi umieścić obrazu w schowku. Użyj Zapisz.",
+    "copyUnavailable": "Ta platforma nie pozwala Wavelyne'owi umieścić obrazu w schowku. Użyj Zapisz.",
     "includeRoomCode": "Dołącz kod pokoju",
     "noRoom": "Żaden pokój nie jest otwarty, więc nie ma kodu.",
     "preview": "Podgląd karty, która zostanie zapisana",

@@ -2573,9 +2573,9 @@
       "audio": "Audio-Wert",
       "audioDescription": "Wie nah der Audio-Thread an seiner Frist läuft.",
       "cpu": "CPU-Wert",
-      "cpuDescription": "Oscillates Anteil am Prozessor, gegenüber dem des ganzen Rechners.",
+      "cpuDescription": "Wavelynes Anteil am Prozessor, gegenüber dem des ganzen Rechners.",
       "ram": "Speicherwert",
-      "ramDescription": "Oscillates Arbeitsspeicher, gegenüber dem, was der Rechner belegt und eingebaut hat."
+      "ramDescription": "Wavelynes Arbeitsspeicher, gegenüber dem, was der Rechner belegt und eingebaut hat."
     }
   },
   "shortcuts": {
@@ -3008,7 +3008,7 @@
     },
     "destinations": {
       "title": "Ein Master für jedes Ziel",
-      "note": "Die Zahlen jeder Zeile stammen von den eigenen Seiten des Dienstes am angegebenen Tag oder sind Oscillates Arbeitswert, wo ein Dienst keine veröffentlicht (Tabelle vom {{date}}). Ein Ziel ist eine Orientierung, nie ein Versprechen, dass ein Dienst die Datei annimmt.",
+      "note": "Die Zahlen jeder Zeile stammen von den eigenen Seiten des Dienstes am angegebenen Tag oder sind Wavelynes Arbeitswert, wo ein Dienst keine veröffentlicht (Tabelle vom {{date}}). Ein Ziel ist eine Orientierung, nie ein Versprechen, dass ein Dienst die Datei annimmt.",
       "published": "Zahl des Dienstes",
       "default": "Wavelyne-Vorgabe",
       "checked": "Gelesen am {{date}} bei {{sources}}"
@@ -3849,8 +3849,8 @@
       "idle": "Kein Audiogerät läuft, also gibt es noch nichts zu messen.",
       "audio": "Der Audio-Thread: die Zeit, die ein Block braucht, gemessen an seiner eigenen Länge, über die letzte Sekunde – im Mittel {{mean}}, am längsten {{peak}}. Bei 100 % kommt ein Block zu spät und Sie hören einen Aussetzer.",
       "late": "Verspätete Blöcke in der letzten Sekunde: {{late}}.",
-      "cpu": "Oscillates Anteil am Prozessor – die App, ihre Plugin-Sandboxen und ihre Hilfsprozesse: {{app}}, gegenüber {{machine}} für den ganzen Rechner, über {{threads}} Threads.",
-      "ram": "Oscillates Arbeitsspeicher – die App, ihre Plugin-Sandboxen und ihre Hilfsprozesse: {{app}}, gegenüber dem, was der Rechner belegt: {{used}} von {{total}}.",
+      "cpu": "Wavelynes Anteil am Prozessor – die App, ihre Plugin-Sandboxen und ihre Hilfsprozesse: {{app}}, gegenüber {{machine}} für den ganzen Rechner, über {{threads}} Threads.",
+      "ram": "Wavelynes Arbeitsspeicher – die App, ihre Plugin-Sandboxen und ihre Hilfsprozesse: {{app}}, gegenüber dem, was der Rechner belegt: {{used}} von {{total}}.",
       "open": "Öffnet die Details: den Audio-Thread, die letzte Minute, jeden Prozess, die schwersten Spuren und Geräte und den Rechner."
     },
     "detail": {
