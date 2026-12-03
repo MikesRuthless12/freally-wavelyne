@@ -64,6 +64,8 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::ffi::c_void;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicI32, Ordering};
+use std::sync::{Mutex, MutexGuard, PoisonError, TryLockError};
 
 use crate::noteids::NoteIds;
 use vst3::Steinberg::Vst::{
@@ -201,11 +203,17 @@ pub struct ComponentHandler {
     /// knob and not the sound. ▶ `process` drains it into the block's
     /// `inputParameterChanges` now (see [`feed_parameter_changes`]), and it
     /// coalesces, so a sweep of one knob is one entry however long it is.
-    edits: RefCell<PendingParams>,
+    ///
+    /// ⛔ **A `Mutex`, not a `RefCell`** (Gemini's review, S-11): a plugin calls
+    /// `performEdit` from whatever thread it likes, and two at once were a data
+    /// race or a borrow panic unwinding across COM. The plugin's threads wait
+    /// for it; the render path only TRIES it ([`Self::edits_now`]) and never
+    /// waits: an edit made mid-block is taken at the next one.
+    edits: Mutex<PendingParams>,
     /// ⛔ Set when the plugin asks to be restarted — a preset that changed the
     /// parameter list, or a latency change. ⚠ Read by `honour_restart` at the
-    /// top of every block; it was read by nothing.
-    restart: RefCell<i32>,
+    /// top of every block; it was read by nothing. Atomic, for the same reason.
+    restart: AtomicI32,
 }
 
 impl ComponentHandler {
@@ -213,10 +221,26 @@ impl ComponentHandler {
     #[must_use]
     pub fn new() -> Self {
         Self {
-            edits: RefCell::new(PendingParams::with_capacity(
+            edits: Mutex::new(PendingParams::with_capacity(
                 crate::device::MAX_BLOCK_EVENTS,
             )),
-            restart: RefCell::new(0),
+            restart: AtomicI32::new(0),
+        }
+    }
+
+    /// The edits, for the plugin's own threads: waits its turn, and a panic
+    /// elsewhere never stops it (nothing may unwind across COM).
+    fn edits_waiting(&self) -> MutexGuard<'_, PendingParams> {
+        self.edits.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// The edits, for the render path: never waits. `None` while a plugin
+    /// thread holds them, and the block goes on without them.
+    fn edits_now(&self) -> Option<MutexGuard<'_, PendingParams>> {
+        match self.edits.try_lock() {
+            Ok(edits) => Some(edits),
+            Err(TryLockError::Poisoned(poisoned)) => Some(poisoned.into_inner()),
+            Err(TryLockError::WouldBlock) => None,
         }
     }
 
@@ -227,29 +251,32 @@ impl ComponentHandler {
     #[must_use]
     pub fn drain(&self) -> Vec<(ParamID, ParamValue)> {
         let mut out = Vec::new();
-        self.drain_into(|id, value| out.push((id, value)));
+        self.edits_waiting()
+            .drain(|id, value| out.push((id.0, value)));
         out
     }
 
     /// ⛔ **Hand every pending edit to `each` and forget them — allocation
     /// free**, keeping the reserved list for the next block.
     pub fn drain_into(&self, mut each: impl FnMut(ParamID, ParamValue)) {
-        self.edits.borrow_mut().drain(|id, value| each(id.0, value));
+        if let Some(mut edits) = self.edits_now() {
+            edits.drain(|id, value| each(id.0, value));
+        }
     }
 
     /// ⛔ **[`Self::drain_into`], stopping where `each` could take no more and
     /// KEEPING the rest for the next block** — H1, review item 10. See
     /// [`PendingParams::drain_while`].
     pub fn drain_while(&self, mut each: impl FnMut(ParamID, ParamValue) -> bool) {
-        self.edits
-            .borrow_mut()
-            .drain_while(|id, value| each(id.0, value));
+        if let Some(mut edits) = self.edits_now() {
+            edits.drain_while(|id, value| each(id.0, value));
+        }
     }
 
     /// Take and clear the restart flags the plugin has asked for.
     #[must_use]
     pub fn take_restart(&self) -> i32 {
-        std::mem::take(&mut self.restart.borrow_mut())
+        self.restart.swap(0, Ordering::AcqRel)
     }
 }
 
@@ -276,8 +303,7 @@ impl IComponentHandlerTrait for ComponentHandler {
         // blocks is one entry, and the newest value wins; only more than
         // `MAX_BLOCK_EVENTS` DIFFERENT parameters in one block is dropped, and
         // then it is counted.
-        self.edits
-            .borrow_mut()
+        self.edits_waiting()
             .set(ParamId(id), value_normalized.clamp(0.0, 1.0));
         kResultOk
     }
@@ -287,7 +313,7 @@ impl IComponentHandlerTrait for ComponentHandler {
     }
 
     unsafe fn restartComponent(&self, flags: int32) -> tresult {
-        *self.restart.borrow_mut() |= flags;
+        self.restart.fetch_or(flags, Ordering::AcqRel);
         kResultOk
     }
 }
@@ -757,7 +783,7 @@ fn carry_out_restart(handler: &ComponentHandler, active: bool, act: impl FnOnce(
         let during = handler.take_restart();
         let kept = still_asked_after_a_restart(during);
         if kept != 0 {
-            *handler.restart.borrow_mut() |= kept;
+            handler.restart.fetch_or(kept, Ordering::AcqRel);
         }
     }
 }
@@ -3013,6 +3039,42 @@ fn arrangement_for(channels: u16) -> u64 {
 mod tests {
     use super::*;
 
+    /// ⛔ Gemini's review (2026-12-01), S-11: a plugin calls `performEdit` and
+    /// `restartComponent` from whatever thread it likes (its UI, a timer, a
+    /// worker), and the handler held its edits in a `RefCell`: two threads at
+    /// once were a data race, or a borrow panic unwinding across COM. It is
+    /// `Sync` now, and eight threads editing at once lose nothing.
+    #[test]
+    fn the_component_handler_takes_edits_from_any_thread() {
+        fn shared_across_threads<T: Send + Sync>() {}
+        shared_across_threads::<ComponentHandler>();
+
+        let handler = std::sync::Arc::new(ComponentHandler::new());
+        let threads: Vec<_> = (0..8u32)
+            .map(|n| {
+                let handler = std::sync::Arc::clone(&handler);
+                std::thread::spawn(move || {
+                    for _ in 0..200 {
+                        // SAFETY: the trait's methods are `unsafe` for COM's sake;
+                        // these take plain values.
+                        unsafe {
+                            handler.performEdit(n, 0.5);
+                            handler.restartComponent(1 << n);
+                        }
+                    }
+                })
+            })
+            .collect();
+        for thread in threads {
+            thread.join().expect("no thread panicked");
+        }
+        let mut ids: Vec<ParamID> = handler.drain().into_iter().map(|(id, _)| id).collect();
+        ids.sort_unstable();
+        assert_eq!(ids, (0..8).collect::<Vec<_>>());
+        assert_eq!(handler.take_restart(), 0xff);
+        assert_eq!(handler.take_restart(), 0, "taken once");
+    }
+
     /// ⛔ Gemini's review (2026-12-01), S-5: on Windows `InitDll` takes no
     /// argument and is optional (the SDK's own host calls it only if it is
     /// there), and this host refused any module without one. A Windows DLL
@@ -3463,7 +3525,7 @@ mod tests {
         // SAFETY: as above.
         unsafe { handler.performEdit(2, 0.5) };
         assert!(
-            handler.edits.borrow().capacity() >= crate::device::MAX_BLOCK_EVENTS,
+            handler.edits_waiting().capacity() >= crate::device::MAX_BLOCK_EVENTS,
             "the drain threw the reserved list away, so the next edit allocated"
         );
     }
