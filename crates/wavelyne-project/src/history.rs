@@ -210,16 +210,25 @@ impl History {
             return;
         }
         self.by_id.insert(operation.id, operation.clone());
+        // ⛔⛔ **Only one's own step is undone or redone** (Gemini's review, S-18). An
+        // operation naming a known step by somebody else is an ordinary step of its
+        // own author: taken at its word, a forged "redo" of my undo put my step on the
+        // forger's stack, and their `Ctrl+Z` reversed my work.
+        let undoes = operation.undoes.filter(|reversed| {
+            self.by_id
+                .get(reversed)
+                .is_none_or(|earlier| earlier.author == operation.author)
+        });
         // ⛔ TASK-437S: a step belongs where it was made; an undo (and a redo)
         // where the step it reversed was.
-        let scope = match operation.undoes {
+        let scope = match undoes {
             Some(reversed) => self.scopes.get(&reversed).copied().unwrap_or(Scope::Shared),
             None if touches_a_timeline(operation) => Scope::In(self.current),
             None => Scope::Shared,
         };
         self.scopes.insert(operation.id, scope);
 
-        let Some(reversed) = operation.undoes else {
+        let Some(reversed) = undoes else {
             self.standing
                 .entry(operation.author)
                 .or_default()
@@ -499,6 +508,38 @@ mod tests {
         let step = history.undo(&mut project, me, 3).unwrap().unwrap();
         assert_eq!(step.reversed, mine.id);
         assert!(project.track(id).is_none());
+    }
+
+    /// ⛔ Gemini's review (2026-12-01), S-18: an operation's `undoes` was taken at its
+    /// word, whoever's step it named. A peer's forged "redo" of MY undo put my step on
+    /// THEIR stack, so their `Ctrl+Z` reversed my work. A step undone or redone is the
+    /// author's own, or the operation is only an ordinary step of its own author.
+    #[test]
+    fn nobody_can_undo_or_redo_somebody_elses_step() {
+        let me = AuthorId::new();
+        let them = AuthorId::new();
+        let mut project = Project::new(me, "Room", 0);
+        let mut history = History::new();
+
+        let track = crate::track::Track::new(TrackKind::Audio, "Drums");
+        let mine = project.commit(ops::add_track(track), 1).unwrap().unwrap();
+        history.observe(&mine);
+        let my_undo = history.undo(&mut project, me, 2).unwrap().unwrap();
+
+        // Their "redo" of my undo, forged: an operation of theirs that names it.
+        let stamp = project.next_stamp();
+        let mut forged = Operation::new(them, stamp, my_undo.operation.kind, Vec::new(), 3);
+        forged.undoes = Some(my_undo.operation.id);
+        history.observe(&forged);
+
+        assert!(
+            history
+                .standing
+                .get(&them)
+                .is_none_or(|steps| !steps.contains(&mine.id)),
+            "my step went onto their stack"
+        );
+        assert_eq!(history.redo_depth(me), 1, "my redo was taken from me");
     }
 
     #[test]
