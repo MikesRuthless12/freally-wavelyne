@@ -1873,7 +1873,11 @@ fn read_layout(component: &ComPtr<IComponent>) -> BusLayout {
             // key. ⚠ Described here, and switched by `Vst3Device::follow_the_key`
             // the block a key arrives, between two blocks ([`switch_key_bus`]).
             let is_main = info.busType == as_int32(vst3::Steinberg::Vst::BusTypes_::kMain);
-            let on = is_main;
+            // ⛔ **The main bus at index 0, and no other** (Gemini's review, S-10):
+            // every bus called main was switched on, so a second one, or a main
+            // one after an auxiliary, was indexed past the one buffer `process`
+            // hands over, on the stack.
+            let on = is_main && index == 0;
             // SAFETY: a live component.
             unsafe {
                 component.activateBus(
@@ -3780,6 +3784,8 @@ mod tests {
         refuse_restart: std::cell::Cell<bool>,
         terminated: std::cell::Cell<u32>,
         connected: std::cell::Cell<u32>,
+        /// Every bus a main one, as a plugin may declare (Gemini's review, S-10).
+        all_main: std::cell::Cell<bool>,
     }
 
     impl Class for Keyed {
@@ -3979,7 +3985,7 @@ mod tests {
             info.mediaType = media;
             info.direction = direction;
             info.channelCount = 2;
-            info.busType = if index == 0 {
+            info.busType = if index == 0 || self.all_main.get() {
                 as_int32(vst3::Steinberg::Vst::BusTypes_::kMain)
             } else {
                 as_int32(vst3::Steinberg::Vst::BusTypes_::kAux)
@@ -4160,6 +4166,32 @@ mod tests {
             keyed.terminated.get(),
             1,
             "one object was terminated more than once"
+        );
+    }
+
+    /// ⛔ Gemini's review (2026-12-01), S-10: every bus a plugin called main was
+    /// switched on, and `process` hands over one buffer per direction, so a second
+    /// main bus (or a main one after an auxiliary) was indexed past it on the stack.
+    /// Only a main bus at index 0 is switched on.
+    #[test]
+    fn only_the_first_main_bus_is_switched_on() {
+        let keyed = ComWrapper::new(Keyed::default());
+        keyed.all_main.set(true);
+        let component = keyed
+            .to_com_ptr::<IComponent>()
+            .expect("the stand-in is a component");
+        let layout = read_layout(&component);
+        let on = |buses: &[BusInfo]| buses.iter().filter(|bus| bus.active).count();
+        assert_eq!(on(&layout.inputs), 1, "{:?}", keyed.said.borrow());
+        assert_eq!(on(&layout.outputs), 1, "{:?}", keyed.said.borrow());
+        assert!(
+            !keyed
+                .said
+                .borrow()
+                .iter()
+                .any(|line| line == "audio out 1 on" || line == "audio in 1 on"),
+            "a second main bus was switched on: {:?}",
+            keyed.said.borrow()
         );
     }
 
