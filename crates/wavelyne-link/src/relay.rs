@@ -533,10 +533,13 @@ impl Envelope {
         // ⚠ Only for one addressed HERE: an envelope this machine merely
         // forwards is judged by its recipient, who knows whom it holds. A strike
         // against `via`, like every other [`Route::Forged`].
+        //
+        // ⛔⛔ **And for one this machine would forward** (Gemini's review, S-16): its
+        // recipient may not hold the member yet, and so cannot tell; this machine
+        // can. A member with a channel of its own does not need a third party to
+        // introduce it anywhere. An offer from a peer to itself is nobody's.
         if matches!(self.kind, Kind::Offer | Kind::Answer)
-            && self.to == me
-            && via != self.from
-            && members.contains(&self.from)
+            && ((via != self.from && members.contains(&self.from)) || self.from == self.to)
         {
             return Route::Forged;
         }
@@ -1081,7 +1084,9 @@ mod tests {
             kind: Kind::Offer,
             body: "v=0".to_owned(),
         };
-        assert!(matches!(offer.route(A, &members, B), Route::Forward(_)));
+        // ⚠ From a peer A does not hold yet (S-16): one A holds would have handed it
+        // over itself, and an offer in its name from B is forged.
+        assert!(matches!(offer.route(A, &ids(&[B, D]), B), Route::Forward(_)));
 
         let roster = Envelope {
             from: C.to_owned(),
@@ -1131,6 +1136,42 @@ mod tests {
                 "{kind:?} from a stranger could no longer introduce them"
             );
         }
+    }
+
+    /// ⛔ Gemini's review (2026-12-01), S-16: SEC-R2 judged only an offer addressed to
+    /// the relay itself. A forwarded one was left to its recipient, who may not hold the
+    /// member it names yet and so cannot tell, while the relay can: the member has a
+    /// channel of its own. And an envelope from a peer to itself, or one handed back to
+    /// the peer that handed it over, is nobody's introduction.
+    #[test]
+    fn a_forwarded_offer_in_a_held_members_name_is_forged_too() {
+        const D: &str = "0000000000000d44";
+        for kind in [Kind::Offer, Kind::Answer] {
+            let claimed = Envelope {
+                from: C.to_owned(),
+                to: D.to_owned(),
+                kind,
+                body: "v=0".to_owned(),
+            };
+            // ⛔ A holds C directly; B hands A something in C's name, for D.
+            assert_eq!(
+                claimed.route(A, &ids(&[B, C, D]), B),
+                Route::Forged,
+                "{kind:?} in a held member's name was forwarded for somebody else"
+            );
+            // ✅ C's own, on C's own channel, is forwarded.
+            assert!(matches!(
+                claimed.route(A, &ids(&[B, C, D]), C),
+                Route::Forward(_)
+            ));
+        }
+        let to_itself = Envelope {
+            from: B.to_owned(),
+            to: B.to_owned(),
+            kind: Kind::Offer,
+            body: "v=0".to_owned(),
+        };
+        assert_eq!(to_itself.route(A, &ids(&[B, C]), B), Route::Forged);
     }
 
     /// ⛔⛔ **CRB5 — `author` says who the sender is, so it is direct only and
