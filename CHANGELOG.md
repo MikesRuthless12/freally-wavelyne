@@ -1,5 +1,7 @@
 # Changelog
 
+Every bug fix, with what broke, why and how it was fixed: [`docs/bug-fixes.md`](docs/bug-fixes.md).
+
 All notable changes to Freally Wavelyne are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 the version numbers follow the ladder published on the docs site.
