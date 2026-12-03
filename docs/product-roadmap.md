@@ -20,6 +20,32 @@ Read **`Havoc Software\HANDOFF.md` › *HANDOFF 2026-12-01*** first: the fleet-w
 
 ---
 
+## ▶▶ THEN — 2026-12-03 (from the Havoc Software session): rebuild the lost docs in full, and reconcile the old roadmaps
+
+The owner, 2026-12-02 night and 2026-12-03, verbatim:
+- *"try, with the version numbers to recreate what we have already done and just try to piece the puzzles together from code from each app what exactly the missing pieces are from old changelogs/roadmaps/build-prompts-guides that should be there and rebuild all of them"*
+- *"you can even look through each app's github history"*
+- *"just piece every piece of every app's puzzles and recreate the documents fully"*
+- *"you can even look at my other roadmaps, because i have all my roadmaps from other apps, like MIDI Master and Wavelyne, etc. all uniform as how they are similar"*
+- *"have you done the same thing that you did for File Manager that you did for Wavelyne, and if the old Oscillate/Wavelyne roadmap is now locally stored it should have that as an old roadmap task/build-prompts-guide task, maybe even a future task"*
+
+Freally File Manager's roadmap › *TASK-DOCS1* is the model (`42a97d2`, `deef386`). The fleet's form is in `Havoc Software\HANDOFF.md` (kept on GitHub in `freally-private-docs`).
+
+- [ ] **TASK-DOCS1 — rebuild the lost docs in full.** Each doc's first line says *Rebuilt <date> from …; the original was lost on 2026-11-26*. Nothing is invented. No real name and no pack name ever: this repo goes public.
+  - **Lost parts to fill** (each `⟦RECOVERY …⟧` mark):
+    - `docs/prd.md` (its `prd.records-2026-11-12.md`, 150 KB, holds what Claude's records kept);
+    - `docs/product-vision.md`, `docs/unique-features-approval.md`, `docs/build-explorer-prompts.md`;
+    - the marked notes under `private/`: the 2026-10-10 DoD reviews, the M3 closeout handoff (with its `.records-2026-11-01.md`), the four `product-roadmap.before-*.md` snapshots of 2026-11-14, the 2026-11-15 task list, and the carried-scratchpad reports.
+  - **`docs/build-prompts-guide.md` in full:** it holds 7 sections for a 2.35 MB roadmap. Write a prompt for every part and phase (the merge's M0 onward, every rung), with its version and its state. The done ones are a record: what was asked, what was built, the commit. Add the closeout prompt, the future-ladder prompt, session hygiene and troubleshooting. The form is MIDI Master's and Flipcopy's guides; the other prompt guides here (`build-mixsir-prompts.md`, `build-stock-plugins-prompts.md`, `build-explorer-prompts.md`) stay as they are, completed where marked.
+- [ ] **TASK-OLDMAP — the old roadmaps, reconciled** (the owner's *"old roadmap task / build-prompts-guide task, maybe even a future task"*). The old Oscillate (and Ronin) roadmaps and guides are stored on this PC:
+  - **The pre-rename tree:** `Havoc Software\_rewrite-backups\2026-12-01\Freally Oscillate (before the Wavelyne rename)\`. Its docs equal today's, renamed (checked 2026-12-03: roadmap 2,320,633 B then, 2,351,223 B now; the other prompt guides byte-equal or within bytes).
+  - **Every ref before the rename:** `…\freally-oscillate-all-refs-before-wavelyne.bundle` (165 MB). `git clone` it into a scratch folder (never over this repo) to read each older version of `docs/product-roadmap.md` and `docs/build-prompts-guide.md` back to the first commit. This includes the Ronin and Oscillate eras the current roadmap's title still shows (*Freally Ronin — The Roadmap*).
+  - **On GitHub:** `freally-private-docs/Freally Oscillate/` and this repo's own branches (`merge/m0-plan` … `merge/m12-eq-dynamics`, `integrate/m12-14`, `fix/*`) and releases, read with `gh`, read only.
+  - **The folded-in plans:** Backroll (M10), Klaxon (M9), Playmaker (M8), and Lowend and Downpour where kept. They are in `freally-private-docs/Freally <name>/`. Songbench and Glowform were dropped (*THE MERGE*), and the owner confirmed it on 2026-12-03: *"songbench and glowform were taken out"*.
+
+  **The work:** walk every task and prompt in those old roadmaps and guides, and put each in one table (`docs/old-roadmaps-reconciled.md`): **done** (the commit that did it), **carried** (where today's roadmap holds it), or **not yet**. Each *not yet* goes into today's roadmap as a task in its proper rung, or as a future task in *THE FUTURE LADDER*, with the old wording quoted. A dropped product's tasks are listed as dropped, never revived. The old guide's prompts that today's guide lacks go into the rebuilt guide.
+- **Kept:** each step committed and pushed (`git add -f` where `.gitignore` names a doc), the boxes ticked naming the commits.
+
 ## ⛔⛔ HOSTED CI — LINUX AND macOS ON GITHUB ON EVERY PUSH, WINDOWS ON THE OWNER'S LAPTOP, THE LOCAL RUNNERS ALWAYS KEPT (owner, 2026-12-02/03; every Freally app)
 
 The owner, verbatim:

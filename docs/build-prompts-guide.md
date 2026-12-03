@@ -187,3 +187,20 @@ The roadmap cites each section below. **Rebuild one from the task that cites it*
 | F-48 | TASK-614, TASK-749 | the preset gate's provenance rule |
 | F-49 | THE FLAGSHIP STANDARD | lyrics on notes and a singer (now Freally Retake's) |
 | F-50 | TASK-749 | (see TASK-749) |
+
+
+---
+
+## Prompt — TASK-DOCS1 and TASK-OLDMAP: the lost docs rebuilt in full, the old roadmaps reconciled (2026-12-03)
+
+```text
+You are working on Freally Wavelyne. Read docs/product-roadmap.md › "THEN — 2026-12-03" in full, and Freally File Manager's roadmap › TASK-DOCS1 for the form.
+TASK-DOCS1. Rebuild every lost part IN FULL, never a summary, from what survived: the code; GitHub's own history (gh, read only: releases, every branch, PRs, issues, Actions logs); git log and the tags; the changelog and the site's pages; the surviving docs and every private/ session handoff; Claude's records files (*.records-*.md). Each doc's first line says it was rebuilt, from what, and that the original was lost on 2026-11-26. Invent nothing. No real name and no pack name, ever.
+  1. Fill every ⟦RECOVERY …⟧ mark: docs/prd.md, product-vision.md, unique-features-approval.md, build-explorer-prompts.md, and the marked private/ notes.
+  2. Write docs/build-prompts-guide.md in full: a prompt per part and phase (M0 onward, every rung) with its version and state (done ones as a record: asked, built, commit), the closeout prompt, the future-ladder prompt, session hygiene, troubleshooting; the form of MIDI Master's and Flipcopy's guides.
+TASK-OLDMAP. Clone Havoc Software\_rewrite-backups\2026-12-01\freally-oscillate-all-refs-before-wavelyne.bundle into a scratch folder (never over this repo). Read every older docs/product-roadmap.md and docs/build-prompts-guide.md back to the first commit (the Ronin and Oscillate eras), with freally-private-docs/Freally Oscillate/ and the folded-in plans (Backroll, Klaxon, Playmaker; Lowend, Downpour where kept).
+  3. Write docs/old-roadmaps-reconciled.md: every old task and prompt as done (its commit), carried (where today's roadmap holds it) or not yet.
+  4. Each "not yet" becomes a task in today's roadmap (its rung) or a future task in THE FUTURE LADDER, the old wording quoted. Songbench's and Glowform's are listed as dropped, never revived. The old guide's missing prompts go into the rebuilt guide.
+Commit and push [skip ci] after each step (git add -f where .gitignore names a doc); tick the roadmap's boxes naming the commits.
+Report: each doc rebuilt (size, sources, what stayed unknown), how many old tasks were done / carried / not yet, and every task added.
+```
