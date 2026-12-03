@@ -2052,6 +2052,10 @@ async fn preview_device(
     audio: tauri::State<'_, Audio>,
     type_id: String,
 ) -> Result<Sounded, ()> {
+    // ⛔ A stock id or nothing (Gemini's review, S-7): see `is_stock_id`.
+    if !is_stock_id(&type_id) {
+        return Ok(Sounded::Heard(false));
+    }
     // ⛔ An instrument's own note is an audition too: a slower render through
     // a track still in flight must not land over it (TASK-382, `AUDITIONS`).
     let ticket = AUDITIONS.claim();
@@ -2090,6 +2094,22 @@ async fn preview_device(
 /// installed application does not run from the workspace, and a path that only
 /// works in `cargo run` is the shape that made the browser show nothing in the
 /// shipped build once already.
+/// Whether `type_id` is a stock device's id, and so a name in `assets/oneshots`.
+///
+/// ⛔ Gemini's review (2026-12-01), S-7: parts of lowercase letters, digits, `-` and
+/// `_`, joined by single dots (`factory.accordion`), at most 64 bytes. Nothing else
+/// can name a file outside the folder (no separator, no `..`, no drive), and every
+/// stock id is of this shape: all 1,648 baked clips were checked against it.
+fn is_stock_id(type_id: &str) -> bool {
+    type_id.len() <= 64
+        && type_id.split('.').all(|part| {
+            !part.is_empty()
+                && part
+                    .bytes()
+                    .all(|byte| matches!(byte, b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_'))
+        })
+}
+
 fn read_oneshot(app: &tauri::AppHandle, type_id: &str) -> Option<(Vec<f32>, f64)> {
     use tauri::Manager;
     let path = app
@@ -15420,6 +15440,38 @@ fn install_panic_hook() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// ⛔ Gemini's review (2026-12-01), S-7: `preview_device` built
+    /// `assets/oneshots/{type_id}.wav` from whatever the page sent, so `..` walked out of
+    /// the folder and an absolute path replaced it: any `.wav` on the machine was read
+    /// whole and kept. Only a stock id is a preview.
+    #[test]
+    fn a_preview_is_only_ever_a_stock_ids() {
+        for good in [
+            "factory.accordion",
+            "factory.acoustickick",
+            "piano",
+            "pad-2",
+        ] {
+            assert!(is_stock_id(good), "{good}");
+        }
+        let long = "a".repeat(65);
+        for bad in [
+            "../../../Users/someone/secret",
+            r"C:\Users\someone\secret",
+            "/etc/passwd",
+            "pad/../../x",
+            "factory..accordion",
+            ".factory",
+            "factory.",
+            "..",
+            "",
+            "Piano",
+            long.as_str(),
+        ] {
+            assert!(!is_stock_id(bad), "{bad}");
+        }
+    }
 
     // ⚠ A dev-dependency used only by `tests/updater_signature.rs`, which is its
     // own crate — `unused_crate_dependencies` cannot see across targets, so the
