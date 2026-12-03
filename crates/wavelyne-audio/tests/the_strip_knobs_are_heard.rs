@@ -467,7 +467,7 @@ fn a_strip_turned_up_twice_before_a_block_still_glides_in() {
 #[test]
 fn a_device_named_like_a_strip_cannot_take_its_place() {
     let forged = |vox: ChannelId| -> Vec<ChainSlot> {
-        let mut bytes = *b"wavelyne-strip\0";
+        let mut bytes = *b"wavelyne-strip\0\0";
         bytes[8] = 0;
         bytes[12..16].copy_from_slice(&vox.0.to_le_bytes());
         vec![StockSlot {
