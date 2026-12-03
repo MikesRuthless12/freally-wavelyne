@@ -319,11 +319,35 @@ mod windows_impl {
         }
     }
 
-    // ⛔ **Safety**: these interfaces are created here and used only by the
-    // render thread. `CoInitializeEx(COINIT_MULTITHREADED)` on both threads puts
-    // them in the same apartment, where an interface pointer may be used from
-    // any thread.
+    // ⛔ **Safety**: these interfaces are created by [`in_the_mta`], on a
+    // thread of the multithreaded apartment, and used only by the render
+    // thread, which joins the same apartment: there an interface pointer may be
+    // used from any thread. ⚠ It was once true only when the CALLER was in the
+    // multithreaded apartment (Gemini's review, S-4).
     unsafe impl Send for Owned {}
+
+    /// ⛔⛔ **Run `work` on a thread of the multithreaded apartment.**
+    ///
+    /// ▶ Gemini's review (2026-12-01), S-4: the device was activated on the
+    /// caller's thread, after a `CoInitializeEx(COINIT_MULTITHREADED)` whose
+    /// answer was ignored. On a single-threaded apartment (a UI thread, a
+    /// WebView2 thread) that answer is `RPC_E_CHANGED_MODE`, the interfaces
+    /// belonged to that thread, and `Owned` carried them unmarshalled to the
+    /// render thread. ⚠ A thread of its own, which has initialised nothing, so
+    /// joining the multithreaded apartment cannot be refused; it never leaves
+    /// it, so the apartment outlives it for the interfaces it made.
+    fn in_the_mta<R: Send>(work: impl FnOnce() -> R + Send) -> R {
+        std::thread::scope(|scope| {
+            scope
+                .spawn(|| {
+                    // SAFETY: the first COM call on a thread that has made none.
+                    let _ = unsafe { CoInitializeEx(None, COINIT_MULTITHREADED) };
+                    work()
+                })
+                .join()
+        })
+        .unwrap_or_else(|panic| std::panic::resume_unwind(panic))
+    }
 
     /// ⛔⛔ **A DEVICE HELD OPEN, NOT YET RENDERING.**
     ///
@@ -367,7 +391,7 @@ mod windows_impl {
     pub fn acquire(device_name: &str, channels: u16) -> Result<Acquired, LowLatencyError> {
         // ⚠ **`unsafe` because COM is.** Each pointer comes from the call above
         // it and is checked before use — the same argument `engineperiod` makes.
-        let owned = unsafe { activate(device_name, channels)? };
+        let owned = in_the_mta(|| unsafe { activate(device_name, channels) })?;
         // ⛔⛔ **WHAT THE STREAM TOOK, NOT WHAT THE DRIVER OFFERS.**
         //
         // ⚠ **This used to ask the driver again**, through `engine_period`, and
@@ -813,7 +837,7 @@ mod windows_impl {
     ) -> Result<Acquired, LowLatencyError> {
         // ⚠ **`unsafe` because COM is.** Each pointer comes from the call above
         // it and is checked before use.
-        let owned = unsafe { activate_exclusive(device_name, channels)? };
+        let owned = in_the_mta(|| unsafe { activate_exclusive(device_name, channels) })?;
         let (period, rate) = (owned.period, owned.rate);
         Ok(Acquired {
             owned,
@@ -1085,6 +1109,37 @@ mod windows_impl {
             unsafe {
                 let _ = CloseHandle(self.waker.0);
             }
+        }
+    }
+
+    #[cfg(test)]
+    mod apartment_tests {
+        use windows::Win32::System::Com::{
+            CoGetApartmentType, CoInitializeEx, APTTYPE, APTTYPEQUALIFIER, APTTYPE_MTA,
+            COINIT_APARTMENTTHREADED,
+        };
+
+        /// ⛔ Gemini's review (2026-12-01), S-4: called from a single-threaded
+        /// apartment, the device's interfaces must still be made in the
+        /// multithreaded one, which the render thread shares.
+        #[test]
+        fn a_device_is_activated_in_the_mta_even_from_a_single_threaded_apartment() {
+            let made_in = std::thread::spawn(|| {
+                // SAFETY: a fresh thread, made single-threaded on purpose.
+                let joined = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) };
+                assert!(joined.is_ok(), "the fixture could not join an STA");
+                super::in_the_mta(|| {
+                    let (mut kind, mut qualifier) =
+                        (APTTYPE::default(), APTTYPEQUALIFIER::default());
+                    // SAFETY: two out-pointers to locals.
+                    unsafe { CoGetApartmentType(&mut kind, &mut qualifier) }
+                        .ok()
+                        .map(|()| kind)
+                })
+            })
+            .join()
+            .expect("the fixture thread");
+            assert_eq!(made_in, Some(APTTYPE_MTA));
         }
     }
 
