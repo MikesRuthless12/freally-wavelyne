@@ -205,6 +205,18 @@ impl<T: Handover> Scheduler<T> {
     /// ran would reset them. ⚠ Between the two swaps `incoming` is null, which
     /// the audio thread reads as "nothing new" — never as a half-made plan.
     pub fn publish(&self, mut plan: Box<T>) {
+        // ⛔⛔ **Publishers take turns, for the whole publish** (Gemini's
+        // review, S-3). `Scheduler` is `Sync`, and the lock used to cover only
+        // `before_publish`: two threads each took `incoming` before the other
+        // had stored, and the second freed the first's plan as `previous`,
+        // never handed on and with no edge to the thread that wrote it.
+        //
+        // ⚠ A poisoned lock is a scheduler that panicked mid-publish; the
+        // memory is still the best description there is.
+        let mut memory = self
+            .memory
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         // ⛔ Safe for the reason `collect` is: `swap` handed this pointer to
         // exactly one caller, and a plan still in `incoming` was never seen by
         // the audio thread, which only ever *takes* from it.
@@ -213,22 +225,16 @@ impl<T: Handover> Scheduler<T> {
             .incoming
             .swap(std::ptr::null_mut(), Ordering::AcqRel);
         let mut displaced = (!displaced.is_null()).then(|| unsafe { Box::from_raw(displaced) });
-        {
-            // ⚠ A poisoned lock is a scheduler that panicked mid-publish; the
-            // memory is still the best description there is.
-            let mut memory = self
-                .memory
-                .lock()
-                .unwrap_or_else(std::sync::PoisonError::into_inner);
-            plan.before_publish(displaced.as_deref_mut(), &mut memory);
-        }
+        plan.before_publish(displaced.as_deref_mut(), &mut memory);
         let raw = Box::into_raw(plan);
         // `Release`: everything written into the plan must be visible to the
-        // thread that acquires this pointer.
-        let previous = self.slots.incoming.swap(raw, Ordering::Release);
+        // thread that acquires this pointer; `Acquire`, for whatever this
+        // swap hands back.
+        let previous = self.slots.incoming.swap(raw, Ordering::AcqRel);
+        drop(memory);
         if !previous.is_null() {
-            // ⚠ Unreachable with one scheduler — this is the only writer — but
-            // a second publisher would otherwise leak rather than free.
+            // ⚠ Unreachable now publishers take turns and the audio thread only
+            // takes, but never leaked if it were reached.
             drop(unsafe { Box::from_raw(previous) });
         }
         // ⛔ Freed HERE, on this thread, with whatever nobody inherited.
@@ -491,6 +497,52 @@ mod tests {
                 &crate::taps::Taps::none(),
             ),
             0
+        );
+    }
+
+    /// ⛔ Gemini's review (2026-12-01), S-3: `Scheduler` is `Sync`, and two
+    /// threads publishing at once each took `incoming` before the other had
+    /// stored. The second then freed the first's plan as `previous`: never
+    /// handed to its `before_publish` (whatever devices it owned were reset),
+    /// and freed through a `Release`-only swap with no edge to the thread that
+    /// wrote it. Publishers take turns now, so every plan nobody rendered is
+    /// handed on.
+    #[test]
+    fn two_threads_publishing_at_once_hand_the_first_plan_on() {
+        use std::sync::Mutex as StdMutex;
+
+        struct Slow {
+            id: u32,
+            handed: Arc<StdMutex<Vec<u32>>>,
+        }
+        impl Handover for Slow {
+            type Memory = ();
+            fn before_publish(&mut self, displaced: Option<&mut Self>, _memory: &mut ()) {
+                if let Some(old) = displaced {
+                    self.handed.lock().expect("lock").push(old.id);
+                }
+                std::thread::sleep(std::time::Duration::from_millis(60));
+            }
+        }
+
+        let handed = Arc::new(StdMutex::new(Vec::new()));
+        let (scheduler, _audio) = channel::<Slow>();
+        std::thread::scope(|scope| {
+            let first = Box::new(Slow {
+                id: 1,
+                handed: Arc::clone(&handed),
+            });
+            scope.spawn(|| scheduler.publish(first));
+            std::thread::sleep(std::time::Duration::from_millis(20));
+            scheduler.publish(Box::new(Slow {
+                id: 2,
+                handed: Arc::clone(&handed),
+            }));
+        });
+        assert_eq!(
+            *handed.lock().expect("lock"),
+            vec![1],
+            "the first plan was freed without being handed to the second"
         );
     }
 
