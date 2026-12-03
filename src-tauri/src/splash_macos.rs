@@ -286,6 +286,11 @@ pub fn show(figure: &[u8]) -> Option<Splash> {
             false,
         )
     };
+    // ⛔ **Not released on close** (Gemini's review, S-9): a window made in code
+    // releases itself when closed, and `Splash::close` drops the `Retained`
+    // after `close()` — a second release of a freed window, a crash on launch.
+    // SAFETY: a plain setter on the window just made, on the main thread.
+    unsafe { window.setReleasedWhenClosed(false) };
 
     // ⛔⛔ **THESE THREE LINES ARE THE WHOLE POINT OF THE TASK.** All public,
     // all available since 10.0, and together they are the transparent window
@@ -398,6 +403,27 @@ impl Splash {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// ⛔ Gemini's review (2026-12-01), S-9: an `NSWindow` made in code releases
+    /// itself when closed (`isReleasedWhenClosed` is YES), and the
+    /// `Retained<NSWindow>` that `Splash::close` consumes releases it again when
+    /// it drops: a double release, a crash on every macOS start that plays the
+    /// splash. The window is told not to, right after it is made and before
+    /// anything can close it. ⚠ Read from this file, because no machine of the
+    /// owner's runs AppKit (the hosted macOS run is where it runs for real).
+    #[test]
+    fn the_splash_window_does_not_release_itself_on_close() {
+        let source = include_str!("splash_macos.rs");
+        let made = source.find("NSWindow::alloc(mtm)").expect("the window is made");
+        let told = source
+            .find(concat!("setReleasedWhen", "Closed(false)"))
+            .expect("the window is told not to release itself");
+        let closed = source.find("self.window.close()").expect("the splash closes");
+        assert!(
+            made < told && told < closed,
+            "made at {made}, told at {told}, closed at {closed}"
+        );
+    }
 
     /// ⛔⛔ **WHAT THIS MODULE USED TO HOLD, AND WHY IT IS SEVEN TESTS SHORTER.**
     ///
