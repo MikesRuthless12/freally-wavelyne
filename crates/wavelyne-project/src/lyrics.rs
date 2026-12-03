@@ -629,14 +629,14 @@ mod tests {
     #[test]
     fn inline_markers_become_the_syllables() {
         let lines = parse_lrc(
-            "[00:00.00]<00:00.00>Osc<00:00.50>illate\n[00:02.00]End\n",
+            "[00:00.00]<00:00.00>Wave<00:00.50>lyne\n[00:02.00]End\n",
             PPQ,
             &map(),
         );
         assert_eq!(lines[0].text, "Wavelyne");
         assert_eq!(lines[0].syllables.len(), 2);
-        assert_eq!(lines[0].syllables[0].text, "Osc");
-        assert_eq!(lines[0].syllables[1].text, "illate");
+        assert_eq!(lines[0].syllables[0].text, "Wave");
+        assert_eq!(lines[0].syllables[1].text, "lyne");
         // ⚠ Half a second at 120 BPM is one beat, which is `ppq` ticks.
         assert_eq!(lines[0].syllables[1].tick, u64::from(PPQ));
     }
