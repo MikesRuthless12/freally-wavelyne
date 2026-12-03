@@ -391,11 +391,7 @@ pub fn describe_one(
     // ⚠ A thread, because there is no `wait_timeout` in the standard library
     // and a blocking read from a hung child is exactly the hang this guards.
     std::thread::spawn(move || {
-        let mut text = String::new();
-        if let Some(mut stdout) = stdout {
-            use std::io::Read;
-            let _ = stdout.read_to_string(&mut text);
-        }
+        let text = stdout.map(read_description).unwrap_or_default();
         let _ = sender.send(text);
     });
 
@@ -769,9 +765,30 @@ pub fn is_bundled(descriptor: &DeviceDescriptor) -> bool {
             .any(|plugin| plugin.uid == descriptor.identity.uid)
 }
 
+/// ⛔ The most a describe process may print (Gemini's review, S-14): it was read to
+/// its end, so a plugin printing without end grew the host's memory without end.
+const MAX_DESCRIPTION_BYTES: u64 = 4 * 1024 * 1024;
+
+/// What a describe process printed, at most [`MAX_DESCRIPTION_BYTES`] of it.
+fn read_description(reader: impl std::io::Read) -> String {
+    use std::io::Read;
+    let mut text = String::new();
+    let _ = reader.take(MAX_DESCRIPTION_BYTES).read_to_string(&mut text);
+    text
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// ⛔ Gemini's review (2026-12-01), S-14: a describe process is read no further
+    /// than the cap, whatever it prints.
+    #[test]
+    fn a_describe_process_is_read_no_further_than_the_cap() {
+        use std::io::Read;
+        let printed = std::io::repeat(b'x').take(MAX_DESCRIPTION_BYTES + 1_000);
+        assert!(read_description(printed).len() as u64 <= MAX_DESCRIPTION_BYTES);
+    }
 
     fn descriptor(name: &str, uid: &str) -> DeviceDescriptor {
         DeviceDescriptor {
