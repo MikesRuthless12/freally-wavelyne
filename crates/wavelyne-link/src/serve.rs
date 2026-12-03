@@ -68,6 +68,44 @@ pub const MAX_REQUEST_BYTES: usize = 8 * 1024;
 /// arrives in milliseconds; five seconds is a stranger.
 pub const READ_TIMEOUT: Duration = Duration::from_secs(5);
 
+/// ⛔ **How long a whole request may take to arrive** (Gemini's review, S-17).
+/// [`READ_TIMEOUT`] is per read, so a client sending a byte every four seconds kept
+/// the one connection for hours. A real request is one short line, sent at once.
+pub const REQUEST_DEADLINE: Duration = Duration::from_secs(10);
+
+/// [`read_request`], given up on once `deadline` has passed.
+///
+/// # Errors
+/// What [`read_request`] refuses, and a request still arriving at the deadline.
+pub fn read_request_within(
+    stream: &mut impl Read,
+    deadline: Duration,
+) -> Result<Request, ServeError> {
+    read_request(&mut Within {
+        inner: stream,
+        until: std::time::Instant::now() + deadline,
+    })
+}
+
+/// A reader that refuses to read once its moment has passed (one read in flight may
+/// still finish: [`READ_TIMEOUT`] bounds that).
+struct Within<'a, R> {
+    inner: &'a mut R,
+    until: std::time::Instant,
+}
+
+impl<R: Read> Read for Within<'_, R> {
+    fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+        if std::time::Instant::now() >= self.until {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::TimedOut,
+                "the request did not arrive in time",
+            ));
+        }
+        self.inner.read(buf)
+    }
+}
+
 /// ⛔ **How long a reply may wait for the other side to take it** — the same
 /// door from the other direction: a client that asks for a stem and never
 /// reads it would otherwise block in `write_all` once the socket's buffers
@@ -369,7 +407,7 @@ pub fn serve_one(
 ) -> Result<(), ServeError> {
     stream.set_read_timeout(Some(READ_TIMEOUT))?;
     stream.set_write_timeout(Some(WRITE_TIMEOUT))?;
-    let request = match read_request(stream) {
+    let request = match read_request_within(stream, REQUEST_DEADLINE) {
         Ok(request) => request,
         Err(_) => {
             // ⚠ Even a malformed request gets a well-formed refusal, so a
@@ -407,6 +445,46 @@ pub fn serve_one(
 mod tests {
     use super::*;
     use crate::pair::SECRET_BYTES;
+
+    /// A client that sends one byte at a time, each after a pause.
+    struct Trickle {
+        left: &'static [u8],
+        pause: Duration,
+    }
+
+    impl Read for Trickle {
+        fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+            let Some((&first, rest)) = self.left.split_first() else {
+                return Ok(0);
+            };
+            if buf.is_empty() {
+                return Ok(0);
+            }
+            std::thread::sleep(self.pause);
+            buf[0] = first;
+            self.left = rest;
+            Ok(1)
+        }
+    }
+
+    /// ⛔ Gemini's review (2026-12-01), S-17: a request sent a byte at a time, each
+    /// inside the per-read timeout, held the one connection for as long as it liked.
+    /// The whole request has a deadline now.
+    #[test]
+    fn a_request_trickled_in_is_given_up_on_at_its_deadline() {
+        let mut slow = Trickle {
+            left: b"GET /manifest?t=0123456789abcdef HTTP/1.1\r\n",
+            pause: Duration::from_millis(20),
+        };
+        let started = std::time::Instant::now();
+        let read = read_request_within(&mut slow, Duration::from_millis(100));
+        assert!(read.is_err(), "a trickled request was read to its end");
+        assert!(
+            started.elapsed() < Duration::from_millis(600),
+            "{:?}",
+            started.elapsed()
+        );
+    }
 
     fn pairing() -> (Pairing, String) {
         let pairing = Pairing::open([3_u8; SECRET_BYTES]);
