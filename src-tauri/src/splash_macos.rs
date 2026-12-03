@@ -414,11 +414,15 @@ mod tests {
     #[test]
     fn the_splash_window_does_not_release_itself_on_close() {
         let source = include_str!("splash_macos.rs");
-        let made = source.find("NSWindow::alloc(mtm)").expect("the window is made");
+        let made = source
+            .find("NSWindow::alloc(mtm)")
+            .expect("the window is made");
         let told = source
             .find(concat!("setReleasedWhen", "Closed(false)"))
             .expect("the window is told not to release itself");
-        let closed = source.find("self.window.close()").expect("the splash closes");
+        let closed = source
+            .find("self.window.close()")
+            .expect("the splash closes");
         assert!(
             made < told && told < closed,
             "made at {made}, told at {told}, closed at {closed}"
