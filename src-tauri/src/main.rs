@@ -12495,8 +12495,7 @@ fn export_companion(
     // for a folder that has gone away: a stored path can point at a drive that
     // is not mounted, and silently writing somewhere else would be worse than
     // asking.
-    let stored = std::path::PathBuf::from(&settings.folder);
-    let chosen = if !settings.folder.trim().is_empty() && stored.is_dir() {
+    let chosen = if let Some(stored) = settings.stored_folder() {
         stored
     } else {
         let Some(picked) = pick_folder(&app) else {

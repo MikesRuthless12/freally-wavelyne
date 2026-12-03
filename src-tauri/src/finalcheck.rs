@@ -99,8 +99,7 @@ pub fn finalcheck_masters(
     let settings = wavelyne_app::prefs::export_settings_in(
         store::read_document(store::PREFERENCES_FILE).as_deref(),
     );
-    let stored = std::path::PathBuf::from(&settings.folder);
-    let chosen = if !settings.folder.trim().is_empty() && stored.is_dir() {
+    let chosen = if let Some(stored) = settings.stored_folder() {
         stored
     } else {
         let Some(picked) = pick_folder(&app) else {

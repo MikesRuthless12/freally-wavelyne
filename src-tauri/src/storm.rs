@@ -86,8 +86,7 @@ pub fn storm_render_layers(
     let settings = wavelyne_app::prefs::export_settings_in(
         store::read_document(store::PREFERENCES_FILE).as_deref(),
     );
-    let stored = std::path::PathBuf::from(&settings.folder);
-    let folder = if !settings.folder.trim().is_empty() && stored.is_dir() {
+    let folder = if let Some(stored) = settings.stored_folder() {
         stored
     } else {
         let Some(picked) = pick_folder(&app) else {

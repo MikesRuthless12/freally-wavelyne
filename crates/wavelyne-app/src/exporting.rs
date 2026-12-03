@@ -302,6 +302,22 @@ impl<'de> Deserialize<'de> for ExportSettings {
 }
 
 impl ExportSettings {
+    /// The folder Settings ▸ Export names, when it is one to write into: set, on this
+    /// machine, and a directory.
+    ///
+    /// ⛔ **Asked whether it is local before anything touches it** (Gemini's review,
+    /// S-8): a stored path on a network share was used as soon as it was a directory,
+    /// and on Windows the asking is an SMB session that hands over the producer's
+    /// NetNTLMv2 hash. One rule for the three exports that read it.
+    #[must_use]
+    pub fn stored_folder(&self) -> Option<std::path::PathBuf> {
+        let stored = std::path::PathBuf::from(&self.folder);
+        (!self.folder.trim().is_empty()
+            && wavelyne_explorer::peaks::is_local_file(&stored)
+            && stored.is_dir())
+        .then_some(stored)
+    }
+
     /// ⛔⛔ **A STORED DOCUMENT IS UNTRUSTED, SO EVERY FIELD IS CHECKED ON THE
     /// WAY IN.**
     ///
@@ -554,6 +570,29 @@ impl Bouncing {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// ⛔ Gemini's review (2026-12-01), S-8: the stored export folder was used if it was a
+    /// directory, wherever it was. A path on a network share is an SMB session that hands
+    /// over the producer's NetNTLMv2 hash, and a device path reaches past the file
+    /// system; neither is a folder to export into. (`\\.\C:\Windows` is a directory to
+    /// Windows and not a local path to `is_local_file`, which is the difference.)
+    #[test]
+    fn only_a_local_folder_is_the_stored_export_folder() {
+        let at = |folder: &str| ExportSettings {
+            folder: folder.to_owned(),
+            ..ExportSettings::default()
+        };
+        assert_eq!(at("").stored_folder(), None);
+        let here = std::env::temp_dir();
+        assert_eq!(at(&here.to_string_lossy()).stored_folder(), Some(here));
+        if cfg!(windows) {
+            assert_eq!(at(r"\\.\C:\Windows").stored_folder(), None, "a device path");
+            assert_eq!(
+                at(r"\\127.0.0.1\no-such-share-freally").stored_folder(),
+                None
+            );
+        }
+    }
 
     #[test]
     fn the_rates_are_the_engines_own_list() {
