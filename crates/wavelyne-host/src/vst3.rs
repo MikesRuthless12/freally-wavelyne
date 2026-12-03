@@ -1930,6 +1930,11 @@ fn connect_component_and_controller(
     component: &ComPtr<IComponent>,
     controller: &ComPtr<IEditController>,
 ) {
+    // ⛔ Never one object to itself (Gemini's review, S-6): a plugin whose
+    // component is its controller has nothing to connect.
+    if one_object(component, controller) {
+        return;
+    }
     let (Some(from), Some(to)) = (
         component.cast::<IConnectionPoint>(),
         controller.cast::<IConnectionPoint>(),
@@ -1941,6 +1946,39 @@ fn connect_component_and_controller(
     unsafe {
         from.connect(to.as_ptr());
         to.connect(from.as_ptr());
+    }
+}
+
+/// ⛔ **Undo [`connect_component_and_controller`]**, before either is
+/// terminated (Gemini's review, S-6): the two were connected and never
+/// disconnected, so each kept a pointer into the other past its teardown.
+fn disconnect_component_and_controller(
+    component: &ComPtr<IComponent>,
+    controller: &ComPtr<IEditController>,
+) {
+    let (Some(from), Some(to)) = (
+        component.cast::<IConnectionPoint>(),
+        controller.cast::<IConnectionPoint>(),
+    ) else {
+        return;
+    };
+    // SAFETY: two live objects this host connected to each other.
+    unsafe {
+        from.disconnect(to.as_ptr());
+        to.disconnect(from.as_ptr());
+    }
+}
+
+/// Whether the component and the controller are one object: COM's identity
+/// rule, that every interface of an object answers with the same `FUnknown`
+/// (Gemini's review, S-6).
+fn one_object(component: &ComPtr<IComponent>, controller: &ComPtr<IEditController>) -> bool {
+    match (
+        component.cast::<vst3::Steinberg::FUnknown>(),
+        controller.cast::<vst3::Steinberg::FUnknown>(),
+    ) {
+        (Some(a), Some(b)) => a.as_ptr() == b.as_ptr(),
+        _ => false,
     }
 }
 
@@ -2746,10 +2784,19 @@ impl Drop for Vst3Device {
         self.close_editor();
         self.deactivate();
         if let Some(controller) = self.controller.as_ref() {
+            // ⛔ **One object is terminated once** (Gemini's review, S-6): a
+            // plugin whose component is its controller was terminated twice,
+            // once as each, and a second `terminate` is a use after teardown.
+            let separate = !one_object(&self.component, controller);
+            if separate {
+                disconnect_component_and_controller(&self.component, controller);
+            }
             // SAFETY: a live controller being taken down.
             unsafe {
                 controller.setComponentHandler(std::ptr::null_mut());
-                controller.terminate();
+                if separate {
+                    controller.terminate();
+                }
             }
         }
         // SAFETY: a live component being taken down, after the controller.
@@ -3722,15 +3769,108 @@ mod tests {
     /// asked to switch, every activation and every block it is handed (how many
     /// input buses), in order. ⚠ It can refuse to switch its side chain on
     /// (`refuse_bus`) and to start again (`refuse_restart`).
+    ///
+    /// ⚠ **One object for component and controller**, as nih-plug and iPlug2
+    /// build them, with a connection point: it counts how often it is
+    /// terminated and connected (Gemini's review, S-6).
     #[derive(Default)]
     struct Keyed {
         said: RefCell<Vec<String>>,
         refuse_bus: std::cell::Cell<bool>,
         refuse_restart: std::cell::Cell<bool>,
+        terminated: std::cell::Cell<u32>,
+        connected: std::cell::Cell<u32>,
     }
 
     impl Class for Keyed {
-        type Interfaces = (IComponent, IAudioProcessor);
+        type Interfaces = (
+            IComponent,
+            IAudioProcessor,
+            IEditController,
+            IConnectionPoint,
+        );
+    }
+
+    impl IEditControllerTrait for Keyed {
+        unsafe fn setComponentState(&self, _state: *mut IBStream) -> tresult {
+            kResultOk
+        }
+
+        unsafe fn setState(&self, _state: *mut IBStream) -> tresult {
+            kResultOk
+        }
+
+        unsafe fn getState(&self, _state: *mut IBStream) -> tresult {
+            kResultOk
+        }
+
+        unsafe fn getParameterCount(&self) -> int32 {
+            0
+        }
+
+        unsafe fn getParameterInfo(&self, _index: int32, _info: *mut ParameterInfo) -> tresult {
+            kInvalidArgument
+        }
+
+        unsafe fn getParamStringByValue(
+            &self,
+            _id: ParamID,
+            _value: ParamValue,
+            _string: *mut String128,
+        ) -> tresult {
+            kResultFalse
+        }
+
+        unsafe fn getParamValueByString(
+            &self,
+            _id: ParamID,
+            _string: *mut vst3::Steinberg::Vst::TChar,
+            _value: *mut ParamValue,
+        ) -> tresult {
+            kResultFalse
+        }
+
+        unsafe fn normalizedParamToPlain(&self, _id: ParamID, value: ParamValue) -> ParamValue {
+            value
+        }
+
+        unsafe fn plainParamToNormalized(&self, _id: ParamID, value: ParamValue) -> ParamValue {
+            value
+        }
+
+        unsafe fn getParamNormalized(&self, _id: ParamID) -> ParamValue {
+            0.0
+        }
+
+        unsafe fn setParamNormalized(&self, _id: ParamID, _value: ParamValue) -> tresult {
+            kResultOk
+        }
+
+        unsafe fn setComponentHandler(&self, _handler: *mut IComponentHandler) -> tresult {
+            kResultOk
+        }
+
+        unsafe fn createView(
+            &self,
+            _name: vst3::Steinberg::FIDString,
+        ) -> *mut vst3::Steinberg::IPlugView {
+            std::ptr::null_mut()
+        }
+    }
+
+    impl IConnectionPointTrait for Keyed {
+        unsafe fn connect(&self, _other: *mut IConnectionPoint) -> tresult {
+            self.connected.set(self.connected.get() + 1);
+            kResultOk
+        }
+
+        unsafe fn disconnect(&self, _other: *mut IConnectionPoint) -> tresult {
+            kResultOk
+        }
+
+        unsafe fn notify(&self, _message: *mut vst3::Steinberg::Vst::IMessage) -> tresult {
+            kResultOk
+        }
     }
 
     impl IAudioProcessorTrait for Keyed {
@@ -3791,6 +3931,7 @@ mod tests {
         }
 
         unsafe fn terminate(&self) -> tresult {
+            self.terminated.set(self.terminated.get() + 1);
             kResultOk
         }
     }
@@ -3991,6 +4132,37 @@ mod tests {
 
     /// ⚠ **A `Vst3Device` over the stand-in**, as `load` would make one — its
     /// module this test process itself, since no `.vst3` is on a CI runner.
+    /// ⛔ Gemini's review (2026-12-01), S-6: a plugin whose component is its
+    /// controller (nih-plug, iPlug2) was terminated twice when its device
+    /// dropped, once as each, and connected to itself. One object, one
+    /// `terminate`, and no connection to itself.
+    #[test]
+    fn a_single_component_plugin_is_terminated_once_and_never_connected_to_itself() {
+        let keyed = ComWrapper::new(Keyed::default());
+        let component = keyed
+            .to_com_ptr::<IComponent>()
+            .expect("the stand-in is a component");
+        let controller = component
+            .cast::<IEditController>()
+            .expect("the stand-in is its own controller");
+
+        connect_component_and_controller(&component, &controller);
+        assert_eq!(
+            keyed.connected.get(),
+            0,
+            "the plugin was connected to itself"
+        );
+
+        let mut device = a_device_over(&keyed);
+        device.controller = Some(controller);
+        drop(device);
+        assert_eq!(
+            keyed.terminated.get(),
+            1,
+            "one object was terminated more than once"
+        );
+    }
+
     fn a_device_over(stand_in: &ComWrapper<Keyed>) -> Vst3Device {
         let component = stand_in
             .to_com_ptr::<IComponent>()
