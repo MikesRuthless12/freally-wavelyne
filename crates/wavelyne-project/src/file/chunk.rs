@@ -179,6 +179,14 @@ pub enum ChunkError {
         /// How long the file actually is.
         file_len: u64,
     },
+    /// Two chunks name the same bytes (Gemini's review, S-2).
+    #[error("chunks {first} and {second} share bytes, which no Wavelyne writes")]
+    ChunksOverlap {
+        /// The chunk that starts first.
+        first: usize,
+        /// The chunk that starts inside it.
+        second: usize,
+    },
     /// The file is larger than this build will read.
     #[error("this project is {found} bytes, and the limit is {MAX_FILE_BYTES}")]
     TooLarge {
@@ -311,6 +319,24 @@ impl Directory {
                 offset,
                 length,
             });
+        }
+
+        // ⛔ **No two chunks share a byte** (Gemini's review, S-2). Each was
+        // proven inside the file on its own, so every entry could name the same
+        // span, and the reader copies each: a 25 MB file asked for about 2 TB.
+        // With no overlap, all the copies together are never more than the file.
+        let mut by_offset: Vec<usize> = (0..entries.len())
+            .filter(|&index| entries[index].length > 0)
+            .collect();
+        by_offset.sort_unstable_by_key(|&index| entries[index].offset);
+        for pair in by_offset.windows(2) {
+            let (first, second) = (&entries[pair[0]], &entries[pair[1]]);
+            if second.offset < first.offset + first.length {
+                return Err(ChunkError::ChunksOverlap {
+                    first: pair[0],
+                    second: pair[1],
+                });
+            }
         }
 
         Ok(Self {
@@ -553,6 +579,22 @@ mod tests {
         assert!(matches!(
             Directory::parse(&bytes),
             Err(ChunkError::ChunkOutOfBounds { .. })
+        ));
+    }
+
+    /// ⛔ Gemini's review (2026-12-01), S-2: each chunk was checked against
+    /// the file alone, so 100,000 entries could all name the same 20 MB, and
+    /// the reader copied every one: about 2 TB from a 25 MB file. Two chunks
+    /// may not share a byte.
+    #[test]
+    fn two_chunks_naming_the_same_bytes_are_refused() {
+        let mut bytes = a_file();
+        let (first, second) = (HEADER_LEN, HEADER_LEN + ENTRY_LEN);
+        let span = bytes[first + 8..first + 24].to_vec();
+        bytes[second + 8..second + 24].copy_from_slice(&span);
+        assert!(matches!(
+            Directory::parse(&bytes),
+            Err(ChunkError::ChunksOverlap { .. })
         ));
     }
 
