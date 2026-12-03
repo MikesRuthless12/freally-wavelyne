@@ -89,7 +89,7 @@ usable commercially, **unlikely to attract copyright**, and protectable as
 ## ⚠ Not a licensing problem, but a decision worth making
 
 ⛔ **`src/lib/room/peer.ts` ships Google's public STUN servers as defaults**
-(`stun.l.google.com:19302`, `stun1.l.google.com:19302`), with Cloudflare's third.
+(`stun.l.google.com:19302`, `stun1.l.google.com:19302`, `stun2.l.google.com:19302`); Cloudflare's, the third until 2026-12-03, is gone (the owner: no Cloudflare).
 
 ⚠ Google provides those as a convenience with **no SLA and no commercial terms**.
 It is not a violation of anything — it is a shipping product depending on somebody

@@ -63,11 +63,15 @@ export const GATHER_TIMEOUT_MS = 8_000;
  * ⚠ **STUN only, and never TURN by default.** § F-07: a relay *"costs bandwidth
  * forever, scaling with users, and that bill would be Mike's"*. ▶ A producer's
  * own TURN server is TASK-104's business and arrives through [`IceConfig`].
+ *
+ * ⛔ **No Cloudflare** (the owner, 2026-11-30 and 2026-12-03: nothing to pay
+ * for or renew, *"not even cloudflare"*): its server, the third until then, is
+ * now Google's third. Free, no account, substitutable in Settings as before.
  */
 export const STUN_SERVERS: readonly string[] = [
   'stun:stun.l.google.com:19302',
   'stun:stun1.l.google.com:19302',
-  'stun:stun.cloudflare.com:3478',
+  'stun:stun2.l.google.com:19302',
 ];
 
 /**
