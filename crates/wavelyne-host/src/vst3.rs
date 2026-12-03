@@ -2470,8 +2470,11 @@ impl Device for Vst3Device {
             &self.changes_in,
             &mut self.values,
         );
+        // ⛔ **Inside the block** (Gemini's review, S-15), as the CLAP host holds it:
+        // an offset past the end is an index past the plugin's buffers.
+        let last = u32::try_from(block.frames.saturating_sub(1)).unwrap_or(u32::MAX);
         for event in block.events_in {
-            let offset = i32::try_from(event.sample_offset()).unwrap_or(0);
+            let offset = i32::try_from(event.sample_offset().min(last)).unwrap_or(0);
             // ⛔ TASK-618: a strike takes a new id, and its off, choke and expressions the one
             // it took — see `NoteIds`.
             let expressions = self.expressions;
@@ -4272,6 +4275,49 @@ mod tests {
             .expect("the stand-in activates");
         stand_in.said.borrow_mut().clear();
         device
+    }
+
+    /// ⛔ Gemini's review (2026-12-01), S-15: an event's offset went to the plugin as
+    /// it came, so one past the block's end was an index past the plugin's buffers.
+    /// It is held inside the block, as the CLAP host holds it.
+    #[test]
+    fn an_event_past_the_block_reaches_the_plugin_inside_it() {
+        let keyed = ComWrapper::new(Keyed::default());
+        let mut device = running(&keyed);
+        let signal = [0.25_f32; 64];
+        let mut left = [0.0_f32; 64];
+        let mut right = [0.0_f32; 64];
+        let mut events_out = crate::device::EventList::new();
+        let inputs: [&[f32]; 2] = [&signal, &signal];
+        let mut outputs: [&mut [f32]; 2] = [&mut left, &mut right];
+        let late = [Event::NoteOn {
+            sample_offset: 1_000,
+            channel: 0,
+            key: 60,
+            velocity: 1.0,
+        }];
+        let mut block = ProcessBlock {
+            frames: 64,
+            inputs: &inputs,
+            key: &[],
+            outputs: &mut outputs,
+            events_in: &late,
+            events_out: &mut events_out,
+            transport: crate::device::TransportInfo::default(),
+        };
+        device.process(&mut block);
+        let offsets: Vec<i32> = device
+            .events_in
+            .events
+            .borrow()
+            .iter()
+            .map(|event| event.sampleOffset)
+            .collect();
+        assert_eq!(
+            offsets,
+            vec![63],
+            "an offset past the block reached the plugin"
+        );
     }
 
     /// One block through `device`, with a key routed or none.
