@@ -881,6 +881,150 @@ const fn entry_symbols() -> (&'static [u8], &'static [u8]) {
     }
 }
 
+/// The entry point's refusal, the same words on every platform.
+const ENTRY_REFUSED: &str = "the module's entry point refused to initialise";
+
+/// What the entry point was handed that must outlive the exit point.
+#[cfg(target_os = "macos")]
+type Entered = Option<mac::Bundle>;
+/// What the entry point was handed that must outlive the exit point.
+#[cfg(not(target_os = "macos"))]
+type Entered = ();
+
+/// ⛔⛔ **Run the module's entry point as the VST 3 SDK's own host does**
+/// (Gemini's review, S-5). One signature, `fn(*mut c_void) -> bool` called
+/// with null, served all three platforms, and fits none: Windows' `InitDll`
+/// takes nothing and is optional; Linux's `ModuleEntry` takes the library's
+/// own handle; macOS's `bundleEntry` takes the bundle, and a compliant one
+/// retains what it is given.
+#[cfg(target_os = "windows")]
+fn enter(
+    library: libloading::Library,
+    _bundle: &Path,
+) -> Result<(libloading::Library, Entered), String> {
+    // SAFETY: the symbol's type is the SDK's `bool InitDll ()`.
+    let entered = match unsafe { library.get::<unsafe extern "C" fn() -> bool>(b"InitDll\0") } {
+        // SAFETY: as above.
+        Ok(init) => unsafe { init() },
+        // ⚠ Optional: a module without one has nothing to set up.
+        Err(_) => true,
+    };
+    if entered {
+        Ok((library, ()))
+    } else {
+        Err(ENTRY_REFUSED.to_owned())
+    }
+}
+
+/// See the Windows `enter`. ⚠ Required here, and handed the `dlopen` handle.
+#[cfg(all(unix, not(target_os = "macos")))]
+fn enter(
+    library: libloading::Library,
+    _bundle: &Path,
+) -> Result<(libloading::Library, Entered), String> {
+    let handle = libloading::os::unix::Library::from(library).into_raw();
+    // SAFETY: the handle `into_raw` gave up on the line above, taken straight
+    // back; nothing closed it in between.
+    let library: libloading::Library =
+        unsafe { libloading::os::unix::Library::from_raw(handle) }.into();
+    let entered = {
+        // SAFETY: the SDK's `bool ModuleEntry (void* sharedLibraryHandle)`.
+        let entry =
+            unsafe { library.get::<unsafe extern "C" fn(*mut c_void) -> bool>(b"ModuleEntry\0") }
+                .map_err(|e| format!("no ModuleEntry: {e}"))?;
+        // SAFETY: as above, with the handle of the library it lives in.
+        unsafe { entry(handle) }
+    };
+    if entered {
+        Ok((library, ()))
+    } else {
+        Err(ENTRY_REFUSED.to_owned())
+    }
+}
+
+/// See the Windows `enter`. ⚠ Required here, and handed the bundle itself.
+#[cfg(target_os = "macos")]
+fn enter(
+    library: libloading::Library,
+    bundle: &Path,
+) -> Result<(libloading::Library, Entered), String> {
+    let bundle =
+        mac::Bundle::of(bundle).ok_or_else(|| "the bundle could not be opened".to_owned())?;
+    let entered = {
+        // SAFETY: the SDK's `bool bundleEntry (CFBundleRef)`.
+        let entry =
+            unsafe { library.get::<unsafe extern "C" fn(*mut c_void) -> bool>(b"bundleEntry\0") }
+                .map_err(|e| format!("no bundleEntry: {e}"))?;
+        // SAFETY: as above, with a live bundle this host keeps until after the
+        // exit point.
+        unsafe { entry(bundle.as_ptr()) }
+    };
+    if entered {
+        Ok((library, Some(bundle)))
+    } else {
+        Err(ENTRY_REFUSED.to_owned())
+    }
+}
+
+/// The `CFBundleRef` macOS's entry point is owed.
+#[cfg(target_os = "macos")]
+mod mac {
+    use std::ffi::c_void;
+    use std::os::unix::ffi::OsStrExt;
+
+    #[link(name = "CoreFoundation", kind = "framework")]
+    extern "C" {
+        fn CFURLCreateFromFileSystemRepresentation(
+            allocator: *const c_void,
+            buffer: *const u8,
+            length: isize,
+            is_directory: u8,
+        ) -> *const c_void;
+        fn CFBundleCreate(allocator: *const c_void, url: *const c_void) -> *mut c_void;
+        fn CFRelease(object: *const c_void);
+    }
+
+    /// A `CFBundleRef` this host made, released when dropped.
+    pub(super) struct Bundle(*mut c_void);
+
+    // SAFETY: CoreFoundation's retain and release are thread-safe, and this
+    // host only hands the pointer to `bundleEntry` and releases it.
+    unsafe impl Send for Bundle {}
+    // SAFETY: as above; nothing reads through it.
+    unsafe impl Sync for Bundle {}
+
+    impl Bundle {
+        /// The bundle at `path`, or `None` if CoreFoundation cannot make one.
+        pub(super) fn of(path: &std::path::Path) -> Option<Self> {
+            let bytes = path.as_os_str().as_bytes();
+            let length = isize::try_from(bytes.len()).ok()?;
+            // SAFETY: a byte buffer and its length; null is the default allocator.
+            let url = unsafe {
+                CFURLCreateFromFileSystemRepresentation(std::ptr::null(), bytes.as_ptr(), length, 1)
+            };
+            if url.is_null() {
+                return None;
+            }
+            // SAFETY: a live URL, released straight after: the bundle keeps its own.
+            let bundle = unsafe { CFBundleCreate(std::ptr::null(), url) };
+            // SAFETY: the URL made above, released once.
+            unsafe { CFRelease(url) };
+            (!bundle.is_null()).then_some(Self(bundle))
+        }
+
+        pub(super) fn as_ptr(&self) -> *mut c_void {
+            self.0
+        }
+    }
+
+    impl Drop for Bundle {
+        fn drop(&mut self) {
+            // SAFETY: the bundle `of` made, released once.
+            unsafe { CFRelease(self.0) };
+        }
+    }
+}
+
 /// A loaded `.vst3` module and its factory.
 struct Module {
     /// ⛔ **An `Option` so `Drop` can RELEASE IT BEFORE the exit point runs.**
@@ -893,6 +1037,10 @@ struct Module {
     /// crashed one, closing a project.
     factory: Option<ComPtr<IPluginFactory>>,
     exit: Option<libloading::Symbol<'static, unsafe extern "C" fn() -> bool>>,
+    /// ⛔ The bundle `bundleEntry` was handed, released only after the exit
+    /// point has run (a field drops after `Drop::drop`).
+    #[cfg(target_os = "macos")]
+    bundle: Option<mac::Bundle>,
     // ⛔ Last, so it is dropped last: the library must outlive every symbol and
     // every object that came out of it.
     library: libloading::Library,
@@ -921,7 +1069,7 @@ impl Module {
                 last = format!("{} is not there", candidate.display());
                 continue;
             }
-            match Self::open_binary(&candidate) {
+            match Self::open_binary(path, &candidate) {
                 Ok(module) => return Ok(module),
                 Err(reason) => last = reason,
             }
@@ -932,31 +1080,14 @@ impl Module {
         })
     }
 
-    fn open_binary(binary: &Path) -> Result<Self, String> {
+    fn open_binary(bundle: &Path, binary: &Path) -> Result<Self, String> {
         // SAFETY: loading a shared library runs its initialiser. Nothing can
         // make that sound, which is why it happens inside a sandbox process.
         let library = unsafe { libloading::Library::new(binary) }.map_err(|e| e.to_string())?;
-        let (entry_name, exit_name) = entry_symbols();
-
-        // SAFETY: the symbol's type is the one the VST 3 module contract
-        // specifies for this platform's entry point.
-        let entry: libloading::Symbol<'_, unsafe extern "C" fn(*mut c_void) -> bool> =
-            unsafe { library.get(entry_name) }.map_err(|e| e.to_string())?;
-        // SAFETY: as above, and the argument is the module handle, which every
-        // platform but macOS ignores and macOS accepts as null.
-        if !unsafe { entry(std::ptr::null_mut()) } {
-            return Err("the module's entry point refused to initialise".to_owned());
-        }
-
-        // SAFETY: the VST 3 module contract's factory getter.
-        let get_factory: libloading::Symbol<'_, unsafe extern "C" fn() -> *mut IPluginFactory> =
-            unsafe { library.get(b"GetPluginFactory\0") }.map_err(|e| e.to_string())?;
-        // SAFETY: as above.
-        let raw = unsafe { get_factory() };
-        // SAFETY: the factory the module just returned, owned by this host from
-        // here on. `ComPtr::from_raw` takes that ownership.
-        let factory = unsafe { ComPtr::from_raw(raw) }
-            .ok_or_else(|| "the module returned no plugin factory".to_owned())?;
+        let (library, entered) = enter(library, bundle)?;
+        #[cfg(not(target_os = "macos"))]
+        let () = entered;
+        let (_, exit_name) = entry_symbols();
 
         // SAFETY: the module's exit point, kept so it can be called at drop.
         // ⚠ Transmuting the lifetime to `'static` is sound only because
@@ -967,10 +1098,38 @@ impl Module {
                 .ok()
                 .map(|symbol| std::mem::transmute(symbol))
         };
+        // ⛔ **Entered, so every failure from here leaves through the exit
+        // point** (Gemini's review, S-5): a module whose entry ran and whose
+        // factory was then missing was unloaded without its exit.
+        let leave = |why: String| {
+            if let Some(exit) = exit.as_ref() {
+                // SAFETY: the module's own exit point, once, with nothing out
+                // of the module alive.
+                unsafe { exit() };
+            }
+            Err(why)
+        };
+
+        // SAFETY: the VST 3 module contract's factory getter.
+        let get_factory = match unsafe {
+            library.get::<unsafe extern "C" fn() -> *mut IPluginFactory>(b"GetPluginFactory\0")
+        } {
+            Ok(get_factory) => get_factory,
+            Err(e) => return leave(format!("no GetPluginFactory: {e}")),
+        };
+        // SAFETY: as above.
+        let raw = unsafe { get_factory() };
+        // SAFETY: the factory the module just returned, owned by this host from
+        // here on. `ComPtr::from_raw` takes that ownership.
+        let Some(factory) = (unsafe { ComPtr::from_raw(raw) }) else {
+            return leave("the module returned no plugin factory".to_owned());
+        };
 
         Ok(Self {
             factory: Some(factory),
             exit,
+            #[cfg(target_os = "macos")]
+            bundle: entered,
             library,
         })
     }
@@ -989,6 +1148,10 @@ impl Drop for Module {
             // on the line above.
             unsafe { exit() };
         }
+        // ⛔ The bundle `bundleEntry` was handed, released once the exit point
+        // has run.
+        #[cfg(target_os = "macos")]
+        drop(self.bundle.take());
         // ⚠ And `library` drops after this returns, which is the one ordering a
         // field position really does give.
         let _ = &self.library;
@@ -2796,6 +2959,26 @@ fn arrangement_for(channels: u16) -> u64 {
 mod tests {
     use super::*;
 
+    /// ⛔ Gemini's review (2026-12-01), S-5: on Windows `InitDll` takes no
+    /// argument and is optional (the SDK's own host calls it only if it is
+    /// there), and this host refused any module without one. A Windows DLL
+    /// with no `InitDll` must get as far as asking for its factory.
+    #[cfg(target_os = "windows")]
+    #[test]
+    fn a_windows_module_with_no_init_dll_is_not_refused_for_it() {
+        let system = std::env::var_os("SystemRoot")
+            .map_or_else(|| PathBuf::from(r"C:\Windows"), PathBuf::from);
+        let kernel = system.join("System32").join("kernel32.dll");
+        let refused = match Module::open_binary(&kernel, &kernel) {
+            Ok(_) => panic!("kernel32 is no plugin, and it loaded as one"),
+            Err(why) => why,
+        };
+        assert!(
+            refused.contains("GetPluginFactory"),
+            "refused before its factory was asked for: {refused}"
+        );
+    }
+
     /// One VST 3 event of a given type, with a note in its union.
     ///
     /// ⚠ `zeroed` and then filled: the struct is a C union with padding, and
@@ -3829,6 +4012,8 @@ mod tests {
             module: Module {
                 factory: None,
                 exit: None,
+                #[cfg(target_os = "macos")]
+                bundle: None,
                 library,
             },
             descriptor: DeviceDescriptor {
