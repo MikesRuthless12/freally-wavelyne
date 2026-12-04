@@ -95,6 +95,10 @@ pub struct Stream {
     /// gets shipped.
     pending: Vec<f32>,
     channels: usize,
+    /// ⛔ **One buffer every packet is encoded into** (Gemini's review, O-5), each packet kept as
+    /// a copy of just its own bytes: a fresh `MAX_PACKET_BYTES` buffer per packet stayed that size
+    /// after its truncate, some 7 KB held for a few hundred bytes, 30,000 times over a long mix.
+    scratch: Vec<u8>,
 }
 
 impl Stream {
@@ -131,6 +135,7 @@ impl Stream {
             encoder,
             pending: Vec::with_capacity(FRAME * channels * 2),
             channels,
+            scratch: vec![0_u8; opus_pure::MAX_PACKET_BYTES],
         })
     }
 
@@ -177,13 +182,11 @@ impl Stream {
 
     /// One whole frame, interleaved, as one Opus packet.
     fn encode(&mut self, frame: &[f32]) -> Result<Vec<u8>, StreamError> {
-        let mut packet = vec![0_u8; opus_pure::MAX_PACKET_BYTES];
         let wrote = self
             .encoder
-            .encode(frame, FRAME, &mut packet)
+            .encode(frame, FRAME, &mut self.scratch)
             .map_err(|why| StreamError::Opus(format!("{why:?}")))?;
-        packet.truncate(wrote);
-        Ok(packet)
+        Ok(self.scratch[..wrote].to_vec())
     }
 
     /// How many samples are waiting for a whole frame.
@@ -253,6 +256,19 @@ pub fn whole(interleaved: &[f32], channels: u16) -> Result<Vec<u8>, StreamError>
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// ⛔ Gemini's review (2026-12-01), O-5: each 20 ms packet kept the whole `MAX_PACKET_BYTES`
+    /// buffer it was encoded into, about 4 KB for some 300 bytes: a ten-minute mix's 30,000
+    /// packets held about 120 MB for some 10.
+    #[test]
+    fn a_packet_holds_its_own_bytes_and_no_more() {
+        let mut stream = Stream::open(RATE, 2).expect("a stream");
+        let packets = stream.push(&tone(1.0)).expect("packets");
+        assert!(!packets.is_empty());
+        for packet in &packets {
+            assert_eq!(packet.capacity(), packet.len(), "a packet kept its encoding buffer");
+        }
+    }
 
     /// `seconds` of tone, interleaved stereo at 48 kHz.
     fn tone(seconds: f32) -> Vec<f32> {
