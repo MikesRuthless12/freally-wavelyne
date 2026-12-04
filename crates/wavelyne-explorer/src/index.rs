@@ -169,8 +169,14 @@ impl PeakCache {
             self.entries.remove(&now.path);
             return None;
         }
+        // ⛔ Gemini's review, B-21: a hit is the newest use, as an insert is (the highest count
+        // plus one), never its own count plus one, which left the waveform just looked at to be
+        // evicted ahead of files nobody had touched since.
+        let newest = self.entries.values().map(|entry| entry.used).max().unwrap_or(0);
         let entry = self.entries.get_mut(&now.path)?;
-        entry.used = entry.used.saturating_add(1);
+        if entry.used < newest {
+            entry.used = newest.saturating_add(1);
+        }
         Some(&entry.peaks)
     }
 
@@ -404,6 +410,34 @@ mod tests {
 
         // ⚠ And an attacker's share is refused the same way.
         assert!(SourceKey::of(r"\\attacker.example.com\share\take.wav").is_none());
+    }
+
+    /// ⛔ Gemini's review (2026-12-01), B-21: a hit added one to its own count while an insert
+    /// took the highest count plus one, so the waveform just looked at could be the next evicted,
+    /// ahead of files nobody had touched since.
+    #[test]
+    fn a_waveform_just_looked_at_is_the_most_recently_used() {
+        let (a, b, c) = (
+            Scratch::new("lru-a.wav", b"aaaa"),
+            Scratch::new("lru-b.wav", b"bbbb"),
+            Scratch::new("lru-c.wav", b"cccc"),
+        );
+        let mut cache = PeakCache::new();
+        for (file, marker) in [(&a, 1), (&b, 2), (&c, 3)] {
+            cache.insert(&file.0, peaks(marker));
+        }
+        assert!(cache.get(&a.0).is_some());
+        let used = |file: &Scratch| {
+            let key = SourceKey::of(&file.0).map(|key| key.path).unwrap_or_default();
+            cache.entries.get(&key).map_or(0, |entry| entry.used)
+        };
+        assert!(
+            used(&a) > used(&b) && used(&a) > used(&c),
+            "the file just looked at is not the most recent: a {}, b {}, c {}",
+            used(&a),
+            used(&b),
+            used(&c)
+        );
     }
 
     #[test]
