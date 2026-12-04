@@ -463,9 +463,7 @@ function ClipEditor({
         {Array.from({ length: columns }, (_, column) => {
           const velocity = velocityAt(notes, column);
           if (velocity === undefined) {
-            return (
-              <span key={column} data-column={column} className="wavelyne-wt-velocity-slot" />
-            );
+            return <span key={column} data-column={column} className="wavelyne-wt-velocity-slot" />;
           }
           return (
             <span key={column} data-column={column} className="wavelyne-wt-velocity-slot">

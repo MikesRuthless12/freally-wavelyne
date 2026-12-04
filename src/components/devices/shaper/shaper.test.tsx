@@ -471,8 +471,7 @@ describe('the fleet’s rules', () => {
         // drawing's own toolbar, keeps the face's own box.
         const cell = knob.closest('.wavelyne-look-cell, .wavelyne-shaper-knob');
         const name =
-          cell?.querySelector('.wavelyne-look-name, .wavelyne-shaper-knob-name')?.textContent ??
-          '';
+          cell?.querySelector('.wavelyne-look-name, .wavelyne-shaper-knob-name')?.textContent ?? '';
         const value = cell?.querySelector('.wavelyne-knob-readout')?.textContent ?? '';
         expect(name, knob.getAttribute('aria-label') ?? '').not.toBe('');
         expect(name).toBe(knob.getAttribute('aria-label'));

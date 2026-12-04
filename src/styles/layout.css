@@ -1047,8 +1047,7 @@
 }
 
 .wavelyne-transport-listen > .wavelyne-transport-button[aria-pressed='true'],
-.wavelyne-transport-listen
-  > .wavelyne-transport-button[aria-pressed='true']:hover:not(:disabled) {
+.wavelyne-transport-listen > .wavelyne-transport-button[aria-pressed='true']:hover:not(:disabled) {
   border-color: var(--color-ctl-line);
   background: linear-gradient(180deg, var(--color-cap-top), var(--color-cap-bot));
   box-shadow:

@@ -380,9 +380,9 @@ describe('⛔⛔ TASK-398C — the Pattern Rack, polished', () => {
         'steps drawn over a melody',
       ).toBeNull();
       // ⚠ The highest note at the top.
-      const tops = [
-        ...preview.querySelectorAll<HTMLElement>('.wavelyne-pattern-preview-note'),
-      ].map((note) => note.style.top);
+      const tops = [...preview.querySelectorAll<HTMLElement>('.wavelyne-pattern-preview-note')].map(
+        (note) => note.style.top,
+      );
       expect(tops).toEqual(['100%', '42.857142857142854%', '0%']);
       expect(preview).toHaveAttribute('role', 'button');
       expect(preview).toHaveAttribute('tabindex', '0');

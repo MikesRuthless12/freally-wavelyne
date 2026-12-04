@@ -291,8 +291,7 @@
   position: relative;
   display: grid;
   place-items: center;
-  animation: wavelyne-wordmark-turn var(--duration-wordmark) cubic-bezier(0.62, 0, 0.38, 1)
-    infinite;
+  animation: wavelyne-wordmark-turn var(--duration-wordmark) cubic-bezier(0.62, 0, 0.38, 1) infinite;
 }
 
 .wavelyne-wordmark__layer {

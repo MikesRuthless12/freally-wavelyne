@@ -79,11 +79,7 @@ const clean = (root, extra = {}) =>
     version: VERSION,
     platform: 'win32',
     formats: ['msi', 'nsis'],
-    sidecars: [
-      'binaries/wavelyne-hostproc',
-      'binaries/wavelyne-room',
-      'binaries/wavelyne-mixsir',
-    ],
+    sidecars: ['binaries/wavelyne-hostproc', 'binaries/wavelyne-room', 'binaries/wavelyne-mixsir'],
     resources: ['assets/oneshots/*.wav', 'assets/kits/**/*'],
     ...extra,
   });

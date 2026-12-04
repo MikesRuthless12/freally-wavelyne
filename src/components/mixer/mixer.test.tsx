@@ -875,8 +875,8 @@ describe("the strip's knob grid", () => {
   it('puts Solo before Mute, as Flipcopy’s strip does', () => {
     render(<MixerRack />);
     seed([strip({ id: 4, fx: FX })]);
-    const roles = [...document.querySelectorAll('.wavelyne-strip-buttons [data-role]')].map(
-      (key) => key.getAttribute('data-role'),
+    const roles = [...document.querySelectorAll('.wavelyne-strip-buttons [data-role]')].map((key) =>
+      key.getAttribute('data-role'),
     );
     expect(roles.slice(0, 2)).toEqual(['solo', 'mute']);
   });

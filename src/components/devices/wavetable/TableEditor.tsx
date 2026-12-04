@@ -469,9 +469,7 @@ function FrameStrip({
                   THUMB_HEIGHT,
                 )}
               />
-              {keys.has(at) && (
-                <path className="wavelyne-wt-strip-key" d="M4,2 L7,5 L4,8 L1,5 Z" />
-              )}
+              {keys.has(at) && <path className="wavelyne-wt-strip-key" d="M4,2 L7,5 L4,8 L1,5 Z" />}
             </svg>
           </button>
         </li>

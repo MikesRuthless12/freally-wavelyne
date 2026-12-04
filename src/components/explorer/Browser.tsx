@@ -1283,11 +1283,7 @@ export function Browser() {
                 : t('plugins.none')}
             </p>
           ) : (
-            <ul
-              className="wavelyne-browser-list"
-              data-composite-rows
-              data-testid="browser-plugins"
-            >
+            <ul className="wavelyne-browser-list" data-composite-rows data-testid="browser-plugins">
               {scanned
                 .filter(({ row, descriptor }) =>
                   // ⚠ Searched on the name as SHOWN plus the raw one, so typing
@@ -1322,15 +1318,9 @@ export function Browser() {
                         {/* ⚠ `row.name`, which Rust has already collapsed — see the
                         memo above. */}
                         <span className="wavelyne-browser-name">{row.name}</span>
-                        <span className="wavelyne-browser-count">
-                          {descriptor.identity.vendor}
-                        </span>
+                        <span className="wavelyne-browser-count">{descriptor.identity.vendor}</span>
                       </span>
-                      <span
-                        className="wavelyne-browser-actions"
-                        role="group"
-                        aria-label={row.name}
-                      >
+                      <span className="wavelyne-browser-actions" role="group" aria-label={row.name}>
                         {/* ⛔ THE LAYOUT PASS (TASK-437I): a row's Add is an icon, its
                           name its tooltip, and with no track the tooltip says why. */}
                         <IconButton

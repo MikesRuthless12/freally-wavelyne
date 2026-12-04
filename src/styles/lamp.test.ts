@@ -92,9 +92,7 @@ describe('⛔ the light that switches a device', () => {
   it('wears the set’s off tile, and its on tile when pressed', () => {
     expect(controlRule('.wavelyne-lamp-toggle-lamp::before')).toContain('var(--hw-art-lamp_off)');
     expect(
-      controlRule(
-        ".wavelyne-lamp-toggle[aria-pressed='true'] .wavelyne-lamp-toggle-lamp::before",
-      ),
+      controlRule(".wavelyne-lamp-toggle[aria-pressed='true'] .wavelyne-lamp-toggle-lamp::before"),
     ).toContain('var(--hw-art-lamp_on)');
   });
 

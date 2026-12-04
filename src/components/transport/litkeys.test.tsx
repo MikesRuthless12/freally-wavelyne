@@ -167,9 +167,7 @@ describe('⛔ the looks are in the stylesheet', () => {
     expect(counting, 'no rule draws the count-in').toMatch(/var\(--color-error\)/);
     // ⚠ The fill is recording's alone: the ring is what says *about to*.
     expect(counting).not.toMatch(/(?:^|;)\s*background(?:-color)?:/);
-    const recording = rule(
-      ".wavelyne-transport-button[data-role='record'][data-capturing='true']",
-    );
+    const recording = rule(".wavelyne-transport-button[data-role='record'][data-capturing='true']");
     expect(recording).toMatch(/background:\s*var\(--color-error\)/);
   });
 });

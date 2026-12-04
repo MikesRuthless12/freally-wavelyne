@@ -77,8 +77,6 @@ describe('⛔ Chord Trigger’s targets are large (FR-040)', () => {
 
   it('⛔ what the scan lights is ringed — solid on a target or group, dashed on back', () => {
     expect(rule(".wavelyne-chordtrigger-face [data-scan='on']").get('outline')).toMatch(/solid/);
-    expect(rule(".wavelyne-chordtrigger-face [data-scan='back']").get('outline')).toMatch(
-      /dashed/,
-    );
+    expect(rule(".wavelyne-chordtrigger-face [data-scan='back']").get('outline')).toMatch(/dashed/);
   });
 });

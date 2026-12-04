@@ -74,11 +74,7 @@ export function ExplorerPanel() {
   }
 
   return (
-    <section
-      className="wavelyne-plugins"
-      data-testid="plugins-tab"
-      aria-label={t('plugins.title')}
-    >
+    <section className="wavelyne-plugins" data-testid="plugins-tab" aria-label={t('plugins.title')}>
       <header className="wavelyne-plugins-head" data-fluid-row aria-label={t('plugins.filter')}>
         {/* ⚠ Owner instruction: *"you should be able to filter the
             instruments/samples from the folders you are viewing"*. One box,

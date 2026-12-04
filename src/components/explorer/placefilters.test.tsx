@@ -106,18 +106,10 @@ const MIDI_EFFECTS: readonly DeviceRow[] = (
     ],
     ['range_avoid', 'Wavelyne Range Avoid', "keeps a part clear of another track's register"],
     ['fill_builder', 'Wavelyne Fill Builder', 'builds a fill into the next section boundary'],
-    [
-      'groove_extract',
-      'Wavelyne Groove Extract',
-      'extracts groove from a played take, applies it',
-    ],
+    ['groove_extract', 'Wavelyne Groove Extract', 'extracts groove from a played take, applies it'],
     ['strummer', 'Wavelyne Strummer', 'strum and roll with real hand timing'],
     ['auto_comp', 'Wavelyne Auto Comp', "turns a held chord into an instrument's comping pattern"],
-    [
-      'phrase_mutate',
-      'Wavelyne Phrase Mutate',
-      'mutates a phrase, re-rolls identically from seed',
-    ],
+    ['phrase_mutate', 'Wavelyne Phrase Mutate', 'mutates a phrase, re-rolls identically from seed'],
     ['mpe_shaper', 'Wavelyne MPE Shaper', 'MPE shaper for pressure, slide and glide'],
   ] as const
 ).map(([typeId, name, whatItIs]) => effect(typeId, name, whatItIs, 'note'));

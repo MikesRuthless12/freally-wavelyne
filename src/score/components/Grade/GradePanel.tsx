@@ -102,10 +102,7 @@ function Checks({ craft }: { craft: SongCraft }) {
                   data-outcome={check.outcome}
                   data-testid={`grade-check-${check.id}`}
                 >
-                  <span
-                    className="wavelyne-grade-mark"
-                    aria-label={t(OUTCOME_KEYS[check.outcome])}
-                  >
+                  <span className="wavelyne-grade-mark" aria-label={t(OUTCOME_KEYS[check.outcome])}>
                     {MARK[check.outcome]}
                   </span>
                   <div className="wavelyne-grade-body">

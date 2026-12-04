@@ -251,11 +251,7 @@ export function Timelapse() {
           )}
 
           {working && (
-            <p
-              role="status"
-              className="wavelyne-field-description"
-              data-testid="timelapse-working"
-            >
+            <p role="status" className="wavelyne-field-description" data-testid="timelapse-working">
               {t('timelapse.working')}
             </p>
           )}

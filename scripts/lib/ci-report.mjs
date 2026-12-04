@@ -62,8 +62,7 @@ export const IN_THE_CONTAINER = 'the container';
  *
  * @param {NodeJS.ProcessEnv} env
  */
-export const legOf = (env) =>
-  env.WAVELYNE_CI_LEG === 'container' ? IN_THE_CONTAINER : 'ci:local';
+export const legOf = (env) => (env.WAVELYNE_CI_LEG === 'container' ? IN_THE_CONTAINER : 'ci:local');
 
 /**
  * The line printed when a gate starts.

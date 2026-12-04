@@ -287,9 +287,9 @@ describe('a toggle that is on', () => {
     expect(specificity('.wavelyne-roll-button:hover')).toEqual([0, 2, 0]);
     expect(specificity('.wavelyne-strip-button:hover:not(:disabled)')).toEqual([0, 3, 0]);
     expect(specificity(".wavelyne-roll-button[aria-pressed='true']")).toEqual([0, 2, 0]);
-    expect(specificity(".wavelyne-roll-button[aria-pressed='true']:hover:not(:disabled)")).toEqual(
-      [0, 4, 0],
-    );
+    expect(specificity(".wavelyne-roll-button[aria-pressed='true']:hover:not(:disabled)")).toEqual([
+      0, 4, 0,
+    ]);
     expect(
       specificity(".wavelyne-transport-button:not([data-role='record'])[aria-pressed='true']"),
     ).toEqual([0, 3, 0]);

@@ -178,12 +178,8 @@ describe('⛔⛔ a beta, RC or stable Wavelyne bundles each plugin at its own v1
   });
 
   it('⛔ refuses an Wavelyne version the ladder cannot carry', () => {
-    expect(pinProblems({ lock: lockOf(V1), wavelyneVersion: '1.0.0RC' }).length).toBeGreaterThan(
-      0,
-    );
-    expect(pinProblems({ lock: lockOf(V1), wavelyneVersion: undefined }).length).toBeGreaterThan(
-      0,
-    );
+    expect(pinProblems({ lock: lockOf(V1), wavelyneVersion: '1.0.0RC' }).length).toBeGreaterThan(0);
+    expect(pinProblems({ lock: lockOf(V1), wavelyneVersion: undefined }).length).toBeGreaterThan(0);
   });
 });
 

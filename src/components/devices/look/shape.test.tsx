@@ -605,16 +605,12 @@ describe('⛔ the picture a device declares, on the look’s display', () => {
       expect(at, selector).toBeGreaterThanOrEqual(0);
       return css.slice(at, css.indexOf('}', at));
     };
-    expect(rule(".wavelyne-look-fade[data-kind='swing'][data-at='top']")).toContain(
-      'stop-opacity',
-    );
+    expect(rule(".wavelyne-look-fade[data-kind='swing'][data-at='top']")).toContain('stop-opacity');
     expect(rule(".wavelyne-look-fade[data-kind='swing'][data-at='zero']")).toContain(
       'stop-opacity',
     );
     expect(rule(".wavelyne-look-fade[data-kind='sway'][data-at='top']")).toContain('stop-opacity');
-    expect(rule(".wavelyne-look-fade[data-kind='sway'][data-at='zero']")).toContain(
-      'stop-opacity',
-    );
+    expect(rule(".wavelyne-look-fade[data-kind='sway'][data-at='zero']")).toContain('stop-opacity');
     const unity = rule('.wavelyne-look-unity');
     expect(unity).toContain('var(--color-display-label)');
     expect(unity).toContain('stroke-dasharray');

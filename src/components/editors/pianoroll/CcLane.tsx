@@ -197,10 +197,7 @@ export function CcLane({ controller }: Props) {
             editor's *Stretch (not built yet)*, offered and disabled with a
             reason. The lane still edits, still saves, still reloads. What it
             does not do is pretend to be heard. */}
-        <span
-          className="wavelyne-field-description"
-          data-testid={`roll-cc-unplayed-${controller}`}
-        >
+        <span className="wavelyne-field-description" data-testid={`roll-cc-unplayed-${controller}`}>
           {t('editor.ccNotPlayed')}
         </span>
         {/* ⛔⛔ TASK-437T — AN LFO FOR THE LANE (FL Studio's event editor has one): its wave,

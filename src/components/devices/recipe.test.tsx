@@ -111,10 +111,7 @@ describe('the recipe control', () => {
       />,
     );
     await userEvent.click(screen.getByTestId('device-recipe-open'));
-    await userEvent.type(
-      screen.getByTestId('device-recipe-input'),
-      'wavelyne:1:channel_strip:bad',
-    );
+    await userEvent.type(screen.getByTestId('device-recipe-input'), 'wavelyne:1:channel_strip:bad');
     await userEvent.click(screen.getByTestId('device-recipe-preview'));
     expect(await screen.findByTestId('device-recipe-refusal')).toHaveTextContent(said);
     expect(screen.queryByTestId('device-recipe-apply')).toBeNull();

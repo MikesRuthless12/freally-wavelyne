@@ -246,9 +246,7 @@ describe('⛔ a stock device with no face of its own wears the look', () => {
     const first = screen.getByTestId('sub-section-subs');
     expect(first).toHaveAttribute('role', 'tabpanel');
     expect(
-      [...first.querySelectorAll('.wavelyne-look-cluster-title')].map(
-        (title) => title.textContent,
-      ),
+      [...first.querySelectorAll('.wavelyne-look-cluster-title')].map((title) => title.textContent),
     ).toEqual(['Sub 1', 'Sub 2', 'Envelope']);
     fireEvent.click(tabs[1] as Element);
     expect(screen.getByTestId('sub-section-output')).toBeInTheDocument();

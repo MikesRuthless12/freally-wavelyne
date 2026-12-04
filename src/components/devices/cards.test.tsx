@@ -249,9 +249,7 @@ describe('⛔ the card’s head, Ableton’s way', () => {
         onParam={vi.fn()}
       />,
     );
-    const top = screen
-      .getByTestId(`device-card-${ID}`)
-      .querySelector('.wavelyne-device-card-head');
+    const top = screen.getByTestId(`device-card-${ID}`).querySelector('.wavelyne-device-card-head');
     const controls = [...(top?.querySelectorAll('button') ?? [])];
     return { onOpenEditor, controls };
   }

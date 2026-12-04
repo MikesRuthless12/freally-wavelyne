@@ -39,8 +39,7 @@ export function Needed({ wanted }: { readonly wanted: readonly Wanted[] }) {
         a number that reads perfectly well on its own.
       */}
       <h3 className="wavelyne-room-needed-title">
-        {t('room.needsSamples')}{' '}
-        <span className="wavelyne-room-needed-count">{wanted.length}</span>
+        {t('room.needsSamples')} <span className="wavelyne-room-needed-count">{wanted.length}</span>
       </h3>
       {/*
         ⚠ **Said once, at the top, rather than per row.** A producer needs to

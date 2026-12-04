@@ -106,12 +106,7 @@ describe('⛔⛔ dragging a handle', () => {
   function withHandles() {
     const onParam = vi.fn<(index: number, value: number) => void>();
     render(
-      <DeviceCurve
-        curve={CURVE}
-        name="Wavelyne EQ"
-        bands={bandsOf(EQ_PARAMS)}
-        onParam={onParam}
-      />,
+      <DeviceCurve curve={CURVE} name="Wavelyne EQ" bands={bandsOf(EQ_PARAMS)} onParam={onParam} />,
     );
     const handle = screen.getByTestId('curve-band-1').querySelector('circle');
     if (handle === null) throw new Error('band 1 has no handle');
@@ -142,12 +137,7 @@ describe('⛔⛔ dragging a handle', () => {
 
   it('draws one numbered handle per band', () => {
     render(
-      <DeviceCurve
-        curve={CURVE}
-        name="Wavelyne EQ"
-        bands={bandsOf(EQ_PARAMS)}
-        onParam={vi.fn()}
-      />,
+      <DeviceCurve curve={CURVE} name="Wavelyne EQ" bands={bandsOf(EQ_PARAMS)} onParam={vi.fn()} />,
     );
     expect(screen.getByTestId('curve-band-1').textContent).toBe('1');
     expect(screen.getByTestId('curve-band-2').textContent).toBe('2');

@@ -237,9 +237,7 @@ describe('driveShippedApp — an Wavelyne already open', () => {
 
 describe('listsWavelyne — reading tasklist', () => {
   it('knows the built name and the installed one, and nothing else', () => {
-    expect(listsWavelyne('"freally-wavelyne.exe","1234","Console","1","250,000 K"\r\n')).toBe(
-      true,
-    );
+    expect(listsWavelyne('"freally-wavelyne.exe","1234","Console","1","250,000 K"\r\n')).toBe(true);
     expect(
       listsWavelyne('"explorer.exe","1","Console","1","9 K"\r\n"Freally Wavelyne.exe","2"'),
     ).toBe(true);

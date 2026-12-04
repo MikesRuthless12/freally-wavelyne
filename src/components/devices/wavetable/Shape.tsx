@@ -23,11 +23,7 @@ function Filter({ u, curves }: { readonly u: number; readonly curves: CurvesView
   const cutoff = useLive(device, (live) => live.cutoffs[u - 1] ?? undefined);
   const name = useLabel(byId.get(filter(u, 'on'))?.param);
   return (
-    <section
-      className="wavelyne-wt-filter"
-      aria-label={name}
-      data-testid={`wt-filter${String(u)}`}
-    >
+    <section className="wavelyne-wt-filter" aria-label={name} data-testid={`wt-filter${String(u)}`}>
       <div className="wavelyne-wt-source-head">
         {filterHead(u).map((id) => (
           <Ctl key={id} id={id} />

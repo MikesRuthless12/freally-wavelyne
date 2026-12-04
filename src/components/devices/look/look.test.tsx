@@ -188,9 +188,7 @@ function walkEverything(device: Device, then: () => void): void {
         }
       } else {
         // A long run: its dropdown, each unit chosen in turn.
-        const count = Number(
-          unit.closest('.wavelyne-look-units')?.getAttribute('data-count') ?? 0,
-        );
+        const count = Number(unit.closest('.wavelyne-look-units')?.getAttribute('data-count') ?? 0);
         for (let pick = 1; pick <= count; pick += 1) {
           fireEvent.click(unit);
           const option = document.querySelector(

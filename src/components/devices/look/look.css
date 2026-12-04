@@ -1036,9 +1036,7 @@
   flex-wrap: wrap;
 }
 
-.wavelyne-device-card[data-hosted='true']
-  .wavelyne-device-card-foot
-  .wavelyne-device-card-actions {
+.wavelyne-device-card[data-hosted='true'] .wavelyne-device-card-foot .wavelyne-device-card-actions {
   flex-wrap: wrap;
   inline-size: 100%;
   margin-inline-start: 0;

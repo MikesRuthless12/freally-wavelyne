@@ -162,13 +162,7 @@ function BandsPlot({
         const taken = reductions?.[band];
         return (
           <g key={band} data-band={band + 1} data-solo={solo === band + 1 ? 'true' : undefined}>
-            <rect
-              className="wavelyne-flag-bar-track"
-              x={from + 1}
-              width={width}
-              y={0}
-              height={H}
-            />
+            <rect className="wavelyne-flag-bar-track" x={from + 1} width={width} y={0} height={H} />
             {taken !== undefined && (
               <rect
                 className="wavelyne-flag-taken"

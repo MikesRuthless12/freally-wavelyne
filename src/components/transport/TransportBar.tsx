@@ -186,10 +186,7 @@ export function TransportBar() {
           recessed well — each its glyph, its name and the kit's tooltip. ⚠ They
           keep their own class, because Record is red (owner, 2026-08-26) and a
           kit cap's on look is green; the press acknowledgement is theirs too. */}
-      <div
-        className="wavelyne-transport-buttons wavelyne-kit-well"
-        data-testid="transport-cluster"
-      >
+      <div className="wavelyne-transport-buttons wavelyne-kit-well" data-testid="transport-cluster">
         <button
           type="button"
           className="wavelyne-transport-button"

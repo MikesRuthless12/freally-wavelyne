@@ -77,9 +77,9 @@ describe('the command key', () => {
     const slices = container.querySelectorAll<HTMLElement>('.wavelyne-hard-button-face > span');
     expect(slices).toHaveLength(3);
     for (const slice of slices) expect(slice.style.backgroundImage).toBe(art(BUTTON.atlas));
-    expect(
-      container.querySelector('.wavelyne-hard-button-face')?.getAttribute('aria-hidden'),
-    ).toBe('true');
+    expect(container.querySelector('.wavelyne-hard-button-face')?.getAttribute('aria-hidden')).toBe(
+      'true',
+    );
   });
 
   it('plays the cap down with its bloom, holds, and plays it back', () => {

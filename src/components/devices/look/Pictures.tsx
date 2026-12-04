@@ -268,12 +268,7 @@ export function Rows({
         <g key={row.text}>
           <line x1={x0} y1={row.y} x2={x0 + width} y2={row.y} data-zero={row.zero} />
           {gutter > 0 && (
-            <text
-              x={gutter - 6}
-              y={row.y + 4}
-              textAnchor="end"
-              className="wavelyne-look-grid-text"
-            >
+            <text x={gutter - 6} y={row.y + 4} textAnchor="end" className="wavelyne-look-grid-text">
               {row.text}
             </text>
           )}
@@ -396,12 +391,7 @@ export function LevelGrid({
         <g key={`${row.at}-${String(row.db)}`}>
           <line x1={x0} y1={row.y} x2={x0 + width} y2={row.y} data-zero={row.db === 0} />
           {gutter > 0 && (!halves || row.db === 0) && (
-            <text
-              x={gutter - 6}
-              y={row.y + 4}
-              textAnchor="end"
-              className="wavelyne-look-grid-text"
-            >
+            <text x={gutter - 6} y={row.y + 4} textAnchor="end" className="wavelyne-look-grid-text">
               {row.db === 0 ? '0' : `−${String(row.db)}`}
             </text>
           )}

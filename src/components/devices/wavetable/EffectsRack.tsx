@@ -190,9 +190,7 @@ function RouteList({
           role="group"
           aria-label={t('wavetable.routes.of', { name })}
         >
-          {routes.length === 0 && (
-            <p className="wavelyne-wt-note">{t('wavetable.routes.empty')}</p>
-          )}
+          {routes.length === 0 && <p className="wavelyne-wt-note">{t('wavetable.routes.empty')}</p>}
           {routes.map((route, index) => {
             const change = (next: Partial<RouteView>) =>
               send(routes.map((each, place) => (place === index ? { ...each, ...next } : each)));

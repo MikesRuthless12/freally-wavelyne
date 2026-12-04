@@ -85,11 +85,7 @@ export function PreviewPlayer() {
 
   return (
     <section className="wavelyne-preview" data-testid="preview-player">
-      <header
-        className="wavelyne-preview-header"
-        data-fluid-row
-        aria-label={t('preview.waveform')}
-      >
+      <header className="wavelyne-preview-header" data-fluid-row aria-label={t('preview.waveform')}>
         <h3 className="wavelyne-preview-title" data-testid="preview-title">
           {loaded ? loaded.label : t('preview.nothing')}
         </h3>

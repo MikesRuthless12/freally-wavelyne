@@ -41,11 +41,7 @@ export function DrumMapPanel({ track, view }: { track: string; view: EditorDrumM
       : t(`score:drums.map.piece.${key}`);
 
   return (
-    <section
-      className="wavelyne-drum-map"
-      aria-label={t('drums.map.title')}
-      data-testid="drum-map"
-    >
+    <section className="wavelyne-drum-map" aria-label={t('drums.map.title')} data-testid="drum-map">
       <div className="wavelyne-drum-map-head">
         {/* ⛔ On or off: off, every note plays its own pitch, as it came. */}
         <Toggle

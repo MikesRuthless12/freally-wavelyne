@@ -703,9 +703,7 @@ export function ShaperFace({ track, device, params, onParam }: Props) {
           {tab === 'triggers' ? (
             <>
               <Group label={t('shaperFace.groups.thisShaper', { name: kindName(kindId) })}>
-                <div className="wavelyne-shaper-controls">
-                  {kindControls(KIND_GROUPS.triggers)}
-                </div>
+                <div className="wavelyne-shaper-controls">{kindControls(KIND_GROUPS.triggers)}</div>
               </Group>
               <Group label={t('shaperFace.groups.everyShaper')}>
                 <div className="wavelyne-shaper-controls">
@@ -720,9 +718,7 @@ export function ShaperFace({ track, device, params, onParam }: Props) {
           {tab === 'follower' ? (
             <>
               <Group label={t('shaperFace.groups.thisShaper', { name: kindName(kindId) })}>
-                <div className="wavelyne-shaper-controls">
-                  {kindControls(KIND_GROUPS.follower)}
-                </div>
+                <div className="wavelyne-shaper-controls">{kindControls(KIND_GROUPS.follower)}</div>
               </Group>
               <Group label={t('shaperFace.groups.everyShaper')}>
                 <div className="wavelyne-shaper-controls">
