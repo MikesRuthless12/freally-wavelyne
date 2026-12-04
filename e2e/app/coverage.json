@@ -1544,7 +1544,7 @@
     },
     {
       "id": "project.export-settings",
-      "name": "Settings → Export, and the progress a long bounce shows",
+      "name": "Settings → Export (its folder chosen only in the system’s own picker, `export-folder-choose`, or Ask each time; a folder not on this computer refused and said, S-8), and the progress a long bounce shows",
       "specs": [],
       "tasks": ["TASK-097A", "TASK-430A"]
     },

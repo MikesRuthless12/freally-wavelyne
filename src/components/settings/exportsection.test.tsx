@@ -12,7 +12,7 @@
  * This half owns what the screen does with them.
  */
 
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import '../../i18n';
@@ -35,7 +35,7 @@ vi.mock('../../lib/backend', () => ({
   callBackendResult: vi.fn(() => Promise.resolve(undefined)),
 }));
 
-const { callBackend } = await import('../../lib/backend');
+const { callBackend, callBackendResult } = await import('../../lib/backend');
 
 /** What Rust actually answers, so the screen is driven by the real shape. */
 const OPTIONS: Options = {
@@ -380,9 +380,68 @@ describe('⛔ SB9 — the export pickers are the product’s own controls', () =
   it('the folder is empty by default, and says it will ask', () => {
     // ⚠ This product has no opinion about where somebody's bounces live.
     render(<ExportSection />);
-    const folder = screen.getByTestId<HTMLInputElement>('export-folder');
-    expect(folder.value).toBe('');
-    expect(folder.placeholder).toBeTruthy();
+    expect(screen.getByTestId('export-folder')).toHaveTextContent('Ask each time');
+    expect(screen.getByTestId('export-folder-ask')).toBeDisabled();
+  });
+});
+
+/**
+ * ⛔⛔ **S-8 (Gemini's review, 2026-12-01): only the operating system's picker says where exports
+ * go.** ▶ The folder was a text field any page could write, so a script could point every export
+ * at a folder nobody chose, or at a network share whose asking hands over the producer's
+ * NetNTLMv2 hash. Rust keeps a page's folder out (`window::merge_preferences`); here the field is
+ * the picker's answer, shown, and *Ask each time* is the one thing the page may set.
+ */
+describe('⛔⛔ S-8 — the export folder is chosen in the system picker', () => {
+  it('has no field a page or a paste can type a folder into', () => {
+    render(<ExportSection />);
+    const folder = screen.getByTestId('export-folder');
+    expect(folder.tagName).not.toBe('INPUT');
+    expect(folder.tagName).not.toBe('TEXTAREA');
+    expect(folder).not.toHaveAttribute('contenteditable');
+  });
+
+  it('Choose asks Rust’s picker, and shows the folder it answers', async () => {
+    vi.mocked(callBackendResult).mockResolvedValueOnce({ value: 'E:/Bounces' });
+    render(<ExportSection />);
+    fireEvent.click(screen.getByTestId('export-folder-choose'));
+    expect(vi.mocked(callBackendResult)).toHaveBeenCalledWith('export_folder_choose');
+    await waitFor(() => {
+      expect(screen.getByTestId('export-folder')).toHaveTextContent('E:/Bounces');
+    });
+    expect(usePreferences.getState().export.folder).toBe('E:/Bounces');
+    expect(screen.getByTestId('export-folder-ask')).toBeEnabled();
+  });
+
+  it('a cancelled picker changes nothing', async () => {
+    usePreferences.setState({ export: { ...DEFAULTS.export, folder: 'D:/Mixes' } });
+    vi.mocked(callBackendResult).mockResolvedValueOnce({ value: null });
+    render(<ExportSection />);
+    fireEvent.click(screen.getByTestId('export-folder-choose'));
+    await waitFor(() => {
+      expect(vi.mocked(callBackendResult)).toHaveBeenCalledWith('export_folder_choose');
+    });
+    expect(usePreferences.getState().export.folder).toBe('D:/Mixes');
+    expect(screen.queryByTestId('export-folder-refused')).toBeNull();
+  });
+
+  it('a folder Rust refuses is said, and the stored one stands', async () => {
+    usePreferences.setState({ export: { ...DEFAULTS.export, folder: 'D:/Mixes' } });
+    vi.mocked(callBackendResult).mockResolvedValueOnce({ error: 'not on this computer' });
+    render(<ExportSection />);
+    fireEvent.click(screen.getByTestId('export-folder-choose'));
+    expect(await screen.findByTestId('export-folder-refused')).toHaveTextContent(
+      'not on this computer',
+    );
+    expect(usePreferences.getState().export.folder).toBe('D:/Mixes');
+  });
+
+  it('Ask each time clears the folder, the one thing a page may set', () => {
+    usePreferences.setState({ export: { ...DEFAULTS.export, folder: 'D:/Mixes' } });
+    render(<ExportSection />);
+    fireEvent.click(screen.getByTestId('export-folder-ask'));
+    expect(usePreferences.getState().export.folder).toBe('');
+    expect(screen.getByTestId('export-folder')).toHaveTextContent('Ask each time');
   });
 });
 

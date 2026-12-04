@@ -56,7 +56,7 @@
  * Usage: node scripts/probe-m5.mjs <out>
  */
 
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
 
 import {
@@ -1195,13 +1195,15 @@ async function shortSong(win) {
     `${built.tracks.length} tracks, ${built.markers.length} markers`,
   );
 
-  // ⛔ Settings ▸ Export's folder, as a producer sets it: the masters then ask no dialog.
-  await win.getByTestId('panel-button-settings').click();
-  await win.getByTestId('settings').waitFor({ state: 'visible', timeout: 10_000 });
-  await win.getByTestId('settings-tab-export').click();
-  await win.getByTestId('export-folder').fill(EXPORTS);
-  await win.keyboard.press('Escape');
-  await win.getByTestId('settings').waitFor({ state: 'detached', timeout: 5000 });
+  // ⛔ Settings ▸ Export's folder: the masters then ask no dialog. ⚠ Since Gemini's review, S-8
+  // (2026-12-04), only the operating system's own picker sets it (`export_folder_choose`), and no
+  // page can: a dialog CDP cannot answer. So the probe writes it where that picker's writer does,
+  // the scratch profile's preferences (`prefs::set_export_folder`'s shape); a page's later write
+  // keeps it (`window::merge_preferences`).
+  const prefsFile = join(DATA, 'preferences.json');
+  const prefs = existsSync(prefsFile) ? JSON.parse(readFileSync(prefsFile, 'utf8')) : {};
+  prefs.export = { ...(prefs.export ?? {}), folder: EXPORTS };
+  writeFileSync(prefsFile, JSON.stringify(prefs, null, 2), 'utf8');
   const stored = await poll(
     () => storedExport(win),
     (value) => value?.folder === EXPORTS,
@@ -1214,7 +1216,7 @@ async function shortSong(win) {
   // still stores what moved, and the masters below are made from this folder with NO rewrite of
   // the object here — so they prove Rust reads it.
   check(
-    'Settings ▸ Export’s folder set to <out>/exports, stored as the page writes it (the parts that moved)',
+    'Settings ▸ Export’s folder set to <out>/exports, as the picker’s writer stores it (the folder alone)',
     stored?.folder === EXPORTS,
     `${String(stored?.folder)}${missing.length > 0 ? ` — the rest (${missing.join(', ')}) read by Rust as its defaults` : ''}`,
   );

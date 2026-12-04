@@ -13866,6 +13866,42 @@ fn preferences_write(
     Ok(())
 }
 
+/// ⛔⛔ **SETTINGS ▸ EXPORT'S FOLDER, CHOSEN IN THE OPERATING SYSTEM'S OWN PICKER**
+/// (Gemini's review, S-8).
+///
+/// ▶ The folder was a text field any page could write, so a script could send
+/// every export somewhere nobody chose, or to a network share whose asking
+/// hands over the producer's NetNTLMv2 hash. `preferences_write` now keeps a
+/// page's folder out (`window::merge_preferences`, which lets it only clear the
+/// folder to *ask each time*); this is the one writer, and it writes only a
+/// folder the producer picked, on this machine (`ExportSettings::stored_folder`'s
+/// rule). It acts at once, as Settings' other actions do. `None` is the picker
+/// cancelled; nothing is written then.
+#[tauri::command(async)]
+fn export_folder_choose(
+    app: tauri::AppHandle,
+    project: tauri::State<'_, Project>,
+) -> Result<Option<String>, String> {
+    let Some(picked) = pick_folder(&app) else {
+        return Ok(None);
+    };
+    let folder = picked.to_string_lossy().into_owned();
+    let settings = wavelyne_app::exporting::ExportSettings {
+        folder: folder.clone(),
+        ..wavelyne_app::exporting::ExportSettings::default()
+    };
+    if settings.stored_folder().is_none() {
+        // ⚠ A keyed refusal, said in the producer's language (`src/lib/refusal.ts`).
+        return Err(r#"{"key":"export.folderNotLocal","args":{}}"#.to_owned());
+    }
+    store::update_document(store::PREFERENCES_FILE, |on_disk| {
+        wavelyne_app::prefs::set_export_folder(on_disk, &folder)
+    })
+    .map_err(|error| error.to_string())?;
+    project.with_signals(|signals| signals.prefs = signals.prefs.wrapping_add(1));
+    Ok(Some(folder))
+}
+
 /// Every crash report on this machine, newest first.
 #[tauri::command]
 fn crash_list() -> Vec<CrashReport> {
@@ -14827,6 +14863,7 @@ fn main() {
             window_start_drag,
             preferences_read,
             preferences_write,
+            export_folder_choose,
             crash_list,
             crash_write_page,
             crash_open_folder,

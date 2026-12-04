@@ -129,6 +129,34 @@ pub fn merge_patch(patch: &str, on_disk: Option<&str>) -> Option<String> {
     crate::window::merge_preferences(&merged, on_disk)
 }
 
+/// ⛔⛔ **WHERE EXPORTS GO, WRITTEN BY THE NATIVE PICKER ALONE** (Gemini's review, S-8).
+///
+/// `export.folder` is Rust's: a page may clear it back to *ask each time*
+/// (`window::merge_preferences` keeps every other value a page sends out), and
+/// this writes the folder the producer chose in the operating system's own
+/// picker, every other key as it was. ⚠ A document on disk that is not an
+/// object is replaced, as [`merge_flag`] does.
+#[must_use]
+pub fn set_export_folder(on_disk: Option<&str>, folder: &str) -> Option<String> {
+    let mut root = on_disk
+        .and_then(|text| serde_json::from_str::<Value>(text).ok())
+        .filter(Value::is_object)
+        .unwrap_or_else(|| serde_json::json!({}));
+    let object = root.as_object_mut()?;
+    let export = object
+        .entry("export")
+        .and_modify(|held| {
+            if !held.is_object() {
+                *held = serde_json::json!({});
+            }
+        })
+        .or_insert_with(|| serde_json::json!({}));
+    export
+        .as_object_mut()?
+        .insert("folder".to_owned(), Value::String(folder.to_owned()));
+    serde_json::to_string_pretty(&root).ok()
+}
+
 /// ⛔⛔ **THE EXPORT SETTINGS OUT OF THE PREFERENCES DOCUMENT.**
 ///
 /// ▶ Settings ▸ Export writes an `export` object here — format, depth,
@@ -254,6 +282,60 @@ mod tests {
         assert_eq!(value["window"]["width"], 3);
         assert_eq!(value["splashSeen"], true);
         assert_eq!(value["theme"], "light");
+    }
+
+    /// ⛔⛔ **S-8 (Gemini's review, 2026-12-01): a page cannot say where exports go.**
+    /// ▶ `export.folder` was any page's to write, so a script could point every
+    /// export at a folder nobody chose, or at a network share whose asking hands
+    /// over the producer's NetNTLMv2 hash. Only the native picker sets it now
+    /// ([`set_export_folder`]); a page may only clear it back to *ask each time*.
+    #[test]
+    fn a_page_cannot_set_the_export_folder_only_clear_it() {
+        let on_disk = r#"{"export":{"folder":"C:\\Exports","format":"wav"}}"#;
+        let read = |text: &str| -> Value { serde_json::from_str(text).expect("json") };
+
+        // A page naming another folder: the stored one stands, its other parts merge.
+        let merged = merge_patch(
+            r#"{"export":{"folder":"\\\\attacker\\share","format":"flac"}}"#,
+            Some(on_disk),
+        )
+        .expect("merged");
+        assert_eq!(read(&merged)["export"]["folder"], "C:\\Exports");
+        assert_eq!(read(&merged)["export"]["format"], "flac");
+
+        // With none stored, a page's folder is not taken either.
+        for disk in [Some("{}"), Some(r#"{"export":{"format":"wav"}}"#), None] {
+            let merged =
+                merge_patch(r#"{"export":{"folder":"D:\\Anywhere"}}"#, disk).expect("merged");
+            assert_eq!(
+                read(&merged)["export"].get("folder"),
+                None,
+                "a page set the folder over {disk:?}"
+            );
+        }
+        // A whole document from the page is held to the same rule.
+        let whole = crate::window::merge_preferences(
+            r#"{"export":{"folder":"D:\\Anywhere"}}"#,
+            Some(on_disk),
+        )
+        .expect("merged");
+        assert_eq!(read(&whole)["export"]["folder"], "C:\\Exports");
+
+        // Clearing it (ask each time; Restore Defaults) is the page's to do.
+        let cleared = merge_patch(r#"{"export":{"folder":""}}"#, Some(on_disk)).expect("merged");
+        assert_eq!(read(&cleared)["export"]["folder"], "");
+        let removed = merge_patch(r#"{"export":{"folder":null}}"#, Some(on_disk)).expect("merged");
+        assert_eq!(read(&removed)["export"].get("folder"), None);
+
+        // Only the picker's writer sets it, keeping every other key.
+        let chosen = set_export_folder(Some(on_disk), "E:\\Bounces").expect("set");
+        assert_eq!(read(&chosen)["export"]["folder"], "E:\\Bounces");
+        assert_eq!(read(&chosen)["export"]["format"], "wav");
+        let first = set_export_folder(None, "E:\\Bounces").expect("set");
+        assert_eq!(read(&first)["export"]["folder"], "E:\\Bounces");
+        // …and a page's next write keeps what it chose.
+        let kept = merge_patch(r#"{"export":{"depth":24}}"#, Some(&chosen)).expect("merged");
+        assert_eq!(read(&kept)["export"]["folder"], "E:\\Bounces");
     }
 
     /// ⚠ A patch that is not an object is a bug in our own page: refused, so the
@@ -391,8 +473,9 @@ mod tests {
     fn a_partial_export_object_reads_each_missing_part_as_its_default() {
         use crate::exporting::{ExportSettings, Writes};
 
-        // ⚠ Exactly the probe's document, through the page's own patch.
-        let stored = merge_patch(r#"{"export":{"folder":"x"}}"#, None).expect("merged");
+        // ⚠ Exactly the probe's document. Since S-8 (2026-12-04) the folder is
+        // written by the native picker's writer, not the page's patch.
+        let stored = set_export_folder(None, "x").expect("set");
         assert_eq!(
             export_settings_in(Some(&stored)),
             ExportSettings {

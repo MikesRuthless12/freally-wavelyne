@@ -20,9 +20,10 @@
  * is a fact about their disk, not about the song.
  */
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { callBackendResult } from '../../lib/backend';
 import { useExportOptions, refreshExportOptions } from '../../state/exporting';
 import { usePreferences } from '../../state/preferences';
 import { NumberField } from '../controls/NumberField';
@@ -47,6 +48,25 @@ export function ExportSection() {
 
   const set = (patch: Partial<typeof settings>) => {
     update({ export: { ...settings, ...patch } });
+  };
+
+  /** Why the last folder chosen was refused (not on this computer), or `null`. */
+  const [refused, setRefused] = useState<string | null>(null);
+
+  /**
+   * ⛔ The system's own picker, in Rust, which stores the folder itself (S-8). It acts at once, as
+   * Settings' other actions do; a cancelled picker changes nothing.
+   */
+  const chooseFolder = async () => {
+    const { value, error } = await callBackendResult<string | null>('export_folder_choose');
+    if (error !== undefined) {
+      setRefused(error);
+      return;
+    }
+    if (typeof value !== 'string') return;
+    setRefused(null);
+    // ⚠ The latest settings, not this render's: the picker was open meanwhile.
+    update({ export: { ...usePreferences.getState().export, folder: value } });
   };
 
   const chosen = options.formats.find((row) => row.token === settings.format);
@@ -209,11 +229,7 @@ export function ExportSection() {
         {/* ⛔ **A bounce that writes nothing is a button that runs and produces
             nothing.** Said before it starts rather than after. */}
         {!settings.writes.master && !settings.writes.stems && !settings.writes.midi ? (
-          <span
-            className="wavelyne-field-warning"
-            role="alert"
-            data-testid="export-writes-nothing"
-          >
+          <span className="wavelyne-field-warning" role="alert" data-testid="export-writes-nothing">
             {t('export.writesNothing')}
           </span>
         ) : null}
@@ -248,17 +264,45 @@ export function ExportSection() {
               product has no opinion about where somebody's bounces live. */}
           <span className="wavelyne-field-description">{t('export.folderDescription')}</span>
         </span>
-        <input
-          id="export-folder"
-          type="text"
-          data-testid="export-folder"
-          value={settings.folder}
-          placeholder={t('export.folderAsk')}
-          onChange={(event) => {
-            set({ folder: event.target.value });
-          }}
-        />
+        {/* ⛔⛔ S-8 (Gemini's review, 2026-12-01): **only the operating system's own picker says
+            where exports go.** This was a text field, so any script in the page could point every
+            export at a folder nobody chose, or at a network share whose asking hands over the
+            producer's NetNTLMv2 hash. Rust writes the folder the picker answered
+            (`export_folder_choose`) and keeps any other a page sends out
+            (`window::merge_preferences`); *Ask each time* is the one value a page may set. */}
+        <span className="wavelyne-export-folder">
+          <output id="export-folder" data-testid="export-folder" title={settings.folder}>
+            {settings.folder === '' ? t('export.folderAsk') : settings.folder}
+          </output>
+          <button
+            type="button"
+            className="wavelyne-textbutton"
+            data-testid="export-folder-choose"
+            onClick={() => {
+              void chooseFolder();
+            }}
+          >
+            {t('export.folderChoose')}
+          </button>
+          <button
+            type="button"
+            className="wavelyne-textbutton"
+            data-testid="export-folder-ask"
+            disabled={settings.folder === ''}
+            onClick={() => {
+              setRefused(null);
+              set({ folder: '' });
+            }}
+          >
+            {t('export.folderAsk')}
+          </button>
+        </span>
       </div>
+      {refused !== null ? (
+        <span className="wavelyne-field-warning" role="alert" data-testid="export-folder-refused">
+          {refused}
+        </span>
+      ) : null}
 
       {/* ── Normalise ──────────────────────────────────────────────── */}
       <Toggle

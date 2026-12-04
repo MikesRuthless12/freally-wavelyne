@@ -329,7 +329,43 @@ pub fn merge_preferences(incoming: &str, on_disk: Option<&str>) -> Option<String
         };
         value.as_object_mut()?.insert((*key).to_owned(), kept);
     }
+    keep_export_folder(&mut value, stored.as_ref());
     serde_json::to_string_pretty(&value).ok()
+}
+
+/// ⛔⛔ **WHERE EXPORTS GO IS RUST'S, ONE PART DEEP** (Gemini's review, S-8).
+///
+/// ▶ `export.folder` was any page's to write, so a script could send every
+/// export to a folder nobody chose, or to a network share whose asking hands
+/// over the producer's NetNTLMv2 hash. The native picker writes it
+/// (`prefs::set_export_folder`); a page may only clear it to *ask each time*
+/// (an empty string, or `null` to take it away), which Restore Defaults does.
+/// Any other value a page sends is replaced by the one on disk, or taken away
+/// when none is there.
+fn keep_export_folder(value: &mut serde_json::Value, stored: Option<&serde_json::Value>) {
+    let Some(export) = value
+        .get_mut("export")
+        .and_then(serde_json::Value::as_object_mut)
+    else {
+        return;
+    };
+    let cleared = export
+        .get("folder")
+        .is_none_or(|folder| folder.as_str() == Some(""));
+    if cleared {
+        return;
+    }
+    match stored
+        .and_then(|document| document.get("export"))
+        .and_then(|held| held.get("folder"))
+    {
+        Some(kept) => {
+            export.insert("folder".to_owned(), kept.clone());
+        }
+        None => {
+            export.remove("folder");
+        }
+    }
 }
 
 /// The preferences document's `window` key, if it holds one.

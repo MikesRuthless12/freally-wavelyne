@@ -288,6 +288,22 @@
   padding-block: var(--space-2);
 }
 
+/* ⛔ S-8: Settings ▸ Export's folder is the system picker's answer, shown, with Choose and Ask each
+   time beside it. A long path is cut with an ellipsis; its whole is the title. */
+.wavelyne-export-folder {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.wavelyne-export-folder > output {
+  overflow: hidden;
+  max-width: 24rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .wavelyne-toggle-text,
 .wavelyne-field-text {
   display: flex;
