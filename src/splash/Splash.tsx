@@ -5,8 +5,12 @@
  * purchased sample packs and the hands played the notes of a purchased melody loop, and a sample
  * pack's licence never allows its sounds inside an app (the global rule *No purchased sample,
  * ever*). The icon shows still and silent, at the size the scene drew it (`window.css`'
- * `.wavelyne-splash-icon`), for `STILL_MS`, then fades. A new intro comes later, made only from
- * Wavelyne's own instruments.
+ * `.wavelyne-splash-icon`), then fades. A new intro comes later, made only from Wavelyne's own
+ * instruments.
+ *
+ * ⛔ **It stays as long as the old intro played** (the owner, 2026-12-01: *"stay there … as long as
+ * the intro was before … and then go to the app"*): the intro-kit's `HOLD_MS.wavelyne`, 8,409 ms,
+ * never a number of Wavelyne's own. Under Reduce, the kit's short still (`STILL_MS`).
  *
  * ▶ The window is transparent and has nothing else in it, as it always had (*"nothing else around
  * it, no form, no exit button, nothing"*, 2026-09-17).
@@ -18,6 +22,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import face from '../assets/splash/intro-face.png';
+import { HOLD_MS, STILL_MS } from '../intro-kit/core/intro.js';
 import { callBackend } from '../lib/backend';
 
 import { producerReduces } from './reduce';
@@ -26,15 +31,10 @@ import { producerReduces } from './reduce';
  * ⛔ **Rust's watchdog**: `SPLASH_MS` in `main.rs` is this plus `LEAVE_MS`, the longest the window
  * waits for the page to say it is done. `splash.window.test.ts` holds it to the stylesheet and Rust.
  */
-const PLAY_MS = 8409;
+const PLAY_MS = HOLD_MS.wavelyne;
 
 /** The fade on the way out. ⛔ Must match `--leave-duration` in `window.css`. */
 const LEAVE_MS = 420;
-
-/** How long the icon shows before the fade. */
-const STILL_MS = 900;
-
-void PLAY_MS;
 
 export function Splash() {
   const system =
@@ -60,6 +60,8 @@ export function Splash() {
 
   useEffect(() => {
     if (chosen === null) return;
+    // ⛔ The kit's hold; under Reduce, its still.
+    const stay = reduced ? STILL_MS : PLAY_MS;
     let cancelled = false;
     setPlaying(true);
     const hold = setTimeout(() => {
@@ -71,12 +73,12 @@ export function Splash() {
         done.current = true;
         void callBackend('splash_finished');
       }, LEAVE_MS);
-    }, STILL_MS);
+    }, stay);
     return () => {
       cancelled = true;
       clearTimeout(hold);
     };
-  }, [chosen]);
+  }, [chosen, reduced]);
 
   return (
     // ⚠ The fade goes on the stage.

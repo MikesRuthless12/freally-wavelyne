@@ -25,6 +25,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
+import { HOLD_MS, STILL_MS } from '../intro-kit/core/intro.js';
 import { stripComments } from '../styles/tokens.parse';
 
 const CSS = stripComments(readFileSync(join(__dirname, 'window.css'), 'utf8'));
@@ -38,8 +39,15 @@ function cssDuration(name: string): number {
   return Number(found?.[1]);
 }
 
-/** A `const NAME = 1234;` from the splash component. */
+/**
+ * A `const NAME = 1234;` from the splash component. ⛔ `PLAY_MS` is the intro-kit's hold
+ * (`HOLD_MS.wavelyne`, the owner 2026-12-01), never a number of the page's own.
+ */
 function tsConstant(name: string): number {
+  if (name === 'PLAY_MS') {
+    expect(SPLASH_TSX).toMatch(/const PLAY_MS = HOLD_MS\.wavelyne;/);
+    return HOLD_MS.wavelyne;
+  }
   const found = new RegExp(`const ${name} = (\\d+);`).exec(SPLASH_TSX);
   expect(found, `Splash.tsx declares no ${name}`).not.toBeNull();
   return Number(found?.[1]);
@@ -65,12 +73,13 @@ describe('the splash window keeps one schedule', () => {
    * and i want it the same size as the intro picture/blender render is even now, just remove
    * everything accept for the image"*). Its beat and its melody came from purchased sample packs
    * and loops, which no sample licence allows inside an app: no scene, no canvas, no sound; the
-   * icon at the size the scene drew it (84 % of the 560 px window), shown for `STILL_MS`.
+   * icon at the size the scene drew it (84 % of the 560 px window), shown for the old intro's
+   * length (the kit's `HOLD_MS.wavelyne`), or its `STILL_MS` under Reduce.
    */
   it('⛔ shows the icon alone, the size the scene drew it, and no sound', () => {
     expect(SPLASH_TSX).toMatch(/<img[\s\S]*?className="wavelyne-splash-icon"/);
     expect(SPLASH_TSX).not.toMatch(/<canvas|intro-kit\/scene-|\.wav'|AudioContext|createIntro/);
-    expect(tsConstant('STILL_MS')).toBeLessThan(tsConstant('PLAY_MS'));
+    expect(STILL_MS).toBeLessThan(tsConstant('PLAY_MS'));
     expect(tsConstant('PLAY_MS') + tsConstant('LEAVE_MS')).toBeLessThanOrEqual(12_000);
     const icon = /\.wavelyne-splash-icon\s*\{([^}]*)\}/.exec(CSS)?.[1] ?? '';
     expect(icon).toMatch(/width:\s*470px/);

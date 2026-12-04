@@ -9637,11 +9637,10 @@ const SKIP_SPLASH: &str = "skipSplash";
 /// The intro, plus its fade. ⛔ Must match `PLAY_MS + LEAVE_MS` in
 /// `src/splash/Splash.tsx`; `splash.window.test.ts` fails the build if they part.
 ///
-/// ▶ **8409 is the intro's own length** (2026-11-17): the hands at the piano play a four-bar
-/// dark trap beat at 135 BPM, with its lead-in and the next downbeat's ring
-/// (`src/intro-kit/scene-wavelyne/music.json`; the owner: *"no longer than 12 seconds though for
-/// like a 4 bar loop"*). The test measures it from the music. ⚠ It was `3900 + 420`, two loops
-/// of the old logo GIF, then `8127 + 420`, the first beat's.
+/// ▶ **8409 is the old intro's length** (the intro-kit's `HOLD_MS.wavelyne`): since 2026-11-30
+/// the intro is the icon alone, and it stays as long as the old intro played (the owner,
+/// 2026-12-01: *"stay there … as long as the intro was before … and then go to the app"*).
+/// ⚠ It was `3900 + 420`, two loops of the old logo GIF, then `8127 + 420`, the first beat's.
 ///
 /// ⚠ Not on macOS: its splash is native and hands over at its own schedule
 /// (`splash_macos::PLAY_MS + LEAVE_MS`), so there this would be an unused constant.
