@@ -60,6 +60,19 @@ function gains(parts: Strip[]): Record<string, number> {
   return Object.fromEntries(parts.map((p) => [p.name, Number(p.gain.gain.value.toFixed(3))]));
 }
 
+/** The parts the page's download of strip `index` renders (`rendered`), by name. */
+function renders(parts: Strip[], index: number): string[] {
+  // eslint-disable-next-line @typescript-eslint/no-implied-eval -- the page's own script, read from the repo
+  const run = new Function(
+    'parts',
+    'index',
+    `${source('heard')}
+${source('rendered')}
+return rendered(index).map((p) => p.name);`,
+  ) as (parts: Strip[], index: number) => string[];
+  return run(parts, index);
+}
+
 function song(): Strip[] {
   return [strip('Mix', true), strip('Drums'), strip('Bass'), strip('Keys')];
 }
@@ -143,5 +156,24 @@ describe("⛔ MixSir: the phone's Generate shows only while MIDI Master has the 
 
   it('⚠ hidden again the moment the desk stops answering', async () => {
     expect(await doorAfter(() => Promise.reject(new Error('refused')))).toBe(true);
+  });
+});
+
+/**
+ * ⛔ Gemini's review (2026-12-01), B-12: the Mix strip's download rendered the mix as it came, with
+ * every stem's fader, pan, mute and solo on the phone left out of it, while what the phone played
+ * was the stems.
+ */
+describe('⛔ MixSir: a download is what the phone was playing', () => {
+  it('⛔ the Mix, with a stem touched, is the stems that play, each through its own knob', () => {
+    const touched = song();
+    touched[1]!.muted = true;
+    touched[2]!.gainDb = -6;
+    expect(renders(touched, 0)).toEqual(['Bass', 'Keys']);
+  });
+
+  it('the Mix untouched is the mix, and a stem is itself', () => {
+    expect(renders(song(), 0)).toEqual(['Mix']);
+    expect(renders(song(), 2)).toEqual(['Bass']);
   });
 });

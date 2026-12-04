@@ -945,6 +945,19 @@ function watchDoor() {
 }
 
 /**
+ * ⛔ What strip `index`'s download renders (Gemini's review, B-12): a stem, itself; the Mix, what
+ * the Mix strip plays — the mix as it came, or, once the stems are what play (heard), the audible
+ * stems, each through its own knob. So a download is what the phone was playing.
+ */
+function rendered(index) {
+  const part = parts[index];
+  if (!part.mix) return [part];
+  const audible = heard(parts);
+  if (audible[index]) return [part];
+  return parts.filter((p, at) => !p.mix && audible[at]);
+}
+
+/**
  * ⛔⛔ THE DOWNLOAD, RENDERED LOCALLY — § 7 and prompt 9.
  * "The balanced mix rendered locally via OfflineAudioContext" — the desktop is
  * not asked to re-render, and this works with the network off.
@@ -960,14 +973,19 @@ async function save(index, format, button) {
       // the encoder is there. Fetched, not rendered.
       blob = await (await ask('/stem/' + index + '.mp3')).blob();
     } else {
+      // ⛔ B-12: every part the strip plays, summed, each through its own knob.
       const part = parts[index];
-      const off = new OfflineAudioContext(2, part.buffer.length, part.buffer.sampleRate);
-      const src = off.createBufferSource(); src.buffer = part.buffer;
-      const gain = off.createGain(); const pan = off.createStereoPanner();
-      gain.gain.value = part.gainDb <= -60 ? 0 : Math.pow(10, part.gainDb / 20);
-      pan.pan.value = part.pan;
-      src.connect(gain).connect(pan).connect(off.destination);
-      src.start();
+      const chosen = rendered(index);
+      const length = Math.max(part.buffer.length, ...chosen.map((p) => p.buffer.length));
+      const off = new OfflineAudioContext(2, length, part.buffer.sampleRate);
+      for (const each of chosen) {
+        const src = off.createBufferSource(); src.buffer = each.buffer;
+        const gain = off.createGain(); const pan = off.createStereoPanner();
+        gain.gain.value = each.gainDb <= -60 ? 0 : Math.pow(10, each.gainDb / 20);
+        pan.pan.value = each.pan;
+        src.connect(gain).connect(pan).connect(off.destination);
+        src.start();
+      }
       blob = wav(await off.startRendering());
     }
     const url = URL.createObjectURL(blob);
