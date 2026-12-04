@@ -629,7 +629,7 @@ export async function offerTo(
     // ⛔ Before anything else: see `Half.arrived`.
     const arrived = catchTracks(connection);
     // ⚠ Named for what it carries, so a packet capture and the code agree.
-    const channel = connection.createDataChannel('wavelyne');
+    const channel = connection.createDataChannel('wavelyne', ROOM_CHANNEL);
     // ⛔⛔ **BEFORE `createOffer`, AND ALL THREE.** See [`RoomMedia`]: there is no
     // renegotiation path in this product, so a slot that is not in this offer can
     // never carry anything for the life of the connection.
@@ -662,13 +662,24 @@ export async function offerTo(
 }
 
 /**
+ * ⛔⛔ **THE ROOM'S ONE DATA CHANNEL, MADE THE SAME ON BOTH HALVES** (Gemini's review,
+ * B-1).
+ *
+ * ▶ The answerer used to wait for `ondatachannel` before handing its answer back. A
+ * browser raises that event only once the SCTP association is up, and that needs the
+ * offerer to have the answer: every real join waited for ever. ⚠ **Negotiated, on
+ * stream 0**, both halves make this one channel themselves, so the answerer has it
+ * at once and it opens when the link does. ⛔ One channel, one id: a second would be a
+ * second stream nobody reads.
+ */
+const ROOM_CHANNEL: RTCDataChannelInit = { negotiated: true, id: 0 };
+
+/**
  * ⛔⛔ **ANSWER SOMEBODY'S OFFER**, gathered to completion — the half TASK-101
  * left owing, and the reason a room could be *created* and never *joined*.
  *
- * ⚠ **The channel arrives rather than being created.** The offerer made it; this
- * side waits for `ondatachannel`. ⛔ A second channel created here would
- * negotiate a second stream nobody reads, and the first message would go into
- * it.
+ * ⚠ **The channel is the negotiated one** ([`ROOM_CHANNEL`]), made here as the
+ * offerer made it, and the answer goes back without waiting for it to open.
  */
 export async function answerFor(
   offer: string,
@@ -680,14 +691,7 @@ export async function answerFor(
     connection = make({ iceServers: iceServers(config) });
     // ⛔⛔ **BEFORE `setRemoteDescription`, WHICH IS WHERE THE EVENTS FIRE.**
     const arrived = catchTracks(connection);
-    const peer = connection;
-    // ⚠ Waited for **before** the remote description is set, because the event
-    // can fire during `setRemoteDescription` on a fast path.
-    const arriving = new Promise<RTCDataChannel>((resolve) => {
-      peer.addEventListener('datachannel', (event) => {
-        resolve(event.channel);
-      });
-    });
+    const channel = connection.createDataChannel('wavelyne', ROOM_CHANNEL);
     await connection.setRemoteDescription({ type: 'offer', sdp: offer });
     // ⛔⛔ **BETWEEN THE TWO, AND NOWHERE ELSE.** The transceivers do not exist
     // until the remote description is set, and their direction is written into
@@ -708,7 +712,6 @@ export async function answerFor(
       connection.close();
       return { problem: 'noOffer' };
     }
-    const channel = await arriving;
     // ⛔ The same ceiling on the answer. An offer bounded and an answer that is
     // not leaves the ceiling in one direction only.
     return { half: { connection, channel, sdp: boundOpus(sdp), media, arrived } };
