@@ -2628,7 +2628,9 @@ fn the_preview_does_not_allocate_while_it_mixes() {
 /// beside `unsafe_code = "warn"`, so the next site cannot be added in silence.
 ///
 /// ⚠ `web/spike/` is deliberately out of scope — it declares its own
-/// `[workspace]` and these lints do not reach it.
+/// `[workspace]` and these lints do not reach it. So is any folder that is a
+/// checkout of its own (a git worktree under `.claude/worktrees/`): it went red
+/// on 2026-12-03 over the integration worktree's copy of `priority.rs`.
 #[test]
 fn the_unsafe_registry_is_complete() {
     fn walk(dir: &std::path::Path, found: &mut Vec<String>, root: &std::path::Path) {
@@ -2642,6 +2644,12 @@ fn the_unsafe_registry_is_complete() {
             if path.is_dir() {
                 // ⚠ Build output and the out-of-workspace spike.
                 if name == "target" || name == "node_modules" || name == ".git" || name == "web" {
+                    continue;
+                }
+                // ⚠ **And another checkout inside this one** — a git worktree under
+                // `.claude/worktrees/` holds its own `.git` and its own copy of every
+                // site, on another branch. Its registry is its own manifest's.
+                if path.join(".git").exists() {
                     continue;
                 }
                 walk(&path, found, root);
