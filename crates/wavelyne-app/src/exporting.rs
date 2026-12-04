@@ -588,7 +588,7 @@ mod tests {
         if cfg!(windows) {
             assert_eq!(at(r"\\.\C:\Windows").stored_folder(), None, "a device path");
             assert_eq!(
-                at(r"\\127.0.0.1\no-such-share-freally").stored_folder(),
+                at(r"\\127.0.0.1\no-such-share-here").stored_folder(),
                 None
             );
         }

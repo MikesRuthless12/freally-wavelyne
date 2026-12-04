@@ -1122,7 +1122,7 @@ mod tests {
     /// is this machine's own address, so the run before the fix sent nothing away.)
     #[test]
     fn only_a_file_on_this_machine_is_measured() {
-        let refused = measure_file(Path::new(r"\\127.0.0.1\no-such-share-freally\mix.mp3"))
+        let refused = measure_file(Path::new(r"\\127.0.0.1\no-such-share-here\mix.mp3"))
             .expect_err("a network path was measured");
         assert!(
             refused.to_string().contains("not a file on this machine"),
