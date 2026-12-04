@@ -2156,6 +2156,24 @@ pub const MAX_SCAN_FRAMES: u64 = 28_800_000;
 /// # Errors
 /// Names what was not there, in the producer's words.
 pub fn transients(project: &Project, clip: &str) -> Result<Vec<u64>, EditError> {
+    transients_in(&transient_scan(project, clip)?)
+}
+
+/// ⛔ Gemini's review, B-9: **what a clip's transient scan needs from the project** (its file,
+/// where the clip starts in it, how much of it plays), read under the session's lock; the file is
+/// scanned after the lock is given back ([`transients_in`]).
+#[derive(Clone, Debug)]
+pub struct TransientScan {
+    path: String,
+    source_start_frame: u64,
+    clip_frames: u64,
+}
+
+/// The project's half of [`transients`].
+///
+/// # Errors
+/// Names a clip that is not there or holds no audio.
+pub fn transient_scan(project: &Project, clip: &str) -> Result<TransientScan, EditError> {
     let id = parse_clip(clip)?;
     let found = project
         .clip(id)
@@ -2176,13 +2194,6 @@ pub fn transients(project: &Project, clip: &str) -> Result<Vec<u64>, EditError> 
     // the bare field scanned the head of the take for the clip that is its
     // TAIL — markers over hits the producer cut away. See `clipwindow`.
     let source_start_frame = crate::clipwindow::source_start_of(project, found, source.sample_rate);
-
-    let mut open = Source::open(PathBuf::from(&path))
-        .map_err(|_| "that recording could not be read".to_owned())?;
-    let channels = open.channels() as usize;
-    if channels == 0 {
-        return Err("that recording has no channels".to_owned());
-    }
     // ⛔⛔ Review of 2026-09-25 (item 7) — **TO THE END OF THE CLIP, NOT OF THE
     // FILE.** `frames − source_start_frame` is everything after the clip's
     // start, so the HEAD of a split answered with the tail's hits too — markers
@@ -2206,6 +2217,29 @@ pub fn transients(project: &Project, clip: &str) -> Result<Vec<u64>, EditError> 
         let played = (span as f64 * ratio).ceil() as u64;
         played
     };
+    Ok(TransientScan {
+        path,
+        source_start_frame,
+        clip_frames,
+    })
+}
+
+/// The file's half of [`transients`]: no project, no lock.
+///
+/// # Errors
+/// Names a file that could not be read.
+pub fn transients_in(scan: &TransientScan) -> Result<Vec<u64>, EditError> {
+    let TransientScan {
+        path,
+        source_start_frame,
+        clip_frames,
+    } = scan.clone();
+    let mut open = Source::open(PathBuf::from(&path))
+        .map_err(|_| "that recording could not be read".to_owned())?;
+    let channels = open.channels() as usize;
+    if channels == 0 {
+        return Err("that recording has no channels".to_owned());
+    }
     let available = open
         .frames()
         .saturating_sub(source_start_frame)
@@ -2434,6 +2468,8 @@ fn resolve_lane(
 
 /// ⛔ **Reads one window of a file and buckets it for drawing.**
 ///
+/// ⚠ [`wave_window_plan`] and [`wave_window_read`] in one, for a caller that holds no lock.
+///
 /// # Errors
 /// Names what was not there, or what was asked for that cannot be drawn.
 pub fn wave_window(
@@ -2443,6 +2479,34 @@ pub fn wave_window(
     frames: u64,
     buckets: usize,
 ) -> Result<WaveWindow, EditError> {
+    wave_window_read(&wave_window_plan(
+        project, source, from_frame, frames, buckets,
+    )?)
+}
+
+/// ⛔ Gemini's review, B-9: **what a window needs from the project**, read under the session's
+/// lock; the file is opened and read after the lock is given back ([`wave_window_read`]). Reading
+/// it under the lock held the playback worker and every other command for as long as the disk
+/// took.
+#[derive(Clone, Debug)]
+pub struct WindowPlan {
+    path: String,
+    from_frame: u64,
+    frames: u64,
+    buckets: usize,
+}
+
+/// The project's half of [`wave_window`].
+///
+/// # Errors
+/// Names what was not there, or what was asked for that cannot be drawn.
+pub fn wave_window_plan(
+    project: &Project,
+    source: &str,
+    from_frame: u64,
+    frames: u64,
+    buckets: usize,
+) -> Result<WindowPlan, EditError> {
     if buckets == 0 || buckets > MAX_BUCKETS {
         return Err(format!("a window is drawn in 1 to {MAX_BUCKETS} columns"));
     }
@@ -2458,7 +2522,25 @@ pub fn wave_window(
         .audio_source(id)
         .and_then(|found| found.path.clone())
         .ok_or_else(|| "that recording is not where it was".to_owned())?;
+    Ok(WindowPlan {
+        path,
+        from_frame,
+        frames,
+        buckets,
+    })
+}
 
+/// The file's half of [`wave_window`]: no project, no lock.
+///
+/// # Errors
+/// Names a file that could not be read.
+pub fn wave_window_read(plan: &WindowPlan) -> Result<WaveWindow, EditError> {
+    let WindowPlan {
+        path,
+        from_frame,
+        frames,
+        buckets,
+    } = plan.clone();
     let mut open = Source::open(PathBuf::from(&path))
         .map_err(|_| "that recording could not be read".to_owned())?;
     let channels = open.channels() as usize;

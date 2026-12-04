@@ -6040,9 +6040,17 @@ fn audio_editor_window(
     frames: u64,
     buckets: usize,
 ) -> Result<wavelyne_app::editor::WaveWindow, String> {
-    with_session(&project, |session| {
-        wavelyne_app::editor::wave_window(session.project(), &source, from_frame, frames, buckets)
-    })?
+    // ⛔ Gemini's review, B-9: the project's half under the session's lock, the file after it.
+    let plan = with_session(&project, |session| {
+        wavelyne_app::editor::wave_window_plan(
+            session.project(),
+            &source,
+            from_frame,
+            frames,
+            buckets,
+        )
+    })??;
+    wavelyne_app::editor::wave_window_read(&plan)
 }
 
 /// ⛔ **Where the hits are in a clip** — transient markers, carried from
@@ -6056,9 +6064,11 @@ fn audio_editor_transients(
     project: tauri::State<'_, Project>,
     clip: String,
 ) -> Result<Vec<u64>, String> {
-    with_session(&project, |session| {
-        wavelyne_app::editor::transients(session.project(), &clip)
-    })?
+    // ⛔ Gemini's review, B-9: the project's half under the session's lock, the file after it.
+    let scan = with_session(&project, |session| {
+        wavelyne_app::editor::transient_scan(session.project(), &clip)
+    })??;
+    wavelyne_app::editor::transients_in(&scan)
 }
 
 /// ⛔⛔ **WHERE A CHOP CUTS** — TASK-437S (FL Studio's *chop by transients* and *by file
