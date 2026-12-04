@@ -646,13 +646,13 @@
   "features.85a39ab345d6": "Yes",
   "features.87200be7fce5": "The stage",
   "features.89d4cb070d7f": "Logic Pro",
-  "features.8b3c8135902a": "<strong>The short version:</strong> every other product on that table asks for an account, and each asks for money for its full feature set. Two of them let several people edit one project — Pro Tools track by track through its cloud, Soundtrap live in its own cloud. Wavelyne puts four producers in one arrangement live, peer to peer, with no account, and it is free today.",
   "features.8b5fc8a25fa8": "Around ninety scales with highlighting, snapping and folding, ghost notes from any other clip, a velocity lane with a handle per note, lanes for how often each note plays and how far its velocity wanders, and a keyboard where one key can play a whole chord.",
   "features.8d6419ade018": "Six devices do what a plugin cannot, because a plugin cannot see the song it is in: a compressor already holding the chorus when it arrives, a gate that opens for a hit before it happens, a delay that empties into the bar line. None of the six adds latency.",
   "features.908ec1ae94d2": "The number you see is the number in the audio",
   "features.944f018d9f74": "It stays on your machine",
   "features.956234fe74b6": "Voice and camera with collaborators, built in",
   "features.98594756098a": "Freally Wavelyne 1.0 and seven commercial DAWs, feature by feature",
+  "features.9893f0cf4a3e": "<strong>The short version:</strong> every other product on that table asks for an account, and each asks for money for its full feature set. Two of them let several people edit one project — Pro Tools track by track through its cloud, Soundtrap live in its own cloud. Wavelyne puts four producers in one arrangement live, peer to peer, with no account, and it is free, forever.",
   "features.99e89c5a179a": "This page describes Freally Wavelyne as it will be at version 1.0 — the rung the ladder ends on — and nothing planned after it.",
   "features.9a1ba45b0bfd": "Free Intro; $99–$599 a year",
   "features.9a8405135cab": "Pro Tools",
@@ -803,6 +803,6 @@
   "site.tagline": "A DAW where four producers work in the same session at once.",
   "what.p1": "Every DAW is single-player software. Making a record with someone in another country still means exporting stems, uploading them, waiting, re-importing, and losing the thread — and six months later nobody remembers who wrote the bassline.",
   "what.p2": "Wavelyne is a full DAW built around the opposite assumption. You paste a room code into a chat and up to three other producers drop into your session: you see their cameras, you hear them, their cursors move on your timeline, and when you are finished it prints a split sheet saying who wrote what.",
-  "what.p3": "It is free today, and there is no server behind it. The room code is the connection offer, so the first person to join pastes a code and after that the room relays for everybody else. Nothing to keep running, nothing to pay for, nothing anybody can switch off.",
+  "what.p3": "It is free, forever, and there is no server behind it. The room code is the connection offer, so the first person to join pastes a code and after that the room relays for everybody else. Nothing to keep running, nothing to pay for, nothing anybody can switch off.",
   "what.title": "What it is"
 }

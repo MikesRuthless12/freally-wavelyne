@@ -9,7 +9,7 @@
   "chips": ["Windows", "macOS", "Linux", "VST3", "CLAP"],
   "strings": {
     "site.tagline": "A DAW where four producers work in the same session at once.",
-    "site.description": "A DAW where four producers work in the same session at once, peer to peer. Free today, with no subscription, no account, no server and no AI. Windows, macOS and Linux.",
+    "site.description": "A DAW where four producers work in the same session at once, peer to peer. Free, forever: no subscription, no account, no server, no ads and nothing generative. Windows, macOS and Linux.",
     "footer.licence": "Free software under the GNU AGPL, version 3. © Mike Weaver. Free to use, forever.",
     "footer.yours": "What you make with it is yours. Wavelyne's author claims no ownership of the projects, MIDI, audio or renders you create with it."
   }
