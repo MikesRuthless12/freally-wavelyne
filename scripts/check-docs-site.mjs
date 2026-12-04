@@ -24,7 +24,7 @@
  * | **Done pills** | a rung the ladder calls done without the kit's "Done" pill on the home page |
  * | **Eighteen languages** | a catalogue, changelog or language script missing, an extra one, the picker offering a different set, or the site's set differing from the application's |
  * | **Keyed by their English** | a `features.`/`docs.` block whose key is not the hash of its English — an edited sentence that kept its old translations |
- * | **Free today, may be sold** | a page without the kit's price notice, or any page or catalogue promising "free forever" |
+ * | **Free, forever** | a page without the kit's price notice, or any page, catalogue or the footer's licence line saying a version may be sold |
  * | **No downloads** | a download page, a `download` attribute, an installer or a release asset linked |
  * | **Alt text** | an `<img>` with no `alt`, an `alt` that is the filename, or a screenshot the manifest does not describe |
  * | **Nothing internal is published** | any file git would publish under `docs/` that is not part of the site |
@@ -347,32 +347,33 @@ if (hashed < 100) {
   );
 }
 
-// ── 8. free today, and future versions may be sold ──────────────────────────
+// ── 8. free, forever ─────────────────────────────────────────────────────────
 
 /**
- * ⛔ The owner, 2026-10-01: *"ensure that the pages say that my products might
- * not be free forever, and that they may be sold in future versions"*. Every
- * page carries the kit's price notice, and nothing anywhere promises the
- * opposite.
+ * ⛔ **Free, always** (the owner, 2026-11-30: *"i just really want to ensure that everything …
+ * is ALWAYS 100% free"*; *"ensure that is a global rule"*). It replaces his 2026-10-01 line that
+ * the pages say future versions may be sold, which this rule held until 2026-12-04, after the
+ * published site already said otherwise (`1f2a9a0c`). Every page carries the kit's price notice,
+ * which says so, and nothing anywhere says a version may be sold.
  */
-const PRICE =
-  'Freally Wavelyne is free today, but it might not be free forever: future versions may be sold.';
+const PRICE = 'Freally Wavelyne is free, forever: no paid tiers, no ads, nothing to buy.';
+const SOLD =
+  /may be sold|might not be free|could be sold|may not stay free|future versions[^.]*\bsold\b/i;
 for (const [name, source] of Object.entries(html)) {
   if (!source.includes(`data-i18n="kit.price">${PRICE}<`)) {
     fail(`⛔ ${name} does not carry the price notice ("${PRICE}")`);
   }
-  const text = source.replace(/<[^>]+>/g, ' ');
-  if (/free forever/i.test(text.replace(/might not be free forever/gi, ''))) {
-    fail(`⛔ ${name} promises "free forever" — Freally apps are free today, and may be sold later`);
+  if (SOLD.test(source.replace(/<[^>]+>/g, ' '))) {
+    fail(`⛔ ${name} says a version may be sold — Freally is free, forever`);
   }
 }
 for (const [key, text] of Object.entries(english)) {
-  if (/free forever/i.test(String(text).replace(/might not be free forever/gi, ''))) {
-    fail(`⛔ the site's "${key}" promises "free forever"`);
+  if (SOLD.test(String(text))) {
+    fail(`⛔ the site's "${key}" says a version may be sold`);
   }
 }
-if (!/future versions may be sold/i.test(site.strings['footer.licence'] ?? '')) {
-  fail("⛔ the footer's licence line no longer says future versions may be sold");
+if (!/free to use, forever/i.test(site.strings['footer.licence'] ?? '')) {
+  fail("⛔ the footer's licence line no longer says it is free to use, forever");
 }
 
 // ── 9. nothing on this site is downloadable yet ─────────────────────────────
