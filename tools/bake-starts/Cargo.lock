@@ -80,7 +80,7 @@ checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
 [[package]]
 name = "engine"
 version = "1.0.0-rc"
-source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v31#2d9cb4d2b1909462de8a59f65062694f10d656c7"
+source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v34#b1d56d62264dd50d33da5e9b16419ade87c94ae5"
 dependencies = [
  "midly",
  "rand",
@@ -99,7 +99,7 @@ checksum = "00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826"
 [[package]]
 name = "freally-encode"
 version = "1.0.0-rc"
-source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v31#2d9cb4d2b1909462de8a59f65062694f10d656c7"
+source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v34#b1d56d62264dd50d33da5e9b16419ade87c94ae5"
 dependencies = [
  "serde",
 ]
@@ -107,7 +107,7 @@ dependencies = [
 [[package]]
 name = "freally-library"
 version = "1.0.0-rc"
-source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v31#2d9cb4d2b1909462de8a59f65062694f10d656c7"
+source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v34#b1d56d62264dd50d33da5e9b16419ade87c94ae5"
 dependencies = [
  "engine",
  "freally-encode",
@@ -120,7 +120,7 @@ dependencies = [
 [[package]]
 name = "freally-match"
 version = "1.0.0-rc"
-source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v31#2d9cb4d2b1909462de8a59f65062694f10d656c7"
+source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v34#b1d56d62264dd50d33da5e9b16419ade87c94ae5"
 
 [[package]]
 name = "generic-array"
@@ -185,19 +185,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "207d755f4cb882d20c4da58d707ca9130a0c9bc5061f657a4f299b8e36362b7a"
 dependencies = [
  "rayon",
-]
-
-[[package]]
-name = "wavelyne-bake-starts"
-version = "0.1.0"
-dependencies = [
- "engine",
- "freally-library",
- "midly",
- "serde",
- "serde_json",
- "sha2",
- "toml",
 ]
 
 [[package]]
@@ -369,7 +356,7 @@ dependencies = [
 [[package]]
 name = "synth"
 version = "1.0.0-rc"
-source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v31#2d9cb4d2b1909462de8a59f65062694f10d656c7"
+source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v34#b1d56d62264dd50d33da5e9b16419ade87c94ae5"
 dependencies = [
  "serde",
  "serde_json",
@@ -492,6 +479,19 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b67efb37e106e55ce722a510d6b5f9c17f083e5fc79afc2badeb12cc313d9487"
 dependencies = [
  "wit-bindgen",
+]
+
+[[package]]
+name = "wavelyne-bake-starts"
+version = "0.1.0"
+dependencies = [
+ "engine",
+ "freally-library",
+ "midly",
+ "serde",
+ "serde_json",
+ "sha2",
+ "toml",
 ]
 
 [[package]]

@@ -84,7 +84,7 @@ use sha2::{Digest, Sha256};
 
 /// ⛔ **The shared tag this bake runs at**: the one this crate's manifest pins `engine` and
 /// `freally-library` to, which must be the workspace's ([`workspace_tag`] checks).
-pub const TAG: &str = "shared-v31";
+pub const TAG: &str = "shared-v34";
 
 /// The repository cargo checks the shared crates out of.
 const SHARED_GIT: &str = "git+https://github.com/MikesRuthless12/freally-midi-master";

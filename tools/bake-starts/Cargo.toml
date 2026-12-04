@@ -52,8 +52,8 @@ publish = false
 # MIDI Master's Song Mode generate through), the SMF writer with the preset
 # carrier (`midi::song_to_smf_with_carriers`), and each style's sounds
 # (`presets::style_sound::sounds_for`). Both already in the root lock.
-engine = { git = "https://github.com/MikesRuthless12/freally-midi-master", tag = "shared-v31", package = "engine" }
-freally-library = { git = "https://github.com/MikesRuthless12/freally-midi-master", tag = "shared-v31", package = "freally-library" }
+engine = { git = "https://github.com/MikesRuthless12/freally-midi-master", tag = "shared-v34", package = "engine" }
+freally-library = { git = "https://github.com/MikesRuthless12/freally-midi-master", tag = "shared-v34", package = "freally-library" }
 # The written files read back for `index.json` (their tracks and notes). Already
 # in the graph beneath `engine`. MIT.
 midly = "0.5.3"
