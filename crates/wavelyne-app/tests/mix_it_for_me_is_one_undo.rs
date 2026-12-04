@@ -32,10 +32,6 @@ use wavelyne_studio::util::Rng;
 use engine as _;
 use freally_extract as _;
 use freally_library as _;
-use wavelyne_dsp as _;
-use wavelyne_explorer as _;
-use wavelyne_host as _;
-use wavelyne_score as _;
 use png as _;
 use qrcode as _;
 use rqrr as _;
@@ -46,6 +42,10 @@ use synth as _;
 use sysinfo as _;
 use thiserror as _;
 use ts_rs as _;
+use wavelyne_dsp as _;
+use wavelyne_explorer as _;
+use wavelyne_host as _;
+use wavelyne_score as _;
 
 const SECONDS: f32 = 8.0;
 
@@ -233,10 +233,8 @@ fn spotify() -> wavelyne_app::loudness::LoudnessTarget {
 }
 
 fn plan(project: &wavelyne_project::Project, name: &str) -> MixPlan {
-    let spool = std::env::temp_dir().join(format!(
-        "wavelyne-mixit-{name}-{}.part",
-        std::process::id()
-    ));
+    let spool =
+        std::env::temp_dir().join(format!("wavelyne-mixit-{name}-{}.part", std::process::id()));
     mixit::plan(project, &spotify(), &mut NoVoices, &spool, &|_, _| {}).expect("a mix")
 }
 
@@ -372,10 +370,7 @@ fn the_masters_limiter_is_the_one_the_stock_door_makes() {
         .expect("a limiter at the end of the master's chain");
     let door =
         wavelyne_app::plugins::stock_device("limiter").expect("the Wavelyne Limiter is stock");
-    assert!(
-        door.latency_samples > 0,
-        "the Wavelyne Limiter looks ahead"
-    );
+    assert!(door.latency_samples > 0, "the Wavelyne Limiter looks ahead");
     assert_eq!(
         limiter.latency_samples, door.latency_samples,
         "the saved latency is the device's"

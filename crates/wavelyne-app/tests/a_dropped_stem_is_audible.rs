@@ -49,6 +49,7 @@
 //!    played silence"*. That is this report's symptom, word for word, and the
 //!    fix shipped with no fixture carrying an unknown chunk. This is that fixture.
 
+use std::io::Write;
 use wavelyne_app::drop::{plan, DropKind, Landing, Onto};
 use wavelyne_app::playback::Playback;
 use wavelyne_audio::mixer::{ChannelKind, Mixer, NoVoices};
@@ -56,7 +57,6 @@ use wavelyne_audio::player::PlayerBank;
 use wavelyne_project::project::Project;
 use wavelyne_project::track::TrackKind;
 use wavelyne_project::{AudioSource, AuthorId};
-use std::io::Write;
 
 // ⚠ Workspace dependencies this test does not use.
 //
@@ -66,11 +66,6 @@ use std::io::Write;
 use engine as _;
 use freally_extract as _;
 use freally_library as _;
-use wavelyne_dsp as _;
-use wavelyne_explorer as _;
-use wavelyne_host as _;
-use wavelyne_score as _;
-use wavelyne_studio as _;
 use png as _;
 use qrcode as _;
 use rqrr as _;
@@ -81,6 +76,11 @@ use synth as _;
 use sysinfo as _;
 use thiserror as _;
 use ts_rs as _;
+use wavelyne_dsp as _;
+use wavelyne_explorer as _;
+use wavelyne_host as _;
+use wavelyne_score as _;
+use wavelyne_studio as _;
 
 /// The session's rate. ⚠ **Deliberately not the file's** — see the header.
 const SESSION_RATE: u32 = 48_000;

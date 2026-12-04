@@ -40,12 +40,12 @@ use syn::visit::Visit;
 // documented way to say "linked, deliberately not used here". ⛔ They are not an
 // `#[allow]`: keeping the lint on means a dependency that becomes genuinely
 // unused *by the library* is still a build failure.
-use wavelyne_project as _;
 use serde as _;
 use serde_json as _;
 use thiserror as _;
 use ts_rs as _;
 use uuid as _;
+use wavelyne_project as _;
 
 /// The public `&mut self` methods that are allowed to exist, and why each is.
 ///

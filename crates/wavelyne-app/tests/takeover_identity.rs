@@ -30,12 +30,6 @@ use wavelyne_project::template::Template;
 use engine as _;
 use freally_extract as _;
 use freally_library as _;
-use wavelyne_audio as _;
-use wavelyne_dsp as _;
-use wavelyne_explorer as _;
-use wavelyne_host as _;
-use wavelyne_score as _;
-use wavelyne_studio as _;
 use png as _;
 use qrcode as _;
 use rqrr as _;
@@ -46,6 +40,12 @@ use synth as _;
 use sysinfo as _;
 use thiserror as _;
 use ts_rs as _;
+use wavelyne_audio as _;
+use wavelyne_dsp as _;
+use wavelyne_explorer as _;
+use wavelyne_host as _;
+use wavelyne_score as _;
+use wavelyne_studio as _;
 
 fn scratch(name: &str) -> PathBuf {
     let dir = std::env::temp_dir()

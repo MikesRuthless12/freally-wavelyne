@@ -158,9 +158,8 @@ pub fn apply_preset(track: &Track, device: DeviceId, index: usize) -> Result<Ges
         .get(index)
         .ok_or_else(|| "there is no such preset".to_owned())?;
     let spec = wavelyne_dsp::registry::find(SIREN).ok_or_else(|| NOT_A_SIREN.to_owned())?;
-    let (kind, mut edits) =
-        wavelyne_project::chain::set_params(track, device, preset.values(spec))
-            .ok_or_else(|| "that device is not on this track".to_owned())?;
+    let (kind, mut edits) = wavelyne_project::chain::set_params(track, device, preset.values(spec))
+        .ok_or_else(|| "that device is not on this track".to_owned())?;
     let block = wavelyne_project::chain::set_device_state(track, device, preset.state().encode())
         .ok_or_else(|| "that block is too large".to_owned())?;
     edits.push(block);

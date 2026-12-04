@@ -22,6 +22,7 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use serde_json::{json, Value};
 use wavelyne_app::score::listen::{InputInfo, LessonEars, Listening, Purpose};
 use wavelyne_app::score::{Bridge, Ears};
 use wavelyne_app::session::Session;
@@ -35,16 +36,11 @@ use wavelyne_audio::transport::{Timing, Transport};
 use wavelyne_project::template::Template;
 use wavelyne_project::AuthorId;
 use wavelyne_score::listen::{Detected, ListenKind};
-use serde_json::{json, Value};
 
 // ⚠ Workspace dependencies this test does not use.
 use engine as _;
 use freally_extract as _;
 use freally_library as _;
-use wavelyne_dsp as _;
-use wavelyne_explorer as _;
-use wavelyne_host as _;
-use wavelyne_studio as _;
 use png as _;
 use qrcode as _;
 use rqrr as _;
@@ -54,6 +50,10 @@ use synth as _;
 use sysinfo as _;
 use thiserror as _;
 use ts_rs as _;
+use wavelyne_dsp as _;
+use wavelyne_explorer as _;
+use wavelyne_host as _;
+use wavelyne_studio as _;
 
 const RATE: f32 = 48_000.0;
 const FRAMES: usize = 480;
@@ -830,8 +830,7 @@ fn amped(track: &wavelyne_project::Track) -> bool {
 fn a_lesson_stages_its_track_monitored_while_monitor_is_on() {
     let engine = Engine::new();
     let listening = Arc::new(Listening::new(Arc::clone(&engine.controls), host(2), None));
-    let dir =
-        std::env::temp_dir().join(format!("wavelyne-listens-monitor-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("wavelyne-listens-monitor-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     let desk = wavelyne_app::score::Desk::at(
         Some(dir.clone()),

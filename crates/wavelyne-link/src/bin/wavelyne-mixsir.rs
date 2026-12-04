@@ -66,9 +66,9 @@ use wavelyne_link::stream;
 // ⚠ A binary in this crate links the whole crate's dependency list.
 use miniz_oxide as _;
 use opus_pure as _;
-use wavelyne_audio as _;
 use rusty_mp3 as _;
 use thiserror as _;
+use wavelyne_audio as _;
 
 /// What the session's JSON routes answer as.
 const JSON: &str = "application/json; charset=utf-8";

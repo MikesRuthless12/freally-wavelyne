@@ -35,12 +35,12 @@ use cpal as _;
 use crossbeam_channel as _;
 use flacenc as _;
 use midir as _;
-use wavelyne_studio as _;
 use rusty_mp3 as _;
 use rusty_vorbis as _;
 use serde as _;
 use thiserror as _;
 use ts_rs as _;
+use wavelyne_studio as _;
 #[cfg(target_os = "windows")]
 use windows as _;
 

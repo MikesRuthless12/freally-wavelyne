@@ -93,9 +93,7 @@ pub fn audible(track: &Track, device: &wavelyne_project::track::Device) -> bool 
 pub fn voice_for(track: &Track) -> Voice {
     match instrument_of(track) {
         Some(device) => match &device.kind {
-            wavelyne_project::track::DeviceKind::Stock { type_id } => {
-                Voice::Track(type_id.clone())
-            }
+            wavelyne_project::track::DeviceKind::Stock { type_id } => Voice::Track(type_id.clone()),
             // ⚠ **A hosted plugin cannot be rendered offline here**, so the
             // honest answer is the default and a producer who is told which was
             // used knows why their VST is not on it. ▶ Rendering through a

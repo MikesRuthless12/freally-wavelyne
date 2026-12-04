@@ -773,8 +773,8 @@ impl Connector {
         let mut input = match self.spare.take() {
             Some(input) => input,
             None => {
-                let input = midir::MidiInput::new("Freally Wavelyne")
-                    .map_err(|error| error.to_string())?;
+                let input =
+                    midir::MidiInput::new("Freally Wavelyne").map_err(|error| error.to_string())?;
                 self.made = self.made.saturating_add(1);
                 input
             }

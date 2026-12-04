@@ -66,9 +66,9 @@
 //! are drawn as they are in every language. Only the shelf's own label
 //! (`places.chains`) and its button are translated.
 
-use wavelyne_project::track::{Device, DeviceChain, DeviceKind};
 use serde::Serialize;
 use ts_rs::TS;
+use wavelyne_project::track::{Device, DeviceChain, DeviceKind};
 
 /// ⛔⛔ **THE FACTORY ELECTRIC GUITAR WITH ITS OWN DELAY AND REVERB OFF.**
 ///

@@ -13,13 +13,13 @@
 
 use std::path::PathBuf;
 
+use serde::Serialize;
+use ts_rs::TS;
 use wavelyne_dsp::devices::groove::{self, feel::Feel};
 use wavelyne_project::id::{ClipId, DeviceId};
 use wavelyne_project::ops::Gesture;
 use wavelyne_project::track::Track;
 use wavelyne_project::{ClipContent, Project};
-use serde::Serialize;
-use ts_rs::TS;
 
 /// The folder a producer's feels live in, under Wavelyne's data folder.
 const FOLDER: &str = "feels";

@@ -137,9 +137,7 @@ pub fn bus_compressor_view(
 
 /// ⛔ **Wavelyne Limiter's readings and its bands' reduction**, or `None`.
 #[tauri::command(async)]
-pub fn limiter_view(
-    device: String,
-) -> Result<Option<wavelyne_app::flagview::LimiterView>, String> {
+pub fn limiter_view(device: String) -> Result<Option<wavelyne_app::flagview::LimiterView>, String> {
     let device_id = parse_device(&device)?;
     Ok(wavelyne_app::flagview::limiter_view(device_id))
 }

@@ -957,10 +957,8 @@ pub fn no_dll_from_the_working_directory() -> bool {
     #[cfg(target_os = "windows")]
     {
         // SAFETY: an empty, NUL-terminated wide string, read before the call returns.
-        unsafe {
-            windows::Win32::System::LibraryLoader::SetDllDirectoryW(windows::core::w!(""))
-        }
-        .is_ok()
+        unsafe { windows::Win32::System::LibraryLoader::SetDllDirectoryW(windows::core::w!("")) }
+            .is_ok()
     }
     #[cfg(not(target_os = "windows"))]
     {

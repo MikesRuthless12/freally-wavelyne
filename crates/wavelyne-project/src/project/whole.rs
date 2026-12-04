@@ -716,7 +716,9 @@ mod counted {
         project.markers = vec![marker; MAX_MARKERS];
         assert!(project.validate().is_ok(), "the bound itself is allowed");
         project.markers.push(project.markers[0].clone());
-        let refused = project.validate().expect_err("one marker past the bound was taken");
+        let refused = project
+            .validate()
+            .expect_err("one marker past the bound was taken");
         assert!(
             matches!(&refused, ApplyError::OutOfRange { what, .. } if what == "the markers"),
             "{refused:?}"

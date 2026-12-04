@@ -21,14 +21,14 @@ use engine as _;
 use freally_library as _;
 use include_dir as _;
 use midly as _;
-use wavelyne_audio as _;
-use wavelyne_listensynth as _;
-use wavelyne_score as _;
 use serde as _;
 use serde_json as _;
 use sha2 as _;
 use toml as _;
 use ts_rs as _;
+use wavelyne_audio as _;
+use wavelyne_listensynth as _;
+use wavelyne_score as _;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // ⛔⛔ **The material the tests play, built by hand** (Phase M1, TASK-315).

@@ -38,12 +38,6 @@ use wavelyne_project::{ops, AudioSource, AudioSourceId, AuthorId, ClipId, TrackI
 use engine as _;
 use freally_extract as _;
 use freally_library as _;
-use wavelyne_audio as _;
-use wavelyne_dsp as _;
-use wavelyne_explorer as _;
-use wavelyne_host as _;
-use wavelyne_score as _;
-use wavelyne_studio as _;
 use png as _;
 use qrcode as _;
 use rqrr as _;
@@ -54,6 +48,12 @@ use synth as _;
 use sysinfo as _;
 use thiserror as _;
 use ts_rs as _;
+use wavelyne_audio as _;
+use wavelyne_dsp as _;
+use wavelyne_explorer as _;
+use wavelyne_host as _;
+use wavelyne_score as _;
+use wavelyne_studio as _;
 
 /// Ticks in one bar of 4/4 at this project's PPQ.
 const BAR: u64 = 3840;
@@ -213,11 +213,7 @@ fn recording_over_the_front_of_a_take_moves_what_is_left() {
     let (mut project, track, clip) = session(TAKE_RATE);
     let edits = ops::clear_span(&project, track, 0, BAR * 3);
     assert!(!edits.is_empty(), "clearing a span produced no edits");
-    commit(
-        &mut project,
-        (wavelyne_project::OpKind::TrimClip, edits),
-        3,
-    );
+    commit(&mut project, (wavelyne_project::OpKind::TrimClip, edits), 3);
 
     let ids = halves(&project, track);
     assert_eq!(

@@ -1055,9 +1055,7 @@ pub fn device_name(kind: &DeviceKind) -> String {
         // placeholder that keeps its position and its state.
         DeviceKind::Stock { type_id } => wavelyne_dsp::registry::find(type_id)
             .map(|spec| spec.name.to_owned())
-            .or_else(|| {
-                wavelyne_dsp::secretarium::find(type_id).map(|found| found.name.to_owned())
-            })
+            .or_else(|| wavelyne_dsp::secretarium::find(type_id).map(|found| found.name.to_owned()))
             .unwrap_or_else(|| type_id.clone()),
         // ⚠ `display_name`, so the rack card and the plugin's own window agree
         // about what the plugin is called — see `PluginIdentity::display_name`.

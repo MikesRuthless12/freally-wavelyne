@@ -41,8 +41,8 @@ use std::io::{BufRead, BufReader, Read, Write};
 use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
 use std::sync::Mutex;
 
-use wavelyne_host::device::Device as _;
 use tauri::Manager;
+use wavelyne_host::device::Device as _;
 
 use wavelyne_app::bounce::{self, BounceError};
 use wavelyne_app::phone::{self, refused, PhonePairing};

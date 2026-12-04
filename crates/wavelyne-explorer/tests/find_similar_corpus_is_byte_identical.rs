@@ -10,10 +10,10 @@
 mod corpus;
 
 // ⚠ Workspace dependencies this test binary does not use directly.
-use wavelyne_explorer as _;
 use serde as _;
 use sha2 as _;
 use ts_rs as _;
+use wavelyne_explorer as _;
 
 use corpus::{Variant, AUDIO_BASES, AUDIO_NEGATIVES, MIDI_BASES, MIDI_NEGATIVES};
 

@@ -32,9 +32,9 @@ use wavelyne_score::follow::heard::{is_onset, Detection};
 use wavelyne_score::listen::ListenKind;
 // The lessons' ticks a quarter note — a `SongDoc`'s, which its placed
 // syllables are read in (MIDI Master's).
+use serde_json::{json, Value};
 use wavelyne_score::model::PPQ as SONG_PPQ;
 use wavelyne_score::song::craft;
-use serde_json::{json, Value};
 
 use super::{none, Ears, Lesson};
 use crate::score::wire::BridgeError;

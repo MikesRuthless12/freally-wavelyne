@@ -20,6 +20,7 @@
 
 use std::collections::BTreeMap;
 
+use serde::Serialize;
 use wavelyne_score::follow::checks::{self, Miss};
 use wavelyne_score::follow::feedback::{self, Summary};
 use wavelyne_score::follow::heard::{self, Detection, Expect, Key};
@@ -32,7 +33,6 @@ use wavelyne_score::lessons::realize::{drill_answers, realize, Score};
 use wavelyne_score::lessons::{self, song, Course};
 use wavelyne_score::listen::ListenKind;
 use wavelyne_score::model::{bar_ticks, beat_ticks};
-use serde::Serialize;
 
 use super::keys::{Caught, PEDAL, STILL};
 

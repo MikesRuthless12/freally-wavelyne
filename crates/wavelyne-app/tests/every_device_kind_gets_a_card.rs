@@ -26,11 +26,6 @@ use wavelyne_project::track::{Device, DeviceKind, Domain, PluginIdentity};
 use engine as _;
 use freally_extract as _;
 use freally_library as _;
-use wavelyne_audio as _;
-use wavelyne_dsp as _;
-use wavelyne_explorer as _;
-use wavelyne_score as _;
-use wavelyne_studio as _;
 use png as _;
 use qrcode as _;
 use rqrr as _;
@@ -41,6 +36,11 @@ use synth as _;
 use sysinfo as _;
 use thiserror as _;
 use ts_rs as _;
+use wavelyne_audio as _;
+use wavelyne_dsp as _;
+use wavelyne_explorer as _;
+use wavelyne_score as _;
+use wavelyne_studio as _;
 
 /// One of Wavelyne's own, with no parameters written — which is what a device a
 /// producer has just dropped on a lane actually is.

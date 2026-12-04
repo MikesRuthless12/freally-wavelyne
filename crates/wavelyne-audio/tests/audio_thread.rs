@@ -75,12 +75,12 @@ use cpal as _;
 use crossbeam_channel as _;
 use flacenc as _;
 use midir as _;
-use wavelyne_studio as _;
 use rusty_mp3 as _;
 use rusty_vorbis as _;
 use serde as _;
 use thiserror as _;
 use ts_rs as _;
+use wavelyne_studio as _;
 #[cfg(target_os = "windows")]
 use windows as _;
 
@@ -797,10 +797,10 @@ fn rendering_lanes_on_the_pool_allocates_nothing_on_the_audio_thread_or_a_worker
     // that carries the running devices swapped in mid-stream. ⛔ **And the
     // workers are under it too**, through the pool's hooks around every lane:
     // a worker allocating is the audio thread waiting on an allocator.
-    use wavelyne_audio::mixer::{ChainSlot, ChannelKind, Mixer, Send, StockSlot};
-    use wavelyne_audio::pool::{PoolHooks, PoolOptions, RenderPool};
     use std::sync::atomic::Ordering;
     use std::sync::Arc;
+    use wavelyne_audio::mixer::{ChainSlot, ChannelKind, Mixer, Send, StockSlot};
+    use wavelyne_audio::pool::{PoolHooks, PoolOptions, RenderPool};
 
     let slot = |type_id: &str, params: Vec<f64>, key: u8| -> ChainSlot {
         StockSlot {
@@ -1161,9 +1161,9 @@ fn timing_the_devices_on_the_pool_allocates_nothing_on_a_worker_either() {
     // it** — a pool worker adds to the plan's words exactly as the audio thread
     // does, and a worker allocating is the audio thread waiting on an
     // allocator. ⚠ Every block engaged, so the lanes go out.
-    use wavelyne_audio::pool::{PoolHooks, PoolOptions, RenderPool};
     use std::sync::atomic::Ordering;
     use std::sync::Arc;
+    use wavelyne_audio::pool::{PoolHooks, PoolOptions, RenderPool};
 
     let pool = Arc::new(RenderPool::with(PoolOptions {
         workers: 3,
@@ -2739,8 +2739,8 @@ fn the_preview_does_not_allocate_while_it_mixes() {
     //
     // ⚠ Everything is built and warmed *before* the counter arms, exactly as
     // the device gate above does it.
-    use wavelyne_audio::preview::{Direction, Preview, PREVIEW_CHANNELS};
     use std::sync::Arc;
+    use wavelyne_audio::preview::{Direction, Preview, PREVIEW_CHANNELS};
 
     let preview = Preview::new();
     // ⛔⛔ **MOVED IN, NOT CLONED IN — OR THIS GATE CANNOT FAIL.**
@@ -3290,8 +3290,8 @@ fn a_swap_that_carries_the_compensation_lines_allocates_nothing() {
 /// the allocator and fail this, rather than merely decrement a count.
 #[test]
 fn the_interface_sounds_allocate_nothing_and_free_nothing() {
-    use wavelyne_audio::uisfx::{UiSound, UiSoundBank, UiSoundVoice, UiSounds};
     use std::sync::Arc;
+    use wavelyne_audio::uisfx::{UiSound, UiSoundBank, UiSoundVoice, UiSounds};
 
     let bank = |frames: usize| {
         Arc::new(UiSoundBank::new(
@@ -9389,10 +9389,10 @@ fn no_device_holds_more_than_its_ceiling() {
 /// cross), and the blocks after each.
 #[test]
 fn the_listening_correction_allocates_nothing_on_the_audio_thread() {
+    use std::sync::atomic::Ordering;
     use wavelyne_audio::correction::Correction;
     use wavelyne_audio::mixer::{ChannelKind, Mixer};
     use wavelyne_dsp::devices::{eq_correction_controls, CorrectionBand, CorrectionShape};
-    use std::sync::atomic::Ordering;
 
     // ⚠ Made-up curves. Never a real model's numbers.
     let curve = |gain_db: f64, linear_phase: bool| {

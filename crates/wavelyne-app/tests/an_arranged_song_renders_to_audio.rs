@@ -32,11 +32,6 @@ use wavelyne_project::{ops, AuthorId, NoteId};
 use engine as _;
 use freally_extract as _;
 use freally_library as _;
-use wavelyne_dsp as _;
-use wavelyne_explorer as _;
-use wavelyne_host as _;
-use wavelyne_score as _;
-use wavelyne_studio as _;
 use png as _;
 use qrcode as _;
 use rqrr as _;
@@ -47,6 +42,11 @@ use synth as _;
 use sysinfo as _;
 use thiserror as _;
 use ts_rs as _;
+use wavelyne_dsp as _;
+use wavelyne_explorer as _;
+use wavelyne_host as _;
+use wavelyne_score as _;
+use wavelyne_studio as _;
 
 const RATE: u32 = 48_000;
 
@@ -459,11 +459,7 @@ fn a_bounce_does_not_leave_the_session_soloed() {
 /// itself, so both of its renders were narrowed and it compared a filtered
 /// result to a filtered one. ▶ `Reading` is an argument now precisely so this
 /// test can take the other branch — the type system made the gate failable.
-fn rendered(
-    rig: &mut Rig,
-    track: wavelyne_project::TrackId,
-    reading: bounce::Reading,
-) -> Vec<f32> {
+fn rendered(rig: &mut Rig, track: wavelyne_project::TrackId, reading: bounce::Reading) -> Vec<f32> {
     match bounce::render(
         &rig.project,
         &rig.mixer,
@@ -570,10 +566,8 @@ fn the_narrowing_keeps_the_whole_audible_path_not_just_the_soloed_track() {
 
 /// A mono float `.wav` of a constant value.
 fn constant_wav(name: &str, frames: u32, value: f32) -> std::path::PathBuf {
-    let path = std::env::temp_dir().join(format!(
-        "wavelyne-bounce-{name}-{}.wav",
-        std::process::id()
-    ));
+    let path =
+        std::env::temp_dir().join(format!("wavelyne-bounce-{name}-{}.wav", std::process::id()));
     let data = frames * 4;
     let mut bytes = Vec::with_capacity(44 + data as usize);
     bytes.extend_from_slice(b"RIFF");

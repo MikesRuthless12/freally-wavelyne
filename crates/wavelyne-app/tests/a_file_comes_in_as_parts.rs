@@ -16,9 +16,7 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 use wavelyne_app::clipconvert::HearAt;
-use wavelyne_app::intake::{
-    self, FileKind, Intake, Job, Over, PartNames, Polled, Role, Step, Why,
-};
+use wavelyne_app::intake::{self, FileKind, Intake, Job, Over, PartNames, Polled, Role, Step, Why};
 use wavelyne_app::session::Session;
 use wavelyne_project::template::Template;
 use wavelyne_project::track::{DeviceKind, Track, TrackKind};
@@ -29,12 +27,6 @@ use wavelyne_project::{
 // ⚠ Workspace dependencies this test does not use directly.
 use engine as _;
 use freally_library as _;
-use wavelyne_audio as _;
-use wavelyne_dsp as _;
-use wavelyne_explorer as _;
-use wavelyne_host as _;
-use wavelyne_score as _;
-use wavelyne_studio as _;
 use png as _;
 use qrcode as _;
 use rqrr as _;
@@ -45,6 +37,12 @@ use synth as _;
 use sysinfo as _;
 use thiserror as _;
 use ts_rs as _;
+use wavelyne_audio as _;
+use wavelyne_dsp as _;
+use wavelyne_explorer as _;
+use wavelyne_host as _;
+use wavelyne_score as _;
+use wavelyne_studio as _;
 
 const RATE: u32 = 48_000;
 /// The phrase's tempo, and the project's.
@@ -415,10 +413,7 @@ fn read(path: &Path) -> intake::Made {
     }
 }
 
-fn commit(
-    project: &mut Project,
-    gesture: (wavelyne_project::OpKind, Vec<wavelyne_project::Edit>),
-) {
+fn commit(project: &mut Project, gesture: (wavelyne_project::OpKind, Vec<wavelyne_project::Edit>)) {
     if !matches!(project.commit(gesture, 1), Ok(Some(_))) {
         panic!("⛔ the parts did not commit");
     }

@@ -25,9 +25,7 @@ use ts_rs::TS;
 
 use wavelyne_dsp::devices::shaper::controls::{HAS_LANE_B, KINDS, KIND_IDS};
 use wavelyne_dsp::devices::shaper::curve::{Curve, Pen, Point, Segment, Table, Transform};
-use wavelyne_dsp::devices::shaper::state::{
-    self, BankSlot, ShaperState, BANDS, BANK_SLOTS, LANES,
-};
+use wavelyne_dsp::devices::shaper::state::{self, BankSlot, ShaperState, BANDS, BANK_SLOTS, LANES};
 use wavelyne_project::automation::{AutomationPoint, AutomationTarget};
 use wavelyne_project::id::{DeviceId, TrackId};
 use wavelyne_project::op::OpKind;

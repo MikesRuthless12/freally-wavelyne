@@ -32,10 +32,10 @@ use std::process::{Child, Command, Stdio};
 // Importing it would let a renumbering pass on both sides at once.
 use miniz_oxide as _;
 use opus_pure as _;
-use wavelyne_audio as _;
-use wavelyne_link as _;
 use rusty_mp3 as _;
 use thiserror as _;
+use wavelyne_audio as _;
+use wavelyne_link as _;
 
 /// ⛔ **The frame kinds as `src-tauri/src/room.rs` spells them**, not as this
 /// crate's `Kind` enum does. See the module note: that is the point.

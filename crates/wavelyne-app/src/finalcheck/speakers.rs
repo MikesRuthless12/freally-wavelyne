@@ -8,10 +8,10 @@
 //! renders — can put it in a file (`wavelyne-audio`'s
 //! `tests/the_lens_is_never_printed.rs`).
 
-use wavelyne_audio::engine::Controls;
-use wavelyne_studio::lens::Profile;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
+use wavelyne_audio::engine::Controls;
+use wavelyne_studio::lens::Profile;
 
 /// What the monitor is heard as — Finalcheck's Speaker Lens profiles beside
 /// Handscore's phone and car. ⚠ An approximation of a kind of speaker, never a

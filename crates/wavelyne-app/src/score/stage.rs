@@ -117,6 +117,8 @@
 
 use std::hash::{DefaultHasher, Hash, Hasher};
 
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
 use wavelyne_project::project::{Project, ScaleKind, TimeSigMark};
 use wavelyne_project::timeline::{signature_at, ticks_per_bar};
 use wavelyne_project::track::{DeviceKind, Domain, Track, TrackKind};
@@ -135,8 +137,6 @@ use wavelyne_score::padmap::Layout;
 use wavelyne_score::parts::number;
 use wavelyne_score::song::MAX_BARS;
 use wavelyne_score::sticking::kit::KitOptions;
-use serde::{Deserialize, Serialize};
-use serde_json::{json, Value};
 
 use super::registry::Reading;
 use super::wire::{no_args, BridgeError};

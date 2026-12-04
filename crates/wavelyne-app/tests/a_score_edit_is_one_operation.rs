@@ -11,22 +11,17 @@
 //! `arrangement_get` all read), so the handler under test is planted here, as a
 //! later phase's will be: the harness proves the path before anything rides it.
 
+use serde_json::{json, Value};
 use wavelyne_app::score::{keys, Bridge, BridgeError, Gesture, Handler, Reading};
 use wavelyne_app::session::Session;
 use wavelyne_audio::engine::Observed;
 use wavelyne_project::template::Template;
 use wavelyne_project::{ops, AuthorId};
-use serde_json::{json, Value};
 
 // ⚠ Workspace dependencies this test does not use.
 use engine as _;
 use freally_extract as _;
 use freally_library as _;
-use wavelyne_dsp as _;
-use wavelyne_explorer as _;
-use wavelyne_host as _;
-use wavelyne_score as _;
-use wavelyne_studio as _;
 use png as _;
 use qrcode as _;
 use rqrr as _;
@@ -36,6 +31,11 @@ use synth as _;
 use sysinfo as _;
 use thiserror as _;
 use ts_rs as _;
+use wavelyne_dsp as _;
+use wavelyne_explorer as _;
+use wavelyne_host as _;
+use wavelyne_score as _;
+use wavelyne_studio as _;
 
 /// A tempo change, planned from the page's arguments.
 fn plan_tempo(_: &Reading<'_>, args: Option<&Value>) -> Result<Gesture, BridgeError> {

@@ -37,9 +37,9 @@ use wavelyne_link::code;
 // acknowledged here whether this file uses it or not.
 use miniz_oxide as _;
 use opus_pure as _;
-use wavelyne_audio as _;
 use rusty_mp3 as _;
 use thiserror as _;
+use wavelyne_audio as _;
 
 /// A real gathered offer carrying the three TASK-109A transceivers.
 const OFFER: &str = include_str!("fixtures/offer_with_media.sdp");

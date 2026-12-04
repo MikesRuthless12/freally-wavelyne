@@ -154,7 +154,10 @@ impl<W: Write, C: FnMut() -> std::time::Instant> Write for Paced<'_, W, C> {
     fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
         let now = (self.clock)();
         let started = *self.started.get_or_insert(now);
-        if let Some(over) = now.saturating_duration_since(started).checked_sub(PACED_GRACE) {
+        if let Some(over) = now
+            .saturating_duration_since(started)
+            .checked_sub(PACED_GRACE)
+        {
             let owed = u128::from(LEAST_RATE) * over.as_millis() / 1000;
             if u128::from(self.sent) < owed {
                 return Err(std::io::Error::new(
@@ -472,13 +475,23 @@ pub fn serve_one(
         Err(_) => {
             // ⚠ Even a malformed request gets a well-formed refusal, so a
             // scanner learns nothing from a dropped connection.
-            write_response(&mut Paced::new(stream, std::time::Instant::now), status_for(false), "text/plain", b"refused")?;
+            write_response(
+                &mut Paced::new(stream, std::time::Instant::now),
+                status_for(false),
+                "text/plain",
+                b"refused",
+            )?;
             return Ok(());
         }
     };
 
     let Some(route) = request.route else {
-        write_response(&mut Paced::new(stream, std::time::Instant::now), status_for(false), "text/plain", b"refused")?;
+        write_response(
+            &mut Paced::new(stream, std::time::Instant::now),
+            status_for(false),
+            "text/plain",
+            b"refused",
+        )?;
         return Ok(());
     };
 
@@ -486,16 +499,31 @@ pub fn serve_one(
     // before `body` is called — so a handler cannot serve audio to a request
     // that did not present one.
     if route.needs_token() && pairing.check(request.token.as_deref()).is_err() {
-        write_response(&mut Paced::new(stream, std::time::Instant::now), status_for(false), "text/plain", b"refused")?;
+        write_response(
+            &mut Paced::new(stream, std::time::Instant::now),
+            status_for(false),
+            "text/plain",
+            b"refused",
+        )?;
         return Ok(());
     }
 
     match body(route) {
         Some((content_type, bytes)) => {
-            write_response(&mut Paced::new(stream, std::time::Instant::now), status_for(true), &content_type, &bytes)?;
+            write_response(
+                &mut Paced::new(stream, std::time::Instant::now),
+                status_for(true),
+                &content_type,
+                &bytes,
+            )?;
         }
         None => {
-            write_response(&mut Paced::new(stream, std::time::Instant::now), status_for(false), "text/plain", b"refused")?;
+            write_response(
+                &mut Paced::new(stream, std::time::Instant::now),
+                status_for(false),
+                "text/plain",
+                b"refused",
+            )?;
         }
     }
     Ok(())

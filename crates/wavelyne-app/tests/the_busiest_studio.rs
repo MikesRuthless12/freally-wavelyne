@@ -144,8 +144,6 @@ use wavelyne_score::lessons::starts::{self, Shape};
 use engine as _;
 use freally_extract as _;
 use freally_library as _;
-use wavelyne_host as _;
-use wavelyne_studio as _;
 use png as _;
 use qrcode as _;
 use rqrr as _;
@@ -156,6 +154,8 @@ use synth as _;
 use sysinfo as _;
 use thiserror as _;
 use ts_rs as _;
+use wavelyne_host as _;
+use wavelyne_studio as _;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // The counting allocator — `wavelyne-audio`'s `audio_thread.rs`, the same idiom

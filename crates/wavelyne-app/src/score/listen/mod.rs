@@ -35,6 +35,8 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
+use serde::{Deserialize, Deserializer, Serialize};
+use serde_json::{json, Value};
 use wavelyne_audio::engine::Controls;
 use wavelyne_project::id::DeviceId;
 use wavelyne_project::TrackId;
@@ -43,8 +45,6 @@ use wavelyne_score::listen::frames::samples;
 use wavelyne_score::listen::latency::{measure, play_along, Latency as Measured};
 use wavelyne_score::listen::tuner::{string_of, OpenString, Strings, A4_RANGE};
 use wavelyne_score::listen::{chords, Detected, ListenKind};
-use serde::{Deserialize, Deserializer, Serialize};
-use serde_json::{json, Value};
 
 pub use monitor::{amped, routed, Routed, AMP};
 pub use settings::{is_course, Latency, ListenSettings, Method, Store, FILE};

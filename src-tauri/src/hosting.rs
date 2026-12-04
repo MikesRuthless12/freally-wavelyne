@@ -1940,8 +1940,7 @@ pub fn offline_plan(
     let mut found: Vec<(OfflinePlugin, &wavelyne_project::track::Device)> = Vec::new();
     for track in project.tracks() {
         for device in track.chain.devices.iter().filter(|device| device.enabled) {
-            let Some((_, identity)) = wavelyne_host::identity::hosted_identity(&device.kind)
-            else {
+            let Some((_, identity)) = wavelyne_host::identity::hosted_identity(&device.kind) else {
                 continue;
             };
             match wavelyne_host::identity::resolve(&device.kind, index) {
@@ -4992,8 +4991,8 @@ mod tests {
         let plugin_id = plugin.id;
         for (at, device) in [piano, plugin].into_iter().enumerate() {
             let found = project.track(track_id).expect("the track is there");
-            let gesture = wavelyne_project::chain::add_device(found, device, at)
-                .expect("the chain takes it");
+            let gesture =
+                wavelyne_project::chain::add_device(found, device, at).expect("the chain takes it");
             project
                 .commit(gesture, 4 + i64::try_from(at).unwrap_or(0))
                 .expect("a device is valid")

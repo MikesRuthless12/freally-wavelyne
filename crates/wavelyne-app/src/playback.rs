@@ -2783,10 +2783,10 @@ mod tests {
     }
     use wavelyne_project::clip::StretchMode;
 
+    use std::io::Write;
     use wavelyne_project::project::Project;
     use wavelyne_project::track::{Track, TrackKind};
     use wavelyne_project::{ops, AudioSource, AudioSourceId, AuthorId};
-    use std::io::Write;
 
     /// A float32 `.wav` of a constant value, so a rendered block can be checked
     /// against a number rather than against a shape.

@@ -21,10 +21,10 @@ use wavelyne_listensynth::{
 // ⚠ The workspace denies `unused_crate_dependencies`, and a test binary links
 // every dependency of its package: these are the library's and the binary's.
 use libm as _;
-use wavelyne_drumsynth as _;
 use serde as _;
 use sha2 as _;
 use toml as _;
+use wavelyne_drumsynth as _;
 
 /// Every fixture at `rate`, side by side.
 fn all_at(rate: f32) -> Vec<Fixture> {

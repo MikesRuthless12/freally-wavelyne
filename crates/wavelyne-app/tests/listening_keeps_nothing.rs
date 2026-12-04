@@ -15,6 +15,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use serde_json::{json, Value};
 use wavelyne_app::score::lessons::keys::Played;
 use wavelyne_app::score::listen::{InputInfo, LessonEars, Listening};
 use wavelyne_app::score::{Bridge, Desk, Ears};
@@ -28,16 +29,11 @@ use wavelyne_audio::transport::Transport;
 use wavelyne_project::template::Template;
 use wavelyne_project::AuthorId;
 use wavelyne_score::listen::ListenKind;
-use serde_json::{json, Value};
 
 // ⚠ Workspace dependencies this test does not use.
 use engine as _;
 use freally_extract as _;
 use freally_library as _;
-use wavelyne_dsp as _;
-use wavelyne_explorer as _;
-use wavelyne_host as _;
-use wavelyne_studio as _;
 use png as _;
 use qrcode as _;
 use rqrr as _;
@@ -47,6 +43,10 @@ use synth as _;
 use sysinfo as _;
 use thiserror as _;
 use ts_rs as _;
+use wavelyne_dsp as _;
+use wavelyne_explorer as _;
+use wavelyne_host as _;
+use wavelyne_studio as _;
 
 const FRAMES: usize = 480;
 

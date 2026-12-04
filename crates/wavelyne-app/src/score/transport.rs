@@ -31,9 +31,9 @@
 //! preview and the instrument come with the stage (M3); the drops are
 //! Wavelyne's own. The page treats an absent `rate` as 1.
 
+use serde_json::{json, Value};
 use wavelyne_audio::transport::SUBTICKS_PER_TICK;
 use wavelyne_project::timeline::tempo_at;
-use serde_json::{json, Value};
 
 use super::registry::Reading;
 use super::wire::{no_args, BridgeError};

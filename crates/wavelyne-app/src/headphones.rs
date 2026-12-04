@@ -28,11 +28,11 @@
 //! No socket and no file: `src-tauri` holds the commands that carry it out, as it does for the
 //! updater. So every rule above is tested without a window or a network.
 
+use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 use wavelyne_dsp::devices::{
     eq_correction_controls, eq_curve, CorrectionBand, CorrectionShape, CORRECTION_BANDS,
 };
-use serde::{Deserialize, Serialize};
-use ts_rs::TS;
 
 /// ⛔ **The names of the models a curve is published for** — one a line; `#` lines are the
 /// file's own note of where the list came from.

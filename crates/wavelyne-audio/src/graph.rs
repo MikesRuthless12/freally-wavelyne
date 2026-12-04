@@ -117,9 +117,9 @@ use std::collections::VecDeque;
 // ⛔ **The crate's one door to the registry** (`one_door_to_a_stock_device`): a stock device is
 // built here, and an old project's moved defaults are read here — the rack takes `moved_default`
 // from this module rather than asking the registry itself.
-pub(crate) use wavelyne_dsp::registry;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
+pub(crate) use wavelyne_dsp::registry;
 
 /// Which node, within one plan.
 ///

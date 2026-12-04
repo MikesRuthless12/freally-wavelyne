@@ -46,6 +46,9 @@
 //! melodic track, every voice for a drum track, two clips' notes of one pitch
 //! at one moment one note.
 
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use ts_rs::TS;
 use wavelyne_project::lyrics::{LyricLine, LyricTrack};
 use wavelyne_project::project::Project;
 use wavelyne_project::track::Track;
@@ -53,9 +56,6 @@ use wavelyne_project::TrackId;
 use wavelyne_score::lyrics::craft::{self, Line, Rhyme};
 use wavelyne_score::lyrics::{fit_spans, marked, LineStatus, Marked, Placed, Span};
 use wavelyne_score::model::{bar_ticks, PlayedNote};
-use serde::{Deserialize, Serialize};
-use serde_json::Value;
-use ts_rs::TS;
 
 use super::grade::section_marks;
 use super::registry::Reading;

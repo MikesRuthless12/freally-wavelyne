@@ -22,13 +22,13 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
 
+use serde::Deserialize;
 use wavelyne_score::arrange::guitar::GuitarStyle;
 use wavelyne_score::frets::{plan_given, COSTS};
 use wavelyne_score::model::{
     ms_per_tick, Arrangement, InstrumentId, Origin, Part, PartAssignment, PartKind, PlayedNote,
     Scale, Voicing, PPQ,
 };
-use serde::Deserialize;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]

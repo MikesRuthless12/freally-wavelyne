@@ -31,13 +31,13 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
 
+use serde::{Deserialize, Serialize};
 use wavelyne_score::drummap::{gm, KitPiece, Target};
 use wavelyne_score::drums::{gm_drum_note, playable, FOOT_MIN_MS, HAND_MIN_MS, LANES};
 use wavelyne_score::model::{ms_per_tick, PlayedNote, PPQ};
 use wavelyne_score::sticking::kit::{
     plan, plan_given, Implement, KitOptions, KitPlan, KitStyle, Limb,
 };
-use serde::{Deserialize, Serialize};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]

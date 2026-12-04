@@ -23,10 +23,10 @@ mod common;
 use std::fs;
 use std::path::Path;
 
+use serde::Deserialize;
 use wavelyne_score::arrange::guitar::Picking;
 use wavelyne_score::model::{FretEvent, StrokeEvent, PPQ};
 use wavelyne_score::strokes::{strokes, strum_spread_ms};
-use serde::Deserialize;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]

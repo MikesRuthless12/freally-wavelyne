@@ -13,10 +13,6 @@ use wavelyne_dsp::registry;
 
 // ⚠ Named rather than the lint weakened — a gate binary has no use for these.
 use freally_library as _;
-use wavelyne_amp as _;
-use wavelyne_drumsynth as _;
-use wavelyne_studio as _;
-use wavelyne_wavetable as _;
 use png as _;
 use serde as _;
 use serde_json as _;
@@ -24,6 +20,10 @@ use synth as _;
 use thiserror as _;
 use toml as _;
 use ts_rs as _;
+use wavelyne_amp as _;
+use wavelyne_drumsynth as _;
+use wavelyne_studio as _;
+use wavelyne_wavetable as _;
 
 /// One choice where the roster offers it: its English, the control's label, the device.
 type Offered = (&'static str, &'static str, &'static str);

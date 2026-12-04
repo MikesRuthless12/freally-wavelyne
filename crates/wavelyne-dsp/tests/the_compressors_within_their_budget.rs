@@ -22,10 +22,6 @@
 #![allow(clippy::expect_used)]
 
 use freally_library as _;
-use wavelyne_amp as _;
-use wavelyne_drumsynth as _;
-use wavelyne_studio as _;
-use wavelyne_wavetable as _;
 use png as _;
 use serde as _;
 use serde_json as _;
@@ -33,6 +29,10 @@ use synth as _;
 use thiserror as _;
 use toml as _;
 use ts_rs as _;
+use wavelyne_amp as _;
+use wavelyne_drumsynth as _;
+use wavelyne_studio as _;
+use wavelyne_wavetable as _;
 
 use std::time::{Duration, Instant};
 

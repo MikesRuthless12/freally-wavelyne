@@ -33,6 +33,7 @@
 // for. ⛔ `as _` rather than a real binding, so nothing can start depending on
 // the import and make this file load-bearing for a reason it was not written
 // for.
+use serde as _;
 use wavelyne_app as _;
 use wavelyne_audio as _;
 use wavelyne_dsp as _;
@@ -40,7 +41,6 @@ use wavelyne_explorer as _;
 use wavelyne_host as _;
 use wavelyne_ledger as _;
 use wavelyne_project as _;
-use serde as _;
 // ⚠ `serde_json` was NOT in the nine hand-written blocks, because the tests
 // that needed it used it directly and the ones that did not were never told.
 // ⛔ That is the cost of a copied list: it was correct per file and incomplete

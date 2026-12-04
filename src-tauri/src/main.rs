@@ -110,8 +110,8 @@ use wavelyne_audio::transport::Transport;
 // ⚠ The trait, for `activate` and `latency_samples` on a `Sandbox`. ⛔ Its
 // methods are the interface a stock device will implement too, from Phase 7 —
 // which is the point of there being one.
-use wavelyne_host::device::Device as _;
 use tauri::{Manager, PhysicalPosition, PhysicalSize, WebviewWindow};
+use wavelyne_host::device::Device as _;
 
 /// How many channels the meter bank holds.
 ///
@@ -924,8 +924,8 @@ fn playback_pass(
     app: &tauri::AppHandle,
     pacer: &mut wavelyne_app::pacing::Pacer<PlaybackSeen>,
 ) -> std::time::Duration {
-    use wavelyne_app::pacing::{IDLE, TICK};
     use tauri::Manager;
+    use wavelyne_app::pacing::{IDLE, TICK};
     let audio = app.state::<Audio>();
     let project = app.state::<Project>();
 
@@ -1787,12 +1787,7 @@ fn sync_arm(audio: &tauri::State<'_, Audio>, project: &tauri::State<'_, Project>
     // session, mixer, projection.
     let _ = with_session(project, |session| {
         if let (Ok(mixer), Ok(projection)) = (audio.mixer.lock(), audio.projection.lock()) {
-            wavelyne_app::midiin::aim(
-                &audio.armed_channel,
-                session.project(),
-                &projection,
-                &mixer,
-            );
+            wavelyne_app::midiin::aim(&audio.armed_channel, session.project(), &projection, &mixer);
         }
         // ⛔ TASK-381: the project's scale, which Chords builds in.
         audio
@@ -1898,12 +1893,9 @@ fn editor_note_on(
     let channel = editor_channel(&audio, &project, clip.as_deref(), part.as_ref())?;
     let sounding = with_session(&project, |session| match (&clip, &part) {
         (Some(clip), _) => wavelyne_app::editor::audition(session.project(), clip, &note),
-        (None, Some(part)) => wavelyne_app::editor::audition_part(
-            session.project(),
-            &part.source,
-            &part.track,
-            &note,
-        ),
+        (None, Some(part)) => {
+            wavelyne_app::editor::audition_part(session.project(), &part.source, &part.track, &note)
+        }
         (None, None) => None,
     })
     .ok()
@@ -5783,12 +5775,9 @@ fn editor_view(
     let ghost_of = ghost_of.unwrap_or_default();
     with_session(&project, |session| match (&clip, &part) {
         (Some(clip), _) => wavelyne_app::editor::view(session.project(), clip, &ghost_of),
-        (None, Some(part)) => wavelyne_app::editor::part_view(
-            session.project(),
-            &part.source,
-            &part.track,
-            &ghost_of,
-        ),
+        (None, Some(part)) => {
+            wavelyne_app::editor::part_view(session.project(), &part.source, &part.track, &ghost_of)
+        }
         (None, None) => Err("neither a clip nor a part was named".to_owned()),
     })?
 }
@@ -6517,9 +6506,7 @@ fn save_panel_geometry(window: &WebviewWindow, region: &str) {
     save_geometry_with(
         window,
         |document| panel_geometry_in(document, region),
-        |document, geometry| {
-            wavelyne_app::window::merge_panel_geometry(document, region, geometry)
-        },
+        |document, geometry| wavelyne_app::window::merge_panel_geometry(document, region, geometry),
     );
 }
 
@@ -7286,12 +7273,7 @@ fn arrangement_drop(
         std::mem::take(&mut held.paths)
     };
     project.with_signals(|signals| {
-        write_drag(
-            signals,
-            wavelyne_audio::meter::drop_state::NONE,
-            None,
-            true,
-        );
+        write_drag(signals, wavelyne_audio::meter::drop_state::NONE, None, true);
     });
 
     if paths.is_empty() {
@@ -8442,10 +8424,8 @@ fn clip_to_audio_inner(
     let onto = beside(onto)?;
     let rate = session_rate(audio);
 
-    let mut progress = wavelyne_app::clipconvert::Converting::start(
-        wavelyne_app::clipconvert::Step::Rendering,
-        1,
-    );
+    let mut progress =
+        wavelyne_app::clipconvert::Converting::start(wavelyne_app::clipconvert::Step::Rendering, 1);
     publish_converting(app, &progress);
 
     // ⛔⛔ **THE LOCK IS LET GO OF BEFORE THE SYNTHESIS**, the way
@@ -9223,12 +9203,7 @@ fn drop_dismiss(project: tauri::State<'_, Project>, dropping: tauri::State<'_, D
         held.window = String::new();
     }
     project.with_signals(|signals| {
-        write_drag(
-            signals,
-            wavelyne_audio::meter::drop_state::NONE,
-            None,
-            true,
-        );
+        write_drag(signals, wavelyne_audio::meter::drop_state::NONE, None, true);
     });
 }
 
@@ -9458,10 +9433,7 @@ fn transport_state(audio: &Audio) -> wavelyne_app::TransportState {
 /// space bar's return to where a song pass began, would otherwise put the
 /// playhead past a loop the transport only wraps from inside.
 #[tauri::command]
-fn transport_locate(
-    audio: tauri::State<'_, Audio>,
-    subticks: u64,
-) -> wavelyne_app::TransportState {
+fn transport_locate(audio: tauri::State<'_, Audio>, subticks: u64) -> wavelyne_app::TransportState {
     // ⛔ R6A-3: posted while the listening lock is held, so it never falls
     // between a relocation's count and its write (`reproject_with`) — and is
     // clamped to the pattern a commit just reshaped, never the one before.
@@ -10492,13 +10464,8 @@ fn device_group_collapsed(
 ) -> Result<wavelyne_app::SeamState, String> {
     let track_id = parse_track(&track)?;
     commit_planned(&audio, &project, |session| {
-        wavelyne_project::groups::set_group_collapsed(
-            session.project(),
-            track_id,
-            group,
-            collapsed,
-        )
-        .map_err(|refusal| refusal.message().to_owned())
+        wavelyne_project::groups::set_group_collapsed(session.project(), track_id, group, collapsed)
+            .map_err(|refusal| refusal.message().to_owned())
     })
 }
 
@@ -11160,10 +11127,8 @@ fn commit_over(
     device: wavelyne_project::id::DeviceId,
     plan: impl FnOnce(
         &wavelyne_project::track::Track,
-    ) -> Result<
-        Option<(wavelyne_project::OpKind, Vec<wavelyne_project::Edit>)>,
-        String,
-    >,
+    )
+        -> Result<Option<(wavelyne_project::OpKind, Vec<wavelyne_project::Edit>)>, String>,
 ) -> Result<Option<wavelyne_app::ParamChanged>, String> {
     let landed = with_session(project, |session| -> Result<bool, String> {
         let found = track_in(session.project(), track)?;
@@ -11641,8 +11606,7 @@ fn chain_factory_load(
     capture_states_of(&project, &plugins, hosted_on(&project, track_id));
     let state = commit_planned(&audio, &project, |session| {
         let found = track_in(session.project(), track_id)?;
-        wavelyne_project::chain::replace_chain(found, loaded)
-            .map_err(|refusal| refusal.to_string())
+        wavelyne_project::chain::replace_chain(found, loaded).map_err(|refusal| refusal.to_string())
     })?;
     // ⛔ CRT2 — the chain it replaced lets its plugins go.
     sync_hosted_devices(&app, false);
@@ -15706,12 +15670,7 @@ fn main() {
                                     held.window = String::new();
                                 }
                             }
-                            publish_drag(
-                                &app,
-                                wavelyne_audio::meter::drop_state::NONE,
-                                None,
-                                true,
-                            );
+                            publish_drag(&app, wavelyne_audio::meter::drop_state::NONE, None, true);
                         }
                     }
                 }

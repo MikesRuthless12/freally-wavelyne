@@ -39,8 +39,10 @@ fn loads_by_name(name: &str) -> bool {
 
 #[test]
 fn a_dll_in_the_working_directory_is_not_loaded() {
-    let system = std::env::var_os("SystemRoot")
-        .map_or_else(|| std::path::PathBuf::from(r"C:\Windows"), std::path::PathBuf::from);
+    let system = std::env::var_os("SystemRoot").map_or_else(
+        || std::path::PathBuf::from(r"C:\Windows"),
+        std::path::PathBuf::from,
+    );
     let source = system.join("System32").join("version.dll");
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)

@@ -86,10 +86,6 @@ use wavelyne_project::{AuthorId, Project};
 
 // ⚠ An integration test links every dependency of its package.
 use freally_extract as _;
-use wavelyne_explorer as _;
-use wavelyne_host as _;
-use wavelyne_score as _;
-use wavelyne_studio as _;
 use png as _;
 use qrcode as _;
 use rqrr as _;
@@ -98,6 +94,10 @@ use sha2 as _;
 use sysinfo as _;
 use thiserror as _;
 use ts_rs as _;
+use wavelyne_explorer as _;
+use wavelyne_host as _;
+use wavelyne_score as _;
+use wavelyne_studio as _;
 
 /// ⛔ **The library tag MIDI Master's plugin writes in a part carrier** —
 /// `plugin/src/reference.rs::SHARED_TAG` at `shared-v31`. ⚠ Copied, because

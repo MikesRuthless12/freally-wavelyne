@@ -75,10 +75,7 @@ fn session() -> (Project, TrackId) {
     (project, id)
 }
 
-fn commit(
-    project: &mut Project,
-    gesture: (wavelyne_project::OpKind, Vec<wavelyne_project::Edit>),
-) {
+fn commit(project: &mut Project, gesture: (wavelyne_project::OpKind, Vec<wavelyne_project::Edit>)) {
     match project.commit(gesture, 2) {
         Ok(Some(_)) => {}
         other => panic!("the gesture did not commit: {other:?}"),

@@ -104,9 +104,7 @@ pub enum FeelError {
     #[error("{0}")]
     Unreadable(String),
     /// A format this build cannot read.
-    #[error(
-        "format_version {0} needs a newer Wavelyne (this one reads version {FORMAT_VERSION})"
-    )]
+    #[error("format_version {0} needs a newer Wavelyne (this one reads version {FORMAT_VERSION})")]
     FromTheFuture(u32),
     /// A field out of its range.
     #[error("{field}: {why}")]

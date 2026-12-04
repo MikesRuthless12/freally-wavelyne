@@ -29,10 +29,10 @@ use std::path::{Path, PathBuf};
 use std::sync::{Mutex, PoisonError};
 use std::time::SystemTime;
 
-use wavelyne_score::lessons::progress::{Progress, VERSION as PROGRESS_VERSION};
-use wavelyne_score::song::SongDoc;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
+use wavelyne_score::lessons::progress::{Progress, VERSION as PROGRESS_VERSION};
+use wavelyne_score::song::SongDoc;
 
 /// The progress's file.
 pub const LESSONS_FILE: &str = "lessons.json";

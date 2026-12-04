@@ -23,6 +23,8 @@
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
+use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 use wavelyne_project::file::KeptChunk;
 use wavelyne_project::history::{History, Step};
 use wavelyne_project::id::{AudioSourceId, AuthorId, TrackId};
@@ -37,8 +39,6 @@ use wavelyne_project::sync::{Permissions, Sync, SyncError, Verdict, MAX_EDITS};
 use wavelyne_project::takeover::{Grant, Grants};
 use wavelyne_project::template::Template;
 use wavelyne_project::Project;
-use serde::{Deserialize, Serialize};
-use ts_rs::TS;
 
 use crate::relink::Relinkable;
 use crate::store;

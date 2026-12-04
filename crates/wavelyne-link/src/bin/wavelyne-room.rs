@@ -40,9 +40,9 @@ use wavelyne_link::ipc::{self, IpcError};
 // ⚠ A binary in this crate links the whole crate's dependency list.
 use miniz_oxide as _;
 use opus_pure as _;
-use wavelyne_audio as _;
 use rusty_mp3 as _;
 use thiserror as _;
+use wavelyne_audio as _;
 
 fn main() {
     let mut input = std::io::stdin().lock();

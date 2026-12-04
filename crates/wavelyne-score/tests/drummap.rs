@@ -17,12 +17,12 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
 
+use serde::{Deserialize, Serialize};
 use wavelyne_score::drummap::{
     gm, note_of, pad_of, piece_of_pad, preset_target, DrumMap, KitPiece, Preset, Target,
 };
 use wavelyne_score::model::{PlayedNote, PPQ};
 use wavelyne_score::padmap::{Layout, PADS};
-use serde::{Deserialize, Serialize};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]

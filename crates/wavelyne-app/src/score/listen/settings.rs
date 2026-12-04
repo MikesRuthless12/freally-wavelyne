@@ -15,9 +15,9 @@ use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::sync::{Mutex, PoisonError};
 
-use wavelyne_score::listen::tuner::{Strings, A4, A4_RANGE};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
+use wavelyne_score::listen::tuner::{Strings, A4, A4_RANGE};
 
 /// The file, in Wavelyne's data folder.
 pub const FILE: &str = "listen.json";

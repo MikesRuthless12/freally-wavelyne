@@ -20,13 +20,13 @@ use engine as _;
 use freally_library as _;
 use include_dir as _;
 use midly as _;
-use wavelyne_audio as _;
-use wavelyne_listensynth as _;
 use serde as _;
 use serde_json as _;
 use sha2 as _;
 use toml as _;
 use ts_rs as _;
+use wavelyne_audio as _;
+use wavelyne_listensynth as _;
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();

@@ -49,11 +49,6 @@ use wavelyne_project::{ops, AuthorId, TrackId};
 use engine as _;
 use freally_extract as _;
 use freally_library as _;
-use wavelyne_dsp as _;
-use wavelyne_explorer as _;
-use wavelyne_host as _;
-use wavelyne_score as _;
-use wavelyne_studio as _;
 use png as _;
 use qrcode as _;
 use rqrr as _;
@@ -64,6 +59,11 @@ use synth as _;
 use sysinfo as _;
 use thiserror as _;
 use ts_rs as _;
+use wavelyne_dsp as _;
+use wavelyne_explorer as _;
+use wavelyne_host as _;
+use wavelyne_score as _;
+use wavelyne_studio as _;
 
 const PPQ: u64 = 960;
 const BAR: u64 = PPQ * 4;
@@ -71,10 +71,7 @@ const RATE: u32 = 48_000;
 const FRAMES: usize = 256;
 
 /// Applies a gesture, or says which half of it refused.
-fn commit(
-    project: &mut Project,
-    gesture: (wavelyne_project::OpKind, Vec<wavelyne_project::Edit>),
-) {
+fn commit(project: &mut Project, gesture: (wavelyne_project::OpKind, Vec<wavelyne_project::Edit>)) {
     // ⚠ A monotonic stamp per call, so two edits in one test never collide.
     use std::sync::atomic::{AtomicI64, Ordering};
     static NEXT: AtomicI64 = AtomicI64::new(1);

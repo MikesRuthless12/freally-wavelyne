@@ -27,8 +27,8 @@ use std::path::Path;
 use std::process::ExitCode;
 use std::time::Instant;
 
-use wavelyne_drumsynth::{each_sound, jobs, kits, render_sound, wav};
 use sha2::{Digest, Sha256};
+use wavelyne_drumsynth::{each_sound, jobs, kits, render_sound, wav};
 
 // ⚠ The workspace denies `unused_crate_dependencies`, and a binary links every
 // dependency of its package: these three are the library's.

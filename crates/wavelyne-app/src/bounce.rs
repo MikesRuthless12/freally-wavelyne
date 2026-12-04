@@ -69,6 +69,7 @@
 //! caller; `src-tauri`'s `hosting::OfflineVoices` is the one the product hands
 //! it — an instance of each plugin of the export's OWN, never the session's.
 
+use std::sync::Arc;
 use wavelyne_audio::freeze::{render_offline_into, FreezeError};
 use wavelyne_audio::graph::{RenderPlan, MAX_BLOCK_FRAMES};
 use wavelyne_audio::meter::Meters;
@@ -79,7 +80,6 @@ use wavelyne_audio::player::PlayerBank;
 use wavelyne_audio::transport::{TempoCurve, Transport, SUBTICKS_PER_TICK};
 use wavelyne_project::id::TrackId;
 use wavelyne_project::project::Project;
-use std::sync::Arc;
 
 use crate::mixer::Projection;
 use crate::playback::Playback;

@@ -89,6 +89,8 @@
 use std::collections::BTreeMap;
 use std::hash::{DefaultHasher, Hash, Hasher};
 
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
 use wavelyne_project::lyrics::LyricTrack;
 use wavelyne_project::project::{Marker, Project, TempoMark, TimeSigMark};
 use wavelyne_project::track::{Track, TrackKind};
@@ -99,8 +101,6 @@ use wavelyne_score::model::{
 };
 use wavelyne_score::song::nashville;
 use wavelyne_score::sticking::kit::{KitOptions, KitPlan};
-use serde::{Deserialize, Serialize};
-use serde_json::Value;
 
 use super::registry::Reading;
 use super::stage::{

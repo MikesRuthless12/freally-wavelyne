@@ -1100,7 +1100,10 @@ mod tests {
         };
         // ⚠ From a peer A does not hold yet (S-16): one A holds would have handed it
         // over itself, and an offer in its name from B is forged.
-        assert!(matches!(offer.route(A, &ids(&[B, D]), B), Route::Forward(_)));
+        assert!(matches!(
+            offer.route(A, &ids(&[B, D]), B),
+            Route::Forward(_)
+        ));
 
         // ⛔ Not `roster` (Gemini's review, S-16): a peer's roster says whom IT holds and goes
         // out only over its own channel (`relay.ts` `sayTo` the peer just held), so a relayed

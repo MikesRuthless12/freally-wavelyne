@@ -33,9 +33,9 @@ use wavelyne_link::serve::PORT;
 // ⚠ An integration test binary links the whole crate's dependency list.
 use miniz_oxide as _;
 use opus_pure as _;
-use wavelyne_audio as _;
 use rusty_mp3 as _;
 use thiserror as _;
+use wavelyne_audio as _;
 
 /// The secret the test pairs with. ⚠ Fixed, so the requests can present it.
 const SECRET: [u8; SECRET_BYTES] = [0xAB; SECRET_BYTES];

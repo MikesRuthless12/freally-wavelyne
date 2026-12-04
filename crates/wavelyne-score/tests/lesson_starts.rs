@@ -27,10 +27,10 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use wavelyne_score::lessons::day::Step;
-use wavelyne_score::lessons::{starts, COURSES};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
+use wavelyne_score::lessons::day::Step;
+use wavelyne_score::lessons::{starts, COURSES};
 
 /// The baked starts' folder.
 fn dir() -> PathBuf {

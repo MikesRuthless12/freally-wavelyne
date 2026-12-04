@@ -11,6 +11,7 @@
 //! project or in a lesson's scratch, after a save and a reopen, and across undo
 //! and redo.
 
+use serde_json::{json, Value};
 use wavelyne_app::dragout::{self, Subject};
 use wavelyne_app::exporting::ExportSettings;
 use wavelyne_app::mixer::Projection;
@@ -21,17 +22,11 @@ use wavelyne_audio::engine::Observed;
 use wavelyne_audio::mixer::{Mixer, NoVoices};
 use wavelyne_project::template::Template;
 use wavelyne_project::{ops, AuthorId, Project, TrackId, TrackKind};
-use serde_json::{json, Value};
 
 // ⚠ An integration test binary links the whole crate's dependency list.
 use engine as _;
 use freally_extract as _;
 use freally_library as _;
-use wavelyne_dsp as _;
-use wavelyne_explorer as _;
-use wavelyne_host as _;
-use wavelyne_score as _;
-use wavelyne_studio as _;
 use png as _;
 use qrcode as _;
 use rqrr as _;
@@ -41,6 +36,11 @@ use synth as _;
 use sysinfo as _;
 use thiserror as _;
 use ts_rs as _;
+use wavelyne_dsp as _;
+use wavelyne_explorer as _;
+use wavelyne_host as _;
+use wavelyne_score as _;
+use wavelyne_studio as _;
 
 /// The shipped bridge over a desk in a folder of the test's own.
 fn bridge(name: &str) -> (Bridge, std::path::PathBuf) {

@@ -23,11 +23,11 @@
 //! anything — as **one gesture**, so one press of `Ctrl+Z` undoes the whole
 //! paste rather than one control of it.
 
+use serde::Serialize;
+use ts_rs::TS;
 use wavelyne_dsp::device::{Block, DeviceSpec, StockDevice};
 use wavelyne_dsp::preset::{self, RecipeError};
 use wavelyne_project::track::{Device, DeviceKind};
-use serde::Serialize;
-use ts_rs::TS;
 
 /// ⛔ **One control a pasted recipe would move.**
 #[derive(Clone, Debug, PartialEq, Serialize, TS)]

@@ -30,9 +30,9 @@
 
 use std::sync::{Mutex, PoisonError};
 
+use serde_json::Value;
 use wavelyne_audio::engine::Observed;
 use wavelyne_project::{Edit, OpKind};
-use serde_json::Value;
 
 use super::lessons::{self, Cue, Desk, Lesson};
 use super::listen::{self, Listening};

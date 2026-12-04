@@ -20,16 +20,16 @@ use wavelyne_dsp::{factory, registry};
 
 // ⚠ Named rather than the lint weakened — a gate binary has no use for these.
 use freally_library as _;
-use wavelyne_amp as _;
-use wavelyne_drumsynth as _;
-use wavelyne_studio as _;
-use wavelyne_wavetable as _;
 use png as _;
 use serde as _;
 use synth as _;
 use thiserror as _;
 use toml as _;
 use ts_rs as _;
+use wavelyne_amp as _;
+use wavelyne_drumsynth as _;
+use wavelyne_studio as _;
+use wavelyne_wavetable as _;
 
 /// Where a text sits, which decides which marks reach it.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -69,7 +69,9 @@ fn denylist_path(named: Option<PathBuf>, from: &Path) -> Option<PathBuf> {
             beside.is_dir().then_some(beside)
         })
     })?;
-    let path = root.join("Freally Wavelyne").join("clean-room-denylist.json");
+    let path = root
+        .join("Freally Wavelyne")
+        .join("clean-room-denylist.json");
     path.is_file().then_some(path)
 }
 
@@ -246,20 +248,27 @@ fn the_private_list_is_found_beside_the_checkout_or_not_at_all() {
         .duration_since(std::time::UNIX_EPOCH)
         .expect("after 1970")
         .as_nanos();
-    let base = std::env::temp_dir().join(format!(
-        "wavelyne-clean-room-{}-{now}",
-        std::process::id()
-    ));
+    let base =
+        std::env::temp_dir().join(format!("wavelyne-clean-room-{}-{now}", std::process::id()));
     let project = base.join("Freally Wavelyne");
-    let worktree = project.join(".claude").join("worktrees").join("integration");
+    let worktree = project
+        .join(".claude")
+        .join("worktrees")
+        .join("integration");
     std::fs::create_dir_all(&worktree).expect("a scratch checkout");
     assert_eq!(denylist_path(None, &worktree), None, "no private docs yet");
     let folder = base.join("freally-private-docs").join("Freally Wavelyne");
     std::fs::create_dir_all(&folder).expect("the private docs");
     let list = folder.join("clean-room-denylist.json");
     std::fs::write(&list, "{\"marks\":[]}").expect("a list");
-    assert_eq!(denylist_path(None, &project).as_deref(), Some(list.as_path()));
-    assert_eq!(denylist_path(None, &worktree).as_deref(), Some(list.as_path()));
+    assert_eq!(
+        denylist_path(None, &project).as_deref(),
+        Some(list.as_path())
+    );
+    assert_eq!(
+        denylist_path(None, &worktree).as_deref(),
+        Some(list.as_path())
+    );
     assert_eq!(
         denylist_path(Some(base.join("elsewhere")), &project),
         None,

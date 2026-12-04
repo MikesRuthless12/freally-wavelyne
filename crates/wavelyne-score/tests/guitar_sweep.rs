@@ -20,9 +20,7 @@ mod common;
 
 use std::collections::BTreeSet;
 
-use wavelyne_score::arrange::guitar::{
-    genre_of, guitar_style, picking, shape_for, stage, Picking,
-};
+use wavelyne_score::arrange::guitar::{genre_of, guitar_style, picking, shape_for, stage, Picking};
 use wavelyne_score::arrange::pianist;
 use wavelyne_score::arrange::shapes::{SHAPES, STANDARD};
 use wavelyne_score::classics;

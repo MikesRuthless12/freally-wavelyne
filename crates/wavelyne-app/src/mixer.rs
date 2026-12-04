@@ -384,15 +384,15 @@ impl Projection {
 
             // ⚠ **`Off` means the curve is ignored** — the control stays where
             // the producer left it, which is what the mode is for.
-            let lane =
-                if track.automation_mode == wavelyne_project::automation::AutomationMode::Off {
-                    None
-                } else {
-                    track
-                        .automation
-                        .iter()
-                        .find(|lane| lane.target == AutomationTarget::Volume)
-                };
+            let lane = if track.automation_mode == wavelyne_project::automation::AutomationMode::Off
+            {
+                None
+            } else {
+                track
+                    .automation
+                    .iter()
+                    .find(|lane| lane.target == AutomationTarget::Volume)
+            };
             let Some(lane) = lane else {
                 // ⚠ Cleared, not left: a lane a producer deleted must stop
                 // moving the fader on the very next pass.
@@ -1520,11 +1520,7 @@ mod tests {
     // ───────────────────────────────────────────────────────────────────
 
     /// One device on a chain, of either kind.
-    fn a_device(
-        kind: DeviceKind,
-        domain: Domain,
-        latency: u32,
-    ) -> wavelyne_project::track::Device {
+    fn a_device(kind: DeviceKind, domain: Domain, latency: u32) -> wavelyne_project::track::Device {
         wavelyne_project::track::Device {
             id: wavelyne_project::id::DeviceId::new(),
             kind,

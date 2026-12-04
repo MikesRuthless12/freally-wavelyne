@@ -14,6 +14,7 @@
 
 use std::path::{Path, PathBuf};
 
+use serde_json::{json, Value};
 use wavelyne_app::score::lessons::{Played, Struck};
 use wavelyne_app::score::{Answer, Bridge, Cue, Desk};
 use wavelyne_app::session::Session;
@@ -22,16 +23,11 @@ use wavelyne_audio::transport::SUBTICKS_PER_TICK;
 use wavelyne_project::template::Template;
 use wavelyne_project::{ops, AuthorId, TrackKind};
 use wavelyne_score::lessons::{self, Step};
-use serde_json::{json, Value};
 
 // ⚠ Workspace dependencies this test does not use.
 use engine as _;
 use freally_extract as _;
 use freally_library as _;
-use wavelyne_dsp as _;
-use wavelyne_explorer as _;
-use wavelyne_host as _;
-use wavelyne_studio as _;
 use png as _;
 use qrcode as _;
 use rqrr as _;
@@ -41,6 +37,10 @@ use synth as _;
 use sysinfo as _;
 use thiserror as _;
 use ts_rs as _;
+use wavelyne_dsp as _;
+use wavelyne_explorer as _;
+use wavelyne_host as _;
+use wavelyne_studio as _;
 
 /// A folder of the test's own, empty.
 fn folder(name: &str) -> PathBuf {
@@ -800,8 +800,7 @@ fn the_portfolio_keeps_the_notebook_and_intended_targets() {
                     id, tool, targets, ..
                 } = s
                 {
-                    if notebook.is_none() && *tool == wavelyne_score::lessons::day::Tool::Notebook
-                    {
+                    if notebook.is_none() && *tool == wavelyne_score::lessons::day::Tool::Notebook {
                         notebook = Some((course.id, d.day, id.clone()));
                     }
                     if target.is_none() {

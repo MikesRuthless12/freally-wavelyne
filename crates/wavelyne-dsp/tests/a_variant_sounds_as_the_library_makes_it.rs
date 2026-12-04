@@ -34,15 +34,15 @@ use synth::modulation::{ModDest, ModSource};
 use synth::patch::Patch;
 
 // ⚠ An integration test binary links the whole crate's dependency list.
-use wavelyne_amp as _;
-use wavelyne_drumsynth as _;
-use wavelyne_studio as _;
-use wavelyne_wavetable as _;
 use png as _;
 use serde as _;
 use thiserror as _;
 use toml as _;
 use ts_rs as _;
+use wavelyne_amp as _;
+use wavelyne_drumsynth as _;
+use wavelyne_studio as _;
+use wavelyne_wavetable as _;
 
 const RATE: f64 = 48_000.0;
 /// ⚠ The block a track renders in, as the goldens use.

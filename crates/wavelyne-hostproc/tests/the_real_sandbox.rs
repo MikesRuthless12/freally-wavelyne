@@ -206,8 +206,8 @@ fn a_hostile_block_does_not_take_the_sandbox_down() {
     // `Sandbox` cannot be made to send a malformed block — which is the point:
     // the sandbox has to survive one anyway, because the thing on the other end
     // of a pipe is not always the thing you shipped.
-    use wavelyne_host::proto::{self, ControlRequest, ControlResponse, FrameKind};
     use std::io::Write;
+    use wavelyne_host::proto::{self, ControlRequest, ControlResponse, FrameKind};
 
     let mut child = spawn_hostproc().expect("spawns");
     let mut stdin = child.stdin.take().expect("piped");

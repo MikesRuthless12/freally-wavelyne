@@ -23,12 +23,12 @@ use cpal as _;
 use crossbeam_channel as _;
 use flacenc as _;
 use midir as _;
-use wavelyne_studio as _;
 use rusty_mp3 as _;
 use rusty_vorbis as _;
 use serde as _;
 use thiserror as _;
 use ts_rs as _;
+use wavelyne_studio as _;
 #[cfg(target_os = "windows")]
 use windows as _;
 
@@ -182,16 +182,16 @@ fn a_note_devices_declared_latency_is_compensated() {
         panic!("Wavelyne Groove Extract has no maximum-shift control to set");
     };
     params[shift] = 50.0;
-    let declared =
-        match wavelyne_dsp::registry::build("groove_extract", 48_000.0, MAX_BLOCK_FRAMES) {
-            Some(mut device) => {
-                for (index, value) in params.iter().enumerate() {
-                    device.set_param(index, *value);
-                }
-                u64::from(device.latency_samples())
+    let declared = match wavelyne_dsp::registry::build("groove_extract", 48_000.0, MAX_BLOCK_FRAMES)
+    {
+        Some(mut device) => {
+            for (index, value) in params.iter().enumerate() {
+                device.set_param(index, *value);
             }
-            None => panic!("Wavelyne Groove Extract does not build"),
-        };
+            u64::from(device.latency_samples())
+        }
+        None => panic!("Wavelyne Groove Extract does not build"),
+    };
     assert!(
         declared > 0,
         "the fixture's Wavelyne Groove Extract declares no latency"

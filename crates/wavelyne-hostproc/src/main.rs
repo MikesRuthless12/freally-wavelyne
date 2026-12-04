@@ -808,9 +808,7 @@ fn answer(
                 );
                 return false;
             }
-            if answered
-                && proto::write_frame(sink, FrameKind::ProcessResponse, outgoing).is_err()
-            {
+            if answered && proto::write_frame(sink, FrameKind::ProcessResponse, outgoing).is_err() {
                 return false;
             }
         }
@@ -902,7 +900,9 @@ fn main() {
     // ⛔ Gemini's review, S-13: before any plugin is opened, a plugin's DLLs are never looked
     // for in the working directory (`%TEMP%`, where the sandbox starts this process).
     if !wavelyne_host::vst3::no_dll_from_the_working_directory() {
-        eprintln!("wavelyne-hostproc: the working directory could not be taken out of the DLL search");
+        eprintln!(
+            "wavelyne-hostproc: the working directory could not be taken out of the DLL search"
+        );
         std::process::exit(2);
     }
     let arguments: Vec<String> = std::env::args().skip(1).collect();
@@ -951,7 +951,10 @@ mod tests {
         let turns = pumped.load(Ordering::Relaxed);
         drop(writer);
         looping.join().expect("the loop ended when the pipe closed");
-        assert!(turns >= 5, "⛔ the window was pumped {turns} times in 150 ms of quiet");
+        assert!(
+            turns >= 5,
+            "⛔ the window was pumped {turns} times in 150 ms of quiet"
+        );
     }
 
     /// ⛔ Gemini's review, S-13: the DLL search is narrowed before anything else this process
@@ -963,12 +966,19 @@ mod tests {
         let narrowed = main
             .find("no_dll_from_the_working_directory()")
             .expect("main narrows the DLL search");
-        let main = &main[..main.find("
+        let main = &main[..main
+            .find(
+                "
 }
-").expect("main's end")];
+",
+            )
+            .expect("main's end")];
         for later in ["describe_only(", "run_stdio("] {
             let at = main.find(later).expect(later);
-            assert!(narrowed < at, "{later} comes before the DLL search is narrowed");
+            assert!(
+                narrowed < at,
+                "{later} comes before the DLL search is narrowed"
+            );
         }
     }
 
@@ -1467,10 +1477,7 @@ mod tests {
     }
 
     /// One bus of `channels`.
-    fn bus(
-        kind: wavelyne_host::device::BusKind,
-        channels: u16,
-    ) -> wavelyne_host::device::BusInfo {
+    fn bus(kind: wavelyne_host::device::BusKind, channels: u16) -> wavelyne_host::device::BusInfo {
         wavelyne_host::device::BusInfo {
             name: String::new(),
             channels,

@@ -17,10 +17,10 @@ mod common;
 use std::fs;
 use std::path::Path;
 
+use serde::Deserialize;
 use wavelyne_score::hands::fingering::finger;
 use wavelyne_score::hands::PlanNote;
 use wavelyne_score::model::{Hand, PartKind};
-use serde::Deserialize;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]

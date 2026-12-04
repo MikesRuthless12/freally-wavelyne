@@ -21,11 +21,11 @@
 
 use std::sync::Arc;
 
+use tauri::Manager;
 use wavelyne_app::retro::{
     self as retro_app, RetroDestination, RetroRecord, RetroSaveAnswer, RetroSaveAsk, RetroSaved,
     RetroSettings, RetroStatus, RetroTrayLabels, RetroWave, Trigger,
 };
-use tauri::Manager;
 
 use crate::{now_ms, seam_state, with_session, Audio, Project};
 
@@ -168,8 +168,7 @@ fn save(app: &tauri::AppHandle, ask: &RetroSaveAsk) -> Result<RetroSaveAnswer, S
         RetroDestination::Clip => {
             let audio = app.state::<Audio>();
             let project = app.state::<Project>();
-            let playhead =
-                audio.controls.position() / wavelyne_audio::transport::SUBTICKS_PER_TICK;
+            let playhead = audio.controls.position() / wavelyne_audio::transport::SUBTICKS_PER_TICK;
             let landed = with_session(&project, |session| {
                 retro_app::land(session, &take, wav.as_deref(), playhead, now_ms())
             });

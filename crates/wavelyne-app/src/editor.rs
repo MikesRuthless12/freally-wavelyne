@@ -15,6 +15,8 @@
 
 use std::path::PathBuf;
 
+use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 use wavelyne_explorer::onsets;
 use wavelyne_explorer::stream::Source;
 use wavelyne_project::automation::{
@@ -31,8 +33,6 @@ use wavelyne_project::{
     clip::{Clip, ClipContent},
     ops, AuthorId,
 };
-use serde::{Deserialize, Serialize};
-use ts_rs::TS;
 
 use crate::arrangement::EditError;
 

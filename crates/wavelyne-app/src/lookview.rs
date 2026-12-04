@@ -12,9 +12,7 @@
 use serde::Serialize;
 use ts_rs::TS;
 
-use wavelyne_dsp::devices::{
-    time_picture, Bands, Picture, PictureKind, FINE_S, SPLITS_HZ, STEP_S,
-};
+use wavelyne_dsp::devices::{time_picture, Bands, Picture, PictureKind, FINE_S, SPLITS_HZ, STEP_S};
 use wavelyne_project::id::DeviceId;
 use wavelyne_project::track::{DeviceKind, Track};
 

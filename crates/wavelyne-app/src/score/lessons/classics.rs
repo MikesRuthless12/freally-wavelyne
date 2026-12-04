@@ -19,13 +19,13 @@
 
 use std::sync::OnceLock;
 
+use serde::Deserialize;
+use serde_json::{json, Value};
 use wavelyne_score::classics;
 use wavelyne_score::fixtures;
 use wavelyne_score::hands::plan::card_notes;
 use wavelyne_score::matching;
 use wavelyne_score::model::{Arrangement, PartKind};
-use serde::Deserialize;
-use serde_json::{json, Value};
 
 use super::{none, parse, scratch, Lesson};
 use crate::score::wire::BridgeError;

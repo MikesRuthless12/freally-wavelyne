@@ -20,9 +20,9 @@
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use wavelyne_studio::kickbass::{self, BassAnalysis, KickAnalysis, PairScore, Unreadable};
 use serde::Serialize;
 use ts_rs::TS;
+use wavelyne_studio::kickbass::{self, BassAnalysis, KickAnalysis, PairScore, Unreadable};
 
 /// The most basses one ranking reads.
 pub const MAX_BASSES: usize = 2_000;
@@ -442,8 +442,7 @@ mod tests {
     /// ⛔ A folder read from disk, the kick ranked against it, an unreadable file last.
     #[test]
     fn a_folder_is_read_and_ranked_with_the_unreadable_last() {
-        let folder =
-            std::env::temp_dir().join(format!("wavelyne-kickbass-{}", std::process::id()));
+        let folder = std::env::temp_dir().join(format!("wavelyne-kickbass-{}", std::process::id()));
         let _ = std::fs::create_dir_all(&folder);
         let kick_path = folder.join("kick.wav");
         write_wave(&kick_path, &kick(note(29.0), 0.18, 44_100.0), 44_100);

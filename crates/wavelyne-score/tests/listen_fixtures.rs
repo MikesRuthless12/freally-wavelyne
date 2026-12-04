@@ -562,8 +562,8 @@ fn every_studio_sound_is_classified() {
 /// within 20 ms. (At 100 BPM a sixteenth is 150 ms.)
 #[test]
 fn a_hat_soon_after_a_stroke_is_heard_as_a_hat() {
-    use wavelyne_listensynth::{studio_hit, STUDIO_LAYERS, STUDIO_ROBINS};
     use std::collections::HashMap;
+    use wavelyne_listensynth::{studio_hit, STUDIO_LAYERS, STUDIO_ROBINS};
     const GAPS: [f64; 5] = [100.0, 150.0, 250.0, 333.0, 500.0];
     const HAT: [bool; 4] = [false, false, true, false];
     let befores: [(&str, &[&str], [bool; 4]); 4] = [

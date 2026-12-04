@@ -31,6 +31,8 @@
 //! heard by the lesson's ears (`super::flow`), once; with none, the placed
 //! syllables' own pocket.
 
+use serde::Deserialize;
+use serde_json::{json, Value};
 use wavelyne_project::ops;
 use wavelyne_score::lessons::day::{Start, Step, Tool};
 use wavelyne_score::lessons::make::Target;
@@ -38,8 +40,6 @@ use wavelyne_score::lessons::starts::{self, Shape};
 use wavelyne_score::lessons::work::{self, Measured, MixWork, Work};
 use wavelyne_score::lessons::{self as core_lessons, Course, DayFile};
 use wavelyne_score::song::{nashville, versions, SongDoc};
-use serde::Deserialize;
-use serde_json::{json, Value};
 
 use super::{none, parse, run, scratch, store, Lesson, START_MISSING};
 use crate::score::wire::BridgeError;

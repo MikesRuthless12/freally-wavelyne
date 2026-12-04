@@ -11,9 +11,7 @@
 use wavelyne_project::automation::{
     value_at_with, AutomationLane, AutomationPoint, AutomationTarget,
 };
-use wavelyne_project::kata::{
-    detach, is_valid, noise, shape_at, Kata, KataPoint, KataSync, Stamp,
-};
+use wavelyne_project::kata::{detach, is_valid, noise, shape_at, Kata, KataPoint, KataSync, Stamp};
 use wavelyne_project::project::Project;
 use wavelyne_project::track::{Track, TrackKind};
 use wavelyne_project::{ops, AuthorId, KataId, TrackId};

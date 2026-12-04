@@ -28,11 +28,6 @@ use wavelyne_project::{ops, AuthorId};
 use engine as _;
 use freally_extract as _;
 use freally_library as _;
-use wavelyne_dsp as _;
-use wavelyne_explorer as _;
-use wavelyne_host as _;
-use wavelyne_score as _;
-use wavelyne_studio as _;
 use png as _;
 use qrcode as _;
 use rqrr as _;
@@ -43,13 +38,15 @@ use synth as _;
 use sysinfo as _;
 use thiserror as _;
 use ts_rs as _;
+use wavelyne_dsp as _;
+use wavelyne_explorer as _;
+use wavelyne_host as _;
+use wavelyne_score as _;
+use wavelyne_studio as _;
 
 const RATE: u32 = 48_000;
 
-fn commit(
-    project: &mut Project,
-    gesture: (wavelyne_project::OpKind, Vec<wavelyne_project::Edit>),
-) {
+fn commit(project: &mut Project, gesture: (wavelyne_project::OpKind, Vec<wavelyne_project::Edit>)) {
     match project.commit(gesture, 1) {
         Ok(Some(_)) => {}
         Ok(None) => panic!("the gesture changed nothing"),
@@ -376,15 +373,9 @@ fn a_song_past_ten_minutes_exports_whole() {
         },
         ..wavelyne_app::exporting::ExportSettings::default()
     };
-    let report = wavelyne_app::companion::export(
-        &project,
-        &mixer,
-        &projection,
-        &folder,
-        &settings,
-        &|_| {},
-    )
-    .expect("⛔ a song past ten minutes was refused by the export");
+    let report =
+        wavelyne_app::companion::export(&project, &mixer, &projection, &folder, &settings, &|_| {})
+            .expect("⛔ a song past ten minutes was refused by the export");
     assert!(report.master);
     let mix = std::fs::read_dir(&folder)
         .expect("the folder")

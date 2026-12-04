@@ -764,8 +764,7 @@ fn factory_row(i: &wavelyne_dsp::secretarium::Instrument) -> DeviceRow {
     DeviceRow {
         // ⚠ Every one of the 248 is an instrument — that is what makes it one
         // of the 248.
-        domain: crate::plugins::domain_name(wavelyne_project::track::Domain::Instrument)
-            .to_owned(),
+        domain: crate::plugins::domain_name(wavelyne_project::track::Domain::Instrument).to_owned(),
         family: i.family.name().to_owned(),
         roles: crate::tags::roles_of(i.instrument),
         // ⚠ The one allocation this row actually needs. The instrument itself

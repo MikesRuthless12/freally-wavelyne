@@ -447,7 +447,11 @@ mod tests {
         ring.push(&[0.5_f32; 64]);
         let mut out = [0.0_f32; 64];
         ring.pop(&mut out);
-        assert_eq!(ring.read.load(Ordering::Relaxed), 256 + 64, "the whole seek was not taken");
+        assert_eq!(
+            ring.read.load(Ordering::Relaxed),
+            256 + 64,
+            "the whole seek was not taken"
+        );
     }
 
     /// ⛔ B-3: a read cursor ahead of the write cursor (a torn read on a weakly ordered CPU)

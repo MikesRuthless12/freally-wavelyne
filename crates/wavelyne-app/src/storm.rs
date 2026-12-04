@@ -161,10 +161,9 @@ fn with_layer(
 ) -> Mixer {
     let mut copy = mixer.clone();
     let key = device.to_bytes();
-    if let (Some(strip), Some(spec)) = (
-        copy.get_mut(channel),
-        wavelyne_dsp::registry::find(TYPE_ID),
-    ) {
+    if let (Some(strip), Some(spec)) =
+        (copy.get_mut(channel), wavelyne_dsp::registry::find(TYPE_ID))
+    {
         for slot in strip
             .instrument
             .iter_mut()

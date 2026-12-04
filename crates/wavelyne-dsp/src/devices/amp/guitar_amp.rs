@@ -1631,13 +1631,7 @@ impl StockDevice for GuitarAmp {
                     Voice::HighGain
                 };
                 let built_in = self.params.index_at(guitar::CABINET) == 0;
-                wavelyne_amp::tuned_response_db_at(
-                    voice,
-                    &self.amp_tone(),
-                    built_in,
-                    rate,
-                    freq_hz,
-                )
+                wavelyne_amp::tuned_response_db_at(voice, &self.amp_tone(), built_in, rate, freq_hz)
             }
             Some(model) => wavelyne_amp::head_response_db_at(
                 model,

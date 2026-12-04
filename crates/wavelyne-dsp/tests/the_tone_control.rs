@@ -39,17 +39,17 @@ use synth::resonator::Biquad;
 
 // ⚠ An integration test binary links the whole crate's dependency list.
 use freally_library as _;
-use wavelyne_amp as _;
-use wavelyne_drumsynth as _;
-use wavelyne_dsp as _;
-use wavelyne_studio as _;
-use wavelyne_wavetable as _;
 use png as _;
 use serde as _;
 use serde_json as _;
 use thiserror as _;
 use toml as _;
 use ts_rs as _;
+use wavelyne_amp as _;
+use wavelyne_drumsynth as _;
+use wavelyne_dsp as _;
+use wavelyne_studio as _;
+use wavelyne_wavetable as _;
 
 const RATE: f32 = 48_000.0;
 

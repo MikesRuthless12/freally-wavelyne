@@ -61,9 +61,9 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use serde::Serialize;
 use wavelyne_project::id::{AuthorId, DeviceId, OpId, TrackId};
 use wavelyne_project::op::{Operation, Target, Value};
-use serde::Serialize;
 
 /// ⛔ **One producer's share of a project, as arithmetic over the log.**
 ///

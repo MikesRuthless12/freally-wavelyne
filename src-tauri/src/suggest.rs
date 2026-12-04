@@ -99,13 +99,8 @@ pub fn strip_suggest(
     let (copy, mut voices) = copied(&project, &plugins, |copy| {
         suggest::devices_heard(copy, track, None)
     })?;
-    suggest::for_strip(
-        &copy,
-        track,
-        &mut voices,
-        wavelyne_app::exporting::silent(),
-    )
-    .map_err(String::from)
+    suggest::for_strip(&copy, track, &mut voices, wavelyne_app::exporting::silent())
+        .map_err(String::from)
 }
 
 /// ⛔⛔ **The strip's suggestion, applied** — one `Operation`.

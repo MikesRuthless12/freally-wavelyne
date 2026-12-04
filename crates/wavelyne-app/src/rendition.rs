@@ -43,9 +43,9 @@ use std::collections::{HashMap, HashSet, VecDeque};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Condvar, Mutex, OnceLock, PoisonError};
 
+use sha2::{Digest, Sha256};
 use wavelyne_project::clip::{Clip, ClipContent, PitchMove};
 use wavelyne_project::Project;
-use sha2::{Digest, Sha256};
 
 use crate::clipconvert::Step;
 
@@ -912,10 +912,10 @@ fn write_part(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::f64::consts::TAU;
     use wavelyne_project::clip::{StretchMode, WarpMarker};
     use wavelyne_project::track::{Track, TrackKind};
     use wavelyne_project::{ops, AudioSource, AudioSourceId, AuthorId, ClipId};
-    use std::f64::consts::TAU;
 
     const RATE: u32 = 48_000;
 

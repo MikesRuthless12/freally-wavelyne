@@ -17,8 +17,8 @@
 use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
 use std::sync::Mutex;
 
-use wavelyne_app::perf::{History, Known, Machine, PerfAudio, PerfReading, HEAVIEST};
 use tauri::Manager;
+use wavelyne_app::perf::{History, Known, Machine, PerfAudio, PerfReading, HEAVIEST};
 
 use crate::{now_ms, Audio, Plugins, MAIN_WINDOW};
 

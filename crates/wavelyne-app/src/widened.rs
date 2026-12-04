@@ -27,10 +27,7 @@ use wavelyne_project::Project;
 /// ⛔ **Brings a project that just arrived to this build's ranges** — a no-op for one already
 /// there.
 pub fn read_across(project: &mut Project) -> LanesRead {
-    project.migrate_lanes(
-        wavelyne_dsp::widened::VERSION,
-        wavelyne_dsp::widened::remap,
-    )
+    project.migrate_lanes(wavelyne_dsp::widened::VERSION, wavelyne_dsp::widened::remap)
 }
 
 #[cfg(test)]

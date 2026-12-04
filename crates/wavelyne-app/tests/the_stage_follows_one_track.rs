@@ -19,6 +19,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use serde_json::{json, Value};
 use wavelyne_app::clipwindow::placed_notes;
 use wavelyne_app::score::{keys, Bridge};
 use wavelyne_app::session::Session;
@@ -31,15 +32,11 @@ use wavelyne_project::track::{Device, DeviceKind, Domain, Track, TrackKind};
 use wavelyne_project::{ops, AuthorId, TrackId};
 use wavelyne_score::edit::MAX_NOTES;
 use wavelyne_score::model::MAX_DRUM_HITS;
-use serde_json::{json, Value};
 
 // ⚠ Workspace dependencies this test does not use.
 use engine as _;
 use freally_extract as _;
 use freally_library as _;
-use wavelyne_explorer as _;
-use wavelyne_host as _;
-use wavelyne_studio as _;
 use png as _;
 use qrcode as _;
 use rqrr as _;
@@ -49,6 +46,9 @@ use synth as _;
 use sysinfo as _;
 use thiserror as _;
 use ts_rs as _;
+use wavelyne_explorer as _;
+use wavelyne_host as _;
+use wavelyne_studio as _;
 
 const BAR: u64 = 3840;
 

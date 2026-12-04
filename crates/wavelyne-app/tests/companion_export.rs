@@ -9,6 +9,7 @@
 //! over a folder holding four is exactly the kind of confident-and-wrong number
 //! this project keeps finding, so every count here is taken from `read_dir`.
 
+use serde_json::json;
 use wavelyne_app::companion;
 use wavelyne_app::mixer::Projection;
 use wavelyne_app::playback::Playback;
@@ -22,17 +23,11 @@ use wavelyne_project::source::{MidiSource, Note};
 use wavelyne_project::template::Template;
 use wavelyne_project::track::{Device, DeviceKind, Domain, Track, TrackKind};
 use wavelyne_project::{ops, AuthorId, NoteId};
-use serde_json::json;
 
 // ⚠ An integration test binary links the whole crate's dependency list.
 use engine as _;
 use freally_extract as _;
 use freally_library as _;
-use wavelyne_dsp as _;
-use wavelyne_explorer as _;
-use wavelyne_host as _;
-use wavelyne_score as _;
-use wavelyne_studio as _;
 use png as _;
 use qrcode as _;
 use rqrr as _;
@@ -42,6 +37,11 @@ use synth as _;
 use sysinfo as _;
 use thiserror as _;
 use ts_rs as _;
+use wavelyne_dsp as _;
+use wavelyne_explorer as _;
+use wavelyne_host as _;
+use wavelyne_score as _;
+use wavelyne_studio as _;
 
 const RATE: u32 = 48_000;
 

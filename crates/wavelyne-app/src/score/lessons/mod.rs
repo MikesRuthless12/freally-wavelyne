@@ -72,6 +72,8 @@ mod store;
 
 use std::path::PathBuf;
 
+use serde::Deserialize;
+use serde_json::{json, Value};
 use wavelyne_audio::engine::Observed;
 use wavelyne_audio::transport::SUBTICKS_PER_TICK;
 use wavelyne_project::journal::FlushReason;
@@ -83,8 +85,6 @@ use wavelyne_score::lessons::song::{bar_start, last_bar};
 use wavelyne_score::lessons::{self, Course};
 use wavelyne_score::listen::ListenKind;
 use wavelyne_score::model::beat_ticks;
-use serde::Deserialize;
-use serde_json::{json, Value};
 
 pub use keys::{KeySource, Played, Shipped, Struck};
 pub use migrate::BroughtOver;

@@ -128,8 +128,8 @@ pub fn set_block_over(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use wavelyne_project::track::{DeviceChain, TrackKind};
     use serde_json::json;
+    use wavelyne_project::track::{DeviceChain, TrackKind};
 
     fn on_a_track(type_id: &str) -> (Track, DeviceId) {
         let mut track = Track::new(TrackKind::Audio, "Motion");

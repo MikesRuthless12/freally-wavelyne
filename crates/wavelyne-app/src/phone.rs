@@ -366,8 +366,8 @@ pub fn part_name(stem: &Stem, at: usize) -> String {
 mod tests {
     use super::*;
     use crate::refusal::keyed;
-    use wavelyne_project::id::TrackId;
     use std::io::Read;
+    use wavelyne_project::id::TrackId;
 
     const SECRET: [u8; SECRET_BYTES] = [0x5a; SECRET_BYTES];
 

@@ -21,23 +21,18 @@
 //!
 //! ⚠ And it asserts on the **samples**, not on any of the joins.
 
+use std::io::Write;
 use wavelyne_app::playback::Playback;
 use wavelyne_audio::mixer::{ChannelKind, Mixer, NoVoices};
 use wavelyne_audio::player::PlayerBank;
 use wavelyne_project::project::Project;
 use wavelyne_project::track::{Track, TrackKind};
 use wavelyne_project::{ops, AudioSource, AudioSourceId, AuthorId, TrackId};
-use std::io::Write;
 
 // ⚠ Workspace dependencies this test does not use. See `two_hundred_tracks`.
 use engine as _;
 use freally_extract as _;
 use freally_library as _;
-use wavelyne_dsp as _;
-use wavelyne_explorer as _;
-use wavelyne_host as _;
-use wavelyne_score as _;
-use wavelyne_studio as _;
 use png as _;
 use qrcode as _;
 use rqrr as _;
@@ -48,6 +43,11 @@ use synth as _;
 use sysinfo as _;
 use thiserror as _;
 use ts_rs as _;
+use wavelyne_dsp as _;
+use wavelyne_explorer as _;
+use wavelyne_host as _;
+use wavelyne_score as _;
+use wavelyne_studio as _;
 
 const RATE: u32 = 48_000;
 

@@ -36,11 +36,6 @@ use wavelyne_project::{ops, AuthorId, NoteId};
 use engine as _;
 use freally_extract as _;
 use freally_library as _;
-use wavelyne_dsp as _;
-use wavelyne_explorer as _;
-use wavelyne_host as _;
-use wavelyne_score as _;
-use wavelyne_studio as _;
 use png as _;
 use qrcode as _;
 use rqrr as _;
@@ -51,6 +46,11 @@ use synth as _;
 use sysinfo as _;
 use thiserror as _;
 use ts_rs as _;
+use wavelyne_dsp as _;
+use wavelyne_explorer as _;
+use wavelyne_host as _;
+use wavelyne_score as _;
+use wavelyne_studio as _;
 
 const RATE: u32 = 48_000;
 
@@ -558,8 +558,7 @@ fn every_file_of_the_export_runs_through_the_plugins_rewound() {
 #[test]
 fn a_plugin_the_export_could_not_run_is_named_and_the_export_still_renders() {
     let song = Song::new(1, 0);
-    let into =
-        std::env::temp_dir().join(format!("wavelyne-export-missing-{}", std::process::id()));
+    let into = std::env::temp_dir().join(format!("wavelyne-export-missing-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&into);
     let report = match companion::export_hosted(
         &song.project,

@@ -62,11 +62,11 @@
 //! `locales.test.ts` (the other seventeen match English and none is silently
 //! still English). The middle one is what stops the chain being a circle.
 
+use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 use wavelyne_dsp::device::{DeviceSpec, ParamSpec, Taper, Unit};
 use wavelyne_project::id::DeviceId;
 use wavelyne_project::track::{Device, DeviceKind, Track};
-use serde::{Deserialize, Serialize};
-use ts_rs::TS;
 
 /// ⛔ **The curve a device applies, on the drawn axis.**
 ///
@@ -346,9 +346,8 @@ pub fn draw_envelope(
         .transpose()?;
     let mut drawn = decode_drawn(&held.state).unwrap_or([[None; 2]; ENVELOPES]);
     drawn[envelope][side] = drawn_shape;
-    let state_edit =
-        wavelyne_project::chain::set_device_state(track, device, encode_drawn(&drawn))
-            .ok_or_else(|| "that drawing is too large".to_owned())?;
+    let state_edit = wavelyne_project::chain::set_device_state(track, device, encode_drawn(&drawn))
+        .ok_or_else(|| "that drawing is too large".to_owned())?;
     let id = format!(
         "env_{}_shape_{}",
         ENVELOPE_KINDS[envelope],

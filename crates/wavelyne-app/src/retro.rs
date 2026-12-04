@@ -34,13 +34,13 @@ use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU32, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 use std::time::Duration;
 
+use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 use wavelyne_audio::engine::Controls;
 use wavelyne_audio::retro::{
     self, copy_out_holding, Format, HeldMidi, Mode, Store, StoreError, DEFAULT_FLOOR_DB,
     GATE_ABOVE_FLOOR_DB, MAX_SECONDS, MIN_SECONDS,
 };
-use serde::{Deserialize, Serialize};
-use ts_rs::TS;
 
 use crate::store;
 
@@ -2187,8 +2187,7 @@ mod tests {
     /// second wrote over the first.
     #[test]
     fn two_saves_at_once_are_never_handed_one_name() {
-        let dir =
-            std::env::temp_dir().join(format!("wavelyne-retro-names-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("wavelyne-retro-names-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let first = free_path(&dir, NAME, "wav");

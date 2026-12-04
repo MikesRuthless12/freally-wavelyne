@@ -562,8 +562,7 @@ fn instrument_name(id: &str) -> String {
     if id.is_empty() {
         return String::new();
     }
-    wavelyne_dsp::secretarium::find(id)
-        .map_or_else(|| id.to_owned(), |found| found.name.to_owned())
+    wavelyne_dsp::secretarium::find(id).map_or_else(|| id.to_owned(), |found| found.name.to_owned())
 }
 
 /// ⛔ **A patch's data as the face shows it.**

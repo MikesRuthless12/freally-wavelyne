@@ -18,11 +18,11 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
 
+use serde::Deserialize;
 use wavelyne_score::drums::{playable, LANES};
 use wavelyne_score::model::{Hand, PadFingers, PlayedNote, PPQ};
 use wavelyne_score::padmap::Layout;
 use wavelyne_score::sticking::pads::{plan, FINGER_MIN_MS, REACH};
-use serde::Deserialize;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]

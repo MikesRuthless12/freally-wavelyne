@@ -27,8 +27,8 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use wavelyne_score::lessons::progress::Progress;
 use serde::{Deserialize, Serialize};
+use wavelyne_score::lessons::progress::Progress;
 
 use super::store::{self, Kept, Portfolio, FOLDER};
 
