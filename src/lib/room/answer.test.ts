@@ -81,3 +81,17 @@ describe('⛔⛔ B-1 — an answer goes back before its channel opens', () => {
     expect(answered.channels).toEqual(offered.channels);
   });
 });
+
+/**
+ * ⛔ Gemini's review (2026-12-01), B-4: with "Contact no servers" on, the address list is
+ * empty, and `iceServers` still made `{ urls: [] }`, which a browser refuses with a
+ * SyntaxError: rooms between computers on one network, the very case the switch is for,
+ * could not start. No servers is no entry.
+ */
+describe('⛔ B-4 — no address servers is no ICE entry', () => {
+  it('leaves the list empty when there is nobody to ask', async () => {
+    const { iceServers } = await import('./peer');
+    expect(iceServers({ stun: [], turn: null })).toEqual([]);
+    expect(iceServers(CONFIG)).toEqual([{ urls: ['stun:stun.example.org:3478'] }]);
+  });
+});

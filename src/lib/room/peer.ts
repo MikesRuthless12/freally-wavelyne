@@ -601,7 +601,9 @@ export const realConnection: MakeConnection = (config) => new RTCPeerConnection(
 
 /** ⚠ What ICE servers a config becomes, in the order they are handed over. */
 export function iceServers(config: IceConfig): RTCIceServer[] {
-  const servers: RTCIceServer[] = [{ urls: [...config.stun] }];
+  // ⛔ Gemini's review, B-4: no address servers is no entry. `{ urls: [] }` is refused by
+  // the browser with a SyntaxError, which broke "Contact no servers", the same-network case.
+  const servers: RTCIceServer[] = config.stun.length > 0 ? [{ urls: [...config.stun] }] : [];
   if (config.turn !== null) {
     servers.push({
       urls: config.turn.url,
