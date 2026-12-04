@@ -272,8 +272,13 @@ const SELF = join(ROOT, 'scripts', 'check-product-names.mjs');
 // the kit's home. The pages it builds (`docs/*.html`, `docs/i18n/*`) are still
 // checked here.
 const KIT = `${join(ROOT, 'docs', 'kit')}${sep}`;
+// ⛔ `docs/bug-fixes.md` is written from the history by Freally Bugs' `fixes/harvest.py` (the
+// owner's rule, 2026-12-03) and quotes each fix's commit word for word. A commit that fixed a
+// misspelling names the misspelling, and history is never rewritten to suit a gate: the global
+// rule (2026-11-30) changes the gate, never the doc.
+const HARVESTED = join(ROOT, 'docs', 'bug-fixes.md');
 const files = withoutIgnored(walk(ROOT, { skip: SKIP, match: EXTENSIONS })).filter(
-  (f) => f !== SELF && !f.startsWith(KIT),
+  (f) => f !== SELF && f !== HARVESTED && !f.startsWith(KIT),
 );
 
 for (const file of files) {
