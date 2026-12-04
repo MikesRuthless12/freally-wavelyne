@@ -1,4 +1,27 @@
-## ▶▶▶ NEXT SESSION, FIRST — 2026-12-05: merge the two lines, then the open flags and findings
+## ▶▶▶ NEXT SESSION, FIRST — 2026-12-05 (written 2026-12-04, late): the lines are one; read the last full run, then the flags and the deferred findings
+
+**What the evening of 2026-12-04 did** (all pushed; `merge/m12-eq-dynamics` and `integrate/m12-14` are the same commit, `docs/bug-fixes.md` 117 fixes):
+- **The two lines merged** (`bdc61892` recovered/integrate-m12-14, `79ee68fd` integrate/m12-14). Roadmap, handoff and docs: this line's (a superset); the site's catalogues a union, 79 stale keys re-keyed before `site:build`.
+- **The site corrected and published** by the Havoc session at the owner's word: *nothing generative, no model but its own* (`119fae4e`), *free, forever* (`4fb0d936`), the connections listed as they are; all 18 languages. The register's *docs site* row: changed.
+- **The intro holds the old intro's length** (the kit's `HOLD_MS.wavelyne`, `b96cc9df`); the cursor and intro kits re-synced; the artist named beside `SPLASH_MS` gone.
+- **What the merge and the 2026-11-26 recovery left broken, repaired** (each its own commit, cause and fix in it): rustfmt and Prettier after the rename (`81f00da9`, `0d2fea54`, `39a45823`); ESLint linting `.claude/worktrees` out of heap (`c99fab40`); two Tauri tests missing `freally_window_picture` (`3b71903f`); the docs-site test pinned to "free today" (`a0e9a30a`); TASK-679O's stylesheet half rebuilt from its tests (`1bb4cfd6`); **ci:local's side lane rebuilt** from its tests and `launchAsync` (`a004498a`: 25 checkers beside the main lane); clock-pinned gates no longer wait for leftovers (`e98c9a31`); two heavy render tests' own time limits (`d9fe2072`); npm `cross-spawn`/`ws` (`d9734f2e`); **every shared crate at `shared-v34`** (`8a053612`) and the lesson starts re-baked there (`4124c2e6`, `--check` reproducible); **the stutter library written whole by its generator** (`854b683e`; the recovered copy was damaged throughout) and the two tag words it uses put back (`5b0b635b`); the Retro test's name slice (`95d9c580`).
+- **Gemini's findings, all 32 judged** (`freally-private-docs` › `verdicts.json`): fixed B-5, B-6 (in part), B-8, B-9, B-11 to B-27, O-5, O-10 (in part), each test-first; B-7 not reproduced (pinned by a test, `82f48225`); O-1 to O-3 already fixed by the merge (TASK-679D/679O); O-6 low (one caller, once per EQ match).
+- **ci:local:** the first full run on the merged line was 28 of 41 green (47.2 min, against 92.1 the last full run); the red-gates re-run 6 of 9 (49.4 min); everything they found is fixed above. A last full run was started at the end: read its log (the newest `ci-local-full-*` under the ci-logs folder for Freally Wavelyne).
+
+**Do, in this order:**
+1. **The last full run's reds**, if any. ⚠ **The ten budget tests** (`wavelyne-dsp`'s `the_m12_devices_within_their_budgets` and its siblings) failed in the evening on one block over its period while three other sessions shared the machine; their means are 8–24 % of a block. Re-run them alone on a quiet machine first; if Wavelyne EQ's linear-phase spectral path is still over (100.1 % at normal priority), that block is the place to look.
+2. **The five open legal flags** (`node scripts/check-legal-flags.mjs`): patents; MIDI Master's tuning constants (now linked at `shared-v34`); `.oscillaterack`; the icon (the owner's reverse-image and trademark image search: Chrome's extension was not connected from the session); the updater's account.
+3. **The deferred speed findings:** O-4 (MixSir copies each stem per request: `serve_one`'s answer must carry shared buffers), O-7 (save's `serde_json::Value` round trip: measure a big project first), O-8 (double decode in `specgate`, may need `freally_extract`), O-9 (per-tick note collection under the session lock), O-10's warp half; O-2 and O-3's small leftovers (the plugin-rate and faces wakers, Retro's poll in a hidden window).
+4. **B-2's other half** (a modal loop in a plugin window still stalls audio) and **B-17's better half** (a detached window's pill opening the main window's Retro panel, through Rust).
+5. ⛔ **macOS:** S-9 and B-10 wait for the account going public (the owner, 2026-12-04: no macOS runs until then).
+
+**For the owner (each waits for his word):**
+- The icon check above, and the updater's `FreallyProducts` organisation.
+- **To delete, if he says so** (nothing is deleted without his word): `src/components/titlebar/wordmarkTurn.ts` and its test (unused since TASK-679O); `.claude/src/bindings/` (ts-rs output a 2026-12-01 build in the integration worktree wrote there); this session's worktree `.claude/worktrees/site-free-forever` and its branch `site/free-forever` (merged); `target/bake-starts` (the baker's build); the scratchpad's `wt-target`.
+
+---
+
+## ▶▶▶ (DONE 2026-12-04 evening, kept for the record) NEXT SESSION, FIRST — 2026-12-05: merge the two lines, then the open flags and findings
 
 **What 2026-12-04's Wavelyne session did** (all pushed on `merge/m12-eq-dynamics`, `2d4053a6..8b18af1a`, 22 commits; every fix test-first, `docs/bug-fixes.md` now 67 fixes):
 - **The denylist is private** (`72463bb0`): in `freally-private-docs\Freally Wavelyne\` (`650a1f2`), read at check time (`scripts/lib/private-docs.mjs`; `FREALLY_PRIVATE_DOCS` or the folder beside the checkout); SKIPPED where absent; `clean-room` left the hosted run. ⏳ Still in the history.
