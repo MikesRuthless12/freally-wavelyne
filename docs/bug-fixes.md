@@ -8,9 +8,388 @@ Gathered from the history by Freally Bugs' `fixes/harvest.py` (the owner, 2026-1
 cause and everything as a part of my changelogs"*). It is run again after each fix;
 a fix's commit says what broke, why, and how it was fixed.
 
-49 fixes, the newest on 2026-12-03.
+67 fixes, the newest on 2026-12-04.
 
 ## 2026-12
+
+### Rooms: "Contact no servers" makes no ICE entry, so same-network rooms start (Gemini's review, B-4)
+
+`8807c8f0`, 2026-12-04
+
+What broke: with Settings > Collaboration's "Contact no servers" on, the
+STUN list is empty, and iceServers still made [{ urls: [] }]. A browser
+refuses an ICE server with no URLs (a SyntaxError from the
+RTCPeerConnection constructor), so no room could start, including the
+same-network rooms the switch exists for.
+
+How: no address servers is no entry; a TURN server, when there is one,
+is still added.
+
+Test: answer.test.ts "leaves the list empty when there is nobody to
+ask" (red first). Room tests green; eslint; prettier.
+
+### Sandbox: a plugin's open window is pumped while no frame arrives; the pipe is read on its own thread (Gemini's review, B-2, critical, in part)
+
+`a1ddbd46`, 2026-12-04
+
+quiet.
+
+What broke: the sandbox's loop pumped the plugin window's messages once
+and then blocked reading the next frame from the pipe. With nothing
+arriving (transport stopped, the track muted or bypassed, idle between
+requests) the window got no WM_PAINT, no input and no WM_CLOSE, and
+showed as "Not Responding".
+
+How: frames are read on a thread of their own (read_frames) into buffers
+the loop hands back, so nothing allocates per frame; the loop waits for
+them with a 16 ms timeout while a plugin window is open, pumping each
+turn, and blocks outright when there is none, so an idle sandbox with no
+window still sleeps. Each frame is answered by answer(), which every path
+leaves with its buffer returned. The process reads standard input on a
+detached reader (run_stdio), so it ends when the loop does; the test
+seams read on a scoped one that ends with the loop's channels.
+
+⏳ Held, the finding's other half: a modal loop inside the plugin's own
+window (dragging it, a menu, a file dialog) still runs inside
+DispatchMessageW on the thread that processes audio, so blocks wait for
+it. The cure is processing on a thread of its own, a larger change.
+
+(the rest: `git show a1ddbd46`)
+
+### Playback ring: a seek is taken whole or not at all (a sequence lock), and a read cursor past the write cursor plays nothing (Gemini's review, B-3, critical)
+
+`a249f251`, 2026-12-04
+
+What broke: seek_from wrote the stamp and the cursor (Relaxed) and then
+bumped the generation (Release); pop read the generation, then the
+cursor and the stamp, with nothing proving they belonged to the
+generation it had seen. A seek written while it read could pair one
+seek's cursor with another's stamp, and on a weakly ordered CPU (an
+ARM64 Mac) the cursor could run ahead of the write index it loaded
+next; write - read then wrapped, and .min(slots.len()) played 65,536
+samples of stale ring audio into the live output.
+
+How: a sequence lock. seek_from makes the sequence odd (a release fence
+after it), writes the stamp and the cursor, and makes it even again
+(Release); pop takes a seek only when the sequence it read is even and
+unchanged after reading both (an acquire fence between), else plays on
+and takes it at the next block. And a read cursor past the write
+cursor gives zero samples, not the whole ring. generation() still counts
+seeks, one each (the sequence moves twice).
+
+(the rest: `git show a249f251`)
+
+### Rooms: an answer goes back before its channel opens; both halves make the same negotiated channel (Gemini's review, B-1, critical)
+
+`aff500c0`, 2026-12-04
+
+What broke: answerFor awaited the datachannel event before returning the
+answer SDP. A browser raises that event only when the SCTP association
+is up, which needs the offerer to have received the answer first, so the
+joiner never handed its answer back, the offerer never connected, and
+the relayed-offer queue behind it stalled. The room tests' fake fired
+the event on its own, which is how it hid.
+
+How: the room's one data channel is negotiated on stream 0
+(ROOM_CHANNEL); offerTo and answerFor each create it, so the answerer
+has its channel at once and the answer goes back as soon as it is
+gathered. The channel opens when the link does; everything that sends
+already waits for open (room.ts).
+
+Test: src/lib/room/answer.test.ts, with a fake that, like a browser,
+never raises datachannel before the answer has travelled (red first:
+the answer waited, and the old fake hid it); both halves make the same
+negotiated channel. Room tests 170 green; tsc; eslint; prettier.
+⚠ Not yet driven between two real webviews: the app leg's room spec is
+where that is proved.
+
+### Project files: every list counted and the manifest's size bounded before anything is parsed (Gemini's review, S-22)
+
+`1a558bc5`, 2026-12-04
+
+counted, and its manifest was parsed whatever its size.
+
+What broke: Project::validate checked every marker, track, clip and
+source, but counted none of them, so a crafted .wavelyne could carry
+millions of each into memory and every view that lists them. And the
+manifest chunk was handed to serde_json whatever its size, up to the
+whole file's 2 GiB, where a Value is many times its text in memory.
+
+How (the limits are this session's product choice, set so nothing this
+app can make is refused):
+- tracks at most MAX_TRACK_ORDER (65,536), the bound the order's own
+  write keeps; clips at most an arrangement's MAX_ARRANGEMENT_CLIPS
+  (400,000); MIDI sources and sets of samples one per clip; markers at
+  most an arrangement's MAX_ARRANGEMENT_MARKERS (16,384). Counted first
+  in validate, each refused by name.
+- a manifest past 512 MiB, twice a project at every bound, is refused as
+  Invalid before a byte of it is parsed (parse_within).
+Chain presets already held their devices, samples and paths
+(chain_preset.rs), and non-finite values are clamped by repaired.
+
+(the rest: `git show 1a558bc5`)
+
+### MixSir: a reply must keep the least rate past a grace, or it is given up, so no slow reader holds the one connection (Gemini's review, S-17)
+
+`cfc63183`, 2026-12-04
+
+What broke: MixSir serves one connection at a time, and WRITE_TIMEOUT
+(30 s) is per write call. A client on the network that took a long reply
+(a stem, the page) a byte at a time kept the only connection for as long
+as it liked, and no phone could pair or download meanwhile. f05fcce8 gave
+the request an overall deadline; the reply had none.
+
+How: every reply goes through Paced, which hands the socket at most
+16 KiB a write and, before each, requires that the reply has moved 32
+KiB a second since a 10-second grace after it began, or ends it with
+TimedOut. A phone on slow Wi-Fi moves megabytes a second; one that roams
+between access points has the grace and the write's own timeout.
+
+Test: serve::tests::a_reply_taken_a_byte_at_a_time_is_given_up (red
+first with a pass-through stub: a byte a second was waited on for ever),
+with a fake clock: a byte a second is given up within 64 bytes, and a
+slow real phone (about 1.3 MB/s) takes all 4 MiB. wavelyne-link 173 + 18
+green (the real-socket timeout tests included); clippy -D warnings; fmt.
+
+### Relay: a roster only from its sender, an addressed greeting in a held member's name is forged, nothing handed back; the page says the same (Gemini's review, S-16)
+
+`6432c991`, 2026-12-04
+
+answers).
+
+What broke:
+- Kind::Roster was relayable, so any member could hand over a roster in
+  another member's name and steer whom this machine reached out to.
+- An ADDRESSED hello in a held member's name, handed over by somebody
+  else, was routed as Mine (only offers and answers were judged).
+- An envelope addressed to the very peer that handed it over was
+  forwarded straight back to it: this machine used as a mirror.
+- relay.ts trusted the sidecar's verdict for all three.
+
+How: Kind::Roster is direct-only (it goes out only over its sender's own
+channel, sayTo the peer just held); an addressed hello joins offer and
+answer in SEC-R2's held-member rule (a broadcast hello relayed one hop
+stays an honest second copy in a full mesh, and the page still refuses
+it a rename); a forward to via is Forged. The page refuses a roster
+whose via is not its sender and any onward list holding via, striking
+via, as it does for author.
+
+(the rest: `git show 6432c991`)
+
+### Sandbox: a plugin's DLLs are never looked for in the working directory, %TEMP% (Gemini's review, S-13)
+
+`4b7a2a96`, 2026-12-04
+
+What broke: the sandbox and the scanner start wavelyne-hostproc with
+%TEMP% as its working directory, and Windows' default DLL search order
+looks in the working directory for a loaded plugin's dependent DLLs.
+Anything able to write a DLL into the user's %TEMP% could have it loaded
+into a plugin's process under a name the plugin asks for.
+
+How: wavelyne_host::vst3::no_dll_from_the_working_directory, the first
+thing wavelyne-hostproc's main does (before --describe opens a plugin,
+before run serves one), calls SetDllDirectoryW(""): the working
+directory leaves the search and nothing else changes, so a plugin that
+leans on PATH or the system folders still finds what it found (the
+review's worry about breaking plugins on the old search). A process
+that cannot narrow it exits rather than load anything.
+
+(the rest: `git show 4b7a2a96`)
+
+### Fix: the product-names gate red on two test shares spelled "freally" (from S-8 and S-21, 2026-12-03)
+
+`7d98857c`, 2026-12-04
+
+What broke: the two network-share paths the S-8 and S-21 tests refuse
+(\127.0.0.1\no-such-share-freally) wrote the family word in lower case,
+which the gate refuses anywhere ("Freally" or "FREALLY" only).
+
+How: the shares are named no-such-share-here; what the tests prove is
+unchanged (a share is refused before anything opens it).
+
+Test: the gate red with 2 problems, now clean.
+
+### Credit the CC BY corpora behind the 271 lesson starts: E-GMD, WaivOps and PDMX (TASK-LEGAL1, 2026-12-04)
+
+`d37c54e9`, 2026-12-04
+
+What broke: the 271 starting songs and loops (data/lesson-starts) were
+generated once by MIDI Master's engine at shared-v28 from its genre style
+models. Those models' drum and chord distributions were measured from the
+Expanded Groove MIDI Dataset (Magenta), WaivOps (Patchbanks) and PDMX
+(Long et al.), each CC BY 4.0. MIDI Master credits them; Wavelyne, which
+ships the outputs, did not.
+
+Checked today: MIDI Master's session (2026-12-04) confirms the style
+models used no pack-derived profile and that the pack loops were never
+read by the loader; the bake tool (tools/bake-starts) loads models only;
+the 271 files' text events (36 distinct) and index.json hold no name of
+the former roster (MIDI Master's private mapping).
+
+How: one credit row with the three corpora, their makers, the licence and
+what was changed.
+
+Test: check-licences.test.mjs "names the corpora behind the lesson starts
+while the starts ship", red, then green after regenerating.
+
+### Fix: the notices are current again, and credit the Groove MIDI Dataset whose statistics MIDI Master's linked engine carries (TASK-LEGAL1, 2026-12-04)
+
+`08a9e016`, 2026-12-04
+
+What broke:
+- THIRD-PARTY-NOTICES.md and credits.generated.json were out of date
+  since eb3a3694 (2026-12-03), which linked freally-window-picture
+  without regenerating them; check-licences --check failed.
+- Wavelyne links MIDI Master's engine crate (shared-v28), which compiles
+  in engine/data/humanize/groove.json: medians and percentiles measured
+  from Google Magenta's Groove MIDI Dataset, licensed CC BY 4.0. CC BY
+  asks for the credit, the licence and what was changed wherever the
+  work goes; MIDI Master credits it, Wavelyne's notices did not.
+
+How: the notices regenerated (1,044 components, freally-window-picture's
+row in); a data row for the dataset with its makers, its licence and
+what was changed, as MIDI Master's README states it.
+
+Test: check-licences.test.mjs "a dataset the linked engine carries is
+credited", red on the previous notices, green now; the licences gate
+clean and up to date.
+
+### Docs site: free forever on this branch too, and the gate holds the owner's current rule; site kit 26c6a5b444bc (owner, 2026-12-04)
+
+`00207e7e`, 2026-12-04
+
+What broke: this branch's site still said "free today, but it might not be
+free forever: future versions may be sold" (the price notice, the footer's
+licence line, "Free today" in the comparison), against the owner's rule
+Free, always (2026-11-30). The published site already said free forever:
+1f2a9a0c made that change on recovered/integrate-m12-14 on 2026-12-01 and
+never reached this branch. And check-docs-site's rule 8 still required the
+old notice and refused "free forever", so a correct page failed the gate.
+
+How: the three strings and the notice from 1f2a9a0c, in all 18 languages
+(features.56f9c1ca9d9a, features.def92566354d, footer.licence; kit.price
+from the kit); rule 8 now requires the kit's "free, forever" notice on
+every page, refuses any page, catalogue string or licence line saying a
+version may be sold, and checks the footer says free to use, forever.
+The site kit synced to 26c6a5b444bc (Freally Bugs 5cf7a7f: kit.noDownloads
+no longer says the source is private) at the Havoc session's request.
+
+Test: the gate red on the new wording (4 problems), green after; its
+regex matches both old sentences and none of the new.
+
+### VST 3 host: the state stream, the block's parameter changes and its event lists are shared safely across a plugin's threads (Gemini's review, S-11)
+
+`4ee07953`, 2026-12-04
+
+host's block objects.
+
+What broke: MemoryStream (a plugin's state, both ways), ParameterQueue /
+ParameterChanges (the block's automation, in and out) and EventList (its
+notes) held their data in RefCells and Cells inside extern "system" COM
+methods. A plugin may write its output changes and events from its own
+worker threads inside one process call, and read or write its state from
+any thread: two at once were a data race, or a borrow panic unwinding
+across the FFI boundary. Two threads adding parameters at once could also
+claim the same pooled queue.
+
+How: one Mutex over a stream's bytes and cursor (a read never sees a
+cursor half-moved); each queue's points behind a Mutex and its id an
+AtomicU32; the pool's claimed count behind a Mutex held for the whole
+claim, always taken before a queue's points, never after; the event list
+behind a Mutex (Events is Send by hand: plain values whose pointers the
+list never reads). Every lock recovers from poison, so nothing panics
+across COM. Uncontended, each is one atomic exchange and never allocates;
+only a plugin's own threads ever wait on one. The ComponentHandler half
+was 1c93fb1a.
+
+(the rest: `git show 4ee07953`)
+
+### Export folder: set only in the system's own picker; a page may only clear it to ask each time (Gemini's review, S-8)
+
+`7a69f0fa`, 2026-12-04
+
+What broke: export.folder was a text field in Settings > Export, written
+through preferences_write like any page setting. Any script in a page
+could point every export (the companion folder, the stems, the masters)
+at a folder nobody chose, or at \host\share, whose asking hands over the
+producer's NetNTLMv2 hash on Windows. 6fe91ee0 made the three readers use
+only a local directory; who could write it was left.
+
+(the rest: `git show 7a69f0fa`)
+
+### Fix: the unsafe registry's walk skips another checkout inside this one, so a worktree's copy is not read as this workspace's site
+
+`fe9fd121`, 2026-12-04
+
+What broke: the test named
+.claude/worktrees/integration/crates/wavelyne-audio/src/priority.rs as an
+unregistered unsafe site.
+
+Why: the walk covers every folder under the workspace root, and the
+integration worktree (recovered/integrate-m12-14) sits inside it under
+.claude/worktrees/, with its own copy of every source file on another
+branch. Its sites belong to its own manifest's registry.
+
+How: a folder holding its own .git (a worktree or a nested repository) is
+skipped, as target/, node_modules/ and web/ already were.
+
+Test: watched red (the worktree's priority.rs), now green; cargo fmt clean.
+
+### Fix: the docs site builds again: 79 blocks re-keyed after the rename, the changelog's four untranslated blocks filled, a recovery partial kept out of the site
+
+`cc92e622`, 2026-12-04
+
+What broke, and why:
+- 79 page blocks (docs.*, features.*) carried keys that were no longer the
+  hash of their English: the 2026-12-01 rename changed the English of each
+  (the old name to Wavelyne) without re-keying, so the check asked for new
+  translations of sentences already translated.
+- 4 changelog blocks had no translation in any of the 17 languages:
+  "[Unreleased]" and the three M12 renaming bullets, which came to this
+  branch in fc33b875 without the catalogue lines made for them on the
+  integration branch.
+- docs/kit/art/particles.svg.recovered-partial, a copy only partly
+  recovered after 2026-11-26, would have been served by the site.
+
+How: each stale key renamed to its English's hash in docs/src/*.html and
+in all 18 page catalogues, values untouched (scratchpad rekey script,
+before site:build, so the build pruned nothing); the three bullets'
+translations taken from recovered/integrate-m12-14, where the same English
+has them, and "[Unreleased]" kept as it is, as every version heading is
+and as it was before (050ae4be); /docs/**/*.recovered-partial ignored, the
+partial kept beside its file. Then site:build.
+
+(the rest: `git show cc92e622`)
+
+### Fix: the updater's signature fixture signed again, since the rename's history rewrite changed the payload it covered
+
+`9fdd4df2`, 2026-12-04
+
+the_shipped_key_is_a_real_key_and_not_a_placeholder were red.
+
+What broke: the fixture's good signature no longer verified, so the two
+tests that start from "a known-good artifact verifies" failed (the
+refusal tests still passed, which is why it looked like a lost key).
+
+Why: payload.bin is text that named the product. The rename of
+2026-12-01 rewrote every blob of the history, this one too, so its bytes
+changed under a signature made on 2026-09-12 (the .sig's trusted
+timestamp). No key was lost; the payload moved.
+
+How: a fresh key pair from `tauri signer generate`, held only in a shell
+variable for one `tauri signer sign` (no file ever held its private half,
+as the test's header requires); test-signing.pub and payload.bin.sig
+replaced, payload.bin unchanged. The header says when and why.
+
+Test: the two were watched red (13 of 15), now 15 of 15.
+
+### VST3 host: the component handler is shared safely across a plugin's threads; the render path never waits for it (Gemini's review, S-11, in part)
+
+`1c93fb1a`, 2026-12-03
+
+A plugin calls performEdit and restartComponent from whatever thread it likes, and ComponentHandler held its edits and restart flags in RefCells: two threads at once were a data race, or a borrow panic unwinding across COM. Edits are a Mutex now (the plugin's threads wait their turn, a poisoned lock is recovered, never a panic), restart flags an AtomicI32. The render path (drain_into, drain_while) only TRIES the lock and never waits: an edit made mid-block is taken at the next one, so the audio thread cannot be held by a plugin's UI. Left for Wavelyne's session: MemoryStream, ParameterQueue/ParameterChanges and EventList, which live inside one process call, where a lock is an audio-thread question.
+
+Test first: the_component_handler_takes_edits_from_any_thread did not compile (RefCell is not Sync); it passes, eight threads editing at once losing nothing. wavelyne-host --features hosting 214 passed; clippy -D warnings clean; wavelyne-audio's audio_thread tests 51 passed (the unsafe registry's, red before today for an untracked worktree, skipped).
 
 ### macOS splash: the window is not released on close, so closing it is not a double release (Gemini's review, S-9)
 
