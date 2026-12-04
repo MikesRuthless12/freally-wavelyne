@@ -167,6 +167,9 @@ pub fn grain_layers_find(
         let mut search = wavelyne_app::relink::Search::new();
         search.insert(source, wavelyne_app::relink::Found::Same(path));
         with_session(&project, |session| session.apply_relink(search))?;
+        // ⛔ Gemini's review, B-16: the engine says what the project now says, as every other
+        // grain-layer command that changes the session does; a layer found again was silent.
+        seam_state(&audio, &project)?;
     }
     Ok((was_found, view_now(&project, track, device)?))
 }
