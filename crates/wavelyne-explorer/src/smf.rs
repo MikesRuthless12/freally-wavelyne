@@ -1729,8 +1729,12 @@ pub struct OutSong {
 }
 
 /// A variable-length quantity, as SMF stores every delta time.
-fn push_varlen(out: &mut Vec<u8>, mut value: u32) {
-    let mut buffer = [0_u8; 5];
+fn push_varlen(out: &mut Vec<u8>, value: u32) {
+    // ⛔ Gemini's review, B-22: a Standard MIDI File's numbers are at most four bytes (28 bits).
+    // A gap past that (some 39 hours at 960 ticks a beat and 120 BPM) is held at the most four
+    // bytes say, never written as a fifth byte no reader expects.
+    let mut value = value.min(0x0FFF_FFFF);
+    let mut buffer = [0_u8; 4];
     let mut count = 0;
     loop {
         buffer[count] = u8::try_from(value & 0x7F).unwrap_or(0);
@@ -1766,6 +1770,35 @@ fn delta(tick: u64, last: &mut u64) -> u32 {
     u32::try_from(gap).unwrap_or(u32::MAX)
 }
 
+/// ⛔ **The song at a division a file can say** — Gemini's review, B-22. A division of 32,768 or
+/// more sets the header's top bit, which a reader takes for SMPTE time. So a finer song is written
+/// at its division divided by the smallest whole factor that fits, and every tick with it: the
+/// timing holds, to the nearest tick of the coarser grid.
+fn within_division(song: &OutSong) -> std::borrow::Cow<'_, OutSong> {
+    const MOST: u32 = 0x7FFF;
+    let ppq = u32::from(song.ppq);
+    if ppq <= MOST {
+        return std::borrow::Cow::Borrowed(song);
+    }
+    let factor = ppq.div_ceil(MOST);
+    let scale = |tick: u64| tick / u64::from(factor);
+    let mut fitted = song.clone();
+    fitted.ppq = u16::try_from(ppq / factor).unwrap_or(0x7FFF);
+    for (tick, _) in &mut fitted.tempo {
+        *tick = scale(*tick);
+    }
+    for (tick, _, _) in &mut fitted.time_sig {
+        *tick = scale(*tick);
+    }
+    for track in &mut fitted.tracks {
+        for note in &mut track.notes {
+            note.start_tick = scale(note.start_tick);
+            note.length_ticks = scale(note.length_ticks).max(1);
+        }
+    }
+    std::borrow::Cow::Owned(fitted)
+}
+
 /// ⛔ **Writes a type-1 Standard MIDI File.**
 ///
 /// ▶ **Format 1, and that is the whole point of § F-29's `midi/` folder.**
@@ -1777,6 +1810,7 @@ fn delta(tick: u64, last: &mut u64) -> u32 {
 /// track is legal and ignored by roughly half the DAWs that will open this.
 #[must_use]
 pub fn write(song: &OutSong) -> Vec<u8> {
+    let song = &within_division(song);
     let ppq = if song.ppq == 0 { 960 } else { song.ppq };
     let mut out = Vec::new();
 
@@ -1817,7 +1851,9 @@ fn tempo_track(song: &OutSong) -> Vec<u8> {
             120.0
         };
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let micros = (60_000_000.0 / safe) as u32;
+        // ⛔ B-22: three bytes hold at most 0xFF_FFFF µs (about 3.58 BPM); slower is said as the
+        // slowest the format can, never with its top byte dropped (which reads back faster).
+        let micros = ((60_000_000.0 / safe) as u32).clamp(1, 0x00FF_FFFF);
         let bytes = micros.to_be_bytes();
         events.push((tick, vec![0xFF, 0x51, 0x03, bytes[1], bytes[2], bytes[3]]));
     }
@@ -1853,7 +1889,11 @@ fn note_track(track: &OutTrack) -> Vec<u8> {
 
     if !track.name.is_empty() {
         let name = track.name.as_bytes();
-        let len = name.len().min(127);
+        // ⛔ B-22: cut where a character ends, never inside one (a reader gets broken UTF-8).
+        let mut len = name.len().min(127);
+        while !track.name.is_char_boundary(len) {
+            len -= 1;
+        }
         body.extend_from_slice(&[0x00, 0xFF, 0x03]);
         push_varlen(&mut body, u32::try_from(len).unwrap_or(0));
         body.extend_from_slice(&name[..len]);
@@ -1898,6 +1938,64 @@ fn note_track(track: &OutTrack) -> Vec<u8> {
 #[cfg(test)]
 mod writer_tests {
     use super::*;
+
+    /// ⛔ Gemini's review (2026-12-01), B-22: a slow tempo, a fine division and a long name, each
+    /// written in a way another DAW would read wrongly.
+    #[test]
+    fn a_slow_tempo_a_fine_division_and_a_long_name_are_written_as_the_format_allows() {
+        // A tempo under about 3.58 BPM is more microseconds than three bytes hold: the slowest the
+        // format can say, never its top byte dropped (which reads back faster).
+        let mut slow = song();
+        slow.tempo = vec![(0, 2.0)];
+        let read_back = read_song(&write(&slow)).expect("a slow song is a file");
+        let micros = read_back.tempo.first().map_or(0, |t| t.micros_per_quarter);
+        assert_eq!(micros, 0x00FF_FFFF, "the slow tempo was written as {micros} µs");
+
+        // A division of 32,768 or more sets bit 15, which a reader takes for SMPTE time.
+        let mut fine = song();
+        fine.ppq = 40_000;
+        let bytes = write(&fine);
+        let division = u16::from_be_bytes([bytes[12], bytes[13]]);
+        assert_eq!(division & 0x8000, 0, "the division {division:#06x} reads as SMPTE");
+        // ⚠ And the timing holds: the same notes at the same times as at 480.
+        let at = |song: &OutSong| {
+            read(&write(song))
+                .expect("a file")
+                .notes
+                .iter()
+                .map(|note| (note.key, (note.start * 1_000.0).round()))
+                .collect::<Vec<_>>()
+        };
+        let mut fine = song();
+        fine.ppq = 48_000;
+        for note in &mut fine.tracks[0].notes {
+            note.start_tick *= 100;
+            note.length_ticks *= 100;
+        }
+        assert_eq!(at(&fine), at(&song()), "a finer division moved the notes");
+
+        // A name over 127 bytes is cut where a character ends.
+        let mut named = song();
+        named.tracks[0].name = "é".repeat(100);
+        let read_back = read_song(&write(&named)).expect("a long name is a file");
+        let name = read_back
+            .tracks
+            .iter()
+            .find_map(|t| t.name.clone())
+            .unwrap_or_default();
+        assert!(
+            !name.is_empty() && name.chars().all(|c| c == 'é'),
+            "the name came back as {name:?}"
+        );
+    }
+
+    /// ⛔ B-22's last part: a variable-length number holds four bytes in a Standard MIDI File.
+    #[test]
+    fn a_gap_longer_than_four_varlen_bytes_hold_is_never_written_as_five() {
+        let mut out = Vec::new();
+        push_varlen(&mut out, 0x1000_0000);
+        assert!(out.len() <= 4, "{out:02x?}");
+    }
 
     fn song() -> OutSong {
         OutSong {
