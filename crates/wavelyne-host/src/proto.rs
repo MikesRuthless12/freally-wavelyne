@@ -360,6 +360,12 @@ pub enum ControlResponse {
         /// The message a card and a log both show.
         message: String,
     },
+    /// ⛔ **The plugin draws no window of its own** (Gemini's review, B-25): an answer, never a
+    /// failure, which the host would read as a crash.
+    NoEditor {
+        /// What the plugin's host side said.
+        message: String,
+    },
     /// The answer to a [`ControlRequest::Ping`].
     Pong,
     /// ⛔ **The plugin's window is open, and this is how big it asked to be.**

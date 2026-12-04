@@ -411,6 +411,8 @@ impl Sandboxed {
                 }
                 ControlResponse::EditorOpened { width, height }
             }
+            // ⛔ B-25: no editor is an answer, never a failure (which the host reads as a crash).
+            Err(DeviceError::NoEditor(message)) => ControlResponse::NoEditor { message },
             Err(error) => ControlResponse::Failed {
                 message: error.to_string(),
             },
@@ -1219,6 +1221,19 @@ mod tests {
         let mut sandbox = Sandboxed::new();
         sandbox.device = Some(Hosted::Fake(Box::new(blob)));
         (sandbox, loaded)
+    }
+
+    /// ⛔ Gemini's review (2026-12-01), B-25: a plugin with no editor of its own crossed as
+    /// `Failed`, which the host reads as a crash: the producer was told a healthy plugin had died
+    /// because it draws no window.
+    #[test]
+    fn a_plugin_with_no_editor_says_so_rather_than_failing() {
+        let (mut sandbox, _) = holding(Vec::new());
+        let said = sandbox.control(ControlRequest::OpenEditor { parent: 0 });
+        assert!(
+            matches!(said, Some(ControlResponse::NoEditor { .. })),
+            "a plugin with no editor answered {said:?}"
+        );
     }
 
     /// Every answer on the wire, whichever frame kind carried it.

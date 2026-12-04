@@ -1279,6 +1279,10 @@ impl ClapDevice {
     /// [`DeviceError::Crashed`] carrying the plugin's own refusal.
     pub fn open_editor(&mut self, parent: u64) -> Result<(i32, i32), DeviceError> {
         crate::trace_editor!("clap open_editor: parent = {parent:#x}");
+        // ⛔ Gemini's review, B-25: **one GUI at a time.** CLAP allows `create` only while no GUI
+        // exists, and a second open (the window hidden and asked for again) created another over
+        // the first. The VST 3 side closes first too.
+        self.close_editor();
         let Some(gui) = self.instance.plugin_handle().get_extension::<PluginGui>() else {
             crate::trace_editor!("clap: the plugin declares no `gui` extension");
             return Err(DeviceError::NoEditor(
@@ -1296,13 +1300,17 @@ impl ClapDevice {
         // SAFETY: `parent` is a native window handle the host created and keeps
         // alive until `close_editor` destroys the plugin's GUI. That ordering is
         // the caller's contract and `crate::editor` is where it is kept.
-        unsafe {
+        let parented = unsafe {
             gui.set_parent(
                 &mut self.instance.plugin_handle(),
                 Window::from_generic_ptr(api, parent as usize as *mut std::ffi::c_void),
             )
+        };
+        if let Err(error) = parented {
+            // ⚠ B-25: the GUI it created is destroyed, never left with no window to live in.
+            gui.destroy(&mut self.instance.plugin_handle());
+            return Err(DeviceError::Crashed(error.to_string()));
         }
-        .map_err(|error| DeviceError::Crashed(error.to_string()))?;
         // ⛔⛔ **`show()` FAILING IS NOT THE EDITOR FAILING.**
         //
         // ▶ **The GUI is created and inside our window by this point** — Freally
@@ -1350,6 +1358,14 @@ impl ClapDevice {
             gui.destroy(&mut self.instance.plugin_handle());
         }
         self.editor_open = false;
+    }
+}
+
+/// ⛔ Gemini's review, B-25: **a plugin's window goes before the plugin does.** CLAP asks the host
+/// to destroy a GUI it created before the plugin is destroyed.
+impl Drop for ClapDevice {
+    fn drop(&mut self) {
+        self.close_editor();
     }
 }
 

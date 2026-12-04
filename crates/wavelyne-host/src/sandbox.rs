@@ -1502,6 +1502,7 @@ impl Sandbox {
     pub fn open_editor(&mut self, parent: u64) -> Result<(i32, i32), DeviceError> {
         match self.control(ControlRequest::OpenEditor { parent })? {
             ControlResponse::EditorOpened { width, height } => Ok((width, height)),
+            ControlResponse::NoEditor { message } => Err(DeviceError::NoEditor(message)),
             ControlResponse::Failed { message } => Err(DeviceError::Crashed(message)),
             other => Err(DeviceError::Crashed(format!("{other:?}"))),
         }
