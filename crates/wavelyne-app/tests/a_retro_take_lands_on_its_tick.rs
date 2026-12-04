@@ -235,7 +235,14 @@ fn a_riff_played_from_bar_three_lands_at_bar_three_as_audio_and_midi() {
         .find(|(tag, _)| tag == b"bext")
         .expect("⛔ no bext chunk")
         .1;
-    assert_eq!(&bext[..22], b"Wavelyne Retro Record");
+    // ⚠ The name's own length: the slice was 22, the old name's, and since the rename it took the
+    // padding byte after "Wavelyne Retro Record" (21) with it.
+    assert_eq!(&bext[..retro::NAME.len()], retro::NAME.as_bytes());
+    assert_eq!(
+        bext[retro::NAME.len()],
+        0,
+        "the description ends where the name does"
+    );
     assert_eq!(bext[324], b'-', "an origination date");
     let data = chunks.iter().find(|(tag, _)| tag == b"data").unwrap().1;
     let back: Vec<f32> = data
