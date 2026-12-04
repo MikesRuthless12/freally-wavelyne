@@ -174,6 +174,19 @@ impl Bounded {
     }
 }
 
+/// What a plugin's `save` into a [`Bounded`] comes to.
+///
+/// ⛔ Gemini's review, B-26: **the bound is asked first.** A state past it makes the writer
+/// refuse, the plugin's `save` then fails, and reading that failure first called a state too
+/// large a crash.
+fn kept(saved: Result<(), String>, buffer: Bounded) -> Result<Vec<u8>, DeviceError> {
+    if buffer.over {
+        return buffer.finish();
+    }
+    saved.map_err(DeviceError::Crashed)?;
+    buffer.finish()
+}
+
 impl std::io::Write for Bounded {
     fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
         if self.over || self.held.len().saturating_add(buf.len()) > self.max {
@@ -970,10 +983,10 @@ impl Device for ClapDevice {
         // in a process Wavelyne started; its output is exactly as untrusted as a
         // project file"*.
         let mut buffer = Bounded::new(MAX_STATE_BYTES);
-        extension
+        let saved = extension
             .save(&mut self.instance.plugin_handle(), &mut buffer)
-            .map_err(|error| DeviceError::Crashed(error.to_string()))?;
-        buffer.finish()
+            .map_err(|error| error.to_string());
+        kept(saved, buffer)
     }
 
     fn load_state(&mut self, state: &[u8]) -> Result<(), DeviceError> {
@@ -1378,6 +1391,27 @@ const EVENTS_IN: usize = 2 * crate::device::MAX_BLOCK_EVENTS;
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// ⛔ Gemini's review (2026-12-01), B-26: a state past the bound makes the writer refuse, the
+    /// plugin's `save` then fails, and that failure was read first: a state too large reported as
+    /// a crash, so the producer was told the plugin had died.
+    #[test]
+    fn a_state_past_the_bound_is_too_large_never_a_crash() {
+        use std::io::Write as _;
+        let mut buffer = Bounded::new(4);
+        assert!(buffer.write(b"abcdef").is_err());
+        let said = kept(Err("the stream refused a write".to_owned()), buffer);
+        assert!(
+            matches!(said, Err(DeviceError::StateTooLarge { .. })),
+            "a state past the bound came back as {said:?}"
+        );
+        // ⚠ A plugin that failed with room to spare did fail.
+        let room = Bounded::new(64);
+        assert!(matches!(
+            kept(Err("no".to_owned()), room),
+            Err(DeviceError::Crashed(_))
+        ));
+    }
 
     /// ⛔ **A BLOCK'S EVENTS AND THE HOST'S QUEUED VALUES FIT TOGETHER** — H1,
     /// review item 10: the buffer is never grown on the render path.

@@ -332,12 +332,19 @@ struct MemoryStream {
 struct StreamState {
     bytes: Vec<u8>,
     cursor: usize,
+    /// ⛔ Gemini's review, B-26: **sticky once a write was refused for the bound**, so a plugin
+    /// that ignores the refusal and answers OK cannot have a cut-off state kept as its whole one.
+    over: bool,
 }
 
 impl MemoryStream {
     fn new(bytes: Vec<u8>) -> Self {
         Self {
-            state: Mutex::new(StreamState { bytes, cursor: 0 }),
+            state: Mutex::new(StreamState {
+                bytes,
+                cursor: 0,
+                over: false,
+            }),
         }
     }
 
@@ -350,6 +357,34 @@ impl MemoryStream {
     fn take(&self) -> Vec<u8> {
         self.state().bytes.clone()
     }
+
+    /// Whether a write was refused for the bound.
+    fn overflowed(&self) -> bool {
+        self.state().over
+    }
+}
+
+/// What a plugin's `getState` into `stream` comes to.
+///
+/// ⛔ Gemini's review, B-26: **the bound is asked first.** A plugin may ignore a refused write and
+/// still answer OK, and what the stream holds then is a cut-off state, never the plugin's whole
+/// one; one that fails after a refusal failed because of it.
+fn saved_state(said: tresult, stream: &MemoryStream) -> Result<Vec<u8>, DeviceError> {
+    if stream.overflowed() {
+        return Err(DeviceError::StateTooLarge {
+            got: MAX_STATE_BYTES.saturating_add(1),
+        });
+    }
+    if said != kResultOk {
+        return Err(DeviceError::Crashed(
+            "the plugin refused to write its state".to_owned(),
+        ));
+    }
+    let saved = stream.take();
+    if saved.len() > MAX_STATE_BYTES {
+        return Err(DeviceError::StateTooLarge { got: saved.len() });
+    }
+    Ok(saved)
 }
 
 impl Class for MemoryStream {
@@ -367,7 +402,7 @@ impl IBStreamTrait for MemoryStream {
             return kInvalidArgument;
         }
         let mut state = self.state();
-        let StreamState { bytes, cursor } = &mut *state;
+        let StreamState { bytes, cursor, .. } = &mut *state;
         let available = bytes.len().saturating_sub(*cursor);
         let wanted = num_bytes as usize;
         let taken = available.min(wanted);
@@ -401,11 +436,17 @@ impl IBStreamTrait for MemoryStream {
         }
         let wanted = num_bytes as usize;
         let mut state = self.state();
-        let StreamState { bytes, cursor } = &mut *state;
+        let StreamState {
+            bytes,
+            cursor,
+            over,
+        } = &mut *state;
         // ⛔ **Bounded before it is allocated for.** A plugin's `getState` is
         // somebody else's code writing into a host's buffer, and § 2.7 does not
         // stop applying because the bytes came from a plugin rather than a file.
-        if cursor.saturating_add(wanted) > MAX_STATE_BYTES {
+        // ⚠ And remembered (B-26): every later write is refused too, and the save says so.
+        if *over || cursor.saturating_add(wanted) > MAX_STATE_BYTES {
+            *over = true;
             return kResultFalse;
         }
         if bytes.len() < *cursor + wanted {
@@ -2510,19 +2551,11 @@ impl Device for Vst3Device {
             .to_com_ptr::<IBStream>()
             .ok_or_else(|| DeviceError::Crashed("no state stream".to_owned()))?;
         // SAFETY: a live component and a stream this host owns for the call.
-        if unsafe { self.component.getState(pointer.as_ptr()) } != kResultOk {
-            return Err(DeviceError::Crashed(
-                "the plugin refused to write its state".to_owned(),
-            ));
-        }
+        let said = unsafe { self.component.getState(pointer.as_ptr()) };
         // ⚠ Read through the wrapper's own data — `ComWrapper` derefs to it.
         // `IBStream` has no "give me everything" call and this host owns the
         // object, so going round the interface here is the honest route.
-        let saved = stream.take();
-        if saved.len() > MAX_STATE_BYTES {
-            return Err(DeviceError::StateTooLarge { got: saved.len() });
-        }
-        Ok(saved)
+        saved_state(said, &stream)
     }
 
     fn load_state(&mut self, state: &[u8]) -> Result<(), DeviceError> {
@@ -3637,6 +3670,27 @@ mod tests {
         assert_eq!(read as usize, payload.len());
         assert_eq!(back, payload);
         assert_eq!(stream.take(), payload);
+    }
+
+    /// ⛔ Gemini's review (2026-12-01), B-26: a plugin that ignores the refusal and answers OK had
+    /// its cut-off state kept as its whole one.
+    #[test]
+    fn a_state_cut_off_at_the_limit_is_too_large_even_when_the_plugin_says_ok() {
+        let stream = MemoryStream::new(Vec::new());
+        let big = vec![0_u8; 1024];
+        let mut written = 0_i32;
+        for _ in 0..(MAX_STATE_BYTES / big.len() + 1) {
+            // SAFETY: a real local buffer and a real out-parameter.
+            unsafe {
+                let _ = stream.write(big.as_ptr() as *mut c_void, 1024, &mut written);
+            }
+        }
+        let said = saved_state(kResultOk, &stream);
+        assert!(
+            matches!(said, Err(DeviceError::StateTooLarge { .. })),
+            "a cut-off state came back as {:?}",
+            said.map(|bytes| bytes.len())
+        );
     }
 
     #[test]
