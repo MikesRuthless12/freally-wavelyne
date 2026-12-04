@@ -1,3 +1,40 @@
+## ▶▶▶ NEXT SESSION, FIRST — 2026-12-04 (from the Havoc Software session): the denylist private, the red checks, the open security findings
+
+The owner, 2026-12-04: *"as for MIDI Master, and the Wavelyne tasks, put those in their handoffs to do first"*; he opens this app's own terminal for them. The global rules' history audit and *NOTHING MOVES WHILE IDLE* still come first where they are not done. The fleet's part is in `Havoc Software\HANDOFF.md` › *HANDOFF 2026-12-04*.
+
+**What the Havoc Software session did here on 2026-12-03** (all pushed on `merge/m12-eq-dynamics`):
+- `eb3a3694`, **the Report dialog:** *Open a GitHub issue* (the public `freally-bugs`) and *Write it in Gmail* beside *Email it*, one subject (`[Freally Wavelyne] …`) for all three. A picture of the app's own window goes on the clipboard for the two web ones (`report_picture` in `main.rs`, `freally-window-picture` from MIDI Master's `shared-v34`, the one git source `deny.toml` admits). Every test crate has `use freally_window_picture as _;` because `unused_crate_dependencies` is denied.
+- `c4be7e8f`: **the old name's bent forms** (German "Oscillates", Polish "Oscillatea"/"Oscillateowi", "Two Oscillates") were still in 79 places of the app's and the docs site's words. Fixed, with the guard test `src/i18n/oldName.test.ts`; `CHANGELOG.md` re-keyed (`c56e06065b74` → `d505264ee794`).
+- `141f8881`: **Cloudflare's STUN server out** (`stun2.l.google.com` instead), `src/lib/room/stun.test.ts`.
+- `260ffe05` + `b6d1cc3f`: **S-9**, the macOS splash's double release, fixed (`setReleasedWhenClosed(false)`). ⚠ Not compiled for macOS on this PC: the hosted macOS run is its proof.
+- `1c93fb1a`: **S-11 in part**: the VST3 `ComponentHandler` is `Sync` (edits in a `Mutex` the render path only `try_lock`s, restart flags an `AtomicI32`).
+- `docs/bug-fixes.md` written from the history (`635b78d2`, refreshed `2cf5411a`).
+
+**Do, in this order** (every fix test-first, its commit telling what broke, why and how; then `fixes/harvest.py` and commit `docs/bug-fixes.md`):
+1. ⛔ **The clean-room denylist goes private, for good** (the owner, 2026-12-04: *"Keep that document in freally-private-docs and ensure that it never goes public, never ever"*). `data/clean-room-denylist.json` holds 631 other companies' product and brand names the gate refuses in the UI, a few of them a person's name used as a brand.
+   - Its home becomes `freally-private-docs\Freally Wavelyne\clean-room-denylist.json`, committed and pushed there.
+   - The gate reads it from there at check time (an environment variable or the sibling folder `..\freally-private-docs`). Where it is absent, as on a hosted run of a public repository, the gate says SKIPPED with why and never passes silently. It stays a local gate, run on the owner's PC.
+   - It leaves this repository's tree, taken out with a commit (a move, not a deletion: the private copy is made first). Before Wavelyne goes public it must be gone from the **history** too: the fresh public history, or a rewrite with a backup bundle first. The owner's permission for that rewrite is the open-source rule's.
+   - A test pins it: no tracked file in this repository holds the list.
+2. **The red checks found on 2026-12-03, there before that day's work:**
+   - `updater_signature`'s two tests (a fixture key, lost in November?);
+   - the docs-site check: 81 problems that stop `site:build` (79 English sentences re-worded by the rename without re-keying, zh-CN gaps, a `.recovered-partial`);
+   - `tsc` in `TrackHeader.tsx` (another session's unsaved edit then; see whose it is before touching it);
+   - `the_unsafe_registry_is_complete` (an untracked worktree's file).
+3. **The open security findings** (Gemini's review of 2026-12-01; the verdicts are in `freally-private-docs\Havoc Software\reviews\gemini-2026-12-01\verdicts.json`, the findings in `review-wavelyne.md` there):
+   - **S-8's rest:** `export.folder` settable only through the picker (Rust-owned): a change to the Settings page's flow.
+   - **S-11's rest:** `MemoryStream`, `ParameterQueue`/`ParameterChanges` and `EventList` inside one process call. A lock there is an audio-thread question.
+   - **S-13:** take the current directory out of the DLL search in the host process (`SetDefaultDllDirectories`). Test it with real plugins, since a plugin may lean on the old search.
+   - **S-16's rest:** `Roster` not relayable, an addressed `Hello`'s sender, no hand-back to `via`, and `relay.ts`'s mirror.
+   - **S-17's rest:** the slow read of long replies (a least-throughput rule).
+   - **S-22:** caps on tracks, clips, markers, sources and a manifest's size before parsing. The limits are this session's product choice.
+   - **S-9:** read the hosted macOS run.
+4. **Gemini's bug and speed findings:** 27 bugs (3 critical) and 10 speed findings rated critical or high have **no verdict recorded** in `verdicts.json`. Check `git log` first (some may be fixed already: B-4 STUN, B-10 the macOS splash), then give each a verdict and fix the agreed ones: critical first (B-1 `answerFor()` waiting for the data channel; B-2 blocking `stdin` reads starving the editor's message pump; B-3 `PlayRing::pop`'s ordering).
+
+Then the work already below (the intro's hold, TASK-723A, TASK-1201, TASK-1212, #52, and the roadmap).
+
+---
+
 ## ▶▶▶ NEXT SESSION, FIRST — 2026-12-01 (from the Havoc Software session)
 
 Read **`Havoc Software\HANDOFF.md` › *HANDOFF 2026-12-01*** first: the fleet-wide part (the intros, free forever, what was published and pushed). This app's part:
