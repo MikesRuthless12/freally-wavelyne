@@ -108,6 +108,56 @@ export function containerSkip(gate, env) {
 }
 
 /**
+ * ⛔⛔ **THE SIDE LANE: LIGHT GATES RUN BESIDE THE MAIN ONE** (the owner, 2026-11-22: CI to the
+ * fullest). A gate marked `side: true` (a checker that reads files, never a build) runs beside the
+ * gate in the main lane, its output held and printed whole when it ends, so the run is shorter by
+ * the checkers' time and no two gates' lines interleave. ⚠ Rebuilt on 2026-12-04 from its tests:
+ * the 2026-11-26 recovery kept the tests and `launchAsync`, and lost this half.
+ *
+ * How many run aside at once: two on Windows, one in `ci:linux`'s 7 GB container, or what
+ * `WAVELYNE_CI_SIDE_LANES` asks (`0` turns the side lane off; anything not a number is ignored).
+ *
+ * @param {NodeJS.ProcessEnv} env
+ * @returns {number}
+ */
+export function sideLanesFrom(env) {
+  const asked = env.WAVELYNE_CI_SIDE_LANES;
+  if (asked !== undefined && /^\d+$/.test(asked)) return Number(asked);
+  return legOf(env) === IN_THE_CONTAINER ? 1 : 2;
+}
+
+/**
+ * ⛔ **Whether a gate runs in the side lane.** Only one marked `side: true`; and ⚠ in the
+ * container, never one marked `heavy: true` (ESLint, the type check): the container's 7 GB holds
+ * the Rust build or one of those, not both.
+ *
+ * @param {{ side?: boolean, heavy?: boolean }} gate
+ * @param {NodeJS.ProcessEnv} env
+ * @returns {boolean}
+ */
+export function asideFor(gate, env) {
+  if (gate.side !== true) return false;
+  return !(gate.heavy === true && legOf(env) === IN_THE_CONTAINER);
+}
+
+/**
+ * ⛔ **Whether a gate waits for the side lane to empty before it starts**: one that reads a clock
+ * (a bench would time its neighbours), says it wants the machine to itself (`quiet: true`, the
+ * cargo tests), needs another gate's output, or opens a browser.
+ *
+ * @param {{ quiet?: boolean, clock?: boolean, playwright?: boolean, needs?: readonly string[] }} gate
+ * @returns {boolean}
+ */
+export function quietFor(gate) {
+  return (
+    gate.quiet === true ||
+    gate.clock === true ||
+    gate.playwright === true ||
+    (gate.needs?.length ?? 0) > 0
+  );
+}
+
+/**
  * ⛔⛔ **A SELECTION RUNS WHAT ITS GATES NEED, AND SAYS WHAT IT ADDED.**
  *
  * ▶ Review, 2026-09-24 (CRH11). `--only=e2e` ran Playwright against whatever

@@ -40,11 +40,14 @@ import {
   DENY_ON_WINDOWS,
   PLAYWRIGHT_GATES,
   PLAYWRIGHT_JSON,
+  asideFor,
   containerSkip,
   flakyFrom,
   onlyFrom,
   playwrightOn,
+  quietFor,
   selectGates,
+  sideLanesFrom,
 } from './lib/ci-plan.mjs';
 import {
   countsOf,
@@ -58,7 +61,7 @@ import {
 import { clockLaunch } from './lib/clock-cores.mjs';
 import { ROOT } from './lib/files.mjs';
 import { denylistAbsent } from './lib/private-docs.mjs';
-import { launch } from './lib/spawn.mjs';
+import { launch, launchAsync } from './lib/spawn.mjs';
 import { readVersions } from './lib/version.mjs';
 
 const argv = process.argv.slice(2);
@@ -200,19 +203,41 @@ const GATES = [
   // workspace's targets on one command line, past Windows' 32 767 characters (os error 206).
   {
     id: 'fmt',
+    side: true,
     title: 'cargo fmt',
     command: 'node',
     args: ['scripts/cargo-fmt-check.mjs'],
   },
-  { id: 'typecheck', title: 'TypeScript', command: 'npm', args: ['run', '--silent', 'typecheck'] },
+  {
+    id: 'typecheck',
+    side: true,
+    heavy: true,
+    title: 'TypeScript',
+    command: 'npm',
+    args: ['run', '--silent', 'typecheck'],
+  },
   // ⚠ `npm run lint` names its own heap (`--max-old-space-size=5120`). Node sizes its default
   // from the memory it sees: 4 GiB on the owner's PC, about 2 GiB in ci:linux's 7 GB container,
   // and the typed lint of the merged M12–M14 tree peaks at about 4.3 GB, so the container's
   // ESLint died out of memory (2026-11-15) while Windows' passed.
-  { id: 'lint', title: 'ESLint', command: 'npm', args: ['run', '--silent', 'lint'] },
-  { id: 'format', title: 'Prettier', command: 'npm', args: ['run', '--silent', 'format:check'] },
+  {
+    id: 'lint',
+    side: true,
+    heavy: true,
+    title: 'ESLint',
+    command: 'npm',
+    args: ['run', '--silent', 'lint'],
+  },
+  {
+    id: 'format',
+    side: true,
+    title: 'Prettier',
+    command: 'npm',
+    args: ['run', '--silent', 'format:check'],
+  },
   {
     id: 'names',
+    side: true,
     title: 'Product names',
     command: 'node',
     args: ['scripts/check-product-names.mjs'],
@@ -223,12 +248,14 @@ const GATES = [
   // they may say, and a planning file outside `docs/` is public too.
   {
     id: 'private-docs',
+    side: true,
     title: 'No private document is public',
     command: 'node',
     args: ['scripts/check-no-private-docs.mjs'],
   },
   {
     id: 'commands',
+    side: true,
     title: 'Every command is reachable',
     command: 'node',
     args: ['scripts/check-commands.mjs'],
@@ -237,6 +264,7 @@ const GATES = [
   // drive, held in its shape until Phase MR adds "every feature has its spec".
   {
     id: 'app-coverage',
+    side: true,
     title: 'Every feature is in coverage.json',
     command: 'node',
     args: ['scripts/check-app-coverage.mjs'],
@@ -246,6 +274,7 @@ const GATES = [
   // run: the closing phase's features built and its libraries at their counts, or red.
   {
     id: 'flagship-register',
+    side: true,
     title: 'The flagship register is counted',
     command: 'node',
     args: ['scripts/check-flagship-register.mjs', '--closeout'],
@@ -256,6 +285,7 @@ const GATES = [
   // preset's name are the Rust half, `the_clean_room.rs`, which the cargo gates run.
   {
     id: 'clean-room',
+    side: true,
     title: 'Nobody else’s name ships',
     command: 'node',
     args: ['scripts/check-clean-room.mjs'],
@@ -265,30 +295,35 @@ const GATES = [
   // for no file but `listen.json`, and the lessons' page opens no microphone.
   {
     id: 'listen-private',
+    side: true,
     title: 'Listening saves no audio',
     command: 'node',
     args: ['scripts/check-listen-private.mjs'],
   },
   {
     id: 'relay-kinds',
+    side: true,
     title: 'The wire verbs match across the seam',
     command: 'node',
     args: ['scripts/check-relay-kinds.mjs'],
   },
   {
     id: 'denylist',
+    side: true,
     title: 'No AI · no telemetry · no HTTP',
     command: 'node',
     args: ['scripts/check-denylist.mjs'],
   },
   {
     id: 'licences',
+    side: true,
     title: 'Licences + credits drift',
     command: 'node',
     args: ['scripts/check-licences.mjs', '--check'],
   },
   {
     id: 'hardware-art',
+    side: true,
     title: "The hardware set is the playbook's",
     command: 'node',
     args: ['scripts/sync-fader-art.mjs', '--check'],
@@ -296,12 +331,14 @@ const GATES = [
   // ⛔ TASK-865: the VU meter, rendered once in the playbook's Blender scene.
   {
     id: 'meter-art',
+    side: true,
     title: "The meters are the playbook's",
     command: 'node',
     args: ['scripts/sync-meter-art.mjs', '--check'],
   },
   {
     id: 'ui-kit',
+    side: true,
     title: 'The Freally UI kit is synced, never edited',
     command: 'node',
     args: ['scripts/check-ui-kit.mjs'],
@@ -310,6 +347,7 @@ const GATES = [
   // synced byte for byte from `Freally Bugs/cursor-kit` (TASK-339).
   {
     id: 'cursor-kit',
+    side: true,
     title: 'The Freally cursor kit is synced, never edited',
     command: 'node',
     args: ['scripts/check-cursor-kit.mjs'],
@@ -318,6 +356,7 @@ const GATES = [
   // byte for byte from `Freally Bugs/plot-kit` (THE FLEET DISPLAY, TASK-679I).
   {
     id: 'plot-kit',
+    side: true,
     title: 'The Freally plot kit is synced, never edited',
     command: 'node',
     args: ['scripts/check-plot-kit.mjs'],
@@ -326,6 +365,7 @@ const GATES = [
   // and this app's scene, synced byte for byte from `Freally Bugs/intro-kit`.
   {
     id: 'intro-kit',
+    side: true,
     title: 'The Freally intro kit is synced, never edited',
     command: 'node',
     args: ['scripts/check-intro-kit.mjs'],
@@ -334,12 +374,14 @@ const GATES = [
   // byte for byte from `Freally Bugs/eula-kit` (TASK-679N).
   {
     id: 'eula-kit',
+    side: true,
     title: 'The Freally EULA kit is synced, never edited',
     command: 'node',
     args: ['scripts/check-eula-kit.mjs'],
   },
   {
     id: 'ui-sfx',
+    side: true,
     title: "The interface sounds are the playbook's",
     command: 'node',
     args: ['scripts/sync-ui-sfx.mjs', '--check'],
@@ -350,6 +392,7 @@ const GATES = [
   // the stage is release:local's.
   {
     id: 'bundled-pins',
+    side: true,
     title: 'The bundled plugins are pinned by tag and hash',
     command: 'node',
     args: ['scripts/check-bundled-pins.mjs'],
@@ -364,6 +407,11 @@ const GATES = [
   {
     id: 'cargo-test',
     title: 'cargo test',
+    // ⛔ Its build and its tests read the staged sandbox and the baked one-shots: a selection
+    // of it alone runs those first (676's ci:linux re-run, 2026-11-22). ⚠ And it has the machine
+    // to itself: nothing runs in the side lane while it does (its tests time themselves).
+    needs: ['hostproc', 'oneshots'],
+    quiet: true,
     command: 'node',
     args: ['scripts/cargo-test-parallel.mjs'],
     // ⛔⛔ **THE SAME TESTS, RUN CONCURRENTLY — NOT A SUBSET.**
@@ -422,6 +470,9 @@ const GATES = [
   {
     id: 'bindings',
     title: 'ts-rs bindings drift',
+    // ⛔ The export builds the app, which bundles the staged sandbox: `--only=bindings` failed in
+    // the container without it (2026-11-23 21:18).
+    needs: ['hostproc'],
     command: 'node',
     args: ['scripts/check-bindings.mjs'],
     // ⛔ The script runs the ts-rs export AND asks git whether anything
@@ -436,6 +487,7 @@ const GATES = [
   },
   {
     id: 'licence',
+    side: true,
     title: 'installer licence shape',
     command: 'node',
     args: ['scripts/check-licence.mjs'],
@@ -484,6 +536,7 @@ const GATES = [
     // pills, free today and may be sold; the ladder agreeing with CHANGELOG.md
     // in both directions; every screenshot described and every description used.
     id: 'docs-site',
+    side: true,
     title: 'The docs site',
     command: 'node',
     args: ['scripts/check-docs-site.mjs'],
@@ -728,6 +781,73 @@ function finish(result) {
   process.stdout.write(`\n${gateLine(result)}\n`);
 }
 
+/**
+ * ⛔ **One gate, run.** In the main lane its output goes to the console as it comes; in the side
+ * lane (`aside`, see `sideLanesFrom` in `scripts/lib/ci-plan.mjs`) it is held, and printed whole,
+ * under its own start line, when the gate ends, so two gates' lines never interleave.
+ *
+ * @returns {Promise<object>} the gate's result, for {@link finish}
+ */
+async function runGate(gate, aside) {
+  if (!aside) process.stdout.write(`\n${startLine(gate.title)}\n`);
+  // ⚠ A report left by an earlier run must never be read as this one's.
+  // Playwright empties `test-results/` when it starts, but not if it dies
+  // before starting — so the file is removed here, first.
+  const report = join(ROOT, PLAYWRIGHT_JSON);
+  if (gate.playwright === true) rmSync(report, { force: true });
+  const started = process.hrtime.bigint();
+  const launched =
+    gate.clock === true
+      ? clockLaunch(gate.command, gate.args)
+      : { command: gate.command, args: gate.args };
+  const run = await launchAsync(launched.command, launched.args, {
+    cwd: ROOT,
+    // ⚠ `gate.env` is a per-gate addition, not a replacement: `CI=true` and the
+    // rest of the environment still apply. It exists for the documentation
+    // screenshots, which are the same command in two modes — one writes files
+    // into the repository and one compares. A gate that ran the writing mode
+    // would make `ci:local` mutate the tree it is checking.
+    env: { ...ENVIRONMENT, ...(gate.env ?? {}) },
+    capture: aside,
+  });
+  if (aside) process.stdout.write(`\n${startLine(gate.title)}\n${run.output}`);
+  const seconds = Number(process.hrtime.bigint() - started) / 1e9;
+  // ⛔⛔ **WHAT A GREEN PLAYWRIGHT RUN WAS HIDING — CRH12.** Under `CI` a test
+  // that fails and passes its retry counts as passed. `flakyFrom` answers
+  // `undefined`, never 0, when the report is missing — and that is said too.
+  const flaky =
+    gate.playwright === true
+      ? flakyFrom(existsSync(report) ? readFileSync(report, 'utf8') : undefined)
+      : undefined;
+  const notes = [
+    ...(run.status === 0 ? [] : [`exit ${run.status ?? 'signal'}`]),
+    ...(gate.playwright === true && flaky === undefined
+      ? [`flaky count unknown — no ${PLAYWRIGHT_JSON}`]
+      : []),
+    ...(flaky !== undefined && flaky > 0 ? [`(${flaky} flaky)`] : []),
+  ];
+  return {
+    ...gate,
+    state: run.status === 0 ? 'passed' : 'failed',
+    seconds,
+    ...(gate.playwright === true ? { flaky } : {}),
+    ...(notes.length === 0 ? {} : { note: notes.join('  ') }),
+  };
+}
+
+/**
+ * ⛔⛔ **THE SIDE LANE** (the owner, 2026-11-22: CI to the fullest; rebuilt 2026-12-04 after the
+ * recovery lost it). A gate marked `side: true` runs beside the main lane, up to `SIDE_LANES` at
+ * once; a gate that reads a clock, wants the machine to itself, needs another or opens a browser
+ * waits for the side lane to empty first (`quietFor`). Every gate's line is still printed the
+ * moment it finishes, whichever lane it ran in.
+ */
+const SIDE_LANES = sideLanesFrom(process.env);
+const inTheSideLane = new Set();
+process.stdout.write(
+  `side lane: ${SIDE_LANES === 0 ? 'off' : `${SIDE_LANES} beside the main lane`}\n`,
+);
+
 for (const gate of plan.selected) {
   const away = containerSkip(gate, process.env);
   if (away !== undefined) {
@@ -758,50 +878,19 @@ for (const gate of plan.selected) {
     continue;
   }
 
-  process.stdout.write(`\n${startLine(gate.title)}\n`);
-  // ⚠ A report left by an earlier run must never be read as this one's.
-  // Playwright empties `test-results/` when it starts, but not if it dies
-  // before starting — so the file is removed here, first.
-  const report = join(ROOT, PLAYWRIGHT_JSON);
-  if (gate.playwright === true) rmSync(report, { force: true });
-  const started = process.hrtime.bigint();
-  const launched =
-    gate.clock === true
-      ? clockLaunch(gate.command, gate.args)
-      : { command: gate.command, args: gate.args };
-  const run = launch(launched.command, launched.args, {
-    cwd: ROOT,
-    // ⚠ `gate.env` is a per-gate addition, not a replacement: `CI=true` and the
-    // rest of the environment still apply. It exists for the documentation
-    // screenshots, which are the same command in two modes — one writes files
-    // into the repository and one compares. A gate that ran the writing mode
-    // would make `ci:local` mutate the tree it is checking.
-    env: { ...ENVIRONMENT, ...(gate.env ?? {}) },
-    stdio: 'inherit',
-  });
-  const seconds = Number(process.hrtime.bigint() - started) / 1e9;
-  // ⛔⛔ **WHAT A GREEN PLAYWRIGHT RUN WAS HIDING — CRH12.** Under `CI` a test
-  // that fails and passes its retry counts as passed. `flakyFrom` answers
-  // `undefined`, never 0, when the report is missing — and that is said too.
-  const flaky =
-    gate.playwright === true
-      ? flakyFrom(existsSync(report) ? readFileSync(report, 'utf8') : undefined)
-      : undefined;
-  const notes = [
-    ...(run.status === 0 ? [] : [`exit ${run.status ?? 'signal'}`]),
-    ...(gate.playwright === true && flaky === undefined
-      ? [`flaky count unknown — no ${PLAYWRIGHT_JSON}`]
-      : []),
-    ...(flaky !== undefined && flaky > 0 ? [`(${flaky} flaky)`] : []),
-  ];
-  finish({
-    ...gate,
-    state: run.status === 0 ? 'passed' : 'failed',
-    seconds,
-    ...(gate.playwright === true ? { flaky } : {}),
-    ...(notes.length === 0 ? {} : { note: notes.join('  ') }),
-  });
+  if (SIDE_LANES > 0 && asideFor(gate, process.env)) {
+    while (inTheSideLane.size >= SIDE_LANES) await Promise.race(inTheSideLane);
+    const job = runGate(gate, true).then((result) => {
+      finish(result);
+      inTheSideLane.delete(job);
+    });
+    inTheSideLane.add(job);
+    continue;
+  }
+  if (quietFor(gate)) await Promise.all(inTheSideLane);
+  finish(await runGate(gate, false));
 }
+await Promise.all(inTheSideLane);
 
 // ── The summary table ───────────────────────────────────────────────────────
 
