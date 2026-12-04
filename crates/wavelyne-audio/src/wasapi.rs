@@ -294,6 +294,10 @@ mod windows_impl {
         /// is waiting on the handle and `LowLatencyStream::drop` closes it after
         /// the join. Exactly one owner either way.
         closes_the_event: bool,
+        /// ⛔ Gemini's review, B-5: **whether it was opened exclusively**, which decides how much
+        /// a wake-up renders ([`frames_to_fill`]) and that the buffer is filled once before
+        /// `Start`.
+        exclusive: bool,
     }
 
     // ⛔⛔ **AN `Owned` THAT IS NEVER STARTED STILL CLOSES ITS HANDLE.**
@@ -425,6 +429,10 @@ mod windows_impl {
         let waker = owned.event;
         owned.closes_the_event = false;
         let for_thread = Arc::clone(&stop);
+        // ⛔ Gemini's review, B-6: **a render thread that could not start is a lost device**, said
+        // as one: `lost` is shared with the thread, and whichever side ends first takes it.
+        let lost = Arc::new(std::sync::Mutex::new(Some(lost)));
+        let lost_if_unstarted = Arc::clone(&lost);
 
         let thread = std::thread::Builder::new()
             .name("wavelyne-wasapi-render".to_owned())
@@ -462,7 +470,10 @@ mod windows_impl {
                 // ⛔⛔ **EVERY ABNORMAL EXIT SAYS SO.** `lost` fires unless the
                 // loop ended because `stop` was set — an ordinary `drop`. ⚠ It is
                 // taken by value so it can only fire once.
-                let mut lost = Some(lost);
+                let mut lost = lost
+                    .lock()
+                    .unwrap_or_else(std::sync::PoisonError::into_inner)
+                    .take();
                 let tell = |lost: &mut Option<DeviceLost>| {
                     if let Some(say) = lost.take() {
                         say();
@@ -470,6 +481,19 @@ mod windows_impl {
                 };
 
                 unsafe {
+                    // ⛔ B-5: an exclusive stream's buffer is filled once, with silence, before
+                    // `Start` (the documented order; the engine plays it while the first wake-up
+                    // renders the next).
+                    if owned.exclusive {
+                        if let Ok(into) = owned.render.GetBuffer(owned.buffer_frames) {
+                            core::ptr::write_bytes(
+                                into.cast::<f32>(),
+                                0,
+                                owned.buffer_frames as usize * owned.channels as usize,
+                            );
+                            let _ = owned.render.ReleaseBuffer(owned.buffer_frames, 0);
+                        }
+                    }
                     if owned.client.Start().is_err() {
                         tell(&mut lost);
                         return;
@@ -493,11 +517,17 @@ mod windows_impl {
                     // larger than the period, and rendering a period's worth
                     // into a buffer with more room leaves a gap that plays as
                     // whatever was there before.
-                    let Ok(padding) = (unsafe { owned.client.GetCurrentPadding() }) else {
-                        tell(&mut lost);
-                        break;
+                    // ⛔ B-5: an exclusive stream asks no padding; it fills its whole buffer.
+                    let padding = if owned.exclusive {
+                        0
+                    } else {
+                        let Ok(padding) = (unsafe { owned.client.GetCurrentPadding() }) else {
+                            tell(&mut lost);
+                            break;
+                        };
+                        padding
                     };
-                    let wanted = owned.buffer_frames.saturating_sub(padding);
+                    let wanted = frames_to_fill(owned.exclusive, owned.buffer_frames, padding);
                     if wanted == 0 {
                         continue;
                     }
@@ -536,6 +566,15 @@ mod windows_impl {
                 }
             })
             .ok();
+        if thread.is_none() {
+            let unstarted = lost_if_unstarted
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .take();
+            if let Some(say) = unstarted {
+                say();
+            }
+        }
 
         LowLatencyStream {
             stop,
@@ -711,6 +750,7 @@ mod windows_impl {
             rate,
             // ⚠ Nothing is rendering yet, so this owns the handle.
             closes_the_event: true,
+            exclusive: false,
         })
     }
 
@@ -806,9 +846,18 @@ mod windows_impl {
         // ⛔ **Auto-reset, unsignalled**, which is what an event-driven stream
         // wants: the engine sets it, we wake once, it clears.
         let event = CreateEventW(None, false, false, None)?;
-        client.SetEventHandle(event)?;
-
-        let buffer_frames = client.GetBufferSize()?;
+        // ⛔ Gemini's review, B-6: a client that refuses the handle or its size leaves the handle
+        // to nobody; it is closed here rather than leaked once per refused open.
+        let buffer_frames = match client
+            .SetEventHandle(event)
+            .and_then(|()| client.GetBufferSize())
+        {
+            Ok(frames) => frames,
+            Err(error) => {
+                let _ = CloseHandle(event);
+                return Err(error.into());
+            }
+        };
 
         Ok((period, buffer_frames, SendHandle(event)))
     }
@@ -885,6 +934,7 @@ mod windows_impl {
             period,
             rate,
             closes_the_event: true,
+            exclusive: true,
         })
     }
 
@@ -994,8 +1044,17 @@ mod windows_impl {
         rate: u32,
     ) -> Result<(IAudioClient3, u32, u32, SendHandle), LowLatencyError> {
         let event = CreateEventW(None, false, false, None)?;
-        client.SetEventHandle(event)?;
-        let buffer_frames = client.GetBufferSize()?;
+        // ⛔ B-6: as in the shared path, a refusal here closes the handle it would have owned.
+        let buffer_frames = match client
+            .SetEventHandle(event)
+            .and_then(|()| client.GetBufferSize())
+        {
+            Ok(frames) => frames,
+            Err(error) => {
+                let _ = CloseHandle(event);
+                return Err(error.into());
+            }
+        };
         let _ = period_100ns;
         // ⚠ **The period is read back as FRAMES from the buffer**, not converted
         // from the duration that was asked for: in event-driven exclusive mode
@@ -1005,6 +1064,20 @@ mod windows_impl {
         // stream is running at.
         let _ = rate;
         Ok((client, buffer_frames, buffer_frames, SendHandle(event)))
+    }
+
+    /// ⛔ **How many frames one wake-up renders.**
+    ///
+    /// ⛔ Gemini's review, B-5: **an exclusive, event-driven stream fills its whole buffer** at
+    /// every wake-up (anything else is `AUDCLNT_E_BUFFER_SIZE_ERROR`); a shared one fills what
+    /// the engine has free, `buffer - padding`.
+    #[must_use]
+    pub fn frames_to_fill(exclusive: bool, buffer_frames: u32, padding: u32) -> u32 {
+        if exclusive {
+            buffer_frames
+        } else {
+            buffer_frames.saturating_sub(padding)
+        }
     }
 
     /// ⛔ **A refused buffer size, back as a duration** — the documented
@@ -1143,7 +1216,18 @@ mod windows_impl {
 
     #[cfg(test)]
     mod exclusive_tests {
-        use super::aligned_period;
+        use super::{aligned_period, frames_to_fill};
+
+        /// ⛔ Gemini's review (2026-12-01), B-5: an exclusive, event-driven stream is handed the
+        /// whole buffer at every wake-up; asking `GetBuffer` for any other size fails
+        /// (`AUDCLNT_E_BUFFER_SIZE_ERROR`), and the shared path's `buffer - padding` did.
+        #[test]
+        fn an_exclusive_stream_fills_its_whole_buffer_and_a_shared_one_what_is_free() {
+            assert_eq!(frames_to_fill(true, 480, 240), 480);
+            assert_eq!(frames_to_fill(true, 480, 0), 480);
+            assert_eq!(frames_to_fill(false, 480, 240), 240);
+            assert_eq!(frames_to_fill(false, 480, 600), 0);
+        }
 
         /// ⛔⛔ **THE RE-ALIGNMENT ARITHMETIC, WHICH IS THE WHOLE RETRY.**
         ///
