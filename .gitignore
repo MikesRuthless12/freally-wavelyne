@@ -24,6 +24,9 @@
 # It lives in `freally-private-docs\Freally Wavelyne\` and is read from there at check time
 # (`scripts/lib/private-docs.mjs`); `scripts/lib/private-docs.test.mjs` fails if a tracked file holds it.
 /data/clean-room-denylist*
+# ⚠ A copy only partly recovered after the 2026-11-26 loss, kept beside its file (the global rule:
+# a recovered copy never overwrites). Not part of the docs site, so never served by it.
+/docs/**/*.recovered-partial
 /docs/gtm.md
 /docs/daw-matrix.md
 /docs/competitor-*.md

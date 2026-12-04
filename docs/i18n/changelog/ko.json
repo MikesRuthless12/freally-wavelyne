@@ -1180,5 +1180,9 @@
   "changelog.c14badf75253": "**각 노트 고유의 표현이 플러그인에 전달됩니다.** 노트 자체의 프레셔와 음색(피아노 롤의 노트별 Mod Y와 Mod X), 노트 자체의 벤드, 그리고 스텝의 미세 음정과 팬이 그 노트 하나에만, 호스팅된 CLAP 플러그인에는 노트 익스프레션으로, VST 3에는 노트 익스프레션 이벤트로(프레셔는 폴리포닉 프레셔로) 전달됩니다. 아무것도 받지 않는 플러그인은 전과 같은 것을 듣고, MIDI만 읽는 CLAP은 노트의 프레셔를 폴리포닉 애프터터치로 받습니다.",
   "changelog.0f032151ad10": "**네덜란드어, 아랍어, 우크라이나어, 러시아어의 장치 레이블**을 각 컨트롤이 실제로 하는 일과 대조해 읽고, 직역이었던 곳이나 두 컨트롤이 한 단어를 함께 쓰던 곳을 다시 썼습니다.",
   "changelog.f016cddec88d": "**시작하기 스크린샷**이 새 레이아웃을 보여 줍니다.",
-  "changelog.32e5a43f5672": "**MixSir에는 작업대에 영향을 주는 경로가 하나 있습니다**: 휴대폰의 생성입니다. 다른 모든 경로처럼 페어링의 토큰이 필요하며, MIDI Master에 통로가 없는 동안에는 존재하지 않는 경로처럼 거부됩니다."
+  "changelog.32e5a43f5672": "**MixSir에는 작업대에 영향을 주는 경로가 하나 있습니다**: 휴대폰의 생성입니다. 다른 모든 경로처럼 페어링의 토큰이 필요하며, MIDI Master에 통로가 없는 동안에는 존재하지 않는 경로처럼 거부됩니다.",
+  "changelog.69c6a54708de": "[Unreleased]",
+  "changelog.f72bdc2f6524": "**모든 기본 장치의 이름이 `Wavelyne <what it is>`가 되었습니다.** EQ는 `Wavelyne EQ`, 컴프레서는 `Wavelyne Compressor`, 아르페지에이터는 `Wavelyne Arpeggiator`, 리버브는 `Wavelyne Reverb`입니다. 아직 예전 이름(`Precision EQ`, `Studio Compressor`, `Step Arpeggiator`, `Hall Reverb` 등)을 쓰던 일흔일곱 개 모두가 이제 최신 장치와 같은 방식으로 표시됩니다. 이름은 모든 언어에서 같습니다.",
+  "changelog.f0fc680eb700": "**이름 변경 전에 저장한 프로젝트, 체인 프리셋, 레시피 줄도 그대로 열립니다.** 각 장치의 저장 ID는 이름과 함께 바뀌었고, 예전 ID는 모두 설정, 오토메이션, 체인 내 위치와 함께 원래 그 장치로 읽힙니다. 저장하면 새 ID가 기록됩니다.",
+  "changelog.cd1cd0990391": "이름이 표시되고 회색으로 보이는 여섯 장치는 새 이름 아래에서도 그 이유를 유지합니다: `Wavelyne Frequency Carve`, `Wavelyne Reverse Reverb`, `Wavelyne Chain Morph`는 다른 트랙이나 다른 체인이 어떻게 들리는지 들어야 하고, `Wavelyne Track Replay`는 이 트랙 자체의 녹음된 출력이 필요하며, `Wavelyne Folder Kit`는 프로듀서의 샘플 라이브러리가 필요한데 이는 파일 탐색기의 몫입니다. `Wavelyne Hardware`는 MIDI 포트를 통해 외부 하드웨어를 연주하는데, Wavelyne에는 아직 MIDI 포트가 없습니다."
 }
