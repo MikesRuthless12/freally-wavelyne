@@ -6727,7 +6727,7 @@ fn session_rewind(
             held.author(),
             held.name().to_owned(),
             held.created_at(),
-            held.log().up_to(lamport).to_vec(),
+            held.log().up_to(lamport),
         )
     })?;
 

@@ -292,11 +292,20 @@ impl OperationLog {
         }
     }
 
-    /// Everything up to and including a stamp — what Session Rewind scrubs to.
+    /// Everything up to and including a stamp — what Session Rewind scrubs to — in the order it
+    /// was applied.
+    ///
+    /// ⛔ Gemini's review, B-15: **a filter, never a binary search.** The log is in arrival order,
+    /// and in a room a peer's operation made at the same time as one here can carry a lower stamp
+    /// than the last one here, so the stamps are not sorted and a search cut the log in the wrong
+    /// place.
     #[must_use]
-    pub fn up_to(&self, lamport: u64) -> &[Operation] {
-        let end = self.operations.partition_point(|op| op.lamport <= lamport);
-        &self.operations[..end]
+    pub fn up_to(&self, lamport: u64) -> Vec<Operation> {
+        self.operations
+            .iter()
+            .filter(|op| op.lamport <= lamport)
+            .cloned()
+            .collect()
     }
 }
 
@@ -561,5 +570,22 @@ mod tests {
         assert_eq!(log.up_to(3).len(), 3);
         assert_eq!(log.up_to(0).len(), 0);
         assert_eq!(log.up_to(99).len(), 5);
+    }
+
+    /// ⛔ Gemini's review (2026-12-01), B-15: a room's log is in arrival order, and a peer's
+    /// operation made at the same time as one here can carry a lower stamp than the last one
+    /// here. A binary search assumed the stamps were sorted, and cut the log in the wrong place.
+    #[test]
+    fn scrubbing_takes_a_peer_operation_that_arrived_after_a_later_stamp() {
+        let (me, them) = (AuthorId::new(), AuthorId::new());
+        let track = TrackId::new();
+        let mut log = OperationLog::new(me);
+        for (author, stamp) in [(me, 1), (me, 2), (me, 5), (them, 3), (them, 4)] {
+            log.append(fader(author, stamp, track, 0.0, -1.0));
+        }
+        let stamps = |upto: u64| log.up_to(upto).iter().map(|op| op.lamport).collect::<Vec<_>>();
+        assert_eq!(stamps(3), vec![1, 2, 3], "Session Rewind to 3 dropped or took the wrong ones");
+        assert_eq!(stamps(4), vec![1, 2, 3, 4]);
+        assert_eq!(stamps(5), vec![1, 2, 5, 3, 4], "every operation, in the order it was applied");
     }
 }
