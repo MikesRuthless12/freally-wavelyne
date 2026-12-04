@@ -263,6 +263,9 @@ describe.each(DEVICES)('⛔ %s’s face', (device) => {
     }
   });
 
+  // ⚠ A heavy render: its own time limit, as `321bb541` gave the two heavy tests on 2026-11-23
+  // (lost in the 2026-11-26 recovery), so a machine busy with a CI run beside it does not fail
+  // it on the default 5 s.
   it('⛔ reaches every control the device has, by tab, kind and unit', () => {
     face(device);
     const reached = new Set<string>();
@@ -273,7 +276,7 @@ describe.each(DEVICES)('⛔ %s’s face', (device) => {
     // ⚠ A time's Sync is drawn while it is synced; its switch (`param-time-sync`) is the way to it.
     const missing = ids.filter((id) => !reached.has(id) && !(device === 'delay' && id === 'sync'));
     expect(missing, 'controls no tab, kind or unit shows').toEqual([]);
-  });
+  }, 30_000);
 
   it('⛔ a main knob turned reaches the device through the one door', () => {
     const onParam = vi.fn();

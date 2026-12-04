@@ -100,6 +100,9 @@ describe('the device rack, laid out (TASK-437I)', () => {
     expect(container.querySelectorAll('.wavelyne-hard-button')).toHaveLength(0);
   });
 
+  // ⚠ A heavy render: its own time limit, as `321bb541` gave the two heavy tests on 2026-11-23
+  // (lost in the 2026-11-26 recovery), so a machine busy with a CI run beside it does not fail
+  // it on the default 5 s.
   it('⛔ puts the chain’s Save and Recall in the header as named icons', () => {
     show([card('a')]);
     render(<DeviceRack />);
@@ -115,7 +118,7 @@ describe('the device rack, laid out (TASK-437I)', () => {
     expect(save).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByTestId('chain-preset-save')).toHaveClass('wavelyne-kit-cap');
     expect(screen.getByTestId('chain-preset-save')).toHaveAccessibleName('Save');
-  });
+  }, 30_000);
 
   it('⛔ draws Group as an icon once two are ticked, and Collapse as an icon toggle', () => {
     show([card('a'), card('b')]);
