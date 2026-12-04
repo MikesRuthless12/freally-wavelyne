@@ -944,6 +944,31 @@ impl IEventListTrait for EventList {
 // The module: a `.vst3` on disk
 // ─────────────────────────────────────────────────────────────────────────────
 
+/// ⛔⛔ **A plugin's DLLs are never looked for in the working directory** (Gemini's review, S-13).
+///
+/// The sandbox runs this process with `%TEMP%` as its working directory, and Windows' default
+/// DLL search order looks there for a plugin's dependent DLLs: anything able to write a DLL into
+/// the user's `%TEMP%` could have it loaded into a plugin's process. `SetDllDirectoryW("")` takes
+/// the working directory out of the search and changes nothing else, so a plugin that leans on
+/// `PATH` or the system folders still finds what it found. `wavelyne-hostproc` calls this first
+/// thing, before any plugin is opened. Answers whether Windows took it.
+#[must_use]
+pub fn no_dll_from_the_working_directory() -> bool {
+    #[cfg(target_os = "windows")]
+    {
+        // SAFETY: an empty, NUL-terminated wide string, read before the call returns.
+        unsafe {
+            windows::Win32::System::LibraryLoader::SetDllDirectoryW(windows::core::w!(""))
+        }
+        .is_ok()
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        // ⚠ Only Windows searches the working directory for a library's dependencies.
+        true
+    }
+}
+
 /// ⛔ **Where the shared library actually is inside a `.vst3`.**
 ///
 /// ⚠ A `.vst3` is a **bundle** on every platform — a directory with a layout —

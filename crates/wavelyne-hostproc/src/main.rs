@@ -754,6 +754,12 @@ fn describe_only(format: &str, path: &str) -> i32 {
 }
 
 fn main() {
+    // ⛔ Gemini's review, S-13: before any plugin is opened, a plugin's DLLs are never looked
+    // for in the working directory (`%TEMP%`, where the sandbox starts this process).
+    if !wavelyne_host::vst3::no_dll_from_the_working_directory() {
+        eprintln!("wavelyne-hostproc: the working directory could not be taken out of the DLL search");
+        std::process::exit(2);
+    }
     let arguments: Vec<String> = std::env::args().skip(1).collect();
     if arguments.first().map(String::as_str) == Some("--describe") {
         let (Some(format), Some(path)) = (arguments.get(1), arguments.get(2)) else {
@@ -774,6 +780,21 @@ fn main() {
 mod tests {
     use super::*;
     use wavelyne_host::device::Event;
+
+    /// ⛔ Gemini's review, S-13: the DLL search is narrowed before anything else this process
+    /// does — before `--describe` opens a plugin, and before `run` serves one.
+    #[test]
+    fn the_dll_search_is_narrowed_first() {
+        let source = include_str!("main.rs");
+        let main = &source[source.find("fn main() {").expect("a main")..];
+        let narrowed = main
+            .find("no_dll_from_the_working_directory()")
+            .expect("main narrows the DLL search");
+        for later in ["describe_only(", "run(&mut source"] {
+            let at = main.find(later).expect(later);
+            assert!(narrowed < at, "{later} comes before the DLL search is narrowed");
+        }
+    }
 
     fn framed(request: &ControlRequest) -> Vec<u8> {
         let mut wire = Vec::new();
