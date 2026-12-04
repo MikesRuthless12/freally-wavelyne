@@ -220,6 +220,26 @@ pub fn read_read_only(bytes: &[u8]) -> Result<Opened, ManifestError> {
 /// near-identical bodies, which is how a bounds fix reaches one and not the
 /// other.
 fn parse(bytes: &[u8], openness: Openness) -> Result<Opened, ManifestError> {
+    parse_within(bytes, openness, MAX_MANIFEST_BYTES)
+}
+
+/// ⛔ **The largest manifest a project may carry: 512 MiB** (Gemini's review, S-22).
+///
+/// ▶ It was parsed whatever its size, up to the whole file's 2 GiB, and a
+/// `serde_json::Value` is many times its text in memory. ⚠ Twice the manifest of a
+/// project at every count's bound (`project::whole`'s `MAX_CLIPS` and the rest), so
+/// nothing this app can save is refused.
+pub const MAX_MANIFEST_BYTES: usize = 512 * 1024 * 1024;
+
+/// [`parse`], with the size asked first: a manifest past `max` is refused before a
+/// byte of it is parsed.
+fn parse_within(bytes: &[u8], openness: Openness, max: usize) -> Result<Opened, ManifestError> {
+    if bytes.len() > max {
+        return Err(ManifestError::Invalid(format!(
+            "its manifest is {} bytes, and a project's is at most {max}",
+            bytes.len()
+        )));
+    }
     let value: serde_json::Value = serde_json::from_slice(bytes)
         .map_err(|error| ManifestError::Malformed(error.to_string()))?;
 
@@ -323,6 +343,23 @@ mod tests {
             .unwrap()
             .unwrap();
         project
+    }
+
+    /// ⛔ Gemini's review (2026-12-01), S-22: the manifest was parsed whatever its size, up to
+    /// the whole file's 2 GiB, and a `serde_json::Value` of that is many times larger in
+    /// memory. A manifest past its bound is refused before a byte of it is parsed.
+    #[test]
+    fn a_manifest_past_its_size_is_refused_before_it_is_parsed() {
+        let bytes = write(&a_project(), &serde_json::Map::new());
+        assert!(parse_within(&bytes, Openness::Editable, bytes.len()).is_ok());
+        let refused = parse_within(&bytes, Openness::Editable, bytes.len() - 1)
+            .expect_err("a manifest one byte past its bound was parsed");
+        assert!(matches!(refused, ManifestError::Invalid(_)), "{refused:?}");
+        // ⚠ Refused on its size alone: not JSON at all, and still the size is what is said.
+        let junk = vec![b'{'; 64];
+        let said = parse_within(&junk, Openness::Editable, 63).expect_err("refused");
+        assert!(said.to_string().contains("64 bytes"), "{said}");
+        assert_eq!(MAX_MANIFEST_BYTES, 512 * 1024 * 1024);
     }
 
     #[test]

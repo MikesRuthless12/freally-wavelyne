@@ -63,6 +63,16 @@ use crate::track::StripFxField;
 /// opens with.
 const SAFE_TEMPO: f64 = 120.0;
 
+/// ⛔ **The most tracks a project holds** (Gemini's review, S-22): the bound the track
+/// order's own write already keeps, so no project this app can make is refused.
+pub const MAX_TRACKS: usize = super::MAX_TRACK_ORDER;
+/// ⛔ **The most clips a project holds**: one arrangement's bound (S-22).
+pub const MAX_CLIPS: usize = crate::arrangements::MAX_ARRANGEMENT_CLIPS;
+/// ⛔ **The most MIDI sources, and the most sets of samples**: one per clip (S-22).
+pub const MAX_SOURCES: usize = MAX_CLIPS;
+/// ⛔ **The most markers on the project's own timeline**: one arrangement's bound (S-22).
+pub const MAX_MARKERS: usize = crate::arrangements::MAX_ARRANGEMENT_MARKERS;
+
 impl Project {
     /// ⛔⛔ **IS THIS WHOLE PROJECT ONE `apply` WOULD HAVE BUILT?** — CRPA14.
     ///
@@ -85,6 +95,14 @@ impl Project {
             });
         }
         check_name(&self.name)?;
+        // ⛔⛔ **COUNTED BEFORE ANYTHING IS WALKED** (Gemini's review, S-22): each list was
+        // checked item by item and never counted, so a crafted file could carry millions of
+        // markers, tracks, clips or sources into memory and every view that lists them.
+        check_count(self.markers.len(), MAX_MARKERS, "the markers")?;
+        check_count(self.tracks.len(), MAX_TRACKS, "the tracks")?;
+        check_count(self.clips.len(), MAX_CLIPS, "the clips")?;
+        check_count(self.midi_sources.len(), MAX_SOURCES, "the MIDI sources")?;
+        check_count(self.audio_sources.len(), MAX_SOURCES, "the sets of samples")?;
         check_tempo_map(&self.tempo_map)?;
         check_time_sig_map(&self.time_sig_map)?;
         for marker in &self.markers {
@@ -488,6 +506,17 @@ impl Project {
 }
 
 /// ⛔ A list of whole values, one per id, and bounded.
+/// ⛔ `count` within `max`, or the list is refused by name (S-22).
+fn check_count(count: usize, max: usize, what: &str) -> Result<(), ApplyError> {
+    if count > max {
+        return Err(ApplyError::OutOfRange {
+            what: what.to_owned(),
+            detail: format!("{count} of them, and a project holds at most {max}"),
+        });
+    }
+    Ok(())
+}
+
 fn check_list<K: Ord>(
     ids: impl Iterator<Item = K>,
     max: usize,
@@ -659,4 +688,43 @@ pub(crate) fn sort_marks<T>(marks: &mut Vec<T>, tick: impl Fn(&T) -> u64) -> boo
     }
     *marks = kept;
     true
+}
+
+#[cfg(test)]
+mod counted {
+    use super::*;
+    use crate::id::AuthorId;
+    use crate::project::{Marker, MarkerAction};
+
+    /// ⛔ Gemini's review (2026-12-01), S-22: a file's markers, tracks, clips and sources
+    /// were checked one by one and never counted, so a crafted project could carry millions
+    /// of each into memory and every view. Each is held to the bound its own editing keeps.
+    #[test]
+    fn a_project_past_a_count_is_refused() {
+        let mut project = Project::new(AuthorId::new(), "Counted", 0);
+        let marker = Marker {
+            tick: 0,
+            name: "M".to_owned(),
+            color: 0,
+            action: MarkerAction::None,
+        };
+        project.markers = vec![marker; MAX_MARKERS];
+        assert!(project.validate().is_ok(), "the bound itself is allowed");
+        project.markers.push(project.markers[0].clone());
+        let refused = project.validate().expect_err("one marker past the bound was taken");
+        assert!(
+            matches!(&refused, ApplyError::OutOfRange { what, .. } if what == "the markers"),
+            "{refused:?}"
+        );
+    }
+
+    #[test]
+    fn every_count_has_its_bound() {
+        assert!(check_count(MAX_CLIPS, MAX_CLIPS, "the clips").is_ok());
+        assert!(check_count(MAX_CLIPS + 1, MAX_CLIPS, "the clips").is_err());
+        assert_eq!(MAX_TRACKS, super::super::MAX_TRACK_ORDER);
+        assert_eq!(MAX_CLIPS, crate::arrangements::MAX_ARRANGEMENT_CLIPS);
+        assert_eq!(MAX_SOURCES, MAX_CLIPS);
+        assert_eq!(MAX_MARKERS, crate::arrangements::MAX_ARRANGEMENT_MARKERS);
+    }
 }
