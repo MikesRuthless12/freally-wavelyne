@@ -2380,6 +2380,71 @@ mod tests {
         }
     }
 
+    /// A child that stopped reading its input: every write waits for ever.
+    struct Stuck;
+
+    impl Write for Stuck {
+        fn write(&mut self, _bytes: &[u8]) -> std::io::Result<usize> {
+            loop {
+                std::thread::park();
+            }
+        }
+
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+
+    /// ⛔ Gemini's review (2026-12-01), B-7, held: **a child that stopped reading never holds a
+    /// control call past the watchdog.** Its worry: the writer thread waits on a full pipe, the
+    /// two-slot queue behind it fills, and a control call then waits on the queue for ever, on the
+    /// interface's thread. ⚠ Judged on 2026-12-04 and not reproduced: the voice keeps one request
+    /// in flight, a control call that times out leaves one more and makes the sandbox hopeless,
+    /// and an export's block faults on its own timeout, so the queue never fills past what the
+    /// writer holds. This pins that, with the audio half's request queued first as a live voice's
+    /// is.
+    #[test]
+    fn a_child_that_stopped_reading_never_holds_a_control_call_past_the_watchdog() {
+        let (hold, silent) = mpsc::channel::<()>();
+        let (done_tx, done) = mpsc::channel();
+        std::thread::spawn(move || {
+            let mut sandbox =
+                Sandbox::connect(Silent(silent), Stuck, None, Duration::from_millis(100));
+            // ⚠ The audio half fills the queue first, as a live voice does while its child is
+            // stuck: one request taken by the writer (which then waits for ever), two queued.
+            sandbox.state().active.store(true, Ordering::Relaxed);
+            let mut voice = sandbox.take_voice().expect("a fresh sandbox has its voice");
+            for _ in 0..4 {
+                let input = [0.0_f32; 64];
+                let mut output = [0.0_f32; 64];
+                let mut events_out = crate::device::EventList::new();
+                let inputs: [&[f32]; 1] = [&input];
+                let mut outputs: [&mut [f32]; 1] = [&mut output];
+                voice.process(&mut crate::device::ProcessBlock {
+                    frames: 64,
+                    inputs: &inputs,
+                    key: &[],
+                    outputs: &mut outputs,
+                    events_in: &[],
+                    events_out: &mut events_out,
+                    transport: crate::device::TransportInfo::default(),
+                });
+            }
+            for _ in 0..3 {
+                let _ = sandbox.ping();
+            }
+            let _ = done_tx.send(());
+            // ⚠ Not dropped here: whatever a drop waits on is not this test's question.
+            std::mem::forget(voice);
+            std::mem::forget(sandbox);
+        });
+        assert!(
+            done.recv_timeout(Duration::from_secs(10)).is_ok(),
+            "a control call waited past the watchdog on a child that stopped reading"
+        );
+        drop(hold);
+    }
+
     /// ⛔⛔ **IT2 — A CONTROL-HALF FAULT IS A FAULT BOTH HALVES CAN SEE.**
     ///
     /// ▶ `record()` kept a watchdog timeout to itself, so `state().is_faulted()`
