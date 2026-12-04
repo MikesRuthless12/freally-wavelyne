@@ -384,7 +384,6 @@
   "features.e81deb2b9e8b": "Seize pads sur quatre kits intégrés, chaque frappe choisie selon la force de votre jeu, avec jusqu'à quatre couches par pad, des chokes, l'inversion et la normalisation. La grille de batterie est un séquenceur pas à pas avec swing et vélocité, une carte de batterie joue sur votre kit des parties écrites pour un autre, et votre propre contrôleur de pads peut apprendre les pads. Nouveau dans la v0.9.0.",
   "features.ea63c07ebd35": "Un clavier MIDI joue la piste armée avec transposition, plage de bend, courbe de vélocité et accords dans la gamme du projet. La molette de hauteur, la molette de modulation et la pression atteignent les instruments de la bibliothèque et vos plugins. Nouveau dans la v0.9.0.",
   "features.ef0a07e0d7a5": "Un raccourci génère une image 1200×630 de la session à publier. Le Timelapse de session reconstruit toute la session à partir de son journal des modifications sous forme d'image animée avec des chapitres — même une session que personne n'a pensé à enregistrer.",
-  "features.f0774f2a34b1": "imposé par un contrôle de compilation",
   "features.f28162be8d9f": "propriété des pistes, sur demande",
   "features.f4d5f7765113": "Kumite",
   "features.f997324cb19b": "Chaque fonctionnalité, pour tout le monde. Pas de palier payant, pas d'essai qui expire, pas de clé de licence, pas de compte et pas d'achat intégré.",
@@ -797,5 +796,13 @@
   "ladder.rung.v0.21.0": "Wavelyne Analog, et le synthé en couches, le sampler, la batterie et le lecteur rehaussés.",
   "ladder.rung.v0.22.0": "Wavelyne Retake — l'éditeur de notes et le chanteur de Freally Retake, intégrés.",
   "ladder.rung.v0.23.0": "Wavelyne Master, la suite de réparation et l'éditeur spectral, et les modèles entraînés ici.",
-  "ladder.rung.v0.24.0": "Chaque appareil intégré et chaque preset d'usine au niveau haut de gamme."
+  "ladder.rung.v0.24.0": "Chaque appareil intégré et chaque preset d'usine au niveau haut de gamme.",
+  "docs.aeadaa3d9693": "Grouper les appareils sélectionnés, ou dissocier le groupe de l’appareil sélectionné, tant que le rack d’appareils a le focus",
+  "features.170557f4cd55": "Sépare un mix en stems",
+  "features.3c421eab5f31": "son propre modèle, entraîné ici sur son propre matériau, hors ligne",
+  "features.792623720cc2": "édition Suite uniquement",
+  "features.2f5121eceda5": "annoncé pour l'hiver 2026",
+  "features.df976a7fe00c": "depuis la version 2026.11",
+  "features.61b56f9cf521": "seulement sa propre séparation de stems, faite ici à partir de son propre matériau",
+  "features.addbfcfc22e6": "La ligne sur la séparation de stems a été ajoutée le 1er décembre 2026, d'après les annonces de chaque éditeur à cette date."
 }

@@ -32,6 +32,7 @@ import { useTranslation } from 'react-i18next';
 
 import type { LevelPoint } from '../../bindings/LevelPoint';
 import type { LiveFace } from '../../state/faces';
+import { ltr } from '../controls/figure';
 
 import {
   COLUMNS,
@@ -50,6 +51,8 @@ import {
   yOfDb,
   type Spectrum,
 } from './liveReadings';
+import { usePlotInks } from './look/parts';
+import { PlotInks } from './look/Pictures';
 
 /** The plots' own coordinate space. */
 const BOX = 100;
@@ -74,13 +77,20 @@ export function SpectrumUnder({
   readonly height: number;
   readonly testId?: string;
 }) {
+  // ⛔ TASK-679I: what came out filled with light (the display's soft ink, by level) under a lit
+  // edge; what went in a faint line over it.
+  const inks = usePlotInks();
+  const out = spectrumPaths(spectrum.out, width, height);
   return (
     <>
+      <PlotInks inks={inks} top={0} foot={height} />
       <path
         className="wavelyne-device-curve-spectrum-out"
-        d={spectrumPaths(spectrum.out, width, height).area}
+        fill={`url(#${inks}-soft)`}
+        d={out.area}
         data-testid={testId === undefined ? undefined : `${testId}-out`}
       />
+      <path className="wavelyne-device-curve-spectrum-edge" d={out.line} />
       <path
         className="wavelyne-device-curve-spectrum-in"
         d={spectrumPaths(spectrum.in, width, height).line}
@@ -300,10 +310,10 @@ export function SpectrumFace({
       </svg>
       <span className="wavelyne-face-readout" data-testid="face-spectrum-readout">
         {loudest === null || loudest.db <= SPECTRUM_FLOOR_DB
-          ? t('devices.faces.spectrumRange', { floor: SPECTRUM_FLOOR_DB })
+          ? t('devices.faces.spectrumRange', { floor: ltr(SPECTRUM_FLOOR_DB) })
           : t('devices.faces.peak', {
-              hz: Math.round(loudest.hz),
-              level: loudest.db.toFixed(1),
+              hz: ltr(Math.round(loudest.hz)),
+              level: ltr(loudest.db.toFixed(1)),
             })}
       </span>
     </div>
@@ -334,10 +344,13 @@ export function LevelScope({
   const latest = live.latest;
   const readout =
     tail !== null
-      ? t('devices.faces.tail', { rate: tail.rate.toFixed(1), seconds: tail.seconds.toFixed(1) })
+      ? t('devices.faces.tail', {
+          rate: ltr(tail.rate.toFixed(1)),
+          seconds: ltr(tail.seconds.toFixed(1)),
+        })
       : t('devices.faces.level', {
-          input: latest === null ? '-∞' : dbfs(latest.levelIn).toFixed(1),
-          output: latest === null ? '-∞' : dbfs(latest.levelOut).toFixed(1),
+          input: ltr(latest === null ? '-∞' : dbfs(latest.levelIn).toFixed(1)),
+          output: ltr(latest === null ? '-∞' : dbfs(latest.levelOut).toFixed(1)),
         });
   let drawing = null;
   if (!reduced) {

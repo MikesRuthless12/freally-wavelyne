@@ -384,7 +384,6 @@
   "features.e81deb2b9e8b": "Dört yerleşik sette on altı pad; her vuruş ne kadar sert çaldığına göre seçilir; pad başına en fazla dört katman, kesmeler, ters çevirme ve normalleştirme. Davul ızgarası sving ve velocity'li bir adım sıralayıcıdır, bir Davul haritası başka bir set için yazılmış davulları senin setinde çalar ve kendi pad kontrolcün pad'leri öğrenebilir. v0.9.0'da yeni.",
   "features.ea63c07ebd35": "Bir MIDI klavyesi, kayda hazır parçayı transpoze, bir bükme aralığı, bir velocity eğrisi ve projenin gamındaki akorlarla çalar. Pitch tekerleği, mod tekerleği ve basınç, kütüphanenin enstrümanlarına ve eklentilerine ulaşır. v0.9.0'da yeni.",
   "features.ef0a07e0d7a5": "Tek bir kısayol, paylaşman için oturumun 1200×630 boyutunda bir resmini render eder. Hızlandırılmış oturum kaydı, bütün oturumu düzenleme kaydından bölümlere ayrılmış hareketli bir resim olarak yeniden kurar — kimsenin kaydetmeyi düşünmediği bir oturumu bile.",
-  "features.f0774f2a34b1": "bir derleme denetimiyle zorunlu",
   "features.f28162be8d9f": "parça sahipliği, istek üzerine",
   "features.f4d5f7765113": "Kumite",
   "features.f997324cb19b": "Her özellik, herkes için. Ücretli kademe yok, süresi dolan deneme yok, lisans anahtarı yok, hesap yok ve uygulama içi satın alma yok.",
@@ -797,5 +796,13 @@
   "ladder.rung.v0.21.0": "Wavelyne Analog, ve yükseltilen katmanlı synth, sampler, davullar ve oynatıcı.",
   "ladder.rung.v0.22.0": "Wavelyne Retake — Freally Retake'in nota düzenleyicisi ve şarkıcısı, yerleşik olarak.",
   "ladder.rung.v0.23.0": "Wavelyne Master, onarım paketi ve spektral düzenleyici, ve burada eğitilen modeller.",
-  "ladder.rung.v0.24.0": "Her yerleşik aygıt ve her fabrika hazır ayarı amiral gemisi çıtasına."
+  "ladder.rung.v0.24.0": "Her yerleşik aygıt ve her fabrika hazır ayarı amiral gemisi çıtasına.",
+  "docs.aeadaa3d9693": "Cihaz rafı odaktayken seçilen cihazları grupla veya seçilen cihazın grubunu çöz",
+  "features.170557f4cd55": "Bir miksi stem'lere ayırır",
+  "features.3c421eab5f31": "kendi modeli, burada kendi malzemesiyle eğitildi, çevrimdışı",
+  "features.792623720cc2": "yalnızca Suite sürümünde",
+  "features.2f5121eceda5": "2026 kışı için duyuruldu",
+  "features.df976a7fe00c": "2026.11 sürümünden beri",
+  "features.61b56f9cf521": "yalnızca kendi stem ayırma özelliği, burada kendi malzemesinden yapıldı",
+  "features.addbfcfc22e6": "Stem ayırma satırı, her üreticinin o tarihteki duyurularına göre 1 Aralık 2026'da eklendi."
 }

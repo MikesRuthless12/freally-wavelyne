@@ -56,6 +56,7 @@ function shape(columns = 8): PreviewShape {
   return {
     low: Array.from({ length: columns }, () => -0.5),
     high: Array.from({ length: columns }, () => 0.5),
+    rms: [],
     seconds: 2,
   };
 }
@@ -179,7 +180,7 @@ describe('the preview player', () => {
     usePreview.setState({
       refusal: 'needsSample',
       loaded: null,
-      shape: { low: [], high: [], seconds: 0 },
+      shape: { low: [], high: [], rms: [], seconds: 0 },
     });
     render(<PreviewPlayer />);
     expect(screen.getByTestId('preview-refusal')).toBeInTheDocument();
@@ -187,7 +188,7 @@ describe('the preview player', () => {
   });
 
   it('the transport is disabled while nothing is loaded', () => {
-    usePreview.setState({ shape: { low: [], high: [], seconds: 0 }, loaded: null });
+    usePreview.setState({ shape: { low: [], high: [], rms: [], seconds: 0 }, loaded: null });
     render(<PreviewPlayer />);
     for (const id of [
       'preview-playstop',

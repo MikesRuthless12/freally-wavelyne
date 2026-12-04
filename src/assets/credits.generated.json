@@ -1,7 +1,7 @@
 {
   "generatedBy": "scripts/check-licences.mjs",
   "counts": {
-    "total": 1045,
+    "total": 1044,
     "byLicence": {
       "MIT": 761,
       "Apache-2.0": 116,
@@ -27,7 +27,7 @@
       "CC-BY-4.0": 3,
       "BlueOak-1.0.0": 1,
       "OFL-1.1": 2,
-      "AGPL-3.0-only": 6
+      "AGPL-3.0-only": 5
     }
   },
   "entries": [
@@ -10952,7 +10952,7 @@
         "Mike Weaver"
       ],
       "url": "images/icon-main.png",
-      "note": "Owner-supplied, generated with ChatGPT. Usable commercially; copyright ownership is unlikely and trademark is the protection that applies. See ATTRIBUTION.md."
+      "note": "Owner-supplied, generated with ChatGPT: Freally Handscore’s icon, Wavelyne’s since 2026-11-17. Usable commercially; copyright ownership is unlikely and trademark is the protection that applies. See ATTRIBUTION.md."
     },
     {
       "kind": "asset",
@@ -10976,18 +10976,6 @@
         "Mike Weaver"
       ],
       "url": "images/freally-logo-gif.gif",
-      "note": "Owner-supplied, generated with ChatGPT. See ATTRIBUTION.md."
-    },
-    {
-      "kind": "asset",
-      "name": "Freally Wavelyne status strip mark",
-      "version": "1",
-      "licence": "AGPL-3.0-only",
-      "taken": "AGPL-3.0-only",
-      "authors": [
-        "Mike Weaver"
-      ],
-      "url": "images/freally-logo-gif-2.gif",
       "note": "Owner-supplied, generated with ChatGPT. See ATTRIBUTION.md."
     },
     {

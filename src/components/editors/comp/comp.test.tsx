@@ -102,6 +102,8 @@ function open(clips: ArrangementClip[], over: Partial<ArrangementTrack> = {}): v
         scaleLock: false,
         scale: { root: 0, kind: 'chromatic' },
         seed: 0,
+        mixerView: 'full',
+        masterEffectsOff: false,
       },
     },
     clips,

@@ -49,18 +49,30 @@ pub mod audition;
 pub mod complex;
 /// ⛔ Freally Handscore's envelopes — `Wavelyne Modelled Synth`'s four (TASK-378).
 pub mod contour;
+/// ⛔ The convolver at zero latency and its impulses, written once (TASK-671).
+pub mod convolve;
+/// ⛔ Band splitting three ways — `Wavelyne Multiband`'s crossovers (TASK-625).
+pub(crate) mod crossover;
 pub mod delay;
 pub mod device;
 pub mod devices;
+/// ⛔ Requantisation with dither and published noise shaping — `Wavelyne Limiter`'s (TASK-624).
+pub mod dither;
 /// ⛔ The drum machine's own kits, rendered once — TASK-380.
 pub mod drumkits;
 pub mod envelope;
+/// ⛔ `Wavelyne EQ`'s filter design: every shape at every slope, classic or matched — TASK-621.
+pub mod eqdesign;
+/// ⛔ `Wavelyne EQ`'s pure helpers for its face: sketch, match, grab, collisions, the piano.
+pub mod eqfit;
 /// ⛔ What a device LOOKS like, declared by the device — TASK-101.
 pub mod face;
 pub mod factory;
 pub mod fdn;
 pub mod fft;
 pub mod filter;
+/// ⛔ The frequency shifter, written once — TASK-671's rack and TASK-668's filter types.
+pub mod freqshift;
 pub mod granular;
 pub mod kits;
 pub mod level;
@@ -81,6 +93,8 @@ pub mod strip;
 pub mod testing;
 /// ⛔ Freally Handscore's voice layer — `Wavelyne Modelled Synth`'s per-voice path (TASK-378).
 pub mod voicelayer;
+/// ⛔ The stock controls whose travel changed, and how an old lane on one is read (2026-11-14).
+pub mod widened;
 
 /// The crate name, so a workspace-wide test can prove every member is reachable
 /// and not merely listed in `Cargo.toml`.

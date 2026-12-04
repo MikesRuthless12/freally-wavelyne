@@ -140,14 +140,22 @@ const JOBS: &[(&str, Job)] = &[
     // level like the colour above — switching Sub off or Width off compares like with like.
     ("sub", Job::Matched),
     ("width", Job::Matched),
+    // ⛔ Phase M12/M13: Wavelyne Resonance (TASK-631), Wavelyne Filter, which gained an output
+    // of its own (TASK-645), Wavelyne Voice Changer (TASK-650) and Wavelyne Shaper (TASK-649) —
+    // each matched in level like the colour above.
+    ("resonance", Job::Matched),
+    ("filter", Job::Matched),
+    ("voice_changer", Job::Matched),
+    ("shaper", Job::Matched),
+    // ⛔ Wavelyne Lo-Fi and Wavelyne Stutter gained an output of their own (TASK-647, TASK-652):
+    // matched in level, no longer left to taste.
+    ("lo_fi", Job::Matched),
+    ("stutter", Job::Matched),
     // Matters of taste, with no level of their own to match: nothing to measure.
     ("granular_wash", Job::Taste),
     ("chorus", Job::Taste),
-    ("filter", Job::Taste),
     ("midi_modulator", Job::Taste),
     ("harmony", Job::Taste),
-    ("stutter", Job::Taste),
-    ("lo_fi", Job::Taste),
     ("resonator", Job::Taste),
     ("transient_split", Job::Taste),
     ("resynth", Job::Taste),
@@ -157,6 +165,9 @@ const JOBS: &[(&str, Job)] = &[
     // sound chosen — neither has an output of its own to match.
     ("kick_carve", Job::Taste),
     ("bass_unison", Job::Taste),
+    // ⛔ Phase M13 (TASK-651): the echo reverb's network is a sound chosen — a mode, a Delay, a
+    // Feedback to 100 % — with no Decay a role could set and no output to match.
+    ("echo_reverb", Job::Taste),
 ];
 
 /// The rule [`JOBS`] names for `type_id`, if it names one.

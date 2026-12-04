@@ -248,58 +248,67 @@ function input(
 }
 
 describe('⛔⛔ the sheets’ PDF parses with every page', () => {
-  it('holds the cover, the credits, every track’s sheet and the full score — in that order', async () => {
-    // ⛔ As the app makes it: each sheet pressed while the next is engraved (`make.ts`).
-    const made: SheetsBook[] = [];
-    const press = recordingPress(() => made[0]!);
-    const run = pressing(press);
-    const book = (await bookOf(input({ onSheet: run.sheet })))!;
-    made.push(book);
-    const read = readPdf(await run.finish(book));
+  // ⚠ It engraves and presses every sheet: well under a second alone, past vitest's 5 s default
+  // beside a probe or a peer's build (676's runs, 2026-11-23). Its speed is the budget test's.
+  it(
+    'holds the cover, the credits, every track’s sheet and the full score — in that order',
+    {
+      timeout: 30_000,
+    },
+    async () => {
+      // ⛔ As the app makes it: each sheet pressed while the next is engraved (`make.ts`).
+      const made: SheetsBook[] = [];
+      const press = recordingPress(() => made[0]!);
+      const run = pressing(press);
+      const book = (await bookOf(input({ onSheet: run.sheet })))!;
+      made.push(book);
+      const read = readPdf(await run.finish(book));
 
-    // ⛔ Counted independently: each sheet engraved again, through the sheets' API.
-    const words = sheets.sheetWords(t);
-    const tracks = TRACKS.map((s, i) => ({ trackId: `t${i}`, sheet: s }));
-    const trackPages = tracks.map(
-      (track) => sheets.engraveSvg(sheets.trackInput(track, MAPS, words, PRINT_LOOK)).pages.length,
-    );
-    const scorePages = sheets.engraveSvg(sheets.scoreInput(tracks, MAPS, words, PRINT_LOOK)).pages
-      .length;
-    const sheetPages = trackPages.reduce((a, b) => a + b, 0) + scorePages;
-    expect(book.cover.length).toBeGreaterThanOrEqual(1);
-    expect(book.credits.length).toBe(1);
-    expect(trackPages.every((n) => n >= 1)).toBe(true);
-    expect(read.pages).toHaveLength(book.cover.length + book.credits.length + sheetPages);
-    expect(pagesOf(book)).toBe(read.pages.length);
+      // ⛔ Counted independently: each sheet engraved again, through the sheets' API.
+      const words = sheets.sheetWords(t);
+      const tracks = TRACKS.map((s, i) => ({ trackId: `t${i}`, sheet: s }));
+      const trackPages = tracks.map(
+        (track) =>
+          sheets.engraveSvg(sheets.trackInput(track, MAPS, words, PRINT_LOOK)).pages.length,
+      );
+      const scorePages = sheets.engraveSvg(sheets.scoreInput(tracks, MAPS, words, PRINT_LOOK)).pages
+        .length;
+      const sheetPages = trackPages.reduce((a, b) => a + b, 0) + scorePages;
+      expect(book.cover.length).toBeGreaterThanOrEqual(1);
+      expect(book.credits.length).toBe(1);
+      expect(trackPages.every((n) => n >= 1)).toBe(true);
+      expect(read.pages).toHaveLength(book.cover.length + book.credits.length + sheetPages);
+      expect(pagesOf(book)).toBe(read.pages.length);
 
-    // Every page A4, its picture whole and its size the print's.
-    for (const page of read.pages) {
-      expect(page.mediaBox).toEqual([0, 0, A4.width, A4.height]);
-      expect([page.width, page.height]).toEqual([PRINT_W, PRINT_H]);
-    }
-    // ⛔ The order: the cover, the credits, then the sheets — each track's in the
-    // arrangement's order, the full score last.
-    const labels = read.pages.map((page) => labelOf(page.jpeg));
-    expect(labels).toEqual([
-      ...book.cover.map((_, i) => `cover ${i}`),
-      'credits 0',
-      ...Array.from({ length: sheetPages }, (_, i) => `sheet ${i}`),
-    ]);
-    expect(book.sheets.map((s) => s.name)).toEqual([
-      'Piano',
-      'Bass',
-      'Strings',
-      'Drums',
-      'Full score',
-    ]);
-    expect(book.sheets.map((s) => s.pages.length)).toEqual([...trackPages, scorePages]);
-    // Each sheet's pages are its own: its name is printed on them.
-    let at = 0;
-    for (const s of book.sheets) {
-      for (const svg of press.svgs.slice(at, at + s.pages.length)) expect(svg).toContain(s.name);
-      at += s.pages.length;
-    }
-  });
+      // Every page A4, its picture whole and its size the print's.
+      for (const page of read.pages) {
+        expect(page.mediaBox).toEqual([0, 0, A4.width, A4.height]);
+        expect([page.width, page.height]).toEqual([PRINT_W, PRINT_H]);
+      }
+      // ⛔ The order: the cover, the credits, then the sheets — each track's in the
+      // arrangement's order, the full score last.
+      const labels = read.pages.map((page) => labelOf(page.jpeg));
+      expect(labels).toEqual([
+        ...book.cover.map((_, i) => `cover ${i}`),
+        'credits 0',
+        ...Array.from({ length: sheetPages }, (_, i) => `sheet ${i}`),
+      ]);
+      expect(book.sheets.map((s) => s.name)).toEqual([
+        'Piano',
+        'Bass',
+        'Strings',
+        'Drums',
+        'Full score',
+      ]);
+      expect(book.sheets.map((s) => s.pages.length)).toEqual([...trackPages, scorePages]);
+      // Each sheet's pages are its own: its name is printed on them.
+      let at = 0;
+      for (const s of book.sheets) {
+        for (const svg of press.svgs.slice(at, at + s.pages.length)) expect(svg).toContain(s.name);
+        at += s.pages.length;
+      }
+    },
+  );
 
   it('says on the cover what the song is: name, key, tempo, metre, bars, notes, each track', async () => {
     const made = input();

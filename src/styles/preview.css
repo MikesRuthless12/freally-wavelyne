@@ -317,6 +317,13 @@
   fill: var(--color-primary);
 }
 
+/* ⛔ THE WAVEFORM IN DEPTH (TASK-679I): the fleet pen's three layers (`plot-wave-*`, from the
+ * kit's stylesheet), one group a copy. ⚠ Crisp at any stretch: the strip is drawn in its own
+ * units and scaled to its box, and the pen's edges keep 1 px (`vector-effect` in the kit). */
+.wavelyne-preview-layers {
+  shape-rendering: geometricPrecision;
+}
+
 /* ⛔ **The playhead, on the same one variable, and it is `--color-signal`.**
  *
  * ▶ TASK-091A: *"the playhead stays the one cyan thing on screen."* The token's

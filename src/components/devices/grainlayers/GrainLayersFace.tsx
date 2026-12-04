@@ -33,7 +33,9 @@ import { IconButton, IconToggle } from '../../kit/IconButton';
 import { Display, Group, LedWord } from '../../kit/Panel';
 import { Segmented } from '../../kit/Segmented';
 import { Tabs } from '../../kit/Tabs';
-import { ParamKnob } from '../ParamKnob';
+import { choiceControlKind } from '../choices';
+import { useControlsById } from '../faceControl';
+import { ParamCell } from '../look/Cell';
 import { whenOpenPanelFollows } from '../openPanel';
 import { bytesText } from './bytes';
 import { CrossSection } from './CrossSection';
@@ -90,10 +92,6 @@ const GROUPS = {
   expression: ['velocity_to_drill', 'slide_to_drill', 'pressure_to', 'pressure_depth'],
 } as const;
 
-/** ⚠ A choice of this many or fewer, each short, is a segmented switch; more is a dropdown. */
-const SEGMENTS = 5;
-const SHORT = 9;
-
 interface Props {
   readonly track: string;
   readonly device: string;
@@ -113,55 +111,18 @@ function Control({
   readonly index: number;
   readonly onParam: (index: number, value: number) => void;
 }) {
-  const { t } = useTranslation();
-  const label = t(`controlLabels.${param.labelKey}`, { defaultValue: param.name });
-  const testId = `grain-param-${param.id}`;
-  if (param.choices.length === 2 && param.choices[0] === 'Off') {
-    return (
-      <IconToggle
-        glyph="blade"
-        label={label}
-        testId={testId}
-        on={param.value >= 1}
-        onChange={(on) => onParam(index, on ? 1 : 0)}
-      />
-    );
-  }
-  if (param.choices.length > 0) {
-    const options = param.choices.map((choice, at) => ({ value: String(at), label: choice }));
-    const value = String(Math.round(param.value));
-    if (
-      param.choices.length <= SEGMENTS &&
-      param.choices.every((choice) => choice.length <= SHORT)
-    ) {
-      return (
-        <Segmented
-          label={label}
-          showLabel
-          tip={label}
-          testId={testId}
-          value={value}
-          options={options}
-          onChange={(next) => onParam(index, Number(next))}
-        />
-      );
-    }
-    return (
-      <Dropdown
-        label={label}
-        testId={testId}
-        value={value}
-        options={options}
-        onChange={(next) => onParam(index, Number(next))}
-      />
-    );
-  }
+  // ⛔ What it is drawn as, by its choices in every language (`choices.ts`): a list that fits a
+  // segment in English and not in Russian is a dropdown in all 18. ⛔ TASK-679C: a cell of the
+  // look's grid — its name above, the fleet knob with its value in its window.
   return (
-    <ParamKnob
+    <ParamCell
       param={param}
-      label={label}
-      onChange={(value) => onParam(index, value)}
-      testId={testId}
+      index={index}
+      onParam={onParam}
+      size="detail"
+      testId={`grain-param-${param.id}`}
+      kind={choiceControlKind(param)}
+      glyph="blade"
     />
   );
 }
@@ -218,10 +179,7 @@ export function GrainLayersFace({ track, device, params, onParam }: Props) {
     if (asked === ticket.current && value !== undefined) setView(value);
   };
 
-  const byId = useMemo(
-    () => new Map(params.map((param, index) => [param.id, { param, index }])),
-    [params],
-  );
+  const byId = useControlsById(params);
   const value = useCallback((id: string) => byId.get(id)?.param.value ?? 0, [byId]);
   // ⛔ C6 (488.2): a layer is in the column where the device has audio for it — the bridge's
   // `sounds` (its own file's, else the preset's under it), never a named file that is gone.

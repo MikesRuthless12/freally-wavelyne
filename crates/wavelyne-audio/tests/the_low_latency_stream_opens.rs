@@ -381,37 +381,55 @@ fn the_render_thread_is_scheduled_as_pro_audio() {
     }
 }
 
-/// ⛔ **AND THE CALL HAS A CALLER IN THE SHIPPED PATH.**
-///
-/// ▸ **This project's signature defect is a correct mechanism nothing calls**,
-/// and the measurement above needs hardware. This one does not: it reads the
-/// **production half** of `wasapi.rs` with comment lines stripped, so a gate can
-/// never pass on prose that merely mentions the API.
-#[test]
-fn the_pro_audio_registration_is_in_the_shipped_code() {
-    let source = include_str!("../src/wasapi.rs");
+/// The production half of a source file — before its tests — with comment lines
+/// stripped, so a gate can never pass on prose that merely mentions an API.
+fn shipped_code(source: &str) -> String {
     let production = source.split("#[cfg(test)]").next().unwrap_or(source);
-    let code: String = production
+    production
         .lines()
         .filter(|line| !line.trim_start().starts_with("//"))
         .collect::<Vec<_>>()
         .join(
             "
 ",
-        );
+        )
+}
 
+/// ⛔ **AND THE CALL HAS A CALLER IN THE SHIPPED PATH.**
+///
+/// ▸ **This project's signature defect is a correct mechanism nothing calls**,
+/// and the measurement above needs hardware. This one does not: it reads the
+/// production code itself.
+///
+/// ⛔ TASK-679D: the registration is one guard now, `priority::ProAudio` — the
+/// render thread holds it, and since the owner's word of 2026-11-16 every lane
+/// worker does too — so this follows the call to where it lives and holds BOTH
+/// callers to it.
+#[test]
+fn the_pro_audio_registration_is_in_the_shipped_code() {
+    let guard = shipped_code(include_str!("../src/priority.rs"));
     // ⛔⛔ **THE CALL, NOT THE NAME.** ⚠ The first draft of this gate asserted
     // the bare identifier and stayed GREEN with the registration deleted — it
     // was matching the `use` line. A gate that can be satisfied by an import is
     // a gate that proves the API exists, which nobody doubted.
     assert!(
-        code.contains("AvSetMmThreadCharacteristicsW(w!(\"Pro Audio\")"),
-        "nothing in wasapi.rs registers the render thread with the Pro Audio MMCSS task"
+        guard.contains("AvSetMmThreadCharacteristicsW(w!(\"Pro Audio\")"),
+        "nothing in priority.rs registers a thread with the Pro Audio MMCSS task"
     );
     assert!(
-        code.contains("AvRevertMmThreadCharacteristics(handle)"),
+        guard.contains("AvRevertMmThreadCharacteristics(task)"),
         "the MMCSS registration is never handed back"
     );
+    // ⛔ And each thread that renders audio takes the guard, in its own code.
+    for (file, source) in [
+        ("wasapi.rs", include_str!("../src/wasapi.rs")),
+        ("pool.rs", include_str!("../src/pool.rs")),
+    ] {
+        assert!(
+            shipped_code(source).contains("crate::priority::ProAudio::join()"),
+            "nothing in {file} joins the Pro Audio class: its thread renders at normal priority"
+        );
+    }
 }
 
 /// ⛔⛔ **THE LADDER'S PREDICTION AND THE DRIVER'S ANSWER CAN DISAGREE — AND

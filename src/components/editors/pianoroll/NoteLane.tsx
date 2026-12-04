@@ -23,6 +23,8 @@ import { useCallback, useEffect, useMemo, useRef } from 'react';
 import type { EditorNote } from '../../../bindings/EditorNote';
 
 import { prepareCanvas } from '../../arrangement/draw';
+import { canvasInk, readInks, type CanvasInks } from '../../../plot-kit/core/plot';
+import { usePaintGate, useFrameLoop } from '../../../lib/paintGate';
 import { useEditor } from '../../../state/editor';
 
 import { readRollPalette, type RollPalette } from './draw';
@@ -62,9 +64,13 @@ export function NoteLane({ read, min, max, commit, testId, label, hint }: NoteLa
   const canvas = useRef<HTMLCanvasElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const palette = useRef<RollPalette | null>(null);
+  /** The fleet pen's colours (`plot.css`), read with the palette and again on a theme change. */
+  const pen = useRef<CanvasInks | null>(null);
   /** ⛔ What a drag has changed so far, applied as ONE operation on release. */
   const pending = useRef(new Map<string, number>());
   const dragging = useRef(false);
+  // ⛔ TASK-679D: the lane paints when its picture changed — see the key in `frame`.
+  const gate = usePaintGate();
 
   const view = useEditor((state) => state.view);
   const selection = useEditor((state) => state.selection);
@@ -89,8 +95,17 @@ export function NoteLane({ read, min, max, commit, testId, label, hint }: NoteLa
     const prepared = prepareCanvas(element, holder);
     if (prepared === null) return;
     const { ctx, width, height } = prepared;
-    if (palette.current === null) palette.current = readRollPalette(holder);
+    if (palette.current === null) {
+      palette.current = readRollPalette(holder);
+      pen.current = readInks(holder);
+    }
+    const inks = pen.current ?? readInks(holder);
     const colours = palette.current;
+    // ⛔ TASK-679D: painted only when the picture changed. ⚠ The notes in flight are the
+    // roll's (`preview.ts`) and the pending bars move only under a pointer, which the gate
+    // hears: what this lane draws can change in no other way between two renders.
+    const notes = previewNotes(view.notes);
+    if (!gate.due([width, height, window.devicePixelRatio, colours, notes])) return;
 
     ctx.clearRect(0, 0, width, height);
     ctx.fillStyle = colours.surface;
@@ -109,23 +124,41 @@ export function NoteLane({ read, min, max, commit, testId, label, hint }: NoteLa
       ctx.fillStyle = colours.border;
       ctx.fillRect(GUTTER_WIDTH, Math.round(height / 2), width - GUTTER_WIDTH, 1);
     }
-    for (const note of previewNotes(view.notes)) {
+    // ⛔ TASK-679I (the fleet display): **each bar filled with light**, never a flat block: the
+    // pen's ink by level (strong at the lane's top, gone by its foot; from the middle line out,
+    // both ways, on a lane either side of zero), so a bar's tone says how high it reaches, and a
+    // crisp lit cap at its value. ⚠ A chosen note keeps the selection's colour, as light too.
+    const lightOf = (accent: string): CanvasGradient =>
+      bipolar
+        ? canvasInk(ctx, accent, 'swing', 0, height, height / 2)
+        : canvasInk(ctx, accent, 'body', 0, height);
+    const light = lightOf(inks.accent);
+    const lightChosen = lightOf(colours.signal);
+    for (const note of notes) {
       const x = GUTTER_WIDTH + tickToX(note.startTick, layout);
       if (x < GUTTER_WIDTH - BAR_WIDTH || x > width) continue;
       const value = Math.min(max, Math.max(min, pending.current.get(note.id) ?? read(note)));
-      ctx.fillStyle = chosen.has(note.id) ? colours.signal : colours.primary;
+      const picked = chosen.has(note.id);
+      const cap = picked ? colours.signal : inks.accent;
       if (bipolar) {
         const middle = height / 2;
         const reach = (value / Math.max(max, -min)) * (middle - 2);
         // ⚠ One pixel at the middle for a centred note, as a zero bar draws below.
+        ctx.fillStyle = picked ? lightChosen : light;
         ctx.fillRect(x, middle - Math.max(0, reach), BAR_WIDTH, Math.max(1, Math.abs(reach)));
+        ctx.fillStyle = cap;
+        ctx.fillRect(x, Math.round(middle - reach - (reach > 0 ? 0 : 1)), BAR_WIDTH, 1);
         continue;
       }
       const tall = (value / max) * (height - 4);
       // ⚠ **A zero-valued bar still draws one pixel.** A chance of 0 or a
       // deviation of 0 is a real setting, and a lane that drew nothing for it
       // would be indistinguishable from a lane with no note there at all.
-      ctx.fillRect(x, height - Math.max(1, tall) - 2, BAR_WIDTH, Math.max(1, tall));
+      const top = height - Math.max(1, tall) - 2;
+      ctx.fillStyle = picked ? lightChosen : light;
+      ctx.fillRect(x, top, BAR_WIDTH, Math.max(1, tall));
+      ctx.fillStyle = cap;
+      ctx.fillRect(x, Math.round(top), BAR_WIDTH, 1);
     }
     // ⛔ **`read`, `min` and `max` are NOT dependencies.** ▶ Each lane passes
     // `read` as an inline arrow, so it is a new identity on every render — and
@@ -134,19 +167,9 @@ export function NoteLane({ read, min, max, commit, testId, label, hint }: NoteLa
     // found in four places at once, reintroduced. ⚠ They are constant for the
     // life of a lane, so a stale closure over them cannot be wrong.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view, chosen, layout]);
+  }, [view, chosen, layout, gate]);
 
-  useEffect(() => {
-    let handle = 0;
-    const tick = (): void => {
-      frame();
-      handle = requestAnimationFrame(tick);
-    };
-    handle = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(handle);
-    };
-  }, [frame]);
+  useFrameLoop(frame, gate);
 
   useEffect(() => {
     const observer = new MutationObserver(() => {

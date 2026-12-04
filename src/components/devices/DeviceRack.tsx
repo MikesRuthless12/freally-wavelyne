@@ -16,10 +16,11 @@
  * the mixer's reorder at Phase 4. See `lib/pointerDrag.ts`.
  */
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { DevicePanelView } from '../../bindings/DevicePanelView';
+import type { RackView } from '../../bindings/RackView';
 import { PLUGIN_DRAG_GROUP, type PointerDrag } from '../../lib/pointerDrag';
 import {
   addToGroup,
@@ -41,7 +42,9 @@ import {
   renameGroup,
   saveChainPreset,
   setDeviceEnabled,
-  groupDevices,
+  groupSelected,
+  clearDeviceSelection,
+  selectDevice,
   setDeviceParam,
   setKeyFrom,
   setGroupCollapsed,
@@ -61,16 +64,35 @@ import { DevicePanel } from './DevicePanel';
 import { DrumMachineFace } from './drums/DrumMachineFace';
 import { SampleSlots } from './SampleSlots';
 import { DispersionFace } from './DispersionFace';
+import { BusCompressorFace, CompressorFace } from './m12faces/CompressorFaces';
+import { EqFace } from './m12faces/EqFace';
+import { LimiterFace } from './m12faces/LimiterFace';
+import { ResonanceFace } from './m12faces/ResonanceFace';
+import { LoFiFace, PitchDelayFace, StutterFace } from './m13c';
 import { SubFace, WidthFace } from './LowEndFaces';
 import { ChordTriggerFace } from './chordtrigger/ChordTriggerFace';
 import { GlideFace } from './GlideFace';
 import { GrooveFace } from './GrooveFace';
+import { FLAGSHIP_FACES } from './flagship';
 import { GrainLayersFace } from './grainlayers/GrainLayersFace';
+import { M13B_FACES } from './m13b';
+import { EchoReverbFace } from './echoreverb';
+import { LookPanelFace } from './look/LookPanelFace';
+import { LOOK_FACES } from './look/registry';
+import { OwnFrame } from './look/OwnFrame';
+import { inTheFrame, wearsTheLook } from './look/wears';
+import { revisionOf } from './m13b/controls';
 import { SirenFace } from './SirenFace';
+import { ShaperFace } from './shaper/ShaperFace';
 import { StormFace } from './StormFace';
+import { DeEsserFace } from './DeEsserFace';
+import { GateFace, SmartGateFace } from './GateFaces';
+import { MultibandFace } from './MultibandFace';
+import { TransientShaperFace } from './TransientShaperFace';
+import { WavetableFace } from './wavetable/WavetableFace';
 import { SAMPLERS } from './samplers';
 import { StripSuggestion } from './StripSuggestion';
-import { HardToggle } from '../hardware/HardButton';
+import { LampToggle } from '../hardware/LampToggle';
 import { IconButton, IconToggle } from '../kit/IconButton';
 import { VRule } from '../kit/Panel';
 import { useOtherTracks } from '../mixer/trackSources';
@@ -144,6 +166,24 @@ export function DeviceRack() {
   }, [track]);
 
   /**
+   * ⛔ **An opened panel is brought into view** — TASK-679C, the owner's note on the look's
+   * samples (*"the face is about 1,450 px wide, so the Editor rack scrolls"*). A panel opens
+   * beside its card, after every card before it, in a row that scrolls: opened, it was wherever
+   * the row stood, a face half off the edge. ⚠ To the nearest edge, so a panel already whole on
+   * screen does not move; once per panel opened, never as its knobs turn.
+   */
+  const list = useRef<HTMLOListElement>(null);
+  const opened = panel === undefined ? undefined : panelFor;
+  useEffect(() => {
+    if (opened === undefined) return;
+    const shown = list.current?.querySelector('.wavelyne-device');
+    // ⚠ A test's document has no layout and may have no `scrollIntoView` at all.
+    if (shown instanceof HTMLElement && typeof shown.scrollIntoView === 'function') {
+      shown.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+  }, [opened]);
+
+  /**
    * ⛔⛔ **WHICH CARDS ARE PICKED FOR GROUPING** — TASK-102.
    *
    * ▶ Owner, 2026-09-04: *"you need to be able to group them together."* A
@@ -159,7 +199,8 @@ export function DeviceRack() {
    * return is a hook called conditionally, and React's order rule is not
    * advice — ESLint caught it here.
    */
-  const [picking, setPicking] = useState<readonly string[]>([]);
+  // ⛔ The selection (Ableton's way, 2026-11-17) is the store's: Ctrl+G reads it too.
+  const picking = useRack((state) => state.selected);
 
   if (track === null) {
     return (
@@ -200,6 +241,8 @@ export function DeviceRack() {
       className="wavelyne-device-rack"
       data-testid="device-rack"
       data-collapsed={collapsed ? 'true' : 'false'}
+      // ⛔ Ctrl+G and Ctrl+Shift+G answer while the focus is in the rack (`useShortcuts`).
+      data-shortcut-scope="rack"
       aria-label={t('devices.rack')}
     >
       <header className="wavelyne-device-rack-head">
@@ -237,8 +280,7 @@ export function DeviceRack() {
             label={t('devices.group')}
             testId="rack-group"
             onClick={() => {
-              void groupDevices(on, picking, t('devices.newGroup'));
-              setPicking([]);
+              groupSelected(t('devices.newGroup'));
             }}
           />
         ) : null}
@@ -273,7 +315,7 @@ export function DeviceRack() {
           dragged out of the Plugins tab can land anywhere § 2.4a allows — and
           the ones it does not allow say why, before the drop rather than after
           it (§ F-34). */}
-      <ol className="wavelyne-device-list">
+      <ol className="wavelyne-device-list" ref={list}>
         <li className="wavelyne-chain-gap-row">
           <ChainDropTarget
             index={0}
@@ -282,9 +324,42 @@ export function DeviceRack() {
             refusal={picked === undefined ? undefined : gapRefusal(view, picked.domain, 0)}
           />
         </li>
-        {view.cards.map((card, index) => (
-          <li className="wavelyne-chain-slot" key={card.id}>
-            {/* ⛔⛔ **THE GROUP HEADING, WHERE THE DOMAIN CHANGES.**
+        {runsOf(view.cards).map((run) => {
+          const first = run[0];
+          const id = first?.card.group ?? null;
+          const group = id === null ? undefined : view.groups.find((held) => held.id === id);
+          if (first === undefined || group === undefined) {
+            return run.map(({ card, index }) => slot(card, index, true));
+          }
+          // ⛔⛔ A GROUP, ABLETON'S WAY (the owner, 2026-11-17): one frame round its cards, its
+          // header across the top. ⚠ It was a box beside its first card (the chain ran down the
+          // panel when it was drawn), and read as an empty card.
+          return (
+            <li
+              className="wavelyne-device-groupframe"
+              key={`group-${String(group.id)}`}
+              data-testid={`device-group-frame-${String(group.id)}`}
+              data-collapsed={group.collapsed ? 'true' : 'false'}
+            >
+              {heading(first.card, first.index)}
+              <div className="wavelyne-device-groupbox">
+                {groupBar(group)}
+                <ol className="wavelyne-device-grouprow">
+                  {run.map(({ card, index }) => slot(card, index, false))}
+                </ol>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+
+  /** One card's place in the chain: its card, its open panel, and the gap after it. */
+  function slot(card: RackCard, index: number, withHeading: boolean) {
+    return (
+      <li className="wavelyne-chain-slot" key={card.id}>
+        {/* ⛔⛔ **THE GROUP HEADING, WHERE THE DOMAIN CHANGES.**
 
                 ▶ Owner instruction, 2026-09-02: the cards *"be grouped"*.
 
@@ -299,48 +374,214 @@ export function DeviceRack() {
                 domain change since the card above?" is the whole rule. A stored
                 grouping would be a second opinion about a structure the chain
                 already guarantees — and one that could disagree with it. */}
-            {/* ⛔⛔ **THE PRODUCER'S OWN GROUP, WITH ITS ONE DOT** — TASK-102.
+        {withHeading ? heading(card, index) : null}
+        {/* ⛔ **A folded group hides its DEVICES and keeps its header** —
+                *"collapse them by their groups"*. ⚠ The card is not rendered at
+                all rather than hidden with CSS: a rack of forty devices folded
+                into four groups should cost four headers, not forty cards. */}
+        {view.groups.some((held) => held.id === card.group && held.collapsed) ? null : (
+          <>
+            <DeviceCardView
+              card={card}
+              index={index}
+              selected={picking.includes(card.id)}
+              onSelect={selectDevice}
+              reorder={reorder}
+              dragging={dragging === card.id || over === card.id}
+              onBypass={(id, enabled) => void setDeviceEnabled(on, id, enabled)}
+              onRemove={(id) => void removeDevice(on, id)}
+              // ⛔ **`Open` means two different things and the device decides
+              //     which.** One of Wavelyne's own opens its panel in the rack;
+              //     a hosted plugin opens its OWN window, because that window
+              //     is the vendor's and drawing our own controls over it would
+              //     be a second opinion about the plugin's state.
+              onOpenEditor={(id) => {
+                if (card.badge === 'STOCK') {
+                  if (panelFor === id) {
+                    closeDevicePanel();
+                  } else {
+                    void openDevicePanel(on, id);
+                  }
+                } else if (openEditors.includes(id)) {
+                  // ⛔⛔ **AND IT CLOSES AGAIN**, which it could not.
+                  // ▶ `device_close_editor` was registered and called by
+                  // nothing, so a vendor's window could be opened from here
+                  // and only ever closed from the vendor's own chrome — and
+                  // closing the rack does not take it with it, because the
+                  // window belongs to the sandbox process. See
+                  // `RackStore.openEditors` for what the flag can and cannot
+                  // know.
+                  void closeDeviceEditor(id);
+                } else {
+                  void openDeviceEditor(on, id);
+                }
+              }}
+              onReload={(id) => void reloadDevice(on, id)}
+              onLocate={(id) => void locateDevice(on, id)}
+              // ⚠ **The same call the open panel makes.** A knob on the card and
+              // the same knob on the panel move one value through one door —
+              // `setDeviceParam` — rather than two paths that could clamp or
+              // undo differently.
+              onParam={(id, at, value) => void setDeviceParam(on, id, at, value)}
+              // ⛔ TASK-361H — the track's key, on every card that can hear
+              // one; the card decides whether to draw it.
+              // ⛔ TASK-679C: the card's picture in small and its preset menu are this
+              // track's device's; its picture is asked again as the open panel moves.
+              track={on}
+              // ⛔ Expanded: its face open under it, or a hosted plugin's own window
+              // open — its head's arrow points down (2026-11-17).
+              opened={
+                card.badge === 'STOCK'
+                  ? panel !== undefined && panelFor === card.id
+                  : openEditors.includes(card.id)
+              }
+              {...(panel !== undefined && panelFor === card.id
+                ? { revision: revisionOf(panel.params) }
+                : {})}
+              sidechain={{
+                from: view.keyFrom ?? null,
+                sources: keySources,
+                onChange: (source) => void setKeyFrom(on, source),
+                // ⛔ TASK-416 — the key's track was deleted; the card says so.
+                gone: view.keyGone === true,
+              }}
+            />
+          </>
+        )}
+        {/* ⛔ **The panel, under the card it belongs to.** One at a time —
+                see `RackStore.panel` for why. */}
+        {panel !== undefined && panelFor === card.id ? (
+          <>
+            <DevicePanel
+              panel={panel}
+              enabled={card.enabled}
+              onBypass={(enabled) => void setDeviceEnabled(on, card.id, enabled)}
+              onParam={(at, value) => void setDeviceParam(on, card.id, at, value)}
+              recipe={{
+                load: loadRecipe,
+                onPreview: (text) => previewDeviceRecipe(on, card.id, text),
+                onApply: (text) => applyDeviceRecipe(on, card.id, text),
+              }}
+              // ⛔ TASK-378, stage 2 — an instrument's envelope drawn by hand:
+              // the block and its `Shape` control, one undo step.
+              onDraw={(envelope, side, shape) =>
+                drawDeviceEnvelope(on, card.id, envelope, side, shape)
+              }
+              // ⛔⛔ TASK-420 — a suggestion on every effect card of ours:
+              // measured from what arrives at it, applied as one undo step.
+              suggest={
+                card.domain === 'audio' && card.badge === 'STOCK' && !card.missing
+                  ? {
+                      measure: () => suggestDevice(on, card.id),
+                      apply: (suggestion) => applyDeviceSuggestion(on, card.id, suggestion),
+                    }
+                  : undefined
+              }
+              // ⛔⛔ TASK-679C, TASK-992: the look face IS the panel's body, for every
+              // stock device that draws no face of its own (`ownControls.ts`): no device
+              // draws the plain grid. ⚠ One with no controls has nothing to lay out.
+              {...(wearsTheLook(panel.typeId) && panel.params.length > 0
+                ? {
+                    own: (
+                      <LookPanelFace
+                        typeId={panel.typeId}
+                        headline={panel.face.headline}
+                        domain={card.domain}
+                        visual={panel.face.visual}
+                        track={on}
+                        device={card.id}
+                        name={panel.name}
+                        params={panel.params}
+                        onParam={(at, value) => void setDeviceParam(on, card.id, at, value)}
+                      />
+                    ),
+                  }
+                : inTheFrame(panel.typeId)
+                  ? {
+                      // ⛔⛔ TASK-679C: an older face of its own is the panel's body too,
+                      // in the look's frame: under the look's display, on its chassis.
+                      own: (
+                        <OwnFrame
+                          typeId={panel.typeId}
+                          domain={card.domain}
+                          visual={panel.face.visual}
+                          track={on}
+                          device={card.id}
+                          params={panel.params}
+                        >
+                          <DeviceFace track={on} device={card.id} panel={panel} />
+                        </OwnFrame>
+                      ),
+                    }
+                  : {})}
+            />
+            {/* ⚠ What of a look device is not a knob (a sampler's files, a drum machine's
+                    pads) is drawn under its panel; an older face is in its panel's frame. */}
+            {LOOK_FACES[panel.typeId] === undefined && !inTheFrame(panel.typeId) && (
+              <DeviceFace track={on} device={card.id} panel={panel} />
+            )}
+          </>
+        ) : null}
+        <ChainDropTarget
+          index={index + 1}
+          group={PLUGIN_DRAG_GROUP}
+          active={picked !== undefined}
+          refusal={picked === undefined ? undefined : gapRefusal(view, picked.domain, index + 1)}
+        />
+      </li>
+    );
+  }
 
-                ▶ Owner, 2026-09-04: *"when you group the effects/plugins
-                together that it's just one dot that fills and is hollow when it
-                is on and off for the entire group."*
+  /** The chain's heading where the domain changes (*Note devices*, *Instrument*, *Effects*). */
+  function heading(card: RackCard, index: number) {
+    return view.cards[index - 1]?.domain !== card.domain ? (
+      <h4
+        className="wavelyne-device-group"
+        data-testid={`device-group-${card.domain}`}
+        data-domain={card.domain}
+      >
+        {t(`devices.groups.${card.domain}`)}
+      </h4>
+    ) : null;
+  }
 
-                ⚠ **Drawn where the RUN starts**, which is the first card
-                carrying this group id — the backend keeps a group's members
-                contiguous for exactly this reason, and sorts the groups into
-                chain order so a header cannot appear above somebody else's
-                devices. */}
-            {card.group !== null && view.cards[index - 1]?.group !== card.group
-              ? (() => {
-                  const group = view.groups.find((held) => held.id === card.group);
-                  return group === undefined ? null : (
-                    <div
-                      className="wavelyne-device-groupbar"
-                      data-testid={`device-groupbar-${group.id}`}
-                      data-on={group.enabled ? 'true' : 'false'}
-                    >
-                      {/* ⛔ **ONE dot for the whole group.** It writes the
+  /**
+   * ⛔⛔ **THE PRODUCER'S OWN GROUP, WITH ITS ONE DOT** — TASK-102 (the owner, 2026-09-04: *"when
+   * you group the effects/plugins together that it's just one dot that fills and is hollow when it
+   * is on and off for the entire group."*). Its header, across the top of its frame (2026-11-17).
+   * ⚠ The backend keeps a group's members contiguous and sorts the groups into chain order, so a
+   * run of one group id is the whole group, and no header heads somebody else's devices.
+   */
+  function groupBar(group: (typeof view.groups)[number]) {
+    return (
+      <div
+        className="wavelyne-device-groupbar"
+        data-testid={`device-groupbar-${group.id}`}
+        data-on={group.enabled ? 'true' : 'false'}
+      >
+        {/* ⛔ **ONE dot for the whole group.** It writes the
                           group's own switch and never the members', so
                           switching a group off and on again gives back the one
                           device inside it the producer had bypassed. ⚠ The
-                          toggle key, as on each card: its LED is the dot. */}
-                      <HardToggle
-                        on={group.enabled}
-                        label={group.enabled ? t('devices.switchOff') : t('devices.switchOn')}
-                        data-testid={`group-power-${group.id}`}
-                        data-on={group.enabled ? 'true' : 'false'}
-                        title={group.enabled ? t('devices.switchOff') : t('devices.switchOn')}
-                        onClick={() => void setGroupEnabled(on, group.id, !group.enabled)}
-                      />
-                      <IconButton
-                        glyph={group.collapsed ? 'expand' : 'collapse'}
-                        size="sm"
-                        label={t('devices.groupCollapse')}
-                        testId={`group-fold-${group.id}`}
-                        aria-expanded={!group.collapsed}
-                        onClick={() => void setGroupCollapsed(on, group.id, !group.collapsed)}
-                      />
-                      {/* ⛔⛔ **A GROUP COULD NEVER BE RENAMED, AND IT WAS
+                          light, as on each card (2026-11-17: the set's lamp,
+                          clicked, Ableton's way). */}
+        <LampToggle
+          on={group.enabled}
+          label={group.enabled ? t('devices.switchOff') : t('devices.switchOn')}
+          data-testid={`group-power-${group.id}`}
+          data-on={group.enabled ? 'true' : 'false'}
+          title={group.enabled ? t('devices.switchOff') : t('devices.switchOn')}
+          onClick={() => void setGroupEnabled(on, group.id, !group.enabled)}
+        />
+        <IconButton
+          glyph={group.collapsed ? 'expand' : 'collapse'}
+          size="sm"
+          label={t('devices.groupCollapse')}
+          testId={`group-fold-${group.id}`}
+          aria-expanded={!group.collapsed}
+          onClick={() => void setGroupCollapsed(on, group.id, !group.collapsed)}
+        />
+        {/* ⛔⛔ **A GROUP COULD NEVER BE RENAMED, AND IT WAS
                           CREATED WITH A LITERAL TRANSLATION KEY'S VALUE.**
 
                           ▶ Wiring review, 2026-09-17. `renameGroup` exists in
@@ -358,212 +599,99 @@ export function DeviceRack() {
                           who learns it once should not have to learn it twice.
                           ⚠ `stopPropagation` on the keys, or the shortcut
                           dispatcher takes `B` and `Space` out of the name. */}
-                      {renamingGroup === group.id ? (
-                        <input
-                          className="wavelyne-device-groupname-field"
-                          autoFocus
-                          defaultValue={group.name}
-                          maxLength={MAX_TRACK_NAME_LEN}
-                          aria-label={t('devices.renameGroup')}
-                          data-testid={`group-rename-${group.id}`}
-                          onBlur={(event) => {
-                            setRenamingGroup(null);
-                            const wanted = event.target.value.trim();
-                            if (wanted !== '' && wanted !== group.name) {
-                              void renameGroup(on, group.id, wanted);
-                            }
-                          }}
-                          onKeyDown={(event) => {
-                            event.stopPropagation();
-                            if (event.key === 'Enter') event.currentTarget.blur();
-                            if (event.key === 'Escape') {
-                              event.currentTarget.value = group.name;
-                              event.currentTarget.blur();
-                            }
-                          }}
-                        />
-                      ) : (
-                        <span
-                          className="wavelyne-device-groupname"
-                          data-testid={`group-name-${group.id}`}
-                          title={t('devices.renameGroup')}
-                          onDoubleClick={() => {
-                            setRenamingGroup(group.id);
-                          }}
-                        >
-                          {group.name}
-                        </span>
-                      )}
-                      {/* ⛔⛔ **ADD WHAT IS TICKED TO THIS GROUP** — TASK-102.
+        {renamingGroup === group.id ? (
+          <input
+            className="wavelyne-device-groupname-field"
+            autoFocus
+            defaultValue={group.name}
+            maxLength={MAX_TRACK_NAME_LEN}
+            aria-label={t('devices.renameGroup')}
+            data-testid={`group-rename-${group.id}`}
+            onBlur={(event) => {
+              setRenamingGroup(null);
+              const wanted = event.target.value.trim();
+              if (wanted !== '' && wanted !== group.name) {
+                void renameGroup(on, group.id, wanted);
+              }
+            }}
+            onKeyDown={(event) => {
+              event.stopPropagation();
+              if (event.key === 'Enter') event.currentTarget.blur();
+              if (event.key === 'Escape') {
+                event.currentTarget.value = group.name;
+                event.currentTarget.blur();
+              }
+            }}
+          />
+        ) : (
+          <span
+            className="wavelyne-device-groupname"
+            data-testid={`group-name-${group.id}`}
+            title={t('devices.renameGroup')}
+            onDoubleClick={() => {
+              setRenamingGroup(group.id);
+            }}
+          >
+            {group.name}
+          </span>
+        )}
+        {/* ⛔⛔ **ADD WHAT IS TICKED TO THIS GROUP** — TASK-102.
                           ▶ A group could be made and never grown: `addToGroup`
                           and `device_group_add` behind it had no caller, so the
                           only way to put one more device in was to ungroup and
                           group again, losing the name and the switch. ⚠ Offered
                           only while a device OUTSIDE this group is ticked —
                           a button that can only do nothing is not drawn. */}
-                      {picking.some(
-                        (id) => view.cards.find((held) => held.id === id)?.group !== group.id,
-                      ) ? (
-                        <IconButton
-                          glyph="add"
-                          size="sm"
-                          label={t('devices.addToGroup')}
-                          description={t('devices.addToGroupHint')}
-                          testId={`group-add-${group.id}`}
-                          onClick={() => {
-                            const joining = picking.filter(
-                              (id) => view.cards.find((held) => held.id === id)?.group !== group.id,
-                            );
-                            setPicking([]);
-                            void (async () => {
-                              for (const device of joining) {
-                                await addToGroup(on, device, group.id);
-                              }
-                            })();
-                          }}
-                        />
-                      ) : null}
-                      <IconButton
-                        glyph="ungroup"
-                        size="sm"
-                        label={t('devices.ungroup')}
-                        testId={`group-ungroup-${group.id}`}
-                        onClick={() => void ungroupDevices(on, group.id)}
-                      />
-                    </div>
-                  );
-                })()
-              : null}
-            {view.cards[index - 1]?.domain !== card.domain ? (
-              <h4
-                className="wavelyne-device-group"
-                data-testid={`device-group-${card.domain}`}
-                data-domain={card.domain}
-              >
-                {t(`devices.groups.${card.domain}`)}
-              </h4>
-            ) : null}
-            {/* ⛔ **A folded group hides its DEVICES and keeps its header** —
-                *"collapse them by their groups"*. ⚠ The card is not rendered at
-                all rather than hidden with CSS: a rack of forty devices folded
-                into four groups should cost four headers, not forty cards. */}
-            {view.groups.some((held) => held.id === card.group && held.collapsed) ? null : (
-              <>
-                {/* ⛔ **The tick that picks a card for a group.** ⚠ A real
-                checkbox with a label: it is a state a screen reader has to be
-                able to read, and § 9 forbids meaning by appearance alone. */}
-                <label className="wavelyne-device-pick" data-testid={`device-pick-${card.id}`}>
-                  <input
-                    type="checkbox"
-                    checked={picking.includes(card.id)}
-                    aria-label={t('devices.pickForGroup')}
-                    onChange={(event) => {
-                      setPicking((held) =>
-                        event.target.checked
-                          ? [...held, card.id]
-                          : held.filter((id) => id !== card.id),
-                      );
-                    }}
-                  />
-                </label>
-                <DeviceCardView
-                  card={card}
-                  index={index}
-                  reorder={reorder}
-                  dragging={dragging === card.id || over === card.id}
-                  onBypass={(id, enabled) => void setDeviceEnabled(on, id, enabled)}
-                  onRemove={(id) => void removeDevice(on, id)}
-                  // ⛔ **`Open` means two different things and the device decides
-                  //     which.** One of Wavelyne's own opens its panel in the rack;
-                  //     a hosted plugin opens its OWN window, because that window
-                  //     is the vendor's and drawing our own controls over it would
-                  //     be a second opinion about the plugin's state.
-                  onOpenEditor={(id) => {
-                    if (card.badge === 'STOCK') {
-                      if (panelFor === id) {
-                        closeDevicePanel();
-                      } else {
-                        void openDevicePanel(on, id);
-                      }
-                    } else if (openEditors.includes(id)) {
-                      // ⛔⛔ **AND IT CLOSES AGAIN**, which it could not.
-                      // ▶ `device_close_editor` was registered and called by
-                      // nothing, so a vendor's window could be opened from here
-                      // and only ever closed from the vendor's own chrome — and
-                      // closing the rack does not take it with it, because the
-                      // window belongs to the sandbox process. See
-                      // `RackStore.openEditors` for what the flag can and cannot
-                      // know.
-                      void closeDeviceEditor(id);
-                    } else {
-                      void openDeviceEditor(on, id);
-                    }
-                  }}
-                  onReload={(id) => void reloadDevice(on, id)}
-                  onLocate={(id) => void locateDevice(on, id)}
-                  // ⚠ **The same call the open panel makes.** A knob on the card and
-                  // the same knob on the panel move one value through one door —
-                  // `setDeviceParam` — rather than two paths that could clamp or
-                  // undo differently.
-                  onParam={(id, at, value) => void setDeviceParam(on, id, at, value)}
-                  // ⛔ TASK-361H — the track's key, on every card that can hear
-                  // one; the card decides whether to draw it.
-                  sidechain={{
-                    from: view.keyFrom ?? null,
-                    sources: keySources,
-                    onChange: (source) => void setKeyFrom(on, source),
-                    // ⛔ TASK-416 — the key's track was deleted; the card says so.
-                    gone: view.keyGone === true,
-                  }}
-                />
-              </>
-            )}
-            {/* ⛔ **The panel, under the card it belongs to.** One at a time —
-                see `RackStore.panel` for why. */}
-            {panel !== undefined && panelFor === card.id ? (
-              <>
-                <DevicePanel
-                  panel={panel}
-                  enabled={card.enabled}
-                  onBypass={(enabled) => void setDeviceEnabled(on, card.id, enabled)}
-                  onParam={(at, value) => void setDeviceParam(on, card.id, at, value)}
-                  recipe={{
-                    load: loadRecipe,
-                    onPreview: (text) => previewDeviceRecipe(on, card.id, text),
-                    onApply: (text) => applyDeviceRecipe(on, card.id, text),
-                  }}
-                  // ⛔ TASK-378, stage 2 — an instrument's envelope drawn by hand:
-                  // the block and its `Shape` control, one undo step.
-                  onDraw={(envelope, side, shape) =>
-                    drawDeviceEnvelope(on, card.id, envelope, side, shape)
-                  }
-                  // ⛔⛔ TASK-420 — a suggestion on every effect card of ours:
-                  // measured from what arrives at it, applied as one undo step.
-                  suggest={
-                    card.domain === 'audio' && card.badge === 'STOCK' && !card.missing
-                      ? {
-                          measure: () => suggestDevice(on, card.id),
-                          apply: (suggestion) => applyDeviceSuggestion(on, card.id, suggestion),
-                        }
-                      : undefined
-                  }
-                />
-                <DeviceFace track={on} device={card.id} panel={panel} />
-              </>
-            ) : null}
-            <ChainDropTarget
-              index={index + 1}
-              group={PLUGIN_DRAG_GROUP}
-              active={picked !== undefined}
-              refusal={
-                picked === undefined ? undefined : gapRefusal(view, picked.domain, index + 1)
-              }
-            />
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
+        {picking.some((id) => view.cards.find((held) => held.id === id)?.group !== group.id) ? (
+          <IconButton
+            glyph="add"
+            size="sm"
+            label={t('devices.addToGroup')}
+            description={t('devices.addToGroupHint')}
+            testId={`group-add-${group.id}`}
+            onClick={() => {
+              const joining = picking.filter(
+                (id) => view.cards.find((held) => held.id === id)?.group !== group.id,
+              );
+              clearDeviceSelection();
+              void (async () => {
+                for (const device of joining) {
+                  await addToGroup(on, device, group.id);
+                }
+              })();
+            }}
+          />
+        ) : null}
+        <IconButton
+          glyph="ungroup"
+          size="sm"
+          label={t('devices.ungroup')}
+          testId={`group-ungroup-${group.id}`}
+          onClick={() => void ungroupDevices(on, group.id)}
+        />
+      </div>
+    );
+  }
+}
+
+/** A card of the rack's view. */
+type RackCard = RackView['cards'][number];
+
+/**
+ * The chain in runs: each producer's group as one run (its members are contiguous, the backend
+ * keeps them so), every other card a run of its own.
+ */
+function runsOf(cards: readonly RackCard[]): { card: RackCard; index: number }[][] {
+  const runs: { card: RackCard; index: number }[][] = [];
+  for (const [index, card] of cards.entries()) {
+    const last = runs.at(-1);
+    if (last !== undefined && card.group !== null && last[0]?.card.group === card.group) {
+      last.push({ card, index });
+    } else {
+      runs.push([{ card, index }]);
+    }
+  }
+  return runs;
 }
 
 /**
@@ -622,6 +750,19 @@ function DeviceFace({
       return (
         <GrainLayersFace track={track} device={device} params={panel.params} onParam={onParam} />
       );
+    // ⛔ TASK-674 — Wavelyne Wavetable: every one of its controls, its tables drawn our way, its
+    // modulation dragged onto any knob, its racks as cards, its wavetable editor (the panel's grid
+    // stands aside).
+    case 'wavetable':
+      return (
+        <WavetableFace track={track} device={device} params={panel.params} onParam={onParam} />
+      );
+    // ⛔ TASK-654 — Wavelyne Echo Reverb: every control drawn by the face (the panel's grid stands
+    // aside), its readings and its network live, and a hold-to-freeze that writes nothing.
+    case 'echo_reverb':
+      return (
+        <EchoReverbFace track={track} device={device} params={panel.params} onParam={onParam} />
+      );
     // ⛔ TASK-461, TASK-463 — Wavelyne Siren's sounds, alarm pattern, sequence and matrix.
     case 'siren':
       return (
@@ -632,6 +773,16 @@ function DeviceFace({
           pattern={valueOf('pattern', 0) >= 1}
         />
       );
+    // ⛔ TASK-654 — Wavelyne Pitch Delay, Lo-Fi and Stutter (`m13c/`): every control drawn by the
+    // face (the panel's grid stands aside), their readings live, Stutter's bank and its editor.
+    case 'pitch_delay':
+      return (
+        <PitchDelayFace track={track} device={device} params={panel.params} onParam={onParam} />
+      );
+    case 'lo_fi':
+      return <LoFiFace track={track} device={device} params={panel.params} onParam={onParam} />;
+    case 'stutter':
+      return <StutterFace track={track} device={device} params={panel.params} onParam={onParam} />;
     // ⛔ TASK-462 — Wavelyne Dispersion Delay's curve, asked again as any control moves.
     case 'dispersion_delay':
       return (
@@ -649,6 +800,32 @@ function DeviceFace({
       const Face = panel.typeId === 'sub' ? SubFace : WidthFace;
       return <Face track={track} device={device} params={panel.params} />;
     }
+    // ⛔ TASK-635 — the flagship faces: each draws its picture and every control (the panel's
+    // grid and picture stand aside, `OWN_CONTROLS`, `OWN_PICTURE`).
+    case 'eq':
+      return (
+        <EqFace
+          track={track}
+          device={device}
+          params={panel.params}
+          onParam={onParam}
+          curve={panel.curve}
+        />
+      );
+    case 'resonance':
+      return (
+        <ResonanceFace track={track} device={device} params={panel.params} onParam={onParam} />
+      );
+    case 'compressor':
+      return (
+        <CompressorFace track={track} device={device} params={panel.params} onParam={onParam} />
+      );
+    case 'bus_compressor':
+      return (
+        <BusCompressorFace track={track} device={device} params={panel.params} onParam={onParam} />
+      );
+    case 'limiter':
+      return <LimiterFace track={track} device={device} params={panel.params} onParam={onParam} />;
     // ⛔ TASK-467–469 — Wavelyne Storm's map, presets and three layers (its Split is control 20).
     case 'storm':
       return (
@@ -658,7 +835,40 @@ function DeviceFace({
           split={Math.round(panel.params[20]?.value ?? 48)}
         />
       );
-    default:
-      return null;
+    // ⛔ TASK-635 — Phase M12's band and gate devices, each its device now and every control
+    // (the panel's grid stands aside: `OWN_CONTROLS`).
+    case 'multiband':
+      return <MultibandFace device={device} params={panel.params} onParam={onParam} />;
+    case 'de_esser':
+      return <DeEsserFace device={device} params={panel.params} onParam={onParam} />;
+    case 'gate':
+      return <GateFace device={device} params={panel.params} onParam={onParam} />;
+    case 'smart_gate':
+      return <SmartGateFace device={device} params={panel.params} onParam={onParam} />;
+    case 'transient_shaper':
+      return <TransientShaperFace device={device} params={panel.params} onParam={onParam} />;
+    // ⛔ TASK-654 — Wavelyne Voice Changer, Reverb, Plate and Room: every control drawn by the
+    // face (the panel's grid stands aside), their readings and curves live.
+    case 'voice_changer':
+    case 'reverb':
+    case 'plate':
+    case 'room': {
+      const Face = M13B_FACES[panel.typeId];
+      return Face === undefined ? null : (
+        <Face track={track} device={device} params={panel.params} onParam={onParam} />
+      );
+    }
+    // ⛔ TASK-654 — Wavelyne Shaper's stack, curve editor, bank and every one of its controls (the
+    // panel's grid stands aside).
+    case 'shaper':
+      return <ShaperFace track={track} device={device} params={panel.params} onParam={onParam} />;
+    default: {
+      // ⛔ TASK-654 — Phase M13's six (Tape, Clipper, Chorus, Phaser, Flanger, Filter): every
+      // control drawn by the face (the panel's grid stands aside), its readings live.
+      const Flagship = FLAGSHIP_FACES[panel.typeId];
+      return Flagship === undefined ? null : (
+        <Flagship track={track} device={device} params={panel.params} onParam={onParam} />
+      );
+    }
   }
 }

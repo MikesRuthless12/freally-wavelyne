@@ -1,0 +1,5766 @@
+# ⛔ Wavelyne Channel Strip's factory library (TASK-634; the gate: TASK-604, crate::factory::gate).
+# ⚠ Written by scripts/presets/m12-libraries.mjs from its table in scripts/presets/m12/ —
+# edit the table there, then run it (its header has the level-matching loop).
+[library]
+device = "channel_strip"
+category = "mix"
+
+[[preset]]
+name = "Lead Vocal Pop Polish"
+phrase = "vocal"
+tags = { type = ["lead vocal"], genre = ["pop"], character = ["polished"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Air", param = "high_gain" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 90.0
+hp_slope = 1.0
+eq_family = 2.0
+low_mid_freq = 280.0
+low_mid_gain = -2.5
+high_mid_freq = 3200.0
+high_mid_gain = 3.0
+high_freq = 11000.0
+high_gain = 4.0
+mid_q = 1.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -22.0
+comp_ratio = 3.0
+comp_attack = 8.0
+comp_release = 120.0
+dyn2_on = 1.0
+dyn2_shape = 1.0
+dyn2_freq = 7000.0
+dyn2_q = 2.5
+dyn2_threshold = -30.0
+dyn2_range = 6.0
+section_order = 0.0
+output = -2.4
+
+[[preset]]
+name = "Lead Vocal Warm Ballad"
+phrase = "vocal"
+tags = { type = ["lead vocal"], genre = ["ballad"], character = ["warm"] }
+macros = [{ label = "Body", param = "low_mid_gain" }, { label = "Compression", param = "comp_threshold" }, { label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 80.0
+hp_slope = 0.0
+eq_family = 5.0
+low_freq = 110.0
+low_gain = 2.0
+high_mid_freq = 3200.0
+high_mid_gain = 2.5
+high_freq = 12000.0
+high_gain = 3.0
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -24.0
+comp_ratio = 3.0
+comp_release = 300.0
+console = 3.0
+drive = 4.0
+output = -1.9
+
+[[preset]]
+name = "Lead Vocal Rock Grit"
+phrase = "vocal"
+tags = { type = ["lead vocal"], genre = ["rock"], character = ["gritty"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Saturation", param = "sat_amount" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 100.0
+hp_slope = 1.0
+eq_family = 1.0
+low_mid_freq = 400.0
+low_mid_gain = -3.0
+high_mid_freq = 2500.0
+high_mid_gain = 4.0
+high_freq = 8000.0
+high_gain = 3.0
+mid_q = 1.4
+comp_on = 1.0
+comp_character = 1.0
+comp_threshold = -26.0
+comp_ratio = 6.0
+comp_attack = 3.0
+comp_release = 80.0
+sat_character = 0.0
+sat_amount = 30.0
+console = 2.0
+drive = 6.0
+output = 0.4
+
+[[preset]]
+name = "Lead Vocal Silk For R&B"
+phrase = "vocal"
+tags = { type = ["lead vocal"], genre = ["r&b"], character = ["silky"] }
+macros = [{ label = "Air", param = "high_gain" }, { label = "Tame", param = "dyn1_range" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 75.0
+hp_slope = 0.0
+eq_family = 6.0
+low_freq = 180.0
+low_gain = 1.5
+low_shape = 1.0
+low_mid_freq = 320.0
+low_mid_gain = -2.0
+high_mid_freq = 5000.0
+high_mid_gain = 2.0
+high_freq = 14000.0
+high_gain = 5.0
+high_shape = 2.0
+mid_q = 0.7
+outer_q = 1.2
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -23.0
+comp_ratio = 3.0
+dyn1_on = 1.0
+dyn1_shape = 1.0
+dyn1_freq = 5500.0
+dyn1_q = 3.0
+dyn1_threshold = -32.0
+dyn1_range = 5.0
+section_order = 0.0
+output = -1.1
+
+[[preset]]
+name = "Lead Vocal Hip-Hop Upfront"
+phrase = "vocal"
+tags = { type = ["lead vocal"], genre = ["hip-hop"], character = ["upfront"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Compression", param = "comp_threshold" }, { label = "Saturation", param = "sat_amount" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 110.0
+hp_slope = 3.0
+eq_family = 2.0
+low_mid_freq = 250.0
+low_mid_gain = -3.0
+high_mid_freq = 3800.0
+high_mid_gain = 4.5
+high_freq = 10000.0
+high_gain = 3.0
+comp_on = 1.0
+comp_character = 5.0
+comp_threshold = -28.0
+comp_ratio = 4.0
+comp_attack_mode = 2.0
+comp_release = 60.0
+sat_character = 2.0
+sat_amount = 20.0
+
+[[preset]]
+name = "Rap Vocal Punch And Bite"
+phrase = "vocal"
+tags = { type = ["rap vocal"], genre = ["hip-hop"], character = ["punchy"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Compression", param = "comp_threshold" }, { label = "Gate", param = "gate_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 120.0
+hp_slope = 1.0
+eq_family = 0.0
+low_mid_freq = 200.0
+low_mid_gain = 1.5
+high_mid_freq = 2200.0
+high_mid_gain = 5.0
+high_freq = 9000.0
+high_gain = 2.0
+mid_q = 1.6
+comp_on = 1.0
+comp_character = 4.0
+comp_threshold = -30.0
+comp_ratio = 8.0
+comp_attack_mode = 2.0
+comp_release = 70.0
+gate_on = 1.0
+gate_mode = 0.0
+gate_threshold = -50.0
+gate_range = 12.0
+output = -0.7
+
+[[preset]]
+name = "Lead Vocal Indie Lo-Fi"
+phrase = "vocal"
+tags = { type = ["lead vocal"], genre = ["indie"], character = ["lo-fi"] }
+macros = [{ label = "High Cut", param = "low_pass" }, { label = "Saturation", param = "sat_amount" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 300.0
+hp_slope = 3.0
+low_pass = 6000.0
+lp_slope = 3.0
+eq_family = 0.0
+low_mid_freq = 900.0
+low_mid_gain = 3.0
+sat_character = 3.0
+sat_amount = 25.0
+comp_on = 1.0
+comp_character = 3.0
+comp_threshold = -24.0
+comp_ratio = 5.0
+output = 0.8
+
+[[preset]]
+name = "Lead Vocal Country Clear"
+phrase = "vocal"
+tags = { type = ["lead vocal"], genre = ["country"], character = ["clear"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Air", param = "high_gain" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+eq_family = 3.0
+low_freq = 100.0
+low_gain = -6.0
+low_mid_freq = 240.0
+low_mid_gain = -6.0
+high_mid_freq = 3000.0
+high_mid_gain = 6.0
+high_freq = 10000.0
+high_gain = 6.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -20.0
+comp_ratio = 3.0
+comp_attack = 15.0
+comp_release = 150.0
+section_order = 0.0
+output = -3.3
+
+[[preset]]
+name = "Lead Vocal Jazz Natural"
+phrase = "vocal"
+tags = { type = ["lead vocal"], genre = ["jazz"], character = ["natural"] }
+macros = [{ label = "Compression", param = "comp_threshold" }, { label = "Comp Mix", param = "comp_mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 60.0
+hp_slope = 0.0
+eq_family = 0.0
+low_mid_freq = 220.0
+low_mid_gain = -1.5
+high_freq = 12000.0
+high_gain = 1.5
+mid_q = 0.7
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -20.0
+comp_ratio = 2.0
+comp_release = 400.0
+comp_mix = 70.0
+output = -0.7
+
+[[preset]]
+name = "Lead Vocal Soul Vintage"
+phrase = "vocal"
+tags = { type = ["lead vocal"], genre = ["soul"], character = ["vintage"] }
+macros = [{ label = "Body", param = "low_mid_gain" }, { label = "Drive", param = "drive" }, { label = "Saturation", param = "sat_amount" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 70.0
+hp_slope = 0.0
+eq_family = 1.0
+low_freq = 120.0
+low_gain = 3.0
+low_shape = 1.0
+high_mid_freq = 1800.0
+high_mid_gain = 3.0
+high_freq = 7000.0
+high_gain = -2.0
+comp_on = 1.0
+comp_character = 1.0
+comp_threshold = -22.0
+comp_ratio = 4.0
+comp_attack = 10.0
+comp_release = 200.0
+sat_character = 1.0
+sat_amount = 25.0
+console = 2.0
+drive = 8.0
+output = -1.4
+
+[[preset]]
+name = "Lead Vocal EDM Bright Air"
+phrase = "vocal"
+tags = { type = ["lead vocal"], genre = ["edm"], character = ["bright"] }
+macros = [{ label = "Air", param = "high_gain" }, { label = "De-Ess", param = "dyn2_range" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 140.0
+hp_slope = 3.0
+eq_family = 6.0
+low_mid_freq = 350.0
+low_mid_gain = -3.0
+high_mid_freq = 4500.0
+high_mid_gain = 2.0
+high_freq = 15000.0
+high_gain = 7.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -30.0
+comp_ratio = 6.0
+comp_attack = 2.0
+comp_release = 50.0
+dyn2_on = 1.0
+dyn2_shape = 1.0
+dyn2_freq = 8000.0
+dyn2_q = 2.5
+dyn2_threshold = -34.0
+dyn2_range = 8.0
+section_order = 0.0
+output = -0.3
+
+[[preset]]
+name = "Lead Vocal Heavy Shout Control"
+phrase = "vocal"
+tags = { type = ["lead vocal"], genre = ["metal"], character = ["aggressive"] }
+macros = [{ label = "Compression", param = "comp_threshold" }, { label = "Presence", param = "high_mid_gain" }, { label = "Saturation", param = "sat_amount" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 120.0
+hp_slope = 1.0
+low_pass = 14000.0
+lp_slope = 0.0
+eq_family = 2.0
+low_mid_freq = 500.0
+low_mid_gain = -4.0
+high_mid_freq = 2800.0
+high_mid_gain = 3.0
+mid_q = 1.2
+comp_on = 1.0
+comp_character = 5.0
+comp_threshold = -32.0
+comp_ratio = 10.0
+comp_attack_mode = 2.0
+comp_release = 50.0
+sat_character = 2.0
+sat_amount = 30.0
+output = 2.1
+
+[[preset]]
+name = "Lead Vocal Folk Intimate"
+phrase = "vocal"
+tags = { type = ["lead vocal"], genre = ["folk"], character = ["intimate"] }
+macros = [{ label = "Air", param = "high_gain" }, { label = "Gate", param = "gate_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 50.0
+hp_slope = 0.0
+eq_family = 5.0
+low_freq = 60.0
+low_gain = 2.0
+low_mid_freq = 1600.0
+low_mid_gain = 1.5
+high_freq = 12000.0
+high_gain = 2.0
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -18.0
+comp_ratio = 2.5
+gate_on = 1.0
+gate_mode = 0.0
+gate_threshold = -55.0
+gate_range = 10.0
+output = -3.0
+
+[[preset]]
+name = "Lead Vocal Gospel Power"
+phrase = "vocal"
+tags = { type = ["lead vocal"], genre = ["gospel"], character = ["powerful"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Compression", param = "comp_threshold" }, { label = "Release", param = "comp_release" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 85.0
+hp_slope = 0.0
+eq_family = 2.0
+low_freq = 150.0
+low_gain = 2.0
+low_mid_freq = 500.0
+low_mid_gain = -2.5
+high_mid_freq = 2000.0
+high_mid_gain = 3.0
+high_freq = 12000.0
+high_gain = 3.0
+mid_q = 1.2
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -26.0
+comp_ratio = 4.0
+comp_release = 250.0
+comp_release_mode = 1.0
+section_order = 6.0
+output = -0.7
+
+[[preset]]
+name = "Lead Vocal Trap Melodic"
+phrase = "vocal"
+tags = { type = ["lead vocal"], genre = ["trap"], character = ["glossy"] }
+macros = [{ label = "Air", param = "high_gain" }, { label = "De-Ess", param = "dyn2_range" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 160.0
+hp_slope = 3.0
+eq_family = 6.0
+low_mid_freq = 280.0
+low_mid_gain = -4.0
+high_mid_freq = 6000.0
+high_mid_gain = 3.0
+high_freq = 16000.0
+high_gain = 6.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -28.0
+comp_ratio = 5.0
+comp_attack = 5.0
+comp_release = 80.0
+sat_character = 1.0
+sat_amount = 15.0
+dyn2_on = 1.0
+dyn2_shape = 1.0
+dyn2_freq = 6500.0
+dyn2_q = 2.5
+dyn2_threshold = -32.0
+dyn2_range = 7.0
+output = -0.3
+
+[[preset]]
+name = "Lead Vocal Glossy Pop Idol"
+phrase = "vocal"
+tags = { type = ["lead vocal"], genre = ["k-pop"], character = ["glossy"] }
+macros = [{ label = "Air", param = "high_gain" }, { label = "Presence", param = "high_mid_gain" }, { label = "De-Ess", param = "dyn2_range" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 100.0
+hp_slope = 1.0
+eq_family = 2.0
+low_freq = 200.0
+low_gain = -2.0
+high_mid_freq = 3500.0
+high_mid_gain = 3.0
+high_freq = 12000.0
+high_gain = 6.0
+mid_q = 0.8
+comp_on = 1.0
+comp_character = 4.0
+comp_threshold = -26.0
+comp_ratio = 4.0
+comp_attack = 5.0
+comp_release_mode = 2.0
+dyn2_on = 1.0
+dyn2_shape = 1.0
+dyn2_freq = 7500.0
+dyn2_q = 2.5
+dyn2_threshold = -32.0
+dyn2_range = 6.0
+output = -1.1
+
+[[preset]]
+name = "Lead Vocal Afrobeats Smooth"
+phrase = "vocal"
+tags = { type = ["lead vocal"], genre = ["afrobeats"], character = ["smooth"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Air", param = "high_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+eq_family = 4.0
+low_freq = 200.0
+low_gain = -6.0
+low_mid_freq = 1500.0
+low_mid_gain = 3.0
+high_freq = 12500.0
+high_gain = 6.0
+comp_on = 1.0
+comp_character = 3.0
+comp_threshold = -22.0
+comp_ratio = 3.0
+section_order = 0.0
+output = -2.2
+
+[[preset]]
+name = "Lead Vocal Reggaeton Forward"
+phrase = "vocal"
+tags = { type = ["lead vocal"], genre = ["reggaeton"], character = ["forward"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 160.0
+hp_slope = 0.0
+eq_family = 5.0
+low_freq = 220.0
+low_gain = -3.0
+high_mid_freq = 3200.0
+high_mid_gain = 4.0
+high_freq = 12000.0
+high_gain = 4.0
+comp_on = 1.0
+comp_character = 1.0
+comp_threshold = -26.0
+comp_ratio = 5.0
+comp_attack = 4.0
+comp_release = 90.0
+output = -1.8
+
+[[preset]]
+name = "Vocal Megaphone Bite"
+phrase = "vocal"
+tags = { type = ["vocal effect"], genre = ["alternative"], character = ["distorted"] }
+macros = [{ label = "Saturation", param = "sat_amount" }, { label = "Low Cut", param = "high_pass" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 500.0
+hp_slope = 3.0
+low_pass = 4000.0
+lp_slope = 3.0
+filter_resonance = 2.0
+eq_family = 0.0
+low_mid_freq = 1200.0
+low_mid_gain = 5.0
+sat_character = 2.0
+sat_amount = 40.0
+comp_on = 1.0
+comp_character = 5.0
+comp_threshold = -30.0
+comp_ratio = 8.0
+output = -1.6
+
+[[preset]]
+name = "Lead Vocal Breathy Whisper"
+phrase = "vocal"
+tags = { type = ["lead vocal"], genre = ["pop"], character = ["breathy"] }
+macros = [{ label = "Air", param = "high_gain" }, { label = "De-Ess", param = "dyn2_range" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 120.0
+hp_slope = 0.0
+eq_family = 6.0
+low_mid_freq = 300.0
+low_mid_gain = -2.0
+high_mid_freq = 8000.0
+high_mid_gain = 3.0
+high_freq = 16000.0
+high_gain = 5.0
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -30.0
+comp_ratio = 3.0
+dyn2_on = 1.0
+dyn2_shape = 1.0
+dyn2_freq = 6000.0
+dyn2_q = 2.5
+dyn2_threshold = -36.0
+dyn2_range = 5.0
+output = 0.9
+
+[[preset]]
+name = "Lead Vocal Stage Projection"
+phrase = "vocal"
+tags = { type = ["lead vocal"], genre = ["musical theatre"], character = ["projected"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 90.0
+hp_slope = 0.0
+eq_family = 1.0
+low_mid_freq = 600.0
+low_mid_gain = -2.0
+high_mid_freq = 2800.0
+high_mid_gain = 3.5
+high_freq = 10000.0
+high_gain = 2.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -20.0
+comp_ratio = 3.0
+comp_attack = 20.0
+comp_release = 250.0
+output = -3.4
+
+[[preset]]
+name = "Lead Vocal Synth-Pop Thin"
+phrase = "vocal"
+tags = { type = ["lead vocal"], genre = ["synth-pop"], character = ["thin"] }
+macros = [{ label = "Low Cut", param = "high_pass" }, { label = "Saturation", param = "sat_amount" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 200.0
+hp_slope = 1.0
+eq_family = 0.0
+low_mid_freq = 400.0
+low_mid_gain = -3.0
+high_mid_freq = 3000.0
+high_mid_gain = 2.0
+high_freq = 9000.0
+high_gain = 3.0
+comp_on = 1.0
+comp_character = 3.0
+comp_threshold = -26.0
+comp_ratio = 6.0
+sat_character = 1.0
+sat_amount = 35.0
+output = -0.9
+
+[[preset]]
+name = "Lead Vocal Punk Raw"
+phrase = "vocal"
+tags = { type = ["lead vocal"], genre = ["punk"], character = ["raw"] }
+macros = [{ label = "Drive", param = "drive" }, { label = "Saturation", param = "sat_amount" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 130.0
+hp_slope = 0.0
+eq_family = 1.0
+low_mid_freq = 800.0
+low_mid_gain = 3.0
+high_mid_freq = 3000.0
+high_mid_gain = 3.0
+comp_on = 1.0
+comp_character = 1.0
+comp_threshold = -30.0
+comp_ratio = 10.0
+comp_attack_mode = 2.0
+sat_character = 0.0
+sat_amount = 45.0
+console = 2.0
+drive = 10.0
+output = 0.3
+
+[[preset]]
+name = "Lead Vocal Bedroom Lo-Fi"
+phrase = "vocal"
+tags = { type = ["lead vocal"], genre = ["lo-fi"], character = ["dusty"] }
+macros = [{ label = "High Cut", param = "low_pass" }, { label = "Saturation", param = "sat_amount" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 300.0
+hp_slope = 0.0
+low_pass = 9000.0
+lp_slope = 0.0
+eq_family = 5.0
+low_freq = 220.0
+low_gain = 3.0
+high_freq = 12000.0
+high_gain = -4.0
+sat_character = 3.0
+sat_amount = 15.0
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -24.0
+comp_ratio = 4.0
+output = 1.1
+
+[[preset]]
+name = "Lead Vocal Blues Grit"
+phrase = "vocal"
+tags = { type = ["lead vocal"], genre = ["blues"], character = ["gritty"] }
+macros = [{ label = "Body", param = "low_mid_gain" }, { label = "Saturation", param = "sat_amount" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 90.0
+hp_slope = 0.0
+eq_family = 2.0
+low_mid_freq = 700.0
+low_mid_gain = 3.0
+high_mid_freq = 2400.0
+high_mid_gain = 2.0
+high_freq = 6000.0
+high_gain = -2.0
+sat_character = 0.0
+sat_amount = 35.0
+comp_on = 1.0
+comp_character = 1.0
+comp_threshold = -24.0
+comp_ratio = 4.0
+output = -0.9
+
+[[preset]]
+name = "Lead Vocal Ballad Opto Ride"
+phrase = "vocal"
+tags = { type = ["lead vocal"], genre = ["ballad"], character = ["smooth"] }
+macros = [{ label = "Compression", param = "comp_threshold" }, { label = "Release", param = "comp_release" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 70.0
+hp_slope = 0.0
+eq_family = 0.0
+high_freq = 9000.0
+high_gain = 2.0
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -30.0
+comp_ratio = 2.0
+comp_release = 500.0
+comp_release_mode = 1.0
+output = 0.4
+
+[[preset]]
+name = "Lead Vocal Modern Graphic Shine"
+phrase = "vocal"
+tags = { type = ["lead vocal"], genre = ["pop"], character = ["bright"] }
+macros = [{ label = "Highs", param = "graphic_8k" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 90.0
+hp_slope = 0.0
+eq_family = 7.0
+graphic_125 = -2.0
+graphic_250 = -2.0
+graphic_500 = -1.0
+graphic_2k = 2.0
+graphic_4k = 3.0
+graphic_8k = 2.0
+graphic_16k = 4.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -24.0
+comp_ratio = 4.0
+output = -2.3
+
+[[preset]]
+name = "Lead Vocal Neo-Soul Round"
+phrase = "vocal"
+tags = { type = ["lead vocal"], genre = ["neo-soul"], character = ["round"] }
+macros = [{ label = "Lows", param = "low_gain" }, { label = "Air", param = "high_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+eq_family = 3.0
+low_freq = 200.0
+low_gain = 9.0
+low_shape = 1.0
+low_mid_freq = 500.0
+low_mid_gain = -3.0
+high_mid_freq = 5000.0
+high_mid_gain = 3.0
+high_freq = 12500.0
+high_gain = 6.0
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -22.0
+comp_ratio = 3.0
+output = -3.1
+
+[[preset]]
+name = "Lead Vocal Drill Dark"
+phrase = "vocal"
+tags = { type = ["lead vocal"], genre = ["drill"], character = ["dark"] }
+macros = [{ label = "Body", param = "low_mid_gain" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 100.0
+hp_slope = 0.0
+eq_family = 0.0
+low_mid_freq = 300.0
+low_mid_gain = 2.0
+high_mid_freq = 2000.0
+high_mid_gain = -2.0
+high_freq = 8000.0
+high_gain = -3.0
+comp_on = 1.0
+comp_character = 5.0
+comp_threshold = -26.0
+comp_ratio = 6.0
+sat_character = 2.0
+sat_amount = 15.0
+output = -1.3
+
+[[preset]]
+name = "Lead Vocal Cinematic Breath"
+phrase = "vocal"
+tags = { type = ["lead vocal"], genre = ["cinematic"], character = ["airy"] }
+macros = [{ label = "Air", param = "high_gain" }, { label = "Comp Mix", param = "comp_mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 60.0
+hp_slope = 2.0
+eq_family = 6.0
+low_freq = 150.0
+low_gain = 2.0
+low_shape = 2.0
+high_mid_freq = 3500.0
+high_mid_gain = 1.5
+high_freq = 18000.0
+high_gain = 4.0
+outer_q = 1.0
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -28.0
+comp_ratio = 2.0
+comp_mix = 60.0
+gate_on = 1.0
+gate_mode = 0.0
+gate_threshold = -60.0
+gate_range = 8.0
+
+[[preset]]
+name = "Podcast Voice Clear"
+phrase = "vocal"
+tags = { type = ["spoken voice"], genre = ["podcast"], character = ["clear"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Gate", param = "gate_threshold" }, { label = "De-Ess", param = "dyn2_range" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 80.0
+hp_slope = 1.0
+eq_family = 0.0
+low_mid_freq = 250.0
+low_mid_gain = -3.0
+high_mid_freq = 3000.0
+high_mid_gain = 3.0
+high_freq = 8000.0
+high_gain = 2.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -26.0
+comp_ratio = 4.0
+comp_release = 150.0
+gate_on = 1.0
+gate_mode = 0.0
+gate_threshold = -50.0
+gate_range = 15.0
+dyn2_on = 1.0
+dyn2_shape = 1.0
+dyn2_freq = 6000.0
+dyn2_q = 2.5
+dyn2_threshold = -32.0
+dyn2_range = 5.0
+output = -1.3
+
+[[preset]]
+name = "Podcast Deep Radio Voice"
+phrase = "vocal"
+tags = { type = ["spoken voice"], genre = ["podcast"], character = ["deep"] }
+macros = [{ label = "Lows", param = "low_gain" }, { label = "Compression", param = "comp_threshold" }, { label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 60.0
+hp_slope = 0.0
+eq_family = 1.0
+low_freq = 120.0
+low_gain = 4.0
+low_mid_freq = 400.0
+low_mid_gain = -3.0
+high_mid_freq = 2500.0
+high_mid_gain = 2.0
+comp_on = 1.0
+comp_character = 5.0
+comp_threshold = -30.0
+comp_ratio = 6.0
+console = 1.0
+drive = 5.0
+gate_on = 1.0
+gate_mode = 0.0
+gate_threshold = -55.0
+gate_range = 12.0
+output = 0.7
+
+[[preset]]
+name = "Audiobook Narration Even"
+phrase = "vocal"
+tags = { type = ["spoken voice"], genre = ["audiobook"], character = ["even"] }
+macros = [{ label = "Compression", param = "comp_threshold" }, { label = "De-Ess", param = "dyn2_range" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 75.0
+hp_slope = 0.0
+eq_family = 2.0
+low_mid_freq = 350.0
+low_mid_gain = -2.0
+high_mid_freq = 4000.0
+high_mid_gain = 1.5
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -24.0
+comp_ratio = 3.0
+comp_release_mode = 1.0
+gate_on = 1.0
+gate_mode = 0.0
+gate_threshold = -58.0
+gate_range = 10.0
+dyn2_on = 1.0
+dyn2_shape = 1.0
+dyn2_freq = 6500.0
+dyn2_q = 2.5
+dyn2_threshold = -36.0
+dyn2_range = 4.0
+output = -0.3
+
+[[preset]]
+name = "Voiceover Commercial Punch"
+phrase = "vocal"
+tags = { type = ["spoken voice"], genre = ["advertising"], character = ["punchy"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 100.0
+hp_slope = 0.0
+eq_family = 3.0
+low_mid_freq = 240.0
+low_mid_gain = -6.0
+high_mid_freq = 3000.0
+high_mid_gain = 9.0
+high_freq = 10000.0
+high_gain = 6.0
+comp_on = 1.0
+comp_character = 4.0
+comp_threshold = -32.0
+comp_ratio = 8.0
+comp_attack_mode = 2.0
+sat_character = 0.0
+sat_amount = 15.0
+output = 1.6
+
+[[preset]]
+name = "Interview On Location Cleanup"
+phrase = "vocal"
+tags = { type = ["spoken voice"], genre = ["documentary"], character = ["clean"] }
+macros = [{ label = "Low Cut", param = "high_pass" }, { label = "Gate", param = "gate_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 140.0
+hp_slope = 3.0
+low_pass = 12000.0
+lp_slope = 0.0
+eq_family = 0.0
+low_mid_freq = 300.0
+low_mid_gain = -4.0
+high_mid_freq = 2500.0
+high_mid_gain = 2.0
+mid_q = 1.4
+gate_on = 1.0
+gate_mode = 1.0
+gate_threshold = -45.0
+gate_range = 20.0
+gate_release = 200.0
+gate_hysteresis = 6.0
+comp_on = 1.0
+comp_character = 3.0
+comp_threshold = -24.0
+comp_ratio = 3.0
+
+[[preset]]
+name = "Livestream Voice Ready"
+phrase = "vocal"
+tags = { type = ["spoken voice"], genre = ["streaming"], character = ["present"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Compression", param = "comp_threshold" }, { label = "Gate", param = "gate_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 90.0
+hp_slope = 0.0
+eq_family = 6.0
+low_mid_freq = 200.0
+low_mid_gain = -3.0
+high_mid_freq = 3000.0
+high_mid_gain = 2.5
+high_freq = 12000.0
+high_gain = 3.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -30.0
+comp_ratio = 5.0
+gate_on = 1.0
+gate_mode = 0.0
+gate_threshold = -52.0
+gate_range = 15.0
+dyn2_on = 1.0
+dyn2_shape = 1.0
+dyn2_freq = 7000.0
+dyn2_q = 2.5
+dyn2_threshold = -34.0
+dyn2_range = 5.0
+output = 0.6
+
+[[preset]]
+name = "Spoken Word Phone Call"
+phrase = "vocal"
+tags = { type = ["spoken voice"], genre = ["film"], character = ["telephone"] }
+macros = [{ label = "Saturation", param = "sat_amount" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 400.0
+hp_slope = 3.0
+low_pass = 3400.0
+lp_slope = 3.0
+filter_resonance = 0.9
+sat_character = 2.0
+sat_amount = 15.0
+comp_on = 1.0
+comp_character = 5.0
+comp_threshold = -26.0
+comp_ratio = 6.0
+output = 1.6
+
+[[preset]]
+name = "Backing Vocals Tucked"
+phrase = "vocal"
+tags = { type = ["backing vocals"], genre = ["pop"], character = ["tucked"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "De-Ess", param = "dyn2_range" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 180.0
+hp_slope = 1.0
+eq_family = 0.0
+low_mid_freq = 400.0
+low_mid_gain = -3.0
+high_mid_freq = 3000.0
+high_mid_gain = -2.0
+high_freq = 10000.0
+high_gain = 3.0
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -28.0
+comp_ratio = 5.0
+dyn2_on = 1.0
+dyn2_shape = 1.0
+dyn2_freq = 7000.0
+dyn2_q = 2.5
+dyn2_threshold = -34.0
+dyn2_range = 10.0
+output = 1.5
+
+[[preset]]
+name = "Backing Vocal Stack Bright Top"
+phrase = "vocal"
+tags = { type = ["backing vocals"], genre = ["pop"], character = ["airy"] }
+macros = [{ label = "Air", param = "high_gain" }, { label = "De-Ess", param = "dyn2_range" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 220.0
+hp_slope = 1.0
+eq_family = 2.0
+low_mid_freq = 500.0
+low_mid_gain = -2.0
+high_freq = 14000.0
+high_gain = 5.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -30.0
+comp_ratio = 6.0
+dyn2_on = 1.0
+dyn2_shape = 1.0
+dyn2_freq = 6500.0
+dyn2_q = 2.5
+dyn2_threshold = -36.0
+dyn2_range = 12.0
+output = 0.6
+
+[[preset]]
+name = "Harmony Vocals Soft Focus"
+phrase = "vocal"
+tags = { type = ["backing vocals"], genre = ["folk"], character = ["soft"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 150.0
+hp_slope = 0.0
+eq_family = 0.0
+low_mid_freq = 350.0
+low_mid_gain = -2.0
+high_mid_freq = 2500.0
+high_mid_gain = -2.5
+high_freq = 9000.0
+high_gain = 2.0
+comp_on = 1.0
+comp_character = 3.0
+comp_threshold = -26.0
+comp_ratio = 4.0
+sat_character = 1.0
+sat_amount = 10.0
+output = -0.4
+
+[[preset]]
+name = "Choir Section Smooth"
+phrase = "vocal"
+tags = { type = ["choir"], genre = ["classical"], character = ["smooth"] }
+macros = [{ label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 80.0
+hp_slope = 0.0
+eq_family = 5.0
+low_mid_freq = 700.0
+low_mid_gain = -2.0
+high_freq = 12000.0
+high_gain = 2.0
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -22.0
+comp_ratio = 2.0
+comp_release = 500.0
+output = -0.5
+
+[[preset]]
+name = "Ad-Libs Thin And Bright"
+phrase = "vocal"
+tags = { type = ["ad-libs"], genre = ["hip-hop"], character = ["thin"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Saturation", param = "sat_amount" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 350.0
+hp_slope = 3.0
+eq_family = 0.0
+low_mid_freq = 900.0
+low_mid_gain = 2.0
+high_mid_freq = 4000.0
+high_mid_gain = 4.0
+high_freq = 12000.0
+high_gain = 4.0
+comp_on = 1.0
+comp_character = 5.0
+comp_threshold = -30.0
+comp_ratio = 8.0
+sat_character = 2.0
+sat_amount = 20.0
+output = 0.3
+
+[[preset]]
+name = "Vocal Chops Edge"
+phrase = "vocal"
+tags = { type = ["vocal chops"], genre = ["edm"], character = ["edgy"] }
+macros = [{ label = "Mids", param = "graphic_1k" }, { label = "Highs", param = "graphic_8k" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+eq_family = 7.0
+graphic_31 = -12.0
+graphic_63 = -10.0
+graphic_125 = -6.0
+graphic_250 = -3.0
+graphic_1k = 2.0
+graphic_2k = 4.0
+graphic_4k = 3.0
+graphic_8k = 2.0
+comp_on = 1.0
+comp_character = 4.0
+comp_threshold = -28.0
+comp_ratio = 6.0
+comp_attack_mode = 2.0
+sat_character = 0.0
+sat_amount = 25.0
+output = 0.5
+
+[[preset]]
+name = "Double Track Vocal Behind"
+phrase = "vocal"
+tags = { type = ["double track"], genre = ["rock"], character = ["dark"] }
+macros = [{ label = "Air", param = "high_gain" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 200.0
+hp_slope = 1.0
+eq_family = 0.0
+low_mid_freq = 300.0
+low_mid_gain = -3.0
+high_mid_freq = 3000.0
+high_mid_gain = -3.0
+high_freq = 8000.0
+high_gain = -2.0
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -30.0
+comp_ratio = 6.0
+output = 3.0
+
+[[preset]]
+name = "Bright Voice Esses Held"
+phrase = "vocal"
+tags = { type = ["lead vocal"], genre = ["pop"], character = ["smooth"] }
+macros = [{ label = "Tame", param = "dyn1_range" }, { label = "De-Ess", param = "dyn2_range" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 110.0
+hp_slope = 0.0
+eq_family = 2.0
+low_mid_freq = 300.0
+low_mid_gain = -2.0
+high_mid_freq = 3500.0
+high_mid_gain = 2.0
+high_freq = 12000.0
+high_gain = 4.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -24.0
+comp_ratio = 3.0
+dyn1_on = 1.0
+dyn1_shape = 1.0
+dyn1_freq = 5500.0
+dyn1_q = 3.0
+dyn1_threshold = -34.0
+dyn1_range = 8.0
+dyn2_on = 1.0
+dyn2_shape = 3.0
+dyn2_freq = 9000.0
+dyn2_q = 0.7
+dyn2_threshold = -32.0
+dyn2_range = 6.0
+output = -1.0
+
+[[preset]]
+name = "Baritone Vocal Body"
+phrase = "vocal"
+tags = { type = ["lead vocal"], genre = ["rock"], character = ["full"] }
+macros = [{ label = "Lows", param = "low_gain" }, { label = "Presence", param = "high_mid_gain" }, { label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 60.0
+hp_slope = 0.0
+eq_family = 1.0
+low_freq = 140.0
+low_gain = 2.0
+low_mid_freq = 450.0
+low_mid_gain = -3.0
+high_mid_freq = 2200.0
+high_mid_gain = 3.0
+comp_on = 1.0
+comp_character = 1.0
+comp_threshold = -24.0
+comp_ratio = 4.0
+console = 2.0
+drive = 4.0
+
+[[preset]]
+name = "Vocal Through A Hot Preamp"
+phrase = "vocal"
+tags = { type = ["lead vocal"], genre = ["soul"], character = ["saturated"] }
+macros = [{ label = "Drive", param = "drive" }, { label = "Input", param = "input_trim" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 80.0
+hp_slope = 0.0
+eq_family = 0.0
+high_freq = 10000.0
+high_gain = 2.0
+console = 3.0
+drive = 8.0
+preamp_gain = 18.0
+mic_input = 1.0
+comp_on = 1.0
+comp_character = 3.0
+comp_threshold = -20.0
+comp_ratio = 2.0
+output = -2.1
+
+[[preset]]
+name = "Vocal Large Desk Glue"
+phrase = "vocal"
+tags = { type = ["lead vocal"], genre = ["pop"], character = ["glued"] }
+macros = [{ label = "Compression", param = "comp_threshold" }, { label = "Presence", param = "high_mid_gain" }, { label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 90.0
+hp_slope = 0.0
+eq_family = 2.0
+low_mid_freq = 320.0
+low_mid_gain = -2.0
+high_mid_freq = 4200.0
+high_mid_gain = 2.0
+high_freq = 13000.0
+high_gain = 3.0
+comp_on = 1.0
+comp_character = 5.0
+comp_threshold = -22.0
+comp_ratio = 4.0
+comp_attack = 10.0
+comp_release_mode = 2.0
+console = 1.0
+drive = 6.0
+output = -2.0
+
+[[preset]]
+name = "Vocal Parallel Crush Blend"
+phrase = "vocal"
+tags = { type = ["lead vocal"], genre = ["rock"], character = ["dense"] }
+macros = [{ label = "Comp Mix", param = "comp_mix" }, { label = "Presence", param = "high_mid_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 100.0
+hp_slope = 0.0
+eq_family = 0.0
+high_mid_freq = 3000.0
+high_mid_gain = 3.0
+high_freq = 11000.0
+high_gain = 3.0
+comp_on = 1.0
+comp_character = 4.0
+comp_threshold = -40.0
+comp_ratio = 20.0
+comp_attack_mode = 2.0
+comp_mix = 35.0
+sat_character = 0.0
+sat_amount = 20.0
+output = 1.6
+
+[[preset]]
+name = "Rap Double Gated Tight"
+phrase = "vocal"
+tags = { type = ["rap vocal"], genre = ["hip-hop"], character = ["tight"] }
+macros = [{ label = "Gate", param = "gate_threshold" }, { label = "Presence", param = "high_mid_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 150.0
+hp_slope = 0.0
+eq_family = 0.0
+low_mid_freq = 300.0
+low_mid_gain = -3.0
+high_mid_freq = 3000.0
+high_mid_gain = 3.0
+gate_on = 1.0
+gate_mode = 1.0
+gate_threshold = -35.0
+gate_range = 40.0
+gate_attack = 0.5
+gate_release = 80.0
+gate_hysteresis = 4.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -26.0
+comp_ratio = 4.0
+output = -0.6
+
+[[preset]]
+name = "Vocal Room Side Darkened"
+phrase = "vocal"
+tags = { type = ["lead vocal"], genre = ["any"], character = ["focused"] }
+macros = [{ label = "Air", param = "high_gain" }, { label = "Body", param = "low_mid_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+eq_family = 0.0
+low_mid_freq = 400.0
+low_mid_gain = -5.0
+high_freq = 6000.0
+high_gain = -8.0
+eq_channels = 2.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -24.0
+comp_ratio = 3.0
+dyn_stereo = 2.0
+output = -1.9
+
+[[preset]]
+name = "Vocal Bus Glue"
+phrase = "vocal"
+tags = { type = ["vocal bus"], genre = ["pop"], character = ["glued"] }
+macros = [{ label = "Compression", param = "comp_threshold" }, { label = "Air", param = "high_gain" }, { label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+console = 1.0
+drive = 4.0
+console_stage = 1.0
+eq_family = 2.0
+high_freq = 12000.0
+high_gain = 2.0
+comp_on = 1.0
+comp_character = 5.0
+comp_threshold = -22.0
+comp_ratio = 2.0
+comp_attack = 30.0
+comp_release_mode = 2.0
+output = -1.6
+
+[[preset]]
+name = "Rap Vocal Gritty Mixtape"
+phrase = "vocal"
+tags = { type = ["rap vocal"], genre = ["hip-hop"], character = ["gritty"] }
+macros = [{ label = "Drive", param = "drive" }, { label = "Saturation", param = "sat_amount" }, { label = "Presence", param = "high_mid_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 90.0
+hp_slope = 0.0
+eq_family = 1.0
+low_mid_freq = 350.0
+low_mid_gain = -2.0
+high_mid_freq = 3200.0
+high_mid_gain = 4.0
+console = 2.0
+drive = 10.0
+preamp_gain = 12.0
+sat_character = 0.0
+sat_amount = 25.0
+comp_on = 1.0
+comp_character = 1.0
+comp_threshold = -28.0
+comp_ratio = 6.0
+output = 1.0
+
+[[preset]]
+name = "Lead Vocal Doo-Wop Warmth"
+phrase = "vocal"
+tags = { type = ["lead vocal"], genre = ["doo-wop"], character = ["warm"] }
+macros = [{ label = "Body", param = "low_mid_gain" }, { label = "High Cut", param = "low_pass" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 100.0
+hp_slope = 0.0
+low_pass = 10000.0
+lp_slope = 0.0
+eq_family = 5.0
+low_freq = 110.0
+low_gain = 3.0
+low_mid_freq = 1600.0
+low_mid_gain = 2.0
+high_freq = 12000.0
+high_gain = -2.0
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -22.0
+comp_ratio = 3.0
+console = 2.0
+drive = 6.0
+output = -1.5
+
+[[preset]]
+name = "Kick Tight Modern"
+phrase = "drums"
+tags = { type = ["kick"], genre = ["pop"], character = ["tight"] }
+macros = [{ label = "Lows", param = "low_gain" }, { label = "Presence", param = "high_mid_gain" }, { label = "Gate", param = "gate_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 30.0
+hp_slope = 3.0
+eq_family = 0.0
+low_freq = 60.0
+low_gain = 4.0
+low_shape = 1.0
+low_mid_freq = 350.0
+low_mid_gain = -6.0
+high_mid_freq = 4000.0
+high_mid_gain = 5.0
+mid_q = 1.5
+gate_on = 1.0
+gate_mode = 1.0
+gate_threshold = -24.0
+gate_range = 30.0
+gate_attack = 0.2
+gate_release = 150.0
+gate_hysteresis = 4.0
+gate_key_lp = 150.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -20.0
+comp_ratio = 4.0
+comp_attack = 10.0
+comp_release = 80.0
+output = -5.7
+
+[[preset]]
+name = "Kick Round Vintage"
+phrase = "drums"
+tags = { type = ["kick"], genre = ["soul"], character = ["round"] }
+macros = [{ label = "Lows", param = "low_gain" }, { label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 50.0
+hp_slope = 0.0
+eq_family = 5.0
+low_freq = 60.0
+low_gain = 4.0
+low_mid_freq = 360.0
+low_mid_gain = -4.0
+high_freq = 12000.0
+high_gain = -3.0
+console = 2.0
+drive = 6.0
+comp_on = 1.0
+comp_character = 1.0
+comp_threshold = -18.0
+comp_ratio = 3.0
+comp_attack = 20.0
+output = -1.3
+
+[[preset]]
+name = "Kick Sub Heavy"
+phrase = "drums"
+tags = { type = ["kick"], genre = ["hip-hop"], character = ["deep"] }
+macros = [{ label = "Lows", param = "low_gain" }, { label = "High Cut", param = "low_pass" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 25.0
+hp_slope = 3.0
+low_pass = 6000.0
+lp_slope = 3.0
+eq_family = 6.0
+low_freq = 50.0
+low_gain = 6.0
+low_shape = 2.0
+low_mid_freq = 300.0
+low_mid_gain = -5.0
+high_mid_freq = 3000.0
+high_mid_gain = 3.0
+outer_q = 1.5
+comp_on = 1.0
+comp_character = 5.0
+comp_threshold = -22.0
+comp_ratio = 4.0
+comp_attack = 20.0
+comp_release = 100.0
+output = -3.4
+
+[[preset]]
+name = "Kick Click For Metal"
+phrase = "drums"
+tags = { type = ["kick"], genre = ["metal"], character = ["clicky"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Gate", param = "gate_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 40.0
+hp_slope = 1.0
+eq_family = 0.0
+low_freq = 80.0
+low_gain = 2.0
+low_mid_freq = 400.0
+low_mid_gain = -8.0
+high_mid_freq = 6000.0
+high_mid_gain = 8.0
+mid_q = 2.0
+gate_on = 1.0
+gate_mode = 1.0
+gate_threshold = -20.0
+gate_range = 50.0
+gate_attack = 0.1
+gate_release = 90.0
+sat_character = 2.0
+sat_amount = 15.0
+
+[[preset]]
+name = "Kick Rock Punch"
+phrase = "drums"
+tags = { type = ["kick"], genre = ["rock"], character = ["punchy"] }
+macros = [{ label = "Lows", param = "low_gain" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 35.0
+hp_slope = 0.0
+eq_family = 2.0
+low_freq = 70.0
+low_gain = 5.0
+low_shape = 1.0
+low_mid_freq = 300.0
+low_mid_gain = -4.0
+high_mid_freq = 2500.0
+high_mid_gain = 4.0
+comp_on = 1.0
+comp_character = 4.0
+comp_threshold = -22.0
+comp_ratio = 6.0
+comp_attack = 15.0
+comp_release = 60.0
+output = -3.5
+
+[[preset]]
+name = "Kick Warm Funk"
+phrase = "drums"
+tags = { type = ["kick"], genre = ["funk"], character = ["warm"] }
+macros = [{ label = "Lows", param = "low_gain" }, { label = "Body", param = "low_mid_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_pass = 8000.0
+lp_slope = 0.0
+eq_family = 1.0
+low_freq = 90.0
+low_gain = 4.0
+low_shape = 1.0
+low_mid_freq = 500.0
+low_mid_gain = -3.0
+high_mid_freq = 1800.0
+high_mid_gain = 2.0
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -20.0
+comp_ratio = 3.0
+output = -4.0
+
+[[preset]]
+name = "Kick House Pound"
+phrase = "drums"
+tags = { type = ["kick"], genre = ["house"], character = ["thumping"] }
+macros = [{ label = "Lows", param = "low_gain" }, { label = "Saturation", param = "sat_amount" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+eq_family = 3.0
+low_freq = 50.0
+low_gain = 9.0
+low_mid_freq = 240.0
+low_mid_gain = -6.0
+high_mid_freq = 3000.0
+high_mid_gain = 6.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -24.0
+comp_ratio = 5.0
+comp_attack = 30.0
+comp_release = 100.0
+sat_character = 1.0
+sat_amount = 20.0
+output = -4.5
+
+[[preset]]
+name = "Kick Jazz Natural"
+phrase = "drums"
+tags = { type = ["kick"], genre = ["jazz"], character = ["natural"] }
+macros = [{ label = "Lows", param = "low_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 30.0
+hp_slope = 0.0
+eq_family = 0.0
+low_freq = 70.0
+low_gain = 2.0
+low_mid_freq = 400.0
+low_mid_gain = -2.0
+high_freq = 8000.0
+high_gain = 1.0
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -16.0
+comp_ratio = 2.0
+output = -2.8
+
+[[preset]]
+name = "Kick Inside Mic Attack"
+phrase = "drums"
+tags = { type = ["kick"], genre = ["rock"], character = ["attacking"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Gate", param = "gate_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 60.0
+hp_slope = 3.0
+eq_family = 0.0
+low_mid_freq = 600.0
+low_mid_gain = -6.0
+high_mid_freq = 5000.0
+high_mid_gain = 6.0
+gate_on = 1.0
+gate_mode = 1.0
+gate_threshold = -22.0
+gate_range = 40.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -18.0
+comp_ratio = 4.0
+comp_attack = 1.0
+output = -2.3
+
+[[preset]]
+name = "Kick Outside Mic Boom"
+phrase = "drums"
+tags = { type = ["kick"], genre = ["rock"], character = ["boomy"] }
+macros = [{ label = "Lows", param = "low_gain" }, { label = "Gate", param = "gate_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 30.0
+hp_slope = 0.0
+low_pass = 3000.0
+lp_slope = 3.0
+eq_family = 0.0
+low_freq = 45.0
+low_gain = 5.0
+gate_on = 1.0
+gate_mode = 1.0
+gate_threshold = -26.0
+gate_range = 30.0
+gate_release = 250.0
+gate_key_lp = 120.0
+comp_on = 1.0
+comp_character = 3.0
+comp_threshold = -20.0
+comp_ratio = 3.0
+output = -2.8
+
+[[preset]]
+name = "Snare Crack For Pop"
+phrase = "drums"
+tags = { type = ["snare"], genre = ["pop"], character = ["cracking"] }
+macros = [{ label = "Body", param = "low_mid_gain" }, { label = "Presence", param = "high_mid_gain" }, { label = "Gate", param = "gate_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 90.0
+hp_slope = 1.0
+eq_family = 0.0
+low_freq = 200.0
+low_gain = 3.0
+low_shape = 1.0
+low_mid_freq = 500.0
+low_mid_gain = -3.0
+high_mid_freq = 5000.0
+high_mid_gain = 4.0
+high_freq = 10000.0
+high_gain = 2.0
+gate_on = 1.0
+gate_mode = 1.0
+gate_threshold = -20.0
+gate_range = 25.0
+gate_key_hp = 150.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -22.0
+comp_ratio = 4.0
+comp_attack = 5.0
+comp_release = 80.0
+output = -2.5
+
+[[preset]]
+name = "Snare Fat Rock"
+phrase = "drums"
+tags = { type = ["snare"], genre = ["rock"], character = ["fat"] }
+macros = [{ label = "Lows", param = "low_gain" }, { label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 70.0
+hp_slope = 0.0
+eq_family = 1.0
+low_freq = 180.0
+low_gain = 4.0
+low_shape = 1.0
+low_mid_freq = 800.0
+low_mid_gain = -2.0
+high_mid_freq = 3000.0
+high_mid_gain = 3.0
+comp_on = 1.0
+comp_character = 1.0
+comp_threshold = -20.0
+comp_ratio = 4.0
+comp_attack = 10.0
+console = 2.0
+drive = 6.0
+output = -2.8
+
+[[preset]]
+name = "Snare Ring Tamed"
+phrase = "drums"
+tags = { type = ["snare"], genre = ["rock"], character = ["controlled"] }
+macros = [{ label = "Tame", param = "dyn1_range" }, { label = "Presence", param = "high_mid_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+eq_family = 0.0
+low_mid_freq = 400.0
+low_mid_gain = -2.0
+high_mid_freq = 4000.0
+high_mid_gain = 2.0
+dyn1_on = 1.0
+dyn1_shape = 1.0
+dyn1_freq = 226.0
+dyn1_q = 6.0
+dyn1_threshold = -30.0
+dyn1_range = 8.0
+gate_on = 1.0
+gate_mode = 0.0
+gate_threshold = -24.0
+gate_range = 15.0
+output = 0.6
+
+[[preset]]
+name = "Snare Trap Snap"
+phrase = "drums"
+tags = { type = ["snare"], genre = ["trap"], character = ["snappy"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Saturation", param = "sat_amount" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 150.0
+hp_slope = 3.0
+eq_family = 0.0
+low_mid_freq = 300.0
+low_mid_gain = -4.0
+high_mid_freq = 7000.0
+high_mid_gain = 5.0
+mid_q = 0.8
+sat_character = 2.0
+sat_amount = 30.0
+comp_on = 1.0
+comp_character = 4.0
+comp_threshold = -26.0
+comp_ratio = 8.0
+comp_attack_mode = 2.0
+output = 4.2
+
+[[preset]]
+name = "Snare Vintage Dry"
+phrase = "drums"
+tags = { type = ["snare"], genre = ["soul"], character = ["dry"] }
+macros = [{ label = "Body", param = "low_mid_gain" }, { label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 80.0
+hp_slope = 0.0
+eq_family = 5.0
+low_freq = 220.0
+low_gain = 2.0
+low_mid_freq = 1600.0
+low_mid_gain = 2.0
+high_freq = 12000.0
+high_gain = -2.0
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -18.0
+comp_ratio = 3.0
+console = 3.0
+drive = 5.0
+output = -2.6
+
+[[preset]]
+name = "Snare Bottom Wires"
+phrase = "drums"
+tags = { type = ["snare"], genre = ["rock"], character = ["sizzling"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Gate", param = "gate_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 300.0
+hp_slope = 3.0
+eq_family = 0.0
+high_mid_freq = 6000.0
+high_mid_gain = 4.0
+high_freq = 12000.0
+high_gain = 3.0
+mid_q = 0.7
+gate_on = 1.0
+gate_mode = 1.0
+gate_threshold = -22.0
+gate_range = 30.0
+gate_key_hp = 2000.0
+comp_on = 1.0
+comp_character = 3.0
+comp_threshold = -24.0
+comp_ratio = 3.0
+polarity = 1.0
+output = 3.9
+
+[[preset]]
+name = "Snare Room Bloom"
+phrase = "drums"
+tags = { type = ["snare"], genre = ["indie"], character = ["roomy"] }
+macros = [{ label = "Compression", param = "comp_threshold" }, { label = "Release", param = "comp_release" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+eq_family = 0.0
+low_mid_freq = 250.0
+low_mid_gain = 2.0
+high_freq = 9000.0
+high_gain = 2.0
+comp_on = 1.0
+comp_character = 5.0
+comp_threshold = -32.0
+comp_ratio = 10.0
+comp_attack = 30.0
+comp_release = 300.0
+output = -4.5
+
+[[preset]]
+name = "Snare Ghost Notes Lifted"
+phrase = "drums"
+tags = { type = ["snare"], genre = ["funk"], character = ["detailed"] }
+macros = [{ label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 100.0
+hp_slope = 0.0
+eq_family = 0.0
+high_mid_freq = 3500.0
+high_mid_gain = 2.0
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -34.0
+comp_ratio = 4.0
+comp_attack = 10.0
+comp_release = 150.0
+output = 1.8
+
+[[preset]]
+name = "Snare Boom Bap Dust"
+phrase = "drums"
+tags = { type = ["snare"], genre = ["boom bap"], character = ["dusty"] }
+macros = [{ label = "High Cut", param = "low_pass" }, { label = "Saturation", param = "sat_amount" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 120.0
+hp_slope = 0.0
+low_pass = 6000.0
+lp_slope = 1.0
+eq_family = 0.0
+low_mid_freq = 900.0
+low_mid_gain = 4.0
+sat_character = 3.0
+sat_amount = 30.0
+comp_on = 1.0
+comp_character = 1.0
+comp_threshold = -20.0
+comp_ratio = 6.0
+output = 2.7
+
+[[preset]]
+name = "Snare Metal Cut Through"
+phrase = "drums"
+tags = { type = ["snare"], genre = ["metal"], character = ["cutting"] }
+macros = [{ label = "Mids", param = "graphic_1k" }, { label = "Highs", param = "graphic_8k" }, { label = "Gate", param = "gate_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+eq_family = 7.0
+graphic_31 = -12.0
+graphic_63 = -8.0
+graphic_125 = -2.0
+graphic_250 = 3.0
+graphic_500 = -4.0
+graphic_1k = -2.0
+graphic_2k = 3.0
+graphic_4k = 5.0
+graphic_8k = 4.0
+graphic_16k = 2.0
+gate_on = 1.0
+gate_mode = 1.0
+gate_threshold = -18.0
+gate_range = 35.0
+comp_on = 1.0
+comp_character = 5.0
+comp_threshold = -22.0
+comp_ratio = 5.0
+output = -1.8
+
+[[preset]]
+name = "Snare Top Body And Crack"
+phrase = "drums"
+tags = { type = ["snare"], genre = ["pop rock"], character = ["balanced"] }
+macros = [{ label = "Body", param = "low_mid_gain" }, { label = "Presence", param = "high_mid_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 100.0
+hp_slope = 0.0
+eq_family = 2.0
+low_freq = 190.0
+low_gain = 3.0
+low_shape = 1.0
+low_mid_freq = 600.0
+low_mid_gain = -2.5
+high_mid_freq = 4500.0
+high_mid_gain = 3.0
+high_freq = 11000.0
+high_gain = 2.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -24.0
+comp_ratio = 4.0
+comp_attack = 8.0
+comp_release = 100.0
+gate_on = 1.0
+gate_mode = 0.0
+gate_threshold = -28.0
+gate_range = 12.0
+output = -2.7
+
+[[preset]]
+name = "Toms Big And Round"
+phrase = "drums"
+tags = { type = ["toms"], genre = ["rock"], character = ["big"] }
+macros = [{ label = "Lows", param = "low_gain" }, { label = "Gate", param = "gate_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 60.0
+hp_slope = 0.0
+eq_family = 0.0
+low_freq = 100.0
+low_gain = 3.0
+low_shape = 1.0
+low_mid_freq = 500.0
+low_mid_gain = -5.0
+high_mid_freq = 4000.0
+high_mid_gain = 3.0
+mid_q = 1.5
+gate_on = 1.0
+gate_mode = 1.0
+gate_threshold = -18.0
+gate_range = 40.0
+gate_release = 600.0
+gate_hysteresis = 6.0
+output = -0.6
+
+[[preset]]
+name = "Toms Attack Forward"
+phrase = "drums"
+tags = { type = ["toms"], genre = ["pop"], character = ["attacking"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Gate", param = "gate_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 80.0
+hp_slope = 1.0
+eq_family = 0.0
+low_mid_freq = 400.0
+low_mid_gain = -4.0
+high_mid_freq = 5000.0
+high_mid_gain = 5.0
+gate_on = 1.0
+gate_mode = 1.0
+gate_threshold = -16.0
+gate_range = 30.0
+gate_release = 400.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -20.0
+comp_ratio = 4.0
+comp_attack = 5.0
+output = -0.8
+
+[[preset]]
+name = "Floor Tom Thunder"
+phrase = "drums"
+tags = { type = ["toms"], genre = ["rock"], character = ["thunderous"] }
+macros = [{ label = "Lows", param = "low_gain" }, { label = "Gate", param = "gate_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_pass = 7000.0
+lp_slope = 0.0
+eq_family = 6.0
+low_freq = 80.0
+low_gain = 5.0
+low_shape = 2.0
+low_mid_freq = 600.0
+low_mid_gain = -4.0
+outer_q = 1.4
+gate_on = 1.0
+gate_mode = 1.0
+gate_threshold = -20.0
+gate_range = 30.0
+gate_release = 800.0
+output = -1.9
+
+[[preset]]
+name = "Toms Vintage Felt"
+phrase = "drums"
+tags = { type = ["toms"], genre = ["soul"], character = ["soft"] }
+macros = [{ label = "Lows", param = "low_gain" }, { label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+eq_family = 5.0
+low_freq = 110.0
+low_gain = 2.0
+low_mid_freq = 700.0
+low_mid_gain = -3.0
+high_freq = 12000.0
+high_gain = -2.0
+console = 2.0
+drive = 6.0
+gate_on = 1.0
+gate_mode = 0.0
+gate_threshold = -30.0
+gate_range = 20.0
+gate_release = 500.0
+
+[[preset]]
+name = "Rack Tom Tight"
+phrase = "drums"
+tags = { type = ["toms"], genre = ["funk"], character = ["tight"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Gate", param = "gate_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 120.0
+hp_slope = 1.0
+eq_family = 0.0
+low_freq = 200.0
+low_gain = 2.0
+low_shape = 1.0
+low_mid_freq = 700.0
+low_mid_gain = -3.0
+high_mid_freq = 3500.0
+high_mid_gain = 3.0
+gate_on = 1.0
+gate_mode = 1.0
+gate_threshold = -14.0
+gate_range = 45.0
+gate_release = 250.0
+output = 1.7
+
+[[preset]]
+name = "Hi-Hat Crisp"
+phrase = "drums"
+tags = { type = ["hi-hat"], genre = ["pop"], character = ["crisp"] }
+macros = [{ label = "Air", param = "high_gain" }, { label = "Low Cut", param = "high_pass" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 400.0
+hp_slope = 3.0
+eq_family = 0.0
+low_mid_freq = 1000.0
+low_mid_gain = -2.0
+high_mid_freq = 8000.0
+high_mid_gain = 2.0
+high_freq = 14000.0
+high_gain = 3.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -28.0
+comp_ratio = 3.0
+comp_attack = 1.0
+comp_release = 60.0
+output = 2.7
+
+[[preset]]
+name = "Hi-Hat Smooth"
+phrase = "drums"
+tags = { type = ["hi-hat"], genre = ["r&b"], character = ["smooth"] }
+macros = [{ label = "Tame", param = "dyn1_range" }, { label = "Air", param = "high_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 300.0
+hp_slope = 1.0
+eq_family = 0.0
+high_mid_freq = 6000.0
+high_mid_gain = -3.0
+high_freq = 12000.0
+high_gain = -2.0
+mid_q = 1.5
+dyn1_on = 1.0
+dyn1_shape = 1.0
+dyn1_freq = 8000.0
+dyn1_q = 2.0
+dyn1_threshold = -30.0
+dyn1_range = 6.0
+output = 9.1
+
+[[preset]]
+name = "Overheads Wide Shimmer"
+phrase = "drums"
+tags = { type = ["overheads"], genre = ["pop"], character = ["shimmering"] }
+macros = [{ label = "Air", param = "high_gain" }, { label = "Low Cut", param = "high_pass" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 150.0
+hp_slope = 1.0
+eq_family = 0.0
+low_mid_freq = 400.0
+low_mid_gain = -3.0
+high_freq = 12000.0
+high_gain = 4.0
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -22.0
+comp_ratio = 2.0
+output = 2.4
+
+[[preset]]
+name = "Overheads Vintage Dark"
+phrase = "drums"
+tags = { type = ["overheads"], genre = ["soul"], character = ["dark"] }
+macros = [{ label = "Air", param = "high_gain" }, { label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 160.0
+hp_slope = 0.0
+eq_family = 5.0
+high_mid_freq = 3200.0
+high_mid_gain = 2.0
+high_freq = 12000.0
+high_gain = -4.0
+console = 2.0
+drive = 5.0
+comp_on = 1.0
+comp_character = 1.0
+comp_threshold = -20.0
+comp_ratio = 3.0
+comp_release = 300.0
+output = 2.1
+
+[[preset]]
+name = "Cymbals Harshness Held"
+phrase = "drums"
+tags = { type = ["cymbals"], genre = ["rock"], character = ["smooth"] }
+macros = [{ label = "Tame", param = "dyn1_range" }, { label = "De-Ess", param = "dyn2_range" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 250.0
+hp_slope = 0.0
+eq_family = 0.0
+high_mid_freq = 5000.0
+high_mid_gain = -2.0
+dyn1_on = 1.0
+dyn1_shape = 1.0
+dyn1_freq = 3500.0
+dyn1_q = 2.0
+dyn1_threshold = -30.0
+dyn1_range = 6.0
+dyn2_on = 1.0
+dyn2_shape = 3.0
+dyn2_freq = 9000.0
+dyn2_q = 0.7
+dyn2_threshold = -32.0
+dyn2_range = 5.0
+output = 7.0
+
+[[preset]]
+name = "Overheads Kit Picture"
+phrase = "drums"
+tags = { type = ["overheads"], genre = ["any"], character = ["natural"] }
+macros = [{ label = "Air", param = "high_gain" }, { label = "Low Cut", param = "high_pass" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 100.0
+hp_slope = 0.0
+eq_family = 0.0
+low_mid_freq = 350.0
+low_mid_gain = -1.5
+high_freq = 10000.0
+high_gain = 2.0
+output = 2.5
+
+[[preset]]
+name = "Overheads Crushed Energy"
+phrase = "drums"
+tags = { type = ["overheads"], genre = ["rock"], character = ["energetic"] }
+macros = [{ label = "Comp Mix", param = "comp_mix" }, { label = "Air", param = "high_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 120.0
+hp_slope = 0.0
+eq_family = 0.0
+high_freq = 10000.0
+high_gain = 3.0
+comp_on = 1.0
+comp_character = 4.0
+comp_threshold = -36.0
+comp_ratio = 20.0
+comp_attack_mode = 2.0
+comp_mix = 50.0
+output = 3.7
+
+[[preset]]
+name = "Ride Cymbal Focus"
+phrase = "drums"
+tags = { type = ["overheads"], genre = ["jazz"], character = ["focused"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 200.0
+hp_slope = 0.0
+eq_family = 0.0
+low_mid_freq = 500.0
+low_mid_gain = -2.0
+high_mid_freq = 4000.0
+high_mid_gain = -1.5
+high_freq = 10000.0
+high_gain = 2.0
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -24.0
+comp_ratio = 2.0
+output = 4.2
+
+[[preset]]
+name = "Room Mics Smashed"
+phrase = "drums"
+tags = { type = ["room"], genre = ["rock"], character = ["smashed"] }
+macros = [{ label = "Compression", param = "comp_threshold" }, { label = "Saturation", param = "sat_amount" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 80.0
+hp_slope = 0.0
+low_pass = 10000.0
+lp_slope = 0.0
+comp_on = 1.0
+comp_character = 5.0
+comp_threshold = -40.0
+comp_ratio = 20.0
+comp_attack = 0.5
+comp_release = 120.0
+sat_character = 0.0
+sat_amount = 20.0
+output = 5.3
+
+[[preset]]
+name = "Room Mics Wide And Dark"
+phrase = "drums"
+tags = { type = ["room"], genre = ["indie"], character = ["dark"] }
+macros = [{ label = "High Cut", param = "low_pass" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_pass = 7000.0
+lp_slope = 0.0
+eq_family = 0.0
+low_mid_freq = 400.0
+low_mid_gain = -3.0
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -28.0
+comp_ratio = 4.0
+comp_release = 500.0
+output = 1.0
+
+[[preset]]
+name = "Room Gated Eighties"
+phrase = "drums"
+tags = { type = ["room"], genre = ["80s"], character = ["gated"] }
+macros = [{ label = "Gate", param = "gate_threshold" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+gate_on = 1.0
+gate_mode = 1.0
+gate_threshold = -24.0
+gate_range = 40.0
+gate_attack = 0.5
+gate_release = 180.0
+gate_hysteresis = 2.0
+comp_on = 1.0
+comp_character = 5.0
+comp_threshold = -34.0
+comp_ratio = 10.0
+comp_attack = 1.0
+comp_release = 120.0
+eq_family = 0.0
+high_freq = 9000.0
+high_gain = 3.0
+sat_character = 2.0
+sat_amount = 15.0
+output = 2.2
+
+[[preset]]
+name = "Room Mics Punch Dual"
+phrase = "drums"
+tags = { type = ["room"], genre = ["rock"], character = ["punchy"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 100.0
+hp_slope = 0.0
+eq_family = 0.0
+low_mid_freq = 300.0
+low_mid_gain = -3.0
+high_mid_freq = 2500.0
+high_mid_gain = 3.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -30.0
+comp_ratio = 8.0
+comp_attack = 15.0
+comp_release = 80.0
+dyn_stereo = 1.0
+output = -1.5
+
+[[preset]]
+name = "Room Tail Lifted"
+phrase = "drums"
+tags = { type = ["room"], genre = ["ambient"], character = ["spacious"] }
+macros = [{ label = "Comp Mix", param = "comp_mix" }, { label = "High Cut", param = "low_pass" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_pass = 9000.0
+lp_slope = 0.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -38.0
+comp_ratio = 6.0
+comp_attack = 30.0
+comp_release = 400.0
+comp_mix = 70.0
+output = -0.2
+
+[[preset]]
+name = "Drum Bus Console Glue"
+phrase = "drums"
+tags = { type = ["drum bus"], genre = ["pop"], character = ["glued"] }
+macros = [{ label = "Compression", param = "comp_threshold" }, { label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+console = 1.0
+drive = 4.0
+console_stage = 1.0
+eq_family = 2.0
+low_freq = 60.0
+low_gain = 2.0
+high_freq = 10000.0
+high_gain = 2.0
+comp_on = 1.0
+comp_character = 5.0
+comp_threshold = -22.0
+comp_ratio = 4.0
+comp_attack = 10.0
+comp_release_mode = 2.0
+output = -2.4
+
+[[preset]]
+name = "Drum Bus Crush Parallel"
+phrase = "drums"
+tags = { type = ["drum bus"], genre = ["rock"], character = ["dense"] }
+macros = [{ label = "Comp Mix", param = "comp_mix" }, { label = "Saturation", param = "sat_amount" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+eq_family = 0.0
+low_freq = 80.0
+low_gain = 2.0
+high_mid_freq = 4000.0
+high_mid_gain = 2.0
+comp_on = 1.0
+comp_character = 4.0
+comp_threshold = -36.0
+comp_ratio = 20.0
+comp_attack = 1.0
+comp_release = 100.0
+comp_mix = 40.0
+sat_character = 0.0
+sat_amount = 20.0
+output = 0.6
+
+[[preset]]
+name = "Drum Bus Warm Desk Drive"
+phrase = "drums"
+tags = { type = ["drum bus"], genre = ["soul"], character = ["warm"] }
+macros = [{ label = "Drive", param = "drive" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+console = 2.0
+drive = 10.0
+console_stage = 1.0
+eq_family = 5.0
+low_freq = 60.0
+low_gain = 2.0
+high_freq = 12000.0
+high_gain = 2.0
+comp_on = 1.0
+comp_character = 1.0
+comp_threshold = -20.0
+comp_ratio = 3.0
+comp_attack = 30.0
+output = -1.8
+
+[[preset]]
+name = "Drum Bus Punchy Pop"
+phrase = "drums"
+tags = { type = ["drum bus"], genre = ["pop"], character = ["punchy"] }
+macros = [{ label = "Lows", param = "low_gain" }, { label = "Air", param = "high_gain" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+eq_family = 3.0
+low_freq = 100.0
+low_gain = 6.0
+low_mid_freq = 500.0
+low_mid_gain = -3.0
+high_mid_freq = 5000.0
+high_mid_gain = 3.0
+high_freq = 12500.0
+high_gain = 6.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -24.0
+comp_ratio = 4.0
+comp_attack = 30.0
+comp_release = 100.0
+output = -6.0
+
+[[preset]]
+name = "Drum Bus Hip-Hop Knock"
+phrase = "drums"
+tags = { type = ["drum bus"], genre = ["hip-hop"], character = ["knocking"] }
+macros = [{ label = "Saturation", param = "sat_amount" }, { label = "Lows", param = "low_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_pass = 12000.0
+lp_slope = 0.0
+eq_family = 0.0
+low_freq = 60.0
+low_gain = 3.0
+low_shape = 1.0
+high_mid_freq = 2000.0
+high_mid_gain = 2.0
+sat_character = 2.0
+sat_amount = 30.0
+comp_on = 1.0
+comp_character = 5.0
+comp_threshold = -20.0
+comp_ratio = 4.0
+comp_attack = 10.0
+output = -4.9
+
+[[preset]]
+name = "Drum Bus Lo-Fi Squash"
+phrase = "drums"
+tags = { type = ["drum bus"], genre = ["lo-fi"], character = ["squashed"] }
+macros = [{ label = "Saturation", param = "sat_amount" }, { label = "High Cut", param = "low_pass" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 60.0
+hp_slope = 0.0
+low_pass = 5000.0
+lp_slope = 1.0
+sat_character = 3.0
+sat_amount = 35.0
+comp_on = 1.0
+comp_character = 1.0
+comp_threshold = -30.0
+comp_ratio = 8.0
+output = 3.3
+
+[[preset]]
+name = "Drum Bus Natural Polish"
+phrase = "drums"
+tags = { type = ["drum bus"], genre = ["any"], character = ["polished"] }
+macros = [{ label = "Air", param = "high_gain" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+eq_family = 0.0
+low_freq = 60.0
+low_gain = 2.5
+low_shape = 1.0
+high_mid_freq = 5000.0
+high_mid_gain = 2.0
+high_freq = 12000.0
+high_gain = 1.0
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -22.0
+comp_ratio = 3.0
+comp_release = 300.0
+output = -3.1
+
+[[preset]]
+name = "Drum Bus Upward Energy"
+phrase = "drums"
+tags = { type = ["drum bus"], genre = ["electronic"], character = ["energetic"] }
+macros = [{ label = "Comp Mix", param = "comp_mix" }, { label = "Air", param = "high_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+eq_family = 6.0
+low_freq = 80.0
+low_gain = 2.0
+high_freq = 14000.0
+high_gain = 3.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -40.0
+comp_ratio = 2.0
+comp_attack = 30.0
+comp_release = 200.0
+comp_mix = 50.0
+
+[[preset]]
+name = "Percussion Bright Clear"
+phrase = "drums"
+tags = { type = ["percussion"], genre = ["latin"], character = ["bright"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Air", param = "high_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 200.0
+hp_slope = 0.0
+eq_family = 0.0
+high_mid_freq = 5000.0
+high_mid_gain = 3.0
+high_freq = 12000.0
+high_gain = 2.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -24.0
+comp_ratio = 3.0
+output = 1.4
+
+[[preset]]
+name = "Shaker And Tambourine Soft"
+phrase = "drums"
+tags = { type = ["percussion"], genre = ["pop"], character = ["soft"] }
+macros = [{ label = "Tame", param = "dyn1_range" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 500.0
+hp_slope = 3.0
+eq_family = 0.0
+high_mid_freq = 7000.0
+high_mid_gain = -2.0
+high_freq = 14000.0
+high_gain = 1.0
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -26.0
+comp_ratio = 3.0
+dyn1_on = 1.0
+dyn1_shape = 1.0
+dyn1_freq = 9000.0
+dyn1_q = 2.0
+dyn1_threshold = -30.0
+dyn1_range = 5.0
+output = 7.4
+
+[[preset]]
+name = "Drum Loop Dusty"
+phrase = "drums"
+tags = { type = ["drum loop"], genre = ["lo-fi"], character = ["dusty"] }
+macros = [{ label = "High Cut", param = "low_pass" }, { label = "Saturation", param = "sat_amount" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 80.0
+hp_slope = 0.0
+low_pass = 8000.0
+lp_slope = 0.0
+eq_family = 0.0
+low_mid_freq = 1000.0
+low_mid_gain = 3.0
+sat_character = 3.0
+sat_amount = 20.0
+comp_on = 1.0
+comp_character = 1.0
+comp_threshold = -24.0
+comp_ratio = 4.0
+output = 1.8
+
+[[preset]]
+name = "Drum Loop Crisp Modern"
+phrase = "drums"
+tags = { type = ["drum loop"], genre = ["pop"], character = ["crisp"] }
+macros = [{ label = "Lows", param = "low_gain" }, { label = "Air", param = "high_gain" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 40.0
+hp_slope = 0.0
+eq_family = 2.0
+low_freq = 60.0
+low_gain = 3.0
+low_mid_freq = 300.0
+low_mid_gain = -3.0
+high_mid_freq = 6000.0
+high_mid_gain = 3.0
+high_freq = 14000.0
+high_gain = 3.0
+comp_on = 1.0
+comp_character = 5.0
+comp_threshold = -26.0
+comp_ratio = 4.0
+comp_attack = 10.0
+comp_release = 80.0
+output = -3.0
+
+[[preset]]
+name = "Breakbeat Grit"
+phrase = "drums"
+tags = { type = ["drum loop"], genre = ["breakbeat"], character = ["gritty"] }
+macros = [{ label = "Drive", param = "drive" }, { label = "Saturation", param = "sat_amount" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 80.0
+hp_slope = 0.0
+eq_family = 5.0
+low_freq = 110.0
+low_gain = 3.0
+low_mid_freq = 1600.0
+low_mid_gain = 3.0
+console = 2.0
+drive = 10.0
+sat_character = 0.0
+sat_amount = 30.0
+comp_on = 1.0
+comp_character = 4.0
+comp_threshold = -22.0
+comp_ratio = 8.0
+
+[[preset]]
+name = "Drum Loop Telephone Filter"
+phrase = "drums"
+tags = { type = ["drum loop"], genre = ["electronic"], character = ["filtered"] }
+macros = [{ label = "Low Cut", param = "high_pass" }, { label = "High Cut", param = "low_pass" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 500.0
+hp_slope = 3.0
+low_pass = 3500.0
+lp_slope = 3.0
+filter_resonance = 1.5
+comp_on = 1.0
+comp_character = 3.0
+comp_threshold = -26.0
+comp_ratio = 4.0
+sat_character = 2.0
+sat_amount = 15.0
+output = 7.8
+
+[[preset]]
+name = "Clap Wide Snap"
+phrase = "drums"
+tags = { type = ["clap"], genre = ["house"], character = ["snappy"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Gate", param = "gate_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 300.0
+hp_slope = 0.0
+eq_family = 0.0
+high_mid_freq = 2000.0
+high_mid_gain = 3.0
+high_freq = 9000.0
+high_gain = 3.0
+gate_on = 1.0
+gate_mode = 1.0
+gate_threshold = -22.0
+gate_range = 30.0
+gate_release = 150.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -20.0
+comp_ratio = 4.0
+output = 2.5
+
+[[preset]]
+name = "Electronic Kit Tight"
+phrase = "drums"
+tags = { type = ["drum kit"], genre = ["electronic"], character = ["tight"] }
+macros = [{ label = "Gate", param = "gate_threshold" }, { label = "Presence", param = "high_mid_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 30.0
+hp_slope = 0.0
+eq_family = 0.0
+low_mid_freq = 400.0
+low_mid_gain = -3.0
+high_mid_freq = 4000.0
+high_mid_gain = 3.0
+gate_on = 1.0
+gate_mode = 1.0
+gate_threshold = -26.0
+gate_range = 50.0
+gate_release = 80.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -22.0
+comp_ratio = 4.0
+comp_attack = 2.0
+output = -1.7
+
+[[preset]]
+name = "Drums Centre Focus"
+phrase = "drums"
+tags = { type = ["drum kit"], genre = ["rock"], character = ["focused"] }
+macros = [{ label = "Lows", param = "low_gain" }, { label = "Presence", param = "high_mid_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+eq_family = 0.0
+low_freq = 80.0
+low_gain = 3.0
+high_mid_freq = 3000.0
+high_mid_gain = 3.0
+eq_channels = 1.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -24.0
+comp_ratio = 4.0
+dyn_stereo = 2.0
+output = -3.9
+
+[[preset]]
+name = "Bass Direct Clean Round"
+phrase = "bass"
+tags = { type = ["bass"], genre = ["pop"], character = ["round"] }
+macros = [{ label = "Lows", param = "low_gain" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 30.0
+hp_slope = 3.0
+eq_family = 0.0
+low_freq = 80.0
+low_gain = 2.0
+low_mid_freq = 250.0
+low_mid_gain = -2.0
+high_mid_freq = 1200.0
+high_mid_gain = 1.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -22.0
+comp_ratio = 4.0
+comp_attack = 10.0
+comp_release = 120.0
+output = -3.4
+
+[[preset]]
+name = "Bass Direct Growl"
+phrase = "bass"
+tags = { type = ["bass"], genre = ["rock"], character = ["growling"] }
+macros = [{ label = "Body", param = "low_mid_gain" }, { label = "Drive", param = "drive" }, { label = "Saturation", param = "sat_amount" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+eq_family = 1.0
+low_mid_freq = 700.0
+low_mid_gain = 4.0
+high_mid_freq = 2000.0
+high_mid_gain = 3.0
+comp_on = 1.0
+comp_character = 1.0
+comp_threshold = -24.0
+comp_ratio = 5.0
+sat_character = 0.0
+sat_amount = 30.0
+console = 2.0
+drive = 6.0
+output = -3.0
+
+[[preset]]
+name = "Bass Vintage Low Knock"
+phrase = "bass"
+tags = { type = ["bass"], genre = ["soul"], character = ["thumping"] }
+macros = [{ label = "Lows", param = "low_gain" }, { label = "High Cut", param = "low_pass" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 50.0
+hp_slope = 0.0
+low_pass = 5000.0
+lp_slope = 0.0
+eq_family = 5.0
+low_freq = 60.0
+low_gain = 3.0
+low_mid_freq = 700.0
+low_mid_gain = 2.0
+high_freq = 12000.0
+high_gain = -4.0
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -22.0
+comp_ratio = 4.0
+comp_release = 300.0
+output = -2.1
+
+[[preset]]
+name = "Bass Modern Pop Tight"
+phrase = "bass"
+tags = { type = ["bass"], genre = ["pop"], character = ["tight"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 35.0
+hp_slope = 3.0
+eq_family = 2.0
+low_freq = 60.0
+low_gain = 3.0
+low_shape = 1.0
+low_mid_freq = 300.0
+low_mid_gain = -4.0
+high_mid_freq = 2500.0
+high_mid_gain = 3.0
+comp_on = 1.0
+comp_character = 5.0
+comp_threshold = -28.0
+comp_ratio = 6.0
+comp_attack = 3.0
+comp_release = 80.0
+section_order = 6.0
+output = -3.3
+
+[[preset]]
+name = "Bass Rock Pick Attack"
+phrase = "bass"
+tags = { type = ["bass"], genre = ["rock"], character = ["attacking"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Saturation", param = "sat_amount" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+eq_family = 3.0
+low_freq = 100.0
+low_gain = 6.0
+low_mid_freq = 500.0
+low_mid_gain = -6.0
+high_mid_freq = 1500.0
+high_mid_gain = 9.0
+comp_on = 1.0
+comp_character = 4.0
+comp_threshold = -26.0
+comp_ratio = 8.0
+comp_attack_mode = 2.0
+sat_character = 0.0
+sat_amount = 20.0
+output = -2.2
+
+[[preset]]
+name = "Bass Funk Slap Snap"
+phrase = "bass"
+tags = { type = ["bass"], genre = ["funk"], character = ["snappy"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Air", param = "high_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 40.0
+hp_slope = 0.0
+eq_family = 0.0
+low_mid_freq = 400.0
+low_mid_gain = -6.0
+high_mid_freq = 2500.0
+high_mid_gain = 5.0
+high_freq = 6000.0
+high_gain = 4.0
+mid_q = 1.5
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -28.0
+comp_ratio = 8.0
+comp_attack = 1.0
+comp_release = 60.0
+output = -4.7
+
+[[preset]]
+name = "Bass Reggae Deep"
+phrase = "bass"
+tags = { type = ["bass"], genre = ["reggae"], character = ["deep"] }
+macros = [{ label = "Lows", param = "low_gain" }, { label = "High Cut", param = "low_pass" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_pass = 1500.0
+lp_slope = 3.0
+eq_family = 0.0
+low_freq = 70.0
+low_gain = 6.0
+low_mid_freq = 300.0
+low_mid_gain = 2.0
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -20.0
+comp_ratio = 3.0
+comp_release = 400.0
+output = 0.7
+
+[[preset]]
+name = "Bass Upright Feel"
+phrase = "bass"
+tags = { type = ["bass"], genre = ["jazz"], character = ["woody"] }
+macros = [{ label = "Body", param = "low_mid_gain" }, { label = "Air", param = "high_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 40.0
+hp_slope = 0.0
+eq_family = 0.0
+low_freq = 100.0
+low_gain = 2.0
+low_mid_freq = 250.0
+low_mid_gain = -3.0
+high_mid_freq = 900.0
+high_mid_gain = 2.0
+high_freq = 4000.0
+high_gain = 2.0
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -18.0
+comp_ratio = 2.0
+output = -2.7
+
+[[preset]]
+name = "Bass Synth Smooth"
+phrase = "bass"
+tags = { type = ["synth bass"], genre = ["electronic"], character = ["smooth"] }
+macros = [{ label = "High Cut", param = "low_pass" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 30.0
+hp_slope = 0.0
+low_pass = 3000.0
+lp_slope = 0.0
+eq_family = 0.0
+low_freq = 60.0
+low_gain = 2.0
+low_mid_freq = 400.0
+low_mid_gain = -3.0
+comp_on = 1.0
+comp_character = 3.0
+comp_threshold = -22.0
+comp_ratio = 4.0
+output = -0.8
+
+[[preset]]
+name = "Bass Synth Driven Hard"
+phrase = "bass"
+tags = { type = ["synth bass"], genre = ["edm"], character = ["aggressive"] }
+macros = [{ label = "Saturation", param = "sat_amount" }, { label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+eq_family = 0.0
+high_mid_freq = 1500.0
+high_mid_gain = 4.0
+sat_character = 2.0
+sat_amount = 45.0
+comp_on = 1.0
+comp_character = 5.0
+comp_threshold = -26.0
+comp_ratio = 6.0
+console = 1.0
+drive = 8.0
+output = -3.5
+
+[[preset]]
+name = "Bass Heavy Tight Low"
+phrase = "bass"
+tags = { type = ["bass"], genre = ["metal"], character = ["tight"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Saturation", param = "sat_amount" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 50.0
+hp_slope = 3.0
+eq_family = 0.0
+low_freq = 90.0
+low_gain = 3.0
+low_shape = 1.0
+low_mid_freq = 500.0
+low_mid_gain = -5.0
+high_mid_freq = 2200.0
+high_mid_gain = 5.0
+mid_q = 1.5
+comp_on = 1.0
+comp_character = 4.0
+comp_threshold = -30.0
+comp_ratio = 10.0
+comp_attack_mode = 2.0
+sat_character = 0.0
+sat_amount = 35.0
+output = -0.7
+
+[[preset]]
+name = "Bass Lo-Fi Warm Felt"
+phrase = "bass"
+tags = { type = ["bass"], genre = ["lo-fi"], character = ["warm"] }
+macros = [{ label = "High Cut", param = "low_pass" }, { label = "Saturation", param = "sat_amount" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_pass = 2000.0
+lp_slope = 0.0
+eq_family = 0.0
+low_mid_freq = 400.0
+low_mid_gain = 3.0
+sat_character = 1.0
+sat_amount = 30.0
+comp_on = 1.0
+comp_character = 1.0
+comp_threshold = -24.0
+comp_ratio = 4.0
+output = 0.4
+
+[[preset]]
+name = "Bass Sub Centred"
+phrase = "bass"
+tags = { type = ["bass"], genre = ["hip-hop"], character = ["sub"] }
+macros = [{ label = "Lows", param = "low_gain" }, { label = "High Cut", param = "low_pass" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_pass = 400.0
+lp_slope = 3.0
+eq_family = 0.0
+low_freq = 50.0
+low_gain = 4.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -24.0
+comp_ratio = 4.0
+comp_attack = 30.0
+comp_release = 200.0
+output = 6.8
+
+[[preset]]
+name = "Bass For Small Speakers"
+phrase = "bass"
+tags = { type = ["bass"], genre = ["pop"], character = ["audible"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Saturation", param = "sat_amount" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 60.0
+hp_slope = 0.0
+eq_family = 0.0
+low_mid_freq = 700.0
+low_mid_gain = 3.0
+high_mid_freq = 1000.0
+high_mid_gain = 6.0
+mid_q = 0.8
+sat_character = 1.0
+sat_amount = 40.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -24.0
+comp_ratio = 4.0
+output = -5.3
+
+[[preset]]
+name = "Bass Country Clean Pick"
+phrase = "bass"
+tags = { type = ["bass"], genre = ["country"], character = ["clean"] }
+macros = [{ label = "Body", param = "low_mid_gain" }, { label = "Presence", param = "high_mid_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 45.0
+hp_slope = 0.0
+eq_family = 0.0
+low_freq = 120.0
+low_gain = 2.0
+low_mid_freq = 350.0
+low_mid_gain = -3.0
+high_mid_freq = 2000.0
+high_mid_gain = 3.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -20.0
+comp_ratio = 3.0
+comp_attack = 20.0
+output = -4.5
+
+[[preset]]
+name = "Bass Disco Bright"
+phrase = "bass"
+tags = { type = ["bass"], genre = ["disco"], character = ["bright"] }
+macros = [{ label = "Air", param = "high_gain" }, { label = "Lows", param = "low_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+eq_family = 6.0
+low_freq = 80.0
+low_gain = 3.0
+low_mid_freq = 250.0
+low_mid_gain = -3.0
+high_mid_freq = 3000.0
+high_mid_gain = 4.0
+high_freq = 8000.0
+high_gain = 4.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -24.0
+comp_ratio = 4.0
+output = -3.4
+
+[[preset]]
+name = "Bass Indie Fuzz"
+phrase = "bass"
+tags = { type = ["bass"], genre = ["indie"], character = ["fuzzy"] }
+macros = [{ label = "Saturation", param = "sat_amount" }, { label = "Body", param = "low_mid_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 60.0
+hp_slope = 0.0
+low_pass = 6000.0
+lp_slope = 0.0
+eq_family = 0.0
+low_mid_freq = 800.0
+low_mid_gain = 4.0
+sat_character = 3.0
+sat_amount = 40.0
+comp_on = 1.0
+comp_character = 1.0
+comp_threshold = -22.0
+comp_ratio = 6.0
+output = 0.9
+
+[[preset]]
+name = "Bass Gospel Low And Long"
+phrase = "bass"
+tags = { type = ["bass"], genre = ["gospel"], character = ["sustained"] }
+macros = [{ label = "Lows", param = "low_gain" }, { label = "Release", param = "comp_release" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+eq_family = 0.0
+low_freq = 60.0
+low_gain = 4.0
+low_mid_freq = 300.0
+low_mid_gain = -2.0
+high_freq = 5000.0
+high_gain = 2.0
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -22.0
+comp_ratio = 3.0
+comp_release = 500.0
+comp_release_mode = 1.0
+sat_character = 0.0
+sat_amount = 15.0
+output = -1.0
+
+[[preset]]
+name = "Bass Dub Heavy Lows"
+phrase = "bass"
+tags = { type = ["bass"], genre = ["dub"], character = ["heavy"] }
+macros = [{ label = "Lows", param = "low_gain" }, { label = "High Cut", param = "low_pass" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_pass = 2500.0
+lp_slope = 1.0
+eq_family = 5.0
+low_freq = 35.0
+low_gain = 6.0
+low_mid_freq = 360.0
+low_mid_gain = -4.0
+high_freq = 12000.0
+high_gain = -6.0
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -20.0
+comp_ratio = 3.0
+output = 0.5
+
+[[preset]]
+name = "Bass Pop Punk Bright"
+phrase = "bass"
+tags = { type = ["bass"], genre = ["pop punk"], character = ["bright"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 50.0
+hp_slope = 0.0
+eq_family = 0.0
+low_mid_freq = 400.0
+low_mid_gain = -4.0
+high_mid_freq = 1800.0
+high_mid_gain = 4.0
+high_freq = 5000.0
+high_gain = 3.0
+comp_on = 1.0
+comp_character = 5.0
+comp_threshold = -28.0
+comp_ratio = 8.0
+sat_character = 0.0
+sat_amount = 15.0
+output = -2.2
+
+[[preset]]
+name = "Bass Gated Between Notes"
+phrase = "bass"
+tags = { type = ["bass"], genre = ["funk"], character = ["tight"] }
+macros = [{ label = "Gate", param = "gate_threshold" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+gate_on = 1.0
+gate_mode = 1.0
+gate_threshold = -30.0
+gate_range = 30.0
+gate_attack = 1.0
+gate_release = 60.0
+gate_hysteresis = 5.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -24.0
+comp_ratio = 4.0
+eq_family = 0.0
+low_freq = 70.0
+low_gain = 1.5
+high_mid_freq = 1500.0
+high_mid_gain = 1.5
+output = -3.8
+
+[[preset]]
+name = "Bass Parallel Squash"
+phrase = "bass"
+tags = { type = ["bass"], genre = ["rock"], character = ["dense"] }
+macros = [{ label = "Comp Mix", param = "comp_mix" }, { label = "Presence", param = "high_mid_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+eq_family = 0.0
+low_freq = 80.0
+low_gain = 2.0
+high_mid_freq = 1200.0
+high_mid_gain = 3.0
+comp_on = 1.0
+comp_character = 4.0
+comp_threshold = -40.0
+comp_ratio = 20.0
+comp_attack_mode = 2.0
+comp_mix = 40.0
+
+[[preset]]
+name = "Bass Large Desk Weight"
+phrase = "bass"
+tags = { type = ["bass"], genre = ["pop"], character = ["weighty"] }
+macros = [{ label = "Drive", param = "drive" }, { label = "Lows", param = "low_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+console = 1.0
+drive = 6.0
+preamp_gain = 12.0
+eq_family = 2.0
+low_freq = 70.0
+low_gain = 3.0
+low_mid_freq = 350.0
+low_mid_gain = -2.0
+comp_on = 1.0
+comp_character = 5.0
+comp_threshold = -22.0
+comp_ratio = 4.0
+output = -2.4
+
+[[preset]]
+name = "Bass Graphic Smile"
+phrase = "bass"
+tags = { type = ["bass"], genre = ["electronic"], character = ["scooped"] }
+macros = [{ label = "Lows", param = "graphic_63" }, { label = "Highs", param = "graphic_8k" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+eq_family = 7.0
+graphic_31 = 3.0
+graphic_63 = 4.0
+graphic_125 = 1.0
+graphic_250 = -2.0
+graphic_500 = -4.0
+graphic_1k = -2.0
+graphic_2k = 2.0
+graphic_4k = 3.0
+graphic_8k = 1.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -24.0
+comp_ratio = 4.0
+output = -3.3
+
+[[preset]]
+name = "Bass Booming Notes Held"
+phrase = "bass"
+tags = { type = ["bass"], genre = ["any"], character = ["even"] }
+macros = [{ label = "Tame", param = "dyn1_range" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+dyn1_on = 1.0
+dyn1_shape = 0.0
+dyn1_freq = 100.0
+dyn1_q = 0.7
+dyn1_threshold = -24.0
+dyn1_range = 6.0
+dyn2_on = 1.0
+dyn2_shape = 1.0
+dyn2_freq = 250.0
+dyn2_q = 2.0
+dyn2_threshold = -26.0
+dyn2_range = 5.0
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -20.0
+comp_ratio = 3.0
+output = -2.0
+
+[[preset]]
+name = "Bass Three-Band Punch"
+phrase = "bass"
+tags = { type = ["bass"], genre = ["rock"], character = ["punchy"] }
+macros = [{ label = "Lows", param = "low_gain" }, { label = "Presence", param = "high_mid_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+eq_family = 4.0
+low_freq = 100.0
+low_gain = 6.0
+low_mid_freq = 800.0
+low_mid_gain = 6.0
+high_freq = 5000.0
+high_gain = 3.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -26.0
+comp_ratio = 5.0
+output = -4.5
+
+[[preset]]
+name = "Bass Hip-Hop Round"
+phrase = "bass"
+tags = { type = ["bass"], genre = ["hip-hop"], character = ["round"] }
+macros = [{ label = "Lows", param = "low_gain" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+eq_family = 6.0
+low_freq = 60.0
+low_gain = 4.0
+low_shape = 2.0
+low_mid_freq = 250.0
+low_mid_gain = -3.0
+high_mid_freq = 900.0
+high_mid_gain = 2.0
+outer_q = 1.3
+comp_on = 1.0
+comp_character = 5.0
+comp_threshold = -24.0
+comp_ratio = 4.0
+comp_attack = 15.0
+output = -3.1
+
+[[preset]]
+name = "Bass Fingerstyle Warm"
+phrase = "bass"
+tags = { type = ["bass"], genre = ["singer-songwriter"], character = ["warm"] }
+macros = [{ label = "Lows", param = "low_gain" }, { label = "Body", param = "low_mid_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+eq_family = 1.0
+low_freq = 100.0
+low_gain = 3.0
+low_mid_freq = 600.0
+low_mid_gain = 2.0
+high_freq = 4000.0
+high_gain = -3.0
+comp_on = 1.0
+comp_character = 1.0
+comp_threshold = -22.0
+comp_ratio = 4.0
+output = -1.7
+
+[[preset]]
+name = "Bass Grind Under Guitars"
+phrase = "bass"
+tags = { type = ["bass"], genre = ["rock"], character = ["grinding"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Saturation", param = "sat_amount" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 60.0
+hp_slope = 0.0
+eq_family = 0.0
+low_mid_freq = 700.0
+low_mid_gain = 3.0
+high_mid_freq = 2500.0
+high_mid_gain = 6.0
+mid_q = 1.2
+sat_character = 0.0
+sat_amount = 40.0
+comp_on = 1.0
+comp_character = 4.0
+comp_threshold = -26.0
+comp_ratio = 6.0
+output = -3.2
+
+[[preset]]
+name = "Bass Ballad Soft Round"
+phrase = "bass"
+tags = { type = ["bass"], genre = ["ballad"], character = ["soft"] }
+macros = [{ label = "Lows", param = "low_gain" }, { label = "High Cut", param = "low_pass" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_pass = 4000.0
+lp_slope = 0.0
+eq_family = 0.0
+low_freq = 80.0
+low_gain = 2.0
+low_mid_freq = 200.0
+low_mid_gain = 2.0
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -20.0
+comp_ratio = 2.0
+comp_release = 600.0
+output = -1.0
+
+[[preset]]
+name = "Bass Discrete Desk Snarl"
+phrase = "bass"
+tags = { type = ["bass"], genre = ["rock"], character = ["snarling"] }
+macros = [{ label = "Drive", param = "drive" }, { label = "Presence", param = "high_mid_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+console = 4.0
+drive = 10.0
+eq_family = 3.0
+low_freq = 50.0
+low_gain = 3.0
+high_mid_freq = 800.0
+high_mid_gain = 9.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -24.0
+comp_ratio = 4.0
+output = -4.0
+
+[[preset]]
+name = "808 Clean Weight"
+phrase = "low-end"
+tags = { type = ["808"], genre = ["trap"], character = ["weighty"] }
+macros = [{ label = "Lows", param = "low_gain" }, { label = "Saturation", param = "sat_amount" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 25.0
+hp_slope = 3.0
+eq_family = 0.0
+low_freq = 50.0
+low_gain = 3.0
+low_shape = 1.0
+low_mid_freq = 300.0
+low_mid_gain = -3.0
+sat_character = 1.0
+sat_amount = 20.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -20.0
+comp_ratio = 3.0
+comp_attack = 30.0
+output = -4.0
+
+[[preset]]
+name = "808 Distorted Knock"
+phrase = "low-end"
+tags = { type = ["808"], genre = ["drill"], character = ["distorted"] }
+macros = [{ label = "Saturation", param = "sat_amount" }, { label = "Presence", param = "high_mid_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sat_character = 2.0
+sat_amount = 50.0
+eq_family = 0.0
+high_mid_freq = 1200.0
+high_mid_gain = 3.0
+comp_on = 1.0
+comp_character = 5.0
+comp_threshold = -22.0
+comp_ratio = 4.0
+section_order = 96.0
+output = -1.3
+
+[[preset]]
+name = "808 Sub Smooth"
+phrase = "low-end"
+tags = { type = ["808"], genre = ["r&b"], character = ["smooth"] }
+macros = [{ label = "Lows", param = "low_gain" }, { label = "High Cut", param = "low_pass" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_pass = 800.0
+lp_slope = 3.0
+eq_family = 0.0
+low_freq = 45.0
+low_gain = 4.0
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -22.0
+comp_ratio = 3.0
+output = -1.0
+
+[[preset]]
+name = "Rhythm Guitar Pop Clean"
+phrase = "guitar"
+tags = { type = ["electric guitar"], genre = ["pop"], character = ["clean"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 100.0
+hp_slope = 1.0
+eq_family = 0.0
+low_mid_freq = 250.0
+low_mid_gain = -3.0
+high_mid_freq = 3000.0
+high_mid_gain = 2.0
+high_freq = 10000.0
+high_gain = 2.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -22.0
+comp_ratio = 3.0
+comp_attack = 15.0
+comp_release = 150.0
+output = -4.4
+
+[[preset]]
+name = "Strummed Electric Sparkle"
+phrase = "guitar"
+tags = { type = ["electric guitar"], genre = ["pop"], character = ["sparkling"] }
+macros = [{ label = "Air", param = "high_gain" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 120.0
+hp_slope = 0.0
+eq_family = 2.0
+low_mid_freq = 400.0
+low_mid_gain = -2.0
+high_freq = 12000.0
+high_gain = 5.0
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -24.0
+comp_ratio = 3.0
+output = -1.1
+
+[[preset]]
+name = "Funk Guitar Chank"
+phrase = "guitar"
+tags = { type = ["electric guitar"], genre = ["funk"], character = ["percussive"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 200.0
+hp_slope = 1.0
+eq_family = 0.0
+low_mid_freq = 600.0
+low_mid_gain = -3.0
+high_mid_freq = 2500.0
+high_mid_gain = 5.0
+mid_q = 1.4
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -28.0
+comp_ratio = 6.0
+comp_attack = 2.0
+comp_release = 60.0
+output = -4.2
+
+[[preset]]
+name = "Indie Jangle"
+phrase = "guitar"
+tags = { type = ["electric guitar"], genre = ["indie"], character = ["jangly"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Air", param = "high_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 150.0
+hp_slope = 0.0
+eq_family = 0.0
+high_mid_freq = 4000.0
+high_mid_gain = 4.0
+high_freq = 9000.0
+high_gain = 3.0
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -26.0
+comp_ratio = 4.0
+sat_character = 1.0
+sat_amount = 10.0
+output = -2.8
+
+[[preset]]
+name = "Rock Rhythm Thick"
+phrase = "guitar"
+tags = { type = ["electric guitar"], genre = ["rock"], character = ["thick"] }
+macros = [{ label = "Body", param = "low_mid_gain" }, { label = "Drive", param = "drive" }, { label = "Saturation", param = "sat_amount" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 80.0
+hp_slope = 0.0
+eq_family = 1.0
+low_freq = 120.0
+low_gain = 2.0
+low_shape = 1.0
+low_mid_freq = 500.0
+low_mid_gain = -3.0
+high_mid_freq = 2000.0
+high_mid_gain = 3.0
+comp_on = 1.0
+comp_character = 1.0
+comp_threshold = -22.0
+comp_ratio = 4.0
+console = 2.0
+drive = 6.0
+sat_character = 0.0
+sat_amount = 25.0
+output = -2.6
+
+[[preset]]
+name = "Crunch From A Clean Take"
+phrase = "guitar"
+tags = { type = ["electric guitar"], genre = ["rock"], character = ["crunchy"] }
+macros = [{ label = "Saturation", param = "sat_amount" }, { label = "High Cut", param = "low_pass" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 100.0
+hp_slope = 0.0
+low_pass = 7000.0
+lp_slope = 0.0
+eq_family = 0.0
+low_mid_freq = 800.0
+low_mid_gain = 3.0
+high_mid_freq = 2500.0
+high_mid_gain = 2.0
+sat_character = 0.0
+sat_amount = 55.0
+comp_on = 1.0
+comp_character = 3.0
+comp_threshold = -22.0
+comp_ratio = 4.0
+section_order = 96.0
+output = -3.8
+
+[[preset]]
+name = "Fuzz Lead From A Clean Take"
+phrase = "guitar"
+tags = { type = ["electric guitar"], genre = ["psychedelic"], character = ["fuzzy"] }
+macros = [{ label = "Saturation", param = "sat_amount" }, { label = "Presence", param = "high_mid_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_pass = 5000.0
+lp_slope = 0.0
+eq_family = 0.0
+high_mid_freq = 1500.0
+high_mid_gain = 4.0
+sat_character = 2.0
+sat_amount = 60.0
+section_order = 96.0
+output = -1.6
+
+[[preset]]
+name = "Lead Guitar Singing Sustain"
+phrase = "guitar"
+tags = { type = ["electric guitar"], genre = ["rock"], character = ["singing"] }
+macros = [{ label = "Compression", param = "comp_threshold" }, { label = "Saturation", param = "sat_amount" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 120.0
+hp_slope = 0.0
+eq_family = 0.0
+high_mid_freq = 1800.0
+high_mid_gain = 3.0
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -30.0
+comp_ratio = 4.0
+comp_release = 400.0
+comp_release_mode = 1.0
+sat_character = 1.0
+sat_amount = 30.0
+output = -0.9
+
+[[preset]]
+name = "Guitar Ambient Bright Wash"
+phrase = "guitar"
+tags = { type = ["electric guitar"], genre = ["ambient"], character = ["airy"] }
+macros = [{ label = "Air", param = "high_gain" }, { label = "Low Cut", param = "high_pass" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 200.0
+hp_slope = 3.0
+eq_family = 0.0
+low_mid_freq = 500.0
+low_mid_gain = -3.0
+high_freq = 14000.0
+high_gain = 6.0
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -34.0
+comp_ratio = 3.0
+output = 2.5
+
+[[preset]]
+name = "Country Chicken Pick"
+phrase = "guitar"
+tags = { type = ["electric guitar"], genre = ["country"], character = ["snappy"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 120.0
+hp_slope = 0.0
+eq_family = 0.0
+high_mid_freq = 3500.0
+high_mid_gain = 4.0
+high_freq = 8000.0
+high_gain = 2.0
+mid_q = 1.2
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -28.0
+comp_ratio = 8.0
+comp_attack_mode = 2.0
+output = -2.5
+
+[[preset]]
+name = "Surf Guitar Twang"
+phrase = "guitar"
+tags = { type = ["electric guitar"], genre = ["surf"], character = ["twangy"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Air", param = "high_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 150.0
+hp_slope = 0.0
+eq_family = 0.0
+low_mid_freq = 300.0
+low_mid_gain = -3.0
+high_mid_freq = 5000.0
+high_mid_gain = 4.0
+high_freq = 10000.0
+high_gain = 3.0
+sat_character = 1.0
+sat_amount = 15.0
+output = -1.2
+
+[[preset]]
+name = "Blues Guitar Warm Bite"
+phrase = "guitar"
+tags = { type = ["electric guitar"], genre = ["blues"], character = ["warm"] }
+macros = [{ label = "Body", param = "low_mid_gain" }, { label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 80.0
+hp_slope = 0.0
+eq_family = 5.0
+low_freq = 110.0
+low_gain = 2.0
+low_mid_freq = 1600.0
+low_mid_gain = 3.0
+high_freq = 12000.0
+high_gain = -2.0
+console = 2.0
+drive = 8.0
+sat_character = 0.0
+sat_amount = 30.0
+output = -1.3
+
+[[preset]]
+name = "Jazz Guitar Mellow"
+phrase = "guitar"
+tags = { type = ["electric guitar"], genre = ["jazz"], character = ["mellow"] }
+macros = [{ label = "High Cut", param = "low_pass" }, { label = "Body", param = "low_mid_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 70.0
+hp_slope = 0.0
+low_pass = 5000.0
+lp_slope = 0.0
+eq_family = 0.0
+low_freq = 120.0
+low_gain = 2.0
+low_mid_freq = 400.0
+low_mid_gain = 1.0
+high_mid_freq = 2000.0
+high_mid_gain = -2.0
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -20.0
+comp_ratio = 2.0
+output = -0.5
+
+[[preset]]
+name = "Heavy Rhythm From Clean"
+phrase = "guitar"
+tags = { type = ["electric guitar"], genre = ["metal"], character = ["heavy"] }
+macros = [{ label = "Mids", param = "graphic_1k" }, { label = "Saturation", param = "sat_amount" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sat_character = 2.0
+sat_amount = 70.0
+eq_family = 7.0
+graphic_31 = -12.0
+graphic_63 = -3.0
+graphic_125 = 2.0
+graphic_500 = -5.0
+graphic_1k = -3.0
+graphic_2k = 3.0
+graphic_4k = 4.0
+graphic_8k = -2.0
+graphic_16k = -6.0
+comp_on = 1.0
+comp_character = 5.0
+comp_threshold = -20.0
+comp_ratio = 4.0
+section_order = 96.0
+output = -4.6
+
+[[preset]]
+name = "Punk Guitar Raw Edge"
+phrase = "guitar"
+tags = { type = ["electric guitar"], genre = ["punk"], character = ["raw"] }
+macros = [{ label = "Saturation", param = "sat_amount" }, { label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 90.0
+hp_slope = 0.0
+eq_family = 0.0
+low_mid_freq = 1000.0
+low_mid_gain = 4.0
+high_mid_freq = 3000.0
+high_mid_gain = 2.0
+sat_character = 0.0
+sat_amount = 60.0
+console = 2.0
+drive = 10.0
+output = -1.3
+
+[[preset]]
+name = "Shoegaze Haze"
+phrase = "guitar"
+tags = { type = ["electric guitar"], genre = ["shoegaze"], character = ["hazy"] }
+macros = [{ label = "High Cut", param = "low_pass" }, { label = "Saturation", param = "sat_amount" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_pass = 4500.0
+lp_slope = 0.0
+eq_family = 0.0
+low_mid_freq = 600.0
+low_mid_gain = 2.0
+sat_character = 1.0
+sat_amount = 45.0
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -30.0
+comp_ratio = 6.0
+comp_release = 600.0
+output = 1.4
+
+[[preset]]
+name = "Guitar Tucked Under Vocals"
+phrase = "guitar"
+tags = { type = ["electric guitar"], genre = ["pop"], character = ["tucked"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Low Cut", param = "high_pass" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 150.0
+hp_slope = 0.0
+eq_family = 0.0
+low_mid_freq = 300.0
+low_mid_gain = -2.0
+high_mid_freq = 3000.0
+high_mid_gain = -3.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -24.0
+comp_ratio = 3.0
+
+[[preset]]
+name = "Double Tracks Brighter Sides"
+phrase = "guitar"
+tags = { type = ["electric guitar"], genre = ["rock"], character = ["wide"] }
+macros = [{ label = "Air", param = "high_gain" }, { label = "Body", param = "low_mid_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+eq_family = 0.0
+low_mid_freq = 300.0
+low_mid_gain = -3.0
+high_freq = 8000.0
+high_gain = 4.0
+eq_channels = 2.0
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -24.0
+comp_ratio = 3.0
+output = -1.3
+
+[[preset]]
+name = "Guitar Centre Weight"
+phrase = "guitar"
+tags = { type = ["electric guitar"], genre = ["rock"], character = ["centred"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Lows", param = "low_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+eq_family = 0.0
+low_freq = 150.0
+low_gain = 3.0
+high_mid_freq = 2500.0
+high_mid_gain = 3.0
+eq_channels = 1.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -24.0
+comp_ratio = 4.0
+dyn_stereo = 2.0
+output = -6.4
+
+[[preset]]
+name = "Strum Evener"
+phrase = "guitar"
+tags = { type = ["electric guitar"], genre = ["any"], character = ["even"] }
+macros = [{ label = "Compression", param = "comp_threshold" }, { label = "Ratio", param = "comp_ratio" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 90.0
+hp_slope = 0.0
+eq_family = 0.0
+low_mid_freq = 250.0
+low_mid_gain = -2.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -30.0
+comp_ratio = 6.0
+comp_attack = 10.0
+comp_release = 100.0
+output = -1.4
+
+[[preset]]
+name = "Acoustic Strum Bright"
+phrase = "guitar"
+tags = { type = ["acoustic guitar"], genre = ["pop"], character = ["bright"] }
+macros = [{ label = "Air", param = "high_gain" }, { label = "Body", param = "low_mid_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 100.0
+hp_slope = 1.0
+eq_family = 0.0
+low_mid_freq = 200.0
+low_mid_gain = -4.0
+high_mid_freq = 5000.0
+high_mid_gain = 2.0
+high_freq = 12000.0
+high_gain = 4.0
+mid_q = 1.2
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -24.0
+comp_ratio = 4.0
+section_order = 6.0
+output = -2.0
+
+[[preset]]
+name = "Acoustic Fingerstyle Warm"
+phrase = "guitar"
+tags = { type = ["acoustic guitar"], genre = ["folk"], character = ["warm"] }
+macros = [{ label = "Lows", param = "low_gain" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 70.0
+hp_slope = 0.0
+eq_family = 0.0
+low_freq = 120.0
+low_gain = 1.5
+low_mid_freq = 300.0
+low_mid_gain = -2.0
+high_mid_freq = 2500.0
+high_mid_gain = 1.0
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -20.0
+comp_ratio = 2.0
+comp_release = 300.0
+output = -2.3
+
+[[preset]]
+name = "Acoustic Folk Natural"
+phrase = "guitar"
+tags = { type = ["acoustic guitar"], genre = ["folk"], character = ["natural"] }
+macros = [{ label = "Air", param = "high_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 80.0
+hp_slope = 0.0
+eq_family = 0.0
+low_mid_freq = 250.0
+low_mid_gain = -2.5
+high_freq = 10000.0
+high_gain = 2.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -18.0
+comp_ratio = 2.5
+output = -3.2
+
+[[preset]]
+name = "Acoustic Pop Glossy"
+phrase = "guitar"
+tags = { type = ["acoustic guitar"], genre = ["pop"], character = ["glossy"] }
+macros = [{ label = "Air", param = "high_gain" }, { label = "Tame", param = "dyn1_range" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 130.0
+hp_slope = 0.0
+eq_family = 2.0
+low_mid_freq = 300.0
+low_mid_gain = -3.0
+high_mid_freq = 3500.0
+high_mid_gain = 2.0
+high_freq = 14000.0
+high_gain = 5.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -28.0
+comp_ratio = 5.0
+dyn1_on = 1.0
+dyn1_shape = 1.0
+dyn1_freq = 200.0
+dyn1_q = 2.0
+dyn1_threshold = -28.0
+dyn1_range = 5.0
+output = -1.8
+
+[[preset]]
+name = "Acoustic Boom Control"
+phrase = "guitar"
+tags = { type = ["acoustic guitar"], genre = ["any"], character = ["controlled"] }
+macros = [{ label = "Tame", param = "dyn1_range" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 60.0
+hp_slope = 0.0
+dyn1_on = 1.0
+dyn1_shape = 0.0
+dyn1_freq = 150.0
+dyn1_q = 0.7
+dyn1_threshold = -26.0
+dyn1_range = 6.0
+dyn2_on = 1.0
+dyn2_shape = 1.0
+dyn2_freq = 400.0
+dyn2_q = 1.5
+dyn2_threshold = -28.0
+dyn2_range = 4.0
+
+[[preset]]
+name = "Acoustic Bedroom Lo-Fi"
+phrase = "guitar"
+tags = { type = ["acoustic guitar"], genre = ["lo-fi"], character = ["dusty"] }
+macros = [{ label = "High Cut", param = "low_pass" }, { label = "Saturation", param = "sat_amount" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 150.0
+hp_slope = 0.0
+low_pass = 6000.0
+lp_slope = 1.0
+eq_family = 0.0
+low_mid_freq = 800.0
+low_mid_gain = 3.0
+sat_character = 3.0
+sat_amount = 20.0
+comp_on = 1.0
+comp_character = 1.0
+comp_threshold = -24.0
+comp_ratio = 5.0
+output = -1.3
+
+[[preset]]
+name = "Nylon String Soft"
+phrase = "guitar"
+tags = { type = ["acoustic guitar"], genre = ["bossa nova"], character = ["soft"] }
+macros = [{ label = "High Cut", param = "low_pass" }, { label = "Lows", param = "low_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_pass = 9000.0
+lp_slope = 0.0
+eq_family = 0.0
+low_freq = 100.0
+low_gain = 2.0
+low_mid_freq = 400.0
+low_mid_gain = -1.5
+high_mid_freq = 3000.0
+high_mid_gain = -1.0
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -20.0
+comp_ratio = 2.0
+output = -1.1
+
+[[preset]]
+name = "Twelve-String Shimmer"
+phrase = "guitar"
+tags = { type = ["acoustic guitar"], genre = ["folk rock"], character = ["shimmering"] }
+macros = [{ label = "Air", param = "high_gain" }, { label = "Presence", param = "high_mid_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 180.0
+hp_slope = 3.0
+eq_family = 0.0
+high_mid_freq = 6000.0
+high_mid_gain = 2.0
+high_freq = 10000.0
+high_gain = 6.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -26.0
+comp_ratio = 4.0
+output = -2.3
+
+[[preset]]
+name = "Guitar Telephone Break"
+phrase = "guitar"
+tags = { type = ["guitar effect"], genre = ["alternative"], character = ["telephone"] }
+macros = [{ label = "Low Cut", param = "high_pass" }, { label = "High Cut", param = "low_pass" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 700.0
+hp_slope = 3.0
+low_pass = 3000.0
+lp_slope = 3.0
+filter_resonance = 2.0
+sat_character = 2.0
+sat_amount = 30.0
+output = -2.3
+
+[[preset]]
+name = "Guitar Small Radio"
+phrase = "guitar"
+tags = { type = ["guitar effect"], genre = ["indie"], character = ["boxy"] }
+macros = [{ label = "Body", param = "low_mid_gain" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 400.0
+hp_slope = 1.0
+low_pass = 5000.0
+lp_slope = 1.0
+eq_family = 0.0
+low_mid_freq = 1200.0
+low_mid_gain = 4.0
+comp_on = 1.0
+comp_character = 5.0
+comp_threshold = -26.0
+comp_ratio = 6.0
+output = -3.4
+
+[[preset]]
+name = "Guitar Gated Stabs"
+phrase = "guitar"
+tags = { type = ["electric guitar"], genre = ["funk"], character = ["staccato"] }
+macros = [{ label = "Gate", param = "gate_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 120.0
+hp_slope = 0.0
+gate_on = 1.0
+gate_mode = 1.0
+gate_threshold = -24.0
+gate_range = 40.0
+gate_release = 50.0
+gate_hysteresis = 4.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -22.0
+comp_ratio = 4.0
+output = -3.2
+
+[[preset]]
+name = "Guitar Pick Noise Expanded Down"
+phrase = "guitar"
+tags = { type = ["electric guitar"], genre = ["any"], character = ["clean"] }
+macros = [{ label = "Gate", param = "gate_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+gate_on = 1.0
+gate_mode = 0.0
+gate_threshold = -40.0
+gate_range = 15.0
+gate_release = 200.0
+eq_family = 0.0
+low_mid_freq = 350.0
+low_mid_gain = -1.5
+high_freq = 9000.0
+high_gain = 1.5
+
+[[preset]]
+name = "Guitar Parallel Squash Sustain"
+phrase = "guitar"
+tags = { type = ["electric guitar"], genre = ["rock"], character = ["sustained"] }
+macros = [{ label = "Comp Mix", param = "comp_mix" }, { label = "Presence", param = "high_mid_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+eq_family = 0.0
+high_mid_freq = 2000.0
+high_mid_gain = 2.0
+comp_on = 1.0
+comp_character = 4.0
+comp_threshold = -40.0
+comp_ratio = 20.0
+comp_attack_mode = 2.0
+comp_mix = 40.0
+output = 0.4
+
+[[preset]]
+name = "Guitar Large Desk Drive"
+phrase = "guitar"
+tags = { type = ["electric guitar"], genre = ["rock"], character = ["driven"] }
+macros = [{ label = "Drive", param = "drive" }, { label = "Input", param = "input_trim" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+console = 1.0
+drive = 10.0
+preamp_gain = 15.0
+eq_family = 1.0
+low_mid_freq = 300.0
+low_mid_gain = -2.0
+high_mid_freq = 2500.0
+high_mid_gain = 2.0
+high_pass = 90.0
+hp_slope = 0.0
+output = -0.5
+
+[[preset]]
+name = "Guitar Class A Chime"
+phrase = "guitar"
+tags = { type = ["electric guitar"], genre = ["britpop"], character = ["chiming"] }
+macros = [{ label = "Drive", param = "drive" }, { label = "Presence", param = "high_mid_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+console = 3.0
+drive = 8.0
+high_pass = 80.0
+hp_slope = 0.0
+eq_family = 5.0
+low_freq = 220.0
+low_gain = -2.0
+high_mid_freq = 3200.0
+high_mid_gain = 3.0
+high_freq = 12000.0
+high_gain = 3.0
+output = -1.7
+
+[[preset]]
+name = "Guitar Discrete Desk Punch"
+phrase = "guitar"
+tags = { type = ["electric guitar"], genre = ["rock"], character = ["punchy"] }
+macros = [{ label = "Drive", param = "drive" }, { label = "Presence", param = "high_mid_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+console = 4.0
+drive = 8.0
+eq_family = 3.0
+low_freq = 100.0
+low_gain = 3.0
+low_mid_freq = 500.0
+low_mid_gain = -6.0
+high_mid_freq = 3000.0
+high_mid_gain = 6.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -22.0
+comp_ratio = 4.0
+output = -5.2
+
+[[preset]]
+name = "Guitar Three-Band Bite"
+phrase = "guitar"
+tags = { type = ["electric guitar"], genre = ["grunge"], character = ["biting"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+eq_family = 4.0
+low_freq = 100.0
+low_gain = -6.0
+low_mid_freq = 1500.0
+low_mid_gain = 9.0
+high_freq = 10000.0
+high_gain = 3.0
+comp_on = 1.0
+comp_character = 5.0
+comp_threshold = -24.0
+comp_ratio = 5.0
+output = -5.1
+
+[[preset]]
+name = "Guitar Harshness Held"
+phrase = "guitar"
+tags = { type = ["electric guitar"], genre = ["any"], character = ["smooth"] }
+macros = [{ label = "Tame", param = "dyn1_range" }, { label = "De-Ess", param = "dyn2_range" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 100.0
+hp_slope = 0.0
+dyn1_on = 1.0
+dyn1_shape = 1.0
+dyn1_freq = 3000.0
+dyn1_q = 2.0
+dyn1_threshold = -30.0
+dyn1_range = 6.0
+dyn2_on = 1.0
+dyn2_shape = 1.0
+dyn2_freq = 5000.0
+dyn2_q = 2.5
+dyn2_threshold = -32.0
+dyn2_range = 5.0
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -22.0
+comp_ratio = 3.0
+
+[[preset]]
+name = "Guitar Vintage Dark Crunch"
+phrase = "guitar"
+tags = { type = ["electric guitar"], genre = ["blues rock"], character = ["dark"] }
+macros = [{ label = "Saturation", param = "sat_amount" }, { label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 50.0
+hp_slope = 0.0
+eq_family = 5.0
+low_freq = 110.0
+low_gain = 3.0
+high_freq = 12000.0
+high_gain = -5.0
+sat_character = 1.0
+sat_amount = 40.0
+console = 2.0
+drive = 10.0
+output = 0.4
+
+[[preset]]
+name = "Guitar Bright Modern Rock"
+phrase = "guitar"
+tags = { type = ["electric guitar"], genre = ["pop rock"], character = ["bright"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Air", param = "high_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 110.0
+hp_slope = 3.0
+eq_family = 6.0
+low_mid_freq = 450.0
+low_mid_gain = -3.0
+high_mid_freq = 4000.0
+high_mid_gain = 3.0
+high_freq = 11000.0
+high_gain = 4.0
+high_shape = 2.0
+split_q = 1.0
+high_mid_q = 2.0
+outer_q = 1.0
+comp_on = 1.0
+comp_character = 5.0
+comp_threshold = -26.0
+comp_ratio = 5.0
+sat_character = 0.0
+sat_amount = 10.0
+output = -1.7
+
+[[preset]]
+name = "Guitar Bus Glue"
+phrase = "guitar"
+tags = { type = ["guitar bus"], genre = ["rock"], character = ["glued"] }
+macros = [{ label = "Compression", param = "comp_threshold" }, { label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+console = 1.0
+drive = 4.0
+console_stage = 1.0
+eq_family = 2.0
+low_mid_freq = 300.0
+low_mid_gain = -1.5
+high_mid_freq = 3000.0
+high_mid_gain = 1.5
+comp_on = 1.0
+comp_character = 5.0
+comp_threshold = -24.0
+comp_ratio = 3.0
+comp_attack = 20.0
+comp_release_mode = 2.0
+output = -2.6
+
+[[preset]]
+name = "Piano Pop Bright"
+phrase = "keys"
+tags = { type = ["piano"], genre = ["pop"], character = ["bright"] }
+macros = [{ label = "Air", param = "high_gain" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 60.0
+hp_slope = 0.0
+eq_family = 0.0
+low_mid_freq = 300.0
+low_mid_gain = -2.0
+high_mid_freq = 3000.0
+high_mid_gain = 2.0
+high_freq = 10000.0
+high_gain = 4.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -22.0
+comp_ratio = 3.0
+comp_attack = 20.0
+comp_release = 150.0
+output = -1.4
+
+[[preset]]
+name = "Piano Ballad Warm"
+phrase = "keys"
+tags = { type = ["piano"], genre = ["ballad"], character = ["warm"] }
+macros = [{ label = "Body", param = "low_mid_gain" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+eq_family = 5.0
+low_freq = 110.0
+low_gain = 2.0
+high_mid_freq = 3200.0
+high_mid_gain = -2.0
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -20.0
+comp_ratio = 2.0
+comp_release = 500.0
+console = 3.0
+drive = 3.0
+output = -0.7
+
+[[preset]]
+name = "Piano Rock Driving"
+phrase = "keys"
+tags = { type = ["piano"], genre = ["rock"], character = ["driving"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 80.0
+hp_slope = 0.0
+eq_family = 1.0
+low_mid_freq = 400.0
+low_mid_gain = -3.0
+high_mid_freq = 2500.0
+high_mid_gain = 4.0
+comp_on = 1.0
+comp_character = 1.0
+comp_threshold = -26.0
+comp_ratio = 5.0
+comp_attack = 5.0
+comp_release = 80.0
+sat_character = 0.0
+sat_amount = 15.0
+section_order = 6.0
+output = 0.5
+
+[[preset]]
+name = "Piano Jazz Natural"
+phrase = "keys"
+tags = { type = ["piano"], genre = ["jazz"], character = ["natural"] }
+macros = [{ label = "Air", param = "high_gain" }, { label = "Comp Mix", param = "comp_mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 40.0
+hp_slope = 0.0
+eq_family = 0.0
+low_mid_freq = 250.0
+low_mid_gain = -1.0
+high_freq = 12000.0
+high_gain = 1.5
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -16.0
+comp_ratio = 2.0
+comp_mix = 80.0
+output = -1.0
+
+[[preset]]
+name = "Piano Concert Open"
+phrase = "keys"
+tags = { type = ["piano"], genre = ["classical"], character = ["open"] }
+macros = [{ label = "Lows", param = "low_gain" }, { label = "Air", param = "high_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 30.0
+hp_slope = 2.0
+eq_family = 6.0
+low_freq = 80.0
+low_gain = 1.5
+high_freq = 16000.0
+high_gain = 2.0
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -14.0
+comp_ratio = 1.5
+output = -1.6
+
+[[preset]]
+name = "Piano Felt Dusty"
+phrase = "keys"
+tags = { type = ["piano"], genre = ["lo-fi"], character = ["dusty"] }
+macros = [{ label = "High Cut", param = "low_pass" }, { label = "Saturation", param = "sat_amount" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 120.0
+hp_slope = 0.0
+low_pass = 5000.0
+lp_slope = 1.0
+eq_family = 0.0
+low_mid_freq = 600.0
+low_mid_gain = 2.0
+sat_character = 3.0
+sat_amount = 25.0
+comp_on = 1.0
+comp_character = 1.0
+comp_threshold = -24.0
+comp_ratio = 4.0
+output = 0.6
+
+[[preset]]
+name = "Piano Upright Honky"
+phrase = "keys"
+tags = { type = ["piano"], genre = ["ragtime"], character = ["honky"] }
+macros = [{ label = "Body", param = "low_mid_gain" }, { label = "Presence", param = "high_mid_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 150.0
+hp_slope = 1.0
+low_pass = 8000.0
+lp_slope = 0.0
+eq_family = 0.0
+low_mid_freq = 1000.0
+low_mid_gain = 4.0
+high_mid_freq = 3000.0
+high_mid_gain = 3.0
+sat_character = 0.0
+sat_amount = 20.0
+output = -0.4
+
+[[preset]]
+name = "Piano Behind The Vocal"
+phrase = "keys"
+tags = { type = ["piano"], genre = ["pop"], character = ["supportive"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 150.0
+hp_slope = 0.0
+eq_family = 0.0
+low_mid_freq = 300.0
+low_mid_gain = -2.0
+high_mid_freq = 3000.0
+high_mid_gain = -3.0
+high_freq = 8000.0
+high_gain = 1.0
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -22.0
+comp_ratio = 3.0
+output = 2.0
+
+[[preset]]
+name = "Piano Sample Grit"
+phrase = "keys"
+tags = { type = ["piano"], genre = ["hip-hop"], character = ["gritty"] }
+macros = [{ label = "Saturation", param = "sat_amount" }, { label = "High Cut", param = "low_pass" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 100.0
+hp_slope = 0.0
+low_pass = 7000.0
+lp_slope = 0.0
+eq_family = 0.0
+low_mid_freq = 500.0
+low_mid_gain = 3.0
+sat_character = 2.0
+sat_amount = 25.0
+comp_on = 1.0
+comp_character = 5.0
+comp_threshold = -26.0
+comp_ratio = 6.0
+output = -1.0
+
+[[preset]]
+name = "Piano Cinematic Depth"
+phrase = "keys"
+tags = { type = ["piano"], genre = ["cinematic"], character = ["deep"] }
+macros = [{ label = "Lows", param = "low_gain" }, { label = "Air", param = "high_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+eq_family = 0.0
+low_freq = 60.0
+low_gain = 4.0
+low_mid_freq = 400.0
+low_mid_gain = -2.0
+high_freq = 14000.0
+high_gain = 3.0
+comp_on = 1.0
+comp_character = 3.0
+comp_threshold = -26.0
+comp_ratio = 3.0
+comp_attack = 3.0
+comp_release = 600.0
+output = 0.3
+
+[[preset]]
+name = "Piano Stab Bright"
+phrase = "keys"
+tags = { type = ["piano"], genre = ["edm"], character = ["stabbing"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 200.0
+hp_slope = 3.0
+eq_family = 0.0
+high_mid_freq = 4000.0
+high_mid_gain = 4.0
+high_freq = 12000.0
+high_gain = 5.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -30.0
+comp_ratio = 8.0
+comp_attack = 1.0
+comp_release = 60.0
+sat_character = 2.0
+sat_amount = 20.0
+output = 2.6
+
+[[preset]]
+name = "Piano Gospel Big"
+phrase = "keys"
+tags = { type = ["piano"], genre = ["gospel"], character = ["big"] }
+macros = [{ label = "Lows", param = "low_gain" }, { label = "Presence", param = "high_mid_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+eq_family = 2.0
+low_freq = 100.0
+low_gain = 3.0
+low_mid_freq = 500.0
+low_mid_gain = -2.0
+high_mid_freq = 2200.0
+high_mid_gain = 3.0
+high_freq = 10000.0
+high_gain = 3.0
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -24.0
+comp_ratio = 4.0
+comp_release_mode = 1.0
+output = -0.9
+
+[[preset]]
+name = "Piano Centre Focus"
+phrase = "keys"
+tags = { type = ["piano"], genre = ["pop"], character = ["focused"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Body", param = "low_mid_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+eq_family = 0.0
+low_mid_freq = 250.0
+low_mid_gain = -3.0
+high_mid_freq = 2500.0
+high_mid_gain = 3.0
+eq_channels = 1.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -24.0
+comp_ratio = 3.0
+dyn_stereo = 2.0
+output = -2.4
+
+[[preset]]
+name = "Piano Wide Air"
+phrase = "keys"
+tags = { type = ["piano"], genre = ["ambient"], character = ["wide"] }
+macros = [{ label = "Air", param = "high_gain" }, { label = "Body", param = "low_mid_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+eq_family = 0.0
+low_mid_freq = 250.0
+low_mid_gain = -4.0
+high_freq = 10000.0
+high_gain = 5.0
+eq_channels = 2.0
+
+[[preset]]
+name = "Piano Parallel Punch"
+phrase = "keys"
+tags = { type = ["piano"], genre = ["rock"], character = ["punchy"] }
+macros = [{ label = "Comp Mix", param = "comp_mix" }, { label = "Presence", param = "high_mid_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+eq_family = 0.0
+low_freq = 120.0
+low_gain = 2.0
+high_mid_freq = 4000.0
+high_mid_gain = 2.0
+high_freq = 12000.0
+high_gain = 2.0
+comp_on = 1.0
+comp_character = 4.0
+comp_threshold = -38.0
+comp_ratio = 10.0
+comp_attack = 3.0
+comp_release = 150.0
+comp_mix = 45.0
+output = 0.9
+
+[[preset]]
+name = "Piano Ring Held"
+phrase = "keys"
+tags = { type = ["piano"], genre = ["any"], character = ["even"] }
+macros = [{ label = "Tame", param = "dyn1_range" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+dyn1_on = 1.0
+dyn1_shape = 1.0
+dyn1_freq = 1000.0
+dyn1_q = 2.0
+dyn1_threshold = -30.0
+dyn1_range = 6.0
+dyn2_on = 1.0
+dyn2_shape = 1.0
+dyn2_freq = 3500.0
+dyn2_q = 2.0
+dyn2_threshold = -32.0
+dyn2_range = 5.0
+comp_on = 1.0
+comp_character = 3.0
+comp_threshold = -22.0
+comp_ratio = 3.0
+output = -1.1
+
+[[preset]]
+name = "Electric Piano Bark"
+phrase = "keys"
+tags = { type = ["electric piano"], genre = ["soul"], character = ["barking"] }
+macros = [{ label = "Saturation", param = "sat_amount" }, { label = "Body", param = "low_mid_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 80.0
+hp_slope = 0.0
+eq_family = 0.0
+low_mid_freq = 600.0
+low_mid_gain = 3.0
+high_mid_freq = 1500.0
+high_mid_gain = 3.0
+sat_character = 0.0
+sat_amount = 35.0
+comp_on = 1.0
+comp_character = 1.0
+comp_threshold = -24.0
+comp_ratio = 4.0
+output = -1.6
+
+[[preset]]
+name = "Electric Piano Mellow"
+phrase = "keys"
+tags = { type = ["electric piano"], genre = ["r&b"], character = ["mellow"] }
+macros = [{ label = "High Cut", param = "low_pass" }, { label = "Lows", param = "low_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_pass = 5000.0
+lp_slope = 0.0
+eq_family = 0.0
+low_freq = 150.0
+low_gain = 2.0
+high_mid_freq = 2500.0
+high_mid_gain = -2.0
+sat_character = 1.0
+sat_amount = 20.0
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -22.0
+comp_ratio = 3.0
+output = -0.8
+
+[[preset]]
+name = "Electric Piano Bell Tone"
+phrase = "keys"
+tags = { type = ["electric piano"], genre = ["jazz fusion"], character = ["bell-like"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Air", param = "high_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 120.0
+hp_slope = 0.0
+eq_family = 0.0
+high_mid_freq = 3000.0
+high_mid_gain = 4.0
+high_freq = 8000.0
+high_gain = 3.0
+mid_q = 1.6
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -24.0
+comp_ratio = 3.0
+
+[[preset]]
+name = "Organ Drawbar Growl"
+phrase = "keys"
+tags = { type = ["organ"], genre = ["rock"], character = ["growling"] }
+macros = [{ label = "Saturation", param = "sat_amount" }, { label = "Body", param = "low_mid_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 70.0
+hp_slope = 0.0
+low_pass = 9000.0
+lp_slope = 0.0
+eq_family = 0.0
+low_mid_freq = 900.0
+low_mid_gain = 3.0
+sat_character = 0.0
+sat_amount = 45.0
+comp_on = 1.0
+comp_character = 5.0
+comp_threshold = -22.0
+comp_ratio = 4.0
+output = -1.7
+
+[[preset]]
+name = "Organ Gospel Warm"
+phrase = "keys"
+tags = { type = ["organ"], genre = ["gospel"], character = ["warm"] }
+macros = [{ label = "Drive", param = "drive" }, { label = "Lows", param = "low_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+eq_family = 5.0
+low_freq = 110.0
+low_gain = 3.0
+low_mid_freq = 700.0
+low_mid_gain = 2.0
+high_freq = 12000.0
+high_gain = -2.0
+console = 2.0
+drive = 8.0
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -22.0
+comp_ratio = 3.0
+output = -2.1
+
+[[preset]]
+name = "Organ Church Big Low"
+phrase = "keys"
+tags = { type = ["organ"], genre = ["sacred"], character = ["majestic"] }
+macros = [{ label = "Lows", param = "low_gain" }, { label = "Air", param = "high_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+eq_family = 0.0
+low_freq = 50.0
+low_gain = 4.0
+low_mid_freq = 300.0
+low_mid_gain = -2.0
+high_freq = 12000.0
+high_gain = 2.0
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -18.0
+comp_ratio = 2.0
+comp_release = 800.0
+output = -0.4
+
+[[preset]]
+name = "Synth Pad Smooth"
+phrase = "keys"
+tags = { type = ["synth pad"], genre = ["ambient"], character = ["smooth"] }
+macros = [{ label = "High Cut", param = "low_pass" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 120.0
+hp_slope = 0.0
+low_pass = 9000.0
+lp_slope = 0.0
+eq_family = 0.0
+low_mid_freq = 400.0
+low_mid_gain = -3.0
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -26.0
+comp_ratio = 3.0
+comp_release = 600.0
+output = 1.8
+
+[[preset]]
+name = "Synth Pad Open Top"
+phrase = "keys"
+tags = { type = ["synth pad"], genre = ["pop"], character = ["airy"] }
+macros = [{ label = "Air", param = "high_gain" }, { label = "Presence", param = "high_mid_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 200.0
+hp_slope = 1.0
+eq_family = 0.0
+high_mid_freq = 6000.0
+high_mid_gain = 2.0
+high_freq = 14000.0
+high_gain = 6.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -28.0
+comp_ratio = 4.0
+comp_release = 300.0
+output = 0.4
+
+[[preset]]
+name = "Synth Lead Cutting"
+phrase = "keys"
+tags = { type = ["synth lead"], genre = ["edm"], character = ["cutting"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Saturation", param = "sat_amount" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 250.0
+hp_slope = 3.0
+eq_family = 0.0
+high_mid_freq = 2500.0
+high_mid_gain = 5.0
+high_freq = 8000.0
+high_gain = 2.0
+sat_character = 2.0
+sat_amount = 20.0
+comp_on = 1.0
+comp_character = 5.0
+comp_threshold = -26.0
+comp_ratio = 6.0
+comp_attack_mode = 2.0
+output = 1.7
+
+[[preset]]
+name = "Synth Pluck Snappy"
+phrase = "keys"
+tags = { type = ["synth pluck"], genre = ["house"], character = ["snappy"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Gate", param = "gate_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 150.0
+hp_slope = 0.0
+eq_family = 0.0
+high_mid_freq = 4000.0
+high_mid_gain = 3.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -30.0
+comp_ratio = 8.0
+comp_attack = 0.5
+comp_release = 50.0
+gate_on = 1.0
+gate_mode = 0.0
+gate_threshold = -40.0
+gate_range = 20.0
+gate_release = 80.0
+sat_character = 2.0
+sat_amount = 15.0
+output = 2.2
+
+[[preset]]
+name = "Synth Stab Retro"
+phrase = "keys"
+tags = { type = ["synth"], genre = ["synthwave"], character = ["retro"] }
+macros = [{ label = "Body", param = "low_mid_gain" }, { label = "Saturation", param = "sat_amount" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+eq_family = 3.0
+low_freq = 100.0
+low_gain = -6.0
+low_mid_freq = 1000.0
+low_mid_gain = 6.0
+high_mid_freq = 3000.0
+high_mid_gain = 6.0
+high_freq = 10000.0
+high_gain = -3.0
+sat_character = 1.0
+sat_amount = 30.0
+comp_on = 1.0
+comp_character = 4.0
+comp_threshold = -24.0
+comp_ratio = 6.0
+output = -1.2
+
+[[preset]]
+name = "Synth Arp Gated Tight"
+phrase = "keys"
+tags = { type = ["synth"], genre = ["techno"], character = ["tight"] }
+macros = [{ label = "Gate", param = "gate_threshold" }, { label = "Presence", param = "high_mid_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 200.0
+hp_slope = 0.0
+eq_family = 0.0
+high_mid_freq = 3000.0
+high_mid_gain = 3.0
+gate_on = 1.0
+gate_mode = 1.0
+gate_threshold = -30.0
+gate_range = 40.0
+gate_attack = 0.2
+gate_release = 40.0
+gate_hysteresis = 4.0
+output = 1.4
+
+[[preset]]
+name = "Keys Graphic Smile"
+phrase = "keys"
+tags = { type = ["keys"], genre = ["pop"], character = ["scooped"] }
+macros = [{ label = "Lows", param = "graphic_63" }, { label = "Highs", param = "graphic_8k" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+eq_family = 7.0
+graphic_31 = -6.0
+graphic_63 = 2.0
+graphic_125 = 2.0
+graphic_250 = -1.0
+graphic_500 = -3.0
+graphic_1k = -2.0
+graphic_2k = 1.0
+graphic_4k = 3.0
+graphic_8k = 3.0
+graphic_16k = 2.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -22.0
+comp_ratio = 3.0
+output = -1.4
+
+[[preset]]
+name = "Keys Large Desk Glue"
+phrase = "keys"
+tags = { type = ["keys"], genre = ["pop"], character = ["glued"] }
+macros = [{ label = "Drive", param = "drive" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+console = 1.0
+drive = 6.0
+eq_family = 2.0
+low_mid_freq = 350.0
+low_mid_gain = -2.0
+high_freq = 11000.0
+high_gain = 3.0
+high_pass = 70.0
+hp_slope = 0.0
+comp_on = 1.0
+comp_character = 5.0
+comp_threshold = -22.0
+comp_ratio = 4.0
+comp_attack = 10.0
+comp_release_mode = 2.0
+
+[[preset]]
+name = "Keys Discrete Desk Punch"
+phrase = "keys"
+tags = { type = ["keys"], genre = ["rock"], character = ["punchy"] }
+macros = [{ label = "Drive", param = "drive" }, { label = "Presence", param = "high_mid_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+console = 4.0
+drive = 8.0
+eq_family = 4.0
+low_freq = 100.0
+low_gain = 3.0
+low_mid_freq = 1500.0
+low_mid_gain = 6.0
+high_freq = 10000.0
+high_gain = 3.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -24.0
+comp_ratio = 4.0
+output = -2.2
+
+[[preset]]
+name = "Keys Vintage Desk Saturated"
+phrase = "keys"
+tags = { type = ["keys"], genre = ["soul"], character = ["saturated"] }
+macros = [{ label = "Drive", param = "drive" }, { label = "Input", param = "input_trim" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+console = 2.0
+drive = 12.0
+preamp_gain = 20.0
+mic_input = 1.0
+high_pass = 80.0
+hp_slope = 0.0
+eq_family = 1.0
+low_mid_freq = 600.0
+low_mid_gain = 2.0
+high_freq = 9000.0
+high_gain = -2.0
+output = 3.8
+
+[[preset]]
+name = "Funk Keys Edge"
+phrase = "keys"
+tags = { type = ["keys"], genre = ["funk"], character = ["edgy"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 250.0
+hp_slope = 1.0
+eq_family = 0.0
+low_mid_freq = 800.0
+low_mid_gain = 3.0
+high_mid_freq = 3000.0
+high_mid_gain = 5.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -30.0
+comp_ratio = 8.0
+comp_attack_mode = 2.0
+sat_character = 0.0
+sat_amount = 20.0
+output = 2.3
+
+[[preset]]
+name = "Harpsichord Delicate"
+phrase = "keys"
+tags = { type = ["harpsichord"], genre = ["baroque"], character = ["delicate"] }
+macros = [{ label = "Air", param = "high_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 300.0
+hp_slope = 3.0
+eq_family = 0.0
+high_mid_freq = 4000.0
+high_mid_gain = 2.0
+high_freq = 10000.0
+high_gain = 3.0
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -20.0
+comp_ratio = 2.0
+output = 2.0
+
+[[preset]]
+name = "Mallets Warm Wood"
+phrase = "keys"
+tags = { type = ["mallets"], genre = ["world"], character = ["woody"] }
+macros = [{ label = "Lows", param = "low_gain" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_pass = 6000.0
+lp_slope = 1.0
+eq_family = 0.0
+low_freq = 200.0
+low_gain = 3.0
+low_shape = 1.0
+high_mid_freq = 1500.0
+high_mid_gain = -2.0
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -20.0
+comp_ratio = 3.0
+output = -2.5
+
+[[preset]]
+name = "Vibraphone Soft Shine"
+phrase = "keys"
+tags = { type = ["mallets"], genre = ["jazz"], character = ["shimmering"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Comp Mix", param = "comp_mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 150.0
+hp_slope = 0.0
+eq_family = 0.0
+high_mid_freq = 3000.0
+high_mid_gain = 2.0
+high_freq = 12000.0
+high_gain = 3.0
+mid_q = 2.0
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -18.0
+comp_ratio = 2.0
+comp_mix = 70.0
+
+[[preset]]
+name = "Strings Section Silk"
+phrase = "keys"
+tags = { type = ["strings"], genre = ["cinematic"], character = ["silky"] }
+macros = [{ label = "Air", param = "high_gain" }, { label = "Presence", param = "high_mid_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 90.0
+hp_slope = 0.0
+eq_family = 0.0
+low_mid_freq = 300.0
+low_mid_gain = -2.0
+high_mid_freq = 3000.0
+high_mid_gain = -2.0
+high_freq = 12000.0
+high_gain = 4.0
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -20.0
+comp_ratio = 2.0
+output = 0.7
+
+[[preset]]
+name = "Brass Section Bite"
+phrase = "keys"
+tags = { type = ["brass"], genre = ["funk"], character = ["biting"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 100.0
+hp_slope = 0.0
+eq_family = 0.0
+low_mid_freq = 500.0
+low_mid_gain = -2.0
+high_mid_freq = 2000.0
+high_mid_gain = 4.0
+high_freq = 8000.0
+high_gain = 2.0
+comp_on = 1.0
+comp_character = 1.0
+comp_threshold = -24.0
+comp_ratio = 4.0
+sat_character = 0.0
+sat_amount = 10.0
+
+[[preset]]
+name = "Keys Lo-Fi Crushed"
+phrase = "keys"
+tags = { type = ["keys"], genre = ["lo-fi"], character = ["crushed"] }
+macros = [{ label = "Saturation", param = "sat_amount" }, { label = "High Cut", param = "low_pass" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 200.0
+hp_slope = 0.0
+low_pass = 4000.0
+lp_slope = 1.0
+sat_character = 3.0
+sat_amount = 50.0
+comp_on = 1.0
+comp_character = 1.0
+comp_threshold = -28.0
+comp_ratio = 8.0
+output = 4.0
+
+[[preset]]
+name = "Keys Telephone Intro"
+phrase = "keys"
+tags = { type = ["keys"], genre = ["pop"], character = ["telephone"] }
+macros = [{ label = "Low Cut", param = "high_pass" }, { label = "High Cut", param = "low_pass" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 600.0
+hp_slope = 3.0
+low_pass = 3500.0
+lp_slope = 3.0
+filter_resonance = 1.5
+sat_character = 2.0
+sat_amount = 20.0
+comp_on = 1.0
+comp_character = 5.0
+comp_threshold = -24.0
+comp_ratio = 4.0
+output = 1.3
+
+[[preset]]
+name = "Keys Bus Glue"
+phrase = "keys"
+tags = { type = ["keys bus"], genre = ["pop"], character = ["glued"] }
+macros = [{ label = "Compression", param = "comp_threshold" }, { label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+console = 1.0
+drive = 4.0
+console_stage = 1.0
+eq_family = 2.0
+low_freq = 80.0
+low_gain = 1.0
+high_freq = 12000.0
+high_gain = 1.5
+comp_on = 1.0
+comp_character = 5.0
+comp_threshold = -24.0
+comp_ratio = 2.0
+comp_attack = 30.0
+comp_release_mode = 2.0
+output = -0.4
+
+[[preset]]
+name = "Mix Bus Console Glue"
+phrase = "mix"
+tags = { type = ["mix bus"], genre = ["pop"], character = ["glued"] }
+macros = [{ label = "Compression", param = "comp_threshold" }, { label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+console = 1.0
+drive = 4.0
+console_stage = 1.0
+eq_family = 2.0
+low_freq = 60.0
+low_gain = 1.0
+high_freq = 12000.0
+high_gain = 1.5
+comp_on = 1.0
+comp_character = 5.0
+comp_threshold = -20.0
+comp_ratio = 2.0
+comp_attack = 10.0
+comp_release_mode = 2.0
+output = -0.6
+
+[[preset]]
+name = "Mix Bus Vintage Desk Warmth"
+phrase = "mix"
+tags = { type = ["mix bus"], genre = ["soul"], character = ["warm"] }
+macros = [{ label = "Drive", param = "drive" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+console = 2.0
+drive = 8.0
+console_stage = 1.0
+eq_family = 5.0
+low_freq = 60.0
+low_gain = 1.5
+high_freq = 12000.0
+high_gain = 1.5
+comp_on = 1.0
+comp_character = 1.0
+comp_threshold = -18.0
+comp_ratio = 2.0
+comp_attack = 30.0
+output = -0.8
+
+[[preset]]
+name = "Mix Bus Clean Polish"
+phrase = "mix"
+tags = { type = ["mix bus"], genre = ["any"], character = ["polished"] }
+macros = [{ label = "Air", param = "high_gain" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+eq_family = 0.0
+low_freq = 50.0
+low_gain = 1.0
+low_mid_freq = 300.0
+low_mid_gain = -1.0
+high_freq = 12000.0
+high_gain = 2.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -20.0
+comp_ratio = 1.5
+comp_attack = 30.0
+comp_release = 300.0
+output = -1.1
+
+[[preset]]
+name = "Mix Bus Punch"
+phrase = "mix"
+tags = { type = ["mix bus"], genre = ["pop"], character = ["punchy"] }
+macros = [{ label = "Lows", param = "low_gain" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+eq_family = 3.0
+low_freq = 100.0
+low_gain = 3.0
+high_mid_freq = 5000.0
+high_mid_gain = 3.0
+comp_on = 1.0
+comp_character = 5.0
+comp_threshold = -22.0
+comp_ratio = 4.0
+comp_attack = 30.0
+comp_release = 100.0
+output = -3.8
+
+[[preset]]
+name = "Mix Bus Rock Energy"
+phrase = "mix"
+tags = { type = ["mix bus"], genre = ["rock"], character = ["energetic"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+eq_family = 1.0
+low_freq = 80.0
+low_gain = 2.0
+low_mid_freq = 500.0
+low_mid_gain = -1.5
+high_mid_freq = 3000.0
+high_mid_gain = 1.5
+comp_on = 1.0
+comp_character = 4.0
+comp_threshold = -22.0
+comp_ratio = 4.0
+comp_attack = 10.0
+comp_release_mode = 2.0
+sat_character = 0.0
+sat_amount = 10.0
+
+[[preset]]
+name = "Mix Bus Hip-Hop Weight"
+phrase = "mix"
+tags = { type = ["mix bus"], genre = ["hip-hop"], character = ["weighty"] }
+macros = [{ label = "Lows", param = "low_gain" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+eq_family = 0.0
+low_freq = 50.0
+low_gain = 3.0
+low_shape = 1.0
+low_mid_freq = 300.0
+low_mid_gain = -1.5
+comp_on = 1.0
+comp_character = 5.0
+comp_threshold = -20.0
+comp_ratio = 2.0
+comp_attack = 30.0
+sat_character = 1.0
+sat_amount = 10.0
+output = -2.5
+
+[[preset]]
+name = "Mix Bus Bright Push"
+phrase = "mix"
+tags = { type = ["mix bus"], genre = ["edm"], character = ["bright"] }
+macros = [{ label = "Air", param = "high_gain" }, { label = "Saturation", param = "sat_amount" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+eq_family = 0.0
+high_freq = 14000.0
+high_gain = 3.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -24.0
+comp_ratio = 4.0
+comp_attack = 10.0
+comp_release = 80.0
+sat_character = 2.0
+sat_amount = 15.0
+output = -1.4
+
+[[preset]]
+name = "Mix Bus Lo-Fi Glue"
+phrase = "mix"
+tags = { type = ["mix bus"], genre = ["lo-fi"], character = ["dusty"] }
+macros = [{ label = "High Cut", param = "low_pass" }, { label = "Saturation", param = "sat_amount" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 40.0
+hp_slope = 0.0
+low_pass = 9000.0
+lp_slope = 0.0
+sat_character = 3.0
+sat_amount = 15.0
+comp_on = 1.0
+comp_character = 1.0
+comp_threshold = -22.0
+comp_ratio = 4.0
+output = 1.0
+
+[[preset]]
+name = "Mix Bus Parallel Density"
+phrase = "mix"
+tags = { type = ["mix bus"], genre = ["rock"], character = ["dense"] }
+macros = [{ label = "Comp Mix", param = "comp_mix" }, { label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+comp_on = 1.0
+comp_character = 4.0
+comp_threshold = -36.0
+comp_ratio = 10.0
+comp_attack_mode = 2.0
+comp_mix = 30.0
+console = 4.0
+drive = 6.0
+console_stage = 1.0
+output = 1.4
+
+[[preset]]
+name = "Mix Bus Class A Sheen"
+phrase = "mix"
+tags = { type = ["mix bus"], genre = ["pop"], character = ["sheen"] }
+macros = [{ label = "Drive", param = "drive" }, { label = "Air", param = "high_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+console = 3.0
+drive = 6.0
+console_stage = 1.0
+eq_family = 5.0
+low_freq = 35.0
+low_gain = 2.0
+high_mid_freq = 3200.0
+high_mid_gain = 1.0
+high_freq = 12000.0
+high_gain = 2.0
+output = 0.4
+
+[[preset]]
+name = "Mix Bus Smile"
+phrase = "mix"
+tags = { type = ["mix bus"], genre = ["electronic"], character = ["scooped"] }
+macros = [{ label = "Lows", param = "graphic_63" }, { label = "Highs", param = "graphic_8k" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+eq_family = 7.0
+graphic_31 = 1.0
+graphic_63 = 2.0
+graphic_125 = 1.0
+graphic_250 = -1.0
+graphic_500 = -2.0
+graphic_1k = -1.0
+graphic_4k = 1.0
+graphic_8k = 2.0
+graphic_16k = 3.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -22.0
+comp_ratio = 2.0
+output = -1.6
+
+[[preset]]
+name = "Mix Bus Wider Top"
+phrase = "mix"
+tags = { type = ["mix bus"], genre = ["pop"], character = ["wide"] }
+macros = [{ label = "Air", param = "high_gain" }, { label = "Body", param = "low_mid_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+eq_family = 0.0
+low_mid_freq = 200.0
+low_mid_gain = -3.0
+high_freq = 8000.0
+high_gain = 3.0
+eq_channels = 2.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -22.0
+comp_ratio = 2.0
+dyn_stereo = 2.0
+output = -1.0
+
+[[preset]]
+name = "Mix Bus Centre Forward"
+phrase = "mix"
+tags = { type = ["mix bus"], genre = ["rock"], character = ["forward"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Lows", param = "low_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+eq_family = 0.0
+low_freq = 80.0
+low_gain = 1.5
+high_mid_freq = 2500.0
+high_mid_gain = 2.0
+eq_channels = 1.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -22.0
+comp_ratio = 2.0
+output = -1.3
+
+[[preset]]
+name = "Mix Bus Gentle Opto"
+phrase = "mix"
+tags = { type = ["mix bus"], genre = ["acoustic"], character = ["gentle"] }
+macros = [{ label = "Compression", param = "comp_threshold" }, { label = "Release", param = "comp_release" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 25.0
+hp_slope = 0.0
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -24.0
+comp_ratio = 2.0
+comp_release = 500.0
+comp_release_mode = 1.0
+output = 0.8
+
+[[preset]]
+name = "Music Stem Under The Vocal"
+phrase = "mix"
+tags = { type = ["music bus"], genre = ["pop"], character = ["supportive"] }
+macros = [{ label = "Presence", param = "high_mid_gain" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 40.0
+hp_slope = 0.0
+eq_family = 0.0
+high_mid_freq = 3000.0
+high_mid_gain = -2.0
+mid_q = 0.8
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -22.0
+comp_ratio = 2.0
+
+[[preset]]
+name = "Mix Broadcast Ready"
+phrase = "mix"
+tags = { type = ["mix bus"], genre = ["broadcast"], character = ["controlled"] }
+macros = [{ label = "Compression", param = "comp_threshold" }, { label = "Low Cut", param = "high_pass" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 50.0
+hp_slope = 1.0
+low_pass = 16000.0
+lp_slope = 0.0
+eq_family = 0.0
+low_mid_freq = 250.0
+low_mid_gain = -1.5
+high_mid_freq = 4000.0
+high_mid_gain = 1.5
+comp_on = 1.0
+comp_character = 5.0
+comp_threshold = -26.0
+comp_ratio = 6.0
+comp_attack = 5.0
+comp_release_mode = 2.0
+output = 2.0
+
+[[preset]]
+name = "Mix Bus Dynamic Low Tamer"
+phrase = "mix"
+tags = { type = ["mix bus"], genre = ["any"], character = ["controlled"] }
+macros = [{ label = "Tame", param = "dyn1_range" }, { label = "De-Ess", param = "dyn2_range" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+dyn1_on = 1.0
+dyn1_shape = 0.0
+dyn1_freq = 120.0
+dyn1_q = 0.7
+dyn1_threshold = -22.0
+dyn1_range = 4.0
+dyn2_on = 1.0
+dyn2_shape = 1.0
+dyn2_freq = 3000.0
+dyn2_q = 1.5
+dyn2_threshold = -26.0
+dyn2_range = 3.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -20.0
+comp_ratio = 2.0
+output = -0.7
+
+[[preset]]
+name = "Mix Bus Warm Dark"
+phrase = "mix"
+tags = { type = ["mix bus"], genre = ["soul"], character = ["dark"] }
+macros = [{ label = "Air", param = "high_gain" }, { label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+eq_family = 0.0
+low_mid_freq = 200.0
+low_mid_gain = 1.5
+high_freq = 8000.0
+high_gain = -2.0
+sat_character = 1.0
+sat_amount = 15.0
+console = 2.0
+drive = 6.0
+console_stage = 1.0
+
+[[preset]]
+name = "Mix Bus Tight Low End"
+phrase = "mix"
+tags = { type = ["mix bus"], genre = ["pop"], character = ["tight"] }
+macros = [{ label = "Lows", param = "low_gain" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 30.0
+hp_slope = 3.0
+eq_family = 0.0
+low_freq = 60.0
+low_gain = 2.0
+low_shape = 1.0
+low_mid_freq = 150.0
+low_mid_gain = -2.0
+comp_on = 1.0
+comp_character = 5.0
+comp_threshold = -22.0
+comp_ratio = 3.0
+comp_attack = 20.0
+comp_release = 120.0
+output = -2.3
+
+[[preset]]
+name = "Mix Bus Air Lift"
+phrase = "mix"
+tags = { type = ["mix bus"], genre = ["pop"], character = ["airy"] }
+macros = [{ label = "Air", param = "high_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+eq_family = 6.0
+low_mid_freq = 400.0
+low_mid_gain = -1.0
+high_freq = 16000.0
+high_gain = 4.0
+high_shape = 2.0
+outer_q = 1.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -20.0
+comp_ratio = 1.5
+output = -0.6
+
+[[preset]]
+name = "Mix Old Radio"
+phrase = "mix"
+tags = { type = ["mix effect"], genre = ["any"], character = ["vintage"] }
+macros = [{ label = "Low Cut", param = "high_pass" }, { label = "High Cut", param = "low_pass" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 300.0
+hp_slope = 1.0
+low_pass = 4000.0
+lp_slope = 1.0
+sat_character = 0.0
+sat_amount = 25.0
+eq_family = 0.0
+low_mid_freq = 1000.0
+low_mid_gain = 3.0
+output = 6.8
+
+[[preset]]
+name = "Mix Bus Club Loud"
+phrase = "mix"
+tags = { type = ["mix bus"], genre = ["club"], character = ["loud"] }
+macros = [{ label = "Saturation", param = "sat_amount" }, { label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sat_character = 2.0
+sat_amount = 30.0
+comp_on = 1.0
+comp_character = 5.0
+comp_threshold = -26.0
+comp_ratio = 6.0
+comp_attack_mode = 2.0
+eq_family = 0.0
+low_freq = 50.0
+low_gain = 2.0
+high_freq = 10000.0
+high_gain = 2.0
+output = 1.0
+
+[[preset]]
+name = "Mix Bus Jazz Open"
+phrase = "mix"
+tags = { type = ["mix bus"], genre = ["jazz"], character = ["open"] }
+macros = [{ label = "Compression", param = "comp_threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+comp_on = 1.0
+comp_character = 2.0
+comp_threshold = -20.0
+comp_ratio = 2.0
+comp_release = 600.0
+comp_mix = 70.0
+eq_family = 1.0
+low_mid_freq = 200.0
+low_mid_gain = 1.5
+high_freq = 8000.0
+high_gain = 1.5
+high_shape = 1.0
+output = -0.8
+
+[[preset]]
+name = "Rough Mix Quick Fix"
+phrase = "mix"
+tags = { type = ["mix bus"], genre = ["any"], character = ["balanced"] }
+macros = [{ label = "Body", param = "low_mid_gain" }, { label = "Presence", param = "high_mid_gain" }, { label = "Air", param = "high_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+high_pass = 30.0
+hp_slope = 0.0
+eq_family = 2.0
+low_mid_freq = 350.0
+low_mid_gain = -2.5
+high_mid_freq = 3500.0
+high_mid_gain = 2.0
+high_freq = 12000.0
+high_gain = 2.0
+comp_on = 1.0
+comp_character = 0.0
+comp_threshold = -22.0
+comp_ratio = 3.0
+output = -0.6

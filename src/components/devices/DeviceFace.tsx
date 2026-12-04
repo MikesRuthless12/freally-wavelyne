@@ -172,7 +172,11 @@ function TransferCurve({
           />
         )}
       </svg>
-      <span className="wavelyne-face-readout" data-testid="face-transfer-readout">
+      <span
+        className="wavelyne-face-readout wavelyne-face-figure"
+        dir="ltr"
+        data-testid="face-transfer-readout"
+      >
         {departure.toFixed(2)}
       </span>
     </div>
@@ -203,7 +207,11 @@ function GainReduction({ db, label }: { readonly db: number; readonly label: str
           style={{ height: `${(share * 100).toFixed(2)}%` }}
         />
       </div>
-      <span className="wavelyne-face-readout" data-testid="face-reduction-readout">
+      <span
+        className="wavelyne-face-readout wavelyne-face-figure"
+        dir="ltr"
+        data-testid="face-reduction-readout"
+      >
         {amount.toFixed(1)} dB
       </span>
     </div>
@@ -230,7 +238,11 @@ function StereoField({ value, label }: { readonly value: number; readonly label:
           style={{ left: `${at.toFixed(2)}%` }}
         />
       </div>
-      <span className="wavelyne-face-readout" data-testid="face-stereo-readout">
+      <span
+        className="wavelyne-face-readout wavelyne-face-figure"
+        dir="ltr"
+        data-testid="face-stereo-readout"
+      >
         {clamped.toFixed(2)}
       </span>
     </div>

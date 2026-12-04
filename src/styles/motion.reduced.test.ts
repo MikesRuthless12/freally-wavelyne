@@ -109,31 +109,18 @@ describe("motion.reduced — the producer's Reduce", () => {
 });
 
 /**
- * ⛔⛔ **Quick turns the title in half the time, and never under reduced
- * motion** (owner, 2026-10-06; TASK-F02).
+ * ⛔⛔ **Quick changes no move the stylesheet makes** (owner, 2026-10-06; TASK-F02): the panels
+ * and dialogs keep their pace, each as long as its interface sound. Quick halved the titlebar's
+ * turn here until the wordmark stood still (TASK-679O, 2026-11-22, the fleet's rule: nothing
+ * moves while idle); what it still speeds is said in script and held there: the stage's camera
+ * (`StageView.tsx`) and the sheets' page turn (`sheets/pace.ts`).
  */
 describe('motion — Quick', () => {
-  const QUICK = "html[data-speed='quick']:not([data-motion='reduce'])";
-
-  it('halves the wordmark, guarded by both reduced-motion paths', () => {
-    // ⚠ `no-preference`, not `not (… reduce)`: older WebKit reads the latter as
-    // `not all` (see tokens.css).
-    const head = '@media (prefers-reduced-motion: no-preference)';
-    const at = source.indexOf(`${head} {`);
-    expect(at, `tokens.css has no "${head}" block`).toBeGreaterThanOrEqual(0);
-    const guarded = braceBody(source, source.indexOf('{', at));
-    if (guarded === null) throw new Error('the Quick block is not closed');
-    const quick = declarationsIn(guarded.text, QUICK);
-    const normal = declarationsIn(css, ':root', false);
-    const turn = (value: string | undefined) => Number(/^(\d+)ms$/.exec(value ?? '')?.[1]);
-    expect(turn(normal.get('--duration-wordmark'))).toBe(7000);
-    expect(turn(quick.get('--duration-wordmark'))).toBe(
-      turn(normal.get('--duration-wordmark')) / 2,
-    );
+  it('changes no move the stylesheet makes — the moves stay as long as their sounds', () => {
+    expect(source).not.toMatch(/data-speed/);
   });
 
-  it('changes only what turns — the moves stay as long as their sounds', () => {
-    const quick = declarationsIn(css, QUICK);
-    expect([...quick.keys()]).toEqual(['--duration-wordmark']);
+  it('⛔ and the titlebar’s turn is gone with its length', () => {
+    expect(source).not.toMatch(/--duration-wordmark/);
   });
 });

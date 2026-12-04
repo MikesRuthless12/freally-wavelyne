@@ -1192,7 +1192,7 @@ checksum = "66b7e2430c6dff6a955451e2cfc438f09cea1965a9d6f87f7e3b90decc014099"
 [[package]]
 name = "engine"
 version = "1.0.0-rc"
-source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v28#24b1ebef572e421df8393f66c968bccb3a8aa9d9"
+source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v31#2d9cb4d2b1909462de8a59f65062694f10d656c7"
 dependencies = [
  "midly",
  "rand",
@@ -1402,7 +1402,7 @@ dependencies = [
 [[package]]
 name = "freally-drag"
 version = "1.0.0-rc"
-source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v28#24b1ebef572e421df8393f66c968bccb3a8aa9d9"
+source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v31#2d9cb4d2b1909462de8a59f65062694f10d656c7"
 dependencies = [
  "gtk",
  "libc",
@@ -1418,7 +1418,7 @@ dependencies = [
 [[package]]
 name = "freally-encode"
 version = "1.0.0-rc"
-source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v28#24b1ebef572e421df8393f66c968bccb3a8aa9d9"
+source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v31#2d9cb4d2b1909462de8a59f65062694f10d656c7"
 dependencies = [
  "serde",
 ]
@@ -1426,7 +1426,7 @@ dependencies = [
 [[package]]
 name = "freally-extract"
 version = "1.0.0-rc"
-source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v28#24b1ebef572e421df8393f66c968bccb3a8aa9d9"
+source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v31#2d9cb4d2b1909462de8a59f65062694f10d656c7"
 dependencies = [
  "engine",
  "freally-encode",
@@ -1437,7 +1437,7 @@ dependencies = [
 [[package]]
 name = "freally-library"
 version = "1.0.0-rc"
-source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v28#24b1ebef572e421df8393f66c968bccb3a8aa9d9"
+source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v31#2d9cb4d2b1909462de8a59f65062694f10d656c7"
 dependencies = [
  "engine",
  "freally-encode",
@@ -1450,11 +1450,11 @@ dependencies = [
 [[package]]
 name = "freally-match"
 version = "1.0.0-rc"
-source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v28#24b1ebef572e421df8393f66c968bccb3a8aa9d9"
+source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v31#2d9cb4d2b1909462de8a59f65062694f10d656c7"
 
 [[package]]
 name = "freally-wavelyne"
-version = "0.17.0"
+version = "0.20.0"
 dependencies = [
  "freally-drag",
  "freally-window-picture",
@@ -1478,6 +1478,7 @@ dependencies = [
  "wavelyne-audio",
  "wavelyne-dsp",
  "wavelyne-explorer",
+ "wavelyne-fetch",
  "wavelyne-host",
  "wavelyne-ledger",
  "wavelyne-project",
@@ -4611,7 +4612,7 @@ dependencies = [
 [[package]]
 name = "synth"
 version = "1.0.0-rc"
-source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v28#24b1ebef572e421df8393f66c968bccb3a8aa9d9"
+source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v31#2d9cb4d2b1909462de8a59f65062694f10d656c7"
 dependencies = [
  "serde",
  "serde_json",
@@ -5698,11 +5699,11 @@ dependencies = [
 
 [[package]]
 name = "wavelyne-amp"
-version = "0.17.0"
+version = "0.20.0"
 
 [[package]]
 name = "wavelyne-app"
-version = "0.17.0"
+version = "0.20.0"
 dependencies = [
  "engine",
  "freally-extract",
@@ -5728,7 +5729,7 @@ dependencies = [
 
 [[package]]
 name = "wavelyne-audio"
-version = "0.17.0"
+version = "0.20.0"
 dependencies = [
  "cpal",
  "crossbeam-channel",
@@ -5746,7 +5747,7 @@ dependencies = [
 
 [[package]]
 name = "wavelyne-drumsynth"
-version = "0.17.0"
+version = "0.20.0"
 dependencies = [
  "libm",
  "serde",
@@ -5756,9 +5757,10 @@ dependencies = [
 
 [[package]]
 name = "wavelyne-dsp"
-version = "0.17.0"
+version = "0.20.0"
 dependencies = [
  "freally-library",
+ "png",
  "serde",
  "serde_json",
  "synth",
@@ -5773,7 +5775,7 @@ dependencies = [
 
 [[package]]
 name = "wavelyne-explorer"
-version = "0.17.0"
+version = "0.20.0"
 dependencies = [
  "blake3",
  "serde",
@@ -5782,8 +5784,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "wavelyne-fetch"
+version = "0.20.0"
+dependencies = [
+ "reqwest",
+ "rustls",
+ "thiserror 2.0.20",
+]
+
+[[package]]
 name = "wavelyne-host"
-version = "0.17.0"
+version = "0.20.0"
 dependencies = [
  "clack-extensions",
  "clack-host",
@@ -5799,7 +5810,7 @@ dependencies = [
 
 [[package]]
 name = "wavelyne-hostproc"
-version = "0.17.0"
+version = "0.20.0"
 dependencies = [
  "wavelyne-host",
  "wavelyne-project",
@@ -5807,7 +5818,7 @@ dependencies = [
 
 [[package]]
 name = "wavelyne-ledger"
-version = "0.17.0"
+version = "0.20.0"
 dependencies = [
  "serde",
  "ts-rs",
@@ -5816,7 +5827,7 @@ dependencies = [
 
 [[package]]
 name = "wavelyne-link"
-version = "0.17.0"
+version = "0.20.0"
 dependencies = [
  "miniz_oxide",
  "opus-pure",
@@ -5827,7 +5838,7 @@ dependencies = [
 
 [[package]]
 name = "wavelyne-listensynth"
-version = "0.17.0"
+version = "0.20.0"
 dependencies = [
  "libm",
  "serde",
@@ -5838,7 +5849,7 @@ dependencies = [
 
 [[package]]
 name = "wavelyne-project"
-version = "0.17.0"
+version = "0.20.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -5850,7 +5861,7 @@ dependencies = [
 
 [[package]]
 name = "wavelyne-score"
-version = "0.17.0"
+version = "0.20.0"
 dependencies = [
  "engine",
  "freally-library",
@@ -5867,7 +5878,7 @@ dependencies = [
 
 [[package]]
 name = "wavelyne-studio"
-version = "0.17.0"
+version = "0.20.0"
 dependencies = [
  "serde",
  "ts-rs",
@@ -5875,7 +5886,7 @@ dependencies = [
 
 [[package]]
 name = "wavelyne-wavetable"
-version = "0.17.0"
+version = "0.20.0"
 
 [[package]]
 name = "wayland-backend"

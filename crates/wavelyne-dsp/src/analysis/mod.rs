@@ -10,6 +10,9 @@
 //! masking figure is an overlap calculation over band energies. It is not
 //! intelligent, it is not smart, and the copy that describes it says so.
 
+/// ⛔ A producer's own impulse response read into `Wavelyne Reverb`'s
+/// settings — TASK-643. Analysis only: nothing of the file is played.
+pub mod impulse;
 /// ⛔ A dynamics device's level curve, measured by running it — TASK-414.
 pub mod level;
 pub mod masking;

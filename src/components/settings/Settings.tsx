@@ -2,10 +2,17 @@
  * The Settings modal — FR-004 and `prd.md` § 8.8.
  *
  * ⛔ **Same layout, spacing, typography and keyboard behaviour as Freally MIDI
- * Master's**: a list of sections down the side, one panel beside it, `Esc`
- * closes, and every change applies live and persists per machine. Nothing here
- * has an *Apply* button, because a settings dialog with one is a settings
- * dialog that can be wrong about what is in effect.
+ * Master's**: a list of sections down the side, one panel beside it.
+ *
+ * ⛔⛔ **RESTORE DEFAULTS, OK, CANCEL, APPLY** — the owner, 2026-11-17: *"there should be an
+ * "OK", "Apply" and "Cancel" button for the settings just like Sourcerer, so it doesn't apply
+ * any settings unless you actually mean to change them"*; *"all my apps should have the
+ * "Restore Defaults" and "OK", "Apply" and "Cancel" buttons"*. ⚠ It said here that nothing had an
+ * Apply because a dialog with one can be wrong about what is in effect; the owner's word
+ * replaces that. Every panel stages its changes (`state/settingsDraft.ts`) and shows them; Apply
+ * writes them and stays open (lit only while something is staged), OK writes and closes, Cancel
+ * throws them away. ⛔ Every other way out (the close button, `Esc`, a press on the ground) is
+ * Cancel, and puts back every look shown while choosing. A panel with a staged change wears a dot.
  *
  * ⛔ **It opens and closes with the cut** (§ F-22).
  *
@@ -14,11 +21,17 @@
  * leaves them at the top of the document with no idea where they were.
  */
 
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { formatChord } from '../../lib/shortcuts';
 import { useSettingsOpen } from '../../state/layout';
+import {
+  applySettings,
+  cancelSettings,
+  restoreDefaults,
+  useSettingsDraft,
+} from '../../state/settingsDraft';
 
 import type { SettingsSectionId } from '../../state/layout';
 import { useModalKeys, useModalSound } from '../motion/useModal';
@@ -107,10 +120,22 @@ export function Settings() {
   // in the titlebar and there is no component above both.
   const open = useSettingsOpen((state) => state.open);
   const setOpen = useSettingsOpen((state) => state.setOpen);
+  // ⛔ Every way out that is not OK is Cancel: nothing staged is written, every preview put back.
   const onClose = useCallback(() => {
+    cancelSettings();
     setOpen(false);
   }, [setOpen]);
   const { t } = useTranslation();
+  const staged = useSettingsDraft((state) => state.staged);
+  const restorers = useSettingsDraft((state) => state.restorers);
+  const dirty = new Set([...staged.values()].map((each) => each.panel));
+  // ⚠ A write that failed stays staged, and the bar says so until the next press.
+  const [failed, setFailed] = useState(false);
+  const apply = useCallback(async () => {
+    const left = await applySettings();
+    setFailed(left.length > 0);
+    return left.length === 0;
+  }, []);
   // ⚠ From the store, so the Help menu can open Settings AT a page.
   // See `useSettingsOpen` — this was `useState` and the tab strip was its
   // only writer.
@@ -175,6 +200,8 @@ export function Settings() {
               label: t(entry.labelKey),
               panelId: 'settings-tabpanel',
               id: `settings-tab-${entry.id}`,
+              // ⛔ A dot on a panel with a change staged on it.
+              ...(dirty.has(entry.id) ? { mark: t('settings.unsaved') } : {}),
             }))}
             onChange={setSection}
           />
@@ -204,6 +231,61 @@ export function Settings() {
           <Panel />
         </div>
       </div>
+
+      {/* ⛔ Freally Sourcerer's bar: Restore Defaults at the start; OK, Cancel, Apply at the end.
+          ⚠ Text buttons, as every press in Settings is since THE LAYOUT PASS: no rendered key. */}
+      <footer className="wavelyne-settings-bar" data-testid="settings-bar">
+        <button
+          type="button"
+          className="wavelyne-textbutton"
+          data-testid="settings-restore"
+          disabled={!restorers.has(section)}
+          onClick={() => {
+            restoreDefaults(section);
+          }}
+        >
+          {t('settings.restoreDefaults')}
+        </button>
+        {failed ? (
+          <p className="wavelyne-settings-bar-note" role="status" data-testid="settings-failed">
+            {t('settings.applyFailed')}
+          </p>
+        ) : (
+          <span className="wavelyne-region-fill" aria-hidden="true" />
+        )}
+        <button
+          type="button"
+          className="wavelyne-textbutton"
+          data-primary="true"
+          data-testid="settings-ok"
+          onClick={() => {
+            void apply().then((done) => {
+              if (done) setOpen(false);
+            });
+          }}
+        >
+          {t('settings.ok')}
+        </button>
+        <button
+          type="button"
+          className="wavelyne-textbutton"
+          data-testid="settings-cancel"
+          onClick={onClose}
+        >
+          {t('settings.cancel')}
+        </button>
+        <button
+          type="button"
+          className="wavelyne-textbutton"
+          data-testid="settings-apply"
+          disabled={staged.size === 0}
+          onClick={() => {
+            void apply();
+          }}
+        >
+          {t('settings.apply')}
+        </button>
+      </footer>
     </div>
   );
 

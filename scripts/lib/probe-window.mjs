@@ -626,7 +626,9 @@ export async function setTheme(win, theme) {
     theme,
     { timeout: 5000 },
   );
-  await win.keyboard.press('Escape');
+  // ⛔ OK, never Escape (found 2026-11-17): Settings saves nothing until Apply or OK, and Escape
+  // is a Cancel that puts the theme back. A theme already worn stages nothing, and OK just closes.
+  await win.getByTestId('settings-ok').click({ timeout: 5000 });
   await win.getByTestId('settings').waitFor({ state: 'detached', timeout: 5000 });
 }
 

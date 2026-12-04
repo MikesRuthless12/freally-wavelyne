@@ -146,6 +146,42 @@ fn half_band_taps() -> Vec<f64> {
     taps
 }
 
+/// ⛔ **What the trip up to `factor` and back down does to a tone at `freq_hz`**, a gain — for a
+/// device that draws the curve it applies (`Wavelyne Filter`, the M12–M14 probe).
+///
+/// ▶ Every stage's half-band is passed twice, once up and once down, and the stage running at
+/// `2^(i+1)` times `sample_rate` hears the tone at its own rate: its zero-phase amplitude
+/// `½ + 2·Σ tapₖ·cos((2k+1)ω)` squared, the stages multiplied. ⚠ The phase is left out: it is a
+/// pure delay — the latency the device reports, which its dry path is delayed by to line up — so
+/// what is left is the top-octave droop the round trip really has. ⚠ Off the audio thread: it
+/// designs the taps it measures.
+#[must_use]
+pub fn round_trip_gain_at(factor: usize, freq_hz: f64, sample_rate: f64) -> f64 {
+    let doublings = FACTORS
+        .iter()
+        .rev()
+        .copied()
+        .find(|candidate| *candidate <= factor.max(1))
+        .unwrap_or(1)
+        .trailing_zeros();
+    if doublings == 0 {
+        return 1.0;
+    }
+    let taps = half_band_taps();
+    let mut gain = 1.0;
+    for stage in 0..doublings {
+        let high_rate = sample_rate * f64::from(1_u32 << (stage + 1));
+        let omega = core::f64::consts::TAU * freq_hz / high_rate;
+        let amplitude = taps.iter().enumerate().fold(0.5, |sum, (index, tap)| {
+            #[allow(clippy::cast_precision_loss)]
+            let offset = 2.0f64.mul_add(index as f64, 1.0);
+            (2.0 * tap).mul_add((offset * omega).cos(), sum)
+        });
+        gain *= amplitude * amplitude;
+    }
+    gain
+}
+
 /// `sin(πx)/(πx)`, with the removable singularity removed.
 fn sinc(x: f64) -> f64 {
     if x.abs() < 1e-12 {
@@ -338,11 +374,42 @@ impl Oversampler {
             return Ok(());
         }
 
-        let frames = block.len();
-        let mut length = self.interpolate_all(block);
-
+        let length = self.up(block)?;
         kernel(&mut self.scratch[..length]);
+        self.down(block);
+        Ok(())
+    }
 
+    /// ⛔ **The way up only** — `block` interpolated into this oversampler's own buffer, which
+    /// [`Self::high`] then lends out; answers the high-rate length. ⚠ For a device whose two
+    /// lanes must be worked TOGETHER at the high rate (a linked detector, a mid/side band:
+    /// TASK-625's `Wavelyne Multiband`), which one [`Self::run`] per lane cannot do: up each
+    /// lane, work both, then [`Self::down`] each. [`Self::run`] is exactly these three.
+    ///
+    /// # Errors
+    ///
+    /// [`OversampleError::BlockTooLong`], as [`Self::run`].
+    pub fn up(&mut self, block: &[f64]) -> Result<usize, OversampleError> {
+        if block.len() > self.max_block {
+            return Err(OversampleError::BlockTooLong {
+                got: block.len(),
+                max: self.max_block,
+            });
+        }
+        Ok(self.interpolate_all(block))
+    }
+
+    /// The high-rate stream [`Self::up`] left, `length` samples of it, to be worked in place.
+    pub fn high(&mut self, length: usize) -> &mut [f64] {
+        let length = length.min(self.scratch.len());
+        &mut self.scratch[..length]
+    }
+
+    /// ⛔ **The way down only** — the high-rate stream decimated back into `block`, which must
+    /// be the block [`Self::up`] was handed (its length is what is read).
+    pub fn down(&mut self, block: &mut [f64]) {
+        let frames = block.len().min(self.max_block);
+        let mut length = frames * self.factor;
         for stage in self.stages.iter_mut().rev() {
             decimate(
                 stage,
@@ -354,8 +421,7 @@ impl Oversampler {
             length /= 2;
             self.scratch[..length].copy_from_slice(&self.staging[..length]);
         }
-        block.copy_from_slice(&self.scratch[..frames]);
-        Ok(())
+        block[..frames].copy_from_slice(&self.scratch[..frames]);
     }
 
     /// Every stage's interpolator over `block`, leaving the oversampled
@@ -380,6 +446,9 @@ impl Oversampler {
 
 /// How many outputs [`interpolate`] and [`decimate`] work out side by side.
 const ABREAST: usize = 4;
+
+/// The samples a group of [`ABREAST`] outputs reads on one side of the centre.
+const WINDOW: usize = ABREAST + BRANCH_TAPS - 1;
 
 /// ⛔⛔ **One 2× interpolation. `output` is exactly twice `input`** — and,
 /// since TASK-424, **the same bits a little over twice as fast.**
@@ -410,13 +479,26 @@ fn interpolate(stage: &mut HalfBand, input: &[f64], output: &mut [f64], line: &m
     let taps = &stage.taps;
     let mut index = 0;
     while index + ABREAST <= frames {
+        // ⛔ The group's two windows, fixed in size (the Saturator's budget, 2026-11-15): lane
+        // `l`'s near tap `t` is `line[newest + 1 + t − half]`, `near[l + t]`; its far tap
+        // `line[newest − half − t]`, `far[l + BRANCH_TAPS − 1 − t]`. Read through arrays whose
+        // length the compiler knows, nothing in the loop is bounds-checked and the compiler is
+        // free to pack the lanes: a round trip at 8× in under half the time it took (48 of
+        // them a tick, the Saturator's six bands' corners: 810 µs a block to 370, the P-cores).
+        // ⚠ Each lane's sum is still taken tap by tap, in order, from the same products: the
+        // same bits (`the_interleaved_stages_are_the_ring_stages_to_the_bit`).
+        let base = back + index;
+        let (Some((near, _)), Some((far, _)), Some((taps, _))) = (
+            line[base + 1 - half..].split_first_chunk::<WINDOW>(),
+            line[base + 1 - half - BRANCH_TAPS..].split_first_chunk::<WINDOW>(),
+            taps.split_first_chunk::<BRANCH_TAPS>(),
+        ) else {
+            break;
+        };
         let mut odd = [0.0_f64; ABREAST];
         for (tap_index, tap) in taps.iter().enumerate() {
             for (lane, sum) in odd.iter_mut().enumerate() {
-                let newest = back + index + lane;
-                let near = line[newest + 1 + tap_index - half];
-                let far = line[newest - half - tap_index];
-                *sum += tap * (near + far);
+                *sum += tap * (near[lane + tap_index] + far[lane + BRANCH_TAPS - 1 - tap_index]);
             }
         }
         for (lane, sum) in odd.iter().enumerate() {
@@ -473,18 +555,29 @@ fn decimate(
     let taps = &stage.taps;
     let mut index = 0;
     while index + ABREAST <= frames {
+        // ⛔ Fixed windows, as [`interpolate`]'s: lane `l`'s near tap `t` is
+        // `line[newest + t − half]`, `near[l + t]`; its far tap `line[newest − half − 1 − t]`,
+        // `far[l + BRANCH_TAPS − 1 − t]`. The same sums in the same order: the same bits.
+        let base = back + index;
+        let (Some((near, _)), Some((far, _)), Some((taps, _))) = (
+            line[base - half..].split_first_chunk::<WINDOW>(),
+            line[base - half - BRANCH_TAPS..].split_first_chunk::<WINDOW>(),
+            taps.split_first_chunk::<BRANCH_TAPS>(),
+        ) else {
+            break;
+        };
         let mut filtered = [0.0_f64; ABREAST];
         for (tap_index, tap) in taps.iter().enumerate() {
             for (lane, sum) in filtered.iter_mut().enumerate() {
-                let newest = back + index + lane;
-                let near = line[newest + tap_index - half];
-                let far = line[newest - half - 1 - tap_index];
-                *sum += tap * (near + far);
+                *sum += tap * (near[lane + tap_index] + far[lane + BRANCH_TAPS - 1 - tap_index]);
             }
         }
         for (lane, sum) in filtered.iter().enumerate() {
             let delayed = line_even[index + lane];
-            output[index + lane] = 0.5f64.mul_add(delayed, *sum);
+            // ⚠ A multiply and an add, not `mul_add` (a call into the C runtime on baseline
+            // x86-64, every output of every stage; TASK-655). Halving is exact, so the one
+            // rounding left is the add's: the same bits as the fused form.
+            output[index + lane] = 0.5 * delayed + *sum;
         }
         index += ABREAST;
     }
@@ -496,7 +589,7 @@ fn decimate(
             let far = line[newest - half - 1 - tap_index];
             filtered += tap * (near + far);
         }
-        output[index] = 0.5f64.mul_add(line_even[index], filtered);
+        output[index] = 0.5 * line_even[index] + filtered;
         index += 1;
     }
     for index in 0..frames {
@@ -550,7 +643,7 @@ mod tests {
                 let far = stage.down_odd[(cursor + mask + 1 - half - 1 - tap_index) & mask];
                 filtered += tap * (near + far);
             }
-            *slot = 0.5f64.mul_add(delayed, filtered);
+            *slot = 0.5 * delayed + filtered;
             stage.down_cursor = (cursor + 1) & mask;
         }
     }
@@ -685,6 +778,41 @@ mod tests {
                 "{factor}x round trip was not transparent: peak error {error}"
             );
         }
+    }
+
+    #[test]
+    fn the_round_trip_gain_it_answers_is_the_one_it_has() {
+        // ⛔ `round_trip_gain_at` against a tone sent up and straight back down: flat through
+        // the band, and the top octave's droop where it really is (`Wavelyne Filter` draws it).
+        for factor in [1, 2, 4] {
+            for target in [1_000.0, 12_000.0, 18_000.0, 20_000.0, 21_500.0] {
+                // ⚠ A whole number of cycles in the window, so nothing leaks into the bin.
+                let bin = RATE / 8_192.0;
+                let freq: f64 = (target / bin).round() * bin;
+                let mut oversampler = Oversampler::new(factor, 512);
+                let length = 16_384;
+                let mut signal: Vec<f64> = (0..length)
+                    .map(|n| {
+                        #[allow(clippy::cast_precision_loss)]
+                        let phase = core::f64::consts::TAU * freq * n as f64 / RATE;
+                        0.5 * phase.sin()
+                    })
+                    .collect();
+                for chunk in signal.chunks_mut(512) {
+                    oversampler.run(chunk, |_| {}).expect("sized for 512");
+                }
+                let measured = goertzel(&signal[8_192..], freq, RATE) / 0.5;
+                let answered = round_trip_gain_at(factor, freq, RATE);
+                assert!(
+                    (to_db(measured) - to_db(answered)).abs() < 0.02,
+                    "{factor}x at {freq:.0} Hz: measured {:.3} dB, answered {:.3} dB",
+                    to_db(measured),
+                    to_db(answered)
+                );
+            }
+        }
+        // ⚠ And it is not flat everywhere: the half-band's edge is in the top octave.
+        assert!(to_db(round_trip_gain_at(4, 22_000.0, RATE)) < -0.5);
     }
 
     #[test]

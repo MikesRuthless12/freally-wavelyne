@@ -1,0 +1,238 @@
+# ⛔ Wavelyne Utility's factory library (TASK-634; the gate: TASK-604, crate::factory::gate).
+# ⚠ Written by scripts/presets/m12-libraries.mjs from its table in scripts/presets/m12/ —
+# edit the table there, then run it (its header has the level-matching loop).
+[library]
+device = "utility"
+category = "stereo"
+
+[[preset]]
+name = "Mono Check"
+tags = { type = ["monitoring"], genre = ["any"], character = ["mono"] }
+macros = [{ label = "Width", param = "width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+width = 0.0
+
+[[preset]]
+name = "Pad Half Width"
+tags = { type = ["pad"], genre = ["pop"], character = ["narrow"] }
+macros = [{ label = "Width", param = "width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+width = 50.0
+
+[[preset]]
+name = "Wide Synth Tucked In"
+tags = { type = ["synth"], genre = ["edm"], character = ["focused"] }
+macros = [{ label = "Width", param = "width" }, { label = "Mono Below", param = "mono_below" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+width = 75.0
+mono_below = 250.0
+
+[[preset]]
+name = "Gentle Widen"
+tags = { type = ["bus"], genre = ["any"], character = ["open"] }
+macros = [{ label = "Width", param = "width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+width = 125.0
+
+[[preset]]
+name = "Chorus Pad Wide"
+tags = { type = ["pad"], genre = ["ambient"], character = ["wide"] }
+macros = [{ label = "Width", param = "width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+width = 165.0
+
+[[preset]]
+name = "Effects Return Spread Out"
+tags = { type = ["effects return"], genre = ["any"], character = ["huge"] }
+macros = [{ label = "Width", param = "width" }, { label = "Gain", param = "gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+width = 260.0
+gain = -0.8
+
+[[preset]]
+name = "Piano Opened Up"
+phrase = "keys"
+tags = { type = ["piano"], genre = ["pop"], character = ["spacious"] }
+macros = [{ label = "Width", param = "width" }, { label = "Mono Below", param = "mono_below" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+width = 145.0
+mono_below = 160.0
+
+[[preset]]
+name = "Double Tracks Pushed Apart"
+phrase = "guitar"
+tags = { type = ["guitar"], genre = ["rock"], character = ["wide"] }
+macros = [{ label = "Width", param = "width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+width = 200.0
+gain = -0.6
+
+[[preset]]
+name = "Mono Synth Made Stereo"
+tags = { type = ["synth"], genre = ["edm"], character = ["wide"] }
+macros = [{ label = "Spread", param = "spread" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+spread = 45.0
+
+[[preset]]
+name = "Mono Source Comb Spread"
+tags = { type = ["synth"], genre = ["lo-fi"], character = ["phasey"] }
+macros = [{ label = "Spread", param = "spread" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+spread = 70.0
+spread_style = 1.0
+
+[[preset]]
+name = "Vocal Subtle Halo"
+phrase = "vocal"
+tags = { type = ["vocal"], genre = ["pop"], character = ["airy"] }
+macros = [{ label = "Spread", param = "spread" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+spread = 25.0
+
+[[preset]]
+name = "Mono Lows Wide Highs"
+tags = { type = ["synth"], genre = ["house"], character = ["wide"] }
+macros = [{ label = "Mono Below", param = "mono_below" }, { label = "Spread", param = "spread" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+spread = 55.0
+mono_below = 220.0
+
+[[preset]]
+name = "Mono Below 150 Hz"
+tags = { type = ["synth"], genre = ["any"], character = ["centred"] }
+macros = [{ label = "Mono Below", param = "mono_below" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mono_below = 150.0
+
+[[preset]]
+name = "Mono Below 300 Hz"
+tags = { type = ["pad"], genre = ["any"], character = ["centred"] }
+macros = [{ label = "Mono Below", param = "mono_below" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mono_below = 300.0
+
+[[preset]]
+name = "Mono Lows And Low Mids"
+tags = { type = ["pad"], genre = ["dense mix"], character = ["centred"] }
+macros = [{ label = "Mono Below", param = "mono_below" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mono_below = 700.0
+
+[[preset]]
+name = "Mix Low End Centred"
+phrase = "mix"
+tags = { type = ["mix bus"], genre = ["club"], character = ["solid"] }
+macros = [{ label = "Mono Below", param = "mono_below" }, { label = "Width", param = "width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mono_below = 180.0
+width = 115.0
+
+[[preset]]
+name = "Master Bass Mono, Sides Lifted"
+phrase = "master"
+tags = { type = ["master"], genre = ["electronic"], character = ["wide"] }
+macros = [{ label = "Mono Below", param = "mono_below" }, { label = "Side", param = "side_trim" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mono_below = 120.0
+side_trim = 2.5
+
+[[preset]]
+name = "Image Turned Off Centre"
+tags = { type = ["stereo fix"], genre = ["any"], character = ["shifted"] }
+macros = [{ label = "Image Rotation", param = "image_rotation" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+image_rotation = 18.0
+
+[[preset]]
+name = "Flip One Side Polarity"
+tags = { type = ["phase fix"], genre = ["any"], character = ["hollow"] }
+macros = [{ label = "Balance", param = "balance" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+invert_l = 1.0
+
+[[preset]]
+name = "Swap Left And Right"
+tags = { type = ["stereo fix"], genre = ["any"], character = ["mirrored"] }
+macros = [{ label = "Width", param = "width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+swap = 1.0
+
+[[preset]]
+name = "Gain Stage Down 6 dB"
+phrase = "mix"
+level = -6.0
+tags = { type = ["gain staging"], genre = ["any"], character = ["clean"] }
+macros = [{ label = "Gain", param = "gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+gain = -6.0
+
+[[preset]]
+name = "Gain Stage Down 12 dB"
+phrase = "mix"
+level = -12.0
+tags = { type = ["gain staging"], genre = ["any"], character = ["clean"] }
+macros = [{ label = "Gain", param = "gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+gain = -12.0
+
+[[preset]]
+name = "Quiet Take Lifted 4 dB"
+phrase = "vocal"
+level = 4.0
+tags = { type = ["gain staging"], genre = ["any"], character = ["clean"] }
+macros = [{ label = "Gain", param = "gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+gain = 4.0
+
+[[preset]]
+name = "Mid Side Encode"
+level = -3.0
+tags = { type = ["mid/side"], genre = ["mastering"], character = ["utility"] }
+macros = [{ label = "Mid", param = "mid_trim" }, { label = "Side", param = "side_trim" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+ms_matrix = 1.0
+
+[[preset]]
+name = "Sides Alone"
+tags = { type = ["monitoring"], genre = ["mastering"], character = ["side only"] }
+macros = [{ label = "Side", param = "side_trim" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+width = 400.0
+mid_trim = -24.0
+gain = -2.1
+
+[[preset]]
+name = "One Channel To Both"
+tags = { type = ["stereo fix"], genre = ["any"], character = ["mono"] }
+macros = [{ label = "Balance", param = "balance" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+balance = -1.0
+width = 0.0
+gain = 4.0

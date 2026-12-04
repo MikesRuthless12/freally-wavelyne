@@ -1,24 +1,27 @@
 /**
- * ⛔⛔ **THE SPLASH WINDOW HAS THE FLEET'S CURSOR TOO** — `/code-review`,
- * 2026-10-28.
+ * ⛔⛔ **THE INTRO TAKES NO MOUSE** — TASK-679P, the owner, 2026-11-22.
  *
- * ▶ Only `main.tsx` mounted it, and the splash is its own entry and its own
- * window (`splash.html` → `entry.tsx`), so the first window of every cold start
- * showed the system's arrow — the one cursor the owner's rule says never shows,
- * *"not even for a frame"*. ⚠ The rule is the kit's README's: mounted at the
- * entry, **before the first render**, with the kit's stylesheet.
+ * ▶ *"ensure that the mouse cursor doesn't change to the circle with the dot
+ * during the intro and that I can still click on other apps while the intro is
+ * going"*; *"ensure that it is a global rule for any and all apps from now on"*.
+ *
+ * ▶ What it replaced: the splash window covers the whole monitor, always on top,
+ * and it took every click (`window.css` said so) while the fleet's ring was
+ * drawn over it, so for the intro's 8.4 s nothing else on the screen could be
+ * clicked and the pointer was the ring everywhere. (The ring had been mounted
+ * here by `/code-review` on 2026-10-28, so the system's arrow would not show over
+ * the splash; the window now takes no pointer at all, so the pointer over it is
+ * the app beneath's own and there is no arrow of ours to hide.)
  *
  * ⚠ **The entry itself is imported and run**, with the kit, its stylesheet and
- * React's root standing in, so the ORDER they are reached in is the assertion —
- * a text search for `mountCursor(` would pass a mount written after the render.
+ * React's root standing in, so what it reaches is the assertion — a text search
+ * would pass a mount reached some other way.
  */
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-
-import { stripComments } from '../styles/tokens.parse';
 
 const { reached, mountCursor } = vi.hoisted(() => {
   /** Each thing the entry reached, in the order it reached it. */
@@ -54,70 +57,41 @@ beforeEach(() => {
   document.body.innerHTML = '<div id="splash-root"></div>';
 });
 
-describe('the splash entry', () => {
-  it('⛔⛔ mounts the cursor, with its stylesheet, before it renders', async () => {
+/** The body of the `open_splash` that Windows and Linux build, without its comments. */
+function openSplashOffTheMac(): string {
+  const main = readFileSync(join(__dirname, '..', '..', 'src-tauri', 'src', 'main.rs'), 'utf8');
+  const start = main.indexOf('#[cfg(not(target_os = "macos"))]\nfn open_splash(');
+  expect(start, 'main.rs has no open_splash for Windows and Linux').toBeGreaterThan(-1);
+  const end = main.indexOf('\n}\n', start);
+  return main
+    .slice(start, end)
+    .split('\n')
+    .map((line) => line.replace(/\/\/.*$/, ''))
+    .join('\n');
+}
+
+describe('the intro takes no mouse', () => {
+  it('⛔⛔ its page mounts no cursor kit, so the pointer over it is never the ring', async () => {
     await import('./entry');
 
-    expect(reached).toEqual(['stylesheet', 'mount', 'render']);
-    // ⚠ **The kit's own reduced-motion test, not the application's.** This
-    // window never loads `state/motion`; `Splash.tsx` writes the producer's
-    // Reduce onto `html[data-motion]`, which is what the kit's default reads.
-    expect(mountCursor).toHaveBeenCalledTimes(1);
-    expect(mountCursor).toHaveBeenCalledWith();
+    expect(reached).toEqual(['render']);
+    expect(mountCursor).not.toHaveBeenCalled();
   });
-});
 
-describe('the splash stylesheet', () => {
-  /**
-   * ⛔⛔ **THE POINTER LANDS ON THE PAGE, SO THE KIT'S CURSOR APPLIES** —
-   * `/code-review`, 2026-10-28.
-   *
-   * ▶ `html, body { pointer-events: none }` left the pointer over no element at
-   * all: the cursor came from the document's default — the system's arrow, kit
-   * mounted or not — and the kit heard no pointer to draw its ring at. ⚠ Nor did
-   * it let a click through: the window takes every click, whatever the page
-   * says (`window.css`).
-   *
-   * ⚠ jsdom applies both stylesheets and inherits `pointer-events`, so the
-   * elements the pointer can land on are asked; it does not inherit `cursor`,
-   * so the root is asked for the kit's, and the splash's sheet for none of its
-   * own.
-   */
-  it('⛔⛔ the pointer lands on the page, and the kit’s cursor reaches its root', () => {
-    const own = readFileSync(join(__dirname, 'window.css'), 'utf8');
-    const kit = readFileSync(join(__dirname, '..', 'cursor-kit', 'cursor.css'), 'utf8');
-    const sheet = document.createElement('style');
-    sheet.textContent = `${kit}\n${own}`;
-    document.head.append(sheet);
-    // ⚠ What `mountCursor` puts on the root.
-    document.documentElement.classList.add('freally-cursor-on');
-    document.body.innerHTML =
-      '<div id="splash-root"><div class="wavelyne-splash-stage">' +
-      '<img class="wavelyne-splash-logo" alt="" /></div></div>';
-    const at = (selector: string): Element => {
-      const found = document.querySelector(selector);
-      if (found === null) throw new Error(`no ${selector}`);
-      return found;
-    };
+  it('⛔⛔ its window lets every click and move through, and never takes focus', () => {
+    const body = openSplashOffTheMac();
 
-    try {
-      for (const selector of ['html', 'body', '#splash-root', '.wavelyne-splash-stage']) {
-        expect(
-          getComputedStyle(at(selector)).pointerEvents,
-          `${selector} takes no pointer, so the system's arrow shows over it`,
-        ).not.toBe('none');
-      }
-      expect(getComputedStyle(document.documentElement).cursor).toBe('none');
-      // ⚠ The kit's rule has no specificity, so a cursor asked for here beats it.
-      expect(stripComments(own), 'the splash asks for a cursor of its own').not.toMatch(
-        /(^|[\s;{])cursor\s*:/,
-      );
-      // ⚠ **And the logo still takes none**: no drag, no image menu on a right
-      // click. That is the one thing the root's rule was there for.
-      expect(getComputedStyle(at('.wavelyne-splash-logo')).pointerEvents).toBe('none');
-    } finally {
-      sheet.remove();
-      document.documentElement.classList.remove('freally-cursor-on');
-    }
+    expect(body, 'the splash window ignores the cursor').toMatch(
+      /\.set_ignore_cursor_events\(\s*true\s*\)/,
+    );
+    expect(body, 'the splash window never takes focus').toMatch(/\.focused\(\s*false\s*\)/);
+  });
+
+  it('⛔ a Mac’s native splash ignores the mouse too', () => {
+    const mac = readFileSync(
+      join(__dirname, '..', '..', 'src-tauri', 'src', 'splash_macos.rs'),
+      'utf8',
+    );
+    expect(mac).toMatch(/setIgnoresMouseEvents\(\s*true\s*\)/);
   });
 });

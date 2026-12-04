@@ -24,24 +24,48 @@
 // a Tauri command is how you find out what the front end asked for.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+// ⛔⛔ A shown device's own readings, for its face — TASK-635 (Phase M12's faces).
+mod face_readings;
+// ⛔⛔ Phase M13's faces — the Phaser's and the Filter's modulation block, TASK-654.
+mod device_faces;
+// ⛔⛔ Wavelyne Echo Reverb's face — its network's wiring and Hold to freeze, played and never
+// recorded, TASK-654.
+mod echo_reverb_face;
 // ⛔⛔ The Final check window's commands — Phase M6, TASK-417–419, TASK-422.
 mod finalcheck;
+// ⛔⛔ The flagship faces' views and gestures — Wavelyne EQ, Resonance, Compressor, Bus
+// Compressor and Limiter, TASK-635.
+mod flagship;
 // ⛔⛔ Wavelyne Grain Layers — its layers' files, its budget, its embedding and presets, TASK-466.
 mod grain_layers;
+/// ⛔ Headphone correction on what is heard (TASK-868): its setting, its commands, and the
+/// correction every live plan is given.
+mod headphones;
 mod hosting;
+// ⛔⛔ The look samples' pictures — a time device's own answer to a hit, TASK-679C.
+mod look_faces;
 // ⛔⛔ The low-end pair — Wavelyne Sub and Wavelyne Width linked, their factory libraries and
 // Sub's live face, TASK-607, TASK-610–612.
 mod lowend_pair;
+// ⛔⛔ The faces of Wavelyne Reverb, Plate, Room and Voice Changer — their curves, the scale and
+// the impulse-file match, TASK-654.
+mod m13b_faces;
+// ⛔⛔ Wavelyne Stutter's face — its bank as a grid and the editor's moves, TASK-654.
+mod m13c_faces;
 // ⛔⛔ The titlebar's performance meter — its worker, its reading and the detail's timing,
 // TASK-638.
 mod perf;
 // ⛔⛔ MixSir paired — the phone's commands and its sidecar, TASK-437.
 mod phone;
+// ⛔⛔ Every window's web view, quiet — WebView2's own background networking off, TASK-679A.
+mod quiet_window;
 // ⛔⛔ Wavelyne Retro Record — its commands, its save and its opt-in triggers,
 // TASK-481–483.
 mod retro;
 mod room;
 mod score;
+// ⛔⛔ Wavelyne Shaper's face — its block, its curves traced and edited, TASK-654.
+mod shaper_face;
 // ⛔⛔ The explorer's Find Similar — its scan, its search and its A/B audition, TASK-484–485.
 mod similar;
 // ⛔⛔ Wavelyne Storm — its map, its presets and its three layers rendered, TASK-467–469.
@@ -55,6 +79,8 @@ mod wave1;
 mod wave1_notes;
 // ⛔⛔ Wavelyne Siren's block and presets, and Wavelyne Dispersion Delay's curve — TASK-461–463.
 mod wave2_siren;
+// ⛔⛔ Wavelyne Wavetable's face and its wavetable editor — TASK-674, TASK-663.
+mod wavetable;
 // ⛔⛔ **THE NATIVE macOS SPLASH — TASK-134A.** It replaces the webview splash on
 // macOS alone, which is what let `macos-private-api` go. Windows and Linux keep
 // the webview one: two implementations of one screen is a real cost and it is
@@ -306,6 +332,12 @@ struct Audio {
     take_ring: Arc<SampleRing>,
     /// The take being written, if one is.
     take: Mutex<Option<TakeSession>>,
+    /// ⛔⛔ TASK-900: **the shape of the take being written** — its own samples
+    /// folded into peaks by the take's writer thread as it writes them
+    /// (`TakeSession::start_heard`), read by `record_shape`. ⚠ Emptied when a
+    /// take opens and kept after it closes: the page draws it until the clip
+    /// has landed, and asks for nothing after.
+    take_shape: Arc<Mutex<wavelyne_explorer::peaks::Fold>>,
     /// ⛔⛔ **The track Record was pressed on** — R2, the M4 code review
     /// (398.2, 2026-11-02). ▶ Record is refused at the press on a locked
     /// track, so this one was unlocked then; its take lands on it at Stop past
@@ -463,6 +495,10 @@ struct Audio {
     /// TASK-393B. Written from the project on every reproject; read by the
     /// audio thread once a block, so a drag is heard with no rebuild.
     balance: Arc<wavelyne_audio::balance::Balance>,
+    /// ⛔⛔ **THE HEADPHONE CORRECTION, AS THE LIVE PLAN HEARS IT** — TASK-868.
+    /// The machine's setting, and what `publish_plan` builds every live plan's
+    /// correction from; an export never asks it for one.
+    headphones: Arc<headphones::Headphones>,
     /// ⛔⛔ **THE LOADED PLUGINS' AUDIO HALVES.**
     ///
     /// ▶ **Here as well as in `Plugins` because both threads build plans.** The
@@ -520,13 +556,29 @@ struct Audio {
     peaks: Arc<Mutex<wavelyne_explorer::index::PeakCache>>,
 }
 
-/// How often the playback worker tops the streams up.
-///
-/// ⚠ Twenty milliseconds against a ring that holds about seven hundred — so
-/// the worker has to miss more than thirty passes in a row before a producer
-/// hears anything, and it costs one wake-up per fiftieth of a second when a
-/// session is idle.
-const PLAYBACK_TICK_MS: u64 = 20;
+/// ⛔⛔ **THE PLAYBACK WORKER'S BELL** — TASK-679D. It slept twenty
+/// milliseconds whatever it found, and took the project's lock on every pass:
+/// fifty a second with the transport stopped and every stream full. ⚠ Now it
+/// sleeps while there is nothing to do (`wavelyne_app::pacing::Pacer`) and
+/// every request to the transport ([`ask_transport`]) and every change to what
+/// the engine plays ([`reproject_with`]) rings it.
+static PLAYBACK_WAKE: wavelyne_app::pacing::Waker = wavelyne_app::pacing::Waker::new();
+
+/// ⛔ **Wakes the playback worker**: the transport or the project moved, and
+/// the streams follow now rather than at the worker's next look.
+fn wake_playback() {
+    PLAYBACK_WAKE.wake();
+}
+
+/// ⛔⛔ **EVERY REQUEST TO THE TRANSPORT, AND THE PLAYBACK WORKER WOKEN FOR IT**
+/// — TASK-679D. ⚠ The one caller of `Controls::play`, `stop`, `record` and
+/// `locate` in this crate (`tests/the_workers_sleep_until_rung.rs`): a request
+/// that did not ring would leave a sleeping worker a quarter of a second late
+/// to top the streams up behind the playhead.
+pub(crate) fn ask_transport(audio: &Audio, request: impl FnOnce(&Controls)) {
+    request(&audio.controls);
+    wake_playback();
+}
 
 /// ⛔ **The master's running loudness**, and which slot it is reading.
 struct LoudnessMeasure {
@@ -603,6 +655,10 @@ fn masking_enable(on: bool, audio: tauri::State<'_, Audio>) -> Result<MaskingVie
     // other panel too — see `refresh_taps`.
     drop(guard);
     refresh_taps(&audio);
+    // ⛔ TASK-679D: and the analysis thread, parked while the radar was off.
+    if on {
+        MASKING_WAKE.wake();
+    }
     // ⚠ One reader, so switching on and polling cannot ever disagree about what
     // the radar is doing.
     masking_state(audio)
@@ -626,32 +682,42 @@ fn masking_state(audio: tauri::State<'_, Audio>) -> Result<MaskingView, String> 
     }))
 }
 
+/// ⛔ TASK-679D: the masking radar's thread's bell — rung by `masking_enable`.
+static MASKING_WAKE: wavelyne_app::pacing::Waker = wavelyne_app::pacing::Waker::new();
+
 /// ⛔⛔ **THE ANALYSIS THREAD — NEVER THE AUDIO THREAD.** § F-16.
 ///
-/// ▶ It sleeps while the radar is off, so a producer who never opens the panel
-/// pays one wake-up every tenth of a second and nothing else. When it is on it
-/// pulls one window per watched slot, transforms it, and advances the smoothed
-/// scores by the WALL-CLOCK time that actually passed — not by a frame count,
-/// so the ~1 s smoothing means the same thing on a busy machine.
+/// ▶ When the radar is on it pulls one window per watched slot, transforms it,
+/// and advances the smoothed scores by the WALL-CLOCK time that actually
+/// passed — not by a frame count, so the ~1 s smoothing means the same thing on
+/// a busy machine.
+///
+/// ⛔ TASK-679D: **parked while the radar is off** — it woke ten times a second
+/// for the life of the application, for a panel most sessions never open — and
+/// `masking_enable` rings it ([`MASKING_WAKE`]).
 fn start_masking(app: tauri::AppHandle) {
     use tauri::Manager;
     let _ = std::thread::Builder::new()
         .name("wavelyne-masking".to_owned())
         .spawn(move || {
-            let mut last = std::time::Instant::now();
-            loop {
-                std::thread::sleep(std::time::Duration::from_millis(MASKING_TICK_MS));
-                let audio = app.state::<Audio>();
-                let dt = last.elapsed().as_secs_f64();
-                last = std::time::Instant::now();
-                let Ok(mut guard) = audio.masking.lock() else {
-                    continue;
-                };
-                let Some(run) = guard.as_mut() else {
-                    continue;
-                };
-                run.worker.step(&audio.taps, &mut run.radar, dt);
-            }
+            wavelyne_app::pacing::tick_while_on(
+                &MASKING_WAKE,
+                std::time::Duration::from_millis(MASKING_TICK_MS),
+                |since| {
+                    let audio = app.state::<Audio>();
+                    // ⚠ A wedged lock keeps ticking, as it did: never parked
+                    // for ever on a failure nobody rings for.
+                    let Ok(mut guard) = audio.masking.lock() else {
+                        return Some(true);
+                    };
+                    let Some(run) = guard.as_mut() else {
+                        return Some(false);
+                    };
+                    run.worker
+                        .step(&audio.taps, &mut run.radar, since.as_secs_f64());
+                    Some(true)
+                },
+            );
         });
 }
 
@@ -693,6 +759,10 @@ fn loudness_enable(
         }
     }
     refresh_taps(&audio);
+    // ⛔ TASK-679D: and the meter's thread, parked while it was off.
+    if on {
+        LOUDNESS_WAKE.wake();
+    }
     loudness_state(audio)
 }
 
@@ -717,25 +787,37 @@ fn loudness_state(
         }))
 }
 
+/// ⛔ TASK-679D: the loudness meter's thread's bell — rung by `loudness_enable`.
+static LOUDNESS_WAKE: wavelyne_app::pacing::Waker = wavelyne_app::pacing::Waker::new();
+
 /// ⛔ **The master's loudness, on its own thread.**
 ///
 /// ⚠ Separate from the radar's because the two are switched independently: a
 /// producer watching LUFS should not have to pay for a masking matrix, and the
 /// radar's tick is chosen for transforms rather than for a meter.
+///
+/// ⛔ TASK-679D: **parked while the meter is off**, as the radar's is, and
+/// `loudness_enable` rings it ([`LOUDNESS_WAKE`]).
 fn start_loudness(app: tauri::AppHandle) {
     use tauri::Manager;
     let _ = std::thread::Builder::new()
         .name("wavelyne-loudness".to_owned())
-        .spawn(move || loop {
-            std::thread::sleep(std::time::Duration::from_millis(MASKING_TICK_MS));
-            let audio = app.state::<Audio>();
-            let Ok(mut guard) = audio.loudness.lock() else {
-                continue;
-            };
-            let Some(measure) = guard.as_mut() else {
-                continue;
-            };
-            measure.run.step(&audio.taps, measure.slot);
+        .spawn(move || {
+            wavelyne_app::pacing::tick_while_on(
+                &LOUDNESS_WAKE,
+                std::time::Duration::from_millis(MASKING_TICK_MS),
+                |_| {
+                    let audio = app.state::<Audio>();
+                    let Ok(mut guard) = audio.loudness.lock() else {
+                        return Some(true);
+                    };
+                    let Some(measure) = guard.as_mut() else {
+                        return Some(false);
+                    };
+                    measure.run.step(&audio.taps, measure.slot);
+                    Some(true)
+                },
+            );
         });
 }
 
@@ -811,111 +893,146 @@ fn start_sample_worker(app: tauri::AppHandle) {
 /// across a disk read would freeze the window for as long as the disk took, and
 /// Wavelyne draws its own titlebar — there is no OS chrome to fall back on. See
 /// `wavelyne_app::playback::Playback::plan`.
+///
+/// ⛔⛔ TASK-679D: **it sleeps while there is nothing to do** — the transport
+/// stopped, every stream full, nothing moved — and a request to the transport
+/// or a change to what plays rings it ([`PLAYBACK_WAKE`]). It ticks at
+/// `pacing::TICK` while the transport rolls, while a pass had work and for a
+/// moment after every ring. See `wavelyne_app::pacing::Pacer`.
 fn start_playback(app: tauri::AppHandle) {
-    use tauri::Manager;
     let _ = std::thread::Builder::new()
         .name("wavelyne-playback".to_owned())
-        .spawn(move || loop {
-            std::thread::sleep(std::time::Duration::from_millis(PLAYBACK_TICK_MS));
-
-            let audio = app.state::<Audio>();
-            let project = app.state::<Project>();
-
-            let Ok(bank) = audio.players.lock().map(|bank| Arc::clone(&bank)) else {
-                continue;
-            };
-            if bank.is_empty() {
-                continue;
-            }
-
-            // ⚠ Where the engine says the playhead ACTUALLY is, in frames.
-            // Subticks through the project's own tempo map, so a session at 174
-            // BPM reads its clips from where they really are.
-            //
-            // ⛔⛔ **AND EVERY RING'S CLOCK AT THAT SAME MOMENT, PLUS THE JUMPS
-            // AND THE LOOP** — CRAPP8, CRPA11. Read through `observe`, which
-            // retries until no audio block ran in between: a seek stamped with
-            // a clock from a different block than the playhead lands a block
-            // early or late. The worker used to learn of a locate only by the
-            // playhead drifting half a second, and of a loop not at all.
-            let (seen, clocks) = audio.controls.observe(|| bank.clocks());
-            let position = seen.position;
-            // ⚠ The device's rate, re-read each pass: a reopen after an
-            // unplug can come back at a different one.
-
-            // ⛔ **The lock is held for the planning and given back before a
-            // single byte is read.** See the note on this function.
-            //
-            // ⛔ **THE PROJECT FIRST, THEN PLAYBACK — and that order is the whole
-            // of it.** `reproject` takes the project's lock and then `playback`;
-            // this took them the other way round, which is an ABBA deadlock. Any
-            // mixer or arrangement command overlapping one of these twenty-
-            // millisecond ticks would have wedged the IPC thread for ever — and
-            // Wavelyne draws its own titlebar, so there is no OS chrome left to
-            // close the window with. Found by the Phase Gate review.
-            //
-            // ⚠ A plain `let` and a `match`, not a `let ... else` over a block:
-            // a `let-else` extends the block's temporaries — the `MutexGuard`
-            // among them — to the end of the enclosing statement, which holds
-            // the project's lock across the read this whole shape exists to
-            // avoid.
-            // ⚠ **Where the playhead is AND what to play, under one acquisition
-            // of each lock.** This used to take the project's lock to convert the
-            // position and again to plan, and `playback` three separate times —
-            // fifty times a second, on a worker whose whole design note is about
-            // not contending with the IPC thread. The conversion needs the same
-            // `session` the planning does.
-            let rate = session_rate(&audio);
-            let planned = with_session(&project, |session| {
-                // ⛔⛔ **WHAT PLAY PLAYS** — TASK-387C. The song, or in pattern
-                // mode the copy that holds the open pattern at bar 1 and loops
-                // it (`patternplay::Listening::heard`): the same worker, the
-                // same rings, the tracks' own instruments and chains. ⚠ Taken
-                // before `playback`, the order `reproject_with` takes them in.
-                let listening = audio.listening.lock();
-                let heard = match &listening {
-                    Ok(listening) => listening.heard(session.project()),
-                    Err(_) => session.project(),
-                };
-                plan_pass(&audio, heard, &bank, position, &seen, clocks, rate)
-            });
-            let Ok(Some(wanted)) = planned else {
-                continue;
-            };
-
-            // ⚠ The semicolon is load-bearing: as the block's tail expression
-            // this match's temporaries would outlive the locals above it, and
-            // the guard borrows `audio`.
-            match audio.playback.lock() {
-                Ok(mut playback) => playback.render(&wanted, &bank),
-                Err(_) => continue,
-            };
-
-            automate_pass(&audio, &project);
-
-            // ⛔ TASK-437S: the launcher's follow actions and its recorded take.
-            launcher_pass(&audio, &project);
-
-            // ⛔⛔ **A CARRIED DEVICE WHOSE NEW CONTROLS MOVED ITS LATENCY** —
-            // ST1. The plan was compensated with the latency it had before the
-            // swap applied them; the audio thread reads the new figure back,
-            // and this is the one more plan that puts it into the compensation.
-            // ⚠ Also a carry that could not be completed, which the next plan
-            // builds fresh. See `wavelyne_audio::rack`.
-            //
-            // ⛔ **IT4 — and a HOSTED plugin whose delay moved on its own** (a
-            // VST 3 `restartComponent(kLatencyChanged)`). ⚠ After the scheduler's
-            // lock is let go — `is_ok_and` consumes the guard — and without the
-            // cell's lock the audio thread `try_lock`s. See
-            // `hosting::latency_moved`.
-            let moved = audio.scheduler.lock().is_ok_and(|slot| {
-                slot.as_ref()
-                    .is_some_and(schedule::Scheduler::latency_moved)
-            }) || hosting::latency_moved(&audio.voices);
-            if moved {
-                republish(&audio);
+        .spawn(move || {
+            PLAYBACK_WAKE.adopt();
+            let mut pacer = wavelyne_app::pacing::Pacer::new();
+            let mut wait = wavelyne_app::pacing::TICK;
+            loop {
+                if PLAYBACK_WAKE.sleep(Some(wait)) {
+                    pacer.woken();
+                }
+                wait = playback_pass(&app, &mut pacer);
             }
         });
+}
+
+/// ⛔ **What one pass reads before it plans** — the transport's one reading,
+/// the bank and the rate: anything that can move without a ring.
+type PlaybackSeen = (wavelyne_audio::engine::Observed, usize, u32);
+
+/// ⛔ **One pass of the playback worker**; answers how long it may sleep.
+fn playback_pass(
+    app: &tauri::AppHandle,
+    pacer: &mut wavelyne_app::pacing::Pacer<PlaybackSeen>,
+) -> std::time::Duration {
+    use wavelyne_app::pacing::{IDLE, TICK};
+    use tauri::Manager;
+    let audio = app.state::<Audio>();
+    let project = app.state::<Project>();
+
+    let Ok(bank) = audio.players.lock().map(|bank| Arc::clone(&bank)) else {
+        return TICK;
+    };
+    // ⚠ No stream at all: nothing to plan until a track comes, and a
+    // track comes through `reproject_with`, which rings.
+    if bank.is_empty() {
+        return IDLE;
+    }
+
+    // ⚠ Where the engine says the playhead ACTUALLY is, in frames.
+    // Subticks through the project's own tempo map, so a session at 174
+    // BPM reads its clips from where they really are.
+    //
+    // ⛔⛔ **AND EVERY RING'S CLOCK AT THAT SAME MOMENT, PLUS THE JUMPS
+    // AND THE LOOP** — CRAPP8, CRPA11. Read through `observe`, which
+    // retries until no audio block ran in between: a seek stamped with
+    // a clock from a different block than the playhead lands a block
+    // early or late. The worker used to learn of a locate only by the
+    // playhead drifting half a second, and of a loop not at all.
+    let (seen, clocks) = audio.controls.observe(|| bank.clocks());
+    let position = seen.position;
+    // ⚠ The device's rate, re-read each pass: a reopen after an
+    // unplug can come back at a different one.
+
+    // ⛔ **The lock is held for the planning and given back before a
+    // single byte is read.** See the note on this function.
+    //
+    // ⛔ **THE PROJECT FIRST, THEN PLAYBACK — and that order is the whole
+    // of it.** `reproject` takes the project's lock and then `playback`;
+    // this took them the other way round, which is an ABBA deadlock. Any
+    // mixer or arrangement command overlapping one of these twenty-
+    // millisecond ticks would have wedged the IPC thread for ever — and
+    // Wavelyne draws its own titlebar, so there is no OS chrome left to
+    // close the window with. Found by the Phase Gate review.
+    //
+    // ⚠ A plain `let` and a `match`, not a `let ... else` over a block:
+    // a `let-else` extends the block's temporaries — the `MutexGuard`
+    // among them — to the end of the enclosing statement, which holds
+    // the project's lock across the read this whole shape exists to
+    // avoid.
+    // ⚠ **Where the playhead is AND what to play, under one acquisition
+    // of each lock.** This used to take the project's lock to convert the
+    // position and again to plan, and `playback` three separate times —
+    // fifty times a second, on a worker whose whole design note is about
+    // not contending with the IPC thread. The conversion needs the same
+    // `session` the planning does.
+    let rate = session_rate(&audio);
+    let planned = with_session(&project, |session| {
+        // ⛔⛔ **WHAT PLAY PLAYS** — TASK-387C. The song, or in pattern
+        // mode the copy that holds the open pattern at bar 1 and loops
+        // it (`patternplay::Listening::heard`): the same worker, the
+        // same rings, the tracks' own instruments and chains. ⚠ Taken
+        // before `playback`, the order `reproject_with` takes them in.
+        let listening = audio.listening.lock();
+        let heard = match &listening {
+            Ok(listening) => listening.heard(session.project()),
+            Err(_) => session.project(),
+        };
+        plan_pass(&audio, heard, &bank, position, &seen, clocks, rate)
+    });
+    let Ok(Some(wanted)) = planned else {
+        return TICK;
+    };
+
+    // ⚠ The semicolon is load-bearing: as the block's tail expression
+    // this match's temporaries would outlive the locals above it, and
+    // the guard borrows `audio`.
+    match audio.playback.lock() {
+        Ok(mut playback) => playback.render(&wanted, &bank),
+        Err(_) => return TICK,
+    };
+
+    automate_pass(&audio, &project);
+
+    // ⛔ TASK-437S: the launcher's follow actions and its recorded take.
+    let launching = launcher_pass(&audio, &project);
+
+    // ⛔⛔ **A CARRIED DEVICE WHOSE NEW CONTROLS MOVED ITS LATENCY** —
+    // ST1. The plan was compensated with the latency it had before the
+    // swap applied them; the audio thread reads the new figure back,
+    // and this is the one more plan that puts it into the compensation.
+    // ⚠ Also a carry that could not be completed, which the next plan
+    // builds fresh. See `wavelyne_audio::rack`.
+    //
+    // ⛔ **IT4 — and a HOSTED plugin whose delay moved on its own** (a
+    // VST 3 `restartComponent(kLatencyChanged)`). ⚠ After the scheduler's
+    // lock is let go — `is_ok_and` consumes the guard — and without the
+    // cell's lock the audio thread `try_lock`s. See
+    // `hosting::latency_moved`.
+    let moved = audio.scheduler.lock().is_ok_and(|slot| {
+        slot.as_ref()
+            .is_some_and(schedule::Scheduler::latency_moved)
+    }) || hosting::latency_moved(&audio.voices);
+    if moved {
+        republish(&audio);
+    }
+
+    // ⛔ TASK-679D: how long it may sleep — see `pacing::Pacer`.
+    let worked = !wanted.is_empty() || launching || moved;
+    pacer.after(
+        (seen, Arc::as_ptr(&bank).addr(), rate),
+        seen.rolling,
+        worked,
+    )
 }
 
 /// ⛔ **One pass of the playback worker's planning, under the project's lock**
@@ -1289,6 +1406,10 @@ fn start_audio() -> Audio {
     // device thread's after a reopen too.
     let balance = Arc::new(wavelyne_audio::balance::Balance::new());
     let balance_for_thread = Arc::clone(&balance);
+    // ⛔ TASK-868: the headphone correction, which every live plan is given —
+    // the device thread's after a reopen too.
+    let headphones = Arc::new(headphones::Headphones::open());
+    let headphones_for_thread = Arc::clone(&headphones);
 
     let handle = std::thread::Builder::new()
         .name("wavelyne-audio-device".to_owned())
@@ -1328,6 +1449,7 @@ fn start_audio() -> Audio {
                             &capture_for_thread,
                             &pool_for_thread,
                             &balance_for_thread,
+                            &headphones_for_thread,
                             &fresh,
                             plan,
                         );
@@ -1454,6 +1576,7 @@ fn start_audio() -> Audio {
                                             &capture_for_thread,
                                             &pool_for_thread,
                                             &balance_for_thread,
+                                            &headphones_for_thread,
                                             scheduler,
                                             plan,
                                         );
@@ -1462,6 +1585,9 @@ fn start_audio() -> Audio {
                                 }
                             }
                         }
+                        // ⛔ TASK-679D: a device open, perhaps at another rate,
+                        // and the playback worker re-plans the streams for it now.
+                        wake_playback();
 
                         // ⛔ Hold the stream until it fails or *Resume* asks for
                         // a reopen. `park_timeout` rather than `park`, so a
@@ -1576,6 +1702,7 @@ fn start_audio() -> Audio {
         note_capture,
         render_pool,
         balance,
+        headphones,
         playback,
         listening: Arc::default(),
         last_timing,
@@ -1586,6 +1713,7 @@ fn start_audio() -> Audio {
         arm,
         take_ring,
         take: Mutex::new(None),
+        take_shape: Arc::new(Mutex::new(wavelyne_explorer::peaks::Fold::new())),
         take_track: Mutex::new(None),
         last_take: Arc::new(Mutex::new(wavelyne_app::RecordStatus::default())),
         finishing: Arc::new(AtomicBool::new(false)),
@@ -1977,28 +2105,26 @@ fn midi_last_struck(audio: tauri::State<'_, Audio>) -> wavelyne_app::midiin::Mid
     audio.midi_in.last_struck()
 }
 
-/// ⛔⛔ **WHERE THE HARDWARE KEYBOARD'S WHEELS ARE** — TASK-381's stage half:
-/// the pitch wheel in semitones, the mod wheel and pressure as a share of
-/// their travel, for the stage's readout (`src/stage/liveKeys.ts`, asked every
-/// 33 ms while the stage plays live). ⚠ Atomics read, nothing locked: `async`
-/// only so a poll never waits on the UI thread.
+/// ⛔⛔ **THE NOTES EVERY KEYBOARD HOLDS DOWN ON THE ARMED TRACK, AND WHERE THE
+/// HARDWARE KEYBOARD'S WHEELS ARE** — TASK-381's stage half, for the stage
+/// (`src/stage/liveKeys.ts`, asked every 33 ms while it plays live).
+///
+/// - The keys: the on-screen door's (the stage's mouse, the roll's board and
+///   its typing bed) and the hardware keyboard's, as they sound — transposed, a
+///   Chords key's whole chord — sorted, each once (`midiin::Keys::held`).
+/// - The wheels: the pitch wheel in semitones, the mod wheel and pressure as a
+///   share of their travel, for the stage's readout.
+///
+/// ⛔ TASK-679D: **one answer**, where the stage asked two questions a poll,
+/// sixty a second. ⚠ Atomics read, nothing locked: `async` only so a poll never
+/// waits on the UI thread.
 #[tauri::command(async)]
-fn midi_input_wheels(audio: tauri::State<'_, Audio>) -> wavelyne_app::midiin::MidiWheels {
-    audio.midi_in.wheels()
-}
-
-/// ⛔⛔ **THE NOTES EVERY KEYBOARD HOLDS DOWN ON THE ARMED TRACK** — TASK-381's
-/// stage half: the on-screen door's (the stage's mouse, the roll's board and
-/// its typing bed) and the hardware keyboard's, as they sound — transposed, a
-/// Chords key's whole chord — sorted, each once (`midiin::Keys::held`). The
-/// stage lays them on its keys while it follows the armed track.
-#[tauri::command(async)]
-fn keys_held(audio: tauri::State<'_, Audio>) -> Vec<u8> {
+fn live_keys(audio: tauri::State<'_, Audio>) -> (Vec<u8>, wavelyne_app::midiin::MidiWheels) {
     let mut held = audio.keys.held();
     held.extend(audio.midi_in.held());
     held.sort_unstable();
     held.dedup();
-    held
+    (held, audio.midi_in.wheels())
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -3836,6 +3962,10 @@ fn start_take(audio: &Audio) -> Result<String, String> {
     // take stopped would otherwise be the first thing written to this one — a
     // fragment of the previous performance at the top of every take.
     audio.take_ring.clear();
+    // ⛔ TASK-900: and the last take's shape with it.
+    if let Ok(mut shape) = audio.take_shape.lock() {
+        *shape = wavelyne_explorer::peaks::Fold::new();
+    }
 
     // ⛔ **A clock for the human, a COUNTER for uniqueness.** The comment here
     // used to claim a monotonic counter and the code used a millisecond clock,
@@ -3866,7 +3996,18 @@ fn start_take(audio: &Audio) -> Result<String, String> {
     for _ in 0..64 {
         let seq = audio.take_seq.fetch_add(1, Ordering::Relaxed);
         let candidate = dir.join(format!("take-{stamp}-{seq:04}.wav"));
-        match TakeSession::start(&candidate, 1, rate, Arc::clone(&audio.take_ring)) {
+        // ⛔ TASK-900: the writer hands on what it writes, and it is folded into
+        // the shape the arrangement draws while the take grows. ⚠ One lane, so a
+        // sample is a frame; a poisoned lock skips a run rather than the take.
+        let shape = Arc::clone(&audio.take_shape);
+        let heard = move |samples: &[f32]| {
+            if let Ok(mut fold) = shape.lock() {
+                for sample in samples {
+                    fold.push(*sample);
+                }
+            }
+        };
+        match TakeSession::start_heard(&candidate, 1, rate, Arc::clone(&audio.take_ring), heard) {
             Ok(session) => {
                 opened = Some((candidate, session));
                 break;
@@ -3883,6 +4024,28 @@ fn start_take(audio: &Audio) -> Result<String, String> {
     };
     *slot = Some(session);
     Ok(path.to_string_lossy().into_owned())
+}
+
+/// ⛔⛔ **WHERE THE TAKE BEING WRITTEN BEGINS, IN TICKS** — where Record was
+/// pressed, or the punch-in where that is later.
+///
+/// ⛔ **A PUNCH MOVES THE START, and getting this wrong silently misaligns the
+/// take.** `record::should_write` refuses every frame outside the punch, so the
+/// FILE begins at the punch-in — not at `record_from`. A clip placed at
+/// `record_from` would put the first sample of the take wherever Record was
+/// pressed and slide the whole performance late by the distance between the
+/// two. ⚠ **The later of the two**, because a producer who presses Record
+/// inside a drawn span starts writing there rather than at its beginning.
+///
+/// ⛔ **One answer for three askers** (TASK-900): the clip the finished take
+/// becomes, the growing clip drawn while it is written, and the live waveform
+/// inside it. They used to be two sums, and a punched take grew from where
+/// Record was pressed and landed at the punch-in.
+fn take_start_tick(audio: &Audio) -> u64 {
+    let punch_start = audio.arm.punch().map_or(0, |range| {
+        range.start / wavelyne_audio::transport::SUBTICKS_PER_TICK
+    });
+    (audio.controls.record_from() / wavelyne_audio::transport::SUBTICKS_PER_TICK).max(punch_start)
 }
 
 /// The body of `record_stop`, over a plain `&Audio`. ⚠ See [`start_take`].
@@ -3920,22 +4083,9 @@ fn stop_take(app: &tauri::AppHandle, audio: &Audio) -> Result<(), String> {
     // count-in rolled backwards, and not where it stopped. ⚠ And read before
     // the worker runs, because a producer who presses Record again straight away
     // moves it: owner's requirement, each take is its own clip.
-    //
-    // ⛔⛔ **A PUNCH MOVES THE START, and getting this wrong silently
-    // misaligns the take.** `record::should_write` refuses every frame outside
-    // the punch, so the FILE begins at the punch-in — not at `record_from`. A
-    // clip placed at `record_from` would put the first sample of the take
-    // wherever Record was pressed and slide the whole performance late by the
-    // distance between the two.
-    //
-    // ⚠ **The later of the two**, because a producer who presses Record inside
-    // a drawn span starts writing there rather than at its beginning.
+    let start_tick = take_start_tick(audio);
+    // ⚠ And the punch itself, for the notes the take keeps (below).
     let punch = audio.arm.punch();
-    let punch_start = punch.map_or(0, |range| {
-        range.start / wavelyne_audio::transport::SUBTICKS_PER_TICK
-    });
-    let start_tick = (audio.controls.record_from() / wavelyne_audio::transport::SUBTICKS_PER_TICK)
-        .max(punch_start);
     let track = with_session(&app.state::<Project>(), |session| {
         wavelyne_app::mixer::armed_track(session.project())
     })
@@ -4185,6 +4335,44 @@ fn record_status(audio: tauri::State<'_, Audio>) -> wavelyne_app::RecordStatus {
     record_status_of(&audio)
 }
 
+/// ⛔⛔ **THE SHAPE OF THE TAKE BEING WRITTEN, FROM PAIR `from` ON** — TASK-900,
+/// `wavelyne_app::TakeShape`. The page asks a dozen times a second while a
+/// take is open and gets only what is new.
+#[tauri::command]
+fn record_shape(
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+    from: u32,
+) -> Result<wavelyne_app::TakeShape, String> {
+    let rate = session_rate(&audio);
+    let (frames, closed, slices) = {
+        let Ok(fold) = audio.take_shape.lock() else {
+            return Err("the recorder is busy".to_owned());
+        };
+        (fold.frames(), fold.closed(), fold.since(from as usize))
+    };
+    // ⚠ Where the take being written begins — the tick `record_status` reports.
+    let start_tick = take_start_tick(&audio);
+    // ⛔ The sum the finished take's clip is placed by (`place_recording`).
+    let length_ticks = with_session(&project, |session| {
+        session.project().ticks_covered(start_tick, frames, rate)
+    })?;
+    let closed = u32::try_from(closed).unwrap_or(u32::MAX);
+    Ok(wavelyne_app::TakeShape {
+        frames_per_peak: wavelyne_explorer::peaks::PEAK_FRAMES,
+        sample_rate: rate,
+        frames,
+        start_tick,
+        length_ticks,
+        closed,
+        // ⚠ Asked from past the end, it answers from the end.
+        from: from.min(closed),
+        low: slices.low,
+        high: slices.high,
+        rms: slices.rms,
+    })
+}
+
 /// The body of `record_status`, over a plain `&Audio`.
 fn record_status_of(audio: &Audio) -> wavelyne_app::RecordStatus {
     let writing = audio
@@ -4201,8 +4389,8 @@ fn record_status_of(audio: &Audio) -> wavelyne_app::RecordStatus {
     status.writing = writing;
     // ⚠ Live, because the take being written is the one the arrangement is
     // drawing — a stale value here draws the growing clip in the wrong bar.
-    status.record_from_tick =
-        audio.controls.record_from() / wavelyne_audio::transport::SUBTICKS_PER_TICK;
+    // ⛔ TASK-900: the punch-in where that is later, as the finished clip is.
+    status.record_from_tick = take_start_tick(audio);
     // ⛔ **The clip does not exist until the worker has placed it.** `writing`
     // goes false the instant Stop is pressed, because the take is handed to a
     // thread — a front end that refreshed on `writing` alone would ask for the
@@ -4263,6 +4451,7 @@ fn republish(audio: &Audio) {
             &audio.note_capture,
             &audio.render_pool,
             &audio.balance,
+            &audio.headphones,
             scheduler,
             plan,
         );
@@ -4384,8 +4573,9 @@ fn republish_if_changed(audio: &Audio) {
 /// review, in code that compiled and whose whole test suite was green: nothing
 /// below the seam ever builds a plan, so nothing below the seam could see it.
 // ⚠ One argument per stream the recipe hands every plan (the balance, TASK-393B,
-// made it nine): the list IS the recipe, and a bundle of them would be a second
-// place a new stream could be left out of.
+// made it nine; the headphone correction, TASK-868, ten): the list IS the
+// recipe, and a bundle of them would be a second place a new stream could be
+// left out of.
 #[allow(clippy::too_many_arguments)]
 fn publish_plan(
     players: &Mutex<Arc<wavelyne_audio::player::PlayerBank>>,
@@ -4395,6 +4585,7 @@ fn publish_plan(
     capture: &Arc<wavelyne_audio::capture::NoteCapture>,
     pool: &Arc<wavelyne_audio::pool::RenderPool>,
     balance: &Arc<wavelyne_audio::balance::Balance>,
+    headphones: &headphones::Headphones,
     scheduler: &wavelyne_audio::schedule::Scheduler<wavelyne_audio::graph::RenderPlan>,
     mut plan: wavelyne_audio::graph::RenderPlan,
 ) {
@@ -4430,6 +4621,14 @@ fn publish_plan(
     // plan and never comes through this door, so an export plays every track
     // at its own fader (`wavelyne_audio::balance`).
     plan.set_balance(Arc::clone(balance));
+    // ⛔⛔ **AND THE HEADPHONE CORRECTION** — TASK-868. ⚠ Here, and only here, for
+    // the balance's own reason: a live plan is heard through it; a bounce, a
+    // stem or a freeze builds its own plan and never comes through this door,
+    // so what is written to disk is the mix and never what it was listened to
+    // with (`wavelyne_audio::correction`; held by
+    // `only_the_live_publish_attaches_a_correction`). The equaliser is built
+    // here, off the audio thread, for this plan; `None` while no curve is chosen.
+    plan.set_correction(headphones.for_plan(&plan));
     // ⛔⛔ **AND ITS TIMING, FOR THE PERFORMANCE METER** — TASK-638. ⚠ Here for
     // the reason the function exists: every plan the audio thread plays comes
     // through this door, so the detail always reads the plan that is playing.
@@ -4719,6 +4918,10 @@ fn reproject_with<T>(
     // reached the disk and never became a clip. Found by the Phase Gate review.
     // ⚠ Here, because this is the one path from the model to the engine.
     sync_arm(audio, project);
+    // ⛔⛔ TASK-679D: **and the playback worker is rung**, for the same reason:
+    // a clip moved, a pattern stepped, a track added or a relocation posted
+    // above is heard from its next pass, never a sleeping worker's net later.
+    wake_playback();
     Ok(state)
 }
 
@@ -5433,14 +5636,15 @@ fn land_launcher_take(
 /// worker: a scene's follow action that is due is laid a beat before it is
 /// needed (`Performance::advance`), and a take the transport stopped under on
 /// its own (a marker that stops it, a lesson's cue) lands where it stopped. ⚠
-/// The session is taken only while the launcher has something to watch.
-fn launcher_pass(audio: &tauri::State<'_, Audio>, project: &tauri::State<'_, Project>) {
+/// The session is taken only while the launcher has something to watch;
+/// answers whether it had (TASK-679D: the worker keeps ticking while it has).
+fn launcher_pass(audio: &tauri::State<'_, Audio>, project: &tauri::State<'_, Project>) -> bool {
     let busy = audio.listening.lock().is_ok_and(|listening| {
         listening.mode() == wavelyne_app::patternplay::Mode::Song
             && listening.performance().wants_pass()
     });
     if !busy {
-        return;
+        return false;
     }
     let rolling = audio.controls.state().is_rolling();
     let playhead = playhead_tick(audio);
@@ -5463,7 +5667,7 @@ fn launcher_pass(audio: &tauri::State<'_, Audio>, project: &tauri::State<'_, Pro
         Err(_) => (Vec::new(), None),
     });
     let Ok((touched, ended)) = outcome else {
-        return;
+        return true;
     };
     if !touched.is_empty() {
         // ⚠ As a launch does (`launch_change`): the launched tracks' audio is
@@ -5474,6 +5678,7 @@ fn launcher_pass(audio: &tauri::State<'_, Audio>, project: &tauri::State<'_, Pro
         let _ = reproject(audio, project);
     }
     land_launcher_take(audio, project, ended, true);
+    true
 }
 
 /// ⛔⛔ **LAUNCHES ONE CLIP ON ONE TRACK**, on the next boundary.
@@ -6093,6 +6298,27 @@ fn lyric_lane_ask(project: tauri::State<'_, Project>, flow: bool) -> Result<u32,
     Ok(asked)
 }
 
+/// ⛔⛔ **WHAT THE ARRANGEMENT'S TOOLS PAINT, FOR EVERY WINDOW** — TASK-901 (the owner,
+/// 2026-11-16: a pattern added or pressed in the pattern list can always be drawn).
+///
+/// ▶ The pick was the picking window's store alone (`src/state/picker.ts`), so a pattern
+/// pressed in a Pattern Rack in a window of its own was never what the arrangement in the
+/// main window drew. ⚠ Kept beside the attention and carried on its counter, as a lesson's
+/// lyric ask is (`wavelyne_app::editor::PaintPick`). Answers the pick's number, so the
+/// picking window knows its own when it comes back.
+#[tauri::command]
+fn paint_pick(project: tauri::State<'_, Project>, key: Option<String>) -> Result<u32, String> {
+    let mut held = project
+        .attention
+        .lock()
+        .map_err(|_| "the session is in an unknown state after an earlier failure".to_owned())?;
+    let picked = held.pick_to_paint(key)?;
+    if let Ok(mut signals) = project.signals.lock() {
+        signals.attention = signals.attention.wrapping_add(1);
+    }
+    Ok(picked)
+}
+
 /// ⛔ **Where the producer is looking**, for a window that saw the counter move.
 #[tauri::command]
 fn attention(
@@ -6164,6 +6390,8 @@ fn panel_detach(app: tauri::AppHandle, region: String) -> Result<(), String> {
     // second one. This is the whole reason hiding beats destroying.
     if let Some(held) = app.get_webview_window(&label) {
         held.show().map_err(|error| error.to_string())?;
+        // ⛔ TASK-679D (L6): its page, told it was hidden, is told it is seen.
+        follow_sight(&app, &label);
         held.set_focus().map_err(|error| error.to_string())?;
         broadcast_panels(&app);
         return Ok(());
@@ -6180,7 +6408,10 @@ fn panel_detach(app: tauri::AppHandle, region: String) -> Result<(), String> {
     // binary at Phase Gate 5. See `panel_region` and `window::region_of_label`.
     let url = tauri::WebviewUrl::App("index.html".into());
     let (width, height) = panel_window_size(&region);
-    let window = tauri::WebviewWindowBuilder::new(&app, &label, url)
+    // ⛔ Through `quiet_window`, like every window: WebView2's own traffic off
+    // (TASK-679A), and the same arguments as the main window it shares an
+    // environment with.
+    let window = quiet_window::builder(&app, &label, url)
         // ⚠ Borderless, like the main window: Wavelyne draws its own titlebar and
         // a detached panel inherits the same controls and the same drag rules.
         .decorations(false)
@@ -6318,6 +6549,8 @@ fn panel_attach(app: tauri::AppHandle, region: String) -> Result<(), String> {
         save_panel_geometry(&held, &region);
     }
     held.hide().map_err(|error| error.to_string())?;
+    // ⛔ TASK-679D (L6): and its page is told it is not seen.
+    follow_sight(&app, &panel_label(&region));
     broadcast_panels(&app);
     Ok(())
 }
@@ -6397,6 +6630,47 @@ static MAIN_CLOSING: AtomicBool = AtomicBool::new(false);
 /// begun (425.2, HR9).
 fn main_window_up(app: &tauri::AppHandle) -> bool {
     !MAIN_CLOSING.load(Ordering::Acquire) && app.get_webview_window(MAIN_WINDOW).is_some()
+}
+
+/// ⛔ TASK-679D (L1, L6): what each window's page was last told about being
+/// seen — see `webview::Sight`.
+static SIGHT: std::sync::LazyLock<webview::Sight> =
+    std::sync::LazyLock::new(webview::Sight::default);
+
+/// ⛔⛔ **TELLS `label`'s PAGE WHETHER IT IS SEEN** — TASK-679D (L1, L6): the
+/// window minimised, hidden (a panel's ✕) or shown, read as it stands now, and
+/// a microphone or camera live keeps it seen (`webview::Sight`). ⚠ Called on
+/// every window event that can change it ([`moves_sight`]), after every hide
+/// and show this crate makes, and when a device is let go.
+fn follow_sight(app: &tauri::AppHandle, label: &str) {
+    let Some(window) = app.get_webview_window(label) else {
+        return;
+    };
+    let live = app
+        .try_state::<Arc<webview::MediaConsent>>()
+        .is_some_and(|consent| consent.wanted());
+    let minimised = window.is_minimized().unwrap_or(false);
+    let visible = window.is_visible().unwrap_or(true);
+    if let Some(shown) = SIGHT.follow(label, minimised, visible, live) {
+        if let Err(problem) = webview::tell_shown(&window, shown) {
+            eprintln!(
+                "⚠ {label}'s page could not be told it is {}: {problem}",
+                if shown { "seen" } else { "hidden" }
+            );
+        }
+    }
+}
+
+/// ⛔ TASK-679D (L1): **the window events after which a page may be seen or
+/// not**: a resize (minimising and restoring are resizes on Windows: `WM_SIZE`),
+/// the focus (a restore that sends no resize) and a move to another screen.
+const fn moves_sight(event: &tauri::WindowEvent) -> bool {
+    matches!(
+        event,
+        tauri::WindowEvent::Resized(_)
+            | tauri::WindowEvent::Focused(_)
+            | tauri::WindowEvent::ScaleFactorChanged { .. }
+    )
 }
 
 /// ⛔⛔ **WHETHER A WINDOW'S CLOSE ONLY HIDES IT** — 425.2's review (HR9).
@@ -6732,26 +7006,12 @@ fn place_recording(
         recorded: matches!(provenance, Provenance::Recorded { .. }),
     };
 
-    // ⚠ How long the file is, on the project's grid. Seconds are derived from
-    // the tempo map — `wavelyne_project::timeline` — and then turned back into
-    // ticks, so a file dropped into a 174 BPM project covers the bars it
-    // actually covers.
+    // ⚠ How long the file is, on the project's grid — `Project::ticks_covered`,
+    // ⛔ the one sum the take's live shape stands on too (TASK-900).
     let length_ticks = with_session(project, |session| {
-        let seconds = if peaks.sample_rate == 0 {
-            0.0
-        } else {
-            peaks.frames as f64 / f64::from(peaks.sample_rate)
-        };
-        let at_start = session.project().seconds_at(start_tick);
-        wavelyne_project::timeline::tick_at(
-            at_start + seconds,
-            session.project().ppq(),
-            session.project().tempo_map(),
-        )
-        .saturating_sub(start_tick)
-        // ⚠ Never zero: a clip of no length is refused by `apply`, and a file
-        // shorter than one tick is a click, not an error.
-        .max(1)
+        session
+            .project()
+            .ticks_covered(start_tick, peaks.frames, peaks.sample_rate)
     })?;
 
     // ⛔ **A TAKE LANDS ON ITS OWN LANE, AND THE COMP CHOOSES IT** — TASK-059.
@@ -7375,6 +7635,9 @@ fn room_adopt_snapshot(
             // ⛔ **The disk, with the lock given back.** Playback keeps its 20 ms
             // tick throughout, however long and however hostile the snapshot.
             finish_relink(&project, work)?;
+            // ⛔ TASK-674: the room's synths' library instruments, made here before the
+            // rebuild (outside every lock it holds), as an opened project's are.
+            wavetable::prepare_opened(&project);
             // ⛔ CRT2 — the room's project replaces this one, plugins and all.
             sync_hosted_devices(&app, true);
             Ok(wavelyne_app::Admitted::applied(seam_state(
@@ -7805,8 +8068,17 @@ fn session_author(project: tauri::State<'_, Project>) -> Result<String, String> 
 /// and that is the page's job — saying otherwise here would be a promise this
 /// function cannot keep.
 #[tauri::command]
-fn media_consent_set(consent: tauri::State<'_, std::sync::Arc<webview::MediaConsent>>, yes: bool) {
+fn media_consent_set(
+    app: tauri::AppHandle,
+    consent: tauri::State<'_, std::sync::Arc<webview::MediaConsent>>,
+    yes: bool,
+) {
     consent.set_wanted(yes);
+    // ⛔ TASK-679D (L1): a device let go lets a minimised or hidden window's
+    // page rest now; one opened keeps every page seen (`webview::Sight`).
+    for label in app.webview_windows().into_keys() {
+        follow_sight(&app, &label);
+    }
 }
 
 /// ⛔⛔ **WHAT THE WEBVIEW DID THE LAST TIME SOMETHING ASKED** — TASK-109A, and
@@ -9049,7 +9321,7 @@ fn transport_play(audio: tauri::State<'_, Audio>) -> wavelyne_app::TransportStat
     // ⛔ TASK-437S: with *Record the performance* on, the launcher's take
     // begins where Play starts.
     begin_launcher_take(&audio);
-    audio.controls.play();
+    ask_transport(&audio, Controls::play);
     transport_state(&audio)
 }
 
@@ -9065,7 +9337,7 @@ fn transport_stop(
     audio: tauri::State<'_, Audio>,
     project: tauri::State<'_, Project>,
 ) -> wavelyne_app::TransportState {
-    audio.controls.stop();
+    ask_transport(&audio, Controls::stop);
     // ⚠ In the same command rather than as a second call from the front end.
     // Owner's requirement: recording stops on the press, and a round trip
     // between the two is a round trip of audio nobody asked to keep.
@@ -9097,7 +9369,7 @@ fn transport_toggle_record(
         .map(|slot| slot.is_some())
         .unwrap_or(false);
     if writing {
-        audio.controls.stop();
+        ask_transport(&audio, Controls::stop);
         stop_take(&app, &audio)?;
         // ⛔ TASK-437S: as Stop does, the launcher's take lands.
         end_launcher_take(&audio, &project);
@@ -9137,7 +9409,7 @@ fn transport_toggle_record(
         start_take(&audio)?;
         // ⛔ TASK-437S: as Play does, the launcher's take begins.
         begin_launcher_take(&audio);
-        audio.controls.record();
+        ask_transport(&audio, Controls::record);
     }
     Ok(transport_state(&audio))
 }
@@ -9197,7 +9469,7 @@ fn transport_locate(
     let subticks = listening
         .as_ref()
         .map_or(subticks, |listening| listening.locate(subticks));
-    audio.controls.locate(subticks);
+    ask_transport(&audio, |transport| transport.locate(subticks));
     drop(listening);
     transport_state(&audio)
 }
@@ -9246,7 +9518,7 @@ fn transport_listen(
             // ⛔ R6A-3: posted while the listening lock is held — see
             // `transport_locate`.
             if let Some(subticks) = moved {
-                audio.controls.locate(subticks);
+                ask_transport(&audio, |transport| transport.locate(subticks));
             }
             Ok((moved, listening.state()))
         }
@@ -9362,17 +9634,19 @@ const SPLASH_SEEN: &str = "splashSeen";
 /// The preference that turns it off — ⛔ honoured only once `SPLASH_SEEN` is set.
 const SKIP_SPLASH: &str = "skipSplash";
 
-/// The logo, plus its fade. ⛔ Must match `PLAY_MS + LEAVE_MS` in
+/// The intro, plus its fade. ⛔ Must match `PLAY_MS + LEAVE_MS` in
 /// `src/splash/Splash.tsx`; `splash.window.test.ts` fails the build if they part.
 ///
-/// ▶ **3900 is two whole loops of the artwork.** The splash plays
-/// `src/assets/splash/splash.gif` — 39 frames, 1.95 s, looping — and the test
-/// reads the GIF itself to prove the hold is a multiple of its loop, so the
-/// window never fades out half way through the mark drawing itself.
+/// ▶ **8409 is the intro's own length** (2026-11-17): the hands at the piano play a four-bar
+/// dark trap beat at 135 BPM, with its lead-in and the next downbeat's ring
+/// (`src/intro-kit/scene-wavelyne/music.json`; the owner: *"no longer than 12 seconds though for
+/// like a 4 bar loop"*). The test measures it from the music. ⚠ It was `3900 + 420`, two loops
+/// of the old logo GIF, then `8127 + 420`, the first beat's.
 ///
-/// ⚠ **It was `2520 + 420`, the hand-authored leap's schedule**, until
-/// 2026-09-17. Nothing but that gate would have noticed it still saying so.
-const SPLASH_MS: u64 = 3900 + 420;
+/// ⚠ Not on macOS: its splash is native and hands over at its own schedule
+/// (`splash_macos::PLAY_MS + LEAVE_MS`), so there this would be an unused constant.
+#[cfg(not(target_os = "macos"))]
+const SPLASH_MS: u64 = 8409 + 420;
 
 /// How long past the end of the animation the watchdog waits before forcing the
 /// hand-off itself.
@@ -9635,6 +9909,9 @@ fn project_open(
     let opened = with_session(&project, |session| session.open(&chosen, now_ms()))?;
     match opened {
         Ok(()) => {
+            // ⛔ TASK-674: its synths' library instruments made here, on this worker, before
+            // the plan the open causes is built (outside every lock that build holds).
+            wavetable::prepare_opened(&project);
             persist_recent(&project);
             // ⛔ CRT2 — the reopened project's plugins load from ITS state, and
             // the previous project's processes and windows go.
@@ -9649,7 +9926,10 @@ fn project_open(
 ///
 /// ⚠ Only after `project_open` has refused it and the producer has been told
 /// why — which is why this is a separate command rather than a flag.
-#[tauri::command]
+///
+/// ⚠ `async` (TASK-674): it renders the project's library instruments first
+/// (`wavetable::prepare_opened`), which must not hold the window's thread.
+#[tauri::command(async)]
 fn project_open_read_only(
     app: tauri::AppHandle,
     audio: tauri::State<'_, Audio>,
@@ -9669,6 +9949,8 @@ fn project_open_read_only(
         session.open_read_only(&chosen, now_ms())
     })?
     .map_err(|error| error.to_string())?;
+    // ⛔ TASK-674: as `project_open`.
+    wavetable::prepare_opened(&project);
     persist_recent(&project);
     // ⛔ CRT2 — a read-only project still plays, with its own plugins.
     sync_hosted_devices(&app, true);
@@ -10018,7 +10300,9 @@ fn project_recovery_offer(
 /// recovery is the parked session's — its journal offered it — and the
 /// lesson's scratch in the window has none: *Accept* did nothing, and said so
 /// nowhere.
-#[tauri::command]
+///
+/// ⚠ `async` (TASK-674): as `project_open_read_only`.
+#[tauri::command(async)]
 fn project_recovery_accept(
     app: tauri::AppHandle,
     audio: tauri::State<'_, Audio>,
@@ -10028,6 +10312,8 @@ fn project_recovery_accept(
     with_session(&project, |session| {
         session.accept_recovery();
     })?;
+    // ⛔ TASK-674: the recovered synths' library instruments, made before the rebuild.
+    wavetable::prepare_opened(&project);
     // ⛔ CRT2 — the recovered session's plugins, from ITS state.
     sync_hosted_devices(&app, true);
     // ⛔ A recovery replays a whole session's operations, so the rack and the
@@ -10264,22 +10550,59 @@ fn device_group_add(
 ///
 /// ⚠ Rooted at the machine's file system rather than at the application's
 /// directory, which is what the plugin's own default does.
+///
+/// ⛔⛔ **PICKED NOW, ADDED BY SETTINGS' APPLY** (the owner, 2026-11-17: *"so it doesn't apply any
+/// settings unless you actually mean to change them"*). The picker chooses a folder and this keeps
+/// it, answering a token and the path to show; Settings stages the add and Apply hands the token to
+/// [`plugins_add_picked`]; Cancel hands nothing, and the folder is never added. ⚠ A token, never a
+/// path back from the page: only the operating system's picker can choose a folder to scan, as it
+/// always could — a page that sent a path of its own could have any folder's plugins loaded.
 // ⛔ `async` — IT6: it opens a native dialog, which must never be opened from the main thread.
 #[tauri::command(async)]
-fn plugins_add_folder(
-    app: tauri::AppHandle,
+fn plugins_pick_folder(app: tauri::AppHandle) -> Option<(usize, String)> {
+    // ⚠ Cancelling is not a failure: nothing is chosen, and nothing is kept.
+    let chosen = pick_folder(&app)?;
+    let shown = chosen.display().to_string();
+    Some((remember_pick(chosen), shown))
+}
+
+/// ⛔ The folder the picker chose under `token` (`plugins_pick_folder`), added: Settings' Apply.
+#[tauri::command]
+fn plugins_add_picked(
     plugins: tauri::State<'_, Plugins>,
+    token: usize,
 ) -> Result<wavelyne_app::plugins::PluginsState, String> {
-    let Some(chosen) = pick_folder(&app) else {
-        // ⚠ Cancelling is not a failure. The panel gets the state it had.
-        return Ok(plugins.scan.state());
-    };
+    let chosen =
+        picked(token).ok_or_else(|| "that folder was not chosen in the picker".to_owned())?;
     plugins
         .scan
         .add_folder(&chosen)
         .map_err(|error| error.to_string())?;
     plugins.persist();
     Ok(plugins.scan.state())
+}
+
+/// The folders the picker chose this session, by token (their place). ⚠ Kept, never removed: a
+/// token stays the folder it named, and a session picks a handful at most.
+static PICKED_FOLDERS: std::sync::Mutex<Vec<std::path::PathBuf>> =
+    std::sync::Mutex::new(Vec::new());
+
+/// Keeps `chosen` and answers its token.
+fn remember_pick(chosen: std::path::PathBuf) -> usize {
+    let mut kept = PICKED_FOLDERS
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    kept.push(chosen);
+    kept.len() - 1
+}
+
+/// The folder kept under `token`, if the picker chose one under it.
+fn picked(token: usize) -> Option<std::path::PathBuf> {
+    PICKED_FOLDERS
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .get(token)
+        .cloned()
 }
 
 /// Remove one of the user's own folders.
@@ -14319,7 +14642,12 @@ fn open_splash(_app: &tauri::AppHandle) -> Option<u64> {
     // call `splash_finished` — there is no document to call it — so this timer
     // is not a watchdog behind a page, it *is* the hand-off. See
     // `SPLASH_GRACE_MS` for what adding it here cost.
-    Some(SPLASH_MS)
+    //
+    // ⛔ **The native splash's own length, not `SPLASH_MS`.** Since 2026-11-17
+    // `SPLASH_MS` is the page's intro (8.1 s of the hands at the piano), while a
+    // Mac still plays `splash.gif` twice (3.9 s): handing over at `SPLASH_MS` left
+    // four seconds of nothing between the faded logo and the app's window.
+    Some(splash_macos::PLAY_MS + splash_macos::LEAVE_MS)
 }
 
 // ⚠ **Held on the main thread, because AppKit lives there.**
@@ -14355,7 +14683,8 @@ thread_local! {
 /// against. A monitor-sized window has no corner anywhere near the mark.
 #[cfg(not(target_os = "macos"))]
 fn open_splash(app: &tauri::AppHandle) -> Option<u64> {
-    let Ok(window) = tauri::WebviewWindowBuilder::new(
+    // ⛔ Through `quiet_window`, like every window (TASK-679A).
+    let Ok(window) = quiet_window::builder(
         app,
         SPLASH_WINDOW,
         tauri::WebviewUrl::App("splash.html".into()),
@@ -14375,6 +14704,17 @@ fn open_splash(app: &tauri::AppHandle) -> Option<u64> {
     .build() else {
         return None;
     };
+
+    // ⛔⛔ **IT TAKES NO MOUSE** — TASK-679P, the owner, 2026-11-22: *"ensure that
+    // the mouse cursor doesn't change to the circle with the dot during the intro
+    // and that I can still click on other apps while the intro is going"*. The
+    // window covers the monitor and sits on top, so it took every click on the
+    // screen for the whole intro. Now every click and move goes through it to
+    // the window beneath, whose own pointer shows. ⚠ Here, before `setup`
+    // returns: the event loop handles no mouse message before then, so none
+    // reaches the window first. A Mac's native splash does the same
+    // (`setIgnoresMouseEvents`). `splash.cursor.test.ts` holds it.
+    let _ = window.set_ignore_cursor_events(true);
 
     // ⚠ Physical pixels, like every other size in this file. `centered_on`'s
     // display bounds are physical, and mixing the two is what made the
@@ -14713,7 +15053,8 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             plugins_state,
             plugins_rescan,
-            plugins_add_folder,
+            plugins_pick_folder,
+            plugins_add_picked,
             plugins_remove_folder,
             plugins_set_folder_enabled,
             plugins_unblock,
@@ -14798,9 +15139,9 @@ fn main() {
             // ⛔ TASK-380C: the pad controller, and Learn's counter.
             midi_input_pads,
             midi_last_struck,
-            // ⛔ TASK-381's stage half: the wheels, and what every keyboard holds.
-            midi_input_wheels,
-            keys_held,
+            // ⛔ TASK-381's stage half: what every keyboard holds, and the wheels
+            // (TASK-679D: one answer).
+            live_keys,
             preview_device,
             preview_file,
             preview_midi,
@@ -14882,6 +15223,13 @@ fn main() {
             audio_reopen,
             perf::perf_reading,
             perf::perf_detail,
+            headphones::headphones_state,
+            headphones::headphones_models,
+            headphones::headphones_allow_downloads,
+            headphones::headphones_set_on,
+            headphones::headphones_set_phase,
+            headphones::headphones_pick,
+            headphones::headphones_load,
             mixer_state,
             mixer_add_track,
             mixer_remove_track,
@@ -14937,6 +15285,8 @@ fn main() {
             attention,
             // ⛔ A lesson's ask for the Lyric Lane, for every window (425.2, F2R6).
             lyric_lane_ask,
+            // ⛔ What the arrangement's tools paint, for every window (TASK-901).
+            paint_pick,
             session_moments,
             session_rewind,
             session_branch,
@@ -14953,6 +15303,7 @@ fn main() {
             arrangement_drop,
             record_arm,
             record_status,
+            record_shape,
             takes_open_folder,
             meter_clear_clip,
             project_summary,
@@ -15043,6 +15394,31 @@ fn main() {
             lowend_pair::factory_apply,
             lowend_pair::pair_apply_preset,
             lowend_pair::sub_view,
+            // ⛔ A shown device's own readings, for its face (TASK-635).
+            face_readings::device_readings,
+            face_readings::device_hold,
+            // ⛔ TASK-635: the flagship faces (Wavelyne EQ, Resonance, Compressor, Bus
+            // Compressor, Limiter).
+            flagship::eq_view,
+            flagship::eq_instances,
+            flagship::eq_add_band,
+            flagship::eq_sketch,
+            flagship::eq_match,
+            flagship::eq_grab,
+            flagship::eq_resonances,
+            flagship::compressor_view,
+            flagship::bus_compressor_view,
+            flagship::limiter_view,
+            flagship::resonance_view,
+            flagship::resonance_curve,
+            flagship::resonance_preview,
+            flagship::resonance_set_curve,
+            // ⛔ Phase M13's faces: the Phaser's and the Filter's modulation block (TASK-654);
+            // their readings come through `face_readings::device_readings` above.
+            device_faces::motion_block_get,
+            device_faces::motion_block_set,
+            // ⛔ TASK-654: Wavelyne Echo Reverb's network, and Hold to freeze (never recorded).
+            echo_reverb_face::echo_reverb_view,
             // ⛔ Wavelyne Storm's map, presets and three layers (TASK-467–469).
             storm::storm_view,
             storm::storm_set_map,
@@ -15056,6 +15432,24 @@ fn main() {
             wave2_siren::siren_presets,
             wave2_siren::siren_preset_apply,
             wave2_siren::dispersion_curve,
+            // ⛔ TASK-654: the faces of Wavelyne Reverb, Plate, Room and Voice Changer.
+            m13b_faces::reverb_view,
+            m13b_faces::plate_view,
+            m13b_faces::room_view,
+            m13b_faces::voice_changer_scale,
+            m13b_faces::reverb_match_impulse,
+            // ⛔ Wavelyne Stutter's bank and the editor's moves (TASK-654).
+            m13c_faces::stutter_grid,
+            m13c_faces::stutter_edit,
+            m13c_faces::lo_fi_modules,
+            m13c_faces::lo_fi_edit,
+            m13c_faces::pitch_delay_morph,
+            m13c_faces::pitch_delay_edit,
+            // ⛔ TASK-679C: the look samples' pictures (Wavelyne Reverb's, Wavelyne Delay's).
+            look_faces::time_view,
+            look_faces::note_view,
+            look_faces::phrase_view,
+            look_faces::shape_view,
             // ⛔ Wavelyne Grain Layers' layers (TASK-466).
             grain_layers::grain_layers_view,
             grain_layers::grain_layers_pick,
@@ -15063,6 +15457,33 @@ fn main() {
             grain_layers::grain_layers_embed,
             grain_layers::grain_layers_preset,
             grain_layers::grain_layers_find,
+            // ⛔ Wavelyne Wavetable's face and its wavetable editor (TASK-674, TASK-663).
+            wavetable::wavetable_live,
+            wavetable::wavetable_table,
+            wavetable::wavetable_curves,
+            wavetable::wavetable_patch,
+            wavetable::wavetable_catalogue,
+            wavetable::wavetable_edit,
+            wavetable::wavetable_tuning_pick,
+            wavetable::wavetable_image_pick,
+            wavetable::wavetable_editor_open,
+            wavetable::wavetable_editor_apply,
+            wavetable::wavetable_editor_show,
+            wavetable::wavetable_editor_audio,
+            wavetable::wavetable_editor_image,
+            wavetable::wavetable_editor_save,
+            wavetable::wavetable_editor_close,
+            wavetable::wavetable_sample,
+            wavetable::wavetable_detect_slices,
+            wavetable::wavetable_spectrum,
+            // ⛔ Wavelyne Shaper's face: its block, its curves traced and edited, a curve read off
+            // a recording or written as automation (TASK-654).
+            shaper_face::shaper_state_get,
+            shaper_face::shaper_state_set,
+            shaper_face::shaper_curve_trace,
+            shaper_face::shaper_curve_edit,
+            shaper_face::shaper_curve_from_audio,
+            shaper_face::shaper_curve_automation,
             // ⛔ Drags out of the DAW — a track, several or the arrangement, as
             // MIDI or audio, through `freally-drag` (TASK-367).
             drag_supported,
@@ -15219,6 +15640,15 @@ fn main() {
             Ok(())
         })
         .on_window_event(|window, event| {
+            // ⛔⛔ TASK-679D (L1): **a minimised window's page is told it is not
+            // seen, and a restored one's that it is** — wry never tells
+            // WebView2 (see `webview::Sight`).
+            if moves_sight(event) {
+                follow_sight(window.app_handle(), window.label());
+            }
+            if matches!(event, tauri::WindowEvent::Destroyed) {
+                SIGHT.forget(window.label());
+            }
             // ⛔⛔ **A DRAG OF FILES IS THE ONLY WAY THE PAGE CAN LEARN
             // ABOUT ONE** — TASK-049. Tauri owns the drop (`dragDropEnabled`
             // defaults on) and the webview never sees it, which is why the
@@ -15335,6 +15765,8 @@ fn main() {
                         save_panel_geometry(&webview, region);
                     }
                     let _ = window.hide();
+                    // ⛔ TASK-679D (L6): and its page is told it is not seen.
+                    follow_sight(window.app_handle(), window.label());
                     // ⛔ **And the application is told.** This is the one way a
                     // panel can vanish that no page asked for, so without this
                     // the main window would go on believing the region was
@@ -15448,6 +15880,8 @@ fn open_from_argv(app: &tauri::AppHandle, argv: &[String]) -> bool {
     if !matches!(opened, Ok(Ok(()))) {
         return false;
     }
+    // ⛔ TASK-674: its synths' library instruments, made before the engine re-reads.
+    wavetable::prepare_opened(&project);
     persist_recent(&project);
     // ⛔ CRT2 — the double-clicked project's plugins, from ITS state, and the
     // previous project's processes and windows go.
@@ -15539,6 +15973,27 @@ mod tests {
     // than at the top of the file: see the note on this module.
     use minisign_verify as _;
     use semver as _;
+
+    /// ⛔ TASK-679D (L1): **minimising and restoring reach the page** — both are
+    /// a `Resized` on Windows, a restore with no resize is a `Focused`, and a
+    /// move between screens is a scale change; a plain move is none of them.
+    #[test]
+    fn minimising_and_restoring_are_followed() {
+        assert!(moves_sight(&tauri::WindowEvent::Resized(
+            PhysicalSize::new(0, 0)
+        )));
+        assert!(moves_sight(&tauri::WindowEvent::Resized(
+            PhysicalSize::new(1280, 800)
+        )));
+        assert!(moves_sight(&tauri::WindowEvent::Focused(true)));
+        assert!(moves_sight(&tauri::WindowEvent::Focused(false)));
+        assert!(!moves_sight(&tauri::WindowEvent::Moved(
+            PhysicalPosition::new(10, 10)
+        )));
+        assert!(!moves_sight(&tauri::WindowEvent::ThemeChanged(
+            tauri::Theme::Dark
+        )));
+    }
 
     /// ⛔⛔ **R5-2 — A STOP OUTRANKS AN AUDITION STILL RENDERING** (M3's
     /// closeout, 2026-10-31).
@@ -15966,5 +16421,16 @@ mod tests {
             0,
             "⛔ a window that stopped polling kept its faces shown, the audio thread copying into them"
         );
+    }
+
+    /// ⛔ A folder is added only as the operating system's picker chose it (2026-11-17: Settings
+    /// stages the add, Apply hands back a token): a token answers its folder, and one the picker
+    /// never gave answers nothing.
+    #[test]
+    fn a_folder_is_added_only_as_the_picker_chose_it() {
+        let chosen = std::path::PathBuf::from("C:/Plugins/Picked");
+        let token = remember_pick(chosen.clone());
+        assert_eq!(picked(token), Some(chosen));
+        assert_eq!(picked(token + 1_000), None);
     }
 }

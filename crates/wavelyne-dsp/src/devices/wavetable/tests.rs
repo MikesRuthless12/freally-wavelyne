@@ -195,6 +195,85 @@ fn the_patch_data_round_trips_and_a_hostile_block_is_refused() {
 }
 
 #[test]
+fn the_engines_release_neutral_is_the_note_messages_and_reads_the_velocity_back() {
+    // ⛔ TASK-669: the engine reads a release's velocity back from its stretch; the neutral it
+    // reads it against must be the one the stretch was made from.
+    use wavelyne_wavetable::modulation::RELEASE_NEUTRAL;
+    #[allow(clippy::cast_possible_truncation)]
+    let neutral = RELEASE_NEUTRAL as f32;
+    assert_eq!(neutral, NoteMessage::DEFAULT_RELEASE);
+    for velocity in [0.0_f32, 0.25, 0.5, 0.75, 1.0] {
+        let stretch = f64::from(release_stretch(velocity));
+        let back = (RELEASE_NEUTRAL - 0.5 * stretch.log2()).clamp(0.0, 1.0);
+        assert!(
+            (back - f64::from(velocity)).abs() < 1e-6,
+            "{velocity} {back}"
+        );
+    }
+}
+
+#[test]
+fn the_drawings_load_with_the_patch_and_a_hostile_drawing_is_refused() {
+    use wavelyne_wavetable::modulation::mseg::Mseg;
+    use wavelyne_wavetable::modulation::shape::{Point, Shape};
+    use wavelyne_wavetable::state::{Envelopes, Lfos};
+    let level = u16::try_from(osc::index(0, osc::LEVEL)).expect("small");
+    let matrix = Matrix::new(vec![Slot::new(SourceId(9), level, -0.5)]).expect("sound");
+    let mut lfos = Lfos::default();
+    lfos.drawn[1] = Shape::new(vec![
+        Point::at(0.0, 1.0),
+        Point {
+            step: true,
+            ..Point::at(0.5, -1.0)
+        },
+    ])
+    .expect("sound");
+    let mut envelopes = Envelopes::default();
+    envelopes.msegs[0] = Some(Mseg::default());
+    envelopes.trackers[2] = Shape::line(1.0, 0.0);
+    envelopes.voice_table = vec![[0.5, -0.5]];
+    let drawn = PatchState {
+        matrix: matrix.clone(),
+        lfos,
+        envelopes,
+        ..PatchState::default()
+    };
+    let plain = PatchState {
+        matrix,
+        ..PatchState::default()
+    };
+    let render = |state: &PatchState| {
+        let mut synth = device();
+        synth.set_param(index("osc1_table"), 2.0);
+        synth.set_param(index("lfo2_shape"), 6.0);
+        synth.set_param(index("lfo2_mode"), 1.0);
+        synth.set_param(index("lfo2_rate"), 3.0);
+        assert!(synth.load_state(&state.encode()));
+        assert_eq!(synth.recipe_leaves_out(), Some("wavetablePatch"));
+        let (left, _) = play(synth.as_mut(), &[(0, NoteMessage::on(69, 1.0))], 24_000);
+        (synth, left)
+    };
+    let (mut synth, with_drawing) = render(&drawn);
+    let (_, with_sine) = render(&plain);
+    // The square drawn into LFO 2 is not the sine it plays undrawn.
+    let difference: f64 = with_drawing
+        .iter()
+        .zip(&with_sine)
+        .map(|(a, b)| (a - b).abs())
+        .sum();
+    assert!(difference > 1.0, "{difference}");
+    // A drawing that is not whole is refused, and the synth keeps what it had.
+    let mut bytes = drawn.encode();
+    let at = bytes
+        .windows(4)
+        .position(|tag| tag == b"LFOS")
+        .expect("an LFOS section");
+    bytes[at + 8] = 200;
+    assert!(!synth.load_state(&bytes));
+    assert_eq!(synth.recipe_leaves_out(), Some("wavetablePatch"));
+}
+
+#[test]
 fn it_counts_its_voices_and_lets_every_note_up() {
     let mut synth = device();
     synth.set_param(index("env1_release"), 10.0);
@@ -206,11 +285,165 @@ fn it_counts_its_voices_and_lets_every_note_up() {
     play(synth.as_mut(), &chord, 1_024);
     let mut readings = [0.0; READINGS];
     assert!(synth.readings(&mut readings));
-    assert!((readings[reading::VOICES] - 3.0).abs() < f32::EPSILON);
+    assert_eq!(reading::unpack(&readings).voices, 3);
     let (left, _) = play(synth.as_mut(), &[(0, NoteMessage::AllOff)], 9_600);
     assert!(left[4_800..].iter().all(|x| *x == 0.0));
     synth.readings(&mut readings);
-    assert_eq!(readings[reading::VOICES], 0.0);
+    assert_eq!(reading::unpack(&readings).voices, 0);
+}
+
+/// A held tone of a few harmonics on `hz`, `seconds` long, at 48 kHz, as a sample.
+fn tone_sample(hz: f64, seconds: f64) -> Arc<SampleData> {
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    let frames = (seconds * RATE) as usize;
+    let lane: Vec<f32> = (0..frames)
+        .map(|n| {
+            #[allow(clippy::cast_precision_loss)]
+            let t = n as f64 / RATE;
+            let x = 0.4 * (std::f64::consts::TAU * hz * t).sin()
+                + 0.2 * (std::f64::consts::TAU * 2.0 * hz * t).sin()
+                + 0.1 * (std::f64::consts::TAU * 3.0 * hz * t).sin();
+            #[allow(clippy::cast_possible_truncation)]
+            let narrowed = x as f32;
+            narrowed
+        })
+        .collect();
+    Arc::new(SampleData::from_lanes(lane.clone(), lane, RATE))
+}
+
+/// The loudest bin's frequency in `signal`'s last 16,384 samples.
+fn loudest_hz(signal: &[f64]) -> f64 {
+    let spectrum = power_spectrum(&signal[signal.len() - 16_384..]);
+    let peak = spectrum[1..8_192]
+        .iter()
+        .enumerate()
+        .max_by(|a, b| a.1.total_cmp(b.1))
+        .map_or(0, |(k, _)| k + 1);
+    peak as f64 * RATE / 16_384.0
+}
+
+#[test]
+fn a_sample_in_an_oscillators_spectral_slot_plays_at_the_notes_pitch() {
+    // ⛔ TASK-666 through the whole synth: the slot is routed by its id, the sample analysed
+    // there, and the Spectral kind plays it at the note — a fifth up from the sample's own A3 is
+    // E4, its loudest partial the fundamental moved.
+    let mut synth = device();
+    let slot = SAMPLE_SLOTS
+        .iter()
+        .position(|slot| slot.id == "osc1_spectral")
+        .expect("osc 1's spectral slot");
+    synth.load_sample(slot, Some(tone_sample(220.0, 2.0)));
+    synth.set_param(index("osc1_kind"), 4.0);
+    synth.set_param(index("osc1_spectral_loop"), 1.0);
+    let (left, _) = play(synth.as_mut(), &[(0, NoteMessage::on(64, 1.0))], 40_000);
+    let hz = loudest_hz(&left);
+    assert!((hz - 329.6).abs() < 4.0, "{hz}");
+    // ⚠ The table slots are untouched by it: osc 1's table is still its factory one.
+    let mut table = device();
+    table.load_sample(slot, Some(tone_sample(220.0, 2.0)));
+    let (left, _) = play(table.as_mut(), &[(0, NoteMessage::on(64, 1.0))], 9_600);
+    assert!(left.iter().any(|x| x.abs() > 0.01));
+    // An empty slot is no sample: the kind plays its harmonic series.
+    let mut empty = device();
+    empty.load_sample(slot, None);
+    empty.set_param(index("osc1_kind"), 4.0);
+    let (left, _) = play(empty.as_mut(), &[(0, NoteMessage::on(69, 1.0))], 24_000);
+    assert!((loudest_hz(&left) - 440.0).abs() < 4.0);
+}
+
+#[test]
+fn the_patchs_image_reaches_every_oscillators_spectral_kind() {
+    // An image whose only lit row is harmonic 3, in a patch; the oscillator reading it plays
+    // that harmonic loudest.
+    use wavelyne_wavetable::state::{Spectral, SpectralImage, IMAGE_ROWS};
+    let mut data = vec![0_u8; IMAGE_ROWS];
+    data[2] = 255;
+    let state = PatchState {
+        spectral: Spectral {
+            image: SpectralImage::new(1, data),
+            ..Spectral::default()
+        },
+        ..PatchState::default()
+    };
+    let mut synth = device();
+    assert!(synth.load_state(&state.encode()));
+    assert_eq!(synth.recipe_leaves_out(), Some("wavetablePatch"));
+    for oscillator in 1..=3 {
+        synth.set_param(index(&format!("osc{oscillator}_on")), 0.0);
+    }
+    synth.set_param(index("osc2_on"), 1.0);
+    synth.set_param(index("osc2_kind"), 4.0);
+    synth.set_param(index("osc2_spectral_source"), 1.0);
+    let (left, _) = play(synth.as_mut(), &[(0, NoteMessage::on(57, 1.0))], 24_000);
+    let hz = loudest_hz(&left);
+    assert!((hz - 660.0).abs() < 4.0, "{hz}");
+}
+
+#[test]
+fn a_spectral_patch_sounds_the_same_at_every_block_size() {
+    // ⛔ One frame a block against 512: the spectral kind's hops are the voice's own.
+    let render = |block: usize| -> Vec<f64> {
+        let mut synth = device();
+        let slot = SAMPLE_SLOTS
+            .iter()
+            .position(|slot| slot.id == "osc1_spectral")
+            .expect("osc 1's spectral slot");
+        synth.load_sample(slot, Some(tone_sample(196.0, 1.0)));
+        for (id, value) in [
+            ("osc1_kind", 4.0),
+            ("osc1_unison", 3.0),
+            ("osc1_spectral_warp1", 1.0),
+            ("osc1_spectral_warp1_amount", 30.0),
+            ("osc1_spectral_filter", 1.0),
+            ("osc2_on", 1.0),
+            ("osc2_kind", 4.0),
+            ("osc2_spectral_source", 3.0),
+            ("osc2_spectral_warp2", 16.0),
+            ("osc2_spectral_warp2_amount", 80.0),
+            ("osc2_warp2_source", 0.0),
+        ] {
+            synth.set_param(index(id), value);
+        }
+        let notes = [
+            NoteMessage::on(55, 0.9),
+            NoteMessage::on(62, 0.7),
+            NoteMessage::off(55),
+        ];
+        let context = Context {
+            sample_rate: RATE,
+            rolling: true,
+            ..Context::default()
+        };
+        let frames = 12_000;
+        let mut out = Vec::with_capacity(frames);
+        let mut scratch = vec![0.0; block * CHANNELS];
+        let mut at = 0;
+        while at < frames {
+            let take = block.min(frames - at);
+            let here: Vec<TimedNote> = [(0, notes[0]), (700, notes[1]), (6_000, notes[2])]
+                .iter()
+                .filter(|(frame, _)| *frame >= at && *frame < at + take)
+                .map(|(frame, message)| TimedNote {
+                    frame: u32::try_from(frame - at).expect("small"),
+                    message: *message,
+                })
+                .collect();
+            let (head, rest) = scratch.split_at_mut(block);
+            let mut lanes = Block {
+                lanes: [&mut head[..take], &mut rest[..take]],
+                notes: &here,
+                context,
+            };
+            synth.process(&mut lanes);
+            out.extend_from_slice(&head[..take]);
+            at += take;
+        }
+        out
+    };
+    let whole = render(512);
+    assert!(whole.iter().any(|x| x.abs() > 0.01));
+    assert_eq!(render(1), whole);
+    assert_eq!(render(37), whole);
 }
 
 #[test]
@@ -244,4 +477,42 @@ fn the_wheels_and_a_notes_own_expression_reach_the_voice() {
             pressure: true
         }
     );
+}
+
+#[test]
+fn the_device_installs_the_frequency_shifting_types() {
+    // ⛔ TASK-668: the shifting types are the device's (on `crate::freqshift`), installed into the
+    // engine's place for them — a 440 Hz sine through "Shift Up" with the cutoff at 320 Hz comes
+    // out 300 Hz higher, not where it went in (the engine's own placeholder would pass it).
+    let frame: Vec<f32> = (0..2_048)
+        .map(|n| {
+            #[allow(clippy::cast_possible_truncation)]
+            let value = (std::f64::consts::TAU * f64::from(n) / 2_048.0).sin() as f32;
+            value
+        })
+        .collect();
+    let mut synth = device();
+    synth.load_sample(
+        0,
+        Some(Arc::new(SampleData::from_lanes(frame.clone(), frame, RATE))),
+    );
+    synth.set_param(index("osc1_table"), 0.0);
+    let shift_up = wavelyne_wavetable::filter::TYPE_NAMES
+        .iter()
+        .position(|name| *name == "Shift Up")
+        .expect("a type");
+    #[allow(clippy::cast_precision_loss)]
+    synth.set_param(index("filter1_type"), shift_up as f64);
+    synth.set_param(index("filter1_on"), 1.0);
+    synth.set_param(index("filter1_cutoff"), 320.0);
+    let (left, _) = play(synth.as_mut(), &[(0, NoteMessage::on(69, 1.0))], 24_000);
+    let spectrum = power_spectrum(&left[24_000 - 16_384..]);
+    let peak = spectrum[1..8_192]
+        .iter()
+        .enumerate()
+        .max_by(|a, b| a.1.total_cmp(b.1))
+        .map_or(0, |(k, _)| k + 1);
+    #[allow(clippy::cast_precision_loss)]
+    let hz = peak as f64 * RATE / 16_384.0;
+    assert!((hz - 740.0).abs() < 3.0, "{hz}");
 }

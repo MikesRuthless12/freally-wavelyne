@@ -66,7 +66,7 @@ vi.mock('../score/state/transport', async (importOriginal) => ({
 /** The stage's door: a stage that keeps what it is told. */
 const door = vi.hoisted(() => ({ loadStage: vi.fn() }));
 vi.mock('./open', () => door);
-/** The app's commands the live keys ask (`keys_held`, `midi_input_wheels`). */
+/** The app's commands the live keys ask (`live_keys`). */
 const backend = vi.hoisted(() => ({
   callBackend: vi.fn((_command: string): Promise<unknown> => Promise.resolve(undefined)),
 }));
@@ -273,11 +273,7 @@ describe.each(['dark', 'light'] as const)(
     it('live: the keys answering, the wheels read out', async () => {
       backend.callBackend.mockImplementation((command: string) =>
         Promise.resolve(
-          command === 'keys_held'
-            ? [60]
-            : command === 'midi_input_wheels'
-              ? { bend: 2, modulation: 0.5, pressure: 0 }
-              : true,
+          command === 'live_keys' ? [[60], { bend: 2, modulation: 0.5, pressure: 0 }] : true,
         ),
       );
       await standing(STANDS.piano, true);
@@ -454,11 +450,7 @@ describe('⛔ a live region only where something really changes', () => {
   it('reads the wheels out on demand, never announcing every move of one', async () => {
     backend.callBackend.mockImplementation((command: string) =>
       Promise.resolve(
-        command === 'keys_held'
-          ? []
-          : command === 'midi_input_wheels'
-            ? { bend: 2, modulation: 0, pressure: 0 }
-            : true,
+        command === 'live_keys' ? [[], { bend: 2, modulation: 0, pressure: 0 }] : true,
       ),
     );
     await standing(STANDS.piano, true);

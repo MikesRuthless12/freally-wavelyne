@@ -93,6 +93,15 @@ interface RackStore {
    * one press is honest; a guess that needs the producer to work out why is not.
    */
   readonly openEditors: readonly string[];
+  /**
+   * ⛔⛔ **THE CARDS SELECTED, ABLETON'S WAY** (the owner, 2026-11-17: *"i need to group the same
+   * way as Ableton"*): a press on a card's head selects it, Ctrl adds or takes it out, Shift the
+   * run; Ctrl+G groups them. In chain order. ⚠ In the store, not the rack's own state, so the
+   * shortcut (`useShortcuts`) reads the same selection the heads draw.
+   */
+  readonly selected: readonly string[];
+  /** The card a Shift-press runs from: the last pressed alone or with Ctrl. */
+  readonly anchor: string | null;
 }
 
 const EMPTY_RACK: RackView = {
@@ -113,7 +122,59 @@ export const useRack = create<RackStore>(() => ({
   panel: undefined,
   panelFor: undefined,
   openEditors: [],
+  selected: [],
+  anchor: null,
 }));
+
+/** How a press on a card's head selects: alone, Ctrl (add or take out), Shift (the run). */
+export type SelectHow = 'only' | 'toggle' | 'range';
+
+/** ⛔ A press on card `id`'s head, Ableton's way (see `RackStore.selected`). */
+export function selectDevice(id: string, how: SelectHow): void {
+  const { view, selected, anchor } = useRack.getState();
+  const order = view.cards.map((card) => card.id);
+  const inOrder = (ids: readonly string[]) => order.filter((each) => ids.includes(each));
+  if (how === 'toggle') {
+    const next = selected.includes(id) ? selected.filter((each) => each !== id) : [...selected, id];
+    useRack.setState({ selected: inOrder(next), anchor: id });
+    return;
+  }
+  const from = anchor === null ? -1 : order.indexOf(anchor);
+  const to = order.indexOf(id);
+  if (how === 'range' && from >= 0 && to >= 0) {
+    useRack.setState({
+      selected: order.slice(Math.min(from, to), Math.max(from, to) + 1),
+    });
+    return;
+  }
+  useRack.setState({ selected: [id], anchor: id });
+}
+
+/** Nothing selected. */
+export function clearDeviceSelection(): void {
+  useRack.setState({ selected: [], anchor: null });
+}
+
+/**
+ * ⛔ Ctrl+G and the rack's Group: the selected cards made a group, named `name`. Answers whether
+ * there was a group to make (two or more selected: a group of one is refused by the project).
+ */
+export function groupSelected(name: string): boolean {
+  const { view, selected } = useRack.getState();
+  if (selected.length < 2 || view.track === null) return false;
+  void groupDevices(view.track, selected, name);
+  clearDeviceSelection();
+  return true;
+}
+
+/** ⛔ Ctrl+Shift+G: the group of the first selected card in one, taken apart. */
+export function ungroupSelected(): boolean {
+  const { view, selected } = useRack.getState();
+  const group = view.cards.find((card) => selected.includes(card.id) && card.group !== null)?.group;
+  if (group === undefined || group === null || view.track === null) return false;
+  void ungroupDevices(view.track, group);
+  return true;
+}
 
 /** Take an answer from the plugins seam. */
 function absorbPlugins(state: PluginsState | undefined): void {
@@ -158,12 +219,26 @@ export function startScan(): () => void {
   };
 }
 
-/** Add one of the user's own folders, through the operating system's picker. */
-export async function addFolder(): Promise<void> {
-  const answer = await callBackendResult<PluginsState>('plugins_add_folder');
+/**
+ * ⛔ One of the user's own folders, chosen in the operating system's picker and kept by the
+ * backend under a token (`plugins_pick_folder`): Settings stages the add, Apply adds it. `null` when
+ * the picker was cancelled.
+ */
+export async function pickFolder(): Promise<{ token: number; path: string } | null> {
+  const picked = await callBackend<[number, string] | null>('plugins_pick_folder');
+  return picked === undefined || picked === null ? null : { token: picked[0], path: picked[1] };
+}
+
+/**
+ * ⛔ The folder the picker chose under `token`, added: Settings' Apply. ⚠ A refusal (a folder
+ * already listed, the limit reached) is said where the folders are, and rejects, so the add stays
+ * staged and Apply says it could not be saved.
+ */
+export async function addPickedFolder(token: number): Promise<void> {
+  const answer = await callBackendResult<PluginsState>('plugins_add_picked', { token });
   if (answer.error !== undefined) {
     usePlugins.setState({ problem: answer.error });
-    return;
+    throw new Error(answer.error);
   }
   absorbPlugins(answer.value);
 }
@@ -183,14 +258,19 @@ export async function unblock(path: string): Promise<void> {
   absorbPlugins(await callBackend<PluginsState>('plugins_unblock', { path }));
 }
 
-/** Read the rack for one track. */
-export async function refreshRack(track: string | null): Promise<void> {
+/**
+ * Read the rack for one track. ⚠ Answers the rack it landed — `undefined` when nothing answered
+ * — so a caller can act on what the backend said rather than on whatever the store holds by the
+ * time it looks (the open panel's follow, `followRackAndPanel`). ⚠ A track the project no longer
+ * has answers an empty rack whose `track` is `null`: `wavelyne_app::plugins::rack` never refuses.
+ */
+export async function refreshRack(track: string | null): Promise<RackView | undefined> {
   if (track === null) {
     useRack.setState({ view: EMPTY_RACK, refusal: undefined });
-    return;
+    return EMPTY_RACK;
   }
   const view = await callBackend<RackView>('device_rack', { track });
-  if (view === undefined) return;
+  if (view === undefined) return undefined;
   // ⛔ **The producer's own collapse choice survives a refresh.** `view.collapsed`
   // is Rust's *suggestion* — "this rack is long enough to fold" — and it is
   // recomputed on every read. Re-seeding from it meant a rack you had expanded
@@ -200,11 +280,17 @@ export async function refreshRack(track: string | null): Promise<void> {
   // ⚠ Which is why the suggestion is taken only when the rack is for a
   // *different* track from the one whose state this is.
   const sameTrack = useRack.getState().view.track === view.track;
+  // ⚠ A selection is of this track's cards, and only of those still on it.
+  const held = new Set(view.cards.map((card) => card.id));
+  const selected = sameTrack ? useRack.getState().selected.filter((id) => held.has(id)) : [];
   useRack.setState({
     view,
     collapsed: sameTrack ? useRack.getState().collapsed : view.collapsed,
     refusal: undefined,
+    selected,
+    ...(sameTrack ? {} : { anchor: null }),
   });
+  return view;
 }
 
 /**
@@ -543,6 +629,52 @@ export function landParamChanged(device: string, answer: ParamChanged): void {
   if (useRack.getState().panelFor === device) {
     useRack.setState({ panel: answer.panel ?? undefined });
   }
+  // ⛔ TASK-679C: **the card kept in step** — the answer's panel says which factory preset the
+  // device wears and whether it was edited (the project's own record,
+  // `wavelyne_app::factory::worn`), and what each control reads now; the rack is not read again
+  // for a knob. Without this a knob turned on a CARD left its preset reading as unchanged, and
+  // its picture as it was (its revision is its knobs' values), until the next rack read.
+  if (answer.panel !== null) landOnCard(device, answer.panel);
+}
+
+/**
+ * The rack's card for `device` given what `panel` says: the preset mark it wears and the value
+ * each of its knobs reads; the same rack when nothing changed.
+ *
+ * ⛔ **The knobs' values too** (found by the release pass of 2026-11-17, the effect-picture probe):
+ * a card's picture is asked again when its revision moves, and with its panel closed that
+ * revision is its knobs' values; a knob turned on the card reached the engine, which answered
+ * another curve, and the card went on drawing the old one.
+ */
+function landOnCard(device: string, panel: DevicePanelView): void {
+  const { view } = useRack.getState();
+  const at = view.cards.findIndex((card) => card.id === device);
+  const card = view.cards[at];
+  if (card === undefined) return;
+  const worn = panel.preset;
+  // ⚠ A device that wears no factory preset keeps the name its card has (an instrument's
+  // variant, a hosted plugin's own program): only the factory's mark is this answer's to say.
+  const name = worn?.name ?? card.presetName;
+  const edited = worn?.edited === true;
+  // ⚠ By id: the panel lists every control, the card a few of them.
+  const now = new Map(panel.params.map((param) => [param.id, param]));
+  let moved = false;
+  const knobs = card.knobs.map((knob) => {
+    const read = now.get(knob.param.id);
+    if (read === undefined || read.value === knob.param.value) return knob;
+    moved = true;
+    return { ...knob, param: read };
+  });
+  if (!moved && name === card.presetName && edited === (card.presetEdited === true)) return;
+  const { presetEdited: _was, ...rest } = card;
+  const cards = [...view.cards];
+  cards[at] = {
+    ...rest,
+    knobs: moved ? knobs : card.knobs,
+    presetName: name,
+    ...(edited ? { presetEdited: true } : {}),
+  };
+  useRack.setState({ view: { ...view, cards } });
 }
 
 /**
@@ -713,5 +845,7 @@ export function resetPluginsForTest(): void {
     collapsed: false,
     refusal: undefined,
     picked: undefined,
+    selected: [],
+    anchor: null,
   });
 }

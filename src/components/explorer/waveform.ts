@@ -11,6 +11,8 @@
  * directly — and a component file that also exports helpers costs Fast Refresh.
  */
 
+import { waveLayers, type WaveLayers } from '../../plot-kit/core/plot';
+
 /** The drawing box the peaks are mapped into. Unitless — the SVG scales. */
 export const VIEW_W = 800;
 export const VIEW_H = 100;
@@ -46,4 +48,32 @@ export function outlineOf(low: readonly number[], high: readonly number[]): stri
     bottoms.push(`${x(index).toFixed(2)},${y(low[index] ?? 0).toFixed(2)}`);
   }
   return `M${tops.join('L')}L${bottoms.join('L')}Z`;
+}
+
+/**
+ * ⛔ **The peaks in depth** (TASK-679I; the owner, 2026-11-16: *"the waveforms need to look
+ * ultra-realistic too though not just filled in lines"*): the fleet's pen, `waveLayers`, in the
+ * same box `outlineOf` draws in. The band between each column's extremes, the loudness inside
+ * it (`rms`, where the engine measured it), and the band's two edges as lines.
+ *
+ * ⚠ No layers for fewer than two columns, which the pen cannot draw a band through: the strip
+ * then draws the outline, as it did.
+ */
+export function waveOf(
+  low: readonly number[],
+  high: readonly number[],
+  rms?: readonly number[],
+): WaveLayers {
+  const columns = Math.min(low.length, high.length);
+  return waveLayers(
+    high.slice(0, columns),
+    low.slice(0, columns),
+    0,
+    VIEW_W,
+    VIEW_H / 2,
+    AMPLITUDE,
+    {
+      body: rms !== undefined && rms.length === columns ? rms : null,
+    },
+  );
 }

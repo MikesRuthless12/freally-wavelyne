@@ -44,20 +44,50 @@
 //! spinning threads took the cores — and the hyperthread siblings — the lanes
 //! needed, and the block got slower than at three.
 //!
-//! ## ⚠ Priority
+//! ## ⛔⛔ And why it does NOT spin for a block it cannot reach (TASK-679D)
 //!
-//! **Workers run at the operating system's default priority.** The standard
-//! library has no way to raise it, and every way there is crosses a C ABI: a
-//! worker joining MMCSS's *Pro Audio* class as `crate::wasapi`'s render thread
-//! does, a time-constraint policy on macOS, rtkit on Linux. That is a new use
-//! of the workspace's `unsafe` registry, so it is the owner's decision, made on
-//! `tests/the_busiest_project.rs`' numbers. ⚠ Until then a worker on a busy
-//! machine can be descheduled while it holds a lane; the audio thread then
-//! waits for that one lane (see `graph::drive`) and the block is late, never
-//! short.
+//! ▶ **Measured on the release build, 2026-11-16**: eight tracks, the
+//! transport stopped, on a device whose period is 10 ms (WASAPI's shared
+//! mode). Every worker spun its 3 ms after each block and then parked, 7 ms
+//! before the next: no spin ever reached a block, and the seven of them cost
+//! 246 % of a core for it, stopped, and 280 % playing — where the audio
+//! thread's own blocks took 15 % of their time.
+//!
+//! So a worker tells the wait inside a block from the rest between two (the
+//! caller's claim, [`Shared::claimed`]). Inside a block it spins, as ever: the
+//! next wave is microseconds away. Between blocks it spins only while that
+//! pays: the first spin that runs out with nothing is the last, and from then
+//! on it parks at once — until a rest ends inside the spin again (a smaller
+//! buffer chosen, an export rendering back to back), when it spins as before.
+//! ⚠ Nothing is lost by it: a spin that could not reach the next block left
+//! the worker parked when the block came, exactly as parking at once does.
+//! Counted by [`RenderPool::idle_spins`], and held by
+//! `tests/tracks_render_across_cores.rs`.
+//!
+//! ▶ **And the same build, playing, still cost the app 107 % of a core**:
+//! every lane went out in the block's one wave, each worker rendered its own
+//! in a fraction of the block — and then looked for another until the slowest
+//! lane came home, on eight threads. So the dispatcher says how many lanes a
+//! block still holds back ([`RenderPool::expect`], TASK-424's waves): while
+//! any is, a worker with nothing to take spins for it; with none, the block
+//! has nothing more for it and its rest begins there. Counted by
+//! [`RenderPool::block_looks`].
+//!
+//! ## ⛔ Priority
+//!
+//! **On Windows every worker is in the *Pro Audio* class** (TASK-679D; the
+//! owner's decision of 2026-11-16, made with the release build's baseline in
+//! hand): `crate::priority::ProAudio`, the guard the stream's own render
+//! thread holds too. The standard library has no way to raise a thread's
+//! priority, and every way there is crosses a C ABI, so that module is a site
+//! of the workspace's `unsafe` registry. ⚠ macOS (a time-constraint policy)
+//! and Linux (rtkit) are each a site of their own, not yet taken: there a
+//! worker still runs at the default priority, and on a busy machine it can be
+//! descheduled while it holds a lane; the audio thread then waits for that one
+//! lane (see `graph::drive`) and the block is late, never short.
 
 use std::panic::AssertUnwindSafe;
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, OnceLock};
 use std::thread::{JoinHandle, Thread};
 use std::time::{Duration, Instant};
@@ -146,6 +176,24 @@ struct Shared {
     threads: OnceLock<Box<[Thread]>>,
     /// How many lanes a worker (rather than the calling thread) rendered.
     on_workers: AtomicU64,
+    /// ⛔ TASK-679D: whether a block is being dispatched right now — the
+    /// caller's claim, which a worker reads to tell a wait inside a block (its
+    /// next wave is microseconds away) from the rest between two blocks.
+    claimed: AtomicBool,
+    /// ⛔ TASK-679D: how many lanes the block being dispatched still holds
+    /// back for a later wave — see [`RenderPool::expect`].
+    waiting: AtomicUsize,
+    /// ⛔ TASK-679D: how many times a worker spun its whole spin between two
+    /// blocks and no lane came — see [`RenderPool::idle_spins`].
+    idle_spins: AtomicU64,
+    /// ⛔ TASK-679D: how long workers have looked for a lane inside a block —
+    /// see [`RenderPool::block_looks`].
+    block_looks: AtomicU64,
+    /// ⛔ TASK-679D: how many workers the system took into its audio class —
+    /// see [`RenderPool::workers_in_class`].
+    in_class: AtomicU64,
+    /// How many workers have started: each has asked for the class by then.
+    started: AtomicU64,
     spin: Duration,
     hooks: PoolHooks,
 }
@@ -180,8 +228,6 @@ pub struct RenderPool {
     engage: AtomicU64,
     /// How many blocks the gate kept on the calling thread.
     here: AtomicU64,
-    /// Whether a block is being dispatched right now.
-    claimed: AtomicBool,
     /// How many waits ran past their spin.
     late: AtomicU64,
 }
@@ -228,6 +274,12 @@ impl RenderPool {
             stop: AtomicBool::new(false),
             threads: OnceLock::new(),
             on_workers: AtomicU64::new(0),
+            claimed: AtomicBool::new(false),
+            waiting: AtomicUsize::new(0),
+            idle_spins: AtomicU64::new(0),
+            block_looks: AtomicU64::new(0),
+            in_class: AtomicU64::new(0),
+            started: AtomicU64::new(0),
             spin: options.spin,
             hooks: options.hooks,
         });
@@ -256,7 +308,6 @@ impl RenderPool {
             handles,
             engage: AtomicU64::new(options.engage.max(0.0).to_bits()),
             here: AtomicU64::new(0),
-            claimed: AtomicBool::new(false),
             late: AtomicU64::new(0),
         }
     }
@@ -306,14 +357,69 @@ impl RenderPool {
     /// ⚠ This block is ours to dispatch — or `false`, and the caller renders
     /// its lanes itself.
     pub(crate) fn claim(&self) -> bool {
-        self.claimed
+        self.shared
+            .claimed
             .compare_exchange(false, true, Ordering::Acquire, Ordering::Relaxed)
             .is_ok()
     }
 
     /// The block is dispatched and every lane is home.
     pub(crate) fn release(&self) {
-        self.claimed.store(false, Ordering::Release);
+        self.shared.waiting.store(0, Ordering::Release);
+        self.shared.claimed.store(false, Ordering::Release);
+    }
+
+    /// ⛔⛔ TASK-679D: **how many lanes this block still holds back** — the ones
+    /// that wait for another lane's sound (TASK-424's waves) and go out as it
+    /// comes home. Said by the dispatcher BEFORE its first lane goes out, so no
+    /// worker can finish one and not know. ⚠ While any is held back a worker
+    /// with nothing to take spins for it, as ever; with none, its block has
+    /// nothing more for it — see [`work`].
+    pub(crate) fn expect(&self, waiting: usize) {
+        self.shared.waiting.store(waiting, Ordering::Release);
+    }
+
+    /// One of the lanes held back has gone out, or stays to render on the
+    /// calling thread.
+    pub(crate) fn expect_one_fewer(&self) {
+        let _ = self
+            .shared
+            .waiting
+            .fetch_update(Ordering::Release, Ordering::Acquire, |waiting| {
+                Some(waiting.saturating_sub(1))
+            });
+    }
+
+    /// ⛔ **How long workers have looked for a lane while a block was being
+    /// dispatched**, ever, in sixty-fours of looks — TASK-679D. ⚠ For a gate: a
+    /// block with a lane still held back is looked through (its next wave is
+    /// microseconds away); one with nothing more to send is not, where the
+    /// blocks come further apart than the spin.
+    #[must_use]
+    pub fn block_looks(&self) -> u64 {
+        self.shared.block_looks.load(Ordering::Relaxed)
+    }
+
+    /// ⛔ **How many times a worker spun its whole spin between two blocks and
+    /// no lane came**, ever — TASK-679D. A spin is paid for a block that
+    /// arrives inside it; one that ends with nothing was a core kept busy for
+    /// nothing. ⚠ For a gate: with blocks further apart than the spin, a
+    /// worker learns it after one and parks at once from then on.
+    #[must_use]
+    pub fn idle_spins(&self) -> u64 {
+        self.shared.idle_spins.load(Ordering::Relaxed)
+    }
+
+    /// ⛔ **How many workers the system took into its audio scheduling class**
+    /// (`crate::priority`: Windows' *Pro Audio*), once every worker has
+    /// started — or `None` while one has not yet. ⚠ For a gate: on Windows it
+    /// is every worker; where there is no door yet, none.
+    #[must_use]
+    pub fn workers_in_class(&self) -> Option<usize> {
+        let started = self.shared.started.load(Ordering::Acquire);
+        #[allow(clippy::cast_possible_truncation)]
+        (started as usize >= self.handles.len())
+            .then(|| self.shared.in_class.load(Ordering::Acquire) as usize)
     }
 
     /// ⚠ A lane onto the queue, or back to the caller when it is full.
@@ -363,7 +469,7 @@ impl Drop for RenderPool {
 }
 
 /// ⛔⛔ **ONE WORKER** — take a lane, render it, send it back; spin for the
-/// next, and park when none comes.
+/// next while a spin can reach it, and park when none comes.
 ///
 /// ⚠ Its kit and scratch are its own, allocated here before the first lane
 /// and sized for the largest block a plan renders, so no lane can ask it to
@@ -378,15 +484,33 @@ fn work(at: usize, jobs: &Receiver<Box<Lane>>, done: &Sender<Box<Lane>>, shared:
     for sample in scratch.iter_mut().step_by(1_024) {
         *sample = std::hint::black_box(0.0);
     }
+    // ⛔⛔ TASK-679D: **in the system's audio class for as long as it lives**
+    // (the owner, 2026-11-16: *"Yes, Pro Audio class"*) — so a parked worker is
+    // woken on time, which is what lets it park instead of spinning. ⚠ A
+    // system that refuses leaves it at its normal priority, as it always was.
+    let class = crate::priority::ProAudio::join();
+    if class.joined() {
+        shared.in_class.fetch_add(1, Ordering::AcqRel);
+    }
+    shared.started.fetch_add(1, Ordering::AcqRel);
     // ⛔ The float mode of whichever thread sent the lane — see `Lane::flush`.
     let mut flushing: Option<crate::denormal::Guard> = None;
     // ⚠ When the queue was last found empty, and how many looks since.
     let mut idle: Option<Instant> = None;
     let mut looks = 0_u32;
+    // ⛔ TASK-679D: when this worker last began to rest between two blocks, and
+    // whether its spin reached the next block the last time — see the empty
+    // queue's branch below.
+    let mut resting: Option<Instant> = None;
+    let mut reaches = true;
     loop {
         match jobs.try_recv() {
             Ok(mut lane) => {
                 idle = None;
+                // ⛔ The rest is over: was it short enough to have spun through?
+                if let Some(since) = resting.take() {
+                    reaches = since.elapsed() <= shared.spin;
+                }
                 // ⛔ The wake tree: while work is left, two more.
                 if !jobs.is_empty() {
                     shared.wake_pair(2 * at + 2);
@@ -414,15 +538,52 @@ fn work(at: usize, jobs: &Receiver<Box<Lane>>, done: &Sender<Box<Lane>>, shared:
                 if shared.stop.load(Ordering::Acquire) {
                     break;
                 }
-                // ⛔ Spin for the next block's lanes — see the module header —
-                // reading the clock once in `LOOKS`.
+                // ⛔⛔ TASK-679D: **between two blocks, a spin is only worth
+                // what it reaches.** While a block still holds a lane back its
+                // next wave is microseconds away, and that is spun for as ever.
+                // ⛔ **A block with nothing more to send has nothing more for
+                // this worker**, so its rest begins there, not when the slowest
+                // lane comes home. A rest is spun through only if the last one
+                // ended inside the spin; where the blocks come further apart
+                // than that (a device whose period is 10 ms), the worker parks
+                // at once and the next block's wake finds it exactly where the
+                // spin would have left it — parked — without the core kept busy
+                // on the way.
+                let more_to_come = shared.claimed.load(Ordering::Acquire)
+                    && shared.waiting.load(Ordering::Acquire) > 0;
+                if more_to_come {
+                    // ⚠ A wave on its way: whatever rest came before is over.
+                    resting = None;
+                } else {
+                    resting.get_or_insert_with(Instant::now);
+                    if !reaches {
+                        // ⚠ Also a worker woken with nothing left to take (the
+                        // others were quicker): parked again, its rest still
+                        // running.
+                        idle = None;
+                        std::thread::park();
+                        continue;
+                    }
+                }
+                // ⛔ Spin for the next lanes — see the module header — reading
+                // the clock once in `LOOKS`.
                 let since = *idle.get_or_insert_with(Instant::now);
                 looks = looks.wrapping_add(1);
-                if !looks.is_multiple_of(LOOKS) || since.elapsed() < shared.spin {
+                let clock = looks.is_multiple_of(LOOKS);
+                if clock && shared.claimed.load(Ordering::Relaxed) {
+                    shared.block_looks.fetch_add(1, Ordering::Relaxed);
+                }
+                if !clock || since.elapsed() < shared.spin {
                     core::hint::spin_loop();
                     continue;
                 }
                 idle = None;
+                if resting.is_some() {
+                    // ⛔ The whole spin, and nothing came: the next block is
+                    // further off than a spin reaches. Counted, and learned.
+                    shared.idle_spins.fetch_add(1, Ordering::Relaxed);
+                    reaches = false;
+                }
                 std::thread::park();
             }
             Err(TryRecvError::Disconnected) => break,

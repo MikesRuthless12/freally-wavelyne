@@ -20,7 +20,8 @@
 
 import type { DevicePanelView } from '../../bindings/DevicePanelView';
 import { callBackendResult } from '../../lib/backend';
-import { useRack } from '../../state/plugins';
+import { closeDevicePanel, refreshRack, useRack } from '../../state/plugins';
+import { useMixer } from '../../state/seam';
 
 /**
  * ⛔ **Which re-read is the newest**, so two in flight cannot land in the wrong
@@ -55,8 +56,53 @@ export function whenOpenPanelFollows(follow: () => Promise<void>): () => void {
 }
 
 /**
+ * ⛔⛔ **THE RACK FOLLOWS THE PROJECT, AND THE OPEN PANEL FOLLOWS THE RACK** — the M12–M14
+ * release-window probe (2026-11-14): `device_panel` refused 34 times in one run, *"that track is
+ * not in this project"*.
+ *
+ * ▶ A track taken away while its device's panel was open — by a peer, an undo of its add, a redo
+ * of its remove, an open of another project, the probe's own `mixer_remove_track` — moved the
+ * project under the window, and the follow re-read the open panel AT ONCE: for a track the project
+ * no longer had. The refusal closed the panel, but only after the call had failed, and every
+ * failed call is a failure. An undo of a device's add was the same shape a level down: the panel
+ * asked about a device that was gone, and stayed open over nothing.
+ *
+ * ⛔ **So the rack is read first** — `device_rack` answers for any track, a gone one with an empty
+ * rack (`track: null`), and never refuses — and the panel, with every face under it
+ * ([[whenOpenPanelFollows]]), is asked about only when its device is on the rack that came back.
+ * Otherwise the panel closes without a word to the backend, and its faces unmount with it: their
+ * reads stop and the live face leaves the window's watch (`state/faces.ts`).
+ *
+ * ⚠ The rack read is the one `state/windows.ts`'s snapshot path always made beside the panel's;
+ * the other doors (an undo, a redo, a peer's operation, an open) now make it too, which they did
+ * not — so a card for a device an undo took back no longer waits for the next snapshot, holding an
+ * id every press on it would have had refused. ⚠ The rack read is the SELECTION's, as the rack's
+ * own is: a panel belongs to the selected track's rack, and changing track closes it
+ * (`DeviceRack`).
+ *
+ * ⚠ What is left: a device taken away between the rack's answer and the panel's — two edits a
+ * round trip apart. The panel's own read closes on that refusal, as before. ⚠ Never rejects.
+ */
+export async function followRackAndPanel(): Promise<void> {
+  const view = await refreshRack(useMixer.getState().selected);
+  // ⚠ Nothing answered (no engine, or the read failed): nothing is known, so nothing is asked.
+  if (view === undefined) return;
+  const { panelFor } = useRack.getState();
+  if (panelFor === undefined) return;
+  if (view.track === null || !view.cards.some((card) => card.id === panelFor)) {
+    closeDevicePanel();
+    return;
+  }
+  await refreshOpenDevicePanel();
+}
+
+/**
  * Re-reads the device panel that is open, if one is — and whatever under it
  * follows it ([[whenOpenPanelFollows]]). ⚠ Never rejects.
+ *
+ * ⚠ For a door that knows its device is still there — a face's own edit
+ * (`LowEndFaces`). A door that moved the project under the window goes through
+ * [[followRackAndPanel]], which asks the rack first.
  */
 export async function refreshOpenDevicePanel(): Promise<void> {
   const { panelFor, view } = useRack.getState();

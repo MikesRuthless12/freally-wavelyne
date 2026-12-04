@@ -1,0 +1,113 @@
+/*
+ * ⛔⛔ **AN OLDER FACE OF ITS OWN, IN THE LOOK'S FRAME** — TASK-679C (`OwnFrame.tsx`). The
+ * twenty-six stock devices that drew a face before the look keep their editors, live strips,
+ * bands and stacks; what changes is what holds them: the panel's body on the look's chassis,
+ * the look's display over them, every control a cell of the look's grid (`Cell.tsx`).
+ *
+ * ⛔ **No family's class is named here.** Each family of faces keeps its own stylesheet, and a
+ * class is styled in one stylesheet only (`flagship.css.test.ts` holds that for Phase M13's
+ * six). The frame knows a face by what is in it — the look's cells, the kit's groups and
+ * fields, a tab panel — never by whose it is, so a face written tomorrow is held the same way.
+ * Everything is under `.wavelyne-look-face[data-own='true']`: a face drawn outside the frame
+ * (a test that mounts it alone) is as it was.
+ *
+ * ⚠ Tokens only, logical properties, both themes; no cursor is set here, and no toggle's four
+ * looks are touched.
+ */
+
+/* ── The face in the frame: the frame's padding and gaps hold it ─────────── */
+
+/* ⚠ A face stood under its panel, ruled off from it and padded on its own. In the frame it is
+   the one thing that is not the look's screen. */
+.wavelyne-look-face[data-own='true'] > :not(.wavelyne-look-screen) {
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+}
+
+/* ── A row of cells: every name on one line, every control under it ──────── */
+
+/* ⛔ The look's rule (`look.css`): a name row of one height across a row of cells, so every
+   control below it sits on one line. The older rows stood their controls on their feet, which
+   let a two-line name push its knob down beside its neighbours. A row is whatever holds cells. */
+.wavelyne-look-face[data-own='true'] :has(> .wavelyne-look-cell) {
+  align-items: flex-start;
+}
+
+/* ⚠ A row with no knob in it (a face's head: its modes and switches) has no window to line up,
+   so its controls stand on one floor and each name sits right over its own, however long. */
+.wavelyne-look-face[data-own='true']
+  :has(> .wavelyne-look-cell):not(:has(> .wavelyne-look-cell[data-kind='knob'])) {
+  align-items: flex-end;
+}
+
+.wavelyne-look-face[data-own='true']
+  :has(> .wavelyne-look-cell):not(:has(> .wavelyne-look-cell[data-kind='knob']))
+  > .wavelyne-look-cell
+  .wavelyne-look-label {
+  min-block-size: 0;
+}
+
+/* ⛔ The main row: the face's large knobs, spread across it as a look face's are. */
+.wavelyne-look-face[data-own='true'] :has(> .wavelyne-look-cell[data-size='main']) {
+  justify-content: space-evenly;
+  gap: var(--space-3) var(--space-4);
+}
+
+.wavelyne-look-face[data-own='true'] .wavelyne-look-cell[data-size='main'] .wavelyne-look-label {
+  min-block-size: 28px;
+}
+
+/* ── A control the face draws itself, beside the cells ───────────────────── */
+
+/* ⛔ Its engraved name reads as a cell's name does: the control type, Title Case, in the name
+   row's height, so a hardware key or a typed number lines up with the knobs beside it. */
+.wavelyne-look-face[data-own='true'] .wavelyne-kit-field > .wavelyne-kit-eng {
+  display: flex;
+  align-items: flex-end;
+  box-sizing: border-box;
+  min-block-size: 30px;
+  color: var(--color-text-2);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.25;
+  text-transform: none;
+}
+
+/* ⚠ And in a row with no knob, right over its control, as the cells' names are there. */
+.wavelyne-look-face[data-own='true']
+  :has(> .wavelyne-look-cell):not(:has(> .wavelyne-look-cell[data-kind='knob']))
+  > .wavelyne-kit-field
+  > .wavelyne-kit-eng {
+  min-block-size: 0;
+}
+
+/* ── A labelled group of cells: its title above them ─────────────────────── */
+
+/* ⛔ The kit's group stands its engraved label BESIDE its controls, which reads well beside a
+   row of icon keys and badly beside cells three times as tall (the label floated half way up
+   the knobs, and took the row's width from them). A group that holds cells wears its label as
+   a look face's cluster wears its title: above, on its own line. ⚠ A toolbar's group (keys
+   only, no cell) is as it was. */
+.wavelyne-look-face[data-own='true'] .wavelyne-kit-group:has(.wavelyne-look-cell) {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+/* ── The detail behind a tab rail: one sunk panel, as a look face's section ─ */
+
+/* ⚠ The outermost only: a rail inside a rail (a band's own tabs) is split by its rail, never
+   boxed a second time (MASTER § 5: never a box in a box). */
+.wavelyne-look-face[data-own='true'] [role='tabpanel']:not([role='tabpanel'] [role='tabpanel']) {
+  padding: var(--space-2) var(--space-3);
+  border-radius: 7px;
+  background: var(--kit-chassis-2);
+  box-shadow: inset 0 1px 0 var(--kit-lit-edge);
+}

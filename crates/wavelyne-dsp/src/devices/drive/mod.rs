@@ -27,12 +27,13 @@
 
 mod clipper;
 mod drive_device;
+pub(crate) mod kernels;
 mod tube_saturator;
 mod wavefolder;
 
-pub(crate) use clipper::Clipper;
+pub(crate) use clipper::{strip_voicing as clipper_strip_voicing, Clipper};
 pub(crate) use drive_device::Drive;
-pub(crate) use tube_saturator::TubeSaturator;
+pub(crate) use tube_saturator::{strip_voicing as tube_strip_voicing, TubeSaturator};
 pub(crate) use wavefolder::Wavefolder;
 
 use crate::devices::DryPath;
@@ -70,15 +71,18 @@ fn sag_pole(seconds: f64, sample_rate: f64, choice: usize) -> f64 {
 /// turns the oversampling knob would be an allocation on the audio thread, and
 /// the knob is exactly the kind of thing somebody turns while the transport is
 /// rolling. Preparing all of them costs a few kilobytes once.
+///
+/// ⚠ `pub(crate)` since TASK-622: `Wavelyne Compressor`'s oversampled gain stage takes the
+/// same bank rather than a second one.
 #[derive(Clone, Debug, Default)]
-struct OversamplerBank {
+pub(crate) struct OversamplerBank {
     /// One per offered factor.
     banks: Vec<Oversampler>,
 }
 
 impl OversamplerBank {
     /// Build one oversampler per factor in `factors`, sized for `max_block`.
-    fn prepare(&mut self, factors: &[usize], max_block: usize) {
+    pub(crate) fn prepare(&mut self, factors: &[usize], max_block: usize) {
         self.banks = factors
             .iter()
             .map(|factor| Oversampler::new(*factor, max_block))
@@ -86,14 +90,14 @@ impl OversamplerBank {
     }
 
     /// Empty every stage of every one.
-    fn reset(&mut self) {
+    pub(crate) fn reset(&mut self) {
         for bank in &mut self.banks {
             bank.reset();
         }
     }
 
     /// The latency of the one at `choice`, in samples at the base rate.
-    fn latency(&self, choice: usize) -> f64 {
+    pub(crate) fn latency(&self, choice: usize) -> f64 {
         self.banks
             .get(choice)
             .map_or(0.0, Oversampler::latency_samples)
@@ -103,7 +107,12 @@ impl OversamplerBank {
     ///
     /// ⚠ A choice the bank does not have runs the kernel unoversampled rather
     /// than doing nothing, because doing nothing is a device that went silent.
-    fn run<F: FnMut(&mut [f64])>(&mut self, choice: usize, block: &mut [f64], mut kernel: F) {
+    pub(crate) fn run<F: FnMut(&mut [f64])>(
+        &mut self,
+        choice: usize,
+        block: &mut [f64],
+        mut kernel: F,
+    ) {
         if let Some(bank) = self.banks.get_mut(choice) {
             if bank.run(block, &mut kernel).is_ok() {
                 return;
@@ -228,9 +237,34 @@ mod tests {
                 "delta",
                 "mix",
                 "output",
+                "mode",
+                "knee_width",
+                "curve",
+                "internal_headroom",
+                "bands",
+                "squash",
+                "grit",
+                "release",
+                "high_cut",
+                "channel_link",
             ],
         );
         assert_eq!(clipper::OUTPUT, 7);
+        assert_eq!(clipper::MODE, 8);
+        assert_eq!(clipper::CHANNEL_LINK, 17);
+        assert_eq!(
+            [
+                clipper::KNEE_WIDTH,
+                clipper::CURVE,
+                clipper::INTERNAL_HEADROOM,
+                clipper::BANDS,
+                clipper::SQUASH,
+                clipper::GRIT,
+                clipper::RELEASE,
+                clipper::HIGH_CUT,
+            ],
+            [9, 10, 11, 12, 13, 14, 15, 16]
+        );
         check(
             "tube_saturator",
             &[
@@ -241,9 +275,18 @@ mod tests {
                 "oversample",
                 "mix",
                 "output",
+                "stages",
+                "second_stage",
+                "input_type",
+                "circuit_noise",
+                "bass",
+                "treble",
+                "auto_gain",
             ],
         );
         assert_eq!(tube_saturator::OUTPUT, 6);
+        assert_eq!(tube_saturator::TREBLE, 12);
+        assert_eq!(tube_saturator::AUTO_GAIN, 13);
         check(
             "drive",
             &[
@@ -257,9 +300,16 @@ mod tests {
                 "oversample",
                 "mix",
                 "output",
+                "circuit",
+                "boost",
+                "low_bump",
+                "high_cut",
+                "steep",
+                "auto_gain",
             ],
         );
         assert_eq!(drive_device::OUTPUT, 9);
+        assert_eq!(drive_device::AUTO_GAIN, 15);
         check(
             "wavefolder",
             &[

@@ -399,6 +399,14 @@
   box-shadow: var(--chassis-shadow);
 }
 
+/* ⛔⛔ TASK-866: **the simple view's strip is narrower** (the owner, 2026-11-14:
+ * *"just faders and regular meters"*). Its three keys, solo, mute and arm, sit
+ * in one row with nothing to spare: 3 × `--strip-key-size` and two gaps inside
+ * the padding and the border (`strip.fits.test.ts` does the sum). */
+.wavelyne-mixer[data-view='simple'] .wavelyne-strip {
+  width: 104px;
+}
+
 /* ⛔ **Dimmed, not hidden, and not by `mute`.** The engine works out whether a
  * channel can actually be heard — solo, a muted group, a soloed descendant —
  * and this draws that answer. A strip nobody can hear must still be visible and
@@ -545,6 +553,183 @@
   gap: var(--space-1);
   padding-top: var(--space-1);
   border-top: 1px solid var(--chassis-edge);
+}
+
+/* ⛔⛔ TASK-868: the master's Headphones key — the key, the name of what is
+ * chosen under it (a press opens the dialog), and, while it is on, the badge
+ * that says the correction is on what is heard only. */
+.wavelyne-strip-headphones {
+  display: flex;
+  align-self: stretch;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.wavelyne-strip-headphones-name {
+  max-inline-size: 100%;
+  overflow: hidden;
+  padding: 0 var(--space-1);
+  border: 0;
+  background: none;
+  color: var(--color-text-2);
+  font-size: var(--text-micro);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wavelyne-strip-headphones-name:hover:not(:disabled),
+.wavelyne-strip-headphones-name:focus-visible {
+  color: var(--color-text);
+}
+
+/* ⚠ Words, never colour alone: a lit key and a sentence. */
+.wavelyne-strip-headphones-badge {
+  padding: 0 var(--space-1);
+  border: 1px solid var(--color-primary-ink);
+  border-radius: var(--radius-control);
+  color: var(--color-primary-ink);
+  font-size: var(--text-micro);
+  line-height: 1.4;
+  text-align: center;
+}
+
+/* ⛔ TASK-869: the master's effects key, under the Headphones key. */
+.wavelyne-strip-effects {
+  display: flex;
+  align-self: stretch;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* ⚠ Words, never colour alone: held off is the mix, and an export hears it. */
+.wavelyne-strip-effects-badge {
+  padding: 0 var(--space-1);
+  border: 1px solid var(--color-text-2);
+  border-radius: var(--radius-control);
+  color: var(--color-text);
+  font-size: var(--text-micro);
+  line-height: 1.4;
+  text-align: center;
+}
+
+/* The master's Granular while its effects are held off: at rest, and it still turns. */
+.wavelyne-strip[data-effects='off'] .wavelyne-strip-fx {
+  opacity: 0.45;
+}
+
+/* Its dialog: the models on one side, what is playing and the choices beside. */
+.wavelyne-headphones-dialog {
+  width: min(760px, 100%);
+  height: min(560px, 100%);
+}
+
+.wavelyne-headphones-body {
+  display: grid;
+  min-height: 0;
+  flex: 1;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: var(--space-4);
+  padding: var(--space-4);
+}
+
+.wavelyne-headphones-pick,
+.wavelyne-headphones-side {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.wavelyne-headphones-side {
+  overflow-y: auto;
+}
+
+.wavelyne-headphones-search {
+  min-height: var(--hit-target-min);
+  padding-inline: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--well-bg);
+  box-shadow: var(--well-shadow);
+  color: var(--color-text);
+}
+
+.wavelyne-headphones-models {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--well-bg);
+}
+
+.wavelyne-headphones-model {
+  padding: var(--space-1) var(--space-2);
+  color: var(--color-text-2);
+}
+
+.wavelyne-headphones-model:hover:not(:disabled) {
+  color: var(--color-text);
+}
+
+/* ⛔ The toggles' rule: the chosen row is Freally green, pointer or not. */
+.wavelyne-headphones-model[aria-selected='true'],
+.wavelyne-headphones-model[aria-selected='true']:hover:not(:disabled) {
+  color: var(--color-primary-ink);
+  box-shadow: inset 2px 0 0 var(--color-primary);
+}
+
+.wavelyne-headphones-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.wavelyne-headphones-consent {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
+.wavelyne-headphones-consent p,
+.wavelyne-headphones-quiet,
+.wavelyne-headphones-problem,
+.wavelyne-headphones-playing {
+  margin: 0;
+}
+
+.wavelyne-headphones-quiet {
+  color: var(--color-text-2);
+  font-size: var(--text-micro);
+}
+
+.wavelyne-headphones-problem:not(:empty) {
+  color: var(--color-error);
+}
+
+/* ⛔ TASK-867: the compressor's Source picker sits as the strip's other pickers
+ * do (Heat's character, the input): in the middle, as wide as its own list.
+ * The block stretches what it holds, so without this it was as wide as the
+ * strip (`strip.fits.test.ts`). */
+.wavelyne-strip-comp > .wavelyne-strip-input {
+  align-self: center;
+}
+
+/* ⛔ TASK-867: Tame, under the compressor — a stage of its own, so a row of
+ * its own with the same rule above it, its one knob in the middle. */
+.wavelyne-strip-tame {
+  padding-top: var(--space-1);
+  border-top: 1px solid var(--chassis-edge);
+}
+
+.wavelyne-strip-tame > * {
+  grid-column: 1 / -1;
 }
 
 .wavelyne-strip-comp-head {
@@ -751,6 +936,8 @@
  * 30 px flush cap that sinks when pressed (the kit's cap, drawn by the
  * transport's own class because Record is red). */
 .wavelyne-transport-button {
+  /* ⚠ TASK-902: the LED pip on Play and Stop is placed against its own key. */
+  position: relative;
   display: inline-grid;
   place-items: center;
   box-sizing: border-box;
@@ -817,6 +1004,17 @@
     inset 0 1px 3px rgb(0 0 0 / 50%),
     0 1px 0 var(--kit-lit-edge);
   color: var(--color-primary-ink);
+}
+
+/* ⛔ TASK-902: **the LED pip on Play and Stop** — the kit's (`kit.css`), a hollow
+ * ring off and a lit green dot on, so the lit key is told by a shape as well as
+ * by its colour (the owner, 2026-11-16: *"a toggled look to them so you know
+ * what it's doing"*). ⚠ Drawn by the transport's own class, as the cap is; never
+ * on Record, whose dot is its own. */
+.wavelyne-transport-button:not([data-role='record'])[aria-pressed='true'] > .wavelyne-kit-pip {
+  border-color: var(--color-primary-ink);
+  background: var(--color-primary);
+  box-shadow: var(--kit-led-glow);
 }
 
 /* ⛔⛔ **PATTERN / SONG** — TASK-387C, FL Studio's switch; since TASK-437I a
@@ -894,6 +1092,15 @@
 .wavelyne-transport-button[data-role='record'][data-capturing='true'] .wavelyne-transport-dot {
   background: var(--color-bg);
   box-shadow: 0 0 0 2px rgb(0 0 0 / 25%);
+}
+
+/* ⛔ TASK-902: **counting in has its own look** — a thick red ring round the red
+ * dot. ▶ It was the filled key, the look of a take being written, so a count-in
+ * read as recording already under way. Idle is a thin ring, counting in a thick
+ * one, recording the filled key: three steps, told apart without a colour that
+ * is not Record's own and with nothing that moves. */
+.wavelyne-transport-button[data-role='record'][data-counting='true'] {
+  box-shadow: inset 0 0 0 3px var(--color-error);
 }
 
 /* ⛔ **The press, acknowledged.** Owner's requirement: the transport has to feel

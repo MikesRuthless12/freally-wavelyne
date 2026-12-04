@@ -32,7 +32,7 @@ import { LOAD_STEPS, StageView } from './StageView';
 /** The stage's door, watched: the module it hands over is a stage that keeps what it is told. */
 const door = vi.hoisted(() => ({ loadStage: vi.fn() }));
 vi.mock('./open', () => door);
-/** The app's commands (`note_play`, `keys_held`, `midi_input_wheels`), watched. */
+/** The app's commands (`note_play`, `live_keys`), watched. */
 const backend = vi.hoisted(() => ({
   callBackend: vi.fn((_command: string, _args?: Record<string, unknown>): Promise<unknown> =>
     Promise.resolve(undefined),
@@ -348,11 +348,7 @@ describe('⛔ live keys (TASK-381’s stage half)', () => {
     door.loadStage.mockResolvedValue(fakeModule());
     backend.callBackend.mockImplementation((command: string) =>
       Promise.resolve(
-        command === 'keys_held'
-          ? [60, 64]
-          : command === 'midi_input_wheels'
-            ? { bend: 2, modulation: 0.5, pressure: 0 }
-            : true,
+        command === 'live_keys' ? [[60, 64], { bend: 2, modulation: 0.5, pressure: 0 }] : true,
       ),
     );
     const { rerender } = render(<StageView live />);

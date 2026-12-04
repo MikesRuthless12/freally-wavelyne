@@ -41,7 +41,7 @@ pub mod wavetable;
 
 use crate::table::Wavetable;
 use crate::unison::Layout;
-use crate::warp::Warp;
+use crate::warp::{CurveTable, Warp};
 
 /// ⛔ The five kinds. ⚠ Order is `params::osc::KINDS`'.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -161,12 +161,44 @@ pub struct OscFrame<'a> {
     /// ⛔ Each slot's source signal for this segment, one value a sample; empty for a warp
     /// that takes none.
     pub sources: [&'a [f64]; 2],
+    /// ⛔ Each slot's drawn Curve Map (TASK-674), read by a slot whose warp is Curve Map
+    /// (`warp::amplitude_drawn`); `None` plays the fixed S-curve. The patch's drawings own it.
+    pub curves: [Option<&'a CurveTable>; 2],
     /// Where the copies sit.
     pub unison: &'a Layout,
     /// 1, 2 or 4: how many times oversampled to run.
     pub factor: usize,
     /// The table to read, for the wavetable kind; `None` reads silence.
     pub table: Option<&'a Wavetable>,
+    /// ⛔ **The kind's own controls** (TASK-664–666): its blocks' fields for this oscillator
+    /// (`crate::params::kinds::blocks_of`), this voice's values across the tick — the matrix
+    /// included — in that order. Empty for a kind with none. ⚠ A selector or switch holds still
+    /// across the tick; read it at `origin`.
+    pub controls: &'a [Ramp],
+    /// ⛔ Whether the voice's key is still down — false from its release on (a sustain loop
+    /// lets go there).
+    pub held: bool,
+    /// The song's tempo, in beats a minute — for a kind that locks to it.
+    pub tempo_bpm: f64,
+}
+
+impl OscFrame<'_> {
+    /// ⛔ The kind's control `at` (in [`Self::controls`]' order), `index` samples into the tick
+    /// — or `fallback` where the voice handed none (a frame built without them).
+    #[inline]
+    #[must_use]
+    pub fn control(&self, at: usize, index: usize, fallback: f64) -> f64 {
+        self.controls
+            .get(at)
+            .map_or(fallback, |ramp| ramp.at(index))
+    }
+
+    /// ⛔ The kind's control `at` as it stands at the segment's first sample.
+    #[inline]
+    #[must_use]
+    pub fn control_now(&self, at: usize, fallback: f64) -> f64 {
+        self.control(at, self.offset, fallback)
+    }
 }
 
 /// ⛔⛔ **One kind of oscillator, for every voice of one main oscillator.**

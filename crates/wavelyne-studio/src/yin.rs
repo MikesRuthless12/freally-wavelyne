@@ -28,9 +28,11 @@
 //! [`window_for`] a rate holds two and a half of the longest periods (2048 samples at 44.1 and
 //! 48 kHz); a shorter window narrows how low it looks.
 //!
-//! ⚠ **Offline.** It runs on a worker thread (a card's pitch line, a pitch move), never the audio
-//! thread. [`Yin::new`] allocates and [`Yin::detect`] then never does; [`track`] allocates its
-//! padded copy and its result. The same samples give the same bits every time.
+//! ⚠ **Offline, but for one door.** It runs on a worker thread (a card's pitch line, a pitch
+//! move) — and [`Yin::detect`] alone also on the audio thread, inside the pitch engine's live path
+//! ([`crate::pitch::live`], Wavelyne's TASK-650). [`Yin::new`] allocates and [`Yin::detect`] then
+//! never does (`tests/no_alloc.rs`); [`track`] allocates its padded copy and its result. The same
+//! samples give the same bits every time.
 
 use crate::util::held;
 
@@ -176,6 +178,48 @@ impl Yin {
         // ⚠ Every dip found was answered above, one lag past its minimum: a lag is taken as a dip
         // only up to the longest, and `top` is one past it.
         None
+    }
+
+    /// ⛔ **How periodic the frame is at its most periodic** — the smallest `d′` anywhere over
+    /// the lags looked between ([`Yin::with_range`]'s), and the pitch there in Hz; `None` for a
+    /// frame shorter than the window or quieter than −100 dBFS. Never allocates.
+    ///
+    /// ▶ Wavelyne's TASK-626 (the patents file's D4): `Wavelyne De-Esser` classes a stretch
+    /// as the voice **unvoiced** by this minimum standing high (noise repeats nowhere) and its
+    /// neighbours **voiced** by it falling low, where [`Yin::detect`] answers only whether the
+    /// first dip crossed [`THRESHOLD`]. ⚠ The whole curve, every lag: an unvoiced frame costs
+    /// what it always did in `detect`, a voiced one the lags past its dip as well.
+    pub fn lowest_dip(&mut self, frame: &[f32]) -> Option<(f32, f32)> {
+        if frame.len() < self.window || self.min_lag >= self.max_lag {
+            return None;
+        }
+        let frame = &frame[..self.window];
+        #[allow(clippy::cast_precision_loss)]
+        let mean_square = frame.iter().map(|x| x * x).sum::<f32>() / self.window as f32;
+        if !mean_square.is_finite() || mean_square < SILENCE {
+            return None;
+        }
+        let top = self.max_lag + 1;
+        let width = self.window - top;
+        let head = &frame[..width];
+        let mut running = 0.0f32;
+        let mut lowest = (f32::INFINITY, self.min_lag);
+        for lag in 1..=self.max_lag {
+            let d = difference(head, &frame[lag..lag + width]);
+            running += d;
+            #[allow(clippy::cast_precision_loss)]
+            let normalised = if running > 0.0 {
+                d * lag as f32 / running
+            } else {
+                1.0
+            };
+            if lag >= self.min_lag && normalised < lowest.0 {
+                lowest = (normalised, lag);
+            }
+        }
+        #[allow(clippy::cast_precision_loss)]
+        let hz = self.sample_rate / lowest.1 as f32;
+        Some((lowest.0, hz))
     }
 
     /// Step 4: the period (in samples, fractional) and `d′` at the parabola through the minimum.
@@ -437,6 +481,27 @@ mod tests {
             "{found} of {}",
             frames.len()
         );
+    }
+
+    #[test]
+    fn the_lowest_dip_tells_a_voice_from_noise() {
+        // ⛔ Wavelyne's TASK-626: a sung vowel repeats (its lowest `d′` near 0, at its pitch), a
+        // hiss repeats nowhere (its lowest well above the 0.3 the de-esser calls unvoiced), and
+        // silence answers nothing.
+        let mut yin = Yin::with_range(RATE, 2048, 70.0, 1000.0);
+        #[allow(clippy::cast_precision_loss)]
+        let vowel = tone(220.0, 8, |k| 1.0 / k as f32, 2048);
+        let (dip, hz) = yin.lowest_dip(&vowel).expect("a vowel has a dip");
+        assert!(dip < 0.1, "a vowel's lowest d′ was {dip}");
+        assert!((hz - 220.0).abs() < 220.0 * 0.03, "{hz} Hz");
+        let mut rng = Rng::new(0x51b1);
+        for frame in 0..10 {
+            let noise: Vec<f32> = (0..2048).map(|_| 0.5 * rng.next_bipolar()).collect();
+            let (dip, _) = yin.lowest_dip(&noise).expect("noise is not silence");
+            assert!(dip > 0.5, "noise frame {frame}: lowest d′ {dip}");
+        }
+        assert_eq!(yin.lowest_dip(&[0.0; 2048]), None);
+        assert_eq!(yin.lowest_dip(&vowel[..2047]), None);
     }
 
     #[test]

@@ -138,6 +138,10 @@ const GATED: &[&str] = &[
     // `bass` and `basses`, which `PATH_NAMES` did not have, so this gate never looked at either.
     "kick_bass_match",
     "kick_bass_audition",
+    // ⛔ **TASK-654's Wavelyne Shaper** (2026-11-14): a curve read off the explorer's previewed
+    // recording. Let in only through `Roots::knows`, as `grain_layers_take` lets a previewed file
+    // onto a layer, before `shaperview::from_recording` decodes it.
+    "shaper_curve_from_audio",
 ];
 
 /// What "acting on a path" looks like in this file.
@@ -222,6 +226,9 @@ const REACHES_THE_DISK: &[&str] = &[
     // kick and every bass on a pool, and `audition` decodes the pair it plays.
     "kickbass::rank_files(",
     "kickbass::audition(",
+    // ⛔ **TASK-654's Wavelyne Shaper reads behind one helper**: `from_recording` decodes the
+    // previewed file into a curve — written with the command, so it hides no read from this list.
+    "shaperview::from_recording(",
 ];
 
 /// Splits one source file into `(name, body)` for every `#[tauri::command]`

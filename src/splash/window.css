@@ -22,10 +22,10 @@
    * design system. The Rust side owns the schedule and passes the same numbers
    * to its own timer, so `splash.window.test.ts` checks the two agree. */
 
-  /* ⛔ **Two whole loops of the logo.** The GIF is 39 frames totalling 1.95 s
-   * and loops forever, so 3.9 s is two clean passes — inside the "3.5-4
-   * seconds" asked for, and never a cut in the middle of one. */
-  --play-duration: 3900ms;
+  /* ⛔ **The intro's own length** (2026-11-17): the lead-in, four bars of the
+   * hands' trap phrase at 140 BPM and the last chord's ring (`Splash.tsx`'s
+   * PLAY_MS, its scene's `duration`). */
+  --play-duration: 8409ms;
   --leave-duration: 420ms;
 }
 
@@ -38,16 +38,12 @@ body {
   height: 100%;
   background: transparent;
   overflow: hidden;
-  /* ⛔⛔ **The page TAKES the pointer** — `/code-review`, 2026-10-28. ▶ It had
-   * `pointer-events: none` here, and that left hit-testing over no element at
-   * all: the cursor came from the document's default, the system's arrow, with
-   * the kit mounted, and the kit heard no pointer to draw its ring at. ⚠ It
-   * never let a click through either. **The window takes every click**, whatever
-   * the page says: a click over the splash lands on its window and goes nowhere,
-   * never through to the desktop behind it. Passing clicks through would take
-   * `set_ignore_cursor_events(true)` in `open_splash` (`src-tauri/src/main.rs`),
-   * which is not called. ⚠ The logo alone takes none (below), and nothing here
-   * can be selected. `splash.cursor.test.ts` holds all three. */
+  /* ⛔⛔ **The window takes no mouse** — TASK-679P, the owner, 2026-11-22: every
+   * click and move goes through it to the window beneath, whose own pointer
+   * shows (`set_ignore_cursor_events(true)` in `open_splash`,
+   * `src-tauri/src/main.rs`), and no cursor kit is mounted here. So nothing on
+   * this page ever hears the pointer, and nothing can be selected.
+   * `splash.cursor.test.ts` holds it. */
   user-select: none;
 }
 
@@ -95,57 +91,28 @@ body {
 }
 
 /*
- * ⛔ **The logo, at its own size.**
- *
- * ⚠ **Not scaled up.** The artwork is 300 × 300; drawing it larger than that
- * resamples a raster the producer supplied and softens the edges the mark is
- * made of. The window is sized from the monitor, so there is room for it at 1:1
- * on anything this application runs on.
- *
- * ⚠ `image-rendering` is left alone deliberately — `auto` is the smooth
- * downscale a high-DPI display wants, and `pixelated` would harden the mark's
- * anti-aliased curves into stair-steps at 2×.
+ * ⛔⛔ **THE ICON ALONE** (the owner, 2026-11-30: *"i just want the icon for the intro of the app,
+ * and i want it the same size as the intro picture/blender render is even now"*): the size the
+ * scene drew it, 84 % of the 560 px window. ⚠ It takes no pointer, like the whole window
+ * (TASK-679P). `splash.window.test.ts` pins it.
  */
-.wavelyne-splash-logo {
+.wavelyne-splash-icon {
   display: block;
-  width: 300px;
-  height: 300px;
+  width: 470px;
+  height: 470px;
   background: transparent;
-  /* ⚠ **The logo takes no pointer**, which is what the root's rule was for: it
-   * cannot be dragged out or right-clicked for the image's menu. The pointer
-   * lands on the stage behind it instead, whose cursor is the kit's ring. */
   pointer-events: none;
 }
 
 /*
- * ⛔⛔ **REDUCED MOTION GETS A STILL FRAME, AND CSS CANNOT PAUSE A GIF.**
- *
- * ▶ A looping animation is precisely what `prefers-reduced-motion` exists for,
- * and `animation-play-state` does not reach a GIF's own timeline — the image
- * decodes and plays regardless of any rule here. ⚠ So the moving image is
- * replaced outright by the still poster that is already in the bundle, and
- * `Splash.tsx` shortens the hold to match.
+ * ⛔⛔ **REDUCED MOTION: THE STILL, AND NO FADE.** The system's query or the producer's own
+ * *Reduce* (`Splash.tsx` writes `html[data-motion='reduce']`): the intro draws the icon's own pose
+ * and holds it, silent, and the stage does not fade.
  */
 @media (prefers-reduced-motion: reduce) {
-  .wavelyne-splash-logo {
-    content: url('../assets/splash/splash-still.png');
-  }
-
   .wavelyne-splash-stage {
     transition: none;
   }
-}
-
-/*
- * ⛔⛔ **…AND UNDER THE PRODUCER'S OWN REDUCE** (Settings ▸ Appearance,
- * TASK-F01), the same two rules. ▶ This window never loads the preferences,
- * so the producer's choice played the looping logo at them for 3.9 s (DoD
- * review, 2026-10-09). `Splash.tsx` now reads that one field and writes
- * `html[data-motion='reduce']`, as the application's windows do, and
- * `splash.reduce.test.tsx` holds this twin beside the query's.
- */
-html[data-motion='reduce'] .wavelyne-splash-logo {
-  content: url('../assets/splash/splash-still.png');
 }
 
 html[data-motion='reduce'] .wavelyne-splash-stage {

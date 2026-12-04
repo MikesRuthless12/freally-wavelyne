@@ -46,12 +46,22 @@ import { openEditorFor } from '../editors/routing';
 import { showPanel } from '../../state/layout';
 import { playheadNow } from '../../state/meters';
 import { dismissDrop, dragNow, takeDrop } from '../../state/drop';
-import { takeEnvelope } from '../../state/takeScope';
+import { liveTake, liveTakeSerial, watchLiveTake } from '../../state/takeScope';
 import { selectStrip } from '../../state/mixer';
-import { useArrangement, useMixer } from '../../state/seam';
+import { usePatternRack } from '../../state/patternrack';
+import { useArrangement, useMixer, useProject } from '../../state/seam';
 import { useTransport } from '../../state/transport';
-import { currentItem, followClip, paintAt, paintsOn, strokeStarts } from '../../state/picker';
+import {
+  currentItem,
+  followClip,
+  followPicks,
+  paintAt,
+  refreshPalette,
+  strokeStarts,
+  whyNot,
+} from '../../state/picker';
 
+import { usePaintGate, useFrameLoop } from '../../lib/paintGate';
 import { THRESHOLD_PX } from '../../lib/pointerDrag';
 import { useWheel } from '../../lib/useWheel';
 
@@ -68,6 +78,7 @@ import {
   rowAt,
   rowsIn,
   rowsOf,
+  tickToX,
   xToTick,
   type Hit,
   type Row,
@@ -87,11 +98,22 @@ type Gesture =
   | { kind: 'draw'; x0: number; y0: number; x1: number; row: Row }
   // ⛔ **THE PAINT** — TASK-437O. The picker's current entry, copied end to end
   // from the press towards the pointer; `starts` is what the release commits.
-  | { kind: 'paint'; row: Row; anchor: number; starts: readonly number[] }
+  // ⛔ `single` (TASK-901): the Draw tool's — one copy, which follows the pointer
+  // along the lane until it is let go (FL's draw); the Paint tool's is a stroke.
+  | { kind: 'paint'; row: Row; anchor: number; starts: readonly number[]; single: boolean }
   // ⛔ **THE SWEEP** — TASK-437O/437Q. A right-drag with the paint tool, or any
   // drag with the erase tool, takes away every clip it crosses; the mute tool
   // mutes them (or unmutes, the opposite of the first it touched). One edit.
-  | { kind: 'sweep'; mode: 'erase' | 'mute'; ids: readonly string[]; muted: boolean }
+  // ⛔ `origin` (TASK-903): where an ERASE sweep began — `ids` is the span from
+  // there to the pointer, worked out again at every move (see `sweptTo`). The
+  // mute stroke has none: it is still the trail it was.
+  | {
+      kind: 'sweep';
+      mode: 'erase' | 'mute';
+      ids: readonly string[];
+      muted: boolean;
+      origin: SweepOrigin | null;
+    }
   // ⛔ **SLIP** — TASK-437Q. The content slides inside the clip, its edges held.
   | { kind: 'slip'; clip: ArrangementClip; fromTick: number; deltaTicks: number }
   // ⛔ **AUDITION** — TASK-437S (FL's playback tool): the pressed clip sounds until the release.
@@ -423,6 +445,84 @@ function withGroup(clip: ArrangementClip, clips: readonly ArrangementClip[]): st
   ];
 }
 
+/**
+ * ⛔ **Where an erase sweep began** (TASK-903) — in the song's own terms (a tick,
+ * and a height from the top of the tracks), so a scroll under a held button
+ * leaves the corner where the hand put it.
+ */
+interface SweepOrigin {
+  readonly tick: number;
+  /** Canvas y plus the scroll: where on the stack of tracks. */
+  readonly y: number;
+  /** The clip pressed, or `null` on empty ground. */
+  readonly clip: string | null;
+  /**
+   * ⛔ Whether the pointer has LEFT what it pressed — and it stays so. Coming
+   * back is not the same as never having moved: a press that never left its
+   * clip is a click and erases it; one that left and came back erases nothing.
+   */
+  readonly left: boolean;
+}
+
+/**
+ * ⛔⛔ **WHAT AN ERASE SWEEP TAKES, WITH THE POINTER AT (x, y)** — TASK-903 (the
+ * owner, 2026-11-16: *"when you click and drag to erase and then go back to the
+ * original spot, that it readds the one's that were erased … like it does for
+ * the patterns in MIDI Master, the same exact way"*).
+ *
+ * ▶ It was a trail that only grew: every clip the pointer touched joined the
+ * sweep and nothing left it, so going back over your own path took nothing
+ * back — and a clip the pointer jumped over between two moves was never taken.
+ *
+ * ⛔ **MIDI Master's way** (`DrumGrid.tsx`, the right-drag wipe), and the three
+ * rules are its three:
+ *
+ * 1. **A span from the origin, not a trail.** The set is worked out again from
+ *    *where the press began → here* at every move — the rectangle between the
+ *    two corners, across lanes (`clipsInMarquee`, the box a marquee selects by)
+ *    — so dragging back SHRINKS it and what it lets go is drawn again. Nothing
+ *    was removed: nothing is written until the button comes up.
+ * 2. **Back at the start means nothing is erased** — the clip it began on
+ *    included (MIDI Master: *"it draws those same notes back in"*, all of them).
+ * 3. **Having left is sticky.** Until the pointer leaves what it pressed, this
+ *    is a click: the pressed clip (and its group) goes, as it always has.
+ *
+ * ⚠ A grouped clip still brings its group (TASK-437S), wherever the rest of it is.
+ */
+function sweptTo(
+  g: Extract<Gesture, { kind: 'sweep' }>,
+  origin: SweepOrigin,
+  at: { x: number; y: number },
+  clips: readonly ArrangementClip[],
+  rows: readonly Row[],
+  scrollTicks: number,
+  scrollY: number,
+  pixelsPerTick: number,
+): Extract<Gesture, { kind: 'sweep' }> {
+  const x0 = tickToX(origin.tick, scrollTicks, pixelsPerTick);
+  const y0 = origin.y - scrollY;
+  const over = hitTest(clips, rows, at.x, at.y, scrollTicks, scrollY, pixelsPerTick);
+  const onPressed = origin.clip !== null && over?.clip.id === origin.clip;
+  const left =
+    origin.left ||
+    (origin.clip !== null ? !onPressed : Math.hypot(at.x - x0, at.y - y0) >= THRESHOLD_PX);
+  // ⚠ Not left yet: still the click it began as.
+  if (!left) return g;
+
+  const ids: string[] = [];
+  // ⛔ Back on the clip it began on: nothing goes, that clip included.
+  if (!onPressed) {
+    const byId = new Map(clips.map((clip) => [clip.id, clip]));
+    const box = { x0, y0, x1: at.x, y1: at.y };
+    for (const id of clipsInMarquee(clips, rows, box, scrollTicks, scrollY, pixelsPerTick)) {
+      const clip = byId.get(id);
+      if (clip === undefined) continue;
+      for (const member of withGroup(clip, clips)) if (!ids.includes(member)) ids.push(member);
+    }
+  }
+  return { ...g, ids, origin: { ...origin, left: true } };
+}
+
 /** ⛔ The snap cell a press falls in: its start, as a paint drops there. */
 function cellStart(tick: number): number {
   const { grid, from } = gridAt(tick);
@@ -436,6 +536,28 @@ export function Timeline() {
   const box = useRef<HTMLDivElement>(null);
   const palette = useRef<Palette | null>(null);
   const gesture = useRef<Gesture>({ kind: 'none' });
+  // ⛔ TASK-679D: the canvas paints when its picture changed — see the key below.
+  const gate = usePaintGate();
+  // ⛔ TASK-900: while this arrangement is on screen, an open take's own waveform is read as
+  // it is written (`state/takeScope.ts`); a window that draws no arrangement asks for nothing.
+  useEffect(() => watchLiveTake(), []);
+
+  // ⛔⛔ **WHAT CAN BE PAINTED, KEPT WHILE THE ARRANGEMENT IS DRAWN** — TASK-901.
+  // ▶ Only the picker's own list read it, so with that list hidden the tools had
+  // nothing to paint, or painted an entry at the length it had when the list was
+  // last shown. ⚠ Read again when the clips move, when this window's rack does,
+  // and whenever the project moves — whichever window moved it, since the rack
+  // may be in a window of its own (every absorb writes a NEW summary, so its
+  // identity moves exactly when the log does). `refreshPalette` reads once
+  // however many surfaces ask.
+  const clipRevision = useArrangement((state) => state.view?.clipRevision);
+  const rackPatterns = usePatternRack((state) => state.view?.patterns);
+  const summary = useProject((state) => state.summary);
+  useEffect(() => {
+    void refreshPalette();
+  }, [clipRevision, rackPatterns, summary]);
+  // ⛔ And a pick made in another window is this one's (`state/picker.ts`).
+  useEffect(() => followPicks(), []);
 
   /**
    * ⛔⛔ **THE ONLY DOOR TO `gesture.current`, AND THAT IS THE WHOLE POINT.**
@@ -629,6 +751,28 @@ export function Timeline() {
     const g = gesture.current;
 
     const drag = dragNow();
+    const shape = liveTake();
+    // ⛔⛔ **PAINTED ONLY WHEN THE PICTURE CHANGED** — TASK-679D. ▶ This painted
+    // every bar, clip and waveform sixty times a second with the transport
+    // stopped and nothing under the pointer. Everything the paint reads that is
+    // not in `frame`'s own dependencies is in this key; a new `frame` resets the
+    // gate (`useFrameLoop`). ⚠ After the drop and the follow above, which are
+    // not drawing and run every frame.
+    if (
+      !gate.due([
+        width,
+        height,
+        window.devicePixelRatio,
+        palette.current,
+        g,
+        now?.position ?? null,
+        drag,
+        // ⛔ TASK-900: the take's live shape, by the number that moves when it does.
+        liveTakeSerial(),
+      ])
+    ) {
+      return;
+    }
     const hovering = drag === null ? null : landingFor(drag);
 
     const painted: Frame = {
@@ -699,9 +843,9 @@ export function Timeline() {
               // ⚠ The playhead the engine actually reached — this frame's one
               // read, so the drawn take cannot end anywhere but under the line.
               endTick: now === null ? take.recordFromTick : now.position / SUBTICKS_PER_TICK,
-              // ⚠ Read in the frame, like the playhead. It grows sixty times a
+              // ⚠ Read in the frame, like the playhead: it grows a dozen times a
               // second and only the canvas draws it.
-              envelope: takeEnvelope(),
+              shape,
             }
           : null,
     };
@@ -718,21 +862,13 @@ export function Timeline() {
     rows,
     take,
     armedTrack,
+    gate,
   ]);
 
   // ⛔ **One loop for the surface.** The playhead moves every frame whether or
-  // not React re-renders, so the draw cannot be a render effect.
-  useEffect(() => {
-    let handle = 0;
-    const tick = (): void => {
-      frame();
-      handle = requestAnimationFrame(tick);
-    };
-    handle = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(handle);
-    };
-  }, [frame]);
+  // not React re-renders, so the draw cannot be a render effect. ⚠ What it
+  // paints is the gate's to decide (TASK-679D).
+  useFrameLoop(frame, gate);
 
   // ⚠ The palette is resolved once and re-read when the theme changes, because
   // resolving a custom property is a style recalculation — see `draw.ts`.
@@ -769,6 +905,66 @@ export function Timeline() {
     return { x: event.clientX - rect.left, y: event.clientY - rect.top };
   };
 
+  /** ⛔ Where an erase sweep begins (TASK-903): the press, kept in ticks and track height. */
+  const sweepFrom = (x: number, y: number, hit: Hit | null): SweepOrigin => ({
+    tick: xToTick(x, scrollTicks, pixelsPerTick),
+    y: y + scrollY,
+    clip: hit === null ? null : hit.clip.id,
+    left: false,
+  });
+
+  /** ⚠ Says why a press did nothing: a press that does nothing is a tool that looks broken. */
+  const say = (problem: string): void => {
+    useArrangement.setState({ problem });
+  };
+
+  /**
+   * ⛔⛔ **A PRESS OF THE PICK ON A ROW** — TASK-437O's paint, and since TASK-901
+   * the Draw tool's too (`single`: one copy, FL's draw). ⚠ Where the pick cannot
+   * go, or there is none, the page says why and no gesture begins.
+   */
+  const pressToPaint = (row: Row, x: number, single: boolean): void => {
+    const item = currentItem();
+    const why = whyNot(item, row.track.kind);
+    if (item === undefined || why !== null) {
+      say(t(why ?? 'arrangement.paintNothingPicked'));
+      setGesture({ kind: 'none' });
+      return;
+    }
+    const anchor = cellStart(xToTick(x, scrollTicks, pixelsPerTick));
+    const taken = takenOn(strokeRows(row, rows), clips);
+    setGesture({
+      kind: 'paint',
+      row,
+      anchor,
+      starts: strokeStarts(anchor, anchor, item.lengthTicks, taken),
+      single,
+    });
+  };
+
+  /**
+   * ⛔ **One copy of the pick, placed at once** — the Draw tool's click on an
+   * audio row (TASK-901), where a drag is a blank clip's. ⚠ The same answers as
+   * [[pressToPaint]]: where it cannot go, or has no room, the page says why.
+   */
+  const placePick = (row: Row, x: number): void => {
+    const item = currentItem();
+    const why = whyNot(item, row.track.kind);
+    if (item === undefined || why !== null) {
+      say(t(why ?? 'arrangement.paintNothingPicked'));
+      return;
+    }
+    const anchor = cellStart(xToTick(x, scrollTicks, pixelsPerTick));
+    const starts = strokeStarts(
+      anchor,
+      anchor,
+      item.lengthTicks,
+      takenOn(strokeRows(row, rows), clips),
+    );
+    if (starts.length === 0) say(t('arrangement.paintNoRoom'));
+    else void paintAt(row.track.id, starts);
+  };
+
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>): void => {
     // ⛔⛔ **THE LEFT BUTTON ONLY.** A right-click also fires `pointerdown`, so
     // opening the clip menu was *also* capturing the pointer, clearing the
@@ -793,6 +989,7 @@ export function Timeline() {
         // ⛔ R2-7 (488.2): a grouped clip brings its group, as the left button's erase does.
         ids: hit === null ? [] : withGroup(hit.clip, clips),
         muted: false,
+        origin: sweepFrom(x, y, hit),
       });
       return;
     }
@@ -812,6 +1009,8 @@ export function Timeline() {
         // ⛔ A grouped clip brings its group (TASK-437S).
         ids: hit === null ? [] : withGroup(hit.clip, clips),
         muted: hit === null ? true : !hit.clip.muted,
+        // ⛔ TASK-903: the erase sweep is a span from here; the mute stroke a trail.
+        origin: tool === 'erase' ? sweepFrom(x, y, hit) : null,
       });
       return;
     }
@@ -839,28 +1038,9 @@ export function Timeline() {
     // ⛔⛔ **THE PAINT, ON EMPTY GROUND** — TASK-437O. A press on a clip is
     // still a move or a trim, so what was painted can be put right.
     if (tool === 'paint' && hit === null) {
-      const item = currentItem();
       const row = rowAt(rows, y, scrollY);
-      if (item !== undefined && row !== null) {
-        if (!paintsOn(item, row.track.kind)) {
-          // ⚠ Said, not silently ignored: a press that does nothing is a tool
-          // that looks broken.
-          useArrangement.setState({
-            problem: t(
-              item.kind === 'audio' ? 'arrangement.paintAudioOnly' : 'arrangement.paintMidiOnly',
-            ),
-          });
-          setGesture({ kind: 'none' });
-          return;
-        }
-        const anchor = cellStart(xToTick(x, scrollTicks, pixelsPerTick));
-        const taken = takenOn(strokeRows(row, rows), clips);
-        setGesture({
-          kind: 'paint',
-          row,
-          anchor,
-          starts: strokeStarts(anchor, anchor, item.lengthTicks, taken),
-        });
+      if (row !== null) {
+        pressToPaint(row, x, false);
         return;
       }
     }
@@ -878,12 +1058,19 @@ export function Timeline() {
     // rearrange anything it had drawn.
     if (tool === 'draw' && hit === null) {
       const row = rowAt(rows, y, scrollY);
-      // ⚠ Audio tracks only, and silently on a MIDI one rather than drawing
-      // something the backend will refuse — the refusal is still there, in
+      // ⚠ A blank clip on audio tracks only — the refusal is still there, in
       // `ArrangementEdit::DrawBlankClip`, because a command can arrive from
-      // anywhere.
+      // anywhere. ⚠ A press there with no travel is the pick's (the release).
       if (row !== null && row.track.kind === 'audio') {
         setGesture({ kind: 'draw', x0: x, y0: y, x1: x, row });
+        return;
+      }
+      // ⛔⛔ **ON EVERY OTHER ROW, THE PENCIL DRAWS THE PICK** — TASK-901 (the
+      // owner, 2026-11-16: *"you can always click to draw it in the arrangement
+      // view when the drawing tool is selected"*). ▶ It did nothing at all here:
+      // *"silently on a MIDI one"*, which is the tool that looked broken.
+      if (row !== null) {
+        pressToPaint(row, x, true);
         return;
       }
     }
@@ -976,10 +1163,35 @@ export function Timeline() {
       if (item === undefined) return;
       const taken = takenOn(strokeRows(g.row, rows), clips);
       const pointer = xToTick(x, scrollTicks, pixelsPerTick);
+      if (g.single) {
+        // ⛔ The pencil's one copy follows the pointer along the lane (TASK-901).
+        const anchor = cellStart(pointer);
+        setGesture({
+          ...g,
+          anchor,
+          starts: strokeStarts(anchor, anchor, item.lengthTicks, taken),
+        });
+        return;
+      }
       setGesture({ ...g, starts: strokeStarts(g.anchor, pointer, item.lengthTicks, taken) });
       return;
     }
     if (g.kind === 'sweep') {
+      // ⛔ TASK-903: an erase sweep is the span from its origin to here.
+      if (g.origin !== null) {
+        const next = sweptTo(
+          g,
+          g.origin,
+          { x, y },
+          clips,
+          rows,
+          scrollTicks,
+          scrollY,
+          pixelsPerTick,
+        );
+        if (next !== g) setGesture(next);
+        return;
+      }
       const crossed = hitTest(clips, rows, x, y, scrollTicks, scrollY, pixelsPerTick);
       if (crossed !== null && !g.ids.includes(crossed.clip.id)) {
         const joining = withGroup(crossed.clip, clips).filter((id) => !g.ids.includes(id));
@@ -1052,7 +1264,13 @@ export function Timeline() {
       // cancels — the same threshold the marquee tells a locate by. ⛔ And a
       // drag shorter than one grid step still gets a whole step rather than a
       // sliver nothing can be recorded into.
-      if (Math.abs(g.x1 - g.x0) < THRESHOLD_PX) return;
+      if (Math.abs(g.x1 - g.x0) < THRESHOLD_PX) {
+        // ⛔ TASK-901: a click, not a span — the pick, where it can go here (a
+        // Pattern Rack pattern's rows land on their own tracks, an audio clip
+        // on this one). ⚠ With nothing picked it draws nothing, as it always has.
+        if (currentItem() !== undefined) placePick(g.row, g.x0);
+        return;
+      }
       const grid = Math.max(1, gridAt(from).grid);
       const length = Math.max(grid, to - from);
       void edit({
@@ -1065,8 +1283,11 @@ export function Timeline() {
     }
 
     if (g.kind === 'paint') {
-      // ⛔ The whole stroke, one edit (TASK-437O).
+      // ⛔ The whole stroke, one edit (TASK-437O). ⚠ And a stroke that found no
+      // room says so (TASK-901): a clip in the way is not a reason to do nothing
+      // without a word.
       if (g.starts.length > 0) void paintAt(g.row.track.id, g.starts);
+      else say(t('arrangement.paintNoRoom'));
       return;
     }
 

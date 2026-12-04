@@ -20,6 +20,14 @@ import { measureStaircase, useFinalCheck } from '../../state/finalcheck';
 import { NumberField } from '../controls/NumberField';
 import { HardButton } from '../hardware/HardButton';
 import { figure } from '../../finalcheck/report';
+import {
+  areaTo,
+  canvasInk,
+  lineThrough,
+  readInks,
+  straightThrough,
+  strokeLit,
+} from '../../plot-kit/core/plot';
 
 import type { SectionKind } from '../../bindings/SectionKind';
 import type { StaircaseSettings } from '../../bindings/StaircaseSettings';
@@ -44,10 +52,30 @@ const CEILING = 0;
  * ⛔ **The staircase, drawn**: each section's step (its target and tolerance
  * band) and its measured level, over the song's short-term line. ⚠ Decoration
  * of the table below: the canvas is labelled with the same words.
+ *
+ * ⛔⛔ **In the fleet's pen** (TASK-679I; the owner, 2026-11-16: *"all my lines that crisp and clean
+ * for my entire UI"*): the short-term line smooth through every measured second (never past one),
+ * lit, over a fill of light gone by the floor, a run broken where a second has no reading; each
+ * measured step a lit line, in the warning's ink where it misses its step. The bands and targets
+ * stay flat: they are what is asked, not what was measured.
  */
-function Chart({ view }: { view: StaircaseView }) {
+export function StaircaseChart({ view }: { view: StaircaseView }) {
   const { t } = useTranslation();
   const canvas = useRef<HTMLCanvasElement>(null);
+  // ⚠ The inks are the theme's, read as it draws: a theme change draws it again.
+  const [theme, setTheme] = useState(() => document.documentElement.getAttribute('data-theme'));
+  useEffect(() => {
+    const observer = new MutationObserver(() => {
+      setTheme(document.documentElement.getAttribute('data-theme'));
+    });
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
   useEffect(() => {
     const element = canvas.current;
     const ctx = element?.getContext('2d');
@@ -59,13 +87,12 @@ function Chart({ view }: { view: StaircaseView }) {
     const y = (lufs: number) =>
       height - ((Math.min(Math.max(lufs, FLOOR), CEILING) - FLOOR) / (CEILING - FLOOR)) * height;
     ctx.clearRect(0, 0, width, height);
+    const inks = readInks(element);
     // A colour from the theme's own tokens, read off the page: its style read once.
     const style = getComputedStyle(element);
     const token = (name: string, fallback: string) =>
       style.getPropertyValue(name).trim() || fallback;
     const band = token('--color-surface-2', 'rgba(128,128,128,0.2)');
-    const step = token('--color-text-2', 'gray');
-    const measured = token('--color-primary-ink', 'green');
     const over = token('--color-error', 'red');
     for (const section of view.sections) {
       const left = x(section.startSeconds);
@@ -77,36 +104,47 @@ function Chart({ view }: { view: StaircaseView }) {
         right - left,
         y(section.targetLufs - section.toleranceLu) - y(section.targetLufs + section.toleranceLu),
       );
-      ctx.strokeStyle = step;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(left, y(section.targetLufs));
-      ctx.lineTo(right, y(section.targetLufs));
-      ctx.stroke();
-      if (section.measuredLufs !== null) {
-        ctx.strokeStyle = section.step === 'on' ? measured : over;
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.moveTo(left, y(section.measuredLufs));
-        ctx.lineTo(right, y(section.measuredLufs));
-        ctx.stroke();
-      }
+      ctx.strokeStyle = inks.label;
+      ctx.lineWidth = 1;
+      ctx.stroke(
+        new Path2D(
+          straightThrough([
+            { x: left, y: y(section.targetLufs) },
+            { x: right, y: y(section.targetLufs) },
+          ]),
+        ),
+      );
     }
-    ctx.strokeStyle = measured;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    let drawing = false;
+    // The song's short-term line, run by run.
+    const runs: { x: number; y: number }[][] = [[]];
     view.line.forEach((lufs, second) => {
       if (lufs === null) {
-        drawing = false;
+        runs.push([]);
         return;
       }
-      if (drawing) ctx.lineTo(x(second + 1), y(lufs));
-      else ctx.moveTo(x(second + 1), y(lufs));
-      drawing = true;
+      runs[runs.length - 1]?.push({ x: x(second + 1), y: y(lufs) });
     });
-    ctx.stroke();
-  }, [view]);
+    for (const run of runs.filter((each) => each.length > 1)) {
+      ctx.fillStyle = canvasInk(ctx, inks.accent, 'body', 0, height);
+      ctx.fill(new Path2D(areaTo(run, height)));
+      strokeLit(ctx, inks, new Path2D(lineThrough(run)), 1.5);
+    }
+    // Each measured step, lit.
+    for (const section of view.sections) {
+      if (section.measuredLufs === null) continue;
+      const level = y(section.measuredLufs);
+      const step = straightThrough([
+        { x: x(section.startSeconds), y: level },
+        { x: x(section.endSeconds), y: level },
+      ]);
+      strokeLit(
+        ctx,
+        { accent: section.step === 'on' ? inks.accent : over, glow: inks.glow },
+        new Path2D(step),
+        3,
+      );
+    }
+  }, [view, theme]);
   return (
     <canvas
       ref={canvas}
@@ -195,7 +233,7 @@ export function StaircaseTab() {
         <p className="wavelyne-finalcheck-empty">{t('finalcheck.staircase.none')}</p>
       ) : (
         <>
-          <Chart view={view} />
+          <StaircaseChart view={view} />
           <p className="wavelyne-finalcheck-note" data-testid="finalcheck-integrated">
             {t('finalcheck.staircase.integrated', { lufs: figure(view.integratedLufs, language) })}
           </p>

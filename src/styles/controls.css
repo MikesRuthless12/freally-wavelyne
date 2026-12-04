@@ -112,12 +112,40 @@
   stroke: var(--color-focus);
 }
 
+/* ⛔⛔ **A knob drawn disabled** — a device control its device says does nothing as it stands
+ * (`StockDevice::idle`; the owner's rule that no control may be dead): no gesture reaches it
+ * (`Knob`), so it offers none — no resize cursor, its fill quiet. Its reason is its hint. */
+.wavelyne-knob[data-disabled='true'] {
+  cursor: default;
+}
+
+.wavelyne-knob[data-disabled='true'] .wavelyne-knob-fill {
+  stroke: var(--color-text-3);
+}
+
 .wavelyne-knob-readout,
 .wavelyne-fader-readout {
   color: var(--color-text-2);
   font-family: var(--font-mono);
   font-size: calc(var(--text-micro) * var(--ui-type-scale));
   font-variant-numeric: tabular-nums;
+}
+
+/* ⛔⛔ **A figure reads left to right in every language** (owner, 2026-11-14:
+ * Arabic read every knob's −18 as "18−"). A minus sign takes the direction of
+ * the text around it, so in a right-to-left page it lands on the far side of
+ * the digits; each readout below is isolated left to right (`figure.ts` says
+ * why, and puts `dir="ltr"` on the element too). A knob's caption, and a knob
+ * over a selector reading its choice, are words and keep the page's direction.
+ * `controls.test.tsx` holds this rule. */
+.wavelyne-knob-readout:not([data-caption='true']):not([data-words='true']),
+.wavelyne-fader-readout,
+.wavelyne-face-figure,
+.wavelyne-typed-value,
+.wavelyne-number,
+.wavelyne-kit-number {
+  direction: ltr;
+  unicode-bidi: isolate;
 }
 
 /* ⚠ The readout is brighter while the control is held — "a value readout that
@@ -210,6 +238,48 @@
  * is 1.8:1 in daylight. The LEDs sit in their own dark well in both themes, so
  * what each lit one has to clear is an unlit one (`tokens.contrast`, "the LED
  * meter") — and the ladder went with the bar. */
+/* ⛔⛔ THE VU METER (TASK-865): a real meter, rendered in Blender by the
+ * Freally playbook and stacked here — the face, the needle's shadow, the
+ * needle, then the mask and the glass in front (`VuMeter.tsx`). Its shape is
+ * the art's own (the component sets `aspect-ratio`); the layers are placed in
+ * shares of it, so it is the same meter at any width. ⚠ Left to right in every
+ * language, like the ladder: a needle swings clockwise as the level rises. */
+.wavelyne-vu {
+  position: relative;
+  flex: none;
+  align-self: stretch;
+  overflow: hidden;
+  direction: ltr;
+}
+
+.wavelyne-vu-layer,
+.wavelyne-vu-needle,
+.wavelyne-vu-shadow {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+
+.wavelyne-vu-layer {
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+/* ⚠ Each strip is centred on the pivot, so it turns about its own centre. Its
+ * own layer, so a turning needle repaints nothing under it. */
+.wavelyne-vu-needle,
+.wavelyne-vu-shadow {
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+/* The shadow the needle throws on the card: soft, and seen through. */
+.wavelyne-vu-shadow {
+  opacity: 0.4;
+}
+
 .wavelyne-meter-wrap {
   display: flex;
   flex-direction: column;
@@ -219,30 +289,44 @@
   direction: ltr;
 }
 
+/* ⛔⛔ TASK-679K (the owner, 2026-11-16: "can you ensure that all my meters … look and feel
+   "ULTRA-REALISTIC""): each LED is the fleet set's rendered one (`Freally/blender/fader.py`, its
+   meter): a lens in its louvered black mask with the gap above it, its band's tint when dark,
+   burning when lit. The ballistics and the figure are the meter's own, unchanged. */
 .wavelyne-meter {
   display: flex;
   flex: 1;
   flex-direction: column-reverse;
-  gap: 1px;
-  inline-size: 8px;
+  gap: 0;
+  inline-size: 9px;
+  border-radius: 2px;
+  background: var(--color-display-bg);
+  box-shadow: var(--kit-well-shadow);
 }
 
 .wavelyne-meter-led {
   flex: 1;
-  border-radius: 1px;
-  background: var(--color-meter-off);
+  background: var(--hw-art-meter_cell_off_green) center / 100% 100% no-repeat;
+}
+
+.wavelyne-meter-led[data-band='mid'] {
+  background-image: var(--hw-art-meter_cell_off_yellow);
+}
+
+.wavelyne-meter-led[data-band='hot'] {
+  background-image: var(--hw-art-meter_cell_off_red);
 }
 
 .wavelyne-meter-led[data-lit='true'][data-band='low'] {
-  background: var(--color-meter-green);
+  background-image: var(--hw-art-meter_cell_on_green);
 }
 
 .wavelyne-meter-led[data-lit='true'][data-band='mid'] {
-  background: var(--color-meter-yellow);
+  background-image: var(--hw-art-meter_cell_on_yellow);
 }
 
 .wavelyne-meter-led[data-lit='true'][data-band='hot'] {
-  background: var(--color-meter-red);
+  background-image: var(--hw-art-meter_cell_on_red);
 }
 
 /* ⛔ The latch: lit at 0 dBFS, held until it is pressed. ⚠ Its hit area is the
@@ -259,16 +343,17 @@
   cursor: pointer;
 }
 
+/* The clip light: the set's red LED, dark until it latches, burning while it holds. */
 .wavelyne-meter-clip::before {
   content: '';
-  inline-size: 10px;
+  inline-size: 12px;
   block-size: 6px;
-  border-radius: 2px;
-  background: var(--color-meter-off);
+  border-radius: 1px;
+  background: var(--hw-art-meter_cell_off_red) center / 100% 100% no-repeat;
 }
 
 .wavelyne-meter-clip[data-clipped='true']::before {
-  background: var(--color-meter-red);
+  background-image: var(--hw-art-meter_cell_on_red);
   box-shadow: 0 0 6px var(--color-meter-red);
 }
 
@@ -651,6 +736,70 @@ html[data-motion='reduce'] .wavelyne-hard-button[data-held='true'] .wavelyne-har
   scale: 0.985;
 }
 
+/* ── The light that switches a device ──────────────────────────────────────
+ * The owner, 2026-11-17: *"you should just have to click the light to turn on and off the plugin
+ * … just like Ableton's"*. The hardware set's rendered lamp (`--hw-art-lamp_*`), smoked off and
+ * lit green on, in a box as big as the hit target (§ F-35); its tile laid a lamp's eighth past
+ * the lamp each way, as the kit's lamp is (`kit.css`). Off under the pointer it gains a white
+ * ring (the fleet's toggle rule: off gray, off under the pointer white, on green); on, it is lit
+ * whatever the pointer does, and glows in the dark theme only (`--kit-lamp-glow`). */
+.wavelyne-lamp-toggle {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--hit-target-min);
+  block-size: var(--hit-target-min);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+/* ⛔ The light fills its circle (the owner, 2026-11-17: *"the lamp needs to fill the circle"*):
+   the set's lens is 0.54 of its tile (`LAMP_LENS_R` 0.27 of `LAMP_TILE` 1.0), so the tile is laid
+   1.9 times the circle and clipped round; the ring round the lens falls outside, the lit lens is
+   the whole circle, as Ableton's activator is. */
+.wavelyne-lamp-toggle-lamp {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  inline-size: 14px;
+  block-size: 14px;
+  border-radius: 50%;
+}
+
+.wavelyne-lamp-toggle-lamp::before {
+  position: absolute;
+  inset: -45%;
+  background: var(--hw-art-lamp_off) center / 100% 100% no-repeat;
+  content: '';
+  pointer-events: none;
+}
+
+.wavelyne-lamp-toggle[aria-pressed='true'] .wavelyne-lamp-toggle-lamp::before {
+  background-image: var(--hw-art-lamp_on);
+}
+
+.wavelyne-lamp-toggle[aria-pressed='true'] .wavelyne-lamp-toggle-lamp,
+.wavelyne-lamp-toggle[aria-pressed='true']:hover:not(:disabled) .wavelyne-lamp-toggle-lamp {
+  box-shadow: var(--kit-lamp-glow);
+}
+
+.wavelyne-lamp-toggle[aria-pressed='false']:hover:not(:disabled) .wavelyne-lamp-toggle-lamp {
+  box-shadow: 0 0 0 1.5px var(--color-text);
+}
+
+.wavelyne-lamp-toggle:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+.wavelyne-lamp-toggle:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
 /* ── The toggle key (M, S, R, I) ───────────────────────────────────────────
  * The playbook's square key with an LED window, four frames in one row: off,
  * on, and each pressed. ⛔ § F-35: never under `--hit-target-min`. */
@@ -825,4 +974,12 @@ html[data-motion='reduce'] .wavelyne-hard-button[data-held='true'] .wavelyne-har
 .wavelyne-textbutton:disabled {
   cursor: default;
   opacity: 0.45;
+}
+
+/* ⛔ The one to press when there is one (Settings' OK, 2026-11-17): its edge in the green ink at
+   rest, as the others' is only under the pointer, and its word bold. ⚠ Not a filled key: the
+   bar's four are one row of one kind, and the default reads by its edge, as a dialog's does. */
+.wavelyne-textbutton[data-primary='true'] {
+  border-color: var(--color-primary-ink);
+  font-weight: 600;
 }

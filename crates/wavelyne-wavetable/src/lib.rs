@@ -45,8 +45,10 @@
 #![forbid(unsafe_code)]
 
 pub mod event;
+pub mod face;
 pub mod filter;
 pub mod halfband;
+pub mod layers;
 pub mod mixer;
 pub mod modulation;
 pub mod noise;
@@ -65,7 +67,10 @@ mod voice;
 #[cfg(test)]
 mod testing;
 
-pub use engine::Engine;
+#[cfg(test)]
+mod playing_tests;
+
+pub use engine::{Engine, Glance};
 
 /// ⛔ **How many notes can sound at once** — the owner's answer to TASK-660 (2026-11-12).
 pub const MAX_VOICES: usize = 32;

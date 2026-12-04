@@ -22,17 +22,22 @@ import {
   conflictFor,
   defaultChordFor,
   formatChord,
-  resetChord,
-  setChord,
-  useChords,
   type ShortcutId,
 } from '../../lib/shortcuts';
+import { usePreferenceDraft, useRestoreDefaults } from '../../state/settingsDraft';
 
 import { IconButton } from '../kit/IconButton';
 
 export function ShortcutsSection() {
   const { t } = useTranslation();
-  const chords = useChords();
+  // ⛔⛔ Staged, bound by Apply or OK (the owner, 2026-11-17: Settings saves nothing until then):
+  // a key captured or reset is drawn here at once, checked against the other staged keys, and the
+  // window keeps answering the chords in effect until Apply.
+  const [overrides, setOverrides] = usePreferenceDraft('shortcuts', 'shortcuts');
+  useRestoreDefaults('shortcuts', ['shortcuts']);
+  const chords = Object.fromEntries(
+    SHORTCUTS.map((shortcut) => [shortcut.id, overrides[shortcut.id] ?? shortcut.chord]),
+  ) as Record<ShortcutId, string>;
   const [capturing, setCapturing] = useState<ShortcutId | null>(null);
   const [conflict, setConflict] = useState<{ id: ShortcutId; with: ShortcutId } | null>(null);
 
@@ -93,7 +98,8 @@ export function ShortcutsSection() {
                       // way to one, and capturing `Shift` would bind the key
                       // they press before every other chord.
                       if (next === undefined) return;
-                      const clash = setChord(shortcut.id, next);
+                      const clash = conflictFor(next, shortcut.id, overrides);
+                      if (clash === undefined) setOverrides({ ...overrides, [shortcut.id]: next });
                       if (clash === undefined) {
                         setCapturing(null);
                         setConflict(null);
@@ -126,12 +132,18 @@ export function ShortcutsSection() {
                       // move Pencil off `P`, give `P` to Fold, reset Pencil, and
                       // two actions shared one key with the second unreachable:
                       // the exact state this section exists to refuse.
-                      const clash = conflictFor(defaultChordFor(shortcut.id), shortcut.id);
+                      const clash = conflictFor(
+                        defaultChordFor(shortcut.id),
+                        shortcut.id,
+                        overrides,
+                      );
                       if (clash !== undefined) {
                         setConflict({ id: shortcut.id, with: clash });
                         return;
                       }
-                      resetChord(shortcut.id);
+                      const next = { ...overrides };
+                      delete next[shortcut.id];
+                      setOverrides(next);
                       setConflict(null);
                     }}
                   />

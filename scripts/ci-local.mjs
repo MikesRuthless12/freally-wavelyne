@@ -55,6 +55,7 @@ import {
   summaryLine,
   tableRow,
 } from './lib/ci-report.mjs';
+import { clockLaunch } from './lib/clock-cores.mjs';
 import { ROOT } from './lib/files.mjs';
 import { denylistAbsent } from './lib/private-docs.mjs';
 import { launch } from './lib/spawn.mjs';
@@ -204,6 +205,10 @@ const GATES = [
     args: ['scripts/cargo-fmt-check.mjs'],
   },
   { id: 'typecheck', title: 'TypeScript', command: 'npm', args: ['run', '--silent', 'typecheck'] },
+  // ⚠ `npm run lint` names its own heap (`--max-old-space-size=5120`). Node sizes its default
+  // from the memory it sees: 4 GiB on the owner's PC, about 2 GiB in ci:linux's 7 GB container,
+  // and the typed lint of the merged M12–M14 tree peaks at about 4.3 GB, so the container's
+  // ESLint died out of memory (2026-11-15) while Windows' passed.
   { id: 'lint', title: 'ESLint', command: 'npm', args: ['run', '--silent', 'lint'] },
   { id: 'format', title: 'Prettier', command: 'npm', args: ['run', '--silent', 'format:check'] },
   {
@@ -288,6 +293,13 @@ const GATES = [
     command: 'node',
     args: ['scripts/sync-fader-art.mjs', '--check'],
   },
+  // ⛔ TASK-865: the VU meter, rendered once in the playbook's Blender scene.
+  {
+    id: 'meter-art',
+    title: "The meters are the playbook's",
+    command: 'node',
+    args: ['scripts/sync-meter-art.mjs', '--check'],
+  },
   {
     id: 'ui-kit',
     title: 'The Freally UI kit is synced, never edited',
@@ -301,6 +313,30 @@ const GATES = [
     title: 'The Freally cursor kit is synced, never edited',
     command: 'node',
     args: ['scripts/check-cursor-kit.mjs'],
+  },
+  // ⛔ The owner, 2026-11-16: every drawing in every Freally app with one pen, synced
+  // byte for byte from `Freally Bugs/plot-kit` (THE FLEET DISPLAY, TASK-679I).
+  {
+    id: 'plot-kit',
+    title: 'The Freally plot kit is synced, never edited',
+    command: 'node',
+    args: ['scripts/check-plot-kit.mjs'],
+  },
+  // ⛔ The owner, 2026-11-17: every app opens with its own intro, "a Freally staple": the engine
+  // and this app's scene, synced byte for byte from `Freally Bugs/intro-kit`.
+  {
+    id: 'intro-kit',
+    title: 'The Freally intro kit is synced, never edited',
+    command: 'node',
+    args: ['scripts/check-intro-kit.mjs'],
+  },
+  // ⛔ The owner, 2026-11-17: every app's EULA form looks like Freally File Manager's, synced
+  // byte for byte from `Freally Bugs/eula-kit` (TASK-679N).
+  {
+    id: 'eula-kit',
+    title: 'The Freally EULA kit is synced, never edited',
+    command: 'node',
+    args: ['scripts/check-eula-kit.mjs'],
   },
   {
     id: 'ui-sfx',
@@ -380,6 +416,8 @@ const GATES = [
     ],
     slow: true,
     notInTheContainer: STUDIO_ON_WINDOWS,
+    // ⛔ A clock read: on `WAVELYNE_CLOCK_AFFINITY`'s cores when it is set (`lib/clock-cores.mjs`).
+    clock: true,
   },
   {
     id: 'bindings',
@@ -727,7 +765,11 @@ for (const gate of plan.selected) {
   const report = join(ROOT, PLAYWRIGHT_JSON);
   if (gate.playwright === true) rmSync(report, { force: true });
   const started = process.hrtime.bigint();
-  const run = launch(gate.command, gate.args, {
+  const launched =
+    gate.clock === true
+      ? clockLaunch(gate.command, gate.args)
+      : { command: gate.command, args: gate.args };
+  const run = launch(launched.command, launched.args, {
     cwd: ROOT,
     // ⚠ `gate.env` is a per-gate addition, not a replacement: `CI=true` and the
     // rest of the environment still apply. It exists for the documentation

@@ -1,0 +1,15 @@
+{
+  "version": "8a6f5dc5d2e1",
+  "layers": {
+    "core": "16618a0b7ec1",
+    "css": "212611d08479",
+    "react": "309354a6641e"
+  },
+  "files": {
+    "core/eula.d.ts": "be3f247a8c26ae7f3f7e0667309b4724f47263c69c972adafd50e84aac27ad29",
+    "core/eula.js": "9ca5535f03868630d9bc74b657eb4bfdd79cc0f34fea2a8000b1c6b0ce363bc9",
+    "css/eula.css": "39466e6447735c905fe11cf6a3475fd2b8a621bf134ae253217b716a35af5383",
+    "react/eula-react.d.ts": "cf484c820b610c5398755a9c0aaaa2d7afcdd6e0a341fd28a59f1bf46fbb74fe",
+    "react/eula-react.js": "6d6798d2ec2ce50a08fac8a81997809904128515ffc35c4e672f590d60dc0985"
+  }
+}

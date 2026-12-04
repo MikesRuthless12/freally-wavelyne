@@ -386,7 +386,13 @@ for (const file of files) {
       if (owned.test(line)) {
         fail(file, lineNumber, `\u26d4 "${mark}" is written as if it were ours`);
       }
+      // ⚠ A face's controls fixture (`controls.fixture.json`) is the registry's control list
+      // written out for the face tests: its `name` is a CONTROL's name — Wavelyne Pitch Delay's
+      // *Splice* is the tape word, and the panel says it — never a product's identity. The
+      // look's roster (`look/roster.json`, TASK-679C) is the same list for EVERY stock device.
+      const controlsFixture = /controls\.fixture\.json$|[\\/]look[\\/]roster\.json$/.test(file);
       for (const { field, pattern } of fields) {
+        if (controlsFixture && field === 'name') continue;
         if (pattern.test(line)) {
           fail(file, lineNumber, `\u26d4 "${mark}" appears in the "${field}" field`);
         }

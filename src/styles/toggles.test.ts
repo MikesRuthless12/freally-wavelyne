@@ -44,6 +44,8 @@ const ART = new Set([
   'wavelyne-hard-button',
   // M, S, R, I and every LED key: the rendered key's lit LED, and its letter
   'wavelyne-hard-toggle',
+  // a device's switch: the set's rendered lamp, lit green (2026-11-17, `lamp.test.ts`)
+  'wavelyne-lamp-toggle',
   // the meter's clip latch: a red light, because 0 dBFS is what it measures
   'wavelyne-meter-clip',
 ]);
@@ -149,8 +151,38 @@ for (const file of FILES.filter((f) => f.endsWith('.tsx') && !isTestFile(f))) {
   }
 }
 
+/**
+ * ⛔ **A fold is a toggle** (TASK-678; the fleet rule names folds): a button that opens and shuts
+ * what it heads — `aria-expanded` with no popup (a menu or a list box is a choice, not a toggle)
+ * — draws open as on. Each fold element's classes, read from the components; the kit's icon
+ * button wears its cap.
+ */
+const FOLD = /\[aria-expanded='true'\]/;
+const FOLD_ELEMENTS = FILES.filter((f) => f.endsWith('.tsx') && !isTestFile(f)).flatMap((file) =>
+  [
+    ...readFileSync(file, 'utf8').matchAll(
+      /<(\w+)\b((?:=>|[^>])*?)aria-expanded=\{[^}]*\}((?:=>|[^>])*)>/gs,
+    ),
+  ].flatMap((m) => {
+    const attributes = (m[2] ?? '') + (m[3] ?? '');
+    if (/aria-haspopup|role="combobox"/.test(attributes)) return [];
+    const found = /className=(?:"([^"]+)"|\{`([^`]+)`\}|\{'([^']+)'\})/.exec(attributes);
+    const names =
+      m[1] === 'IconButton'
+        ? ['wavelyne-kit-cap']
+        : (found?.[1] ?? found?.[2] ?? found?.[3] ?? '')
+            .split(/\s+/)
+            .filter((name) => name !== '' && !name.includes('${'));
+    return names.length === 0 ? [] : [{ file: file.slice(SRC.length + 1), classes: names }];
+  }),
+);
+const FOLDS = new Set(FOLD_ELEMENTS.flatMap((fold) => fold.classes));
+/** On, as a toggle draws it: pressed, checked, a drawn `data-on`, or a fold open. */
+const isOn = (compound: string): boolean =>
+  ON.test(compound) || (FOLD.test(compound) && classes(compound).some((c) => FOLDS.has(c)));
+
 const isArt = (r: Rule): boolean => classes(subject(r.selector)).some((c) => ART.has(c));
-const onRules = RULES.filter((r) => ON.test(subject(r.selector)) && !isArt(r));
+const onRules = RULES.filter((r) => isOn(subject(r.selector)) && !isArt(r));
 const where = (r: Rule): string =>
   `${r.file.slice(SRC.length + 1).replaceAll('\\', '/')}: ${r.selector}`;
 
@@ -163,7 +195,7 @@ const hoversOf = (on: Rule): Rule[] => {
   const beside = besideOf(on);
   return RULES.filter((hover) => {
     const what = subject(hover.selector);
-    if (!/:hover/.test(what) || ON.test(what)) return false;
+    if (!/:hover/.test(what) || isOn(what)) return false;
     const theirs = classes(what);
     return theirs.length > 0 && theirs.every((c) => beside.has(c));
   });
@@ -300,5 +332,66 @@ describe('a toggle that is off', () => {
       }
     }
     expect(wrong).toEqual([]);
+  });
+});
+
+/**
+ * ⛔ The hardware set's components draw their own lit state (the owner, 2026-10-06), so a
+ * toggle they render needs no on rule of its own.
+ */
+const ART_COMPONENTS = new Set(['HardButton', 'HardToggle']);
+
+describe('every toggle has an on look (TASK-678: the M12–M14 faces and everything after)', () => {
+  it('⛔ a fold draws open as on: a rule of its own for `aria-expanded`', () => {
+    // ⚠ The canary: the folds the scan must find, or every assertion passes over nothing.
+    const found = FOLD_ELEMENTS.map((fold) => fold.classes.join(' '));
+    for (const known of [
+      'wavelyne-wt-disclosure',
+      'wavelyne-kit-cap',
+      'wavelyne-shadows-head',
+      'wavelyne-keys-toggle',
+      'wavelyne-drums-name wavelyne-pattern-fold',
+    ]) {
+      expect(found, known).toContain(known);
+    }
+    const drawn = new Set(
+      onRules
+        .filter((rule) => FOLD.test(subject(rule.selector)))
+        .flatMap((rule) => classes(subject(rule.selector))),
+    );
+    const missing = FOLD_ELEMENTS.filter((fold) => !fold.classes.some((c) => drawn.has(c))).map(
+      (fold) => `${fold.file}: ${fold.classes.join(' ')}`,
+    );
+    expect(missing).toEqual([]);
+  });
+
+  it('⛔ an element that wears aria-pressed under a class of its own has that class drawn on', () => {
+    // ⚠ A toggle whose class no stylesheet draws `[aria-pressed='true']` for looks the same on
+    // and off: the rules above cannot catch it, because there is no rule to read.
+    // ⚠ On, as the rules above read it (`ON`), or picked: the state a toggle shows itself by —
+    // on the element itself or on an ancestor (Wavelyne Storm's point lights with its bolt).
+    const state = /\[(?:aria-pressed|aria-checked|data-on|data-picked)(?:='true')?\]/;
+    const drawnOn = new Set(
+      RULES.filter((rule) => state.test(rule.selector)).flatMap((rule) =>
+        [...rule.selector.matchAll(/\.([\w-]+)/g)].map((m) => m[1] ?? ''),
+      ),
+    );
+    const missing: string[] = [];
+    for (const file of FILES.filter((name) => name.endsWith('.tsx') && !isTestFile(name))) {
+      const source = readFileSync(file, 'utf8');
+      for (const m of source.matchAll(/<(\w+)\b([^>]*?)aria-pressed=\{[^}]*\}([^>]*)>/gs)) {
+        if (ART_COMPONENTS.has(m[1] ?? '')) continue;
+        const attributes = (m[2] ?? '') + (m[3] ?? '');
+        const found = /className=(?:"([^"]+)"|\{`([^`]+)`\}|\{'([^']+)'\})/.exec(attributes);
+        const classes = (found?.[1] ?? found?.[2] ?? found?.[3] ?? '')
+          .split(/\s+/)
+          .filter((name) => name !== '' && !name.includes('${'));
+        if (classes.length === 0 || classes.some((name) => ART.has(name))) continue;
+        if (!classes.some((name) => drawnOn.has(name))) {
+          missing.push(`${file.slice(SRC.length + 1)}: <${m[1]} className="${classes.join(' ')}">`);
+        }
+      }
+    }
+    expect(missing).toEqual([]);
   });
 });

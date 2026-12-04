@@ -195,8 +195,11 @@ export function TransportBar() {
           className="wavelyne-transport-button"
           data-role="play"
           // ⚠ `aria-pressed`, so the state is carried to a screen reader by the
-          // same fact a sighted user sees lit.
-          aria-pressed={state === 'playing'}
+          // same fact a sighted user sees lit. ⛔ TASK-902: lit while the transport
+          // ROLLS — playing, and through a take (it went dark the moment Record
+          // began, with the song still playing under the take). ⚠ Not while it
+          // counts in: nothing rolls yet.
+          aria-pressed={state === 'playing' || state === 'recording'}
           aria-label={t('transport.play')}
           data-tip={t('transport.play')}
           data-hint={t('hints.play')}
@@ -212,11 +215,21 @@ export function TransportBar() {
           }}
         >
           <Glyph name="play" size={16} />
+          {/* ⛔ TASK-902: the kit's LED pip — a hollow ring off, a lit dot on: a
+              second cue beside the colour, the look every latching cap has. */}
+          <span className="wavelyne-kit-pip" aria-hidden="true" />
         </button>
         <button
           type="button"
           className="wavelyne-transport-button"
           data-role="stop"
+          // ⛔⛔ **STOP IS LIT WHILE THE TRANSPORT IS STOPPED** — TASK-902 (the
+          // owner, 2026-11-16: *"when you hit the play/stop/record buttons that
+          // there is a toggled look to them so you know what it's doing"*). ▶ It
+          // had no state at all, so a stopped transport was three keys with
+          // nothing lit. ⚠ From what the ENGINE published, like Play: a press is
+          // acknowledged by `data-pending` and lights nothing by itself.
+          aria-pressed={state === 'stopped'}
           aria-label={t('transport.stop')}
           data-tip={t('transport.stop')}
           data-hint={t('hints.stop')}
@@ -228,6 +241,7 @@ export function TransportBar() {
           }}
         >
           <Glyph name="stop" size={16} />
+          <span className="wavelyne-kit-pip" aria-hidden="true" />
         </button>
         <button
           type="button"
@@ -248,7 +262,11 @@ export function TransportBar() {
           // is the ONE element that is not** — owner's requirement, 2026-08-26.
           // The inversion is what makes "armed" and "running" different at a
           // glance rather than two shades of the same red.
-          data-capturing={capturing}
+          // ⛔ TASK-902: the fill is a take being WRITTEN. Counting in has a look
+          // of its own (`data-counting`, the thick ring): it was the filled key
+          // too, so a count-in read as a take already under way.
+          data-capturing={state === 'recording'}
+          data-counting={state === 'countingIn'}
           data-testid="transport-record"
           onClick={() => {
             void record();

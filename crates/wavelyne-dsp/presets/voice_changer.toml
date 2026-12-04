@@ -1,0 +1,123 @@
+# ⛔ Wavelyne Voice Changer's factory library (TASK-653; the gate: TASK-604, crate::factory::gate).
+# ⚠ Written by scripts/presets/m13a-libraries.mjs from its table in scripts/presets/m13a/ —
+# edit the table there, then run it (its header has the level-matching loop).
+[library]
+device = "voice_changer"
+category = "vocal"
+
+[[preset]]
+name = "Octave Up Clean"
+tags = { type = ["pitch up", "vocal"], genre = ["pop"], character = ["bright"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Formant", param = "formant" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+pitch = 12.0
+output = 1.1
+
+[[preset]]
+name = "Octave Down Deep"
+tags = { type = ["pitch down", "vocal"], genre = ["hip-hop"], character = ["dark"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Formant", param = "formant" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+pitch = -12.0
+output = 0.8
+
+[[preset]]
+name = "Fifth Up Harmony"
+tags = { type = ["pitch up", "harmony"], genre = ["pop"], character = ["layered"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+pitch = 7.0
+mix = 50.0
+output = 2.6
+
+[[preset]]
+name = "Fourth Down Double"
+tags = { type = ["pitch down", "harmony"], genre = ["soul"], character = ["thick"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+pitch = -5.0
+mix = 45.0
+output = 2.1
+
+[[preset]]
+name = "Little Voice"
+tags = { type = ["formant", "vocal"], genre = ["pop"], character = ["small"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Formant", param = "formant" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+pitch = 6.0
+formant = 4.0
+
+[[preset]]
+name = "Giant Voice"
+tags = { type = ["formant", "vocal"], genre = ["cinematic"], character = ["huge"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Formant", param = "formant" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+pitch = -7.0
+formant = -5.0
+output = 1.0
+
+[[preset]]
+name = "Throat Smaller"
+tags = { type = ["formant", "vocal"], genre = ["r&b"], character = ["airy"] }
+macros = [{ label = "Formant", param = "formant" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+formant = 3.5
+output = 0.8
+
+[[preset]]
+name = "Throat Larger"
+tags = { type = ["formant", "vocal"], genre = ["r&b"], character = ["chesty"] }
+macros = [{ label = "Formant", param = "formant" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+formant = -3.5
+output = 0.8
+
+[[preset]]
+name = "Sped Up Sample"
+tags = { type = ["formant", "sample"], genre = ["hip-hop"], character = ["sped up"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+pitch = 4.0
+formant_link = 1.0
+
+[[preset]]
+name = "Hard Snap A Minor"
+tags = { type = ["snap", "vocal"], genre = ["trap"], character = ["hard-tuned"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+root = 9.0
+scale = 1.0
+
+[[preset]]
+name = "Robot One Note"
+tags = { type = ["robot", "vocal"], genre = ["electronic"], character = ["robotic"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 2.0
+pitch = -15.0
+drive = 20.0
+output = -1.0
+
+[[preset]]
+name = "Robot Low Growl"
+tags = { type = ["robot", "vocal"], genre = ["industrial"], character = ["gritty"] }
+macros = [{ label = "Pitch", param = "pitch" }, { label = "Formant", param = "formant" }, { label = "Drive", param = "drive" }, { label = "Output", param = "output" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 2.0
+pitch = -24.0
+formant = -3.0
+drive = 60.0
+output = -3.5

@@ -330,6 +330,15 @@ export function rgb(colour: string): [number, number, number] {
 }
 
 /** ⛔ **The WebGL2 painter**, made once for a canvas; `null` where WebGL2 will not make. */
+/**
+ * ⛔ TASK-679D: **how many frames a silent column is drawn before it rests** — half a second at
+ * the frame clock's pace, so whatever was still settling when the level went has settled.
+ */
+export const REST_AFTER_FRAMES = 30;
+
+/** ⚠ A level under this is silence, as every meter in the product draws it: −60 dBFS. */
+export const SILENT_LEVEL = 0.001;
+
 export interface GlPainter {
   readonly paint: (picture: Scene, look: Look, ink: Ink, width: number, height: number) => void;
   readonly dispose: () => void;
@@ -409,6 +418,9 @@ export function glPainter(canvas: HTMLCanvasElement): GlPainter | null {
       gl.deleteProgram(program);
       gl.deleteShader(vertex);
       gl.deleteShader(fragment);
+      // ⛔ TASK-679F: the context let go now, not when the collector reaches the canvas — each
+      // face opened and closed left one holding its memory, of the sixteen Chromium keeps.
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
     },
   };
 }

@@ -11,8 +11,8 @@
  * parity in both directions, placeholders, each language's own plural forms,
  * mojibake, untranslated copies. This file holds what is particular to the merge:
  *
- *   1. the namespace is loaded, in all 18, **beside** `translation` and not
- *      instead of it;
+ *   1. the namespace loads, in all 18, **beside** `translation` and not
+ *      instead of it (each language a chunk loaded when chosen, TASK-679D);
  *   2. ⛔ **no generation string came over** — no generator is built into
  *      Wavelyne (owner, 2026-10-28), so `score/left-out.json` names every key
  *      that was left behind, and why;
@@ -29,9 +29,9 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
-import i18n, { SCORE_CATALOGS } from '.';
+import i18n, { SCORE_CATALOGUE_CODES } from '.';
 import { DEFAULT_LOCALE, LOCALE_CODES } from './locales';
 import leftOut from './score/left-out.json';
 
@@ -78,6 +78,12 @@ function everyCatalog(): [string, Map<string, string>][] {
 const baseKey = (key: string): string => key.replace(/_(zero|one|two|few|many|other)$/, '');
 
 describe('the score namespace', () => {
+  // ⚠ TASK-679D: only English is bundled; every other language is loaded when it
+  // is chosen, so this file loads all eighteen first — through the same chunks.
+  beforeAll(async () => {
+    await i18n.loadLanguages([...LOCALE_CODES]);
+  });
+
   it('has a catalogue for every shipped locale', () => {
     const missing = LOCALE_CODES.filter((code) => scoreCatalog(code) === undefined);
     expect(missing, 'the locales with no score/<code>.json').toEqual([]);
@@ -87,10 +93,10 @@ describe('the score namespace', () => {
     // ▶ `left-out.json` sits beside the catalogues, so a plain `*.json` glob
     // would bundle it as a nineteenth "language" — a record of what is NOT in
     // the product, shipped in the product. `index.ts` negates it by name.
-    expect(Object.keys(SCORE_CATALOGS).sort()).toEqual([...LOCALE_CODES].sort());
+    expect([...SCORE_CATALOGUE_CODES].sort()).toEqual([...LOCALE_CODES].sort());
   });
 
-  it('⛔ is loaded in all 18, beside translation and not instead of it', () => {
+  it('⛔ loads in all 18, beside translation and not instead of it', () => {
     for (const code of LOCALE_CODES) {
       expect(i18n.hasResourceBundle(code, 'score'), `${code} · score`).toBe(true);
       // ⛔ The half that would regress quietly: a resources map rebuilt with

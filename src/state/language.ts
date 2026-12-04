@@ -17,10 +17,14 @@ import i18n, { initialLocale } from '../i18n';
 import { whenPreferencesArrive, type Preferences } from './preferences';
 
 /** What a window does when another window's preferences arrive. */
-export function followLanguage(next: Preferences, before: Preferences): void {
+export async function followLanguage(next: Preferences, before: Preferences): Promise<void> {
   if (next.locale === before.locale) return;
   const wanted = initialLocale(next.locale);
-  if (wanted !== i18n.language) void i18n.changeLanguage(wanted);
+  // ⚠ Awaitable since TASK-679D: a language other than English is a chunk loaded
+  // when chosen, so the switch lands when it has loaded.
+  if (wanted !== i18n.language) await i18n.changeLanguage(wanted);
 }
 
-whenPreferencesArrive(followLanguage);
+whenPreferencesArrive((next, before) => {
+  void followLanguage(next, before);
+});

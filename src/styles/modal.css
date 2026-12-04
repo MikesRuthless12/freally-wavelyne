@@ -36,8 +36,8 @@
    *
    * ⚠ The saturation drop goes with the blur: a blurred but fully saturated
    * arrangement still pulls the eye with colour. */
-  backdrop-filter: blur(6px) saturate(0.7);
   -webkit-backdrop-filter: blur(6px) saturate(0.7);
+  backdrop-filter: blur(6px) saturate(0.7);
 }
 
 /* ⛔⛔ **THE CRASH REPORT STOPS SHORT OF THE TITLEBAR** — CRB17.
@@ -61,15 +61,15 @@
  * kit's scrim is drawn to stand on its own, as Freally Flipcopy's does. */
 @media (prefers-reduced-motion: reduce) {
   .wavelyne-modal-scrim {
-    backdrop-filter: none;
     -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
 
 /* …and under the producer's own Reduce (Settings ▸ Appearance, TASK-F01). */
 html[data-motion='reduce'] .wavelyne-modal-scrim {
-  backdrop-filter: none;
   -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 /* ⛔⛔ **A dialog is the Freally UI kit's glass** (owner, 2026-10-06: *"just
@@ -102,8 +102,8 @@ html[data-motion='reduce'] .wavelyne-modal-scrim {
   background:
     var(--chassis-lit) top center / 100% 1px no-repeat,
     var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   box-shadow: var(--chassis-shadow), var(--shadow-float);
 }
 
@@ -215,6 +215,30 @@ html[data-motion='reduce'] .wavelyne-modal-scrim {
   flex: 1;
   overflow-y: auto;
   padding: var(--space-4) var(--space-5);
+}
+
+/*
+ * ⛔⛔ **THE SETTINGS BAR** (the owner, 2026-11-17, Freally Sourcerer's): Restore Defaults at the
+ * start; OK, Cancel and Apply at the end, on the dialog's foot, a rule above it. ⚠ It wraps rather
+ * than squeeze a key: eighteen languages' words for *Restore Defaults* are not one width.
+ */
+.wavelyne-settings-bar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-5);
+  border-block-start: 1px solid var(--color-border);
+}
+
+/* ⚠ A write that failed: said where the keys are, in the warning's ink. */
+.wavelyne-settings-bar-note {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  margin: 0;
+  color: var(--color-warning);
+  font-size: var(--text-small);
 }
 
 .wavelyne-settings-group {
@@ -455,51 +479,11 @@ html[data-motion='reduce'] .wavelyne-modal-scrim {
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
- * The first-run agreement — § F-27.
- *
- * ⛔ Above everything, including the splash and the titlebar. It is the one
- * surface in Wavelyne that is deliberately impossible to get past: no dismiss, no
- * `Esc`, and a scrim that covers the window rather than dimming it.
+ * The first-run agreement — § F-27 — is the fleet's EULA form (TASK-679N): its look is
+ * `src/eula-kit/css/eula.css` (above everything, the window's opaque ground, no dismiss).
+ * ⚠ The two rules below stay for the problem report, which shows its text the same way.
  * ───────────────────────────────────────────────────────────────────────── */
-/* ⚠ Worn **with** `.wavelyne-modal-scrim`, which carries the six declarations the
- * two share. Only the two that differ live here — and both are deliberate. */
-.wavelyne-eula-scrim {
-  /* ⛔ Above everything, including the splash and the titlebar. */
-  z-index: 300;
-  /* ⚠ Opaque, not translucent. A first-run gate you can read the application
-   * through invites the user to try to reach it. */
-  background: var(--color-bg);
-}
-
-/* ⚠ Worn with `.wavelyne-modal`. The float's border, radius, surface and shadow
- * are the product's, not this dialog's — written out again, a change to the
- * float had to be made in two places and one of them would be missed. */
-.wavelyne-eula {
-  width: min(820px, 100%);
-  height: min(680px, 100%);
-}
-
-.wavelyne-eula-inert {
-  /* ⚠ `height` and not just `min-height`: it beats both `.wavelyne-modal`'s
-   * `min(620px, 100%)` and `.wavelyne-eula`'s, so the declined card is the size of
-   * its own words rather than a full-height dialog with three lines in it. */
-  height: auto;
-  gap: var(--space-3);
-  padding: var(--space-5);
-  text-align: center;
-}
-
-.wavelyne-eula-body {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  padding: var(--space-4) var(--space-5);
-}
-
-/* ⚠ The agreement is Markdown and it is shown as plain text on purpose:
- * rendering it would put a Markdown parser between a legal document and the
- * person agreeing to it, and any renderer bug becomes a clause nobody can
- * read. `pre-wrap` keeps the line breaks the file has and still wraps. */
+/* ⚠ The report's text, plain: `pre-wrap` keeps its line breaks and still wraps. */
 .wavelyne-eula-pre {
   margin: 0;
   color: var(--color-text-2);

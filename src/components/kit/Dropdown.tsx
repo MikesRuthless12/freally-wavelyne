@@ -38,7 +38,7 @@ import {
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 
-import { edge, nextEnabled, pageIsRtl, place } from './layer';
+import { anchorMoved, edge, nextEnabled, pageIsRtl, place } from './layer';
 import { summary } from './summary';
 
 /** One choice in a dropdown. */
@@ -104,6 +104,8 @@ function useList(rows: readonly { label: string; disabled: boolean }[]) {
   const [at, setAt] = useState<{ left: number; top: number; minWidth: number } | null>(null);
   const field = useRef<HTMLButtonElement | null>(null);
   const list = useRef<HTMLUListElement | null>(null);
+  /** Where the field stood when the list was placed: a scroll that leaves it there moved nothing. */
+  const stood = useRef<{ top: number; left: number } | null>(null);
   const typed = useRef({ text: '', at: 0 });
   const disabled = rows.map((row) => row.disabled);
 
@@ -117,6 +119,7 @@ function useList(rows: readonly { label: string; disabled: boolean }[]) {
   useLayoutEffect(() => {
     if (!open || field.current === null || list.current === null) return;
     const anchor = field.current.getBoundingClientRect();
+    stood.current = { top: anchor.top, left: anchor.left };
     const size = list.current.getBoundingClientRect();
     const spot = place(
       anchor,
@@ -162,8 +165,9 @@ function useList(rows: readonly { label: string; disabled: boolean }[]) {
       const { target } = event;
       const anchor = field.current;
       if (
-        target === window ||
-        (target instanceof Node && anchor !== null && target.contains(anchor))
+        (target === window ||
+          (target instanceof Node && anchor !== null && target.contains(anchor))) &&
+        (anchor === null || anchorMoved(anchor, stood.current))
       )
         close(false);
     };

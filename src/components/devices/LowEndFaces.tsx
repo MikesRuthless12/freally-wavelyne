@@ -31,6 +31,7 @@ import type { SubView } from '../../bindings/SubView';
 import { callBackend, callBackendResult } from '../../lib/backend';
 import { pitchName } from '../../lib/notes';
 import { commitSeam } from '../../state/commit';
+import { useFaceRider } from '../../state/faces';
 import { revealDeviceRack } from '../../state/layout';
 import { landParamChanged, refreshRack, refuseRack } from '../../state/plugins';
 import { Dropdown, type Choice } from '../kit/Dropdown';
@@ -102,6 +103,18 @@ function asNote(hz: number): string {
 function dbOf(db: number | undefined): string {
   if (db === undefined || !Number.isFinite(db) || db <= -119) return '−∞';
   return `${db.toFixed(1)} dB`;
+}
+
+/** ⚠ A level under this is silence, as every meter in the product draws it (dBFS). */
+const SILENT_DB = -60;
+
+/**
+ * ⛔ TASK-679D (L2): **whether Sub's analyser hears anything** — a level in or out above the
+ * floor. A still one is read once a second (`useFaceRider`).
+ */
+function subSounding(view: SubView | null): boolean {
+  const readings = view?.readings ?? null;
+  return readings !== null && (readings.inputDb > SILENT_DB || readings.outputDb > SILENT_DB);
 }
 
 /** Hertz as the strip shows it. */
@@ -249,23 +262,20 @@ function SubAnalyser({
   readonly pair: PairView | null;
 }) {
   const { t } = useTranslation();
-  const [view, setView] = useState<SubView | null>(null);
   const described = useId();
-
-  useEffect(() => {
-    let current = true;
-    const read = () => {
-      void callBackend<SubView | null>('sub_view', { device, resolution }).then((next) => {
-        if (current && next !== undefined) setView(next ?? null);
-      });
-    };
-    read();
-    const timer = setInterval(read, SUB_POLL_MS);
-    return () => {
-      current = false;
-      clearInterval(timer);
-    };
-  }, [device, resolution]);
+  // ⛔ TASK-679D (L2): on the faces' one loop, never an interval of its own — every
+  // [[SUB_POLL_MS]] while anything sounds, once a second while the session is still, and not at
+  // all in a hidden window (`state/faces.ts`' `useFaceRider`).
+  const view =
+    useFaceRider<SubView | null>(
+      () =>
+        callBackend<SubView | null>('sub_view', { device, resolution }).then((next) =>
+          next === undefined ? undefined : (next ?? null),
+        ),
+      subSounding,
+      SUB_POLL_MS,
+      `${device}:${String(resolution)}`,
+    ) ?? null;
 
   const readings = view?.readings ?? null;
   const pitch =

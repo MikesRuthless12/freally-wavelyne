@@ -17,4 +17,18 @@ name: string,
  * producer reads what the chain is before loading it, and the search box
  * finds *Wavelyne Guitar Amp* in it.
  */
-devices: Array<string>, };
+devices: Array<string>, 
+/**
+ * ⛔ Its group on the shelf (TASK-679H): `guitars`, or a vocal chain's `rap`, `singing`,
+ * `backing`, `spoken` or `effects`.
+ */
+group: string, 
+/**
+ * A vocal chain's words, translated on the page (`chains.role.<role>`,
+ * `chains.flavour.<flavour>`); none on the guitars, whose name is the factory's word.
+ */
+role: string | null, 
+/**
+ * Its colour's word (`chains.flavour.<flavour>`); none on the guitars.
+ */
+flavour: string | null, };

@@ -104,4 +104,39 @@ scaleLock: boolean,
  * below 2⁵³** — see `ops::reroll_seed` — and the type is exact on both
  * sides rather than merely convenient on one.
  */
-seed: number, };
+seed: number, 
+/**
+ * ⛔⛔ **WHICH VIEW THE MIXER SHOWS: FULL OR SIMPLE** — TASK-866 (the owner,
+ * 2026-11-14: *"complex & simple view of mixer - everything (knobs and view
+ * meter), or just faders and regular meters"*).
+ *
+ * ⚠ **The project's, not the machine's**: a mix in progress is opened on
+ * its full strips and a sketch on its faders, whichever the producer left
+ * each on. Written like the snap mode beside it — one settings write, one
+ * undo press — and for the snap mode's reasons a **token**: one of
+ * [`MIXER_VIEWS`]. ⚠ `serde(default)`: a `.wavelyne` written before this
+ * opens with the empty string, which is no view, and the reader
+ * (`src/state/mixerView.ts`) shows anything it does not know as the full
+ * view — every strip as it was drawn before there was a choice.
+ */
+mixerView: string, 
+/**
+ * ⛔⛔ **EVERY EFFECT ON THE MASTER, HELD OFF AT ONCE** — TASK-869 (the
+ * owner, 2026-11-14: *"all effects on off for master"*).
+ *
+ * ▶ While this is set the master plays without its chain and with its
+ * Granular at rest: the mix as it reaches the master, and nothing after.
+ *
+ * ⛔ **It never touches a device's own switch, nor the Granular knob.** Both
+ * are READ beside this flag where the mixer is projected
+ * (`wavelyne_app::mixer`), so switching the effects back on returns
+ * exactly what was on, the device the producer had bypassed on purpose
+ * still bypassed — the rule a device group's one switch keeps
+ * ([`crate::track::DeviceGroup::enabled`]).
+ *
+ * ⚠ **Named for the unusual state**, so the default is `false` and a
+ * `.wavelyne` written before there was a key opens with every effect
+ * playing, as it was saved. ⚠ It IS the mix: a bounce hears the master as
+ * this leaves it, which is why the strip says so in words while it holds.
+ */
+masterEffectsOff: boolean, };

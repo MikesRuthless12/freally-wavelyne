@@ -202,6 +202,41 @@ fn a_knob_reads_the_value_the_device_actually_has() {
 }
 
 #[test]
+fn a_headline_knob_its_device_cannot_hear_is_drawn_idle_on_the_card() {
+    // ⛔⛔ The owner's rule: no control may be dead — on a rack card as on the panel. A card is
+    // never built (a rack of twelve would pay for twelve builds on every refresh), so the
+    // registry answers from the settings: Wavelyne Cabinet's Port Tune does nothing in its
+    // closed box, and its own-box knobs do nothing once a cabinet is chosen.
+    let index = PluginIndex::default();
+    let idle = |device: &Device, id: &str| {
+        card(device, &index, 48_000)
+            .knobs
+            .iter()
+            .find(|knob| knob.param.id == id)
+            .map(|knob| knob.param.idle_key.clone())
+            .expect("a headline knob")
+    };
+    let mut cabinet = stock("cabinet", Domain::Audio);
+    assert!(
+        idle(&cabinet, "port_tune").is_some(),
+        "Port Tune is live in a closed box"
+    );
+    assert_eq!(
+        idle(&cabinet, "driver_size"),
+        None,
+        "the Custom box hears its driver"
+    );
+    let spec = wavelyne_dsp::registry::find("cabinet").expect("in the roster");
+    let chosen = spec.index_of("cabinet").expect("a Cabinet control");
+    cabinet.params = spec.defaults();
+    cabinet.params[chosen] = 12.0;
+    assert!(
+        idle(&cabinet, "driver_size").is_some(),
+        "a chosen cabinet's own driver ignores the knob"
+    );
+}
+
+#[test]
 fn each_lane_keeps_its_own_cards_and_the_file_remembers_them() {
     // ⛔⛔ **THE OWNER'S INSTRUCTION OF 2026-09-02**, in full: *"the UI cards
     // should read and persist per arrangement view lane, so that way you can

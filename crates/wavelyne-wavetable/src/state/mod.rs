@@ -14,12 +14,13 @@
 //!
 //! - **One section per builder**, each its own type in its own file here, so eight builders never
 //!   edit the same lines ([`SECTIONS`] is the map). A section with nothing in it is not written.
-//! - ⛔ **Refused whole**: a blob past [`MAX_BYTES`] (the project's own bound on a device's
-//!   data, `wavelyne_project::chain::MAX_DEVICE_STATE`), a wrong magic, a version newer than
-//!   [`VERSION`], a section length past the end, a tag this build does not know, a tag twice,
-//!   bytes after the last section, or any section its own decoder refuses.
-//! - ⚠ **Not for a table's samples**: 64 KiB is two frames. A table arrives as a file through a
-//!   sample slot (`StockDevice::load_sample`), never in here.
+//! - ⛔ **Refused whole**: a blob past [`MAX_BYTES`] (this device's own bound, the same number
+//!   as the project's for any stock device's data, `wavelyne_project::chain::MAX_DEVICE_STATE`),
+//!   a wrong magic, a version newer than [`VERSION`], a section length past the end, a tag this build
+//!   does not know, a tag twice, bytes after the last section, or any section its own decoder
+//!   refuses.
+//! - ⚠ **Not for a table's samples**: a table of 256 frames is megabytes. It arrives as a file
+//!   through a sample slot (`StockDevice::load_sample`), never in here.
 //!
 //! ## Adding to a section (each builder)
 //!
@@ -29,10 +30,23 @@
 
 mod sections;
 
+/// ⛔ The effects racks' data: [`Rack`]'s chains, modules and routes (TASK-671).
+pub use sections::rack;
 pub use sections::{
-    Arpeggios, Clips, Envelopes, Granular, Layers, Lfos, Rack, SampleZones, SectionError, Spectral,
-    Tables, TuningData,
+    Arpeggios, Clip, ClipNote, Clips, Drawing, Envelopes, FormulaText, Granular, Lane, Layers,
+    Lfos, Pattern, Rack, Recipe, SampleZones, SectionError, Spectral, SpectralImage, Steps, Tables,
+    TuningData, IMAGE_ROWS, MASK_POINTS, MAX_IMAGE_COLUMNS, VOICE_ROWS,
 };
+
+/// ⛔ The arpeggiator's and the clip sequencer's sections, with their bounds (TASK-670).
+pub use sections::{arpeggios, clips};
+
+/// ⛔ `SMPL`'s own types (TASK-664): an oscillator's root, slices, operations and library
+/// multisample layout.
+pub use sections::sample;
+
+/// ⛔ `GRAN`'s own types (TASK-665).
+pub use sections::granular;
 
 use crate::modulation::Matrix;
 
@@ -42,8 +56,33 @@ pub const MAGIC: [u8; 4] = *b"OSWT";
 /// ⛔ The newest layout this build writes and reads.
 pub const VERSION: u16 = 1;
 
-/// ⛔ The most bytes a blob may be — the project's bound on a stock device's own data.
-pub const MAX_BYTES: usize = 64 * 1024;
+/// ⛔ **The most bytes a blob may be** — this device's own reader's bound, and the same number
+/// as the project's for any stock device's data (`wavelyne_project::chain::MAX_DEVICE_STATE`;
+/// `wavelyne-app`'s `the_projects_bound_covers_every_readers_limit` holds the project's at or
+/// above this one).
+///
+/// ▶ **64 KiB until 2026-11-16** (the gates of M12–M14). Nothing had added the sections up:
+/// every editor of the synth's own at its fullest is 84,122 bytes ([`OWN_BYTES`]), and three
+/// racks of sixteen Wavelyne EQs another 200,260, so a patch every editor allowed was turned
+/// away as full. ⚠ Still a bound: every count and length inside is checked by its own section before it
+/// is trusted, and a rack whose splitters' bands are filled with the widest devices passes this
+/// and is refused in words (`wavelyne-app`'s
+/// `a_patch_that_is_full_says_so_and_one_that_fits_is_written`).
+///
+/// ⚠ **A room carries less.** A device's data crosses a room as a JSON number array, three to
+/// four characters a byte, in a message of at most 256 KiB
+/// (`wavelyne_project::sync::MAX_MESSAGE_BYTES`): a patch past about 70 KiB is applied on the
+/// machine that made it and is not sent, as a busy Wavelyne Shaper drawing already is.
+pub const MAX_BYTES: usize = 512 * 1024;
+
+/// ⛔ **The most the synth's own sections take together** — every section but the racks'
+/// (`FXRK`), each editor as full as its own rules allow: 84,122 bytes today, held under this by
+/// `every_editor_of_its_own_at_its_fullest_fits_with_the_racks_room_left`. ⚠ What is left of
+/// [`MAX_BYTES`] is the racks', which host other devices and are full when the blob is.
+pub const OWN_BYTES: usize = 96 * 1024;
+
+// ⛔ The racks are left at least half of the blob, held as the constants are compiled.
+const _: () = assert!(OWN_BYTES <= MAX_BYTES / 2);
 
 /// Why a blob was refused.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -73,7 +112,7 @@ pub const SECTIONS: [([u8; 4], &str); 12] = [
     (*b"LFOS", "drawn LFO shapes and paths (TASK-669)"),
     (
         *b"ENVS",
-        "envelope curves and the multi-segment envelope (TASK-669)",
+        "envelope curves, the multi-segment envelope (TASK-669), the Curve Maps (TASK-674)",
     ),
     (
         *b"SMPL",
@@ -265,6 +304,237 @@ mod tests {
             .expect("sound"),
             ..PatchState::default()
         }
+    }
+
+    // ── The fullest patch ───────────────────────────────────────────────────
+
+    use crate::modulation::matrix::{Shaping, MAX_SLOTS};
+    use crate::modulation::mseg::{Mseg, Node as MsegNode, MAX_NODES as MSEG_NODES};
+    use crate::modulation::shape::{Point, Shape, MAX_POINTS};
+    use crate::params::PARAMS;
+    use crate::table::edit::draw::{Mirror, Node as DrawNode, Path, MAX_NODES as DRAW_NODES};
+    use crate::table::edit::formula::{Domain, MAX_TEXT};
+    use crate::table::edit::morph::Morph;
+    use crate::tuning::scala::{KeyboardMap, Scale, MAX_DEGREES, MAX_MAP};
+
+    /// A drawn shape at its most points, nothing in it a default.
+    fn fullest_shape() -> Shape {
+        #[allow(clippy::cast_precision_loss)]
+        let points = (0..MAX_POINTS)
+            .map(|n| Point {
+                t: n as f32 / (MAX_POINTS - 1) as f32,
+                x: 0.5,
+                y: -0.5,
+                curve: 0.25,
+                step: n % 2 == 0,
+                bus: 1,
+                bus_time: true,
+            })
+            .collect();
+        Shape::new(points).expect("a sound shape")
+    }
+
+    /// ⛔ **Every editor of the synth's own, as full as its own rules allow** — the matrix's 64
+    /// slots each shaped, all ten LFOs drawn and pathed, four multi-segment envelopes at their
+    /// most nodes, every tracker and Curve Map drawn, the voice table, three recipes, twelve
+    /// arpeggio patterns and twelve clips, each oscillator's slices and library layout, the three
+    /// masks and a picture, a 512-degree scale under a 128-key map, both layers named. ⚠ The
+    /// racks are empty: a rack hosts other devices, and its share is what [`OWN_BYTES`] leaves
+    /// (`wavelyne-app`'s `three_racks_of_sixteen_of_the_heaviest_device_fit_in_what_is_left`).
+    fn fullest_of_its_own() -> PatchState {
+        let destinations: Vec<u16> = PARAMS
+            .iter()
+            .enumerate()
+            .filter(|(_, param)| param.modulatable)
+            .map(|(index, _)| u16::try_from(index).expect("small"))
+            .collect();
+        let slots: Vec<Slot> = (0..MAX_SLOTS)
+            .map(|n| Slot {
+                source: SourceId(8 + u16::try_from(n % 10).expect("small")),
+                destination: destinations[n % destinations.len()],
+                amount: 0.5,
+                curve: -0.5,
+                aux: SourceId::MACRO1,
+                bipolar: false,
+            })
+            .collect();
+        let shaping = vec![
+            Shaping {
+                unipolar: true,
+                rectify: true,
+                quantize: 4,
+                rise: 1.0,
+                fall: 2.0,
+                aux_curve: 0.5,
+                aux_invert: true,
+                bypass: true,
+                locked: true,
+            };
+            MAX_SLOTS
+        ];
+        let mseg = Mseg::new(
+            0.5,
+            vec![
+                MsegNode {
+                    duration: 0.1,
+                    level: 0.5,
+                    curve: 0.3,
+                    setting: 0.5,
+                    ..MsegNode::default()
+                };
+                MSEG_NODES
+            ],
+            0,
+            u8::try_from(MSEG_NODES - 1).expect("small"),
+        )
+        .expect("a sound envelope");
+        let recipe = Recipe {
+            frames: 256,
+            keys: (0..256).collect(),
+            morph: Morph::Harmonic,
+            formula: Some(FormulaText {
+                domain: Domain::Samples,
+                text: "x".repeat(MAX_TEXT),
+            }),
+            drawing: Some(Drawing {
+                path: Path {
+                    nodes: vec![DrawNode::at(0.5, 0.5); DRAW_NODES],
+                },
+                mirror: Mirror::Mirrored,
+            }),
+        };
+        let pattern = Lane::ALL.iter().fold(Pattern::default(), |pattern, lane| {
+            let values = vec![lane.range().1; arpeggios::MAX_STEPS];
+            pattern.with(*lane, Steps::new(*lane, &values).expect("in range"))
+        });
+        let clip = Clip::new(
+            clips::MAX_TICKS,
+            (0..clips::MAX_NOTES)
+                .map(|n| ClipNote {
+                    start: u16::try_from(n * 40).expect("small"),
+                    length: 24,
+                    pitch: 36 + u8::try_from(n % 60).expect("small"),
+                    velocity: 100,
+                })
+                .collect(),
+        )
+        .expect("a sound clip");
+        let zone = sample::OscSample {
+            root: 61.5,
+            #[allow(clippy::cast_precision_loss)]
+            slices: (1..=sample::MAX_SLICES)
+                .map(|n| n as f32 / (sample::MAX_SLICES + 1) as f32)
+                .collect(),
+            operations: sample::Operations {
+                fade_in: 0.1,
+                fade_out: 0.1,
+                normalise: true,
+                reverse: true,
+                trim_start: 0.1,
+                trim_end: 0.9,
+            },
+            instrument: "i".repeat(sample::MAX_INSTRUMENT),
+            layout: sample::Layout {
+                step: 1,
+                low: 0,
+                high: 127,
+                layers: sample::MAX_LAYERS,
+                takes: sample::MAX_TAKES,
+                hold: 8.0,
+            },
+        };
+        #[allow(clippy::cast_precision_loss)]
+        let scale = Scale::new(
+            "a scale of the most degrees",
+            (1..=MAX_DEGREES).map(|n| n as f64 * 2.5).collect(),
+        )
+        .expect("a sound scale");
+        let map = KeyboardMap::new(
+            (0, 127, 60, 69),
+            440.0,
+            u32::try_from(MAX_DEGREES).expect("small"),
+            (0..MAX_MAP)
+                .map(|n| Some(u16::try_from(n).expect("small")))
+                .collect(),
+        )
+        .expect("a sound map");
+        PatchState {
+            matrix: Matrix::with_shaping(slots, shaping).expect("a sound matrix"),
+            tables: Tables {
+                recipes: [Some(recipe.clone()), Some(recipe.clone()), Some(recipe)],
+            },
+            lfos: Lfos {
+                drawn: core::array::from_fn(|_| fullest_shape()),
+                paths: core::array::from_fn(|_| fullest_shape()),
+            },
+            envelopes: Envelopes {
+                msegs: core::array::from_fn(|_| Some(mseg.clone())),
+                trackers: core::array::from_fn(|_| fullest_shape()),
+                voice_table: vec![[0.5, -0.5]; VOICE_ROWS],
+                warp_curves: core::array::from_fn(|_| core::array::from_fn(|_| fullest_shape())),
+            },
+            samples: SampleZones {
+                oscillators: core::array::from_fn(|_| zone.clone()),
+            },
+            granular: Granular {
+                xy_targets: core::array::from_fn(|n| destinations[n]),
+            },
+            spectral: Spectral {
+                masks: [Some([255; MASK_POINTS]); 3],
+                image: SpectralImage::new(
+                    MAX_IMAGE_COLUMNS,
+                    vec![9; MAX_IMAGE_COLUMNS * IMAGE_ROWS],
+                ),
+            },
+            arpeggios: Arpeggios {
+                patterns: [pattern; arpeggios::PATTERNS],
+            },
+            clips: Clips {
+                clips: core::array::from_fn(|_| clip.clone()),
+            },
+            rack: Rack::default(),
+            tuning: TuningData {
+                scale: Some(scale),
+                map: Some(map),
+            },
+            layers: Layers::new(&"a".repeat(32), &"b".repeat(32)).expect("two names"),
+        }
+    }
+
+    /// ⛔⛔ **EVERYTHING THAT IS THE SYNTH'S OWN, AT ITS FULLEST, IS ONE PATCH THE SYNTH READS —
+    /// WITH THE RACKS' ROOM LEFT** (the gates of M12–M14, 2026-11-16).
+    ///
+    /// ▶ Each section's own test held it to a share of the blob (a quarter, a seventh), and
+    /// nothing added the shares up. Added up, every editor at its own limit came to 84,122
+    /// bytes against a blob held to 65,536: ten LFOs drawn and pathed are 21,801 by themselves,
+    /// the envelopes' section 19,895. So a patch every editor allowed was turned away whole as
+    /// *"the synth's patch data is full"*, with nothing in the racks at all.
+    ///
+    /// ⚠ **A new section joins `fullest_of_its_own`**: this counts the sections written, so one
+    /// added to [`SECTIONS`] and not filled here fails until it is.
+    #[test]
+    fn every_editor_of_its_own_at_its_fullest_fits_with_the_racks_room_left() {
+        let patch = fullest_of_its_own();
+        let blob = patch.encode();
+        let written = usize::from(u16::from_le_bytes([blob[6], blob[7]]));
+        assert_eq!(
+            written,
+            SECTIONS.len() - 1,
+            "every section but the racks' is filled"
+        );
+        assert!(
+            blob.len() <= OWN_BYTES,
+            "the synth's own sections are {} bytes, past the {OWN_BYTES} they are held to",
+            blob.len()
+        );
+        assert_eq!(
+            PatchState::decode(&blob).map(|read| read == patch),
+            Ok(true),
+            "{} bytes of {MAX_BYTES}",
+            blob.len()
+        );
+        // ⚠ And its scale and map build a tuning: the device refuses a patch whose do not.
+        assert!(matches!(patch.tuning.tuning(), Ok(Some(_))));
     }
 
     #[test]

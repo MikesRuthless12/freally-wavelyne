@@ -36,7 +36,7 @@
 import { useEffect, useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import logo from '../../assets/status/logo.gif';
+import logo from '../../assets/status/logo.png';
 
 import { clearXruns, reopenDevice, useAudioStatus, watchAudio } from '../../state/audio';
 import { useStatusHint, useStatusRegion } from '../../state/status';
@@ -70,11 +70,13 @@ export function StatusBar() {
       className="wavelyne-statusbar"
       data-fluid-row
     >
-      {/* ⛔⛔ **THE MARK, BOTTOM LEFT, TURNING FOR THE WHOLE SESSION.**
+      {/* ⛔⛔ **THE MARK, BOTTOM LEFT.**
 
           ▶ Owner, 2026-09-17: *"put it somewhere for my app like the bottom left
           where the status bar is ... just have it replaying over and over"*, and
-          *"not at full size, make the gif a smaller size"*.
+          *"not at full size, make the gif a smaller size"*. ⛔⛔ **A still since
+          2026-11-22** (TASK-679O, the fleet's rule: nothing moves while idle, no
+          turning logo): the icon as it is, `make-splash-assets.mjs` › 48 px.
 
           ⚠ **Decorative, so `aria-hidden`.** The application is already named in
           the titlebar and in this footer's own `aria-label`; a screen reader

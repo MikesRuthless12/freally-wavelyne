@@ -384,7 +384,6 @@
   "features.e81deb2b9e8b": "Zestien pads op vier ingebouwde kits, elke slag gekozen naargelang hoe hard je speelt, met tot vier lagen per pad, chokes, omkeren en normaliseren. Het drumraster is een stappensequencer met shuffle en velocity, een drummap speelt drums die voor een ander drumstel zijn geschreven op het jouwe, en je eigen padcontroller kan de pads leren. Nieuw in v0.9.0.",
   "features.ea63c07ebd35": "Een MIDI-keyboard speelt de scherpgezette track met transponeren, een bendbereik, een aanslagcurve en akkoorden in de toonladder van het project. Het pitchwiel, het modulatiewiel en de druk bereiken de instrumenten van de bibliotheek en je plugins. Nieuw in v0.9.0.",
   "features.ef0a07e0d7a5": "Eén sneltoets rendert een afbeelding van 1200×630 van de sessie om te posten. Timelapse van de sessie bouwt de hele sessie opnieuw op uit haar bewerkingslogboek als een geanimeerde afbeelding met hoofdstukken — ook een sessie waarvan niemand eraan dacht haar op te nemen.",
-  "features.f0774f2a34b1": "afgedwongen door een bouwcontrole",
   "features.f28162be8d9f": "trackeigendom, op verzoek",
   "features.f4d5f7765113": "Kumite",
   "features.f997324cb19b": "Elke functie, voor iedereen. Geen betaald niveau, geen proefperiode die afloopt, geen licentiesleutel, geen account en geen in-app-aankoop.",
@@ -797,5 +796,13 @@
   "ladder.rung.v0.21.0": "Wavelyne Analog, en de gelaagde synth, de sampler, de drums en de player opgewaardeerd.",
   "ladder.rung.v0.22.0": "Wavelyne Retake — de noteneditor en de zanger van Freally Retake, ingebouwd.",
   "ladder.rung.v0.23.0": "Wavelyne Master, de reparatiesuite en de spectrale editor, en de modellen die hier zijn getraind.",
-  "ladder.rung.v0.24.0": "Elk meegeleverd apparaat en elke fabriekspreset op vlaggenschipniveau."
+  "ladder.rung.v0.24.0": "Elk meegeleverd apparaat en elke fabriekspreset op vlaggenschipniveau.",
+  "docs.aeadaa3d9693": "De geselecteerde apparaten groeperen, of de groep van het geselecteerde apparaat opheffen, zolang het apparatenrek de focus heeft",
+  "features.170557f4cd55": "Splitst een mix in stems",
+  "features.3c421eab5f31": "een eigen model, hier getraind op eigen materiaal, offline",
+  "features.792623720cc2": "alleen in de Suite-editie",
+  "features.2f5121eceda5": "aangekondigd voor winter 2026",
+  "features.df976a7fe00c": "sinds versie 2026.11",
+  "features.61b56f9cf521": "alleen de eigen stem-scheiding, hier gemaakt uit eigen materiaal",
+  "features.addbfcfc22e6": "De rij over stem-scheiding is toegevoegd op 1 december 2026, op basis van de aankondigingen van elke maker op die datum."
 }

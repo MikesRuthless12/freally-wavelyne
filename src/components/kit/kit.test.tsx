@@ -738,8 +738,13 @@ describe('⛔ 488.2: an open list keeps its keys, and gives the focus back on Ta
     fireEvent.scroll(screen.getByRole('menu'));
     expect(screen.queryByRole('menu')).not.toBeNull();
     // ⚠ Placed `fixed` from the icon: a scroll beneath it would leave it floating where the icon was.
+    // (jsdom has no layout: the icon is moved by hand, as the scroll would.)
+    const moved = vi
+      .spyOn(button, 'getBoundingClientRect')
+      .mockReturnValue(new DOMRect(0, -40, 28, 28));
     fireEvent.scroll(document.body);
     expect(screen.queryByRole('menu')).toBeNull();
+    moved.mockRestore();
     fireEvent.click(button);
     fireEvent(window, new Event('resize'));
     expect(screen.queryByRole('menu')).toBeNull();
@@ -772,13 +777,50 @@ describe('⛔ 488.2: an open list keeps its keys, and gives the focus back on Ta
         screen.queryByRole(role),
         `${opener}: a scroll that moved nothing closed it`,
       ).not.toBeNull();
-      // ⚠ The pane holding its anchor scrolled: placed `fixed`, it would float where the anchor was.
+      // ⚠ The pane holding its anchor scrolled it: placed `fixed`, it would float where the
+      // anchor was. (jsdom has no layout: the anchor is moved by hand, as the scroll would.)
+      const anchor = screen.getByTestId(opener);
+      const moved = vi
+        .spyOn(anchor, 'getBoundingClientRect')
+        .mockReturnValue(new DOMRect(0, -40, 120, 28));
       fireEvent.scroll(screen.getByTestId('pane'));
       expect(screen.queryByRole(role), `${opener}: a scroll beneath it left it open`).toBeNull();
+      moved.mockRestore();
       // ⚠ And the page's own scroll (its target is the document).
-      fireEvent.keyDown(screen.getByTestId(opener), { key: 'ArrowDown' });
+      fireEvent.keyDown(anchor, { key: 'ArrowDown' });
+      const again = vi
+        .spyOn(anchor, 'getBoundingClientRect')
+        .mockReturnValue(new DOMRect(0, -40, 120, 28));
       fireEvent.scroll(document);
       expect(screen.queryByRole(role), `${opener}: the page scrolled and left it open`).toBeNull();
+      again.mockRestore();
+    }
+  });
+
+  it('⛔ a scroll of the pane holding its anchor that leaves the anchor where it stood keeps it open', () => {
+    // ▶ 676's release check (Wavelyne Lo-Fi's type lists, Multiband's Slope): the face's panel —
+    // scrolled once from code, `overflow: hidden` — fired a scroll at the press that left the field
+    // exactly where it stood on screen (733.9 px before and after), and every list in it shut.
+    render(
+      <>
+        <div data-testid="pane">
+          <HearAs />
+          {menu()}
+        </div>
+      </>,
+    );
+    for (const [opener, role] of [
+      ['hear', 'listbox'],
+      ['menu', 'menu'],
+    ] as const) {
+      fireEvent.keyDown(screen.getByTestId(opener), { key: 'ArrowDown' });
+      fireEvent.scroll(screen.getByTestId('pane'));
+      fireEvent.scroll(document);
+      expect(
+        screen.queryByRole(role),
+        `${opener}: a scroll that moved nothing shut it`,
+      ).not.toBeNull();
+      fireEvent.keyDown(screen.getByRole(role), { key: 'Escape' });
     }
   });
 

@@ -57,7 +57,7 @@
 
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { env } from 'node:process';
 
@@ -303,6 +303,16 @@ export function stagePins({ lock, fleet, stage, root = ROOT }) {
   for (const copy of plan) {
     mkdirSync(dirname(copy.to), { recursive: true });
     if (copy.git !== undefined) {
+      // ⛔ A repository that is not in the fleet folder is said so (found 2026-11-17: run in a
+      // worktree, the fleet was looked for beside it, and the message said the tag had no
+      // notices, which it had).
+      if (!existsSync(copy.git.repo)) {
+        throw new Error(
+          `⛔ ${copy.name}'s repository is not at ${copy.git.repo}: the fleet folder is ${fleet}. ` +
+            'Set FREALLY_FLEET_DIR to the folder that holds the fleet’s repositories (a worktree ' +
+            'must: its parent is not that folder).',
+        );
+      }
       const bytes = atPin(copy.git);
       if (bytes === null) {
         throw new Error(

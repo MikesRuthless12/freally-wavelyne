@@ -36,6 +36,16 @@ low: number[],
  */
 high: number[], 
 /**
+ * ⛔ **Each bucket's loudness: the RMS of its samples**, as 0…255 over
+ * 0.0…1.0 — TASK-679I (the owner, 2026-11-16: *"the waveforms need to look
+ * ultra-realistic too though not just filled in lines"*). What the eye reads
+ * as a sound's weight, drawn inside the band between [`Self::low`] and
+ * [`Self::high`] (the fleet kit's waveform in depth). ⚠ Empty from a sender
+ * that never measured it (an older peer in a room): then no loudness is
+ * drawn, never one guessed from the extremes.
+ */
+rms: number[], 
+/**
  * ⚠ Whether the scan stopped at [`MAX_PEAKS`]. Said out loud rather than
  * drawing a shorter waveform as if that were the whole file.
  */

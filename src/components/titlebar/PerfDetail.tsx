@@ -30,10 +30,24 @@ import type { PerfTimed } from '../../bindings/PerfTimed';
 import { usePreferences, type PerfRead } from '../../state/preferences';
 import { gigabytes, kilohertz, memory, millis, percent, usePerf } from '../../state/perf';
 
+import { areaTo, type Point } from '../../plot-kit/core/plot';
+import { Inks, Shape, inkUrl, usePlotInks } from '../../plot-kit/react/plot-react';
+
 import { pageIsRtl, place } from '../kit/layer';
 import { Segmented } from '../kit/Segmented';
 
-/** One 60-second graph: up to two series, each a share from 0 to 1. */
+/** The graph's drawing box: four units a second across, its height in px. */
+const GRAPH_W = 240;
+const GRAPH_H = 48;
+
+/**
+ * One 60-second graph: up to two series, each a share from 0 to 1.
+ *
+ * ⛔⛔ **In the fleet's pen** (TASK-679I; the owner, 2026-11-16: *"all my lines that crisp and
+ * clean for my entire UI"*): the first series a lit line smooth through every second (never past
+ * one) over a fill of light gone by the foot, the second dotted (told by its shape, never its tint
+ * alone); a run broken where a second has no reading.
+ */
 function Graph({
   label,
   first,
@@ -49,19 +63,32 @@ function Graph({
   secondName: string;
   testId: string;
 }) {
-  const line = (series: readonly (number | null)[]) => {
+  const inks = usePlotInks();
+  const runs = (series: readonly (number | null)[]) => {
     const start = 60 - series.length;
-    const runs: string[][] = [[]];
+    const out: Point[][] = [[]];
     series.forEach((value, at) => {
       if (value === null) {
-        runs.push([]);
+        out.push([]);
         return;
       }
-      const y = 24 - Math.min(1, Math.max(0, value)) * 24;
-      runs[runs.length - 1]?.push(`${start + at},${y.toFixed(2)}`);
+      out[out.length - 1]?.push({
+        x: (start + at) * (GRAPH_W / 60),
+        y: GRAPH_H - Math.min(1, Math.max(0, value)) * GRAPH_H,
+      });
     });
-    return runs.filter((run) => run.length > 0).map((run) => run.join(' '));
+    // ⚠ A lone reading (a second between two with none) is drawn across its own second: it was
+    // read, and a line needs two points.
+    return out
+      .filter((run) => run.length > 0)
+      .map((run) => {
+        const only = run[0];
+        return run.length === 1 && only !== undefined
+          ? [only, { x: only.x + GRAPH_W / 60, y: only.y }]
+          : run;
+      });
   };
+  const key = (run: readonly Point[]) => `${String(run[0]?.x)}-${String(run.length)}`;
   return (
     <figure className="wavelyne-perf-graph" data-testid={testId}>
       <figcaption className="wavelyne-perf-graph-caption">
@@ -74,28 +101,28 @@ function Graph({
         </span>
       </figcaption>
       <svg
-        viewBox="0 0 60 24"
+        viewBox={`0 0 ${String(GRAPH_W)} ${String(GRAPH_H)}`}
         preserveAspectRatio="none"
         role="img"
         aria-label={label}
         className="wavelyne-perf-plot"
       >
-        {line(second).map((points) => (
-          <polyline
-            key={`b${points}`}
-            points={points}
-            className="wavelyne-perf-line"
-            data-series="second"
-          />
-        ))}
-        {line(first).map((points) => (
-          <polyline
-            key={`a${points}`}
-            points={points}
-            className="wavelyne-perf-line"
-            data-series="first"
-          />
-        ))}
+        <Inks inks={inks} top={0} foot={GRAPH_H} />
+        <g data-series="second">
+          {runs(second).map((run) => (
+            <Shape key={key(run)} points={run} weight="fine" kind="dotted" />
+          ))}
+        </g>
+        <g data-series="first">
+          {runs(first).map((run) => (
+            <Shape
+              key={key(run)}
+              points={run}
+              weight="fine"
+              fills={[{ d: areaTo(run, GRAPH_H), ink: inkUrl(inks, 'body'), part: 'light' }]}
+            />
+          ))}
+        </g>
       </svg>
     </figure>
   );

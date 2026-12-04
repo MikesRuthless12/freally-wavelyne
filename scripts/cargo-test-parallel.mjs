@@ -69,6 +69,7 @@ import { arch, availableParallelism, release } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { basename, dirname, join } from 'node:path';
 
+import { clockLaunch } from './lib/clock-cores.mjs';
 import { repoPath, walk } from './lib/files.mjs';
 import {
   cacheable,
@@ -257,13 +258,37 @@ const ALONE = [
   'wave_two_grain_layers_within_its_budget',
   'wave_two_storm_within_its_budget',
   'the_pair_within_its_budget',
+  // ⚠ TASK-622/623: the two compressors at their heaviest, each block's least time over five
+  // passes against a quarter of a 128-frame block — a clock, which the lanes would swamp.
+  'the_compressors_within_their_budget',
+  // ⚠ TASK-624: Wavelyne Limiter's CPU at its heaviest (Dense at 32×, the five-band mode at
+  // 32×), the mean held under a quarter of a 128-frame block — a clock, swamped by a neighbour.
+  'the_limiter_within_its_budget',
   // ⚠ TASK-638: the performance meter's per-track timing, held to 1 % of a 128-frame block — the
   // timing on against off, block by block on one plan, each block its least over five passes. A
   // difference of two means of about a microsecond, which a neighbour in the lanes would swamp.
   'the_track_timing_within_its_budget',
-  // ⚠ Phase M14 (TASK-661): Wavelyne Wavetable's first bench — eight voices of three 16-copy
-  // oscillators against half a 128-frame block, a clock the lanes can take away (about 60 s).
+  // ⚠ Phase M14 (TASK-661, TASK-675): Wavelyne Wavetable's bench — eight voices of three 16-copy
+  // oscillators, both filters and the factory rack, against half a 128-frame block; the engine
+  // alone and the warped 2×/4× printed beside it. A clock the lanes can take away (about 60 s).
   'the_wavetable_within_its_budget',
+  // ⚠ Phase M13 (TASK-650): Wavelyne Voice Changer's bench — its heaviest settings in both
+  // latency modes against a quarter of a 128-frame block, a clock the lanes can take away.
+  'the_voice_changer_within_its_budget',
+  // ⚠ Phase M13 (TASK-649): Wavelyne Shaper's bench — all eleven shapers on in three bands, a mean
+  // per 128-frame block against a quarter of it, a clock the lanes can take away.
+  'the_shaper_within_its_budget',
+  // ⚠ Phase M13 (TASK-655): every other M13 device's bench — each at its heaviest at its default
+  // quality against a quarter of a 128-frame block, its best quality printed; a clock.
+  'the_m13_devices_within_their_budgets',
+  // ⚠ TASK-636: M12's devices at their heaviest, the same clock as the M13 bench above (ran in
+  // the lanes after the merge and read 33 % for a 14 % EQ: its neighbours, not its maths).
+  'the_m12_devices_within_their_budgets',
+  // ⚠ The score bridge's calibration counts the clicks its worker heard inside a window: a clock
+  // the lanes can take away (6 of 8 under load, 8 of 8 alone).
+  'the_score_bridge_listens',
+  // ⚠ A bar fingered in under 2 ms (wavelyne-score): a clock (4.1 ms under the lanes' load).
+  'fingering_fixtures',
   // ⚠ TASK-437: not a clock but a PORT. It starts the real `wavelyne-mixsir`, which listens
   // on MixSir's fixed 7434 (the QR carries it), and so does `freally_wavelyne`'s phone test
   // below — two binaries in two lanes would take the port from each other (about 3 s).
@@ -289,10 +314,24 @@ const ALONE_TESTS = [
     test: 'sample::tests::a_read_costs_a_fraction_of_solving_its_kernel',
   },
   { binary: 'wavelyne_dsp', test: 'sample::tests::a_read_costs_at_most_its_capped_kernel' },
+  // ⚠ Wavelyne Sub's three qualities timed against each other: under the lanes' load Light read
+  // dearer than Best (79 % against 37 %), the clock and not the order.
+  { binary: 'wavelyne_dsp', test: 'devices::sub::tests::each_quality_is_measured' },
   {
     binary: 'wavelyne_host',
     test: 'sandbox::tests::the_live_voice_declares_the_delay_its_signal_really_has',
   },
+  // ⚠ The app's wake-up clocks (review of M12–M14's gates): a worker answering a ring, a
+  // parked or sleeping worker's pass count, Stop never waiting on speech. Each read a wall
+  // clock the lanes took away (green alone, red under the lanes' full load).
+  {
+    binary: 'wavelyne_app',
+    test: 'pacing::tests::a_switched_off_worker_parks_and_a_ring_brings_it_back',
+  },
+  { binary: 'wavelyne_app', test: 'pacing::tests::a_sleeping_worker_answers_a_ring_at_once' },
+  { binary: 'wavelyne_app', test: 'pacing::tests::play_is_answered_at_once_and_then_every_tick' },
+  { binary: 'wavelyne_app', test: 'retro::tests::the_worker_sleeps_until_something_needs_it' },
+  { binary: 'wavelyne_app', test: 'score::speech::tests::stop_never_waits_for_speech_dispatcher' },
   // ⚠ TASK-437: MixSir's port, not a clock — see `the_sidecar_actually_serves` in ALONE.
   {
     binary: 'freally_wavelyne',
@@ -403,15 +442,20 @@ function build() {
   return executables;
 }
 
-/** Run one binary, capturing its output so concurrent lanes do not interleave. */
-function run(unit, args = []) {
+/**
+ * Run one binary, capturing its output so concurrent lanes do not interleave. ⛔ A `clock` run
+ * (the ones alone after the lanes) goes on `WAVELYNE_CLOCK_AFFINITY`'s cores when it is set
+ * (`lib/clock-cores.mjs`): a budget read on the cores its line was set on.
+ */
+function run(unit, args = [], { clock = false } = {}) {
   return new Promise((resolve) => {
     const started = Date.now();
     const executable = unit.path;
     // ⚠ **`--test-threads` is left alone.** Each binary decides for itself, and
     // the ones that matter already parallelise their own hot loops through
     // `wavelyne_dsp::testing::in_parallel`.
-    const child = spawn(executable, args, { cwd: unit.cwd, env: environment });
+    const launched = clock ? clockLaunch(executable, args) : { command: executable, args };
+    const child = spawn(launched.command, launched.args, { cwd: unit.cwd, env: environment });
     let output = '';
     child.stdout.on('data', (chunk) => (output += chunk));
     child.stderr.on('data', (chunk) => (output += chunk));
@@ -512,7 +556,7 @@ async function main() {
 
   // ⛔ The clock-reading binaries, one at a time, with the machine to themselves.
   for (const unit of solo) {
-    const result = await run(unit);
+    const result = await run(unit, [], { clock: true });
     results.push(result);
     const mark = result.code === 0 ? '✓' : '✗';
     process.stdout.write(
@@ -526,7 +570,7 @@ async function main() {
     const result =
       unit === undefined
         ? { executable: binary, code: 1, output: `⛔ no test binary is ${binary}\n`, ms: 0 }
-        : await run(unit, ['--ignored', '--exact', test]);
+        : await run(unit, ['--ignored', '--exact', test], { clock: true });
     if (result.code === 0 && !ranOneTest(result.output)) {
       result.code = 1;
       result.output += `\n⛔ ${test} did not run, once, and pass: renamed, or no longer ignored?\n`;

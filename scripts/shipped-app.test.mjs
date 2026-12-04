@@ -60,13 +60,47 @@ writeFileSync(process.env.SHIPPED_APP_SEEN, JSON.stringify({
 process.exit(0);
 `;
 
-/** Launches Node as the application; answers what it saw. */
+/**
+ * Launches Node as the application; answers what it saw.
+ *
+ * ⛔ **Told that no Wavelyne runs** (`running`), because these read what a
+ * launch hands its child, not the single-instance guard, which has its own
+ * test below against a real stand-in. ⚠ They used to ask the machine: any
+ * Wavelyne open anywhere (the owner's, or a probe's release build in another
+ * worktree) made the guard refuse a launch with a profile or a project, the
+ * bare `rejects.toThrow()` took that refusal for the attach failure, and the
+ * test said "the child never ran" (TASK-679D, 2026-11-14).
+ */
 async function launch(launchOptions = {}) {
-  await expect(
-    driveShippedApp(PORT, { exe: process.execPath, ...launchOptions }),
-  ).rejects.toThrow();
+  const failed = await driveShippedApp(PORT, {
+    exe: process.execPath,
+    running: () => false,
+    ...launchOptions,
+  }).then(
+    () => null,
+    (error) => error,
+  );
+  expect(failed, 'the launch must fail at the attach, nothing listens').toBeInstanceOf(Error);
+  expect(String(failed?.message)).not.toMatch(/already running/);
   expect(existsSync(seen), 'the child never ran').toBe(true);
   return JSON.parse(readFileSync(seen, 'utf8'));
+}
+
+/**
+ * ⚠ A stand-in named like the built exe, kept running for the test: Windows'
+ * own `ping`, so `tasklist` lists a real process by that name.
+ */
+function anWavelyneRuns() {
+  const stand = join(dir, 'freally-wavelyne.exe');
+  copyFileSync(join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'PING.EXE'), stand);
+  const child = spawn(stand, ['-n', '60', '127.0.0.1'], { stdio: 'ignore' });
+  return () => {
+    try {
+      execFileSync('taskkill', ['/F', '/PID', String(child.pid)], { stdio: 'ignore' });
+    } catch {
+      /* already gone */
+    }
+  };
 }
 
 beforeEach(() => {
@@ -137,26 +171,44 @@ describe('driveShippedApp — what the application is given', () => {
       expect(existsSync(folder), folder).toBe(true);
     }
   }, 20_000);
+
+  it.skipIf(process.platform !== 'win32')(
+    "⛔ reads the same whatever else runs on the machine: an Wavelyne open elsewhere doesn't stop it",
+    async () => {
+      const stop = anWavelyneRuns();
+      try {
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        const profile = join(dir, 'profile');
+        const got = await launch({ profile, args: [join(dir, 'a.wavelyne')] });
+        expect(got.argv).toEqual([join(dir, 'a.wavelyne')]);
+        expect(got.env.APPDATA).toBe(join(profile, 'Roaming'));
+      } finally {
+        stop();
+      }
+    },
+    30_000,
+  );
+  it('⛔ adds `browserArgs` after the debugger port, and nothing when given none (TASK-679B)', async () => {
+    const got = await launch({ browserArgs: ['--disable-renderer-backgrounding', '--x-y'] });
+    expect(got.env.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS).toBe(
+      `--remote-debugging-port=${PORT} --disable-renderer-backgrounding --x-y`,
+    );
+    expect(launchPlan(PORT, { exe: 'x.exe' }, {}).env.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS).toBe(
+      `--remote-debugging-port=${PORT}`,
+    );
+  }, 20_000);
+
+  it('refuses a browser argument that is not one switch', () => {
+    expect(() => launchPlan(PORT, { exe: 'x.exe', browserArgs: ['--a --b'] }, {})).toThrow(
+      /one switch/,
+    );
+    expect(() => launchPlan(PORT, { exe: 'x.exe', browserArgs: ['nope'] }, {})).toThrow(
+      /one switch/,
+    );
+  });
 });
 
 describe('driveShippedApp — an Wavelyne already open', () => {
-  /**
-   * ⚠ A stand-in named like the built exe, kept running for the test: Windows'
-   * own `ping`, so `tasklist` lists a real process by that name.
-   */
-  function anWavelyneRuns() {
-    const stand = join(dir, 'freally-wavelyne.exe');
-    copyFileSync(join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'PING.EXE'), stand);
-    const child = spawn(stand, ['-n', '60', '127.0.0.1'], { stdio: 'ignore' });
-    return () => {
-      try {
-        execFileSync('taskkill', ['/F', '/PID', String(child.pid)], { stdio: 'ignore' });
-      } catch {
-        /* already gone */
-      }
-    };
-  }
-
   it.skipIf(process.platform !== 'win32')(
     "⛔⛔ refuses a profile or a project while one runs: it would be handed the argv, on the owner's profile",
     async () => {
@@ -176,7 +228,10 @@ describe('driveShippedApp — an Wavelyne already open', () => {
         stop();
       }
     },
-    30_000,
+    // ⚠ Three reads of Windows' process list and a launch. Alone it takes a few
+    // seconds; beside 580 other test files it took 32 s and 47 s (2026-11-15), so
+    // 30 s was red on time while every answer was right.
+    120_000,
   );
 });
 

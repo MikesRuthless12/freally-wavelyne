@@ -27,6 +27,13 @@
  * 150 ms, 0 dB) rather than zero. ⚠ A `.wavelyne` written before them opens
  * with Granular at zero and the compressor off at those settings — exactly
  * what it sounded like.
+ *
+ * ⛔⛔ **AND SINCE TASK-864, WHAT HEAT IS MADE OF** — the owner's *"tape, tube,
+ * soft, clip for built-in"* (2026-11-14). [`Self::heat_character`] chooses the
+ * engine the Heat knob drives: the strip's own drive (0, the default, so a
+ * file written before it sounds as it did), `Wavelyne Tape`'s machine (1),
+ * `Wavelyne Tube Saturator`'s stage (2), the shared shaper's soft knee (3) or
+ * `Wavelyne Clipper`'s curve (4) — `wavelyne_dsp::strip::Character`.
  */
 export type StripFx = { 
 /**
@@ -87,4 +94,27 @@ compressorReleaseMs: number,
 /**
  * Its makeup, −12 to +24 dB (0).
  */
-compressorMakeupDb: number, };
+compressorMakeupDb: number, 
+/**
+ * ⛔ **Heat's character** (TASK-864): 0 Heat, 1 Tape, 2 Tube, 3 Soft,
+ * 4 Clip. ⚠ A choice kept as a number, as the compressor's switch is, so
+ * it is saved, undone, shared and automated by the one path every knob
+ * takes; the engine rounds it and holds it to the list.
+ */
+heatCharacter: number, 
+/**
+ * ⛔ **What the strip compressor is compressing** (TASK-867, the owner's
+ * *"comp has general, vocal, guitar, bass, synthesizer, drums"*): 0 General
+ * (the strip compressor as it always was, and the default, so a file
+ * written before it sounds the same), 1 Vocal, 2 Guitar, 3 Bass, 4 Synth,
+ * 5 Drums — `wavelyne_dsp::strip::Source`. ⚠ A choice kept as a number,
+ * as Heat's character is.
+ */
+compressorSource: number, 
+/**
+ * ⛔ **Tame** (TASK-867, the owner's *"tame - resonator for harsh
+ * frequencies"*), 0 to 1: how much of a ringing resonance is taken off, by
+ * `Wavelyne Resonance`'s own engine on the strip. Zero is off, and the
+ * default.
+ */
+tame: number, };

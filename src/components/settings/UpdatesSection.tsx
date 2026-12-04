@@ -35,6 +35,7 @@ import { useTranslation } from 'react-i18next';
 import { hasBackend } from '../../lib/backend';
 import { useBuild } from '../../state/build';
 import { usePreferences } from '../../state/preferences';
+import { usePreferenceDraft, useRestoreDefaults } from '../../state/settingsDraft';
 import { checkForUpdates, loadUpdateEndpoint, useUpdates } from '../../state/updates';
 import { Toggle } from '../controls/Toggle';
 import { IconButton } from '../kit/IconButton';
@@ -46,9 +47,10 @@ export function UpdatesSection() {
   const build = useBuild((state) => state.info);
   const phase = useUpdates((state) => state.phase);
   const endpoint = useUpdates((state) => state.endpoint);
-  const checkAtLaunch = usePreferences((state) => state.updateCheckAtLaunch);
+  // ⛔ Staged, written by Apply or OK (the owner, 2026-11-17).
+  const [checkAtLaunch, setCheckAtLaunch] = usePreferenceDraft('updates', 'updateCheckAtLaunch');
+  useRestoreDefaults('updates', ['updateCheckAtLaunch']);
   const lastChecked = usePreferences((state) => state.updateLastChecked);
-  const update = usePreferences((state) => state.update);
 
   // ⛔ **Reads the endpoint. It does NOT check for an update.** Opening a
   // settings page must never be a network request — that would be exactly the
@@ -140,7 +142,7 @@ export function UpdatesSection() {
         checked={checkAtLaunch}
         testId="updates-at-launch"
         onChange={(on) => {
-          update({ updateCheckAtLaunch: on });
+          setCheckAtLaunch(on);
         }}
       />
 

@@ -10,7 +10,7 @@
  * and every knob are untouched. Nothing loses its name, its test id or its act.
  */
 
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import '../../i18n';
@@ -79,9 +79,12 @@ function show(cards: DeviceCard[], groups: DeviceGroup[] = []): void {
   });
 }
 
-/** Ticks a card for a group, as the producer does. */
+/**
+ * Picks a card for a group, as the producer does since 2026-11-17: its head Ctrl-pressed, adding
+ * it to the selection (Ableton's way; the tick between the cards is gone).
+ */
 function tick(id: string): void {
-  fireEvent.click(screen.getByTestId(`device-pick-${id}`).querySelector('input') as HTMLElement);
+  fireEvent.click(screen.getByTestId(`device-select-${id}`), { ctrlKey: true });
 }
 
 beforeEach(() => {
@@ -141,8 +144,8 @@ describe('the device rack, laid out (TASK-437I)', () => {
     }
     expect(screen.getByTestId('group-fold-1')).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByTestId('group-fold-1')).toHaveAccessibleName('Collapse this group');
-    expect(screen.getByTestId('group-add-1')).toHaveAccessibleName('Add ticked');
-    expect(screen.getByTestId('group-add-1')).toHaveAttribute('data-tip', 'Add ticked');
+    expect(screen.getByTestId('group-add-1')).toHaveAccessibleName('Add selected');
+    expect(screen.getByTestId('group-add-1')).toHaveAttribute('data-tip', 'Add selected');
     expect(screen.getByTestId('group-ungroup-1')).toHaveAccessibleName('Ungroup');
   });
 
@@ -170,5 +173,51 @@ describe('the device rack, laid out (TASK-437I)', () => {
     const locate = screen.getByTestId('device-locate-a');
     expect(locate).toHaveClass('wavelyne-kit-cap');
     expect(locate).toHaveAccessibleName('Locate…');
+  });
+
+  it('⛔ brings an opened panel into view, so its face is never half off the rack’s edge', () => {
+    // ▶ TASK-679C, the owner's note on the look's samples (*"the face is about 1,450 px wide, so
+    // the Editor rack scrolls"*): a panel opens beside its card, after every card before it, and
+    // the rack is a row that scrolls. Opened, it was wherever the row happened to stand. The
+    // face is no wider than the rack shows now (`styles/lookfit.test.ts`), and the rack brings
+    // it into view: the nearest edge, so a panel already whole on screen does not move.
+    const scrolled = vi.fn();
+    const own = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollIntoView');
+    Element.prototype.scrollIntoView = scrolled;
+    try {
+      show([card('a', { badge: 'STOCK' }), card('b', { badge: 'STOCK' })]);
+      render(<DeviceRack />);
+      expect(scrolled).not.toHaveBeenCalled();
+      act(() => {
+        useRack.setState({
+          panelFor: 'b',
+          panel: {
+            id: 'b',
+            typeId: 'channel_strip',
+            name: 'Wavelyne Channel Strip',
+            whatItIs: 'a channel strip',
+            latencySamples: 0,
+            latencyMs: 0,
+            params: [],
+            face: { visual: 'none', width: 'normal', headline: 3 },
+            curve: [],
+            transfer: [],
+            reductionDb: null,
+            correlation: null,
+            movedNotes: null,
+            voiceOverflow: null,
+          },
+        });
+      });
+      expect(scrolled).toHaveBeenCalledTimes(1);
+      expect(scrolled).toHaveBeenCalledWith({ block: 'nearest', inline: 'nearest' });
+      expect(scrolled.mock.contexts[0]).toBe(screen.getByTestId('device-panel-channel_strip'));
+    } finally {
+      if (own === undefined) {
+        Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
+      } else {
+        Object.defineProperty(Element.prototype, 'scrollIntoView', own);
+      }
+    }
   });
 });

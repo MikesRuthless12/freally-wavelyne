@@ -1,5 +1,6 @@
 /**
- * The product name and its build, turning on the Y axis (2026-09-16).
+ * The product name and its build, an extruded mark in the titlebar (turning on its Y axis from
+ * 2026-09-16; standing still, facing front, since 2026-11-22: see the last section).
  *
  * Owner, in order: *"is there anyway to have the name 'Freally Wavelyne'
  * flipping on it's Y-Axis in the green color and in 3d so that when it turns
@@ -39,16 +40,15 @@
  * still reads as one solid green object. ⚠ Freally Flipcopy's
  * `SpinningWordmark` is the reference; Wavelyne keeps its own sizes.
  *
- * ## ⛔ IT MUST STOP FOR ANYONE WHO ASKS IT TO
+ * ## ⛔⛔ AND SINCE 2026-11-22 IT STANDS STILL, FACING FRONT
  *
- * A turning mark runs for as long as the application is open, which is exactly
- * the kind of perpetual motion `prefers-reduced-motion` exists for. The rule
- * lives in `shell.css` beside the keyframes: reduced motion stops the turn and
- * holds the mark flat and square to the viewer, as the family's does.
- *
- * ▶ **Transform only, so it composites on the GPU.** Nothing that forces layout
- * or a repaint is animated, which is what makes it safe to leave running inside
- * somebody's DAW — the spare cycles belong to the audio thread.
+ * ▶ TASK-679O, the fleet's rule (the owner, 2026-11-22, on Freally File Manager: *"if it costs
+ * that much of the cpu core plus some gpu, let's ensure we stop that as a global rule on all my
+ * apps"*; *"The family's turning wordmark stands still, facing front"*). The turn ran for as long
+ * as the app was open: TASK-679D measured it, with the status strip's mark, as most of the idle
+ * window's cost, and every other program on the machine paid for it. So the name keeps its
+ * extrusion and its build and turns no more: square to the viewer, the pose reduced motion always
+ * held. `SpinningWordmark.test.tsx` and `styles/still.test.ts` hold it.
  */
 
 import { tagOf } from '../../lib/version';

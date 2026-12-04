@@ -23,6 +23,8 @@ import { describe, expect, it } from 'vitest';
 import type { ArrangementClip } from '../../bindings/ArrangementClip';
 import type { ArrangementTrack } from '../../bindings/ArrangementTrack';
 import type { Peaks } from '../../bindings/Peaks';
+import { WAVE_LOOK, withAlpha } from '../../plot-kit/core/plot';
+import type { LiveTake } from '../../state/takeScope';
 
 import { paint, type Frame, type Palette } from './draw';
 import { rowsOf } from './layout';
@@ -119,6 +121,7 @@ const RAMP: Peaks = {
   sampleRate: 48_000,
   low: Array.from({ length: PEAK_COUNT }, (_, at) => 128 - amplitudeAt(at)),
   high: Array.from({ length: PEAK_COUNT }, (_, at) => 128 + amplitudeAt(at)),
+  rms: [],
   truncated: false,
   sha256: [],
 };
@@ -127,6 +130,8 @@ const RAMP: Peaks = {
 interface Recorded {
   readonly calls: string[];
   readonly fills: Array<{ style: string; x: number; y: number; w: number; h: number }>;
+  /** ⛔ TASK-679I: every path stroked, with the style it was stroked in. */
+  readonly strokes: Array<{ style: string; d: string }>;
 }
 
 /**
@@ -139,8 +144,9 @@ interface Recorded {
  * *"rasterises a canvas-width of columns"* below have teeth.
  */
 function recorder(): { ctx: CanvasRenderingContext2D; recorded: Recorded } {
-  const recorded: Recorded = { calls: [], fills: [] };
+  const recorded: Recorded = { calls: [], fills: [], strokes: [] };
   let fillStyle = '';
+  let strokeStyle = '';
   const ctx = {
     get fillStyle() {
       return fillStyle;
@@ -148,8 +154,22 @@ function recorder(): { ctx: CanvasRenderingContext2D; recorded: Recorded } {
     set fillStyle(value: string) {
       fillStyle = value;
     },
-    strokeStyle: '',
+    get strokeStyle() {
+      return strokeStyle;
+    },
+    set strokeStyle(value: string) {
+      strokeStyle = value;
+    },
     lineWidth: 1,
+    shadowBlur: 0,
+    shadowColor: '',
+    lineJoin: '',
+    lineCap: '',
+    createLinearGradient: () => ({ addColorStop: () => undefined }),
+    stroke: (path?: { d?: string }) => {
+      recorded.calls.push('stroke');
+      recorded.strokes.push({ style: strokeStyle, d: path?.d ?? '' });
+    },
     globalAlpha: 1,
     font: '',
     textBaseline: '',
@@ -227,7 +247,45 @@ function frame(overrides: Partial<Frame> = {}): Frame {
  * column is exactly 1.
  */
 function waveformColumns(recorded: Recorded): Recorded['fills'] {
-  return recorded.fills.filter((call) => call.style === CLIP_COLOUR && call.w === 1);
+  return columnsOf(recorded, CLIP_COLOUR);
+}
+
+/** `M x y L x y …`, as `waveLayers` writes an edge, as its points. */
+function pointsOf(d: string): Array<{ x: number; y: number }> {
+  return [...d.matchAll(/[ML]\s*(-?[\d.]+)\s+(-?[\d.]+)/g)].map((match) => ({
+    x: Number(match[1]),
+    y: Number(match[2]),
+  }));
+}
+
+/**
+ * ⛔ TASK-679I: **the waveform's columns, read off its two lit edges** — the fleet kit's pen
+ * draws a waveform as the band between each column's lowest and highest sample, its top and
+ * foot each a lit line with one point a column at the column's middle. A column is where its
+ * point stands (less the half pixel) and as tall as the band there; ⚠ silence, a band a hair
+ * thick, reads as the one pixel the old columns were floored at. Edges are told by their
+ * colour, the wave's own lit edge (`WAVE_LOOK.played.edge` of it).
+ */
+function columnsOf(recorded: Recorded, colour: string): Recorded['fills'] {
+  const lit = withAlpha(colour, WAVE_LOOK.played.edge);
+  const edges = recorded.strokes.filter((call) => call.style === lit);
+  const out: Recorded['fills'] = [];
+  for (let at = 0; at + 1 < edges.length; at += 2) {
+    const top = pointsOf(edges[at]?.d ?? '');
+    const foot = pointsOf(edges[at + 1]?.d ?? '');
+    top.forEach((point, index) => {
+      const under = foot[index];
+      if (under === undefined) return;
+      out.push({
+        style: colour,
+        x: point.x - 0.5,
+        y: point.y,
+        w: 1,
+        h: Math.max(1, under.y - point.y),
+      });
+    });
+  }
+  return out;
 }
 
 /** The height of the column drawn at canvas `x`, or `undefined` if none was. */
@@ -243,20 +301,25 @@ function painted(scrollTicks: number, overrides: Partial<Frame> = {}): Recorded 
 }
 
 /**
- * A take being recorded, as [[Frame.recording]] carries it.
- *
- * ⚠ **The same ramp shape as [[RAMP]] and for the same reason**, but in the
- * envelope's own units: `state/takeScope.ts` stores one `{ peak }` per meter
- * frame, `0`–`1`, and `paintRecording` scales it by the row's half-height. A flat
- * envelope would draw the same picture squeezed or spread, which is exactly the
- * difference this file exists to measure.
+ * ⛔ **The take's own peaks so far**, as `state/takeScope.ts` holds them (TASK-900): the very
+ * ramp the committed clip above draws — [[RAMP]]'s bytes — standing over `lengthTicks` from
+ * `startTick`. ⚠ The same shape for the same reason: a flat take would draw the same picture
+ * squeezed or spread, which is exactly the difference this file exists to measure.
  */
-function envelopeRamp(length: number): { readonly peak: number }[] {
-  return Array.from({ length }, (_, at) => ({ peak: at / (length - 1) }));
+function shapeRamp(lengthTicks: number = BAR * 2, startTick = 0): LiveTake {
+  return {
+    framesPerPeak: 512,
+    sampleRate: 48_000,
+    frames: RAMP.frames,
+    startTick,
+    lengthTicks,
+    low: RAMP.low,
+    high: RAMP.high,
+  };
 }
 
-/** How many meter frames the take below has — one per pixel of it at [[ZOOM]]. */
-const TAKE_COLUMNS = 480;
+/** How many peaks the take below has — one per pixel of it at [[ZOOM]]. */
+const TAKE_COLUMNS = PEAK_COUNT;
 
 /** One painted frame of a take being recorded, scrolled to `scrollTicks`. */
 function paintedTake(
@@ -274,7 +337,7 @@ function paintedTake(
         // ⚠ Two bars, matching the committed clip above, so both halves of this
         // file are measuring the same rectangle in the same units.
         endTick: BAR * 2,
-        envelope: envelopeRamp(TAKE_COLUMNS),
+        shape: shapeRamp(),
         ...take,
       },
     }),
@@ -283,15 +346,15 @@ function paintedTake(
 }
 
 /**
- * The take envelope's columns, out of everything the frame drew.
+ * The take's waveform columns, out of everything the frame drew.
  *
- * ⚠ **`error` and one pixel wide.** The take's body rectangle and its dashed
- * outline are the same colour; only an envelope column is exactly 1 px. The
+ * ⚠ **`error` and one pixel wide.** The take's body, its bar and its dashed
+ * outline are the same colour; only a waveform column is exactly 1 px. The
  * playhead is 1 px too but is drawn in `signal`, and the grid in `gridBar` /
  * `gridBeat` — neither of which this frame has any of.
  */
 function takeColumns(recorded: Recorded): Recorded['fills'] {
-  return recorded.fills.filter((call) => call.style === PALETTE.error && call.w === 1);
+  return columnsOf(recorded, PALETTE.error);
 }
 
 /**
@@ -593,29 +656,29 @@ describe('a looped MIDI clip scrolled past its 512th repeat', () => {
  * touching the scrollbar.
  */
 describe('a take being recorded, scrolled off the left edge', () => {
-  it('⛔ draws the level that is actually under the canvas, not the take from the top', () => {
+  it('⛔ draws the waveform that is actually under the canvas, not the take from the top', () => {
     // ⚠ Asserted against the SAME take parked at zero, for the reason the audio
     // case gives: comparing two paints asserts the only thing the owner can see.
     const parked = takeColumns(paintedTake(0));
     const scrolled = takeColumns(paintedTake(BAR));
 
-    expect(parked.length, 'the parked take drew no envelope at all').toBeGreaterThan(0);
-    expect(scrolled.length, 'the scrolled take drew no envelope at all').toBeGreaterThan(0);
+    expect(parked.length, 'the parked take drew no waveform at all').toBeGreaterThan(0);
+    expect(scrolled.length, 'the scrolled take drew no waveform at all').toBeGreaterThan(0);
 
     for (const offset of [0, 100, 200]) {
       const wanted = heightAt(parked, offset + BAR_PX);
       expect(wanted, `the parked take drew nothing at x=${offset + BAR_PX}`).toBeDefined();
       expect(
         heightAt(scrolled, offset),
-        `at x=${offset}, one bar in: the meter frame belonging to x=${offset + BAR_PX}`,
+        `at x=${offset}, one bar in: the peak belonging to x=${offset + BAR_PX}`,
       ).toBeCloseTo(wanted ?? Number.NaN, 6);
     }
   });
 
-  it('⛔ does not keep the oldest meter frame nailed to the left edge', () => {
-    // ⛔ The owner's words again, as a negative. The envelope ramps from silence
-    // at column 0, so if the two frames agree at x = 0 the take is being
-    // re-squeezed into whatever is still on screen.
+  it('⛔ does not keep the first peak nailed to the left edge', () => {
+    // ⛔ The owner's words again, as a negative. The take ramps from silence at
+    // peak 0, so if the two frames agree at x = 0 the take is being re-squeezed
+    // into whatever is still on screen.
     const first = heightAt(takeColumns(paintedTake(0)), 0);
     const edge = heightAt(takeColumns(paintedTake(BAR)), 0);
     expect(first, 'the parked take drew nothing at its own start').toBeDefined();
@@ -623,27 +686,22 @@ describe('a take being recorded, scrolled off the left edge', () => {
     expect(edge ?? 0).toBeGreaterThan((first ?? 0) * 4);
   });
 
-  it('keeps drawing from the first meter frame when the take has not scrolled past', () => {
+  it('keeps drawing from the first peak when the take has not scrolled past', () => {
     const parked = takeColumns(paintedTake(0));
-    // ⚠ Column 0 is silence in this ramp, and `paintRecording` floors every
-    // column at one pixel, drawn symmetrically about the middle — so 2.
-    expect(heightAt(parked, 0)).toBe(2);
+    // ⚠ Peak 0 is silence in this ramp, and a silent column is one pixel: the
+    // line a waveform is at rest.
+    expect(heightAt(parked, 0)).toBe(1);
     expect(heightAt(parked, TAKE_COLUMNS - 1) ?? 0).toBeGreaterThan(2);
   });
 
   it('⛔ rasterises a canvas-width of columns, never the true length of the take', () => {
     // ⚠ The same guard the committed clip has, and for the same reason: a take
-    // is unbounded in length, and mapping its envelope across the true rectangle
+    // is unbounded in length, and mapping its peaks across the true rectangle
     // is only affordable if the LOOP still runs over the visible columns.
     // 2 000 bars is 480 000 px here.
-    //
-    // ⚠ A guard, not a red gate — it passed before the fix too, because the old
-    // code was paying for it with the wrong picture.
     const recorded = paintedTake(BAR * 500, {
       endTick: BAR * 2_000,
-      // ⚠ `MAX_COLUMNS` from `state/takeScope.ts`: the envelope is a rolling
-      // window, and this is the most it can ever hold.
-      envelope: envelopeRamp(4_096),
+      shape: shapeRamp(BAR * 2_000),
     });
     const columns = takeColumns(recorded);
     expect(columns.length).toBeGreaterThan(0);
@@ -652,6 +710,75 @@ describe('a take being recorded, scrolled off the left edge', () => {
       expect(column.x, 'a column was rasterised off the canvas').toBeGreaterThan(-4);
       expect(column.x, 'a column was rasterised off the canvas').toBeLessThan(804);
     }
+  });
+});
+
+/**
+ * ⛔⛔ **THE TAKE'S OWN WAVEFORM, WHILE IT IS BEING WRITTEN** — TASK-900 (the owner,
+ * 2026-11-16: *"ensure that when you record a vocal take, that it shows the waveform as it
+ * is recording it, not waiting until after the vocal take is done recording to show you the
+ * waveform that is being drawn"*).
+ *
+ * ▶ The growing clip drew a level borrowed from the armed track's meter — silence unless the
+ * track monitors its input — so the take grew as a flat line and its waveform appeared at Stop
+ * (measured on the release build). It draws the take's own peaks now, the ones the finished
+ * clip will draw, where the finished clip will be.
+ */
+describe('⛔ a take being recorded draws its own waveform', () => {
+  it('⛔ the peaks heard so far are drawn before the take has ended', () => {
+    const columns = takeColumns(paintedTake(0));
+    // ⚠ One column a peak at this zoom, and each as tall as its own peak: the ramp.
+    expect(columns.length).toBe(TAKE_COLUMNS);
+    expect(heightAt(columns, TAKE_COLUMNS - 1) ?? 0).toBeGreaterThan(
+      (heightAt(columns, TAKE_COLUMNS / 2) ?? 0) * 1.5,
+    );
+  });
+
+  it('⛔ stands where the finished clip’s waveform will, column for column', () => {
+    // ⛔ "No jump in height or position": the take with these peaks over these ticks, and
+    // the clip it becomes with the same peaks over the same ticks, draw the same columns —
+    // the same x, the same top, the same height. Only the colour is the take's.
+    const live = takeColumns(paintedTake(0));
+    const landed = waveformColumns(painted(0));
+    expect(live.length).toBe(landed.length);
+    for (const at of [0, 1, 37, 240, 479]) {
+      const before = live[at];
+      const after = landed[at];
+      expect(before, `no live column ${at}`).toBeDefined();
+      expect(after, `no landed column ${at}`).toBeDefined();
+      expect(Math.abs((before?.x ?? 0) - (after?.x ?? -9)), `x of column ${at}`).toBeLessThan(1);
+      expect(Math.abs((before?.y ?? 0) - (after?.y ?? -9)), `top of column ${at}`).toBeLessThan(1);
+      expect(Math.abs((before?.h ?? 0) - (after?.h ?? -9)), `height of column ${at}`).toBeLessThan(
+        1,
+      );
+    }
+  });
+
+  it('⛔ lays the peaks over the ticks they cover, never stretched to the playhead', () => {
+    // ⚠ The peaks trail the playhead by the moment they take to cross the seam: here they
+    // cover the first bar, and the take's rectangle already reaches the second. Stretching
+    // them to the playhead is what would make the finished clip jump when it lands.
+    const columns = takeColumns(paintedTake(0, { endTick: BAR * 2, shape: shapeRamp(BAR) }));
+    expect(columns.length).toBeGreaterThan(0);
+    for (const column of columns) {
+      expect(column.x, 'a peak was drawn past the ticks the peaks cover').toBeLessThan(BAR_PX);
+    }
+  });
+
+  it('⛔ begins at the take’s own first tick, wherever the punch-in is', () => {
+    // ⚠ A count-in or a punch-in: the take begins a bar in, and so does its waveform.
+    const columns = takeColumns(
+      paintedTake(0, { startTick: BAR, endTick: BAR * 3, shape: shapeRamp(BAR * 2, BAR) }),
+    );
+    expect(Math.min(...columns.map((column) => column.x))).toBeGreaterThanOrEqual(BAR_PX);
+  });
+
+  it('⚠ draws the growing clip and no waveform until the first peaks arrive', () => {
+    // ⚠ Never an invented shape: the first read has not answered yet.
+    const recorded = paintedTake(0, { shape: null });
+    expect(takeColumns(recorded)).toHaveLength(0);
+    // The take's body is there all the same: Record shows something at once.
+    expect(recorded.fills.some((call) => call.style === PALETTE.error && call.w > 1)).toBe(true);
   });
 });
 

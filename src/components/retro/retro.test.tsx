@@ -35,6 +35,7 @@ vi.mock('../../lib/backend', () => ({
 const { RetroIndicator } = await import('./RetroIndicator');
 const { RetroRecord } = await import('./RetroRecord');
 const { RecordingSection } = await import('../settings/RecordingSection');
+const { applySettings, useSettingsDraft } = await import('../../state/settingsDraft');
 const state = await import('../../retro/state');
 const { actionFor, defaultChordFor, SHORTCUTS } = await import('../../lib/shortcuts');
 
@@ -109,6 +110,7 @@ function calls(command: string): Record<string, unknown>[] {
 }
 
 beforeEach(() => {
+  useSettingsDraft.setState({ staged: new Map(), restorers: new Map() });
   callBackendResult.mockReset();
   callBackendResult.mockImplementation(() => Promise.resolve({}));
   state.resetRetro();
@@ -405,6 +407,9 @@ describe('the triggers', () => {
     expect(tray.getAttribute('aria-checked')).toBe('false');
     expect(calls('retro_triggers')).toHaveLength(0);
     fireEvent.click(hotkey);
+    // ⛔ Staged in Settings, handed to the engine by Apply (2026-11-17).
+    expect(calls('retro_triggers')).toHaveLength(0);
+    await act(() => applySettings());
     await waitFor(() => expect(calls('retro_triggers')).toHaveLength(1));
     // ⛔ The system's key is the table's own chord, and the tray speaks the page's language.
     expect(calls('retro_triggers')[0]).toMatchObject({

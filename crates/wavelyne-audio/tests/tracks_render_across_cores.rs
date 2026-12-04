@@ -42,6 +42,7 @@
 //! home; a ducker keyed by the monitored input keeps its half on the trunk.
 
 use std::sync::Arc;
+use std::time::Duration;
 
 // ⚠ An integration test binary links the whole crate's dependency list — see
 // the note in `audio_thread.rs`.
@@ -419,7 +420,9 @@ fn the_renders_agree(synth: bool, lengths: &[usize]) {
     // the first half of the one ducked by the input; the drums bus and the
     // effects bus (TASK-424) — and not the input, the source, the follower,
     // the second half of the one the input ducks, or the master, which hears
-    // the trunk's tracks.
+    // the trunk's tracks. ⚠ A half, never more: the pumped track's Bus
+    // Compressor, Ducker and De-Esser all take its one key since M12, and a
+    // channel splits once, at the first (13 here was each splitting again).
     assert_eq!(
         laned.lane_count(),
         11,
@@ -573,6 +576,176 @@ fn a_light_session_is_light_by_what_it_costs() {
         "⛔ a light block woke the pool — its workers spin a core each for nothing"
     );
     assert_eq!(pool.blocks_here(), 40, "the gate did not weigh every block");
+}
+
+/// ⛔⛔ **BLOCKS FURTHER APART THAN THE SPIN KEEP NO WORKER SPINNING BETWEEN
+/// THEM** — TASK-679D (the owner, 2026-11-14: *"fast and nimble, not slow and
+/// hogging the ram and cpu usage"*).
+///
+/// ▶ Measured on the release build, 2026-11-16: eight tracks, the transport
+/// stopped, the device's own period 10 ms. Each of the seven workers spun its
+/// 3 ms after every block and then parked, 7 ms before the next one: never
+/// once reaching it, and 246 % of a core for it. The spin exists to be awake
+/// when the next block lands (a 128-frame block comes inside it); one that
+/// ends with nothing bought nothing.
+///
+/// ⚠ Held by the count of spins that ended with nothing
+/// ([`RenderPool::idle_spins`]): a worker may pay one to learn the blocks are
+/// far apart, and one more whenever a block does come inside its spin again.
+/// Forty blocks, each a spin and a half apart.
+#[test]
+fn blocks_further_apart_than_the_spin_keep_no_worker_spinning() {
+    const BLOCKS: u64 = 40;
+    let spin = Duration::from_millis(4);
+    let mut plan = two_clip_lanes();
+    let pool = Arc::new(RenderPool::with(PoolOptions {
+        workers: 2,
+        spin,
+        // ⚠ Every block heavy: the pool is woken for each.
+        engage: 1e-12,
+        ..PoolOptions::default()
+    }));
+    plan.set_pool(Some(Arc::clone(&pool)));
+    plan.set_rolling(true);
+    let meters = Meters::new(4);
+    let mut at = 0_u64;
+    for _ in 0..BLOCKS {
+        one_block(&mut plan, &mut at, 1_024, &meters);
+        // ⚠ The device's period: longer than the spin, so no spin reaches the next block.
+        std::thread::sleep(spin + spin / 2);
+    }
+    // ⚠ The workers' last spins, let run out before they are counted.
+    std::thread::sleep(spin * 3);
+    let wasted = pool.idle_spins();
+    assert!(
+        wasted <= 4,
+        "⛔ {wasted} spins ended with nothing over {BLOCKS} blocks further apart than the spin: \
+         a worker spins a core for each (at most one each to learn it, and one more to be sure)"
+    );
+}
+
+/// ⛔ **And blocks that come inside the spin are still spun for** — the reason
+/// the spin exists (`pool.rs`' header: a parked worker wakes too late to help).
+/// Back to back, as an export renders and as a 128-frame device plays: a worker
+/// that has rendered a lane is awake for the next block's.
+#[test]
+fn blocks_inside_the_spin_are_still_spun_for() {
+    let mut plan = two_clip_lanes();
+    let pool = Arc::new(RenderPool::with(PoolOptions {
+        workers: 2,
+        spin: Duration::from_millis(50),
+        engage: 1e-12,
+        ..PoolOptions::default()
+    }));
+    plan.set_pool(Some(Arc::clone(&pool)));
+    plan.set_rolling(true);
+    let meters = Meters::new(4);
+    let mut at = 0_u64;
+    // ⚠ Far apart first, so the workers have learned to park at once.
+    for _ in 0..4 {
+        one_block(&mut plan, &mut at, 1_024, &meters);
+        std::thread::sleep(Duration::from_millis(80));
+    }
+    let before = pool.lanes_on_workers();
+    // ⛔ Then back to back. A worker that parked for good would be woken a block late every
+    // block, and the calling thread would render nearly every lane itself.
+    for _ in 0..4_000 {
+        one_block(&mut plan, &mut at, 1_024, &meters);
+    }
+    let on_workers = pool.lanes_on_workers() - before;
+    assert!(
+        on_workers >= 1_000,
+        "⛔ only {on_workers} of 8 000 lanes went to a worker with the blocks back to back: \
+         the workers are no longer awake for the next block"
+    );
+}
+
+/// ⚠ `blocks` blocks of 1,024 frames through `plan`, each a spin and a half after
+/// the last: a device whose period no spin reaches.
+fn blocks_far_apart(plan: &mut RenderPlan, at: &mut u64, blocks: u64, spin: Duration) {
+    let meters = Meters::new(4);
+    for _ in 0..blocks {
+        one_block(plan, at, 1_024, &meters);
+        std::thread::sleep(spin + spin / 2);
+    }
+}
+
+/// ⛔⛔ **A BLOCK WITH NOTHING MORE TO SEND IS NOT SPUN THROUGH** — TASK-679D.
+///
+/// ▶ Measured on the release build, 2026-11-16: eight tracks playing, the
+/// device's period 10 ms. Every lane went out in the block's one wave; each
+/// worker rendered its own in a fraction of the block and then looked for
+/// another until the block ended — the slowest lane's time, on eight threads:
+/// 107 % of a core, where the audio thread's own blocks took 15 % of theirs.
+/// A block says how many lanes it still holds back (`RenderPool::expect`); with
+/// none, a worker rests as it does between two blocks, and where the blocks
+/// come further apart than the spin that is parked at once.
+///
+/// ⚠ Held by how long workers looked for a lane inside a block
+/// ([`RenderPool::block_looks`]) once they have learned the blocks are far
+/// apart: not at all.
+#[test]
+fn a_block_with_nothing_more_to_send_is_not_spun_through() {
+    let spin = Duration::from_millis(4);
+    let mut plan = two_clip_lanes();
+    let pool = Arc::new(RenderPool::with(PoolOptions {
+        workers: 2,
+        spin,
+        engage: 1e-12,
+        ..PoolOptions::default()
+    }));
+    plan.set_pool(Some(Arc::clone(&pool)));
+    plan.set_rolling(true);
+    let mut at = 0_u64;
+    // ⚠ First the blocks a worker learns from, and its last spin let run out.
+    blocks_far_apart(&mut plan, &mut at, 8, spin);
+    std::thread::sleep(spin * 3);
+    let before = pool.block_looks();
+    blocks_far_apart(&mut plan, &mut at, 40, spin);
+    let looked = pool.block_looks() - before;
+    assert_eq!(
+        looked, 0,
+        "⛔ workers looked for a lane {looked} × 64 times inside 40 blocks that had nothing more \
+         to send: a core each, for the rest of every block"
+    );
+    assert!(
+        pool.lanes_on_workers() > 0,
+        "no lane went to a worker, so this measured nothing"
+    );
+}
+
+/// ⛔ **And a block that still holds a lane back is looked through, as ever**: its next wave
+/// is microseconds away (TASK-424), and a worker that parked would take it a wake-up late.
+#[test]
+fn a_block_that_holds_a_lane_back_is_still_spun_for() {
+    let spin = Duration::from_millis(4);
+    let mut plan = a_session_of_waves();
+    let pool = Arc::new(RenderPool::with(PoolOptions {
+        workers: 2,
+        spin,
+        engage: 1e-12,
+        ..PoolOptions::default()
+    }));
+    plan.set_pool(Some(Arc::clone(&pool)));
+    plan.set_rolling(true);
+    let mut at = 0_u64;
+    blocks_far_apart(&mut plan, &mut at, 8, spin);
+    std::thread::sleep(spin * 3);
+    let before = pool.block_looks();
+    blocks_far_apart(&mut plan, &mut at, 40, spin);
+    assert!(
+        pool.block_looks() > before,
+        "⛔ no worker looked for the lane a block held back: the second wave is taken late"
+    );
+}
+
+/// The gate's own session (`the_session`), built with its lanes: a drums bus and an effects
+/// bus that wait for their tracks, and a track keyed by another — blocks of more than one wave.
+fn a_session_of_waves() -> RenderPlan {
+    match the_session(false).to_graph(MAX_BLOCK_FRAMES, &mut NoVoices) {
+        Ok(plan) => plan,
+        Err(error) => panic!("the session did not build: {error:?}"),
+    }
 }
 
 /// The two clip tracks of the gate's tests: two lanes, each a player and an
@@ -894,5 +1067,33 @@ fn a_panic_on_the_calling_thread_leaves_the_pool_free_and_every_lane_home() {
     assert!(
         heard > 0.01,
         "⛔ the lanes rendered silence ({heard}): the comparison proved nothing"
+    );
+}
+
+/// ⛔⛔ **EVERY WORKER IS IN THE SYSTEM'S AUDIO CLASS** — TASK-679D (the owner,
+/// 2026-11-16: *"Yes, Pro Audio class"*). A worker parks between blocks it
+/// cannot spin to, so it must be woken on time: on Windows each joins the
+/// *Pro Audio* class as it starts (`wavelyne_audio::priority`). ⚠ Where there
+/// is no door yet (macOS, Linux) none is, and the pool says so rather than
+/// claiming it.
+#[test]
+fn every_worker_is_in_the_audio_class() {
+    let pool = RenderPool::with(PoolOptions {
+        workers: 3,
+        ..PoolOptions::default()
+    });
+    let mut joined = None;
+    for _ in 0..2_000 {
+        joined = pool.workers_in_class();
+        if joined.is_some() {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(1));
+    }
+    let wanted = if cfg!(windows) { 3 } else { 0 };
+    assert_eq!(
+        joined,
+        Some(wanted),
+        "⛔ the workers that started are not all in the audio class"
     );
 }

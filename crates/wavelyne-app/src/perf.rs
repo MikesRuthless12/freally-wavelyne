@@ -726,6 +726,26 @@ mod tests {
         assert!(me.memory > 0, "{sample:?}");
     }
 
+    /// ⛔ **How many threads the machine has, asked another way than the meter asks.**
+    ///
+    /// ⚠ Never `available_parallelism` on Linux: it answers how many threads THIS PROCESS may
+    /// use, so under a CPU quota (ci:linux's container: 12 of the VM's 32, 2026-11-15) it said
+    /// 12 while the meter rightly read 32 loads, one per thread of the machine.
+    fn the_machines_threads() -> usize {
+        #[cfg(target_os = "linux")]
+        {
+            std::fs::read_to_string("/proc/cpuinfo")
+                .expect("/proc/cpuinfo can be read")
+                .lines()
+                .filter(|line| line.starts_with("processor"))
+                .count()
+        }
+        #[cfg(not(target_os = "linux"))]
+        {
+            std::thread::available_parallelism().map_or(1, std::num::NonZero::get)
+        }
+    }
+
     #[test]
     fn the_os_layer_reads_the_machine_as_a_machine() {
         let mut machine = Machine::new().expect("the system can be read");
@@ -738,7 +758,7 @@ mod tests {
         assert!(after.memory.app <= after.memory.total);
         assert_eq!(
             after.threads.len(),
-            std::thread::available_parallelism().map_or(1, std::num::NonZero::get),
+            the_machines_threads(),
             "⛔ the meter does not read one load per thread"
         );
         assert!(after.threads.iter().all(|load| (0.0..=1.0).contains(load)));

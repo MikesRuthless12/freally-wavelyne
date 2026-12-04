@@ -110,9 +110,9 @@ impl Steady {
             average: [0.0; BANDS],
             threshold_db: 0.0,
             threshold: 0.0,
-            attack_pole: (-1.0 / (ATTACK_S * rate)).exp(),
-            release_pole: (-1.0 / (RELEASE_S * rate)).exp(),
-            makeup_pole: (-1.0 / (MAKEUP_S * rate)).exp(),
+            attack_pole: crate::filter::time_coefficient(ATTACK_S, rate),
+            release_pole: crate::filter::time_coefficient(RELEASE_S, rate),
+            makeup_pole: crate::filter::time_coefficient(MAKEUP_S, rate),
             amount: 0.0,
         };
         for channel in 0..CHANNELS {

@@ -17,16 +17,18 @@
  * matching, because the defect lived in the disagreement between the two.
  */
 
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import i18n from '../../i18n';
 import { actionFor } from '../../lib/shortcuts';
 import { resetPreferencesForTest, usePreferences } from '../../state/preferences';
+import { applySettings, useSettingsDraft } from '../../state/settingsDraft';
 
 import { ShortcutsSection } from './ShortcutsSection';
 
 beforeEach(() => {
+  useSettingsDraft.setState({ staged: new Map(), restorers: new Map() });
   resetPreferencesForTest();
 });
 
@@ -61,11 +63,13 @@ describe('⛔⛔ CRB8 — the space bar is spelled the way the table spells it',
     expect(actionFor(press)).toBe('transport.playPause');
   });
 
-  it('⛔ stores a modified space bar as Space, and the list can show it', () => {
+  it('⛔ stores a modified space bar as Space, and the list can show it', async () => {
     render(<ShortcutsSection />);
     const pencil = screen.getByTestId('shortcut-editor.pencil');
     fireEvent.click(pencil);
     pressSpace(pencil, { ctrlKey: true });
+    // ⚠ Bound by Apply (2026-11-17: Settings saves nothing until Apply or OK).
+    await act(() => applySettings());
 
     // ⚠ `Mod+ ` is a chord nobody can read in the list and `parseChord` cannot
     // match — storable, displayable as a trailing `+`, and dead.
@@ -96,12 +100,13 @@ describe('⛔⛔ CRB14 — Reset refuses the conflict it would create', () => {
     );
   });
 
-  it('⚠ still resets when nobody has taken the chord', () => {
+  it('⚠ still resets when nobody has taken the chord', async () => {
     // Anti-vacuity: a reset that refused everything would pass the case above.
     usePreferences.getState().update({ shortcuts: { 'editor.pencil': 'Mod+J' } });
     render(<ShortcutsSection />);
 
     fireEvent.click(screen.getByTestId('shortcut-reset-editor.pencil'));
+    await act(() => applySettings());
 
     expect(usePreferences.getState().shortcuts['editor.pencil']).toBeUndefined();
     expect(screen.queryByTestId('shortcut-conflict')).toBeNull();

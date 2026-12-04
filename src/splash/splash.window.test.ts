@@ -29,7 +29,6 @@ import { stripComments } from '../styles/tokens.parse';
 
 const CSS = stripComments(readFileSync(join(__dirname, 'window.css'), 'utf8'));
 const SPLASH_TSX = readFileSync(join(__dirname, 'Splash.tsx'), 'utf8');
-const SPLASH_GIF = readFileSync(join(__dirname, '..', 'assets', 'splash', 'splash.gif'));
 const MAIN_RS = readFileSync(join(__dirname, '..', '..', 'src-tauri', 'src', 'main.rs'), 'utf8');
 
 /** A `--name: 1234ms` duration from the stylesheet, in milliseconds. */
@@ -44,43 +43,6 @@ function tsConstant(name: string): number {
   const found = new RegExp(`const ${name} = (\\d+);`).exec(SPLASH_TSX);
   expect(found, `Splash.tsx declares no ${name}`).not.toBeNull();
   return Number(found?.[1]);
-}
-
-/**
- * How long one pass of the GIF lasts, in milliseconds, read out of the file.
- *
- * ⛔⛔ **MEASURED, NOT DECLARED.** ▶ `PLAY_MS` claims to be two whole loops of
- * this artwork. That claim is only true of *this* file: drop in a logo of a
- * different length and the splash either cuts mid-animation or holds on a still
- * frame, and nothing else in the product would notice. ⚠ This walks the GIF's
- * graphic-control blocks and adds up their delays, which is the only way to
- * know.
- */
-function gifLoopMs(): number {
-  const bytes = SPLASH_GIF;
-  let at = 13;
-  // ⚠ Past the global colour table, whose size is in the low bits of the flags.
-  if ((bytes[10] ?? 0) & 0x80) at += 3 * 2 ** (((bytes[10] ?? 0) & 7) + 1);
-
-  let total = 0;
-  while (at < bytes.length) {
-    const block = bytes[at];
-    if (block === 0x21) {
-      // ⚠ A graphic-control extension carries the delay, in hundredths.
-      if (bytes[at + 1] === 0xf9) total += bytes.readUInt16LE(at + 4);
-      at += 2;
-      while ((bytes[at] ?? 0) !== 0) at += (bytes[at] ?? 0) + 1;
-      at += 1;
-    } else if (block === 0x2c) {
-      const flags = bytes[at + 9] ?? 0;
-      at += 10;
-      if (flags & 0x80) at += 3 * 2 ** ((flags & 7) + 1);
-      at += 1;
-      while (at < bytes.length && (bytes[at] ?? 0) !== 0) at += (bytes[at] ?? 0) + 1;
-      at += 1;
-    } else break;
-  }
-  return total * 10;
 }
 
 describe('the splash window keeps one schedule', () => {
@@ -99,27 +61,21 @@ describe('the splash window keeps one schedule', () => {
   });
 
   /**
-   * ⛔⛔ **THE LOGO PLAYS A WHOLE NUMBER OF TIMES.**
-   *
-   * ▶ Owner asked for *"like 3.5-4 seconds"*, and 3.9 s is two passes of a
-   * 1.95 s animation. ⚠ The point is not the 3.9 — it is that the hold is a
-   * MULTIPLE of the loop, so the splash never fades out half way through the
-   * mark drawing itself. Replace the artwork and this fails until `PLAY_MS`
-   * follows it.
+   * ⛔⛔ **THE ICON ALONE** (the owner, 2026-11-30: *"i just want the icon for the intro of the app,
+   * and i want it the same size as the intro picture/blender render is even now, just remove
+   * everything accept for the image"*). Its beat and its melody came from purchased sample packs
+   * and loops, which no sample licence allows inside an app: no scene, no canvas, no sound; the
+   * icon at the size the scene drew it (84 % of the 560 px window), shown for `STILL_MS`.
    */
-  it('⛔ holds for a whole number of loops of the artwork', () => {
-    const loop = gifLoopMs();
-    expect(loop, 'the GIF declares no frame delays').toBeGreaterThan(0);
-
-    const play = tsConstant('PLAY_MS');
-    expect(
-      play % loop,
-      `PLAY_MS is ${play} ms and one loop is ${loop} ms — the splash fades out ${play % loop} ms into a loop`,
-    ).toBe(0);
-
-    // ⚠ And it is the length that was actually asked for.
-    expect(play).toBeGreaterThanOrEqual(3_500);
-    expect(play).toBeLessThanOrEqual(4_000);
+  it('⛔ shows the icon alone, the size the scene drew it, and no sound', () => {
+    expect(SPLASH_TSX).toMatch(/<img[\s\S]*?className="wavelyne-splash-icon"/);
+    expect(SPLASH_TSX).not.toMatch(/<canvas|intro-kit\/scene-|\.wav'|AudioContext|createIntro/);
+    expect(tsConstant('STILL_MS')).toBeLessThan(tsConstant('PLAY_MS'));
+    expect(tsConstant('PLAY_MS') + tsConstant('LEAVE_MS')).toBeLessThanOrEqual(12_000);
+    const icon = /\.wavelyne-splash-icon\s*\{([^}]*)\}/.exec(CSS)?.[1] ?? '';
+    expect(icon).toMatch(/width:\s*470px/);
+    expect(icon).toMatch(/height:\s*470px/);
+    expect(Math.round(560 * 0.84)).toBe(470);
   });
 
   /**
@@ -152,17 +108,24 @@ describe('the splash window keeps one schedule', () => {
   });
 
   /**
-   * ⛔ **Reduced motion is a different picture, not a faster one.**
-   *
-   * ⚠ CSS cannot pause a GIF — `animation-play-state` does not reach an image's
-   * own timeline — so the only honest answer is to swap the moving image for a
-   * still. A stylesheet that merely shortened something would leave the logo
-   * animating at somebody who asked for it not to.
+   * ⛔⛔ **A Mac hands over when ITS splash ends** (2026-11-17). macOS draws its splash natively and
+   * still plays the old logo (`splash_macos.rs`, 3.9 s); the page's intro is 8.1 s. Handing over at
+   * `SPLASH_MS` there left four seconds of nothing between the faded logo and the app's window.
    */
-  it('⛔ swaps the animation for a still under reduced motion', () => {
+  it('⛔ on macOS the hand-off is the native splash’s own play and fade', () => {
+    const mac = /#\[cfg\(target_os = "macos"\)\]\s*fn open_splash[\s\S]*?\n\}\n/.exec(MAIN_RS)?.[0];
+    expect(mac, 'main.rs has no macOS open_splash').toBeDefined();
+    expect(mac).toContain('Some(splash_macos::PLAY_MS + splash_macos::LEAVE_MS)');
+    expect(mac).not.toContain('Some(SPLASH_MS)');
+  });
+
+  /**
+   * ⛔ **Reduced motion:** the same icon, still and silent, and the stage does not fade.
+   */
+  it('⛔ does not fade under reduced motion', () => {
     const block = /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{([\s\S]*?)\n\}/.exec(CSS)?.[1];
     expect(block, 'window.css has no reduced-motion block').toBeDefined();
-    expect(block, 'reduced motion still shows the GIF').toContain('splash-still.png');
+    expect(block).toContain('transition: none');
   });
 
   /**

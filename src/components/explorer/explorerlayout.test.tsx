@@ -493,7 +493,7 @@ describe('the preview player (TASK-437I)', () => {
         sampleRate: 48_000,
         generation: 1,
       },
-      shape: { low: [-0.5, -0.5], high: [0.5, 0.5], seconds: 2 },
+      shape: { low: [-0.5, -0.5], high: [0.5, 0.5], rms: [], seconds: 2 },
       loaded: { label: 'kick.wav', kind: 'file' },
       refusal: null,
     });
@@ -655,7 +655,7 @@ describe.each(['dark', 'light'] as const)(
       document.documentElement.dataset.theme = theme;
       usePlugins.setState({ state: PLUGINS, loaded: true });
       usePreview.setState({
-        shape: { low: [-0.5, -0.5], high: [0.5, 0.5], seconds: 2 },
+        shape: { low: [-0.5, -0.5], high: [0.5, 0.5], rms: [], seconds: 2 },
         loaded: { label: 'kick.wav', kind: 'file' },
       });
     });

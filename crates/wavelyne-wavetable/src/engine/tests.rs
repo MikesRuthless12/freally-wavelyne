@@ -14,7 +14,7 @@ use crate::testing::{amplitude_at, rms, TestFourier};
 const RATE: f64 = 48_000.0;
 
 /// The factory tables and the sub's, built once for every test.
-fn tables() -> &'static (Vec<Arc<Wavetable>>, Arc<Wavetable>) {
+pub(super) fn tables() -> &'static (Vec<Arc<Wavetable>>, Arc<Wavetable>) {
     static TABLES: OnceLock<(Vec<Arc<Wavetable>>, Arc<Wavetable>)> = OnceLock::new();
     TABLES.get_or_init(|| {
         let factory = (0..factory::NAMES.len())
@@ -24,7 +24,7 @@ fn tables() -> &'static (Vec<Arc<Wavetable>>, Arc<Wavetable>) {
     })
 }
 
-fn synth() -> Engine {
+pub(super) fn synth() -> Engine {
     let mut engine = Engine::new();
     let (factory, sub) = tables();
     engine.set_factory_tables(factory.clone(), Arc::clone(sub));
@@ -32,7 +32,7 @@ fn synth() -> Engine {
     engine
 }
 
-fn on(frame: u32, note: u8) -> TimedEvent {
+pub(super) fn on(frame: u32, note: u8) -> TimedEvent {
     TimedEvent::at(
         frame,
         NoteEvent::On {
@@ -44,7 +44,7 @@ fn on(frame: u32, note: u8) -> TimedEvent {
     )
 }
 
-fn off(frame: u32, note: u8) -> TimedEvent {
+pub(super) fn off(frame: u32, note: u8) -> TimedEvent {
     TimedEvent::at(
         frame,
         NoteEvent::Off {
@@ -93,7 +93,7 @@ fn play(
     (left_out, right_out)
 }
 
-fn set(engine: &mut Engine, index: usize, value: f64) {
+pub(super) fn set(engine: &mut Engine, index: usize, value: f64) {
     engine.set_param(index, value);
 }
 
@@ -609,4 +609,50 @@ fn a_hostile_value_never_reaches_the_sound() {
         100,
     );
     assert!(left.iter().chain(&right).all(|x| x.is_finite()));
+}
+
+/// ⛔ TASK-674: the face's glance is what the newest voice plays — its note, its oscillators'
+/// positions (modulation included), its envelope and the LFOs the matrix reads — and nothing of
+/// what does not run: an LFO nothing reads, an oscillator or a filter that is off, or any voice
+/// once all have ended.
+#[test]
+fn the_glance_reads_the_newest_voice_and_nothing_that_does_not_run() {
+    let mut engine = synth();
+    let position = u16::try_from(osc::index(0, osc::POSITION)).expect("small");
+    set(&mut engine, osc::index(0, osc::POSITION), 25.0);
+    set(&mut engine, filter_params::index(1, filter_params::ON), 1.0);
+    set(
+        &mut engine,
+        mod_params::index(mod_params::ENV1_RELEASE),
+        20.0,
+    );
+    let idle = engine.glance();
+    assert_eq!(idle, Glance::default());
+
+    play(&mut engine, &[on(0, 60), on(64, 67)], 4_800, 128);
+    let glance = engine.glance();
+    assert_eq!(glance.voices, 2);
+    assert_eq!(glance.note, Some(67), "the newest voice");
+    let at = glance.positions[0].expect("oscillator 1 is on");
+    assert!((at - 0.25).abs() < 1e-9, "{at}");
+    assert_eq!(glance.positions[1], None, "oscillator 2 is off");
+    assert!(glance.envelopes[0].is_some_and(|level| level > 0.5));
+    assert_eq!(glance.envelopes[1], None, "envelope 2 runs for nothing");
+    assert!(
+        glance.lfos.iter().all(Option::is_none),
+        "nothing reads an LFO"
+    );
+    assert_eq!(glance.cutoffs[0], None, "filter 1 is off");
+    assert!(glance.cutoffs[1].is_some_and(|hz| hz > 20.0));
+
+    // LFO 1 on oscillator 1's position: the LFO now runs and the position moves with it.
+    engine.set_matrix(Matrix::new(vec![Slot::new(SourceId::LFO1, position, 0.5)]).expect("sound"));
+    play(&mut engine, &[], 2_400, 128);
+    let routed = engine.glance();
+    let lfo = routed.lfos[0].expect("LFO 1 is read");
+    assert!(lfo.abs() <= 1.0);
+    assert!(routed.lfos[1..].iter().all(Option::is_none));
+
+    play(&mut engine, &[off(0, 60), off(0, 67)], 24_000, 128);
+    assert_eq!(engine.glance(), Glance::default());
 }

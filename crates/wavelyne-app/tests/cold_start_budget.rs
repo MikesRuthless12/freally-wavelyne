@@ -186,48 +186,65 @@ fn the_splash_artwork_is_what_is_actually_drawn() {
     );
 }
 
-/// ⛔⛔ **THE STATUS BAR'S LOGO IS ON THE MAIN WINDOW'S PATH, AND IT IS BIG.**
+/// ⛔⛔ **THE STATUS BAR'S LOGO IS ON THE MAIN WINDOW'S PATH, AND IT IS THE SIZE IT IS DRAWN.**
 ///
 /// ▶ Owner, 2026-09-17: *"put this somewhere for my app like the bottom left
 /// where the status bar is ... just have it replaying over and over again"*, and
 /// then *"not at full size, make the gif a smaller size"*.
 ///
-/// ⛔ **It was made smaller with CSS, not with pixels.** The artwork is 300x300
-/// and 39 frames; `shell.css` draws it in a 16 px box. So the browser decodes
-/// 1.4 MB into roughly 14 MB of frame buffers, holds them for the whole session
-/// because the loop never ends, and throws away 99.7 % of every pixel.
-/// ⚠ `splash.gif` is bounded above and this was not — the LARGER of the two
-/// was the unbounded one, on the window that has to stay responsive rather than
-/// the one that appears once.
+/// ⛔ **It had been made smaller with CSS, not with pixels.** The artwork is
+/// 300x300 and 39 frames; `shell.css` draws it in a 16 px box. So the browser
+/// decoded 1.4 MB into roughly 14 MB of frame buffers per window, held them for
+/// the whole session because the loop never ends, and threw away 99.7 % of
+/// every pixel. This test could only put a ceiling on the waste, at what the
+/// file cost, because there was no GIF downscaler in the repository.
 ///
-/// # ⚠ WHY THIS IS A CEILING AND NOT A FIX
-///
-/// ⛔ **There is no GIF downscaler in this repository.** `scripts/lib/png.mjs`
-/// resizes PNGs; re-encoding an animated GIF means an LZW encoder and a palette
-/// per frame, which is a real piece of work and not a line. ▶ So this bound is
-/// set at what the file costs **today**: it cannot stop the waste, and it can
-/// stop it growing. The downscale is a to-do with a number attached, which is
-/// better than a comment nobody measures.
+/// ⛔⛔ **Now there is one** — TASK-679D (the owner, 2026-11-16, with the
+/// release build's measurements in hand: *"Shrink the file"*).
+/// `scripts/lib/gif.mjs` reads the animation and writes it again, and
+/// `scripts/make-splash-assets.mjs` makes the status logo at 48 px: three times
+/// the box it is drawn in, replaying as it did. ▶ Since 2026-11-17 it is drawn
+/// from the icon (`scripts/lib/status-logo.mjs`, 43 frames, about 80 kB). So the
+/// ceiling is what a 48 px animation costs, with room for a redrawn one, and a
+/// file back at the artwork's own size fails here.
 #[test]
-fn the_status_bar_logo_does_not_grow() {
+fn the_status_bar_logo_is_the_size_it_is_drawn() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let logo = root.join("src/assets/status/logo.gif");
 
-    let Ok(meta) = std::fs::metadata(&logo) else {
+    let Ok(bytes) = std::fs::read(&logo) else {
         panic!(
             "{} is not there -- run scripts/make-splash-assets.mjs",
             logo.display()
         );
     };
-    let bytes = meta.len();
-    println!("status bar logo - {bytes} B");
+    println!("status bar logo - {} B", bytes.len());
 
-    // ⚠ The file is 1 433 587 B. A ceiling a little above it catches a
-    // replacement that is bigger without failing on a re-encode that is not.
-    const CEILING: u64 = 1_500 * 1024;
+    // ⛔ Its own header says how big its picture is: bytes 6..10, two little-endian
+    // words. Three times the 16 px it is drawn at, and never the artwork's 300.
     assert!(
-        bytes < CEILING,
-        "the status bar's logo is {bytes} B, over the {CEILING} B ceiling. It is          drawn in a 16 px box and loops for the whole session, so every byte here          is decoded and held for nothing. Downscale the artwork rather than raising          this number."
+        bytes.starts_with(b"GIF8"),
+        "{} is not a GIF",
+        logo.display()
+    );
+    let width = u16::from_le_bytes([bytes[6], bytes[7]]);
+    let height = u16::from_le_bytes([bytes[8], bytes[9]]);
+    assert_eq!(
+        (width, height),
+        (48, 48),
+        "the status bar's logo is {width}x{height}. It is drawn in a 16 px box: \
+         scripts/make-splash-assets.mjs makes it at 48 px, and a copy of the 300 px \
+         artwork decodes ninety thousand pixels a frame to draw 256."
+    );
+
+    // ⚠ A 48 px, 39-frame animation is about 100 kB. The ceiling is a little above
+    // that: a redrawn logo passes, the full-size one (1.4 MB) cannot.
+    const CEILING: usize = 200 * 1024;
+    assert!(
+        bytes.len() < CEILING,
+        "the status bar's logo is {} B, over the {CEILING} B ceiling. It is drawn in \
+         a 16 px box and replays for the whole session, in every window.",
+        bytes.len()
     );
 
     // ⛔⛔ **AND IT IS THE FILE THE SCRIPT COPIES.** ▶ There was a third copy

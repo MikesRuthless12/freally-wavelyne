@@ -774,6 +774,13 @@ pub const STRIP_EQ_RANGE_DB: f32 = 18.0;
 /// 150 ms, 0 dB) rather than zero. ⚠ A `.wavelyne` written before them opens
 /// with Granular at zero and the compressor off at those settings — exactly
 /// what it sounded like.
+///
+/// ⛔⛔ **AND SINCE TASK-864, WHAT HEAT IS MADE OF** — the owner's *"tape, tube,
+/// soft, clip for built-in"* (2026-11-14). [`Self::heat_character`] chooses the
+/// engine the Heat knob drives: the strip's own drive (0, the default, so a
+/// file written before it sounds as it did), `Wavelyne Tape`'s machine (1),
+/// `Wavelyne Tube Saturator`'s stage (2), the shared shaper's soft knee (3) or
+/// `Wavelyne Clipper`'s curve (4) — `wavelyne_dsp::strip::Character`.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase", default)]
 #[ts(export, export_to = "../../../src/bindings/")]
@@ -809,6 +816,23 @@ pub struct StripFx {
     pub compressor_release_ms: f32,
     /// Its makeup, −12 to +24 dB (0).
     pub compressor_makeup_db: f32,
+    /// ⛔ **Heat's character** (TASK-864): 0 Heat, 1 Tape, 2 Tube, 3 Soft,
+    /// 4 Clip. ⚠ A choice kept as a number, as the compressor's switch is, so
+    /// it is saved, undone, shared and automated by the one path every knob
+    /// takes; the engine rounds it and holds it to the list.
+    pub heat_character: f32,
+    /// ⛔ **What the strip compressor is compressing** (TASK-867, the owner's
+    /// *"comp has general, vocal, guitar, bass, synthesizer, drums"*): 0 General
+    /// (the strip compressor as it always was, and the default, so a file
+    /// written before it sounds the same), 1 Vocal, 2 Guitar, 3 Bass, 4 Synth,
+    /// 5 Drums — `wavelyne_dsp::strip::Source`. ⚠ A choice kept as a number,
+    /// as Heat's character is.
+    pub compressor_source: f32,
+    /// ⛔ **Tame** (TASK-867, the owner's *"tame - resonator for harsh
+    /// frequencies"*), 0 to 1: how much of a ringing resonance is taken off, by
+    /// `Wavelyne Resonance`'s own engine on the strip. Zero is off, and the
+    /// default.
+    pub tame: f32,
 }
 
 impl Default for StripFx {
@@ -829,6 +853,9 @@ impl Default for StripFx {
             compressor_attack_ms: StripFxField::CompressorAttackMs.default_value(),
             compressor_release_ms: StripFxField::CompressorReleaseMs.default_value(),
             compressor_makeup_db: StripFxField::CompressorMakeupDb.default_value(),
+            heat_character: 0.0,
+            compressor_source: 0.0,
+            tame: 0.0,
         }
     }
 }
@@ -881,12 +908,19 @@ pub enum StripFxField {
     CompressorReleaseMs,
     /// [`StripFx::compressor_makeup_db`].
     CompressorMakeupDb,
+    /// [`StripFx::heat_character`] — TASK-864.
+    HeatCharacter,
+    /// [`StripFx::compressor_source`] — TASK-867.
+    CompressorSource,
+    /// [`StripFx::tame`] — TASK-867.
+    Tame,
 }
 
 impl StripFxField {
-    /// All of them, in the order the strip runs them: the seven, Granular, then
-    /// the compressor's switch and five settings (TASK-423).
-    pub const ALL: [Self; 14] = [
+    /// All of them, in the order the engine lists them: the seven, Granular,
+    /// the compressor's switch and five settings (TASK-423), then Heat's
+    /// character (TASK-864, appended).
+    pub const ALL: [Self; 17] = [
         Self::EqLowDb,
         Self::EqMidDb,
         Self::EqHighDb,
@@ -901,6 +935,9 @@ impl StripFxField {
         Self::CompressorAttackMs,
         Self::CompressorReleaseMs,
         Self::CompressorMakeupDb,
+        Self::HeatCharacter,
+        Self::CompressorSource,
+        Self::Tame,
     ];
 
     /// ⛔ **The knob's travel**, as `(lowest, highest)`.
@@ -915,12 +952,17 @@ impl StripFxField {
             | Self::Heat
             | Self::PitchMod
             | Self::Granular
-            | Self::CompressorOn => (0.0, 1.0),
+            | Self::CompressorOn
+            | Self::Tame => (0.0, 1.0),
             Self::CompressorThresholdDb => (-60.0, 0.0),
             Self::CompressorRatio => (1.0, 20.0),
             Self::CompressorAttackMs => (0.05, 300.0),
             Self::CompressorReleaseMs => (5.0, 3_000.0),
             Self::CompressorMakeupDb => (-12.0, 24.0),
+            // ⚠ The last of the five characters — `wavelyne_dsp::strip::Character::ALL`.
+            Self::HeatCharacter => (0.0, 4.0),
+            // ⚠ The last of the six sources — `wavelyne_dsp::strip::Source::ALL`.
+            Self::CompressorSource => (0.0, 5.0),
         }
     }
 
@@ -943,7 +985,10 @@ impl StripFxField {
             | Self::PitchMod
             | Self::Granular
             | Self::CompressorOn
-            | Self::CompressorMakeupDb => 0.0,
+            | Self::CompressorMakeupDb
+            | Self::HeatCharacter
+            | Self::CompressorSource
+            | Self::Tame => 0.0,
         }
     }
 
@@ -965,6 +1010,9 @@ impl StripFxField {
             Self::CompressorAttackMs => "the strip compressor's attack",
             Self::CompressorReleaseMs => "the strip compressor's release",
             Self::CompressorMakeupDb => "the strip compressor's makeup",
+            Self::HeatCharacter => "the strip's heat character",
+            Self::CompressorSource => "the strip compressor's source",
+            Self::Tame => "the strip's tame",
         }
     }
 
@@ -986,6 +1034,9 @@ impl StripFxField {
             Self::CompressorAttackMs => fx.compressor_attack_ms,
             Self::CompressorReleaseMs => fx.compressor_release_ms,
             Self::CompressorMakeupDb => fx.compressor_makeup_db,
+            Self::HeatCharacter => fx.heat_character,
+            Self::CompressorSource => fx.compressor_source,
+            Self::Tame => fx.tame,
         }
     }
 
@@ -1006,6 +1057,9 @@ impl StripFxField {
             Self::CompressorAttackMs => &mut fx.compressor_attack_ms,
             Self::CompressorReleaseMs => &mut fx.compressor_release_ms,
             Self::CompressorMakeupDb => &mut fx.compressor_makeup_db,
+            Self::HeatCharacter => &mut fx.heat_character,
+            Self::CompressorSource => &mut fx.compressor_source,
+            Self::Tame => &mut fx.tame,
         }
     }
 

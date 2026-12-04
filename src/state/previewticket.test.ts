@@ -37,12 +37,16 @@ function deferred<T>(): { promise: Promise<T>; resolve: (value: T) => void } {
 }
 
 /** A waveform that says which sound it was drawn for, by its length. */
-const shapeOf = (seconds: number): PreviewShape => ({ low: [], high: [], seconds });
+const shapeOf = (seconds: number): PreviewShape => ({ low: [], high: [], rms: [], seconds });
 
 beforeEach(() => {
   callBackend.mockReset();
   resetPreviewTicketForTest();
-  usePreview.setState({ loaded: null, refusal: null, shape: { low: [], high: [], seconds: 0 } });
+  usePreview.setState({
+    loaded: null,
+    refusal: null,
+    shape: { low: [], high: [], rms: [], seconds: 0 },
+  });
 });
 
 describe('a device preview and a file preview in flight together', () => {

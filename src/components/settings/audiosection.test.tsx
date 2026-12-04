@@ -12,7 +12,7 @@
  * shipped.
  */
 
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import '../../i18n';
@@ -29,6 +29,7 @@ vi.mock('../../lib/backend', () => ({
 }));
 
 const { AudioSection } = await import('./AudioSection');
+const { applySettings, useSettingsDraft } = await import('../../state/settingsDraft');
 
 /** One output, as `device::enumerate` describes one. */
 function output(name: string, extra: Record<string, unknown> = {}) {
@@ -74,6 +75,7 @@ function answer(extra: Partial<AudioDevices> = {}): AudioDevices {
 }
 
 beforeEach(() => {
+  useSettingsDraft.setState({ staged: new Map(), restorers: new Map() });
   callBackend.mockReset();
   callBackend.mockImplementation((command: string) =>
     Promise.resolve(command === 'audio_devices' ? answer() : undefined),
@@ -189,6 +191,8 @@ describe('Settings ▸ Audio', () => {
     render(<AudioSection />);
     const picker = await screen.findByTestId('audio-device');
     fireEvent.change(picker, { target: { value: 'Focusrite USB' } });
+    // ⛔ Opened by Apply, never on the pick (2026-11-17: Settings saves nothing until Apply).
+    await act(() => applySettings());
     await waitFor(() => {
       expect(callBackend).toHaveBeenCalledWith('audio_set_device', {
         device: 'Focusrite USB',
@@ -217,6 +221,7 @@ describe('Settings ▸ Audio', () => {
     const picker = await screen.findByTestId<HTMLSelectElement>('audio-device');
     expect(picker.value).toBe('Focusrite USB');
     fireEvent.change(picker, { target: { value: '' } });
+    await act(() => applySettings());
     await waitFor(() => {
       expect(callBackend).toHaveBeenCalledWith('audio_set_device', {
         device: null,
@@ -229,6 +234,7 @@ describe('Settings ▸ Audio', () => {
     render(<AudioSection />);
     const modes = await screen.findByTestId('audio-mode');
     fireEvent.change(modes, { target: { value: 'exclusive' } });
+    await act(() => applySettings());
     await waitFor(() => {
       expect(callBackend).toHaveBeenCalledWith('audio_set_device', {
         device: null,

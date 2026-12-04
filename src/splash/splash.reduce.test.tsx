@@ -15,7 +15,7 @@
  * are held to `state/preferences.ts`, which it deliberately does not import.
  */
 
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { render, waitFor } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -24,6 +24,7 @@ import { parsePreferences } from '../state/preferences';
 import { stripComments } from '../styles/tokens.parse';
 
 import { reducesIn } from './reduce';
+
 import { Splash } from './Splash';
 
 const CSS = stripComments(readFileSync(join(__dirname, 'window.css'), 'utf8'));
@@ -66,10 +67,7 @@ describe("the splash, under the producer's Reduce", () => {
 
   it('plays as before when nothing is chosen', async () => {
     render(<Splash />);
-    // ⚠ jsdom decodes no images; the artwork failing to load is the path that
-    // starts the logo anyway. The stage is drawn once the choice has been read
-    // as well, so drawn means read.
-    fireEvent.error(screen.getByTestId('splash-figure'));
+    // ⚠ The stage is drawn once the choice has been read as well, so drawn means read.
     await waitFor(() => {
       expect(stage()).toHaveAttribute('data-playing', 'true');
     });
@@ -77,10 +75,7 @@ describe("the splash, under the producer's Reduce", () => {
     expect(document.documentElement.hasAttribute('data-motion')).toBe(false);
   });
 
-  it('swaps the logo for its still and stops the fade, as the system query does', () => {
-    expect(ruleBody("html[data-motion='reduce'] .wavelyne-splash-logo")).toContain(
-      'splash-still.png',
-    );
+  it('stops the fade, as the system query does (the intro draws its still itself)', () => {
     expect(ruleBody("html[data-motion='reduce'] .wavelyne-splash-stage")).toMatch(
       /transition:\s*none/,
     );

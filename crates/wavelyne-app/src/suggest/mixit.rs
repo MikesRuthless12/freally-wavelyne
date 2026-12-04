@@ -38,7 +38,7 @@ use wavelyne_project::groups::silenced_by_group;
 use wavelyne_project::id::DeviceId;
 use wavelyne_project::op::{Edit, OpKind, ProjectField, Target, TrackField, Value};
 use wavelyne_project::ops::{self, Gesture};
-use wavelyne_project::project::Project;
+use wavelyne_project::project::{Project, ProjectSettings};
 use wavelyne_project::track::{Device, DeviceChain, DeviceKind, TrackKind};
 use wavelyne_project::TrackId;
 use wavelyne_studio::util::FLOOR_DB;
@@ -389,10 +389,16 @@ pub fn plan(
     commit(&mut working, solos);
     let (before_limiter, keep) = chain_before_limiter(working.master_chain());
     let granular_off = working.master_granular() > 0.0;
+    // ⛔ TASK-869: a master whose effects are held off would not play the limiter
+    // this is about to set, so the landing brings them back on.
+    let held_off = working.settings().master_effects_off;
     let mut master_edits = ops::set_master_chain(before_limiter.clone()).1;
     master_edits.extend(ops::set_master_gain(0.0).1);
     if granular_off {
         master_edits.extend(ops::set_master_granular(0.0).1);
+    }
+    if held_off {
+        master_edits.extend(ops::set_settings(effects_playing(working.settings())).1);
     }
     commit(&mut working, master_edits);
     let ceiling = row.ceiling_dbtp();
@@ -483,6 +489,14 @@ pub fn plan(
     })
 }
 
+/// The project's settings with the master's effects playing (TASK-869).
+fn effects_playing(settings: &ProjectSettings) -> ProjectSettings {
+    ProjectSettings {
+        master_effects_off: false,
+        ..settings.clone()
+    }
+}
+
 /// ⛔⛔ **THE ONE OPERATION** — every card, every fader and the master of `plan`, against the
 /// project as it is now (a track or a device gone since is left out, never an edit that lands
 /// nowhere). One [`OpKind::MixItForMe`]: one press of undo puts the whole mix back.
@@ -521,6 +535,11 @@ pub fn gesture(project: &Project, plan: &MixPlan) -> Gesture {
             },
             Value::Real(0.0),
         ));
+    }
+    // ⛔ TASK-869: with the master's effects held off the limiter set below would
+    // not be heard, and the mix would not land where the report says it does.
+    if project.settings().master_effects_off {
+        edits.extend(ops::set_settings(effects_playing(project.settings())).1);
     }
     edits.push(ops::edit(
         Target::ProjectField {

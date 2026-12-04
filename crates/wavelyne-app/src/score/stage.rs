@@ -1349,7 +1349,9 @@ mod tests {
             .iter()
             .find(|param| param.id == AMP_MODEL)
             .expect("the Wavelyne Guitar Amp has a Model");
-        assert_eq!(model.choices, ["Crunch", "High Gain"]);
+        // ⚠ TASK-648 put the amp suite's twenty-five heads after them; these two keep their
+        // places, and a head (any index past them) reads as the driven guitar, as High Gain.
+        assert_eq!(&model.choices[..2], ["Crunch", "High Gain"]);
         assert!(model.default < 0.5, "a new amp is the Crunch");
     }
 

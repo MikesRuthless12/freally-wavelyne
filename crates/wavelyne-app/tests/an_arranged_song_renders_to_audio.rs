@@ -1228,7 +1228,9 @@ fn six_minutes_at_96_khz_is_inside_the_cap() {
 fn a_song_past_ten_minutes_is_refused_in_minutes() {
     let mut project = Project::new(AuthorId::nil(), "Too Long", 0);
     // Ten and a half minutes at 120 BPM is 1 260 beats.
-    let (_, path) = audio_track(&mut project, "far-clip", 0.0, 1_260 * 960, 960);
+    // ⚠ Its own fixture file: the test above wrote `far-clip` too, on another thread of this
+    // binary, and one writing while the other read or removed it failed with *Access is denied*.
+    let (_, path) = audio_track(&mut project, "past-the-cap-clip", 0.0, 1_260 * 960, 960);
     let mut rig = Rig::wired(project);
     let refused = rig.mix();
     let _ = std::fs::remove_file(&path);

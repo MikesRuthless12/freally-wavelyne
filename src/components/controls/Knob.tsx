@@ -63,6 +63,23 @@ export interface KnobProps {
    * glance and is exact in the hand. Without it, the value is always shown.
    */
   readonly caption?: string | undefined;
+  /**
+   * ⚠ **The readout is words, not a figure** — a knob over a selector, reading its choice. A
+   * figure is isolated left to right in every language (`figure.ts`); words keep the page's own
+   * direction, as the caption does.
+   */
+  readonly words?: boolean;
+  /**
+   * ⛔⛔ **Drawn disabled: nothing it would do is reached** — a device control its device says
+   * does nothing as it stands (`StockDevice::idle`, the owner's rule that no control may be
+   * dead). No drag, no wheel, no keys, no typed value; its value still reads.
+   */
+  readonly disabled?: boolean | undefined;
+  /**
+   * ⛔ **The *why*, for a knob with no room to draw it** — as the Toggle's: said to a screen
+   * reader as the knob's description, and shown to the pointer as its tooltip.
+   */
+  readonly hint?: string | undefined;
 }
 
 /** The point on the arc for a fraction of the way round. */
@@ -93,6 +110,9 @@ export function Knob({
   size = 44,
   testId,
   caption,
+  words = false,
+  disabled = false,
+  hint,
 }: KnobProps) {
   const { dragging, turned, fine, handlers, id, fraction, editor } = useValueControl({
     label,
@@ -133,13 +153,15 @@ export function Knob({
    * did, so a producer on the arrows read "Pan" and never L25 / C / R50.
    */
   const named = caption !== undefined && !dragging && !turned;
+  const hintId = `${id}-hint`;
 
   return (
-    <div className="wavelyne-knob-wrap">
+    <div className="wavelyne-knob-wrap" title={hint}>
       <div
-        {...handlers}
+        // ⛔ Disabled: no handler at all, so no gesture of any kind reaches `onChange`.
+        {...(disabled ? {} : handlers)}
         role="slider"
-        tabIndex={0}
+        tabIndex={disabled ? -1 : 0}
         aria-label={label}
         aria-valuemin={min}
         aria-valuemax={max}
@@ -147,9 +169,11 @@ export function Knob({
         // ⛔ The value a person would read, not the raw number. A screen-reader
         // user hearing "minus six" needs to know it is decibels.
         aria-valuetext={format(value, fine)}
-        aria-describedby={id}
+        aria-describedby={hint === undefined ? id : `${id} ${hintId}`}
+        aria-disabled={disabled ? true : undefined}
         data-testid={testId}
         data-dragging={dragging}
+        data-disabled={disabled ? true : undefined}
         className="wavelyne-knob"
         style={{ width: size, height: size }}
       >
@@ -220,17 +244,26 @@ export function Knob({
       {/* ⚠ The readout appears on grab and is always in the accessibility tree.
           `product-vision.md` § Component philosophy: "a value readout that
           appears on grab". */}
+      {/* ⛔ The figure reads left to right in every language (`figure.ts`): Arabic read −18 as
+          "18−". The caption is a word, and runs the language's own way. */}
       <span
         id={id}
         className="wavelyne-knob-readout"
+        dir={named || words ? undefined : 'ltr'}
+        data-words={words ? true : undefined}
         data-dragging={dragging}
         data-fine={fine}
         data-caption={named ? true : undefined}
       >
         {named ? caption : format(value, fine)}
       </span>
+      {hint !== undefined && (
+        <span id={hintId} className="wavelyne-visually-hidden">
+          {hint}
+        </span>
+      )}
 
-      {editor}
+      {disabled ? null : editor}
     </div>
   );
 }

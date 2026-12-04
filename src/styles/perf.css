@@ -257,8 +257,8 @@
   font-size: 12px;
 }
 
-/* ⚠ The legend's line: solid for the first series, dashed for the second —
- * a shape, never the colour alone. */
+/* ⚠ The legend's line: solid for the first series, dotted for the second (the plot kit's
+ * dotted line) — a shape, never the colour alone. */
 .wavelyne-perf-legend {
   padding-inline-start: 14px;
   background-repeat: no-repeat;
@@ -271,11 +271,10 @@
 }
 
 .wavelyne-perf-legend[data-series='second'] {
-  background-image: linear-gradient(
+  background-image: repeating-linear-gradient(
     90deg,
-    var(--color-text-2) 0 40%,
-    transparent 40% 60%,
-    var(--color-text-2) 60%
+    color-mix(in srgb, var(--color-primary-ink) 62%, var(--color-text-2)) 0 2px,
+    transparent 2px 4px
   );
 }
 
@@ -288,19 +287,9 @@
   background: var(--color-well);
 }
 
-.wavelyne-perf-line {
-  fill: none;
-  stroke-width: 1.5;
+/* ⚠ The drawing box is stretched to the graph's width: its lines keep their own weight. */
+.wavelyne-perf-plot path {
   vector-effect: non-scaling-stroke;
-}
-
-.wavelyne-perf-line[data-series='first'] {
-  stroke: var(--color-primary-ink);
-}
-
-.wavelyne-perf-line[data-series='second'] {
-  stroke: var(--color-text-2);
-  stroke-dasharray: 3 2;
 }
 
 /* Every process, by name. */

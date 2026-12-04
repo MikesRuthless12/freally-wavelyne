@@ -108,6 +108,75 @@ static SIGNAL: Mutex<[Vec<f32>; 3]> = Mutex::new([Vec::new(), Vec::new(), Vec::n
 /// analysed is the largest power of two the signal holds, within the analyser's sizes.
 #[must_use]
 pub fn analyse(signal: &[f32], rate: f64) -> Vec<f32> {
+    let points: Vec<f64> = (0..POINTS).map(point_hz).collect();
+    analyse_at(signal, rate, &points)
+}
+
+/// ⛔ **`signal`'s level at each of `points`**, dBFS — [`analyse`]'s measurement at any
+/// frequencies, calibrated the same way: the main lobe nearest each point.
+#[must_use]
+pub fn analyse_at(signal: &[f32], rate: f64, points: &[f64]) -> Vec<f32> {
+    with_power(signal, rate, |power, calibration, hz_per_bin, half| {
+        let last = power.len() - 1;
+        points
+            .iter()
+            .map(|hz| {
+                #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+                let nearest =
+                    ((hz / hz_per_bin).round() as usize).clamp(1, last.saturating_sub(1).max(1));
+                lobe_db(power, nearest, half, calibration)
+            })
+            .collect()
+    })
+}
+
+/// ⛔ **`signal`'s loudest level in each of `points`' regions**, dBFS — TASK-635, the flagship
+/// faces' analysers across 20 Hz–20 kHz. Each point owns the bins from halfway (on the log axis)
+/// to the point below it to halfway to the one above, and reads the loudest main lobe among them,
+/// calibrated as [`analyse`]'s: so a sine reads its own level wherever it falls, and a narrow
+/// peak between two widely spaced high points is never stepped over (a resonance an EQ's grab
+/// must find). ⚠ `points` rise.
+#[must_use]
+pub fn analyse_peaks(signal: &[f32], rate: f64, points: &[f64]) -> Vec<f32> {
+    with_power(signal, rate, |power, calibration, hz_per_bin, half| {
+        let last = power.len() - 1;
+        let bin = |hz: f64| -> usize {
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            let at = (hz / hz_per_bin).round().max(0.0) as usize;
+            at.clamp(1, last.saturating_sub(1).max(1))
+        };
+        (0..points.len())
+            .map(|at| {
+                let hz = points[at];
+                let below = at
+                    .checked_sub(1)
+                    .and_then(|before| points.get(before))
+                    .map_or(hz, |before| (before * hz).sqrt());
+                let above = points.get(at + 1).map_or(hz, |after| (after * hz).sqrt());
+                let (from, to) = (bin(below), bin(above));
+                (from..=to.max(from))
+                    .map(|nearest| lobe_db(power, nearest, half, calibration))
+                    .fold(f32::NEG_INFINITY, f32::max)
+            })
+            .collect()
+    })
+}
+
+/// The main lobe about bin `nearest`, summed and calibrated, dBFS.
+fn lobe_db(power: &[f64], nearest: usize, half: usize, calibration: f64) -> f32 {
+    let last = power.len() - 1;
+    let lobe: f64 = power[nearest.saturating_sub(half)..=(nearest + half).min(last)]
+        .iter()
+        .sum();
+    #[allow(clippy::cast_possible_truncation)]
+    let db = (10.0 * (lobe * calibration).max(1e-12).log10()) as f32;
+    db
+}
+
+/// ⚠ The transform of `signal`'s newest power-of-two stretch, handed to `read` as its raw power,
+/// the analyser's calibration, the hertz a bin and the window's lobe half-width — through the
+/// analysers kept between polls ([`ANALYSERS`]).
+fn with_power<R>(signal: &[f32], rate: f64, read: impl FnOnce(&[f64], f64, f64, usize) -> R) -> R {
     let size = if signal.len() < 2 {
         2
     } else {
@@ -135,24 +204,15 @@ pub fn analyse(signal: &[f32], rate: f64) -> Vec<f32> {
     });
     let analyser = &mut analysers[at].1;
     analyser.push_window(&signal[signal.len().saturating_sub(size)..]);
-    let power = analyser.bins_power();
     let calibration = analyser.calibration();
     let hz_per_bin = analyser.bin_frequency(1);
-    let half = Window::Hann.lobe_half_width();
-    let last = power.len() - 1;
-    (0..POINTS)
-        .map(|at| {
-            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-            let nearest = ((point_hz(at) / hz_per_bin).round() as usize)
-                .clamp(1, last.saturating_sub(1).max(1));
-            let lobe: f64 = power[nearest.saturating_sub(half)..=(nearest + half).min(last)]
-                .iter()
-                .sum();
-            #[allow(clippy::cast_possible_truncation)]
-            let db = (10.0 * (lobe * calibration).max(1e-12).log10()) as f32;
-            db
-        })
-        .collect()
+    let power = analyser.bins_power();
+    read(
+        power,
+        calibration,
+        hz_per_bin,
+        Window::Hann.lobe_half_width(),
+    )
 }
 
 /// ⛔⛔ **Wavelyne Sub's face, now** — `None` while the face is not being shown (the bank keeps

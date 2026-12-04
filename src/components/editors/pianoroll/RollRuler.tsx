@@ -19,6 +19,7 @@ import { useTranslation } from 'react-i18next';
 
 import { prepareCanvas } from '../../arrangement/draw';
 import { barBeatAt } from '../../../lib/bars';
+import { usePaintGate, useFrameLoop } from '../../../lib/paintGate';
 import { locateTick, useArrangement } from '../../../state/arrangement';
 import { silence, sound } from '../../../state/audition';
 import {
@@ -45,6 +46,8 @@ export function RollRuler() {
   const box = useRef<HTMLDivElement>(null);
   const palette = useRef<RollPalette | null>(null);
   const held = useRef<Held | null>(null);
+  // ⛔ TASK-679D: the ruler paints when its picture changed — see the key in `frame`.
+  const gate = usePaintGate();
 
   const view = useEditor((state) => state.view);
   const scrollTicks = useEditor((state) => state.scrollTicks);
@@ -72,6 +75,9 @@ export function RollRuler() {
     const placed = songOffset(view);
     const offset = placed ?? 0;
     const map = signatures ?? [];
+    // ⛔ TASK-679D: painted only when the picture changed — the clip's place in the song is
+    // read from the arrangement here, outside `frame`'s own dependencies, so it is in the key.
+    if (!gate.due([width, height, window.devicePixelRatio, colours, placed])) return;
 
     ctx.clearRect(0, 0, width, height);
     ctx.fillStyle = colours.surface;
@@ -143,19 +149,9 @@ export function RollRuler() {
     // ⚠ The gutter's width blank, so the ruler lines up with the notes under it.
     ctx.fillStyle = colours.surface;
     ctx.fillRect(0, 0, GUTTER_WIDTH, height);
-  }, [view, axis, timeSelection, markers, signatures]);
+  }, [view, axis, timeSelection, markers, signatures, gate]);
 
-  useEffect(() => {
-    let handle = 0;
-    const tick = (): void => {
-      frame();
-      handle = requestAnimationFrame(tick);
-    };
-    handle = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(handle);
-    };
-  }, [frame]);
+  useFrameLoop(frame, gate);
 
   useEffect(() => {
     const observer = new MutationObserver(() => {

@@ -48,26 +48,53 @@ use crate::filter::OnePole;
 /// ⛔ **A delay line with a fractional read head.**
 #[derive(Clone, Debug)]
 pub struct DelayLine {
-    /// The samples. Length is a power of two so the wrap is a mask.
+    /// The samples: as many as were asked for and the read kernels' reach ([`MARGIN`]), the wrap
+    /// a compare (TASK-679F).
     buffer: Vec<f64>,
     /// Where the next write goes.
     cursor: usize,
-    /// `len − 1`.
-    mask: usize,
+}
+
+/// ⛔ **What a line holds past the longest delay it was asked for** (TASK-679F): the 32-point
+/// sinc kernel's half and the Lagrange kernel's reach, so every read a device makes up to the
+/// length it asked for lands where it did when the line was a power of two long — the same bits.
+pub const MARGIN: usize = 64;
+
+/// `at` folded into a ring of `length`, for an `at` under three lengths (two compares, no
+/// division: the wrap a mask was, for a ring of any length).
+#[inline]
+fn wrap(mut at: usize, length: usize) -> usize {
+    if at >= length {
+        at -= length;
+    }
+    if at >= length {
+        at -= length;
+    }
+    at
 }
 
 impl DelayLine {
     /// A line able to hold at least `max_samples`.
     ///
-    /// ⚠ Rounded up to a power of two, minimum 8. A device asks for the longest
-    /// delay its panel offers, and asks once.
+    /// ⛔ **That and [`MARGIN`], rounded up to a power of two only where that costs at most an
+    /// eighth more** (TASK-679F). Every line was rounded up, so a line asked for 37 MB of history
+    /// held 67 (`Wavelyne Stutter`'s two lines at their slowest tempo); held exactly, every line
+    /// lost the mask its Hermite reads wrap by, and `Wavelyne Delay` — 64 Hermite taps a line —
+    /// ran a tenth slower (the A/B of 2026-11-18). So a line whose rounding is cheap keeps it, and
+    /// one whose rounding is dear is held exactly: the same bits either way. A device asks for the
+    /// longest delay its panel offers, and asks once.
     #[must_use]
     pub fn new(max_samples: usize) -> Self {
-        let length = max_samples.max(8).next_power_of_two();
+        let wanted = max_samples.max(8) + MARGIN;
+        let rounded = wanted.next_power_of_two();
+        let length = if rounded - wanted <= wanted / 8 {
+            rounded
+        } else {
+            wanted
+        };
         Self {
             buffer: vec![0.0; length],
             cursor: 0,
-            mask: length - 1,
         }
     }
 
@@ -92,7 +119,10 @@ impl DelayLine {
     /// Put one sample in.
     pub fn write(&mut self, sample: f64) {
         self.buffer[self.cursor] = sample;
-        self.cursor = (self.cursor + 1) & self.mask;
+        self.cursor += 1;
+        if self.cursor == self.buffer.len() {
+            self.cursor = 0;
+        }
     }
 
     /// Read `delay` samples back, whole samples only.
@@ -101,8 +131,9 @@ impl DelayLine {
     /// modulate, this is the one to use.
     #[must_use]
     pub fn read_integer(&self, delay: usize) -> f64 {
-        let delay = delay.min(self.buffer.len() - 1);
-        self.buffer[(self.cursor + self.buffer.len() - delay - 1) & self.mask]
+        let length = self.buffer.len();
+        let delay = delay.min(length - 1);
+        self.buffer[wrap(self.cursor + length - delay - 1, length)]
     }
 
     /// ⛔ **Read `delay` samples back**, fractionally, fifth-order Lagrange.
@@ -114,6 +145,20 @@ impl DelayLine {
     pub fn read(&self, delay: f64) -> f64 {
         let (whole, at) = self.lagrange_point(delay);
         lagrange5(&self.taps(whole), at)
+    }
+
+    /// ⛔ **Read `delay` samples back with a four-point Hermite** — `crate::shift`'s own
+    /// ([`crate::shift::hermite`]), on this line (TASK-642: `Wavelyne Delay`'s taps, up to 128
+    /// reads a frame, every one moving while a slot moves the time). ⚠ No division and no
+    /// weights to solve: a fifth of a [`Self::read`]'s cost on a moving read, and its first
+    /// moment is the delay asked for (it reproduces a straight line), so a tap lands exactly.
+    #[must_use]
+    pub fn read_hermite(&self, delay: f64) -> f64 {
+        crate::shift::hermite(
+            &self.buffer,
+            self.cursor,
+            delay.clamp(0.0, self.max_delay()),
+        )
     }
 
     /// ⛔⛔ **[`Self::read`], THE SAME BITS, ITS SIX WEIGHTS KEPT IN `kernel`
@@ -128,11 +173,21 @@ impl DelayLine {
     /// the same order and summed as `read` sums them
     /// (`a_kept_lagrange_read_is_the_solved_one_to_the_bit`); a moving read
     /// solves them every frame, as before.
+    ///
+    /// ⚠ The point is kept too (TASK-655): the clamp and the `floor` — a C-runtime call on
+    /// baseline x86-64 — ran on every read of a delay that had not moved, sixteen a frame in a
+    /// tank. It is the same point for the same delay on a line of the same length, so it is
+    /// kept against those two and worked out again when either moves.
     #[must_use]
     pub fn read_kept(&self, delay: f64, kernel: &mut LagrangeKernel) -> f64 {
-        let (whole, at) = self.lagrange_point(delay);
-        kernel.solve(at);
-        weighted_sum(&kernel.weights, &self.taps(whole))
+        let key = (delay.to_bits(), self.buffer.len());
+        if kernel.point != Some(key) {
+            let (whole, at) = self.lagrange_point(delay);
+            kernel.solve(at);
+            kernel.whole = whole;
+            kernel.point = Some(key);
+        }
+        weighted_sum(&kernel.weights, &self.taps(kernel.whole))
     }
 
     /// ⛔ **Where [`Self::read`] reads `delay` from** — clamped to the line:
@@ -168,11 +223,21 @@ impl DelayLine {
     /// The six samples the Lagrange kernel reads for a delay of `whole`: two
     /// before the read point, three after.
     fn taps(&self, whole: usize) -> [f64; 6] {
-        let base = self.cursor + self.buffer.len() - whole - 1;
+        let length = self.buffer.len();
+        let base = self.cursor + length - whole - 1;
+        // ⚠ The newest tap's place: clear of the start (nearly always), the six read straight.
+        let newest = wrap(base + 2, length);
+        if let Some(run) = newest
+            .checked_sub(5)
+            .and_then(|oldest| self.buffer.get(oldest..=newest))
+        {
+            return [run[5], run[4], run[3], run[2], run[1], run[0]];
+        }
         let mut taps = [0.0_f64; 6];
         for (offset, tap) in taps.iter_mut().enumerate() {
-            // offset 0 is one sample *newer* than the read point.
-            *tap = self.buffer[(base + 2 - offset + self.buffer.len()) & self.mask];
+            // offset 0 is one sample *newer* than the read point. ⚠ `base` is at least four (a
+            // delay is clamped to `len − 5`), so no length need be added before the fold.
+            *tap = self.buffer[wrap(base + 2 - offset, length)];
         }
         taps
     }
@@ -230,13 +295,35 @@ impl DelayLine {
         kernel.solve(fraction);
 
         let mut sum = 0.0;
+        // ⚠ The delay is clamped at `HALF - 1`, so no tap reaches before the write; the taps run
+        // back one sample each. Clear of the start (nearly always), they are one run read in the
+        // same order — the same sum, the same bits.
+        #[allow(clippy::cast_sign_loss, clippy::cast_possible_truncation)]
+        let first = wrap(
+            self.cursor + self.buffer.len() - (whole - (HALF - 1)) as usize - 1,
+            self.buffer.len(),
+        );
+        #[allow(clippy::cast_sign_loss, clippy::cast_possible_truncation)]
+        let span = (2 * HALF - 1) as usize;
+        if let Some(run) = first
+            .checked_sub(span)
+            .and_then(|last| self.buffer.get(last..=first))
+        {
+            for (at, sample) in run.iter().rev().enumerate() {
+                sum += sample * kernel.sinc[at] * kernel.window[at];
+            }
+            return sum;
+        }
         for (at, tap) in (-(HALF - 1)..=HALF).enumerate() {
             let back = whole + tap;
             if back < 0 {
                 continue;
             }
             #[allow(clippy::cast_sign_loss)]
-            let index = (self.cursor + self.buffer.len() - back as usize - 1) & self.mask;
+            let index = wrap(
+                self.cursor + self.buffer.len() - back as usize - 1,
+                self.buffer.len(),
+            );
             sum += self.buffer[index] * kernel.sinc[at] * kernel.window[at];
         }
         sum
@@ -320,6 +407,11 @@ pub struct LagrangeKernel {
     at: Option<u64>,
     /// The weights, tap 0 to 5.
     weights: [f64; 6],
+    /// The delay last read, as its bits, and the length of the line it was read on: what
+    /// [`Self::whole`] is the whole-sample point for. `None` until the first read.
+    point: Option<(u64, usize)>,
+    /// The whole samples back for that delay — [`DelayLine::read_kept`]'s kept point.
+    whole: usize,
 }
 
 impl LagrangeKernel {
@@ -329,6 +421,8 @@ impl LagrangeKernel {
         Self {
             at: None,
             weights: [0.0; 6],
+            point: None,
+            whole: 0,
         }
     }
 
@@ -354,20 +448,29 @@ fn lagrange5(taps: &[f64; 6], x: f64) -> f64 {
 /// ⛔ **Fifth-order Lagrange's six weights at `x`**, tap 0 to 5 — the one
 /// place they are solved, for [`lagrange5`] and for a kept kernel
 /// ([`LagrangeKernel`]), so the two can never drift apart (425.1).
+///
+/// ⛔⛔ **Six divisions, not thirty** (TASK-655). Each weight is `Πⱼ≠ᵢ (x − j)` over the
+/// constant `Πⱼ≠ᵢ (i − j)` — `−120, 24, −12, 12, −24, 120`, whole numbers, exact — so the
+/// numerators are taken as products of the five distances either side (a prefix and a suffix,
+/// ten multiplies) and each divided once. ▶ It was `(x − j)/(i − j)` thirty times over, every
+/// read of every line that moves: a modulated reverb tank's sixteen lines, every early
+/// reflection and input echo, the chorus and the tape's wobble. ⚠ The products round in another
+/// order, so a weight moves by rounding alone
+/// (`six_divisions_are_the_thirty_within_rounding`); at a whole sample it is still exactly one
+/// on the centre tap and a zero on the rest, so [`DelayLine::read_whole`] answers what it did.
 fn lagrange_weights(x: f64) -> [f64; 6] {
-    let mut weights = [1.0; 6];
-    for (i, weight) in weights.iter_mut().enumerate() {
-        #[allow(clippy::cast_precision_loss)]
-        let xi = i as f64;
-        for j in 0..6 {
-            if j != i {
-                #[allow(clippy::cast_precision_loss)]
-                let xj = j as f64;
-                *weight *= (x - xj) / (xi - xj);
-            }
-        }
+    const DENOMINATORS: [f64; 6] = [-120.0, 24.0, -12.0, 12.0, -24.0, 120.0];
+    let d = [x, x - 1.0, x - 2.0, x - 3.0, x - 4.0, x - 5.0];
+    // ⚠ `before[i]` is the product of the distances under `i`, `after[i]` of those over it.
+    let mut before = [1.0; 6];
+    for i in 1..6 {
+        before[i] = before[i - 1] * d[i - 1];
     }
-    weights
+    let mut after = [1.0; 6];
+    for i in (0..5).rev() {
+        after[i] = after[i + 1] * d[i + 1];
+    }
+    core::array::from_fn(|i| before[i] * after[i] / DENOMINATORS[i])
 }
 
 /// `Σ weight · tap`, summed from tap 0.
@@ -457,7 +560,7 @@ impl Bucket {
             loss: OnePole::new(12_000.0, sample_rate),
             envelope: 0.0,
             // ⚠ About 15 ms, which is a compander and not a limiter.
-            envelope_coefficient: (-1.0 / (0.015 * sample_rate)).exp(),
+            envelope_coefficient: crate::filter::time_coefficient(0.015, sample_rate),
             clock_phase: 0.0,
             whine: 0.0,
             companding: true,
@@ -471,8 +574,16 @@ impl Bucket {
     /// delay without moving the bandwidth would have a BBD that stayed bright
     /// at 400 ms, which is the emulation everyone has heard.
     pub fn set_delay(&mut self, delay_samples: f64, stages: usize) {
+        self.set_clock(delay_samples.max(1.0).min(self.line.max_delay()), stages);
+    }
+
+    /// ⛔ **[`Self::set_delay`] for a delay held OUTSIDE the bucket** — TASK-642,
+    /// `Wavelyne Tape Echo`'s memory, which keeps its own line and wraps these
+    /// electronics round it ([`Self::encode`], [`Self::decode`]). ⚠ Not clamped to
+    /// the bucket's own line, which such a caller never fills.
+    pub fn set_clock(&mut self, delay_samples: f64, stages: usize) {
         self.stages = stages.clamp(64, MAX_BUCKET_STAGES);
-        let delay = delay_samples.max(1.0).min(self.line.max_delay());
+        let delay = delay_samples.max(1.0);
         // ⛔ The clock the delay implies: `stages / 2f` seconds.
         #[allow(clippy::cast_precision_loss)]
         let clock_hz = self.stages as f64 * self.sample_rate / (2.0 * delay);
@@ -546,6 +657,25 @@ impl Bucket {
     /// one shared envelope), so they run once on the sum. The first tap is the
     /// one the clock is set for — its delay is what the whine is pitched from.
     pub fn process_taps(&mut self, input: f64, taps: &[(f64, f64)]) -> f64 {
+        let signal = self.encode(input);
+        self.line.write(signal);
+
+        let max_delay = self.line.max_delay();
+        let delay = taps
+            .first()
+            .map_or(1.0, |(delay, _)| delay.clamp(1.0, max_delay));
+        let mut heard = 0.0;
+        for (tap, gain) in taps {
+            heard += self.line.read(tap.clamp(1.0, max_delay)) * gain;
+        }
+        self.decode(heard, delay)
+    }
+
+    /// ⛔⛔ **The record half of [`Self::process_taps`]**: the compander in and
+    /// the anti-alias filters — what a caller holding its own memory writes
+    /// (TASK-642: `Wavelyne Tape Echo`'s bucket styles). ⚠ The same code
+    /// `process_taps` runs, not a copy of it.
+    pub fn encode(&mut self, input: f64) -> f64 {
         // ⛔ **The compander, in.** One detector for both halves, or the
         // expansion does not undo the compression and the device is a
         // compressor with a delay in it.
@@ -566,16 +696,14 @@ impl Bucket {
         for filter in &mut self.input {
             signal = filter.process(signal);
         }
-        self.line.write(signal);
+        signal
+    }
 
-        let max_delay = self.line.max_delay();
-        let delay = taps
-            .first()
-            .map_or(1.0, |(delay, _)| delay.clamp(1.0, max_delay));
-        let mut heard = 0.0;
-        for (tap, gain) in taps {
-            heard += self.line.read(tap.clamp(1.0, max_delay)) * gain;
-        }
+    /// ⛔⛔ **The playback half of [`Self::process_taps`]**: the transfer loss,
+    /// the clock's whine (pitched from `delay`, the first tap's), the
+    /// reconstruction filters and the compander out, on what the taps summed to.
+    pub fn decode(&mut self, heard: f64, delay: f64) -> f64 {
+        let delay = delay.max(1.0);
         let mut out = self.loss.process(heard);
 
         // ⚠ The clock's own whine, injected before the reconstruction filter so
@@ -712,6 +840,12 @@ impl DampedComb {
     /// Move the feedback.
     pub fn set_feedback(&mut self, feedback: f64) {
         self.feedback = feedback.clamp(-0.999, 0.999);
+    }
+
+    /// ⛔ **Move the delay, keeping the line** — `Wavelyne Stutter`'s tuned lane tunes its combs
+    /// to a chord (TASK-652). ⚠ Clamped to the line it was built with, which never grows.
+    pub fn set_delay(&mut self, delay: f64) {
+        self.delay = delay.clamp(0.0, self.line.max_delay());
     }
 
     /// Move the damping corner.
@@ -923,6 +1057,56 @@ mod tests {
 
     const RATE: f64 = 48_000.0;
 
+    /// ⛔ TASK-679F: a line holds what it was asked for and the read kernels' reach — never a
+    /// power of two rounded up (a line asked for 37 MB held 67) — and every read, across many
+    /// wraps, is the same bits a line a power of two long gives. ⚠ From two samples back: nearer,
+    /// the Lagrange kernel's newer taps and the Hermite's nearest point lie past the newest
+    /// sample, on the slot about to be written — the oldest the line holds, on a line of any
+    /// length.
+    #[test]
+    fn a_line_holds_what_it_was_asked_for_and_reads_the_same_bits_across_its_wrap() {
+        let asked = 1_000;
+        let mut exact = DelayLine::new(asked);
+        assert_eq!(exact.len(), asked + MARGIN, "what it holds");
+        // ⚠ Where a power of two costs at most an eighth more it is kept: the mask's reads.
+        assert_eq!(DelayLine::new(1_900).len(), 2_048, "a cheap rounding kept");
+        let mut ring = DelayLine::new(2_048 - MARGIN);
+        assert!(
+            ring.len().is_power_of_two(),
+            "the reference wraps by its mask"
+        );
+        for n in 0..10_000_u32 {
+            let x = (f64::from(n) * 0.137).sin() + f64::from(n % 7) * 0.01;
+            exact.write(x);
+            ring.write(x);
+            if n % 97 == 0 {
+                for delay in [2.0, 2.5, 37.25, 500.0, 997.75, 1_000.0] {
+                    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+                    let whole = delay as usize;
+                    assert_eq!(
+                        exact.read_integer(whole).to_bits(),
+                        ring.read_integer(whole).to_bits()
+                    );
+                    assert_eq!(
+                        exact.read(delay).to_bits(),
+                        ring.read(delay).to_bits(),
+                        "{n} {delay}"
+                    );
+                    assert_eq!(
+                        exact.read_hermite(delay).to_bits(),
+                        ring.read_hermite(delay).to_bits(),
+                        "{n} {delay}"
+                    );
+                    assert_eq!(
+                        exact.read_sinc(delay).to_bits(),
+                        ring.read_sinc(delay).to_bits(),
+                        "{n} {delay}"
+                    );
+                }
+            }
+        }
+    }
+
     #[test]
     fn an_integer_delay_is_exact() {
         let mut line = DelayLine::new(64);
@@ -1080,10 +1264,13 @@ mod tests {
 
     /// ⛔⛔ TASK-424: **the kept Lagrange read is `read`, to the bit** — a held
     /// length (the weights kept), a moving one (solved every read), whole
-    /// samples, one kernel shared by two lines, and both clamps.
+    /// samples, one kernel shared by two lines, and both clamps. ⚠ The lines
+    /// are of different lengths, so a held delay one of them clamps and the
+    /// other does not lands at two points: the kept point is the line's own
+    /// (TASK-655).
     #[test]
     fn a_kept_lagrange_read_is_the_solved_one_to_the_bit() {
-        let mut lines = [DelayLine::new(2_048), DelayLine::new(2_048)];
+        let mut lines = [DelayLine::new(2_048), DelayLine::new(1_024)];
         let mut kernel = LagrangeKernel::new();
         let mut seed = 0x1234_5678_u32;
         for n in 0..9_000_u32 {
@@ -1111,6 +1298,39 @@ mod tests {
                 );
             }
         }
+    }
+
+    /// ⛔ TASK-655: **the six-division weights are the thirty-division ones within rounding** —
+    /// the old solve, written out here, against the new across the kernel's whole segment, and
+    /// exactly one and zeros at a whole sample.
+    #[test]
+    fn six_divisions_are_the_thirty_within_rounding() {
+        let thirty = |x: f64| -> [f64; 6] {
+            let mut weights = [1.0; 6];
+            for (i, weight) in weights.iter_mut().enumerate() {
+                #[allow(clippy::cast_precision_loss)]
+                let xi = i as f64;
+                for j in 0..6 {
+                    if j != i {
+                        #[allow(clippy::cast_precision_loss)]
+                        let xj = j as f64;
+                        *weight *= (x - xj) / (xi - xj);
+                    }
+                }
+            }
+            weights
+        };
+        let mut worst = 0.0_f64;
+        for step in 0..=100_000_u32 {
+            let x = 2.0 + f64::from(step) / 100_000.0;
+            for (new, old) in lagrange_weights(x).iter().zip(thirty(x)) {
+                worst = worst.max((new - old).abs());
+            }
+        }
+        assert!(worst < 1e-15, "the weights moved by {worst:e}");
+        let whole = lagrange_weights(2.0);
+        assert_eq!(whole[2], 1.0);
+        assert!(whole.iter().enumerate().all(|(i, w)| i == 2 || *w == 0.0));
     }
 
     #[test]

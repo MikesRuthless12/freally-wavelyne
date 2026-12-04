@@ -49,19 +49,7 @@ pub fn transform(data: &mut [Complex]) {
         return;
     }
 
-    // Bit-reversal permutation.
-    let mut target = 0_usize;
-    for source in 1..length {
-        let mut bit = length >> 1;
-        while target & bit != 0 {
-            target ^= bit;
-            bit >>= 1;
-        }
-        target |= bit;
-        if source < target {
-            data.swap(source, target);
-        }
-    }
+    bit_reverse(data);
 
     // Butterflies.
     //
@@ -85,6 +73,198 @@ pub fn transform(data: &mut [Complex]) {
             }
         }
         span <<= 1;
+    }
+}
+
+/// The bit-reversal permutation a transform starts with. ⚠ `data` is a power of two long.
+fn bit_reverse(data: &mut [Complex]) {
+    let length = data.len();
+    let mut target = 0_usize;
+    for source in 1..length {
+        let mut bit = length >> 1;
+        while target & bit != 0 {
+            target ^= bit;
+            bit >>= 1;
+        }
+        target |= bit;
+        if source < target {
+            data.swap(source, target);
+        }
+    }
+}
+
+/// ⛔ **The same transform, planned** — for a caller that runs it many times a second, on the
+/// audio thread: Wavelyne Wavetable's spectral oscillator (TASK-666) runs an inverse transform
+/// per voice per hop, and analyses another oscillator per hop for its vocoder; Wavelyne
+/// Multiband's linear-phase bands (`crate::crossover`, TASK-625) transform every hop at the frame
+/// its producer chose, any power of two up to the plan's size.
+///
+/// ▶ **The one radix-2 decimation in time, its tables worked out once.** [`transform`] works
+/// its twiddles out as it goes (a `sin` and a `cos` per stage and offset — 2,047 pairs at 2,048
+/// points) and multiplies through [`Complex`]'s `mul_add`, a call into the C runtime on baseline
+/// x86-64. Fine at 30 Hz on a panel's worker; a synth voice's hop is neither. This keeps the
+/// same butterflies and the same sign, with the twiddles and the bit reversal tabled in
+/// [`Plan::new`] and the products written as a multiply and an add.
+/// `the_plan_and_the_transform_agree` holds the two to each other.
+///
+/// ⚠ [`transform`] is not rebuilt on this: the devices on it would move by a bit or two, and
+/// their measured tests were written against those bits.
+#[derive(Clone, Debug)]
+pub struct Plan {
+    /// Points, a power of two (at least two; 0 for the empty [`Plan::default`]).
+    size: usize,
+    /// `e^(−2πik/size)`, `k` in `0..size / 2`.
+    twiddles: Vec<Complex>,
+    /// Each position's bit-reversed partner.
+    reversed: Vec<u32>,
+}
+
+impl Default for Plan {
+    /// ⚠ **An empty plan**, for a holder that is built empty and planned later (the crossover's
+    /// `BandFrames`): it transforms nothing (every slice is left untouched) and allocates nothing.
+    fn default() -> Self {
+        Self {
+            size: 0,
+            twiddles: Vec::new(),
+            reversed: Vec::new(),
+        }
+    }
+}
+
+impl Plan {
+    /// ⛔ **A plan for `size` points**, rounded up to a power of two of at least 2. Off the
+    /// audio thread: it allocates.
+    #[must_use]
+    pub fn new(size: usize) -> Self {
+        let size = size.max(2).next_power_of_two();
+        let bits = size.trailing_zeros();
+        #[allow(clippy::cast_precision_loss)]
+        let twiddles = (0..size / 2)
+            .map(|k| Complex::from_angle(-core::f64::consts::TAU * k as f64 / size as f64))
+            .collect();
+        #[allow(clippy::cast_possible_truncation)]
+        let reversed = (0..size)
+            .map(|index: usize| (index.reverse_bits() >> (usize::BITS - bits)) as u32)
+            .collect();
+        Self {
+            size,
+            twiddles,
+            reversed,
+        }
+    }
+
+    /// How many points it transforms.
+    #[must_use]
+    pub const fn size(&self) -> usize {
+        self.size
+    }
+
+    /// Whether it transforms a slice `length` long: a power of two from 2 to its size.
+    const fn takes(&self, length: usize) -> bool {
+        length >= 2 && length.is_power_of_two() && length <= self.size
+    }
+
+    /// ⛔ **The forward transform, in place** — [`transform`]'s answer — of a slice of its size,
+    /// or of any shorter power of two (its twiddles read with a stride: `e^(−2πik/n)` is entry
+    /// `k·size/n`). A slice of any other length is left untouched. Allocates nothing.
+    pub fn forward(&self, data: &mut [Complex]) {
+        self.run(data, false);
+    }
+
+    /// ⛔ **The inverse transform, in place, scaled by `1 / n`** (`n` the slice's length), so
+    /// `inverse(forward(x))` is `x` — of any length [`Self::forward`] takes; a slice of any
+    /// other length is left untouched. Allocates nothing.
+    pub fn inverse(&self, data: &mut [Complex]) {
+        if !self.takes(data.len()) {
+            return;
+        }
+        self.run(data, true);
+        Self::scale(data);
+    }
+
+    /// ⛔⛔ **How many stages a transform of `length` points runs** in [`Self::stage`] — for a
+    /// caller that spreads one transform over several blocks (TASK-636: Wavelyne EQ's longest
+    /// linear-phase frames). The butterfly passes, `log2(length)` of them (the first with the bit
+    /// reversal), and for the inverse one more, its `1 / n`. Zero for a length it does not take.
+    #[must_use]
+    pub const fn stages(&self, length: usize, inverse: bool) -> usize {
+        if !self.takes(length) {
+            return 0;
+        }
+        length.trailing_zeros() as usize + if inverse { 1 } else { 0 }
+    }
+
+    /// ⛔ **Stage `stage` of the forward or inverse transform of `data`** — run every stage from 0
+    /// up to [`Self::stages`] in order and `data` is [`Self::forward`]'s or [`Self::inverse`]'s
+    /// answer, to the bit (`a_staged_transform_is_the_transform_to_the_bit`): they are the same
+    /// passes. Allocates nothing; a stage out of range, or a length it does not take, does nothing.
+    pub fn stage(&self, data: &mut [Complex], inverse: bool, stage: usize) {
+        let passes = self.stages(data.len(), false);
+        if stage < passes {
+            self.pass(data, inverse, stage);
+        } else if inverse && stage == passes && passes > 0 {
+            Self::scale(data);
+        }
+    }
+
+    /// The inverse's `1 / n`.
+    fn scale(data: &mut [Complex]) {
+        #[allow(clippy::cast_precision_loss)]
+        let scale = 1.0 / data.len() as f64;
+        for value in data.iter_mut() {
+            value.re *= scale;
+            value.im *= scale;
+        }
+    }
+
+    /// The butterflies, the twiddles conjugated for the inverse.
+    fn run(&self, data: &mut [Complex], inverse: bool) {
+        for stage in 0..self.stages(data.len(), false) {
+            self.pass(data, inverse, stage);
+        }
+    }
+
+    /// One pass of the butterflies: the bit reversal and the first stage at `0`, then the stage
+    /// whose groups span `2^(stage + 1)` points. ⚠ `data`'s length is one [`Self::takes`].
+    fn pass(&self, data: &mut [Complex], inverse: bool, stage: usize) {
+        let size = data.len();
+        if stage == 0 {
+            if size == self.size {
+                for (index, &partner) in self.reversed.iter().enumerate() {
+                    let partner = partner as usize;
+                    if index < partner {
+                        data.swap(index, partner);
+                    }
+                }
+            } else {
+                bit_reverse(data);
+            }
+            // ⚠ The first stage's twiddle is one: a sum and a difference.
+            for pair in data.chunks_exact_mut(2) {
+                let (low, high) = (pair[0], pair[1]);
+                pair[0] = Complex::new(low.re + high.re, low.im + high.im);
+                pair[1] = Complex::new(low.re - high.re, low.im - high.im);
+            }
+            return;
+        }
+        let sign = if inverse { -1.0 } else { 1.0 };
+        let span = 2_usize << stage;
+        let half = span / 2;
+        let stride = self.size / span;
+        for group in data.chunks_exact_mut(span) {
+            let (lows, highs) = group.split_at_mut(half);
+            for ((low, high), twiddle) in lows
+                .iter_mut()
+                .zip(highs.iter_mut())
+                .zip(self.twiddles.iter().step_by(stride))
+            {
+                let (wr, wi) = (twiddle.re, sign * twiddle.im);
+                let (tr, ti) = (high.re * wr - high.im * wi, high.re * wi + high.im * wr);
+                let (lr, li) = (low.re, low.im);
+                *low = Complex::new(lr + tr, li + ti);
+                *high = Complex::new(lr - tr, li - ti);
+            }
+        }
     }
 }
 
@@ -497,6 +677,121 @@ mod tests {
             assert!((back.re - original[index].re).abs() < 1e-9);
             assert!((back.im - original[index].im).abs() < 1e-9);
         }
+    }
+
+    #[test]
+    fn a_staged_transform_is_the_transform_to_the_bit() {
+        // ⛔ TASK-636: every stage of `Plan::stage` in order is `forward`/`inverse`, to the bit,
+        // at the plan's size and below it.
+        let plan = Plan::new(4_096);
+        for length in [2_usize, 64, 1_024, 4_096] {
+            let data: Vec<Complex> = (0..length)
+                .map(|index| {
+                    #[allow(clippy::cast_precision_loss)]
+                    let x = index as f64;
+                    Complex::new((x * 0.37).sin(), (x * 0.11).cos())
+                })
+                .collect();
+            for inverse in [false, true] {
+                let mut whole = data.clone();
+                if inverse {
+                    plan.inverse(&mut whole);
+                } else {
+                    plan.forward(&mut whole);
+                }
+                let mut staged = data.clone();
+                for stage in 0..plan.stages(length, inverse) {
+                    plan.stage(&mut staged, inverse, stage);
+                }
+                let bits = |values: &[Complex]| {
+                    values
+                        .iter()
+                        .flat_map(|value| [value.re.to_bits(), value.im.to_bits()])
+                        .collect::<Vec<_>>()
+                };
+                assert_eq!(
+                    bits(&whole),
+                    bits(&staged),
+                    "{length} points, inverse {inverse}"
+                );
+            }
+        }
+        assert_eq!(plan.stages(4_096, false), 12);
+        assert_eq!(plan.stages(4_096, true), 13);
+        assert_eq!(plan.stages(8_192, false), 0);
+    }
+
+    #[test]
+    fn the_plan_and_the_transform_agree() {
+        // ⛔ The planned transform is the same transform: the same sign, the same bins, to a
+        // rounding, at every size from 2 to 8,192 — and its inverse undoes it.
+        for bits in 1..=13 {
+            let size = 1_usize << bits;
+            let input: Vec<Complex> = (0..size)
+                .map(|n| {
+                    #[allow(clippy::cast_precision_loss)]
+                    let x = n as f64;
+                    Complex::new((x * 0.37).sin() + 0.25, (x * 1.31).cos() - 0.5)
+                })
+                .collect();
+            let mut planned = input.clone();
+            let mut reference = input.clone();
+            let plan = Plan::new(size);
+            assert_eq!(plan.size(), size);
+            plan.forward(&mut planned);
+            transform(&mut reference);
+            for (a, b) in planned.iter().zip(&reference) {
+                assert!((a.re - b.re).abs() < 1e-9 && (a.im - b.im).abs() < 1e-9);
+            }
+            plan.inverse(&mut planned);
+            for (a, b) in planned.iter().zip(&input) {
+                assert!((a.re - b.re).abs() < 1e-12 && (a.im - b.im).abs() < 1e-12);
+            }
+        }
+        // A slice of the wrong length is left alone, and a size is made a power of two.
+        let mut wrong = vec![Complex::ONE; 7];
+        Plan::new(8).forward(&mut wrong);
+        Plan::new(8).inverse(&mut wrong);
+        assert!(wrong.iter().all(|value| *value == Complex::ONE));
+        assert_eq!(Plan::new(3).size(), 4);
+        assert_eq!(Plan::new(0).size(), 2);
+    }
+
+    #[test]
+    fn a_plan_transforms_every_shorter_frame_with_its_one_table() {
+        // ⛔ TASK-625: one plan at the largest frame transforms every power of two under it (its
+        // table read with a stride), agreeing with the worked-out transform to rounding, and its
+        // inverse undoes it; a frame longer than the plan is left alone.
+        let plan = Plan::new(4_096);
+        for length in [2, 8, 256, 1_024, 4_096] {
+            let signal: Vec<Complex> = (0..length)
+                .map(|n| {
+                    #[allow(clippy::cast_precision_loss)]
+                    let x = n as f64;
+                    Complex::new((x * 0.37).sin() + 0.2 * (x * 1.9).cos(), (x * 0.11).cos())
+                })
+                .collect();
+            let (mut worked, mut planned) = (signal.clone(), signal.clone());
+            transform(&mut worked);
+            plan.forward(&mut planned);
+            for (a, b) in worked.iter().zip(&planned) {
+                assert!(
+                    (a.re - b.re).abs() < 1e-9 && (a.im - b.im).abs() < 1e-9,
+                    "{length}"
+                );
+            }
+            plan.inverse(&mut planned);
+            for (a, b) in planned.iter().zip(&signal) {
+                assert!(
+                    (a.re - b.re).abs() < 1e-12 && (a.im - b.im).abs() < 1e-12,
+                    "{length}"
+                );
+            }
+        }
+        let long: Vec<Complex> = (0..64).map(|n| Complex::new(f64::from(n), 0.0)).collect();
+        let mut untouched = long.clone();
+        Plan::new(8).forward(&mut untouched);
+        assert_eq!(untouched, long);
     }
 
     #[test]

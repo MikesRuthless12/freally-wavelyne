@@ -1729,6 +1729,12 @@ impl StockDevice for Storm {
         self.params.spec()
     }
 
+    /// ⛔ TASK-679D: weather sounds by itself, and falls quiet between two thunderclaps for
+    /// longer than a stopped, silent device is left running — so it is never rested.
+    fn sounds_alone(&self) -> bool {
+        true
+    }
+
     fn prepare(&mut self, sample_rate: f64, _max_block: usize) {
         self.rate = crate::devices::usable_rate(sample_rate);
         for smoothed in [
@@ -1831,7 +1837,7 @@ impl StockDevice for Storm {
         #[allow(clippy::cast_precision_loss)]
         let release = self.params.get(controls::RELEASE).max(0.01) * self.rate;
         let fall = (-1.0 / release).exp();
-        let rise = (-1.0 / (0.03 * self.rate)).exp();
+        let rise = crate::filter::time_coefficient(0.03, self.rate);
         let mut next_note = 0;
         let [left, right] = &mut block.lanes;
         for n in 0..frames {

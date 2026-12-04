@@ -2,10 +2,12 @@
 //!
 //! The collaboration sidecar: rooms, signalling, capture and media encode.
 //!
-//! ⛔ **The only crate in the workspace permitted to link an HTTP client.**
-//! `scripts/check-denylist.mjs` fails the build if one appears anywhere else,
-//! because "nothing phones home" has to be a property of the dependency graph
-//! rather than a promise in a README.
+//! ⛔ **The only crate in the workspace permitted to link an HTTP client
+//! freely.** `scripts/check-denylist.mjs` fails the build if one appears
+//! anywhere else, because "nothing phones home" has to be a property of the
+//! dependency graph rather than a promise in a README. ⚠ The two written
+//! exceptions are each one named edge in that gate, with what bounds it: the
+//! updater, and `wavelyne-fetch` (a file the producer asked for, TASK-868).
 //!
 //! ⛔ Every message from a peer is untrusted input: length-prefixed, and
 //! bounds-checked **before** the length reaches an allocator.

@@ -14,11 +14,11 @@ and a dependency whose licence cannot be read is a build failure rather than a w
 Each component remains governed by its own licence, and nothing in Freally
 Wavelyne's licence restricts any right you have under theirs.
 
-**664 components ship inside Freally Wavelyne.** A further 381 are build
+**663 components ship inside Freally Wavelyne.** A further 381 are build
 tooling — marked *(build only)* below — and never reach the installed
-application. 1045 in total.
+application. 1044 in total.
 
-0BSD: 2 · AGPL-3.0-only: 6 · Apache-2.0: 116 · Apache-2.0 AND ISC: 1 · Apache-2.0 AND MIT: 1 · Apache-2.0 WITH LLVM-exception: 6 · BlueOak-1.0.0: 1 · BSD-2-Clause: 12 · BSD-3-Clause: 11 · BSD-3-Clause AND MIT: 1 · CC-BY-4.0: 3 · CC0-1.0: 3 · CDLA-Permissive-2.0: 1 · ISC: 20 · LicenseRef-AllRightsReserved: 8 · MIT: 761 · MIT AND ISC: 1 · MIT AND Unicode-3.0: 1 · MIT-0: 1 · MPL-2.0: 33 · OFL-1.1: 2 · Python-2.0: 1 · Unicode-3.0: 18 · Unlicense: 13 · Zlib: 22
+0BSD: 2 · AGPL-3.0-only: 5 · Apache-2.0: 116 · Apache-2.0 AND ISC: 1 · Apache-2.0 AND MIT: 1 · Apache-2.0 WITH LLVM-exception: 6 · BlueOak-1.0.0: 1 · BSD-2-Clause: 12 · BSD-3-Clause: 11 · BSD-3-Clause AND MIT: 1 · CC-BY-4.0: 3 · CC0-1.0: 3 · CDLA-Permissive-2.0: 1 · ISC: 20 · LicenseRef-AllRightsReserved: 8 · MIT: 761 · MIT AND ISC: 1 · MIT AND Unicode-3.0: 1 · MIT-0: 1 · MPL-2.0: 33 · OFL-1.1: 2 · Python-2.0: 1 · Unicode-3.0: 18 · Unlicense: 13 · Zlib: 22
 
 ## Plug-in SDKs (3)
 
@@ -1078,7 +1078,7 @@ application. 1045 in total.
 | zod *(build only)* | 3.25.76 | MIT |
 | zustand | 5.0.15 | MIT |
 
-## Artwork and assets (14)
+## Artwork and assets (13)
 
 | Component | Version | Licence |
 |---|---|---|
@@ -1088,7 +1088,6 @@ application. 1045 in total.
 | Freally Wavelyne application icon | 1 | AGPL-3.0-only |
 | Freally Wavelyne panel glyphs and wordmark | 1 | AGPL-3.0-only |
 | Freally Wavelyne splash animation | 1 | AGPL-3.0-only |
-| Freally Wavelyne status strip mark | 1 | AGPL-3.0-only |
 | Groove MIDI Dataset (statistics derived from it) | 1.0.0 | CC-BY-4.0 |
 | Petaluma Script text font (inside VexFlow) | vexflow 4.2.5 | OFL-1.1 |
 | Roboto Slab text font (inside VexFlow) | vexflow 4.2.5 | Apache-2.0 |
@@ -1100,10 +1099,9 @@ application. 1045 in total.
 - **Android Open Source Project keyboard word list (LatinIME en_wordlist.combined)** — Copyright (C) The Android Open Source Project. The Lyric Lane’s words and how often each is written. Modified: words with digits, spaces, hyphens or full stops and words it marks not a word left out, and the list repacked. See ATTRIBUTION.md.
 - **Bravura music font (inside VexFlow)** — Copyright (C) 2015, Steinberg Media Technologies GmbH. The notes, clefs, rests and marks on the sheets, carried inside VexFlow (its Bravura-only entry) as glyph outlines. SIL Open Font License 1.1, accepted for fonts only (TASK-390); its full text is in sil-ofl-1.1.md.
 - **CMU Pronouncing Dictionary (cmudict)** — Copyright (C) 1993-2015 Carnegie Mellon University. All rights reserved. Modified: lower case, the first pronunciation of each word only, each phoneme packed to one character (crates/wavelyne-score/data/lyrics/cmudict.txt), compiled into the lyric tools. The licence's full text, its conditions and its disclaimer are in CMUDICT-LICENSE beside it.
-- **Freally Wavelyne application icon** — Owner-supplied, generated with ChatGPT. Usable commercially; copyright ownership is unlikely and trademark is the protection that applies. See ATTRIBUTION.md.
+- **Freally Wavelyne application icon** — Owner-supplied, generated with ChatGPT: Freally Handscore’s icon, Wavelyne’s since 2026-11-17. Usable commercially; copyright ownership is unlikely and trademark is the protection that applies. See ATTRIBUTION.md.
 - **Freally Wavelyne panel glyphs and wordmark** — Drawn by arithmetic from the design tokens — the panel glyphs in src/components/glyphs, and the fallback mark in scripts/generate-icon.mjs. Nothing traced, no icon-pack glyph, no font.
 - **Freally Wavelyne splash animation** — Owner-supplied, generated with ChatGPT. See ATTRIBUTION.md.
-- **Freally Wavelyne status strip mark** — Owner-supplied, generated with ChatGPT. See ATTRIBUTION.md.
 - **Groove MIDI Dataset (statistics derived from it)** — Google LLC / Magenta; Gillick, Roberts, Engel, Eck and Bamman, "Learning to Groove with Inverse Sequence Transformations", ICML 2019; licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Freally MIDI Master’s engine (linked here) carries medians and percentiles measured over it (engine/data/humanize/groove.json): notes mapped onto its own lane names, deviations measured against a 16th-note grid and centred on each performance’s median, reduced to one row per lane per style. No performance, phrase, bar or note of the dataset is reproduced.
 - **Petaluma Script text font (inside VexFlow)** — Copyright (C) 2018, Steinberg Media Technologies GmbH. VexFlow’s handwritten-style text, loaded with every VexFlow entry. SIL Open Font License 1.1, accepted for fonts only (TASK-390); its full text is in sil-ofl-1.1.md.
 - **Roboto Slab text font (inside VexFlow)** — Copyright (C) 2018, The Roboto Slab Project Authors. VexFlow’s serif text, loaded with every VexFlow entry, as glyph outlines.

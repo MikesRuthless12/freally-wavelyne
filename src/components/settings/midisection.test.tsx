@@ -34,6 +34,7 @@ const { MidiSection } = await import('./MidiSection');
 const { Settings } = await import('./Settings');
 const { DEFAULT_PADS, DEFAULT_PLAYING, useMidi } = await import('../../state/midi');
 const { useSettingsOpen } = await import('../../state/layout');
+const { applySettings, draftOf, useSettingsDraft } = await import('../../state/settingsDraft');
 
 /** A status as the backend sends one. */
 function status(extra: Partial<MidiStatus> = {}): MidiStatus {
@@ -72,12 +73,15 @@ function backend(ports: string[], initial: MidiStatus = status()) {
 beforeEach(() => {
   callBackend.mockReset();
   useMidi.setState({ ports: null, status: null, busy: false });
+  useSettingsDraft.setState({ staged: new Map(), restorers: new Map() });
 });
 
 afterEach(() => {
   vi.useRealTimers();
 });
 
+// ⚠ Every change in MIDI is staged and sent by Apply (the owner, 2026-11-17: Settings saves
+// nothing until Apply or OK), so each send below follows an Apply.
 describe('Settings ▸ MIDI', () => {
   /**
    * ⛔⛔ **THE SECTION HAS A PANEL.** It rendered "nothing to set here yet".
@@ -126,6 +130,7 @@ describe('Settings ▸ MIDI', () => {
     backend(['Keystation 49']);
     render(<MidiSection />);
     fireEvent.click(await screen.findByRole('radio', { name: 'Keystation 49' }));
+    await act(() => applySettings());
     await waitFor(() => {
       expect(callBackend).toHaveBeenCalledWith('midi_input_select', { name: 'Keystation 49' });
     });
@@ -134,6 +139,7 @@ describe('Settings ▸ MIDI', () => {
     });
 
     fireEvent.click(screen.getByRole('radio', { name: 'None' }));
+    await act(() => applySettings());
     await waitFor(() => {
       expect(callBackend).toHaveBeenCalledWith('midi_input_select', { name: null });
     });
@@ -292,6 +298,7 @@ describe('Settings ▸ MIDI', () => {
     backend(['MPK mini 3', 'MPK mini 3 (2)']);
     render(<MidiSection />);
     fireEvent.click(await screen.findByRole('radio', { name: 'MPK mini 3 (2)' }));
+    await act(() => applySettings());
     await waitFor(() => {
       expect(callBackend).toHaveBeenCalledWith('midi_input_select', { name: 'MPK mini 3 (2)' });
     });
@@ -358,6 +365,7 @@ describe('Settings ▸ MIDI ▸ how it plays', () => {
     const transpose = await screen.findByTestId<HTMLInputElement>('midi-transpose');
     fireEvent.change(transpose, { target: { value: '5' } });
     fireEvent.blur(transpose);
+    await act(() => applySettings());
     await waitFor(() => {
       expect(callBackend).toHaveBeenCalledWith('midi_input_play_as', {
         playing: { ...DEFAULT_PLAYING, transpose: 5 },
@@ -370,12 +378,14 @@ describe('Settings ▸ MIDI ▸ how it plays', () => {
     render(<MidiSection />);
     const chords = await screen.findByTestId('midi-chords');
     fireEvent.click(chords);
+    await act(() => applySettings());
     await waitFor(() => {
       expect(chords).toHaveAttribute('aria-checked', 'true');
     });
     const size = screen.getByTestId<HTMLSelectElement>('midi-chord-size');
     expect(size).not.toBeDisabled();
     fireEvent.change(size, { target: { value: '4' } });
+    await act(() => applySettings());
     await waitFor(() => {
       expect(callBackend).toHaveBeenCalledWith('midi_input_play_as', {
         playing: { ...DEFAULT_PLAYING, chords: true, chordSize: 4 },
@@ -388,6 +398,7 @@ describe('Settings ▸ MIDI ▸ how it plays', () => {
     render(<MidiSection />);
     const curve = await screen.findByTestId<HTMLSelectElement>('midi-velocity-curve');
     fireEvent.change(curve, { target: { value: 'soft' } });
+    await act(() => applySettings());
     await waitFor(() => {
       expect(callBackend).toHaveBeenCalledWith('midi_input_play_as', {
         playing: { ...DEFAULT_PLAYING, velocityCurve: 'soft' },
@@ -396,6 +407,7 @@ describe('Settings ▸ MIDI ▸ how it plays', () => {
     const range = screen.getByTestId<HTMLInputElement>('midi-bend-range');
     fireEvent.change(range, { target: { value: '12' } });
     fireEvent.blur(range);
+    await act(() => applySettings());
     await waitFor(() => {
       expect(range.value).toBe('12');
     });
@@ -441,7 +453,10 @@ describe('Settings ▸ MIDI ▸ pad controller', () => {
     render(<MidiSection />);
     fireEvent.click(await screen.findByTestId('midi-pads-learn'));
     expect((await screen.findByTestId('midi-pads-ask')).textContent).toContain('1');
-    await waitFor(() => expect(sent()).toHaveLength(1), { timeout: 4000 });
+    // ⚠ The map Learn finishes is staged, and sent by Apply (2026-11-17).
+    await waitFor(() => expect(draftOf('midi.pads')).toBeDefined(), { timeout: 4000 });
+    await act(() => applySettings());
+    expect(sent()).toHaveLength(1);
     expect(sent()[0]).toEqual({ ...DEFAULT_PADS, learned: notes });
     await waitFor(() => {
       expect(screen.queryByTestId('midi-pads-ask')).toBeNull();
@@ -579,8 +594,10 @@ describe('Settings ▸ MIDI ▸ pad controller', () => {
     fireEvent.change(await screen.findByTestId('midi-pads-layout'), {
       target: { value: 'performance' },
     });
+    await act(() => applySettings());
     await waitFor(() => expect(sent()).toHaveLength(1));
     fireEvent.change(screen.getByTestId('midi-pads-fingers'), { target: { value: 'thumbs' } });
+    await act(() => applySettings());
     await waitFor(() => expect(sent()).toHaveLength(2));
     expect(sent()).toEqual([
       { ...DEFAULT_PADS, layout: 'performance' },

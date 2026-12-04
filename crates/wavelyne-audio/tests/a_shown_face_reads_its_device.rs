@@ -510,3 +510,73 @@ fn a_render_that_is_not_the_live_streams_never_draws_into_a_face() {
         face.entries.len()
     );
 }
+
+#[test]
+fn an_instrument_shows_the_spectrum_of_what_it_plays() {
+    // ⛔⛔ **THE M12–M14 RELEASE-WINDOW PROBE** (2026-11-14): Wavelyne Wavetable's panel, open
+    // while a phrase played, never drew its declared live spectrum. ▶ An instrument runs through
+    // `DeviceRack::process_notes_out`, and that door took no face: the engine copied nothing for
+    // any instrument, so every instrument's face drew its resting picture for ever. ⛔ The same
+    // tap an effect has, on the same audio thread, into the same rings: the poll then reads the
+    // spectrum of what the instrument played.
+    use wavelyne_audio::live::{LiveNotes, Target};
+    use wavelyne_audio::midi::Message;
+
+    let bank = bank();
+    let desk = FaceDesk::new(bank);
+    let _ = poll(&desk, 0, NEED_SPECTRUM);
+    let mut mixer = Mixer::new();
+    mixer.set_sample_rate(RATE);
+    let keys = mixer.add(ChannelKind::Track, "Keys");
+    match mixer.get_mut(keys) {
+        Some(strip) => {
+            strip.notes = Some(0);
+            strip.instrument = Some(stock("wavetable", controls("wavetable", &[]), SHOWN));
+        }
+        None => panic!("the channel that was just added is not there"),
+    }
+    let target = Target::new(4);
+    target.follow(&mixer);
+    let Some(lane) = target.lane_of(keys) else {
+        panic!("the track has no lane");
+    };
+    let mut plan = plan_of(&mixer);
+    let live = std::sync::Arc::new(LiveNotes::new(4));
+    plan.set_live(std::sync::Arc::clone(&live));
+    // ⚠ A held A below middle C: its default patch, as a producer first hears it.
+    assert!(live.push(lane, Message::note_on(57, 100)));
+    let taps = Taps::none().with_faces(bank);
+    let blocks = 96;
+    render(&mut plan, &taps, 0, blocks, |_| 0.0);
+    let face = poll(&desk, 0, NEED_SPECTRUM);
+
+    assert_eq!(
+        face.entries.len(),
+        blocks,
+        "⛔ the instrument's face received {} of {blocks} blocks — nothing copied what it played",
+        face.entries.len()
+    );
+    let loudest_out = face
+        .entries
+        .iter()
+        .fold(0.0_f32, |peak, entry| peak.max(entry.level_out));
+    assert!(
+        loudest_out > 0.01,
+        "the instrument played nothing its face could see: a peak of {loudest_out}"
+    );
+    assert_eq!(face.bands_out.len(), SPECTRUM_BANDS);
+    let loudest_band = face.bands_out.iter().copied().fold(f32::MIN, f32::max);
+    assert!(
+        loudest_band > -40.0,
+        "⛔ the spectrum of what it played peaks at {loudest_band} dBFS"
+    );
+    // ⚠ And what went IN to an instrument is nothing: its input is silence.
+    let loudest_in = face
+        .entries
+        .iter()
+        .fold(0.0_f32, |peak, entry| peak.max(entry.level_in));
+    assert!(
+        loudest_in.abs() < 1e-6,
+        "an instrument heard {loudest_in} going in"
+    );
+}

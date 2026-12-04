@@ -33,7 +33,8 @@ import { useTranslation } from 'react-i18next';
 
 import { mediaSupport } from '../../lib/room/media';
 import { STUN_SERVERS, effectiveStun } from '../../lib/room/peer';
-import { MAX_HANDLE_CHARS, usePreferences } from '../../state/preferences';
+import { MAX_HANDLE_CHARS } from '../../state/preferences';
+import { usePreferenceDraft, useRestoreDefaults } from '../../state/settingsDraft';
 import { useRoom } from '../../state/room';
 
 import { Toggle } from '../controls/Toggle';
@@ -56,15 +57,16 @@ export function CollaborationSection() {
   // ⚠ Not memoised: three `typeof` checks, once per render of a settings
   // page, and a cached answer about the environment is a stale answer.
   const support = mediaSupport();
-  const settings = usePreferences((state) => state.collaboration);
-  const update = usePreferences((state) => state.update);
+  // ⛔ Staged, written by Apply or OK (the owner, 2026-11-17).
+  const [settings, setSettings] = usePreferenceDraft('collaboration', 'collaboration');
+  useRestoreDefaults('collaboration', ['collaboration']);
   const contacted = useRoom((state) => state.contacted);
   const relayed = useRoom((state) => state.relayed);
   // ⚠ The STUN box's text while it has focus, `null` otherwise — see the box.
   const [draft, setDraft] = useState<string | null>(null);
 
   const patch = (change: Partial<typeof settings>) => {
-    update({ collaboration: { ...settings, ...change } });
+    setSettings({ ...settings, ...change });
   };
 
   // ⛔ **The same function the room itself uses**, so this line cannot say one

@@ -567,8 +567,15 @@ describe('⛔ a stroke drawn before the song starts', () => {
 });
 
 /** Records what the lane paints, for the tests that ask WHERE. */
-function recordCanvas(): { rects: number[][]; restore: () => void } {
+function recordCanvas(): {
+  rects: number[][];
+  fills: unknown[];
+  lit: unknown[];
+  restore: () => void;
+} {
   const rects: number[][] = [];
+  const fills: unknown[] = [];
+  const lit: unknown[] = [];
   const context = {
     setTransform: () => undefined,
     clearRect: () => undefined,
@@ -578,8 +585,19 @@ function recordCanvas(): { rects: number[][]; restore: () => void } {
     beginPath: () => undefined,
     moveTo: () => undefined,
     lineTo: () => undefined,
-    stroke: () => undefined,
-    fillStyle: '',
+    // ⚠ A stroke of a kept path is the pen's lit line; the points' own line strokes the path
+    //   being built.
+    stroke: (path?: unknown) => {
+      if (path !== undefined) lit.push(path);
+    },
+    // ⚠ The pen's (TASK-679I): the lane's measured curve filled with light under a lit line.
+    fill: (path?: unknown) => {
+      fills.push({ path, style: context.fillStyle });
+    },
+    save: () => undefined,
+    restore: () => undefined,
+    createLinearGradient: () => ({ addColorStop: () => undefined }),
+    fillStyle: '' as unknown,
     strokeStyle: '',
     lineWidth: 1,
   };
@@ -588,6 +606,8 @@ function recordCanvas(): { rects: number[][]; restore: () => void } {
     .mockImplementation((() => context) as unknown as HTMLCanvasElement['getContext']);
   return {
     rects,
+    fills,
+    lit,
     restore: () => {
       spy.mockRestore();
     },
@@ -641,6 +661,26 @@ describe('⛔ where the lane DRAWS a point — review of 2026-09-25', () => {
     // one beat is source tick 2 beats (the window starts a beat in).
     const handles = canvas.rects.filter((each) => each[2] === 6);
     expect(handles.map((each) => (each[0] ?? 0) + 3)).toEqual([tickToX(PPQ * 2, LAYOUT)]);
+  });
+
+  it('⛔ TASK-679I: what the lane does is in the fleet pen: filled with light under a lit line', () => {
+    const canvas = recordCanvas();
+    open({
+      automation: [{ target: { on: 'volume' }, points: [point(0, 0.2)], stamps: [] }],
+      resolved: [[0.2, 0.5, 0.9, 0.4]],
+    });
+    useEditor.setState({ scrollTicks: 0, pixelsPerTick: LAYOUT.pixelsPerTick });
+    render(<AutomationPanel />);
+    measuredBox(screen.getByTestId('auto-surface'), LAYOUT.width, LAYOUT.height);
+    nextFrame(frames);
+    canvas.restore();
+    // ⚠ One shape filled, with the pen's gradient (never a flat colour), and one lit line.
+    expect(canvas.fills).toHaveLength(1);
+    const [filled] = canvas.fills as { path: unknown; style: unknown }[];
+    expect(filled?.path).toBeInstanceOf(Path2D);
+    expect(typeof filled?.style).toBe('object');
+    expect(canvas.lit.length).toBeGreaterThan(0);
+    expect(canvas.lit.every((path) => path instanceof Path2D)).toBe(true);
   });
 });
 

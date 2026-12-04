@@ -71,14 +71,19 @@ fn english() -> serde_json::Map<String, serde_json::Value> {
 
 /// Every label key the roster asks for.
 fn wanted() -> BTreeSet<String> {
-    registry::ALL
+    let roster = registry::ALL
         .iter()
         .filter(|spec| spec.status == Status::Built)
-        .flat_map(|spec| {
-            spec.params
-                .iter()
-                .map(wavelyne_dsp::device::ParamSpec::label_key)
-        })
+        .flat_map(|spec| spec.params.iter());
+    // ⛔ Wavelyne Wavetable's effects racks' own units (TASK-671): their controls are drawn by the
+    // same knob and translated by the same keys as any device's — as `every_label_has_a_key`
+    // counts them.
+    let rack_units = wavelyne_dsp::devices::wavetable::rack::units::UNITS
+        .iter()
+        .flat_map(|(_, _, params)| params.iter());
+    roster
+        .chain(rack_units)
+        .map(wavelyne_dsp::device::ParamSpec::label_key)
         .collect()
 }
 

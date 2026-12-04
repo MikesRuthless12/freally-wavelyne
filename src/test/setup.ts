@@ -14,11 +14,26 @@
  */
 
 import '@testing-library/jest-dom/vitest';
+import { resetFrameClockForTest } from '../lib/frameClock';
 import { resetReflowForTest } from '../lib/uiScale';
 import { afterEach, vi } from 'vitest';
 import { cleanup } from '@testing-library/react';
 
 import { TestResizeObserver, resetResizeObservers } from './resize';
+
+// ⚠ jsdom has no `Path2D`. A canvas painter that keeps its paths between frames (the fleet
+// kit's `paintWave`, the arrangement's waveforms) is handed one that remembers what it was made
+// of, `d`, for a test to read.
+if (typeof globalThis.Path2D === 'undefined') {
+  class TestPath2D {
+    readonly d: string;
+    constructor(made?: string | { readonly d: string }) {
+      this.d = typeof made === 'string' ? made : (made?.d ?? '');
+    }
+    addPath(): void {}
+  }
+  Object.defineProperty(globalThis, 'Path2D', { writable: true, value: TestPath2D });
+}
 
 Object.defineProperty(window, 'matchMedia', {
   writable: true,
@@ -83,6 +98,9 @@ if (typeof elementPrototype.setPointerCapture !== 'function') {
 
 afterEach(() => {
   cleanup();
+  // ⚠ The frame clock is the page's one (`lib/frameClock.ts`): a frame a test left asked for
+  // would be the frame the next test waits on, from a display the next test never made.
+  resetFrameClockForTest();
   // ⚠ The drag flag lives on `<body>`, which jsdom does not reset between
   // tests — a test that leaves it set makes the next one think a drag is in
   // progress and silently disables reflow.

@@ -80,7 +80,7 @@ checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
 [[package]]
 name = "engine"
 version = "1.0.0-rc"
-source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v28#24b1ebef572e421df8393f66c968bccb3a8aa9d9"
+source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v31#2d9cb4d2b1909462de8a59f65062694f10d656c7"
 dependencies = [
  "midly",
  "rand",
@@ -99,7 +99,7 @@ checksum = "00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826"
 [[package]]
 name = "freally-encode"
 version = "1.0.0-rc"
-source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v28#24b1ebef572e421df8393f66c968bccb3a8aa9d9"
+source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v31#2d9cb4d2b1909462de8a59f65062694f10d656c7"
 dependencies = [
  "serde",
 ]
@@ -107,7 +107,7 @@ dependencies = [
 [[package]]
 name = "freally-library"
 version = "1.0.0-rc"
-source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v28#24b1ebef572e421df8393f66c968bccb3a8aa9d9"
+source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v31#2d9cb4d2b1909462de8a59f65062694f10d656c7"
 dependencies = [
  "engine",
  "freally-encode",
@@ -120,7 +120,7 @@ dependencies = [
 [[package]]
 name = "freally-match"
 version = "1.0.0-rc"
-source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v28#24b1ebef572e421df8393f66c968bccb3a8aa9d9"
+source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v31#2d9cb4d2b1909462de8a59f65062694f10d656c7"
 
 [[package]]
 name = "generic-array"
@@ -369,7 +369,7 @@ dependencies = [
 [[package]]
 name = "synth"
 version = "1.0.0-rc"
-source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v28#24b1ebef572e421df8393f66c968bccb3a8aa9d9"
+source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v31#2d9cb4d2b1909462de8a59f65062694f10d656c7"
 dependencies = [
  "serde",
  "serde_json",

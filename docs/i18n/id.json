@@ -384,7 +384,6 @@
   "features.e81deb2b9e8b": "Enam belas pad pada empat kit bawaan, setiap pukulan dipilih menurut seberapa keras kamu bermain, dengan hingga empat lapisan per pad, choke, pembalikan dan normalisasi. Kisi drum adalah sekuenser langkah dengan swing dan velocity, Peta drum memainkan drum yang ditulis untuk kit lain di kit-mu, dan kontroler pad-mu sendiri bisa mempelajari pad-padnya. Baru di v0.9.0.",
   "features.ea63c07ebd35": "Keyboard MIDI memainkan trek yang disiapkan dengan transpos, rentang bend, kurva velocity dan akor dalam tangga nada proyek. Roda pitch, roda modulasi dan tekanan sampai ke instrumen-instrumen pustaka dan plugin-pluginmu. Baru di v0.9.0.",
   "features.ef0a07e0d7a5": "Satu pintasan merender gambar sesi berukuran 1200×630 untuk diunggah. Selang waktu sesi membangun ulang seluruh sesi dari log suntingannya sebagai gambar animasi berbab — bahkan sesi yang tidak terpikir oleh siapa pun untuk direkam.",
-  "features.f0774f2a34b1": "ditegakkan oleh gerbang build",
   "features.f28162be8d9f": "kepemilikan trek, lewat permintaan",
   "features.f4d5f7765113": "Kumite",
   "features.f997324cb19b": "Setiap fitur, untuk semua orang. Tidak ada tingkatan berbayar, tidak ada masa coba yang habis, tidak ada kunci lisensi, tidak ada akun dan tidak ada pembelian dalam aplikasi.",
@@ -797,5 +796,13 @@
   "ladder.rung.v0.21.0": "Wavelyne Analog, serta synth berlapis, sampler, drum, dan player yang ditingkatkan.",
   "ladder.rung.v0.22.0": "Wavelyne Retake — editor not dan penyanyi dari Freally Retake, terpasang di dalamnya.",
   "ladder.rung.v0.23.0": "Wavelyne Master, rangkaian alat perbaikan dan editor spektral, serta model yang dilatih di sini.",
-  "ladder.rung.v0.24.0": "Setiap perangkat bawaan dan setiap preset pabrik naik ke standar kelas unggulan."
+  "ladder.rung.v0.24.0": "Setiap perangkat bawaan dan setiap preset pabrik naik ke standar kelas unggulan.",
+  "docs.aeadaa3d9693": "Kelompokkan perangkat yang dipilih, atau pisahkan grup perangkat yang dipilih, selama rak perangkat memiliki fokus",
+  "features.170557f4cd55": "Memisahkan mix menjadi stem",
+  "features.3c421eab5f31": "model sendiri, dilatih di sini dengan materi sendiri, luring",
+  "features.792623720cc2": "hanya di edisi Suite",
+  "features.2f5121eceda5": "diumumkan untuk musim dingin 2026",
+  "features.df976a7fe00c": "sejak versi 2026.11",
+  "features.61b56f9cf521": "hanya pemisahan stem miliknya sendiri, dibuat di sini dari materi sendiri",
+  "features.addbfcfc22e6": "Baris pemisahan stem ditambahkan pada 1 Desember 2026, berdasarkan pengumuman setiap pembuat pada tanggal itu."
 }

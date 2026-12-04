@@ -15,11 +15,17 @@
 
 import { GLYPHS, GRID, STROKE, type GlyphName, type Primitive } from './geometry';
 
-/** Turns one primitive into the SVG element that draws it. */
+/**
+ * Turns one primitive into the SVG element that draws it.
+ *
+ * ⛔ **The key is written on each element, never spread in with the rest.** React 19 warns
+ * whenever a props object carrying `key` is spread into JSX (*"A props object containing a
+ * "key" prop is being spread into JSX"*), and every glyph with a polyline put that warning in
+ * the dev console. `glyphs.tokens.test.tsx` renders every glyph and holds the console quiet.
+ */
 function draw(primitive: Primitive, key: number) {
   const filled = 'fill' in primitive && primitive.fill === true;
   const shared = {
-    key,
     fill: filled ? 'currentColor' : 'none',
     stroke: 'currentColor',
     // ⚠ A filled shape still gets the stroke. Without it a 3 px slot and a 3 px
@@ -33,19 +39,27 @@ function draw(primitive: Primitive, key: number) {
   switch (primitive.kind) {
     case 'line':
       return (
-        <line {...shared} x1={primitive.x1} y1={primitive.y1} x2={primitive.x2} y2={primitive.y2} />
+        <line
+          key={key}
+          {...shared}
+          x1={primitive.x1}
+          y1={primitive.y1}
+          x2={primitive.x2}
+          y2={primitive.y2}
+        />
       );
     case 'polyline': {
       const points = primitive.points.map(([x, y]) => `${x},${y}`).join(' ');
       return primitive.closed === true ? (
-        <polygon {...shared} points={points} />
+        <polygon key={key} {...shared} points={points} />
       ) : (
-        <polyline {...shared} points={points} />
+        <polyline key={key} {...shared} points={points} />
       );
     }
     case 'rect':
       return (
         <rect
+          key={key}
           {...shared}
           x={primitive.x}
           y={primitive.y}
@@ -55,10 +69,11 @@ function draw(primitive: Primitive, key: number) {
         />
       );
     case 'circle':
-      return <circle {...shared} cx={primitive.cx} cy={primitive.cy} r={primitive.r} />;
+      return <circle key={key} {...shared} cx={primitive.cx} cy={primitive.cy} r={primitive.r} />;
     case 'quad':
       return (
         <path
+          key={key}
           {...shared}
           fill="none"
           d={`M ${primitive.x1} ${primitive.y1} Q ${primitive.cx} ${primitive.cy} ${primitive.x2} ${primitive.y2}`}

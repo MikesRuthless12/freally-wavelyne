@@ -284,7 +284,7 @@ impl Band {
             level_pole: 0.0,
             lanes: [Lane::new(rate), Lane::new(rate)],
             level: 0.0,
-            level_pole_meter: (-1.0 / (0.05 * rate)).exp(),
+            level_pole_meter: crate::filter::time_coefficient(0.05, rate),
         };
         band.set(Quality::Balanced, 50.0, 1.0, 0.3, -12.0, false);
         band

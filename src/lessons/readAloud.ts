@@ -19,6 +19,7 @@
  */
 
 import { invoke } from '../score/lib/ipc';
+import { cancelFrame, requestFrame } from '../lib/frameClock';
 
 /** At a rate of 1.0 a voice says about this many characters a second. */
 export const BASELINE_CPS = 14;
@@ -106,7 +107,7 @@ let current: Session | null = null;
 
 function teardown(): void {
   if (!current) return;
-  if (current.raf) cancelAnimationFrame(current.raf);
+  if (current.raf) cancelFrame(current.raf);
   if (current.timer) window.clearTimeout(current.timer);
   if (current.endTimer) window.clearTimeout(current.endTimer);
   if (current.native) void invoke('tts_stop').catch(() => {});
@@ -164,9 +165,9 @@ export async function read(text: string, reading: Reading): Promise<void> {
           start = w[0];
         }
         if (start !== session.at) say(start);
-        if (off < text.length) session.raf = requestAnimationFrame(tick);
+        if (off < text.length) session.raf = requestFrame(tick);
       };
-      session.raf = requestAnimationFrame(tick);
+      session.raf = requestFrame(tick);
     }, delay);
   };
   const speech = synthesis();
@@ -187,7 +188,7 @@ export async function read(text: string, reading: Reading): Promise<void> {
     u.onboundary = (e) => {
       if (current !== session) return;
       session.boundary = true;
-      if (session.raf) cancelAnimationFrame(session.raf);
+      if (session.raf) cancelFrame(session.raf);
       const at = from + e.charIndex;
       rate.learn(at - from, (performance.now() - started) / 1000, pace);
       say(at);

@@ -33,6 +33,7 @@ import type { DevicePanelView } from '../../bindings/DevicePanelView';
 import type { PanelParam } from '../../bindings/PanelParam';
 import { stripComments } from '../../styles/tokens.parse';
 import { DevicePanel } from './DevicePanel';
+import { OWN_CONTROLS } from './ownControls';
 
 function param(id: string, name: string, extra: Partial<PanelParam> = {}): PanelParam {
   return {
@@ -46,6 +47,7 @@ function param(id: string, name: string, extra: Partial<PanelParam> = {}): Panel
     taper: 'linear',
     decimals: 0,
     choices: [],
+    choiceKeys: [],
     value: 25,
     travel: 0.25,
     readout: '25 %',
@@ -55,12 +57,19 @@ function param(id: string, name: string, extra: Partial<PanelParam> = {}): Panel
   };
 }
 
+/**
+ * ⚠ A device the generic grid draws: one with no face of its own. (It was Wavelyne Reverb's
+ * controls under `reverb`, until the Reverb's face, TASK-654, took its controls into its own
+ * layout and the grid stood aside — the cells this pins were no longer drawn at all.)
+ */
+const NO_FACE = 'a_device_with_no_face';
+
 function panel(): DevicePanelView {
   return {
     id: 7,
-    typeId: 'reverb',
-    name: 'Wavelyne Reverb',
-    whatItIs: 'a reverb',
+    typeId: NO_FACE,
+    name: 'A device with no face of its own',
+    whatItIs: 'a device',
     latencySamples: 0,
     latencyMs: 0,
     params: [
@@ -90,6 +99,12 @@ function cellOf(testId: string): HTMLElement {
 }
 
 describe('the generic control grid: no words over a control, every knob named', () => {
+  it('is drawn for the device these tests use', () => {
+    expect(OWN_CONTROLS.has(NO_FACE)).toBe(false);
+    render(<DevicePanel panel={panel()} enabled onBypass={() => {}} onParam={() => {}} />);
+    expect(screen.getByTestId('param-mix')).toBeTruthy();
+  });
+
   it('names every knob in its cell, once, and drops the unit line that said the unit twice', () => {
     render(<DevicePanel panel={panel()} enabled onBypass={() => {}} onParam={() => {}} />);
     const mix = cellOf('param-mix');

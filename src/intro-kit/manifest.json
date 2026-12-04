@@ -1,0 +1,10 @@
+{
+  "version": "ff2a90f06371",
+  "layers": {
+    "core": "4ea630a93c39"
+  },
+  "files": {
+    "core/intro.d.ts": "111e9162452ff2be89826d2a8a6d453cf3dec6800f25ad28e4dcf5d3a36bd099",
+    "core/intro.js": "312bdd4ede72067285576e647be529b25e5fdf307359b481ec4d23d0c7a994f2"
+  }
+}

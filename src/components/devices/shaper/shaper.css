@@ -1,0 +1,430 @@
+/*
+ * ⛔ Wavelyne Shaper's face — TASK-654. THE LAYOUT PASS's look (direction C, Hardware Modern):
+ * the stack down the side, the curve editor in a recessed display window, the tools as caps, the
+ * live figures in a display strip, the details behind a tab rail. ⚠ The editor's time axis runs
+ * left to right in every language, as the roll's does; everything else is logical. ⛔ Colours are
+ * the theme's tokens only, so both themes hold; the cursors that mean something (draw, grab, bend)
+ * are the system's, from here, never inline.
+ */
+.wavelyne-shaper-face {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-block: 8px;
+  padding-inline: 8px;
+  border-block-start: 1px solid var(--color-border);
+}
+
+.wavelyne-shaper-top {
+  display: grid;
+  grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+/* ── The stack ─────────────────────────────────────────────────────────── */
+
+.wavelyne-shaper-stack {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 3px;
+  list-style: none;
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 7px;
+  background: var(--color-well);
+  box-shadow: var(--kit-well-shadow);
+}
+
+.wavelyne-shaper-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-block: 2px;
+  padding-inline: 2px;
+  border-block-end: 1px solid var(--color-border);
+}
+
+.wavelyne-shaper-row:last-child {
+  border-block-end: none;
+}
+
+.wavelyne-shaper-pick {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-inline-size: 0;
+  min-block-size: 28px;
+  padding-inline: 6px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: none;
+  color: var(--color-text-2);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: start;
+  cursor: pointer;
+}
+
+.wavelyne-shaper-pick:hover:not(:disabled) {
+  border-color: var(--color-ctl-line-hover);
+  color: var(--color-text);
+}
+
+/* The shaper in the editor: a raised cap, never a toggle's green. */
+.wavelyne-shaper-pick[aria-current='true'] {
+  border-color: var(--color-ctl-line);
+  background: linear-gradient(180deg, var(--color-cap-top), var(--color-cap-bot));
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.wavelyne-shaper-pick:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.wavelyne-shaper-place {
+  min-inline-size: 1.5em;
+  color: var(--color-text-3);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ⚠ A name breaks only where it must, never letter by letter beside the playhead's mark (which
+   wraps under it instead): `anywhere` let its width shrink to one letter. */
+.wavelyne-shaper-name {
+  flex: 1 1 auto;
+  overflow-wrap: break-word;
+}
+
+/* A shaper out of the chain reads quieter — its switch's pip says so in shape as well. */
+.wavelyne-shaper-row[data-in-chain='false'] .wavelyne-shaper-name {
+  color: var(--color-text-3);
+}
+
+/* ── The editor ────────────────────────────────────────────────────────── */
+
+.wavelyne-shaper-main {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-inline-size: 0;
+}
+
+.wavelyne-shaper-head,
+.wavelyne-shaper-toolrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 4px 8px;
+}
+
+.wavelyne-shaper-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* ⛔⛔ TASK-679I: the graph is the display's GLASS, as the look's screens are: lit faintly in the
+   family's accent from its top, sunk in the chassis. */
+.wavelyne-shaper-graph {
+  position: relative;
+  block-size: 220px;
+  /* ⛔ A point or a bend on the top or bottom edge hangs half its 22 px target past the graph:
+     that half is the graph's own, so no words follow into it (676's release check: the playhead
+     note lay under the bottom handles). ⛔ And at either end, for a point at 0 % or 100 % across
+     (676's run 9: Point 2 at 100 % poked 10 px past the panel's edge, which clips it). */
+  margin-block: 11px;
+  margin-inline: 11px;
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 10px;
+  background:
+    radial-gradient(
+      120% 150% at 28% 0%,
+      color-mix(in srgb, var(--look-accent, var(--color-display-ink)) 9%, transparent),
+      transparent 62%
+    ),
+    var(--color-display-bg);
+  box-shadow:
+    var(--kit-well-shadow),
+    0 1px 0 var(--kit-lit-edge);
+  touch-action: none;
+  user-select: none;
+  cursor: crosshair;
+}
+
+.wavelyne-shaper-plot {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+}
+
+/* The grid: the look's, faint and dotted, its quarters solid. */
+.wavelyne-shaper-grid {
+  stroke: var(--color-display-label);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+  stroke-opacity: 0.22;
+}
+
+.wavelyne-shaper-grid[data-major='true'] {
+  stroke-dasharray: none;
+  stroke-opacity: 0.3;
+}
+
+/* ⛔ The curve: a LIT line, round at every join, a tight glow and a wide one in the dark theme
+   (none in the light, as an LCD's). The light under it is its own fill, from the inks. */
+.wavelyne-shaper-trace {
+  fill: none;
+  stroke: var(--look-accent, var(--color-display-ink));
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(
+      0 0 2px
+        color-mix(
+          in srgb,
+          var(--look-accent, var(--color-display-ink)) var(--look-glow),
+          transparent
+        )
+    )
+    drop-shadow(
+      0 0 7px
+        color-mix(
+          in srgb,
+          var(--look-accent, var(--color-display-ink)) calc(var(--look-glow) * 0.6),
+          transparent
+        )
+    );
+}
+
+.wavelyne-shaper-selection {
+  fill: var(--color-primary);
+  opacity: 0.16;
+}
+
+/* The pen's stretch while it is dragged: dashed, so it is told from the curve by its shape. */
+.wavelyne-shaper-pen {
+  stroke: var(--color-primary-ink);
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+
+.wavelyne-shaper-playhead {
+  stroke: var(--color-text);
+  stroke-width: 2;
+  stroke-dasharray: 2 3;
+}
+
+.wavelyne-shaper-point,
+.wavelyne-shaper-bend {
+  position: absolute;
+  inline-size: 22px;
+  block-size: 22px;
+  margin-block-start: -11px;
+  margin-inline-start: -11px;
+  padding: 0;
+  border: none;
+  background: none;
+}
+
+.wavelyne-shaper-point {
+  cursor: grab;
+}
+
+.wavelyne-shaper-bend {
+  cursor: ns-resize;
+}
+
+/* The dot a point is drawn as, inside its larger target. */
+.wavelyne-shaper-point::after {
+  position: absolute;
+  inset: 5px;
+  border: 2px solid var(--color-display-ink);
+  border-radius: 50%;
+  background: var(--color-display-bg);
+  content: '';
+}
+
+/* A bend's handle: a small diamond, by its shape — its square turned and scaled to the same
+   diagonal, never a clip (the one wipe is motion.css's, § F-22). */
+.wavelyne-shaper-bend::after {
+  position: absolute;
+  inset: 6px;
+  background: var(--color-display-label);
+  transform: rotate(45deg) scale(0.7071);
+  content: '';
+}
+
+.wavelyne-shaper-point:hover:not(:disabled)::after {
+  border-color: var(--color-text);
+}
+
+.wavelyne-shaper-bend:hover:not(:disabled)::after {
+  background: var(--color-text);
+}
+
+/* The chosen point is filled; a point inside the selection is ringed wider. */
+.wavelyne-shaper-point[data-selected='true']::after {
+  background: var(--color-display-ink);
+}
+
+.wavelyne-shaper-point[data-held='true']::after {
+  inset: 3px;
+}
+
+.wavelyne-shaper-point:focus-visible,
+.wavelyne-shaper-bend:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+  border-radius: 50%;
+}
+
+.wavelyne-shaper-note {
+  margin: 0;
+  color: var(--color-text-2);
+  font-size: 12px;
+}
+
+/* ── Now ───────────────────────────────────────────────────────────────── */
+
+.wavelyne-shaper-live {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.wavelyne-shaper-scope {
+  direction: ltr;
+  inline-size: min(100%, 300px);
+  block-size: 60px;
+  border-radius: 7px;
+  background: var(--color-display-bg);
+  box-shadow: var(--kit-well-shadow);
+}
+
+.wavelyne-shaper-scope-line {
+  fill: none;
+  stroke: var(--color-display-ink);
+  stroke-width: 2;
+}
+
+/* ── The details ───────────────────────────────────────────────────────── */
+
+.wavelyne-shaper-details {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ⚠ Seven tabs in eighteen languages: the rail wraps before it would overflow (rule 9). */
+.wavelyne-shaper-details > .wavelyne-kit-tabs {
+  flex-wrap: wrap;
+  max-inline-size: 100%;
+}
+
+.wavelyne-shaper-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-block: 4px;
+}
+
+.wavelyne-shaper-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+/* ⛔ Every knob named above it and its value under it, in the flow: no text over a control or
+   over other text. */
+.wavelyne-shaper-knob {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  inline-size: 96px;
+}
+
+.wavelyne-shaper-knob-name {
+  max-inline-size: 100%;
+  text-align: center;
+}
+
+/* ⚠ Long names in eighteen languages wrap rather than run into their neighbours (rule 9). */
+.wavelyne-shaper-face .wavelyne-kit-eng {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.wavelyne-shaper-controls > * {
+  max-inline-size: 100%;
+}
+
+.wavelyne-shaper-switch {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.wavelyne-shaper-tapped {
+  color: var(--color-text-2);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── The bank ──────────────────────────────────────────────────────────── */
+
+.wavelyne-shaper-slots {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wavelyne-shaper-slot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-block: 4px;
+  padding-inline: 6px;
+  border-block-end: 1px solid var(--color-border);
+}
+
+.wavelyne-shaper-slot[data-editing='true'] {
+  border-radius: 5px;
+  background: var(--color-well);
+}
+
+.wavelyne-shaper-slot-note {
+  min-inline-size: 2em;
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.wavelyne-shaper-slot-actions {
+  display: flex;
+  gap: 4px;
+  margin-inline-start: auto;
+}
+
+@media (max-width: 720px) {
+  .wavelyne-shaper-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

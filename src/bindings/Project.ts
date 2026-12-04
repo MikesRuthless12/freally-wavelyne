@@ -143,4 +143,14 @@ lengthTicks: number,
  * arrangement, exactly as it was — no schema bump (FR-010). ⛔ Always
  * written, never skipped when empty: see [`Self::battle`].
  */
-arrangements: Array<Arrangement>, log: OperationLog, };
+arrangements: Array<Arrangement>, 
+/**
+ * ⛔⛔ **WHICH TABLE OF WIDENED CONTROLS ITS LANES WERE WRITTEN AT** — see [`LANE_RANGES`].
+ *
+ * ⚠ `serde(default)`: a `.wavelyne` written before it reads `0` — lanes drawn against the
+ * ranges v0.17.0 shipped — and [`Self::migrate_lanes`] brings them across once, then
+ * writes the version here so the next open moves nothing. A new project starts at
+ * [`LANE_RANGES`]: its lanes are drawn on this build's ranges. No schema bump (FR-010), as
+ * for every additive field. ⛔ Always written, never skipped: see [`Self::battle`].
+ */
+laneRanges: number, log: OperationLog, };

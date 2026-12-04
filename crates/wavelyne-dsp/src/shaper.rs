@@ -46,6 +46,22 @@ pub enum Curve {
     Arctan,
     /// A triangle wavefolder: it reflects rather than flattening.
     Fold,
+    // ⛔ **`Wavelyne Shaper`'s drive laws** (TASK-649): the seven of its twelve the five above do
+    // not cover, each with its antiderivative so the one anti-aliased [`Shaper`] runs them too.
+    /// `x·|x|` up to ±1, flat beyond: the quiet parts pulled down — a squaring law.
+    SquareLaw,
+    /// `2x − x·|x|` up to ±1, flat beyond: a parabolic soft clip — the other squaring law.
+    Parabola,
+    /// The positive half only, up to 1: a half-wave rectifier.
+    HalfRectify,
+    /// The magnitude, up to 1: a full-wave rectifier (an octave up).
+    FullRectify,
+    /// `sin(πx/2)`: a smooth folder that folds back past ±1, and again.
+    SineFold,
+    /// Wrapped into ±1: past the top it comes back in at the bottom.
+    Wrap,
+    /// `¾·sin(πx/2) + ¼·sin(3πx/2)`: three folds in one sweep, a three-stage folder.
+    TripleFold,
 }
 
 impl Curve {
@@ -73,6 +89,28 @@ impl Curve {
                 } else {
                     3.0 - t
                 }
+            }
+            Self::SquareLaw => {
+                if x.abs() >= 1.0 {
+                    x.signum()
+                } else {
+                    x * x.abs()
+                }
+            }
+            Self::Parabola => {
+                if x.abs() >= 1.0 {
+                    x.signum()
+                } else {
+                    x * (2.0 - x.abs())
+                }
+            }
+            Self::HalfRectify => x.clamp(0.0, 1.0),
+            Self::FullRectify => x.abs().min(1.0),
+            Self::SineFold => (core::f64::consts::FRAC_PI_2 * x).sin(),
+            Self::Wrap => (x + 1.0).rem_euclid(2.0) - 1.0,
+            Self::TripleFold => {
+                let u = core::f64::consts::FRAC_PI_2 * x;
+                0.75f64.mul_add(u.sin(), 0.25 * (3.0 * u).sin())
             }
         }
     }
@@ -103,16 +141,18 @@ impl Curve {
             // ⚠ `ln(cosh x)` overflows `cosh` above about 710. The asymptote is
             // exact to machine precision well before that, so the branch is at
             // 20 where both forms still agree to 1e-16.
+            // ⛔ TASK-655: `|x| + ln(1 + e^(−2|x|)) − ln 2` — the same function, one `exp`
+            // and one `ln` where `ln(cosh x)` was a `cosh` (the C runtime's, about three times
+            // an `exp`) and a `ln`, every oversampled sample of every tanh stage in the crate.
+            // ⚠ Within a few parts in 10¹⁵ of the old form (`the_tanh_antiderivative_is_ln_cosh`),
+            // and it never overflows, so the old branch at 20 has gone.
             Self::Tanh => {
-                if x.abs() > 20.0 {
-                    x.abs() - core::f64::consts::LN_2
-                } else {
-                    x.cosh().ln()
-                }
+                let magnitude = x.abs();
+                magnitude + (1.0 + (-2.0 * magnitude).exp()).ln() - core::f64::consts::LN_2
             }
             Self::Arctan => {
                 let u = x * core::f64::consts::FRAC_PI_2;
-                let integral = u.mul_add(u.atan(), -(0.5 * u.mul_add(u, 1.0).ln()));
+                let integral = u * u.atan() - 0.5 * (u * u + 1.0).ln();
                 integral * (4.0 / (core::f64::consts::PI * core::f64::consts::PI))
             }
             Self::Fold => {
@@ -124,6 +164,53 @@ impl Curve {
                     let d = 3.0 - t;
                     0.5f64.mul_add(-(d * d), 1.0)
                 }
+            }
+            Self::SquareLaw => {
+                let a = x.abs();
+                if a >= 1.0 {
+                    a - 2.0 / 3.0
+                } else {
+                    a * a * a / 3.0
+                }
+            }
+            Self::Parabola => {
+                let a = x.abs();
+                if a >= 1.0 {
+                    a - 1.0 / 3.0
+                } else {
+                    x.mul_add(x, -(a * a * a / 3.0))
+                }
+            }
+            Self::HalfRectify => {
+                if x <= 0.0 {
+                    0.0
+                } else if x < 1.0 {
+                    0.5 * x * x
+                } else {
+                    x - 0.5
+                }
+            }
+            Self::FullRectify => {
+                if x.abs() < 1.0 {
+                    0.5 * x * x.abs()
+                } else if x > 0.0 {
+                    x - 0.5
+                } else {
+                    x + 0.5
+                }
+            }
+            Self::SineFold => {
+                core::f64::consts::FRAC_2_PI * (1.0 - (core::f64::consts::FRAC_PI_2 * x).cos())
+            }
+            Self::Wrap => {
+                let d = (x + 1.0).rem_euclid(2.0) - 1.0;
+                0.5 * d * d
+            }
+            Self::TripleFold => {
+                let u = core::f64::consts::FRAC_PI_2 * x;
+                let first = 0.75 * core::f64::consts::FRAC_2_PI * (1.0 - u.cos());
+                let third = 0.25 * core::f64::consts::FRAC_2_PI / 3.0 * (1.0 - (3.0 * u).cos());
+                first + third
             }
         }
     }
@@ -199,20 +286,40 @@ impl Shaper {
 
     /// One sample through.
     pub fn process(&mut self, x: f64) -> f64 {
-        let difference = x - self.last_x;
         let f1 = self.curve.antiderivative(x);
-        let output = if difference.abs() < ADAA_EPSILON {
-            // ⚠ The midpoint, not `evaluate(x)`: over a segment where the
-            // signal barely moved they differ by nothing audible, and the
-            // midpoint is the value the quotient converges to, so the two
-            // branches meet smoothly instead of stepping.
-            self.curve.evaluate(0.5 * (x + self.last_x))
-        } else {
-            (f1 - self.last_f1) / difference
-        };
+        let curve = self.curve;
+        let output =
+            antiderivative_step(x, self.last_x, f1, self.last_f1, |mid| curve.evaluate(mid));
         self.last_x = x;
         self.last_f1 = f1;
         output
+    }
+}
+
+/// ⛔ **One first-order antiderivative step, for ANY curve** — the arithmetic
+/// [`Shaper::process`] runs, for a law a [`Curve`] cannot name because it has
+/// a parameter (`Wavelyne Clipper`'s rounded knee and its swell family,
+/// TASK-641).
+///
+/// `f1` is the curve's antiderivative at `x`, `last_f1` at `last_x`; `curve`
+/// evaluates the law itself, for the branch where the two samples are too
+/// close for the quotient. ⚠ The midpoint, not `curve(x)`: over a segment
+/// where the signal barely moved they differ by nothing audible, and the
+/// midpoint is the value the quotient converges to, so the two branches meet
+/// smoothly instead of stepping.
+#[must_use]
+pub fn antiderivative_step(
+    x: f64,
+    last_x: f64,
+    f1: f64,
+    last_f1: f64,
+    curve: impl FnOnce(f64) -> f64,
+) -> f64 {
+    let difference = x - last_x;
+    if difference.abs() < ADAA_EPSILON {
+        curve(0.5 * (x + last_x))
+    } else {
+        (f1 - last_f1) / difference
     }
 }
 
@@ -238,6 +345,25 @@ mod tests {
     use super::*;
 
     const RATE: f64 = 48_000.0;
+
+    /// ⛔ TASK-655: **the tanh antiderivative is still `ln(cosh x)`** — the form it replaced,
+    /// written out here, within a few parts in 10¹⁵ wherever it was taken, and `|x| − ln 2`
+    /// where it was taken that way.
+    #[test]
+    fn the_tanh_antiderivative_is_ln_cosh() {
+        let mut worst = 0.0_f64;
+        let mut x = -40.0_f64;
+        while x < 40.0 {
+            let old = if x.abs() > 20.0 {
+                x.abs() - core::f64::consts::LN_2
+            } else {
+                x.cosh().ln()
+            };
+            worst = worst.max((Curve::Tanh.antiderivative(x) - old).abs());
+            x += 0.000_731;
+        }
+        assert!(worst < 1e-14, "it moved by {worst:e}");
+    }
 
     #[test]
     fn every_antiderivative_differentiates_back_to_its_curve() {

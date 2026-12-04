@@ -329,14 +329,20 @@ pub fn with_latency(chain: &DeviceChain, id: DeviceId, samples: u32) -> Option<D
 pub const MAX_DEVICE_PARAMS: usize = 1_024;
 
 /// ⛔ **The most bytes a stock device keeps as its own data** — TASK-378's
-/// drawn envelopes (`Target::DeviceState`). ⚠ The same 64 KiB the device's own
-/// reader refuses past (`wavelyne_dsp::contour::MAX_STATE_BYTES`), so a block
-/// the project took is never one the device refuses for its length; a hosted
+/// drawn envelopes (`Target::DeviceState`). ⚠ The LARGEST any stock device's
+/// own reader takes: Wavelyne Shaper's drawn curves, 512 KiB
+/// (`wavelyne_dsp::devices::shaper::state::MAX_STATE_BYTES`; the envelopes'
+/// reader takes 64 KiB). It was 64 KiB until 2026-11-15, which turned a busy
+/// Shaper drawing away though the device reads it whole. ⚠ So this is the
+/// edge's bound against a file or a peer claiming megabytes, not each
+/// device's: a block between a device's own limit and this one is refused by
+/// that device's reader (`StockDevice::load_state`), never trusted. A hosted
 /// plugin's state is not written through this target and is not bound by it.
 /// ⛔ R3-1: held wherever a stock device arrives — this target, and a whole
 /// track or chain (`Project`'s `check_chain`) — since its state now crosses a
-/// room (`Device::shared`).
-pub const MAX_DEVICE_STATE: usize = 64 * 1024;
+/// room (`Device::shared`). `the_project_holds_every_stock_devices_data` (in
+/// `wavelyne-app`) pins it at or above every reader's limit.
+pub const MAX_DEVICE_STATE: usize = 512 * 1024;
 
 /// ⚠ The stock device `id` in `track`'s chain, or `None` — the one device the
 /// two device-grained doors below open on.
@@ -650,6 +656,30 @@ pub fn set_params(track: &Track, id: DeviceId, values: Vec<f64>) -> Option<Gestu
     edit_device(track, id, |device| device.params = values)
 }
 
+/// ⛔ **A preset put on a device: every one of its controls at once, and the name it is worn
+/// by** ([`Device::preset_name`]) — TASK-679C. [`set_params`], with the preset's name written
+/// in the SAME edit of the track: a project opened again still says which preset each device
+/// wears, and one undo takes the sound and the name back together. ⚠ Two edits of the track
+/// could not do it: each is the whole track as it stood, and the second would undo the first.
+///
+/// ⚠ `None` as [`set_params`]: the device not in this chain, or more controls than
+/// [`MAX_DEVICE_PARAMS`].
+#[must_use]
+pub fn set_preset(
+    track: &Track,
+    id: DeviceId,
+    values: Vec<f64>,
+    name: Option<String>,
+) -> Option<Gesture> {
+    if values.len() > MAX_DEVICE_PARAMS {
+        return None;
+    }
+    edit_device(track, id, |device| {
+        device.params = values;
+        device.preset_name = name;
+    })
+}
+
 /// ⛔ **Put a whole saved chain on a track** — TASK-084A, recalling a preset.
 ///
 /// ▶ **One gesture, so one undo step.** A recall that arrived as one
@@ -769,6 +799,34 @@ mod tests {
                 .map(|(index, domain)| device(*domain, &format!("d{index}")))
                 .collect(),
         }
+    }
+
+    /// ⛔ TASK-679C: a preset's controls and the name it is worn by are ONE edit of its track,
+    /// the device's alone; a device that is not in the chain has none to make, and a list past
+    /// the bound is refused as a recipe's is.
+    #[test]
+    fn a_preset_is_its_controls_and_its_name_in_one_edit_of_its_track() {
+        let mut track = Track::new(TrackKind::Audio, "Vocal");
+        track.chain = chain_of(&[Domain::Audio, Domain::Audio]);
+        let id = track.chain.devices[1].id;
+        let (_kind, edits) = set_preset(&track, id, vec![1.0, 2.0], Some("Vocal Hall".to_owned()))
+            .expect("in the chain");
+        assert_eq!(edits.len(), 1, "one edit, so one undo step");
+        match &edits[0].after {
+            crate::op::Value::Track(after) => {
+                let worn = &after.chain.devices[1];
+                assert_eq!(worn.preset_name.as_deref(), Some("Vocal Hall"));
+                assert_eq!(worn.params, vec![1.0, 2.0]);
+                assert_eq!(
+                    after.chain.devices[0].preset_name, None,
+                    "the other device's is its own"
+                );
+                assert!(after.chain.devices[0].params.is_empty());
+            }
+            other => panic!("{other:?}"),
+        }
+        assert!(set_preset(&track, DeviceId::new(), Vec::new(), None).is_none());
+        assert!(set_preset(&track, id, vec![0.0; MAX_DEVICE_PARAMS + 1], None).is_none());
     }
 
     #[test]

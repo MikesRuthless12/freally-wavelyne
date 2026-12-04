@@ -1,0 +1,1148 @@
+# ⛔ Wavelyne Doubler's factory library (TASK-653; the gate: TASK-604, crate::factory::gate).
+# ⚠ Written by scripts/presets/amp-libraries.mjs from its table in scripts/presets/amp/ —
+# edit the table there, then run it (its header has the level-matching loop).
+[library]
+device = "doubler"
+category = "vocal"
+
+[[preset]]
+name = "Tape Style Vocal Double"
+tags = { type = ["vocal double", "lead vocal"], genre = ["pop", "rock"], character = ["natural", "subtle"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Detune", param = "detune" }, { label = "Delay", param = "delay" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 0.0
+voices = 0.0
+detune = 6.0
+delay = 12.0
+spread = 0.0
+mix = 50.0
+seed = 0.0
+
+[[preset]]
+name = "Second Take Wide"
+tags = { type = ["vocal double", "lead vocal"], genre = ["pop", "indie"], character = ["wide", "natural"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Spread", param = "spread" }, { label = "Detune", param = "detune" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 0.0
+voices = 1.0
+detune = 8.0
+delay = 15.0
+spread = 100.0
+mix = 55.0
+seed = 3.0
+output = -0.6
+
+[[preset]]
+name = "Drifting Four Part Stack"
+tags = { type = ["vocal stack", "backing vocal"], genre = ["pop", "r&b"], character = ["lush", "wide"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Detune", param = "detune" }, { label = "Spread", param = "spread" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 0.0
+voices = 3.0
+detune = 14.0
+delay = 22.0
+spread = 90.0
+mix = 60.0
+seed = 7.0
+output = -0.5
+
+[[preset]]
+name = "Subtle Drift Thickener"
+tags = { type = ["vocal double", "lead vocal"], genre = ["singer-songwriter", "folk"], character = ["subtle", "warm"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Detune", param = "detune" }, { label = "Spread", param = "spread" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 0.0
+voices = 1.0
+detune = 3.0
+delay = 8.0
+spread = 60.0
+mix = 30.0
+seed = 11.0
+
+[[preset]]
+name = "Loose Drift Choir"
+tags = { type = ["vocal stack", "choir"], genre = ["gospel", "pop"], character = ["loose", "big"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Detune", param = "detune" }, { label = "Delay", param = "delay" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 0.0
+voices = 3.0
+detune = 24.0
+delay = 34.0
+spread = 100.0
+mix = 75.0
+seed = 19.0
+output = -0.9
+
+[[preset]]
+name = "Three Take Centre Stack"
+tags = { type = ["vocal stack", "lead vocal"], genre = ["rock", "pop"], character = ["thick", "focused"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Detune", param = "detune" }, { label = "Spread", param = "spread" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 0.0
+voices = 2.0
+detune = 10.0
+delay = 18.0
+spread = 35.0
+mix = 55.0
+seed = 23.0
+output = -0.6
+
+[[preset]]
+name = "Tight Centre Double"
+tags = { type = ["vocal double", "lead vocal"], genre = ["pop", "hip-hop"], character = ["tight", "focused"] }
+macros = [{ label = "Detune", param = "voice1_detune" }, { label = "Delay", param = "voice1_delay" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+voice1 = 1.0
+voice2 = 0.0
+voice1_gain = -4.0
+voice1_pan = 0.0
+voice1_delay = 9.0
+voice1_detune = 7.0
+mix = 100.0
+output = -0.6
+
+[[preset]]
+name = "Hard Panned Doubles"
+tags = { type = ["vocal double", "lead vocal"], genre = ["rock", "alternative"], character = ["wide", "big"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Detune", param = "voice1_detune" }, { label = "Delay", param = "voice1_delay" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+voice1 = 1.0
+voice2 = 1.0
+voice1_gain = -2.0
+voice1_pan = -100.0
+voice1_delay = 14.0
+voice1_detune = -9.0
+voice2_gain = -2.0
+voice2_pan = 100.0
+voice2_delay = 21.0
+voice2_detune = 10.0
+mix = 100.0
+direct_gain = -2.0
+
+[[preset]]
+name = "Wide Vocal Pair"
+tags = { type = ["vocal double", "lead vocal"], genre = ["pop", "edm"], character = ["wide", "polished"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Detune", param = "voice1_detune" }, { label = "High Shelf", param = "high_shelf_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+voice1 = 1.0
+voice2 = 1.0
+voice1_gain = -5.0
+voice1_pan = -70.0
+voice1_delay = 11.0
+voice1_detune = -7.0
+voice2_gain = -5.0
+voice2_pan = 70.0
+voice2_delay = 17.0
+voice2_detune = 8.0
+mix = 100.0
+high_shelf_gain = 2.0
+output = -1.1
+
+[[preset]]
+name = "Rap Double Tight"
+tags = { type = ["vocal double", "rap vocal"], genre = ["hip-hop", "trap"], character = ["punchy", "tight"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "voice1_delay" }, { label = "Low Shelf", param = "low_shelf_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+voice1 = 1.0
+voice2 = 1.0
+voice1_gain = -6.0
+voice1_pan = -25.0
+voice1_delay = 6.0
+voice1_detune = -4.0
+voice2_gain = -6.0
+voice2_pan = 25.0
+voice2_delay = 8.0
+voice2_detune = 5.0
+mix = 100.0
+low_shelf_frequency = 180.0
+low_shelf_gain = -8.0
+output = -0.8
+
+[[preset]]
+name = "Gang Shout"
+tags = { type = ["gang vocal", "backing vocal"], genre = ["punk", "rock"], character = ["raw", "big"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Detune", param = "voice1_detune" }, { label = "Space", param = "voice1_feedback" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+voice1 = 1.0
+voice2 = 1.0
+voice1_gain = -4.0
+voice1_pan = -90.0
+voice1_delay = 24.0
+voice1_detune = -18.0
+voice2_gain = -4.0
+voice2_pan = 90.0
+voice2_delay = 31.0
+voice2_detune = 16.0
+voice3 = 1.0
+voice3_gain = -6.0
+voice3_pan = -45.0
+voice3_delay = 41.0
+voice3_detune = 24.0
+voice4 = 1.0
+voice4_gain = -6.0
+voice4_pan = 45.0
+voice4_delay = 52.0
+voice4_detune = -22.0
+mix = 100.0
+direct_gain = -3.0
+
+[[preset]]
+name = "Backing Vocal Spread"
+tags = { type = ["backing vocal", "vocal stack"], genre = ["pop", "soul"], character = ["wide", "soft"] }
+macros = [{ label = "Direct", param = "direct_gain" }, { label = "Mix", param = "mix" }, { label = "High Shelf", param = "high_shelf_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+voice1 = 1.0
+voice2 = 1.0
+voice1_gain = -6.0
+voice1_pan = -100.0
+voice1_delay = 16.0
+voice1_detune = -11.0
+voice2_gain = -6.0
+voice2_pan = 100.0
+voice2_delay = 23.0
+voice2_detune = 12.0
+voice3 = 1.0
+voice3_gain = -8.0
+voice3_pan = -60.0
+voice3_delay = 29.0
+voice3_detune = 6.0
+voice4 = 1.0
+voice4_gain = -8.0
+voice4_pan = 60.0
+voice4_delay = 36.0
+voice4_detune = -6.0
+mix = 100.0
+direct_gain = -9.0
+high_shelf_frequency = 6000.0
+high_shelf_gain = -4.0
+output = 4.2
+
+[[preset]]
+name = "Octave Below Shadow"
+tags = { type = ["octave", "lead vocal"], genre = ["hip-hop", "electronic"], character = ["dark", "heavy"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Low Shelf", param = "low_shelf_gain" }, { label = "Delay", param = "voice1_delay" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+voice1 = 1.0
+voice2 = 0.0
+voice1_gain = -9.0
+voice1_pan = 0.0
+voice1_delay = 4.0
+voice1_detune = 0.0
+voice1_octave = 1.0
+mix = 100.0
+
+[[preset]]
+name = "Octave Below Wide Pair"
+tags = { type = ["octave", "vocal double"], genre = ["trap", "alternative"], character = ["dark", "wide"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Detune", param = "voice1_detune" }, { label = "Low Shelf", param = "low_shelf_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+voice1 = 1.0
+voice2 = 1.0
+voice1_gain = -6.0
+voice1_pan = -80.0
+voice1_delay = 10.0
+voice1_detune = -6.0
+voice2_gain = -10.0
+voice2_pan = 80.0
+voice2_delay = 6.0
+voice2_detune = 0.0
+voice2_octave = 1.0
+mix = 100.0
+output = -0.5
+
+[[preset]]
+name = "Slapback Vocal"
+tags = { type = ["slapback", "lead vocal"], genre = ["rockabilly", "country"], character = ["vintage", "bouncy"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "voice1_delay" }, { label = "High Shelf", param = "high_shelf_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+voice1 = 1.0
+voice2 = 0.0
+voice1_gain = -7.0
+voice1_pan = 0.0
+voice1_delay = 95.0
+voice1_detune = 0.0
+mix = 100.0
+high_shelf_frequency = 4000.0
+high_shelf_gain = -6.0
+output = -0.5
+
+[[preset]]
+name = "Slap Pair Left And Right"
+tags = { type = ["slapback", "vocal double"], genre = ["rock", "blues"], character = ["wide", "vintage"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "voice1_delay" }, { label = "Space", param = "voice1_feedback" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+voice1 = 1.0
+voice2 = 1.0
+voice1_gain = -8.0
+voice1_pan = -100.0
+voice1_delay = 70.0
+voice1_detune = -3.0
+voice2_gain = -8.0
+voice2_pan = 100.0
+voice2_delay = 88.0
+voice2_detune = 3.0
+mix = 100.0
+low_shelf_frequency = 250.0
+low_shelf_gain = -6.0
+
+[[preset]]
+name = "Ad-Lib Echo Throw"
+tags = { type = ["throw", "ad-lib"], genre = ["hip-hop", "r&b"], character = ["spacious", "repeating"] }
+macros = [{ label = "Space", param = "voice1_feedback" }, { label = "Mix", param = "mix" }, { label = "Delay", param = "voice1_delay" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+voice1 = 1.0
+voice2 = 0.0
+voice1_gain = -6.0
+voice1_pan = -50.0
+voice1_delay = 85.0
+voice1_detune = 4.0
+voice1_feedback = 45.0
+voice1_feedback_cut = 600.0
+mix = 100.0
+high_shelf_frequency = 5000.0
+high_shelf_gain = -8.0
+
+[[preset]]
+name = "Vibrato Choir"
+tags = { type = ["choir", "vocal stack"], genre = ["gospel", "ambient"], character = ["shimmering", "lush"] }
+macros = [{ label = "Pitch Drift", param = "voice1_mod_depth" }, { label = "Mix", param = "mix" }, { label = "Direct", param = "direct_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+voice1 = 1.0
+voice2 = 1.0
+voice1_gain = -6.0
+voice1_pan = -100.0
+voice1_delay = 20.0
+voice1_detune = -8.0
+voice1_mod_depth = 18.0
+voice1_mod_rate = 5.2
+voice2_gain = -6.0
+voice2_pan = 100.0
+voice2_delay = 26.0
+voice2_detune = 8.0
+voice2_mod_depth = -16.0
+voice2_mod_rate = 4.6
+voice3 = 1.0
+voice3_gain = -8.0
+voice3_pan = -40.0
+voice3_delay = 33.0
+voice3_detune = -14.0
+voice3_mod_depth = 14.0
+voice3_mod_rate = 5.8
+voice4 = 1.0
+voice4_gain = -8.0
+voice4_pan = 40.0
+voice4_delay = 39.0
+voice4_detune = 14.0
+voice4_mod_depth = -20.0
+voice4_mod_rate = 4.1
+mix = 100.0
+direct_gain = -6.0
+output = 2.7
+
+[[preset]]
+name = "Robot Shimmer"
+tags = { type = ["effect", "lead vocal"], genre = ["electronic", "hyperpop"], character = ["metallic", "synthetic"] }
+macros = [{ label = "Pitch Drift", param = "voice1_mod_depth" }, { label = "Mix", param = "mix" }, { label = "Detune", param = "voice1_detune" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+voice1 = 1.0
+voice2 = 1.0
+voice1_gain = -5.0
+voice1_pan = -60.0
+voice1_delay = 3.0
+voice1_detune = 0.0
+voice1_mod_depth = 35.0
+voice1_mod_rate = 60.0
+voice2_gain = -5.0
+voice2_pan = 60.0
+voice2_delay = 5.0
+voice2_detune = 0.0
+voice2_mod_depth = -35.0
+voice2_mod_rate = 75.0
+mix = 100.0
+output = -0.9
+
+[[preset]]
+name = "Flanged Double"
+tags = { type = ["modulation", "vocal double"], genre = ["psychedelic", "rock"], character = ["swirling", "vintage"] }
+macros = [{ label = "Pitch Drift", param = "voice1_mod_depth" }, { label = "Mix", param = "mix" }, { label = "Space", param = "voice1_feedback" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+voice1 = 1.0
+voice2 = 0.0
+voice1_gain = -3.0
+voice1_pan = 0.0
+voice1_delay = 2.0
+voice1_detune = 0.0
+voice1_mod_depth = 6.0
+voice1_mod_rate = 0.3
+voice1_feedback = 35.0
+voice1_feedback_cut = 120.0
+mix = 100.0
+stereo_mode = 0.0
+output = -1.7
+
+[[preset]]
+name = "Haas Widened Voice"
+tags = { type = ["widener", "lead vocal"], genre = ["pop", "edm"], character = ["wide", "clean"] }
+macros = [{ label = "Delay", param = "voice1_delay" }, { label = "Mix", param = "mix" }, { label = "Direct", param = "direct_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+voice1 = 1.0
+voice2 = 0.0
+voice1_gain = -3.0
+voice1_pan = 100.0
+voice1_delay = 16.0
+voice1_detune = 0.0
+mix = 100.0
+direct_pan = -45.0
+output = 0.6
+
+[[preset]]
+name = "Whisper Double"
+tags = { type = ["vocal double", "whisper"], genre = ["r&b", "pop"], character = ["airy", "intimate"] }
+macros = [{ label = "High Shelf", param = "high_shelf_gain" }, { label = "Mix", param = "mix" }, { label = "Low Shelf", param = "low_shelf_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+voice1 = 1.0
+voice2 = 1.0
+voice1_gain = -8.0
+voice1_pan = -55.0
+voice1_delay = 13.0
+voice1_detune = -6.0
+voice2_gain = -8.0
+voice2_pan = 55.0
+voice2_delay = 19.0
+voice2_detune = 6.0
+mix = 100.0
+low_shelf_frequency = 400.0
+low_shelf_gain = -24.0
+high_shelf_frequency = 5000.0
+high_shelf_gain = 7.0
+output = -0.6
+
+[[preset]]
+name = "Telephone Double"
+tags = { type = ["vocal double", "effect"], genre = ["indie", "lo-fi"], character = ["thin", "retro"] }
+macros = [{ label = "Low Shelf", param = "low_shelf_gain" }, { label = "High Shelf", param = "high_shelf_gain" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+voice1 = 1.0
+voice2 = 0.0
+voice1_gain = -2.0
+voice1_pan = 70.0
+voice1_delay = 22.0
+voice1_detune = 5.0
+mix = 100.0
+direct_pan = -30.0
+low_shelf_frequency = 500.0
+low_shelf_gain = -24.0
+high_shelf_frequency = 3000.0
+high_shelf_gain = -24.0
+output = 0.9
+
+[[preset]]
+name = "Mono Thickener"
+tags = { type = ["thickener", "lead vocal"], genre = ["pop", "broadcast"], character = ["mono", "thick"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Detune", param = "voice1_detune" }, { label = "Delay", param = "voice1_delay" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+voice1 = 1.0
+voice2 = 1.0
+voice1_gain = -6.0
+voice1_pan = 0.0
+voice1_delay = 7.0
+voice1_detune = -5.0
+voice2_gain = -6.0
+voice2_pan = 0.0
+voice2_delay = 12.0
+voice2_detune = 6.0
+mix = 100.0
+stereo_mode = 0.0
+output = -1.5
+
+[[preset]]
+name = "Detuned Wide Lead"
+tags = { type = ["vocal double", "lead vocal"], genre = ["synth-pop", "edm"], character = ["wide", "bright"] }
+macros = [{ label = "Detune", param = "voice1_detune" }, { label = "Mix", param = "mix" }, { label = "High Shelf", param = "high_shelf_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+voice1 = 1.0
+voice2 = 1.0
+voice1_gain = -4.0
+voice1_pan = -100.0
+voice1_delay = 18.0
+voice1_detune = -17.0
+voice2_gain = -4.0
+voice2_pan = 100.0
+voice2_delay = 25.0
+voice2_detune = 17.0
+mix = 100.0
+high_shelf_frequency = 7000.0
+high_shelf_gain = 4.0
+output = -1.4
+
+[[preset]]
+name = "Swell Choir Long"
+tags = { type = ["choir", "pad"], genre = ["ambient", "cinematic"], character = ["spacious", "soft"] }
+macros = [{ label = "Space", param = "voice1_feedback" }, { label = "Mix", param = "mix" }, { label = "Direct", param = "direct_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+voice1 = 1.0
+voice2 = 1.0
+voice1_gain = -7.0
+voice1_pan = -100.0
+voice1_delay = 60.0
+voice1_detune = -12.0
+voice1_mod_depth = 10.0
+voice1_mod_rate = 0.4
+voice1_feedback = 30.0
+voice1_feedback_cut = 500.0
+voice2_gain = -7.0
+voice2_pan = 100.0
+voice2_delay = 75.0
+voice2_detune = 12.0
+voice2_mod_depth = -10.0
+voice2_mod_rate = 0.5
+voice2_feedback = 30.0
+voice2_feedback_cut = 500.0
+voice3 = 1.0
+voice3_gain = -9.0
+voice3_pan = -30.0
+voice3_delay = 90.0
+voice3_detune = 0.0
+voice3_octave = 1.0
+mix = 100.0
+direct_gain = -4.0
+high_shelf_frequency = 4000.0
+high_shelf_gain = -10.0
+output = 2.6
+
+[[preset]]
+name = "Tape Warble Double"
+tags = { type = ["vocal double", "effect"], genre = ["lo-fi", "bedroom pop"], character = ["wobbly", "warm"] }
+macros = [{ label = "Pitch Drift", param = "voice1_mod_depth" }, { label = "Mix", param = "mix" }, { label = "High Shelf", param = "high_shelf_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+voice1 = 1.0
+voice2 = 0.0
+voice1_gain = -4.0
+voice1_pan = 50.0
+voice1_delay = 15.0
+voice1_detune = 0.0
+voice1_mod_depth = 22.0
+voice1_mod_rate = 0.8
+mix = 100.0
+direct_pan = -15.0
+high_shelf_frequency = 5000.0
+high_shelf_gain = -8.0
+
+[[preset]]
+name = "Low Latency Live Double"
+tags = { type = ["vocal double", "live"], genre = ["rock", "pop"], character = ["tight", "direct"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Detune", param = "voice1_detune" }, { label = "Delay", param = "voice1_delay" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+voice1 = 1.0
+voice2 = 1.0
+voice1_gain = -5.0
+voice1_pan = -40.0
+voice1_delay = 5.0
+voice1_detune = -6.0
+voice2_gain = -5.0
+voice2_pan = 40.0
+voice2_delay = 7.0
+voice2_detune = 6.0
+mix = 100.0
+latency = 0.0
+output = -0.7
+
+[[preset]]
+name = "Rhythm Guitar Re-Tracked"
+phrase = "guitar"
+tags = { type = ["guitar double", "rhythm guitar"], genre = ["rock", "indie"], character = ["wide", "natural"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Detune", param = "voice1_detune" }, { label = "Delay", param = "voice1_delay" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+voice1 = 1.0
+voice2 = 1.0
+voice1_gain = -4.0
+voice1_pan = -100.0
+voice1_delay = 19.0
+voice1_detune = -6.0
+voice2_gain = -4.0
+voice2_pan = 100.0
+voice2_delay = 27.0
+voice2_detune = 7.0
+mix = 100.0
+stereo_mode = 2.0
+output = -1.1
+
+[[preset]]
+name = "Quad Tracked Rhythm"
+phrase = "guitar"
+tags = { type = ["guitar double", "rhythm guitar"], genre = ["metal", "hard rock"], character = ["huge", "thick"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Detune", param = "voice1_detune" }, { label = "Direct", param = "direct_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+voice1 = 1.0
+voice2 = 1.0
+voice1_gain = -4.0
+voice1_pan = -100.0
+voice1_delay = 14.0
+voice1_detune = -8.0
+voice2_gain = -4.0
+voice2_pan = 100.0
+voice2_delay = 21.0
+voice2_detune = 9.0
+voice3 = 1.0
+voice3_gain = -6.0
+voice3_pan = -70.0
+voice3_delay = 33.0
+voice3_detune = 5.0
+voice4 = 1.0
+voice4_gain = -6.0
+voice4_pan = 70.0
+voice4_delay = 42.0
+voice4_detune = -5.0
+mix = 100.0
+stereo_mode = 2.0
+direct_gain = -3.0
+
+[[preset]]
+name = "Time Spread Guitar"
+phrase = "guitar"
+tags = { type = ["widener", "rhythm guitar"], genre = ["pop", "funk"], character = ["wide", "clean"] }
+macros = [{ label = "Delay", param = "voice1_delay" }, { label = "Mix", param = "mix" }, { label = "Direct", param = "direct_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+voice1 = 1.0
+voice2 = 1.0
+voice1_gain = -3.0
+voice1_pan = -100.0
+voice1_delay = 11.0
+voice1_detune = 0.0
+voice2_gain = -3.0
+voice2_pan = 100.0
+voice2_delay = 23.0
+voice2_detune = 0.0
+mix = 100.0
+direct_gain = -6.0
+output = 2.2
+
+[[preset]]
+name = "Baritone Shadow"
+phrase = "guitar"
+tags = { type = ["octave", "riff"], genre = ["metal", "stoner"], character = ["heavy", "dark"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Low Shelf", param = "low_shelf_gain" }, { label = "Delay", param = "voice1_delay" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+voice1 = 1.0
+voice2 = 0.0
+voice1_gain = -6.0
+voice1_pan = 0.0
+voice1_delay = 3.0
+voice1_detune = 0.0
+voice1_octave = 1.0
+mix = 100.0
+high_shelf_frequency = 2000.0
+high_shelf_gain = -12.0
+
+[[preset]]
+name = "Detuned Guitar Wall"
+phrase = "guitar"
+tags = { type = ["guitar double", "wall"], genre = ["shoegaze", "dream pop"], character = ["huge", "blurred"] }
+macros = [{ label = "Detune", param = "voice1_detune" }, { label = "Mix", param = "mix" }, { label = "Pitch Drift", param = "voice1_mod_depth" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+voice1 = 1.0
+voice2 = 1.0
+voice1_gain = -5.0
+voice1_pan = -100.0
+voice1_delay = 28.0
+voice1_detune = -24.0
+voice1_mod_depth = 8.0
+voice1_mod_rate = 0.7
+voice2_gain = -5.0
+voice2_pan = 100.0
+voice2_delay = 37.0
+voice2_detune = 26.0
+voice2_mod_depth = -8.0
+voice2_mod_rate = 0.6
+voice3 = 1.0
+voice3_gain = -7.0
+voice3_pan = -50.0
+voice3_delay = 48.0
+voice3_detune = -40.0
+voice4 = 1.0
+voice4_gain = -7.0
+voice4_pan = 50.0
+voice4_delay = 57.0
+voice4_detune = 38.0
+mix = 100.0
+stereo_mode = 2.0
+output = -1.5
+
+[[preset]]
+name = "Lead Guitar Thickened"
+phrase = "guitar"
+tags = { type = ["guitar double", "lead guitar"], genre = ["rock", "blues"], character = ["thick", "focused"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Detune", param = "voice1_detune" }, { label = "Delay", param = "voice1_delay" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+voice1 = 1.0
+voice2 = 1.0
+voice1_gain = -7.0
+voice1_pan = -30.0
+voice1_delay = 8.0
+voice1_detune = -5.0
+voice2_gain = -7.0
+voice2_pan = 30.0
+voice2_delay = 13.0
+voice2_detune = 5.0
+mix = 100.0
+low_shelf_frequency = 200.0
+low_shelf_gain = -6.0
+
+[[preset]]
+name = "Slapback Guitar"
+phrase = "guitar"
+tags = { type = ["slapback", "rhythm guitar"], genre = ["rockabilly", "country"], character = ["bouncy", "vintage"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Delay", param = "voice1_delay" }, { label = "High Shelf", param = "high_shelf_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+voice1 = 1.0
+voice2 = 0.0
+voice1_gain = -5.0
+voice1_pan = 30.0
+voice1_delay = 100.0
+voice1_detune = 0.0
+voice1_feedback = 15.0
+voice1_feedback_cut = 300.0
+mix = 100.0
+high_shelf_frequency = 3500.0
+high_shelf_gain = -8.0
+
+[[preset]]
+name = "Chorused Clean Guitar"
+phrase = "guitar"
+tags = { type = ["modulation", "clean guitar"], genre = ["eighties", "pop"], character = ["shimmering", "wide"] }
+macros = [{ label = "Pitch Drift", param = "voice1_mod_depth" }, { label = "Mix", param = "mix" }, { label = "Delay", param = "voice1_delay" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+voice1 = 1.0
+voice2 = 1.0
+voice1_gain = -4.0
+voice1_pan = -100.0
+voice1_delay = 9.0
+voice1_detune = -4.0
+voice1_mod_depth = 12.0
+voice1_mod_rate = 0.9
+voice2_gain = -4.0
+voice2_pan = 100.0
+voice2_delay = 13.0
+voice2_detune = 4.0
+voice2_mod_depth = -12.0
+voice2_mod_rate = 1.1
+mix = 100.0
+stereo_mode = 2.0
+output = -1.1
+
+[[preset]]
+name = "Arpeggio Ping Double"
+phrase = "guitar"
+tags = { type = ["echo", "clean guitar"], genre = ["post-rock", "ambient"], character = ["spacious", "bouncing"] }
+macros = [{ label = "Space", param = "voice1_feedback" }, { label = "Mix", param = "mix" }, { label = "Delay", param = "voice1_delay" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+voice1 = 1.0
+voice2 = 1.0
+voice1_gain = -6.0
+voice1_pan = -100.0
+voice1_delay = 62.0
+voice1_detune = 0.0
+voice1_feedback = 40.0
+voice1_feedback_cut = 350.0
+voice2_gain = -6.0
+voice2_pan = 100.0
+voice2_delay = 94.0
+voice2_detune = 0.0
+voice2_feedback = 40.0
+voice2_feedback_cut = 350.0
+mix = 100.0
+high_shelf_frequency = 4500.0
+high_shelf_gain = -6.0
+output = -0.8
+
+[[preset]]
+name = "Nashville Shimmer Double"
+phrase = "guitar"
+tags = { type = ["guitar double", "acoustic"], genre = ["country", "americana"], character = ["bright", "sparkling"] }
+macros = [{ label = "High Shelf", param = "high_shelf_gain" }, { label = "Mix", param = "mix" }, { label = "Detune", param = "voice1_detune" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+voice1 = 1.0
+voice2 = 1.0
+voice1_gain = -5.0
+voice1_pan = -90.0
+voice1_delay = 12.0
+voice1_detune = -3.0
+voice2_gain = -5.0
+voice2_pan = 90.0
+voice2_delay = 16.0
+voice2_detune = 3.0
+mix = 100.0
+low_shelf_frequency = 300.0
+low_shelf_gain = -24.0
+high_shelf_frequency = 3000.0
+high_shelf_gain = 6.0
+output = -1.2
+
+[[preset]]
+name = "Seeded Guitar Drift"
+phrase = "guitar"
+tags = { type = ["guitar double", "rhythm guitar"], genre = ["indie", "alternative"], character = ["loose", "natural"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Detune", param = "detune" }, { label = "Spread", param = "spread" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 0.0
+voices = 1.0
+detune = 12.0
+delay = 26.0
+spread = 100.0
+mix = 65.0
+seed = 31.0
+output = -0.6
+
+[[preset]]
+name = "Octave Riff Doubler"
+phrase = "guitar"
+tags = { type = ["octave", "riff"], genre = ["rock", "garage"], character = ["heavy", "wide"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Detune", param = "voice1_detune" }, { label = "Delay", param = "voice1_delay" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+voice1 = 1.0
+voice2 = 1.0
+voice1_gain = -6.0
+voice1_pan = -100.0
+voice1_delay = 15.0
+voice1_detune = -7.0
+voice2_gain = -9.0
+voice2_pan = 100.0
+voice2_delay = 4.0
+voice2_detune = 0.0
+voice2_octave = 1.0
+mix = 100.0
+
+[[preset]]
+name = "Honky Tonk Second Piano"
+phrase = "keys"
+tags = { type = ["piano", "detune"], genre = ["ragtime", "country"], character = ["honky", "vintage"] }
+macros = [{ label = "Detune", param = "voice1_detune" }, { label = "Mix", param = "mix" }, { label = "Delay", param = "voice1_delay" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+voice1 = 1.0
+voice2 = 0.0
+voice1_gain = -2.0
+voice1_pan = 0.0
+voice1_delay = 2.0
+voice1_detune = 13.0
+mix = 100.0
+stereo_mode = 2.0
+output = -1.7
+
+[[preset]]
+name = "Keys Ensemble"
+phrase = "keys"
+tags = { type = ["keys", "ensemble"], genre = ["soul", "disco"], character = ["lush", "wide"] }
+macros = [{ label = "Pitch Drift", param = "voice1_mod_depth" }, { label = "Mix", param = "mix" }, { label = "Detune", param = "voice1_detune" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+voice1 = 1.0
+voice2 = 1.0
+voice1_gain = -5.0
+voice1_pan = -100.0
+voice1_delay = 7.0
+voice1_detune = -6.0
+voice1_mod_depth = 9.0
+voice1_mod_rate = 0.6
+voice2_gain = -5.0
+voice2_pan = 100.0
+voice2_delay = 10.0
+voice2_detune = 6.0
+voice2_mod_depth = -9.0
+voice2_mod_rate = 0.75
+voice3 = 1.0
+voice3_gain = -7.0
+voice3_pan = -50.0
+voice3_delay = 14.0
+voice3_detune = -10.0
+voice3_mod_depth = 6.0
+voice3_mod_rate = 4.5
+mix = 100.0
+stereo_mode = 2.0
+output = -1.2
+
+[[preset]]
+name = "Organ Sub Octave"
+phrase = "keys"
+tags = { type = ["octave", "organ"], genre = ["gospel", "funk"], character = ["deep", "full"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Low Shelf", param = "low_shelf_gain" }, { label = "High Shelf", param = "high_shelf_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+voice1 = 1.0
+voice2 = 1.0
+voice1_gain = -6.0
+voice1_pan = 0.0
+voice1_delay = 2.0
+voice1_detune = 0.0
+voice1_octave = 1.0
+voice2_gain = -10.0
+voice2_pan = 0.0
+voice2_delay = 9.0
+voice2_detune = 5.0
+mix = 100.0
+stereo_mode = 2.0
+low_shelf_frequency = 120.0
+low_shelf_gain = 4.0
+high_shelf_frequency = 1500.0
+high_shelf_gain = -18.0
+output = -4.7
+
+[[preset]]
+name = "Piano Spread By Time"
+phrase = "keys"
+tags = { type = ["widener", "piano"], genre = ["pop", "ballad"], character = ["wide", "clean"] }
+macros = [{ label = "Delay", param = "voice1_delay" }, { label = "Mix", param = "mix" }, { label = "Direct", param = "direct_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+voice1 = 1.0
+voice2 = 1.0
+voice1_gain = -4.0
+voice1_pan = -100.0
+voice1_delay = 13.0
+voice1_detune = 0.0
+voice2_gain = -4.0
+voice2_pan = 100.0
+voice2_delay = 21.0
+voice2_detune = 0.0
+mix = 100.0
+direct_gain = -4.0
+stereo_mode = 2.0
+output = 1.0
+
+[[preset]]
+name = "Detuned Upright"
+phrase = "keys"
+tags = { type = ["piano", "detune"], genre = ["jazz", "lo-fi"], character = ["warm", "wonky"] }
+macros = [{ label = "Detune", param = "voice1_detune" }, { label = "Mix", param = "mix" }, { label = "High Shelf", param = "high_shelf_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+voice1 = 1.0
+voice2 = 1.0
+voice1_gain = -4.0
+voice1_pan = -60.0
+voice1_delay = 4.0
+voice1_detune = -9.0
+voice1_mod_depth = 4.0
+voice1_mod_rate = 0.25
+voice2_gain = -4.0
+voice2_pan = 60.0
+voice2_delay = 6.0
+voice2_detune = 11.0
+mix = 100.0
+high_shelf_frequency = 5000.0
+high_shelf_gain = -6.0
+output = -0.9
+
+[[preset]]
+name = "Electric Piano Double"
+phrase = "keys"
+tags = { type = ["keys double", "electric piano"], genre = ["neo soul", "r&b"], character = ["warm", "wide"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Detune", param = "voice1_detune" }, { label = "Low Shelf", param = "low_shelf_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+voice1 = 1.0
+voice2 = 1.0
+voice1_gain = -6.0
+voice1_pan = -90.0
+voice1_delay = 17.0
+voice1_detune = -5.0
+voice2_gain = -6.0
+voice2_pan = 90.0
+voice2_delay = 24.0
+voice2_detune = 5.0
+mix = 100.0
+low_shelf_frequency = 220.0
+low_shelf_gain = -10.0
+
+[[preset]]
+name = "Seeded Keys Drift"
+phrase = "keys"
+tags = { type = ["keys double", "pad"], genre = ["ambient", "chillout"], character = ["soft", "drifting"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Detune", param = "detune" }, { label = "Spread", param = "spread" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 0.0
+voices = 2.0
+detune = 18.0
+delay = 30.0
+spread = 100.0
+mix = 70.0
+seed = 41.0
+output = -0.8
+
+[[preset]]
+name = "Synth Stack Wide"
+phrase = "keys"
+tags = { type = ["keys double", "synth"], genre = ["synthwave", "edm"], character = ["huge", "bright"] }
+macros = [{ label = "Detune", param = "voice1_detune" }, { label = "Mix", param = "mix" }, { label = "Pitch Drift", param = "voice1_mod_depth" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+voice1 = 1.0
+voice2 = 1.0
+voice1_gain = -6.0
+voice1_pan = -100.0
+voice1_delay = 9.0
+voice1_detune = -20.0
+voice1_mod_depth = 5.0
+voice1_mod_rate = 0.35
+voice2_gain = -6.0
+voice2_pan = 100.0
+voice2_delay = 12.0
+voice2_detune = 20.0
+voice2_mod_depth = -5.0
+voice2_mod_rate = 0.4
+voice3 = 1.0
+voice3_gain = -9.0
+voice3_pan = -60.0
+voice3_delay = 5.0
+voice3_detune = 0.0
+voice3_octave = 1.0
+voice4 = 1.0
+voice4_gain = -9.0
+voice4_pan = 60.0
+voice4_delay = 15.0
+voice4_detune = -33.0
+mix = 100.0
+stereo_mode = 2.0
+high_shelf_frequency = 6000.0
+high_shelf_gain = 3.0
+output = -2.3
+
+[[preset]]
+name = "Music Box Echo Double"
+phrase = "keys"
+tags = { type = ["echo", "keys"], genre = ["lo-fi", "cinematic"], character = ["delicate", "spacious"] }
+macros = [{ label = "Space", param = "voice1_feedback" }, { label = "Mix", param = "mix" }, { label = "High Shelf", param = "high_shelf_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+voice1 = 1.0
+voice2 = 0.0
+voice1_gain = -7.0
+voice1_pan = 80.0
+voice1_delay = 78.0
+voice1_detune = 7.0
+voice1_feedback = 50.0
+voice1_feedback_cut = 900.0
+mix = 100.0
+direct_pan = -20.0
+low_shelf_frequency = 600.0
+low_shelf_gain = -24.0
+output = 0.6
+
+[[preset]]
+name = "Mono Keys Thickener"
+phrase = "keys"
+tags = { type = ["thickener", "keys"], genre = ["pop", "broadcast"], character = ["mono", "full"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Detune", param = "voice1_detune" }, { label = "Delay", param = "voice1_delay" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+voice1 = 1.0
+voice2 = 1.0
+voice1_gain = -5.0
+voice1_pan = 0.0
+voice1_delay = 10.0
+voice1_detune = -8.0
+voice2_gain = -7.0
+voice2_pan = 0.0
+voice2_delay = 16.0
+voice2_detune = 9.0
+mix = 100.0
+stereo_mode = 0.0
+output = -1.0
+
+[[preset]]
+name = "Seeded Two Piano Session"
+phrase = "keys"
+tags = { type = ["piano", "keys double"], genre = ["pop", "gospel"], character = ["natural", "full"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Detune", param = "detune" }, { label = "Spread", param = "spread" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 0.0
+voices = 0.0
+detune = 5.0
+delay = 21.0
+spread = 40.0
+mix = 45.0
+seed = 53.0

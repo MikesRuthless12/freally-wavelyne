@@ -26,27 +26,100 @@
 use crate::device::{DeviceSpec, StockDevice};
 
 mod amp;
+
+/// ⛔⛔ **Why control `index` of a `type_id` set to `params` does nothing**, for the devices that
+/// say (`StockDevice::idle`), without building one — `registry::idle`'s answer for a rack card.
+/// ⚠ Each arm is the very function its device's own `idle` calls, and
+/// `tests/every_control_is_heard_or_idle.rs` holds the two to one answer.
+pub(crate) fn idle(type_id: &str, params: &Params, index: usize) -> Option<crate::device::Idle> {
+    match type_id {
+        "guitar_amp" => amp::guitar_amp_idle(params, index),
+        "cabinet" => amp::cabinet_idle(params, index),
+        "doubler" => doubler::idle_at(params, index),
+        _ => None,
+    }
+}
 /// ⛔ `Wavelyne Bass Unison` — a mono-safe reese (TASK-443).
 mod bass_unison;
 mod character;
+/// ⛔ `Wavelyne Lo-Fi`'s face side — the module order and the locks (TASK-654's seams).
+pub use character::lo_fi_face;
+/// ⛔ Where each of `Wavelyne Lo-Fi`'s live readings sits — its face reads by these (TASK-654).
+pub use character::lo_fi_reading;
+/// ⛔ `Wavelyne Saturator`'s controls and its one file slot (TASK-641), for the registry.
+pub(crate) use character::{SATURATOR_PARAMS, SATURATOR_SAMPLES};
 /// ⛔ `Wavelyne Chord Trigger` — one-finger chords (TASK-448). ⚠ Public for its shapes and
 /// presets, which a face or a browser reads.
 pub mod chord_trigger;
+/// ⛔ The console drive — `Wavelyne Channel Strip`'s console stage, the one in the product
+/// (M12's TASK-629); any device with an analogue switch runs it, never a second.
+mod console;
 /// ⛔ `Wavelyne Dispersion Delay` — up to 512 all-pass stages into a tape delay (TASK-462). ⚠
 /// Public for its curve, which the face draws from the same design the audio runs.
 pub mod dispersion_delay;
 /// ⛔ `Wavelyne Doubler` — Freally Handscore's doubler (TASK-415).
 mod doubler;
 mod drive;
+// ⛔ TASK-644/645: the seven drive characters `Wavelyne Phaser` and `Wavelyne
+// Filter` share.
+pub(crate) mod drive_character;
 pub mod drums;
 /// ⛔ `Wavelyne Ducker` — Freally Handscore's ducker, keyed by another track (TASK-416).
 mod ducker;
 mod dynamics;
+/// ⛔ Where each of Wavelyne Bus Compressor's live readings sits (TASK-623).
+pub use dynamics::bus_compressor_reading;
+/// ⛔ Wavelyne Compressor's face side: its readings and its transfer curve (TASK-622).
+pub use dynamics::compressor_face;
+/// ⛔ `Wavelyne Echo Reverb` — a network of long lines in twenty-two wirings (TASK-651).
+mod echo_reverb;
 /// ⛔ The one gain computer — the strip's own compressor (TASK-423) is built on
 /// it too, so there is never a second knee.
 pub(crate) use dynamics::gain_reduction_db;
+/// ⛔ Where each of Wavelyne Limiter's live readings sits (TASK-635's face).
+pub use dynamics::limiter_reading;
+/// ⛔ What Wavelyne Echo Reverb's face reads: its readings' places and its network's wiring
+/// (TASK-654) — `wavelyne_app::echoreverbview` reads by these.
+pub use echo_reverb::face as echo_reverb_face;
 mod echo;
+/// ⛔ The echoes' kit: what `Wavelyne Tape Echo` and `Wavelyne Delay` share (TASK-642).
+mod echo_kit;
+/// ⛔ The modulation matrix a flagship effect carries (TASK-642): `Wavelyne Delay`'s, laid
+/// anywhere in a device's controls.
+pub(crate) mod mod_matrix;
+/// ⛔ **The mixer strip's characters** (TASK-864): how the strip's Heat drives each device whose
+/// engine it runs. Each is written in its own device, beside the controls it names.
+pub(crate) mod strip_voicing {
+    pub(crate) use super::amp::tape_strip_voicing as tape;
+    pub(crate) use super::drive::{clipper_strip_voicing as clip, tube_strip_voicing as tube};
+    /// ⛔ TASK-867: the strip compressor's sources, each one of `Wavelyne Compressor`'s
+    /// styles; and how the strip's Tame drives `Wavelyne Resonance`.
+    pub(crate) use super::dynamics::compressor_strip_source as compressor;
+    pub(crate) use super::dynamics::CompressorStripSource as CompressorVoicing;
+    pub(crate) use super::resonance::strip_voicing as tame;
+}
+/// ⛔ `Wavelyne Delay`'s choice lists, which the registry spells its controls from (TASK-642).
+pub(crate) mod delay_controls {
+    pub(crate) use super::time::{
+        CHOP_SHAPES, FILTER_ROUTINGS, FILTER_SLOPES, FILTER_STYLES, FILTER_TYPES, TAP_FEEDBACK,
+    };
+}
+/// ⛔ `Wavelyne Pitch Delay`'s face side — the morph's corners and the shapes' targets (TASK-654's
+/// seams).
+pub use echo::pitch_delay_face;
+/// ⛔ Where each of `Wavelyne Pitch Delay`'s live readings sits — its face reads by these
+/// (TASK-654).
+pub use echo::pitch_delay_reading;
 mod eq;
+/// ⛔ A listening correction (a headphone's curve) as `Wavelyne EQ`'s own controls, and the
+/// equaliser built for one with its latency (TASK-868).
+pub use eq::{
+    correction_controls as eq_correction_controls, correction_device as eq_correction_device,
+    CorrectionBand, CorrectionShape, CORRECTION_BANDS,
+};
+/// ⛔ `Wavelyne EQ`'s curve from stored controls (the instance list's) and its packed readings
+/// (TASK-621).
+pub use eq::{curve_from_params as eq_curve, unpack_movement as eq_movement};
 /// ⛔ `Wavelyne Glide` — the 808 slide (TASK-449). ⚠ Public for its lane, curves and presets.
 pub mod glide;
 /// ⛔ `Wavelyne Grain Layers` — samples stacked as rock, read by a drill (TASK-464–466). ⚠ Public
@@ -57,12 +130,45 @@ pub mod groove;
 pub mod instrument;
 /// ⛔ `Wavelyne Kick Carve` — the bass ducked by the kick's own spectrum (TASK-442).
 mod kick_carve;
+/// ⛔ What the faces of Wavelyne Reverb, Plate, Room and Voice Changer draw from the DSP — their
+/// decay and tone curves, the scale, the readings' places (TASK-654).
+mod m13b_curves;
+pub use m13b_curves::{readings as m13b_readings, space_curves, voice_changer_scale, SpaceCurves};
+/// ⛔ What the look samples' time devices draw: each one's own answer to a hit — a reverb's
+/// tail and walls, a delay's echoes (TASK-679C).
+mod picture;
+pub use picture::{
+    delay_readings, time_picture, Bands, EarlyTap, Echo, Kind as PictureKind, Picture, COARSE_BINS,
+    FINE_S, FLOOR_DB, SHORT_S, SPLITS_HZ, STEP_S,
+};
+/// ⛔ What an instrument draws: the note it plays, as it sounds now (TASK-679C, the owner's
+/// note on the look's samples: instruments need a picture too).
+mod notepicture;
+pub use notepicture::{note_picture, NotePicture, NOTE_BINS, PLAIN_NOTE};
+/// ⛔ What a note device draws: what it does to a played phrase (TASK-679L, the owner,
+/// 2026-11-16: every stock device's card and face, all of them).
+mod phrasepicture;
+pub use phrasepicture::{
+    phrase_picture, PhraseNote, PhrasePicture, PHRASE, PHRASE_BEATS, PHRASE_SPAN_BEATS,
+};
+// ⛔ TASK-644/645: the modulation source `Wavelyne Phaser` and `Wavelyne
+// Filter` share.
+pub(crate) mod motion;
 mod multiband;
 mod note;
 mod percussion;
+/// ⛔ `Wavelyne Resonance` — resonances cut while they ring, and a model of hearing that
+/// unmasks (TASK-631, TASK-632). ⚠ Public for its curve, its model and its readings, which the
+/// face reads.
+pub mod resonance;
 mod resonant;
+// ⛔ TASK-645: `Wavelyne Filter`'s choice lists, which the roster shows.
+pub(crate) use resonant::lists as resonant_lists;
 mod reverb;
 pub mod sampler;
+/// ⛔ `Wavelyne Shaper` — eleven drawn curves played in time (TASK-649). ⚠ Public for its curve
+/// model, state block, shapes and controls, which the face and the preset library read.
+pub mod shaper;
 /// ⛔ `Wavelyne Siren` — four sirens on a rotor, an alarm pattern and a matrix (TASK-461, TASK-463).
 /// ⚠ Public for its block and its presets, which the app and the face read.
 pub mod siren;
@@ -72,12 +178,17 @@ mod stereo;
 /// ⛔ `Wavelyne Storm` — rain, thunder and wind on a storm map (TASK-467–469). ⚠ Public for its
 /// map, presets and layers, which the app and the face read.
 pub mod storm;
+/// ⛔ `Wavelyne Stutter`'s face side — its bank as a grid and the editor's moves (TASK-654).
+pub use character::stutter_face;
 /// ⛔ `Wavelyne Sub` — a tracking sub, a band sub, Tone and Steady (TASK-605–607).
 mod sub;
 /// ⛔ Where each of Wavelyne Sub's live readings sits — `wavelyne_app::subview` reads by these.
 pub use sub::reading as sub_reading;
 mod time;
 mod timeline;
+/// ⛔ `Wavelyne Voice Changer` — pitch and formant apart, a scale snap and a MIDI monotone, on
+/// M6's pitch engine's live path (TASK-650).
+mod voice_changer;
 mod wash;
 /// ⛔ `Wavelyne Wavetable` — the flagship synth, hosting `wavelyne_wavetable` (TASK-661). ⚠
 /// Public for its controls, slots and tables, which the face and later builders read.
@@ -174,6 +285,10 @@ pub(crate) fn construct(spec: &'static DeviceSpec) -> Option<Box<dyn StockDevice
         "instrument_rack" => Box::new(instrument::InstrumentRack::new(spec)),
         "storm" => Box::new(storm::Storm::new(spec)),
         "wavetable" => Box::new(wavetable::Wavetable::new(spec)),
+        "resonance" => Box::new(resonance::Resonance::new(spec)),
+        "voice_changer" => Box::new(voice_changer::VoiceChanger::new(spec)),
+        "echo_reverb" => Box::new(echo_reverb::EchoReverb::new(spec)),
+        "shaper" => Box::new(shaper::Shaper::new(spec)),
         _ => return None,
     })
 }
@@ -611,6 +726,20 @@ impl Wobble {
     pub(crate) fn reset(&mut self) {
         self.phase = [0.0; 4];
     }
+
+    /// ⛔ **The same transport, each component started its own way round** — `turn` of a turn
+    /// times a different multiple each, so the sum is a different wave of the same spectrum: the
+    /// decorrelated right side of `Wavelyne Lo-Fi`'s Drift (TASK-647). ⚠ A turn of zero is
+    /// [`Self::default`].
+    pub(crate) fn turned(turn: f64) -> Self {
+        let mut phase = [0.0; 4];
+        for (index, slot) in phase.iter_mut().enumerate() {
+            #[allow(clippy::cast_precision_loss)]
+            let multiple = (index as f64).mul_add(0.618, 1.0);
+            *slot = (turn * multiple).rem_euclid(1.0);
+        }
+        Self { phase }
+    }
 }
 
 /// ⛔ **How long a smoothed control takes to get most of the way there**, in
@@ -715,10 +844,13 @@ impl Smoothed {
     /// the smallest one for ever. Within a part in 10¹² of the target — far
     /// under anything audible — it is the target, exactly, so a device that
     /// asks "is this control at 1.0?" gets a yes.
+    ///
+    /// ⚠ A multiply and an add, not `mul_add` (TASK-655): every device advances one of these a
+    /// sample, and on baseline x86-64 a `mul_add` is a call into the C runtime
+    /// (`crate::filter::Svf::process`'s note). It lands where it always did.
+    #[inline]
     pub(crate) fn advance(&mut self) -> f64 {
-        let next = self
-            .coefficient
-            .mul_add(self.current - self.target, self.target);
+        let next = self.coefficient * (self.current - self.target) + self.target;
         self.current = if (next - self.target).abs() <= 1e-12 * self.target.abs().max(1.0) {
             self.target
         } else {

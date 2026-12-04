@@ -946,16 +946,18 @@ impl Place {
             // ⚠ A star and a saved sound are instruments too: only an
             // instrument can be starred or saved (`crate::soundbook`).
             | Self::Starred
-            | Self::Sounds
-            // ⚠ And every factory chain starts with its instrument, so an
-            // audio lane is told it cannot take one, as for any shelf.
-            | Self::Chains => Some(Domain::Instrument),
+            | Self::Sounds => Some(Domain::Instrument),
             Self::MidiEffects => Some(Domain::Note),
             Self::AudioEffects => Some(Domain::Audio),
             // ⚠ **Plugins is a mixture** — it is filtered per row instead, by the
             // same rule. ⚠ **Drum packs are browsed as folders of one-shots**, and
             // a one-shot is audio that lands happily on an audio lane.
-            Self::Plugins | Self::DrumPacks => None,
+            // ⚠ **And the chains are a mixture since TASK-679H**: a guitar's
+            // starts with its instrument, a vocal chain is effects only, made
+            // for an audio track — so the shelf is never told it needs a MIDI
+            // lane, and a chain its lane cannot take is refused as it loads
+            // (`chain::replace_chain`, device by device).
+            Self::Plugins | Self::DrumPacks | Self::Chains => None,
         }
     }
 
@@ -1235,10 +1237,11 @@ pub fn home(roots: &[std::path::PathBuf], kits: &std::path::Path) -> Home {
             // ⚠ **The packs count themselves.** `devices_in` answers zero for
             // this place because a pack is not a device, and a place that said
             // "0" beside eleven kits would read as an empty library. ⚠ So do
-            // the factory chains (TASK-374A), for the same reason.
+            // the factory chains (TASK-374A), for the same reason — the shelf's
+            // own rows, the vocal chains (TASK-679H) with the guitars'.
             count: u32::try_from(match place {
                 Place::DrumPacks => kits.len(),
-                Place::Chains => crate::chains::FACTORY.len(),
+                Place::Chains => crate::chains::rows().len(),
                 _ => device_count(*place),
             })
             .unwrap_or(u32::MAX),
@@ -1607,6 +1610,11 @@ pub struct PreviewShape {
     pub low: Vec<f32>,
     /// The loudest sample in each column.
     pub high: Vec<f32>,
+    /// ⛔ **Each column's loudness**, its RMS, 0.0…1.0 (TASK-679I; the owner, 2026-11-16: *"the
+    /// waveforms need to look ultra-realistic too though not just filled in lines"*): the bright
+    /// body the fleet's pen draws inside the band, as `Peaks.rms` is for a clip. Always within
+    /// the column's own extremes.
+    pub rms: Vec<f32>,
     /// How long the whole thing is, in seconds.
     pub seconds: f64,
 }
@@ -1631,11 +1639,13 @@ impl PreviewShape {
 
         let mut low = Vec::with_capacity(columns);
         let mut high = Vec::with_capacity(columns);
+        let mut rms = Vec::with_capacity(columns);
         for column in 0..columns {
             let from = frames * column / columns;
             let to = (frames * (column + 1) / columns).max(from + 1).min(frames);
             let mut lowest = 0.0_f32;
             let mut highest = 0.0_f32;
+            let mut power = 0.0_f64;
             for frame in from..to {
                 let base = frame * channels;
                 let mut sum = 0.0_f32;
@@ -1646,14 +1656,20 @@ impl PreviewShape {
                 let mixed = sum / channels as f32;
                 lowest = lowest.min(mixed);
                 highest = highest.max(mixed);
+                power += f64::from(mixed) * f64::from(mixed);
             }
             low.push(lowest);
             high.push(highest);
+            #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
+            let loud = (power / (to - from).max(1) as f64).sqrt() as f32;
+            // ⚠ Never past the column's own extremes (a float's rounding could put it a hair over).
+            rms.push(loud.min(highest.max(-lowest)).clamp(0.0, 1.0));
         }
 
         Self {
             low,
             high,
+            rms,
             #[allow(clippy::cast_precision_loss)]
             seconds: frames as f64 / sample_rate,
         }
@@ -2006,6 +2022,38 @@ mod tests {
                 || shape.low.iter().any(|value| value.abs() > 1e-6),
             "every peak is zero - the strip drew silence for a file with sound in it"
         );
+    }
+
+    /// ⛔ TASK-679I: each column carries its loudness beside its extremes, the bright body the
+    /// fleet's pen draws inside the band: a sine's RMS (its peak over √2) where it sounds, nothing
+    /// where it has stopped, and never past the column's own extremes.
+    #[test]
+    fn each_column_carries_its_loudness_within_its_extremes() {
+        let mut samples = vec![0.0_f32; 8_000];
+        for (frame, sample) in samples.iter_mut().enumerate().take(4_000) {
+            #[allow(clippy::cast_precision_loss)]
+            let phase = frame as f32 / 40.0 * std::f32::consts::TAU;
+            *sample = 0.5 * phase.sin();
+        }
+
+        let shape = PreviewShape::of(&samples, 1, 48_000.0, 8);
+
+        assert_eq!(shape.rms.len(), shape.low.len(), "one loudness a column");
+        for column in 0..4 {
+            let loud = shape.rms[column];
+            assert!(
+                (loud - 0.5 / 2.0_f32.sqrt()).abs() < 0.01,
+                "column {column}: {loud}"
+            );
+        }
+        assert!(
+            shape.rms[4..].iter().all(|loud| *loud == 0.0),
+            "{:?}",
+            shape.rms
+        );
+        for (column, loud) in shape.rms.iter().enumerate() {
+            assert!(*loud <= shape.high[column].max(-shape.low[column]) + 1e-6);
+        }
     }
 
     /// The other half of gate 16, and what makes the first half mean something:
@@ -2634,16 +2682,19 @@ mod tests {
 
     #[test]
     fn the_factory_chains_are_a_place_that_counts_its_chains() {
-        // ⛔ TASK-374A: a whole rack starts with its instrument, so an audio
-        // lane is told it cannot take one; and the home screen's number is the
-        // chains', never the registry's zero.
+        // ⛔ TASK-374A: the home screen's number is the chains', never the
+        // registry's zero. ⛔ TASK-679H: the vocal chains are effects for an
+        // audio track, so the shelf never tells an audio lane it needs notes.
         let place = Place::Chains;
         assert!(
             Place::ALL.contains(&place),
             "⛔ the chains are not on the home screen"
         );
         assert_eq!(place.label_key(), "places.chains");
-        assert_eq!(place.needs_notes(), Place::Instruments.needs_notes());
+        assert!(
+            !place.needs_notes(),
+            "⛔ an audio lane is told the vocal chains need a MIDI lane"
+        );
         assert!(place.shelf().is_none());
         assert!(
             devices_in(place).is_empty(),
@@ -2655,8 +2706,12 @@ mod tests {
             .iter()
             .find(|row| row.place == place)
             .expect("⛔ no Chains row on the home screen");
-        assert_eq!(row.count as usize, crate::chains::FACTORY.len());
-        assert!(row.count >= 2, "⛔ the shelf is empty");
+        // ⚠ The shelf's rows: the guitars' chains and the vocal chains (TASK-679H).
+        assert_eq!(row.count as usize, crate::chains::rows().len());
+        assert!(
+            row.count as usize > crate::chains::FACTORY.len(),
+            "⛔ the vocal chains are not counted"
+        );
     }
 
     /// A project with one MIDI track holding `notes` (tick, length, pitch) in

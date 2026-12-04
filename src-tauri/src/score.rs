@@ -17,10 +17,11 @@
 //! the page has one way to learn of one.
 
 use wavelyne_app::score::{Bridge, Cue, Response};
+use wavelyne_audio::engine::Controls;
 
 use crate::{
-    capture_plugin_states, now_ms, reproject, sync_hosted_devices, with_session, Audio, Plugins,
-    Project,
+    ask_transport, capture_plugin_states, now_ms, reproject, sync_hosted_devices, with_session,
+    Audio, Plugins, Project,
 };
 
 /// ⛔ **The bridge, built once.** ⚠ `Bridge::shipped` copies its handler table,
@@ -84,10 +85,14 @@ pub(crate) fn score(
                 let _ = reproject(&audio, &project);
             }
             for cue in &answer.cues {
+                // ⛔ TASK-679D: through the one door that wakes the playback
+                // worker (`ask_transport`).
                 match *cue {
-                    Cue::Stop => audio.controls.stop(),
-                    Cue::Locate(subticks) => audio.controls.locate(subticks),
-                    Cue::Play => audio.controls.play(),
+                    Cue::Stop => ask_transport(&audio, Controls::stop),
+                    Cue::Locate(subticks) => {
+                        ask_transport(&audio, |transport| transport.locate(subticks));
+                    }
+                    Cue::Play => ask_transport(&audio, Controls::play),
                 }
             }
             answer.response
@@ -113,7 +118,7 @@ pub(crate) fn leave_lesson(
 ) -> bool {
     let left = with_session(project, |session| BRIDGE.leave_lesson(session)).unwrap_or(false);
     if left {
-        audio.controls.stop();
+        ask_transport(audio, Controls::stop);
         sync_hosted_devices(app, true);
         let _ = reproject(audio, project);
     }

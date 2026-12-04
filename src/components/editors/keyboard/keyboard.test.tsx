@@ -87,6 +87,7 @@ function param(id: string, name: string): PanelParam {
     taper: 'linear',
     decimals: 0,
     choices: [],
+    choiceKeys: [],
     value: 0,
     travel: 0,
     readout: '0 %',
@@ -150,10 +151,16 @@ afterEach(() => {
  * before it draws anything, so a synchronous `render` sees an empty document.
  */
 async function board(): Promise<void> {
-  render(<Keyboard />);
+  const view = render(<Keyboard />);
   await waitFor(() => {
     expect(screen.getByTestId('keys-toggle')).toBeInTheDocument();
   });
+  // ⛔ **And the board's own effects run, the typing bed's window listener among them.** The
+  // instrument read lands outside `act`, so its commit's effects wait on React's scheduler, and
+  // `waitFor` resolves on the commit itself. On a loaded machine (ci:linux, 2026-11-15) a key
+  // fired next reached no bed, and the negative control heard nothing. A render in `act` flushes
+  // the pending effects before it starts.
+  view.rerender(<Keyboard />);
 }
 
 describe('the virtual keyboard', () => {

@@ -40,6 +40,7 @@ use wavelyne_amp as _;
 use wavelyne_drumsynth as _;
 use wavelyne_studio as _;
 use wavelyne_wavetable as _;
+use png as _;
 use serde as _;
 use serde_json as _;
 use synth as _;
@@ -661,7 +662,10 @@ fn still(device: &mut dyn StockDevice) {
         .params
         .iter()
         .enumerate()
-        .filter(|(_, param)| param.id == "wow" || param.id == "flutter")
+        // ⛔ And `Wavelyne Filter`'s Mod Amount (the M12–M14 probe): its LFO sweeps the cutoff
+        // two octaves at its defaults, which is a moving filter, not a magnitude response — held
+        // still the way wow and flutter are, its curve drawn at the controls.
+        .filter(|(_, param)| matches!(param.id, "wow" | "flutter" | "mod_amount"))
         .map(|(index, _)| index)
         .collect();
     for index in indices {
@@ -931,6 +935,12 @@ fn no_device_carries_an_impulse_response() {
         include_str!("../src/devices/reverb/plate.rs"),
         include_str!("../src/devices/reverb/spring.rs"),
         include_str!("../src/devices/reverb/test_util.rs"),
+        // ⛔ TASK-643: the reverb's modes, early field and post EQ, and the
+        // room's modelled chambers.
+        include_str!("../src/devices/reverb/voicing.rs"),
+        include_str!("../src/devices/reverb/early.rs"),
+        include_str!("../src/devices/reverb/post_eq.rs"),
+        include_str!("../src/devices/space/chamber.rs"),
         include_str!("../src/devices/space/mod.rs"),
         include_str!("../src/devices/space/resonator.rs"),
         include_str!("../src/devices/space/room.rs"),
@@ -943,6 +953,11 @@ fn no_device_carries_an_impulse_response() {
         include_str!("../src/devices/amp/test_util.rs"),
         include_str!("../src/modal.rs"),
         include_str!("../src/fdn.rs"),
+        // ⛔ TASK-651: Wavelyne Echo Reverb is a network and its modes are wirings — no table.
+        include_str!("../src/devices/echo_reverb/mod.rs"),
+        include_str!("../src/devices/echo_reverb/modes.rs"),
+        include_str!("../src/devices/echo_reverb/shimmer.rs"),
+        include_str!("../src/devices/echo_reverb/swell.rs"),
     ];
     for source in sources {
         // ⚠ A float array literal with more than 512 entries is not a design
@@ -980,7 +995,11 @@ fn the_suite_walks_the_registry_rather_than_a_list() {
     // ▶ +1 on 2026-11-04: Wavelyne Grain Layers (TASK-464–466).
     // ▶ 89 → 91 on 2026-11-12: Wavelyne Sub and Wavelyne Width (TASK-605–610), the low-end pair.
     // ▶ 91 → 92 on 2026-11-12: Wavelyne Wavetable (TASK-661), the flagship synth.
-    assert_eq!(registry::ALL.len(), 92, "the roster is not ninety-two");
+    // ▶ 92 → 93 in Phase M12: Wavelyne Resonance (TASK-631, TASK-632).
+    // ▶ 93 → 94 in Phase M13: Wavelyne Voice Changer (TASK-650), a core effect.
+    // ▶ 94 → 95 in Phase M13: Wavelyne Echo Reverb (TASK-651), a core effect.
+    // ▶ 95 → 96 in Phase M13: Wavelyne Shaper (TASK-649), the drawn-curve shaper.
+    assert_eq!(registry::ALL.len(), 96, "the roster is not ninety-six");
     let built = built();
     assert!(
         built.len() >= 69,

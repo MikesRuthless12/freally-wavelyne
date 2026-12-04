@@ -20,6 +20,11 @@ export interface TabItem<T extends string> {
   readonly id?: string;
   /** ⛔ A tab with nothing to show yet: skipped by the arrows, takes no press. */
   readonly disabled?: boolean;
+  /**
+   * ⛔ A dot after its name, and what the dot means said to a screen reader (Settings' panels
+   * with unsaved changes, 2026-11-17). Absent, no dot.
+   */
+  readonly mark?: string;
 }
 
 export function Tabs<T extends string>({
@@ -88,6 +93,7 @@ export function Tabs<T extends string>({
             tabIndex={chosen ? 0 : -1}
             disabled={tab.disabled === true}
             data-testid={testId === undefined ? undefined : `${testId}-${tab.value}`}
+            data-marked={tab.mark === undefined ? undefined : 'true'}
             onClick={() => {
               if (!chosen && tab.disabled !== true) onChange(tab.value);
             }}
@@ -97,6 +103,14 @@ export function Tabs<T extends string>({
           >
             <span className="wavelyne-kit-led" aria-hidden="true" />
             {tab.label}
+            {tab.mark === undefined ? null : (
+              <span
+                className="wavelyne-kit-tab-mark"
+                data-testid={`${tab.id ?? `${tab.panelId}-tab`}-mark`}
+              >
+                <span className="wavelyne-visually-hidden">{tab.mark}</span>
+              </span>
+            )}
           </button>
         );
       })}

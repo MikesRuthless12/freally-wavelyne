@@ -56,19 +56,31 @@ pub mod drumgrid;
 pub mod drummap;
 /// ⛔ The drum machine's pads, as its face sees and edits them — TASK-380.
 pub mod drumpads;
+/// ⛔ Wavelyne Echo Reverb's face: its network's wiring, and a control held by a hand —
+/// played, never recorded (TASK-654).
+pub mod echoreverbview;
 pub mod editor;
 pub mod exporting;
 pub mod external;
+/// ⛔ A shown device's own readings, for its face — TASK-635 (Phase M12's faces).
+pub mod facereadings;
 /// ⛔ The factory libraries, as a face lists them and puts one onto its device — TASK-612.
 pub mod factory;
 /// ⛔⛔ The Final check window's backend — Phase M6, TASK-417–419: a master for
 /// each destination, the Loudness Staircase and the Spec Gate.
 pub mod finalcheck;
+/// ⛔ TASK-635: the flagship faces' live views and gestures — Wavelyne EQ, Resonance,
+/// Compressor, Bus Compressor and Limiter.
+pub mod flagview;
 /// ⛔ Wavelyne Grain Layers' files: its budget, its presets, a moved file found again and a
 /// layer embedded in the project's chunks (TASK-466).
 pub mod grain_layers;
 /// ⛔ Wavelyne Groove's library of feels and its print to a MIDI clip (TASK-447).
 pub mod groove;
+/// ⛔ Headphone correction (TASK-868): the curve that is played, read from a published text or
+/// a list of the producer's own, and whether one may be fetched. Pure: no socket, no file.
+pub mod headphones;
+pub mod held;
 /// ⛔ Freally Handscore's intake: an audio or MIDI file's melody, chords and
 /// bass, brought in as MIDI tracks — TASK-362.
 pub mod intake;
@@ -77,16 +89,30 @@ pub mod intake;
 pub mod kickbass;
 /// ⛔⛔ The clip launcher: clips launched on the beat, scenes in rows — TASK-437S.
 pub mod launch;
+/// ⛔ TASK-679C: the look samples' pictures — a time device's own answer to a hit.
+pub mod lookview;
 /// ⛔ Honest master metering and the platform table — TASK-124.
 pub mod loudness;
 /// ⛔ The Lyric Lane's view and edit pair — TASK-118, FR-025.
 pub mod lyrics;
+/// ⛔ The faces of Wavelyne Reverb, Plate, Room and Voice Changer: their curves, the scale, the
+/// impulse-file match (TASK-654).
+pub mod m13bview;
+/// ⛔ Wavelyne Stutter's bank and the editor's moves, for its face — TASK-654 (Phase M13's
+/// faces: Pitch Delay, Lo-Fi and Stutter).
+pub mod m13cview;
 /// ⛔ The masking radar’s analysis side — TASK-123.
 pub mod masking;
 /// ⛔ A hardware MIDI keyboard, played and recorded — TASK-034.
 pub mod midiin;
 pub mod mixer;
+/// ⛔ Wavelyne Phaser's and Wavelyne Filter's modulation block (pattern, steps, drawn cycle), as
+/// their faces edit it — TASK-654.
+pub mod motionstate;
 pub mod notecapture;
+pub mod noteview;
+/// ⛔ A worker that sleeps until a command gives it work — TASK-679D.
+pub mod pacing;
 /// ⛔ PACK — up to 25 one-shots from any of the 1,648 instruments, auditioned,
 /// swapped and exported — TASK-382, FR-102A.
 pub mod pack;
@@ -105,6 +131,7 @@ pub mod perf;
 /// ⛔ MixSir's application half — the pairing URL, the QR and the sidecar's
 /// framing — TASK-437, FR-131.
 pub mod phone;
+pub mod phraseview;
 pub mod playback;
 /// ⛔ FL Studio's playlist operations the arrangement lacked — merge, stretch, clone — TASK-437S.
 pub mod playlist;
@@ -130,6 +157,9 @@ pub mod score;
 pub mod session;
 /// ⛔ The Discord session card — TASK-121.
 pub mod sessioncard;
+/// ⛔⛔ Wavelyne Shaper's face: its block, its curves traced and edited — TASK-654.
+pub mod shaperview;
+pub mod shapeview;
 /// ⛔ The sheets' PDF, saved where the producer chooses and nowhere else — TASK-396.
 pub mod sheetpdf;
 /// ⛔ Wavelyne Siren's block and presets, and Wavelyne Dispersion Delay's curve — TASK-461–463.
@@ -166,6 +196,11 @@ pub mod uisfx;
 /// ⛔ The updater's policy — TASK-128, § F-32. The one outbound connection the
 /// application shell makes, and everything that decides whether it may happen.
 pub mod update;
+pub mod vocal_chains;
+pub mod wavetable;
+/// ⛔⛔ An old project's lanes on a widened stock control, read across at every door a project
+/// comes in by — the owner's answer of 2026-11-14.
+pub mod widened;
 pub mod window;
 
 use serde::Serialize;
@@ -689,6 +724,58 @@ pub struct RecordStatus {
     pub placement_problem: Option<String>,
 }
 
+/// ⛔⛔ **THE SHAPE OF THE TAKE BEING WRITTEN** — TASK-900 (the owner,
+/// 2026-11-16: *"ensure that when you record a vocal take, that it shows the
+/// waveform as it is recording it, not waiting until after the vocal take is
+/// done recording"*).
+///
+/// ▶ The peaks of what has been recorded so far, folded from the take's own
+/// samples by the rule a finished file is scanned by
+/// (`wavelyne_explorer::peaks::Fold`), and where they stand on the timeline by
+/// the sum a finished take's clip is placed by
+/// (`wavelyne_project::Project::ticks_covered`) — so the clip that lands at
+/// Stop is the picture that was already there.
+///
+/// ⚠ **Asked for in pieces.** The page keeps the pairs it has and asks from
+/// [`Self::closed`]; only what is new crosses the seam, a few bytes a read.
+#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize, ts_rs::TS)]
+#[ts(export, export_to = "../../../src/bindings/")]
+#[serde(rename_all = "camelCase")]
+pub struct TakeShape {
+    /// How many frames each pair covers.
+    pub frames_per_peak: u32,
+    /// The rate the take is written at.
+    pub sample_rate: u32,
+    /// How many frames of the take the shape covers so far.
+    #[ts(type = "number")]
+    pub frames: u64,
+    /// Where the take begins, in ticks.
+    #[ts(type = "number")]
+    pub start_tick: u64,
+    /// How many ticks [`Self::frames`] cover from there — where the last pair
+    /// ends on the timeline.
+    #[ts(type = "number")]
+    pub length_ticks: u64,
+    /// ⛔ How many pairs are finished and will not change: the next read asks
+    /// from here.
+    pub closed: u32,
+    /// Which pair `low[0]` and `high[0]` are.
+    pub from: u32,
+    /// The quietest sample in each bucket from `from` on, as 0…255 over
+    /// −1.0…1.0. ⚠ The last is the bucket still filling whenever it holds a
+    /// frame: provisional, and sent again by the next read.
+    #[ts(type = "number[]")]
+    pub low: Vec<u8>,
+    /// The loudest sample in each bucket.
+    #[ts(type = "number[]")]
+    pub high: Vec<u8>,
+    /// ⛔ Each bucket's loudness (its RMS), as 0…255 over 0.0…1.0 — TASK-679I:
+    /// what the clip's waveform in depth lights inside its band, the same as the
+    /// finished clip's ([`wavelyne_explorer::peaks::Peaks::rms`]).
+    #[ts(type = "number[]")]
+    pub rms: Vec<u8>,
+}
+
 /// ⛔⛔ **ONE OF THIS MACHINE'S SAMPLE PACKS, AND WHETHER THE ROOM ALSO HAS IT**
 /// — TASK-106C.
 ///
@@ -822,6 +909,43 @@ impl Admitted {
             state: None,
             refused: None,
             failed: Some(why),
+        }
+    }
+}
+
+/// ⛔ **The project holds every stock device's own data** — the seam between
+/// `wavelyne-project`'s edge bound and each device's reader (TASK-654's
+/// follow-up, 2026-11-15: a busy Wavelyne Shaper drawing was refused at the
+/// project's old 64 KiB while the device reads 512 KiB). The project's bound
+/// must be at least every reader's limit, or a block a device would read is
+/// refused before it gets there.
+#[cfg(test)]
+mod the_project_holds_every_stock_devices_data {
+    #[test]
+    fn the_projects_bound_covers_every_readers_limit() {
+        let bound = wavelyne_project::chain::MAX_DEVICE_STATE;
+        for (reader, limit) in [
+            (
+                "the envelopes (contour)",
+                wavelyne_dsp::contour::MAX_STATE_BYTES,
+            ),
+            (
+                "the drum machine",
+                wavelyne_dsp::devices::drums::MAX_STATE_BYTES,
+            ),
+            (
+                "Wavelyne Shaper",
+                wavelyne_dsp::devices::shaper::state::MAX_STATE_BYTES,
+            ),
+            (
+                "Wavelyne Wavetable",
+                wavelyne_dsp::devices::wavetable::engine::state::MAX_BYTES,
+            ),
+        ] {
+            assert!(
+                bound >= limit,
+                "{reader} reads {limit} bytes but the project keeps {bound}"
+            );
         }
     }
 }

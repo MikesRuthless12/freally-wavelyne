@@ -2961,7 +2961,8 @@ async function main() {
       'Settings ▸ General: the splash switched off, for the cold start',
       (await skip.getAttribute('aria-checked')) === 'true',
     );
-    await win.keyboard.press('Escape');
+    // ⚠ OK saves it: Escape is Cancel (Settings' bar, 2026-11-17).
+    await win.getByTestId('settings-ok').click();
     await win.getByTestId('settings').waitFor({ state: 'detached', timeout: 5000 });
     await closePanel(win, 'stage');
 

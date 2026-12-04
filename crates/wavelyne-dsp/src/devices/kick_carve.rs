@@ -535,9 +535,9 @@ impl StockDevice for KickCarve {
         let longest = (MAX_LOOKAHEAD_MS * 0.001 * self.rate).ceil() as usize + 1;
         self.line = [vec![0.0; longest], vec![0.0; longest]];
         self.write = 0;
-        self.reference_fall = (-1.0 / (REFERENCE_FALL_S * self.rate)).exp();
-        self.gain_pole = (-1.0 / (GAIN_GLIDE_S * self.rate)).exp();
-        self.bell_pole = (-1.0 / (BELL_GLIDE_S * self.rate)).exp();
+        self.reference_fall = crate::filter::time_coefficient(REFERENCE_FALL_S, self.rate);
+        self.gain_pole = crate::filter::time_coefficient(GAIN_GLIDE_S, self.rate);
+        self.bell_pole = crate::filter::time_coefficient(BELL_GLIDE_S, self.rate);
         self.mode_step = 1.0 / (MODE_FADE_S * self.rate);
         self.bell = [Svf::new(50.0, 3.0, self.rate); CHANNELS];
         self.apply_controls();

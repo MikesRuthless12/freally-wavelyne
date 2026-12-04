@@ -137,6 +137,27 @@ pub struct Coefficients {
 }
 
 impl Coefficients {
+    /// ⛔ **Any second-order analog response, on the same core** — `(b2·S² + b1·S + b0) /
+    /// (S² + k·S + 1)` with `S` normalised to `freq_hz`, bilinear-transformed with the warp
+    /// matched there (as every [`Band`] is). `numerator` is `[b2, b1, b0]`.
+    ///
+    /// ▶ For a response no [`Shape`] names (M12, `Wavelyne Program EQ` and `Wavelyne Channel
+    /// Strip`): a first-order section is the double pole `k = 2` with a zero on one of them —
+    /// a high-pass `[1, 1, 0]`, a low-pass `[0, 1, 1]`. ⚠ The frequency is held under Nyquist
+    /// as [`Band::coefficients`] holds it.
+    #[must_use]
+    pub fn analog(freq_hz: f64, k: f64, numerator: [f64; 3], sample_rate: f64) -> Self {
+        let [b2, b1, b0] = numerator;
+        let k = k.max(1.0 / MAX_Q);
+        Self {
+            g: Band::warp(freq_hz, sample_rate),
+            k,
+            m0: b2,
+            m1: b2.mul_add(-k, b1),
+            m2: b0 - b2,
+        }
+    }
+
     /// ⛔ **The same frequency as a band-pass of `q`, 0 dB at its centre** —
     /// for a band whose width moves every sample while its frequency does
     /// not: one division, where a whole design is a `tan` and a `powf`.
@@ -237,10 +258,25 @@ impl Band {
     /// in `g` and a NaN in every subsequent sample.
     #[must_use]
     pub fn coefficients(self, sample_rate: f64) -> Coefficients {
+        self.coefficients_warped(Self::warp(self.freq_hz, sample_rate))
+    }
+
+    /// ⛔ **The prewarped frequency** [`Self::coefficients`] designs at — `freq_hz` clamped
+    /// under Nyquist, through its `tan`. ⚠ For a caller that designs several sections at one
+    /// frequency every sample (`Wavelyne Filter`'s cascade, TASK-655): one `tan`, then
+    /// [`Self::coefficients_warped`] for each, the same bits as each section's own design.
+    #[must_use]
+    pub fn warp(freq_hz: f64, sample_rate: f64) -> f64 {
         let nyquist = sample_rate * 0.5;
-        let freq = self.freq_hz.clamp(1.0, nyquist * 0.999);
+        let freq = freq_hz.clamp(1.0, nyquist * 0.999);
+        (core::f64::consts::PI * freq / sample_rate).tan()
+    }
+
+    /// ⛔ [`Self::coefficients`] at a frequency already warped by [`Self::warp`] (this band's
+    /// own `freq_hz` is not read).
+    #[must_use]
+    pub fn coefficients_warped(self, warped: f64) -> Coefficients {
         let q = self.q.clamp(MIN_Q, MAX_Q);
-        let warped = (core::f64::consts::PI * freq / sample_rate).tan();
         // ⛔⛔ **COMPUTED ONLY WHERE IT IS USED.**
         //
         // ▶ This was evaluated here, before the match, and FIVE of the eight
@@ -434,46 +470,172 @@ impl Svf {
     /// is recomputed here rather than cached because it is one reciprocal
     /// against three extra `f64` in a struct that lives in twelve copies per
     /// EQ instance — measured, and the reciprocal won.
+    ///
+    /// ⛔⛔ **Multiplies and adds, never `mul_add`** (TASK-655). The workspace builds for
+    /// baseline x86-64, which has no fused multiply-add: every `mul_add` is a call into the C
+    /// runtime's software `fma` (`wavelyne-wavetable`'s SEAMS.md, *Speed*). Six of them made
+    /// this — the one filter core in the product, the per-sample heart of every EQ band,
+    /// crossover and voicing — three times what its arithmetic costs (34 ns a sample against
+    /// 11, measured). The same terms in the same order, each product rounded before its add:
+    /// the answer moves by rounding alone (`the_filter_core_is_its_fused_self_within_rounding`).
+    #[inline]
     pub fn process(&mut self, input: f64) -> f64 {
-        let Coefficients { g, k, m0, m1, m2 } = self.coefficients;
-        let a1 = 1.0 / g.mul_add(g + k, 1.0);
-        let a2 = g * a1;
-        let a3 = g * a2;
+        let gains = self.coefficients.gains();
+        self.process_solved(input, gains)
+    }
 
-        let v3 = input - self.ic2;
-        let v1 = a1.mul_add(self.ic1, a2 * v3);
-        let v2 = a3.mul_add(v3, a2.mul_add(self.ic1, self.ic2));
-        // ⛔ Flushed: a decaying integrator goes to zero, not subnormal —
-        // see [`flush_denormal`].
-        self.ic1 = flush_denormal(2.0f64.mul_add(v1, -self.ic1));
-        self.ic2 = flush_denormal(2.0f64.mul_add(v2, -self.ic2));
-
-        m2.mul_add(v2, m0.mul_add(input, m1 * v1))
+    /// ⛔ **[`Self::process`] with its integrator gains already solved** — `gains` must be
+    /// [`Coefficients::gains`] of the coefficients this section runs. For a cascade whose
+    /// sections share one design every sample (`Wavelyne Filter`'s inner sections): the
+    /// division solved once for all of them, not once a section. ⛔ The same arithmetic as
+    /// [`Self::process`], which is this with its own gains — the same bits
+    /// (`a_solved_section_is_the_section_to_the_bit`).
+    #[inline]
+    pub fn process_solved(&mut self, input: f64, gains: Gains) -> f64 {
+        let Coefficients { m0, m1, m2, .. } = self.coefficients;
+        let (v1, v2) = integrate(&mut self.ic1, &mut self.ic2, gains, input);
+        m2 * v2 + (m0 * input + m1 * v1)
     }
 
     /// The three taps at once, for a device that wants more than one.
     ///
     /// ⚠ A multimode filter that ran [`Self::process`] three times would run
     /// the integrators three times and be a different filter each pass.
+    ///
+    /// ⛔ Multiplies and adds, as [`Self::process`] — the same integrators to the bit.
+    #[inline]
     pub fn process_taps(&mut self, input: f64) -> Taps {
-        let Coefficients { g, k, .. } = self.coefficients;
-        let a1 = 1.0 / g.mul_add(g + k, 1.0);
-        let a2 = g * a1;
-        let a3 = g * a2;
-
-        let v3 = input - self.ic2;
-        let v1 = a1.mul_add(self.ic1, a2 * v3);
-        let v2 = a3.mul_add(v3, a2.mul_add(self.ic1, self.ic2));
-        // ⛔ Flushed: a decaying integrator goes to zero, not subnormal —
-        // see [`flush_denormal`].
-        self.ic1 = flush_denormal(2.0f64.mul_add(v1, -self.ic1));
-        self.ic2 = flush_denormal(2.0f64.mul_add(v2, -self.ic2));
-
+        let gains = self.coefficients.gains();
+        let (v1, v2) = integrate(&mut self.ic1, &mut self.ic2, gains, input);
         Taps {
             low: v2,
             band: v1,
-            high: (-k).mul_add(v1, input) - v2,
+            high: (input - self.coefficients.k * v1) - v2,
         }
+    }
+}
+
+/// ⛔⛔ **[`Svf`], held for a filter that runs many sections a sample and seldom moves** —
+/// TASK-636, `crate::crossover`'s trees: at six bands and 48 dB/oct a tree is 55 sections a
+/// channel a sample, and a multiband runs up to three of them, oversampled.
+///
+/// ▶ The same state variable filter (Simper's), with its reciprocal worked out when it is pointed
+/// rather than every sample (`Svf` keeps it per sample to stay small: twelve copies an EQ) and its
+/// arithmetic written as multiplies and adds — on this target `mul_add` is a call into the C
+/// runtime, seven of them a section a sample. The same filter to rounding
+/// (`a_held_svf_is_the_svf_to_rounding`); the same coefficients to the bit.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct HeldSvf {
+    /// `1/(g·(g+k)+1)`, and it times `g` and `g²`.
+    a1: f64,
+    a2: f64,
+    a3: f64,
+    /// The damping, for the high tap.
+    k: f64,
+    /// The output mix: the input, the band-pass and the low-pass.
+    m0: f64,
+    m1: f64,
+    m2: f64,
+    /// The integrators.
+    ic1: f64,
+    ic2: f64,
+}
+
+impl HeldSvf {
+    /// Point it at `band`. ⚠ **The state is kept**, as [`Svf::set`] keeps it.
+    pub fn set(&mut self, band: Band, sample_rate: f64) {
+        self.set_coefficients(band.coefficients(sample_rate));
+    }
+
+    /// Point it at coefficients worked out elsewhere — the reciprocal taken here by
+    /// [`Coefficients::gains`], [`Svf::process`]'s own arithmetic: one of each, to the bit.
+    pub fn set_coefficients(&mut self, coefficients: Coefficients) {
+        let Gains { a1, a2, a3 } = coefficients.gains();
+        let Coefficients { k, m0, m1, m2, .. } = coefficients;
+        self.a1 = a1;
+        self.a2 = a2;
+        self.a3 = a3;
+        self.k = k;
+        self.m0 = m0;
+        self.m1 = m1;
+        self.m2 = m2;
+    }
+
+    /// Empty the integrators.
+    pub fn reset(&mut self) {
+        self.ic1 = 0.0;
+        self.ic2 = 0.0;
+    }
+
+    /// The band-pass and low-pass states for `input`, the integrators moved on.
+    #[inline]
+    fn step(&mut self, input: f64) -> (f64, f64) {
+        let gains = Gains {
+            a1: self.a1,
+            a2: self.a2,
+            a3: self.a3,
+        };
+        integrate(&mut self.ic1, &mut self.ic2, gains, input)
+    }
+
+    /// One sample through, its mode's mix.
+    #[inline]
+    pub fn process(&mut self, input: f64) -> f64 {
+        let (v1, v2) = self.step(input);
+        self.m2 * v2 + (self.m0 * input + self.m1 * v1)
+    }
+
+    /// The three taps at once — see [`Svf::process_taps`].
+    #[inline]
+    pub fn process_taps(&mut self, input: f64) -> Taps {
+        let (v1, v2) = self.step(input);
+        Taps {
+            low: v2,
+            band: v1,
+            high: (input - self.k * v1) - v2,
+        }
+    }
+}
+
+/// ⛔ **The integrator gains [`Svf::process`] solves every sample** — `a1 = 1/(g·(g+k)+1)`,
+/// `a2 = g·a1`, `a3 = g·a2` — kept apart so a cascade of sections sharing one design solves
+/// them once ([`Coefficients::gains`], [`Svf::process_solved`]).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Gains {
+    /// `1/(g·(g+k)+1)`.
+    a1: f64,
+    /// `g·a1`.
+    a2: f64,
+    /// `g·a2`.
+    a3: f64,
+}
+
+/// ⛔ **One sample through the state variable filter's two integrators** — Simper's step at
+/// `gains`, the band-pass and low-pass states for `input` answered and the integrators moved
+/// on: the one copy [`Svf`] and [`HeldSvf`] both run (multiplies and adds, never `mul_add`).
+/// ⛔ Flushed: a decaying integrator goes to zero, not subnormal — see [`flush_denormal`].
+#[inline]
+fn integrate(ic1: &mut f64, ic2: &mut f64, gains: Gains, input: f64) -> (f64, f64) {
+    let Gains { a1, a2, a3 } = gains;
+    let v3 = input - *ic2;
+    let v1 = a1 * *ic1 + a2 * v3;
+    let v2 = a3 * v3 + (a2 * *ic1 + *ic2);
+    *ic1 = flush_denormal(2.0 * v1 - *ic1);
+    *ic2 = flush_denormal(2.0 * v2 - *ic2);
+    (v1, v2)
+}
+
+impl Coefficients {
+    /// ⛔ **The integrator gains these coefficients run at** — [`Svf::process`]'s own
+    /// arithmetic, one division.
+    #[must_use]
+    #[inline]
+    pub fn gains(self) -> Gains {
+        let Self { g, k, .. } = self;
+        let a1 = 1.0 / (g * (g + k) + 1.0);
+        let a2 = g * a1;
+        let a3 = g * a2;
+        Gains { a1, a2, a3 }
     }
 }
 
@@ -486,6 +648,76 @@ pub struct Taps {
     pub band: f64,
     /// Above the cutoff.
     pub high: f64,
+}
+
+/// ⛔ **A bank of `N` second-order sections run in series**, one row per channel, each slot in
+/// or out of the path on its own design — fixed-size, so it is set and run on the audio thread
+/// with nothing allocated. A slot coming back in starts from silence.
+///
+/// ⚠ Not a [`Cascade`]: that is identical stages built on the heap; this is any mix of shapes,
+/// each slot switchable. `Wavelyne Channel Strip`'s filters, bands and keys run on it, and so
+/// does the console drive's flat colour (`devices::console`).
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct SectionBank<const N: usize> {
+    svf: [[Svf; N]; crate::device::CHANNELS],
+    design: [[Option<Coefficients>; N]; crate::device::CHANNELS],
+}
+
+impl<const N: usize> Default for SectionBank<N> {
+    fn default() -> Self {
+        Self {
+            svf: [[Svf::default(); N]; crate::device::CHANNELS],
+            design: [[None; N]; crate::device::CHANNELS],
+        }
+    }
+}
+
+impl<const N: usize> SectionBank<N> {
+    /// `channel`'s slots designed as `designs` (`None` out of the path).
+    pub(crate) fn set(&mut self, channel: usize, designs: [Option<Coefficients>; N]) {
+        for (slot, design) in designs.iter().enumerate() {
+            if let Some(c) = design {
+                if self.design[channel][slot].is_none() {
+                    self.svf[channel][slot].reset();
+                }
+                self.svf[channel][slot].set_coefficients(*c);
+            }
+        }
+        self.design[channel] = designs;
+    }
+
+    /// Whether any slot of either channel is in the path.
+    pub(crate) fn active(&self) -> bool {
+        self.design.iter().flatten().any(Option::is_some)
+    }
+
+    /// One sample of `channel` through its slots that are in.
+    #[inline]
+    pub(crate) fn process(&mut self, channel: usize, x: f64) -> f64 {
+        let mut y = x;
+        for (svf, design) in self.svf[channel].iter_mut().zip(&self.design[channel]) {
+            if design.is_some() {
+                y = svf.process(y);
+            }
+        }
+        y
+    }
+
+    /// `channel`'s response at `freq_hz`, dB.
+    pub(crate) fn db_at(&self, channel: usize, freq_hz: f64, sample_rate: f64) -> f64 {
+        self.design[channel]
+            .iter()
+            .flatten()
+            .map(|c| c.magnitude_db_at(freq_hz, sample_rate))
+            .sum()
+    }
+
+    /// Every slot's state emptied; the designs kept.
+    pub(crate) fn reset(&mut self) {
+        for svf in self.svf.iter_mut().flatten() {
+            svf.reset();
+        }
+    }
 }
 
 /// ⛔ **A cascade of identical stages** — how a cut reaches 96 dB/oct.
@@ -636,6 +868,19 @@ pub fn butterworth_q(index: usize, sections: usize) -> f64 {
     let k = index as f64;
     let theta = core::f64::consts::PI * (2.0f64.mul_add(k, 1.0)) / (2.0 * order);
     1.0 / (2.0 * theta.cos())
+}
+
+/// ⛔⛔ **A one-pole's coefficient for a time constant of `seconds` at `sample_rate`** — the one
+/// copy (review of M12–M14, slice 11): [`OnePole::set_time`], every follower, glide and decay
+/// in the crate solve their time constants here rather than writing it out again. ⚠ Zero (or
+/// less) is an instant one, `0.0`, never a division by zero.
+#[must_use]
+pub fn time_coefficient(seconds: f64, sample_rate: f64) -> f64 {
+    if seconds <= 0.0 {
+        0.0
+    } else {
+        (-1.0 / (seconds * sample_rate)).exp()
+    }
 }
 
 /// ⛔ **A Linkwitz-Riley crossover** — two identical Butterworth sections, so the
@@ -791,13 +1036,102 @@ impl Dispersion {
     pub fn process(&mut self, input: f64) -> f64 {
         let a = self.coefficient;
         let mut signal = input;
+        // ⚠ A multiply and an add, not `mul_add` (a C-runtime call on baseline x86-64; see
+        // [`Svf::process`]).
         for section in &mut self.state {
-            let out = a.mul_add(section[1] - signal, section[0]);
+            let out = a * (section[1] - signal) + section[0];
             section[0] = signal;
             section[1] = out;
             signal = out;
         }
         signal
+    }
+
+    /// ⛔⛔ **A block through every section, in place — [`Self::process`] a sample at a time, to
+    /// the bit** (TASK-655).
+    ///
+    /// ▶ Each section is a one-pole recurrence: its output waits on its last output, the adder's
+    /// and the multiplier's latency a sample, and a sample through the chain is a hundred and
+    /// twenty of them back to back. ⚠ So the block goes through [`DISPERSION_GROUP`] sections at
+    /// a time, held in registers, as a wavefront: at step `n` section `j` of the group takes
+    /// sample `n − j`, the one its feeder made the step before, so every section of the group
+    /// moves at once and none waits on another (`run_group`). Then the next group, over the
+    /// block the last one left. Each section still takes its samples in order with the same
+    /// arithmetic, so every bit is [`Self::process`]'s
+    /// (`a_dispersion_block_is_the_samples_to_the_bit`); a spring's chain runs in under half the
+    /// time it did a sample at a time.
+    pub fn process_block(&mut self, signal: &mut [f64]) {
+        let a = self.coefficient;
+        let mut groups = self.state.chunks_exact_mut(DISPERSION_GROUP);
+        for group in &mut groups {
+            run_group(a, group, signal);
+        }
+        // ⚠ What is left over (none in a spring's 120), a section at a time over the block.
+        for section in groups.into_remainder() {
+            for sample in signal.iter_mut() {
+                let out = a * (section[1] - *sample) + section[0];
+                section[0] = *sample;
+                section[1] = out;
+                *sample = out;
+            }
+        }
+    }
+}
+
+/// How many of a [`Dispersion`]'s sections run together in [`Dispersion::process_block`]: as
+/// many as keep the adder and the multiplier busy while each waits on its own last output, few
+/// enough to stay in registers (measured, TASK-655: 4 was slower than 2, and 12 no faster than 8).
+const DISPERSION_GROUP: usize = 8;
+
+/// ⛔ **[`DISPERSION_GROUP`] sections over `signal`, in place, as a wavefront** — see
+/// [`Dispersion::process_block`].
+///
+/// ⚠ At step `n` section `j` takes sample `n − j`: section 0 from `signal`, every other from
+/// its feeder's output the step before (its `y` before this step's update), and the last writes
+/// sample `n − (G − 1)` back, which section 0 has already read. In the middle every section is
+/// busy and the step has no branch; at the ends of the block, where some are not yet started or
+/// already done, each section is run from the last to the first so it reads its feeder's
+/// output before the feeder moves on.
+fn run_group(a: f64, group: &mut [[f64; 2]], signal: &mut [f64]) {
+    const G: usize = DISPERSION_GROUP;
+    let mut previous = [0.0_f64; G];
+    let mut y = [0.0_f64; G];
+    for (j, section) in group.iter().enumerate().take(G) {
+        previous[j] = section[0];
+        y[j] = section[1];
+    }
+    let frames = signal.len();
+    for n in 0..frames + G - 1 {
+        if n >= G - 1 && n < frames {
+            let input = signal[n];
+            let mut next = [0.0_f64; G];
+            next[0] = a * (y[0] - input) + previous[0];
+            for j in 1..G {
+                next[j] = a * (y[j] - y[j - 1]) + previous[j];
+            }
+            for j in (1..G).rev() {
+                previous[j] = y[j - 1];
+            }
+            previous[0] = input;
+            y = next;
+            signal[n - (G - 1)] = y[G - 1];
+        } else {
+            for j in (0..G).rev() {
+                if j > n || n - j >= frames {
+                    continue;
+                }
+                let input = if j == 0 { signal[n] } else { y[j - 1] };
+                let out = a * (y[j] - input) + previous[j];
+                previous[j] = input;
+                y[j] = out;
+                if j == G - 1 {
+                    signal[n - j] = out;
+                }
+            }
+        }
+    }
+    for (j, section) in group.iter_mut().enumerate().take(G) {
+        *section = [previous[j], y[j]];
     }
 }
 
@@ -873,9 +1207,8 @@ pub struct HilbertSection {
 impl HilbertSection {
     /// One sample through.
     fn process(&mut self, input: f64) -> f64 {
-        let out = self
-            .coefficient
-            .mul_add(input + self.output[1], -self.input[1]);
+        // ⚠ A multiply and an add, not `mul_add` — see [`Svf::process`].
+        let out = self.coefficient * (input + self.output[1]) - self.input[1];
         self.input[1] = self.input[0];
         self.input[0] = input;
         self.output[1] = self.output[0];
@@ -1005,11 +1338,7 @@ impl OnePole {
     /// Move the time constant. ⚠ Zero seconds is an instant follower, not a
     /// division by zero.
     pub fn set_time(&mut self, seconds: f64, sample_rate: f64) {
-        self.a = if seconds <= 0.0 {
-            0.0
-        } else {
-            (-1.0 / (seconds * sample_rate)).exp()
-        };
+        self.a = time_coefficient(seconds, sample_rate);
     }
 
     /// Empty it.
@@ -1032,7 +1361,8 @@ impl OnePole {
     /// One sample through.
     pub fn process(&mut self, input: f64) -> f64 {
         // ⛔ Flushed — see [`flush_denormal`].
-        self.z = flush_denormal(self.a.mul_add(self.z - input, input));
+        // ⚠ A multiply and an add, not `mul_add` — see [`Svf::process`].
+        self.z = flush_denormal(self.a * (self.z - input) + input);
         self.z
     }
 }
@@ -1083,10 +1413,119 @@ impl DcBlocker {
     pub fn process(&mut self, input: f64) -> f64 {
         // ⛔ Flushed — see [`flush_denormal`]. The pole sits a few hertz from
         // one, so this is the slowest-decaying state in the crate.
-        let output = flush_denormal(self.r.mul_add(self.y1, input - self.x1));
+        // ⚠ A multiply and an add, not `mul_add` — see [`Svf::process`].
+        let output = flush_denormal(self.r * self.y1 + (input - self.x1));
         self.x1 = input;
         self.y1 = output;
         output
+    }
+}
+
+/// ⛔ **A shelf or a bell whose GAIN moves every sample** — TASK-625 and TASK-626: `Wavelyne
+/// Multiband`'s adaptive phase (a cascade of shelves, one at each crossover) and its floating
+/// bands, and `Wavelyne De-Esser`'s reductions, each a gain that a detector moves sample by
+/// sample.
+///
+/// ▶ A whole design is a `tan` and a `powf`; these take a design made ONCE at 0 dB (so `g` holds
+/// the prewarped frequency and `k` the damping) and move only what the gain moves — a square
+/// root and a few multiplies, the [`Coefficients::normalised_band_pass`] trick for three more
+/// shapes. ⚠ `amplitude` is [`Band::coefficients`]' `a`: the square root of the linear gain.
+/// ⛔ At an amplitude of exactly 1 each is the identity, to the bit: `m0` is 1 and the other two
+/// mixes are 0.
+impl Coefficients {
+    /// The low shelf this was designed as (at 0 dB), at `amplitude`.
+    #[must_use]
+    pub fn low_shelf_moved(self, amplitude: f64) -> Self {
+        let a = amplitude.max(1e-9);
+        Self {
+            g: self.g / a.sqrt(),
+            k: self.k,
+            m0: 1.0,
+            m1: self.k * (a - 1.0),
+            m2: a.mul_add(a, -1.0),
+        }
+    }
+
+    /// The high shelf this was designed as (at 0 dB), at `amplitude`.
+    #[must_use]
+    pub fn high_shelf_moved(self, amplitude: f64) -> Self {
+        let a = amplitude.max(1e-9);
+        Self {
+            g: self.g * a.sqrt(),
+            k: self.k,
+            m0: a * a,
+            m1: self.k * (1.0 - a) * a,
+            m2: a.mul_add(-a, 1.0),
+        }
+    }
+
+    /// The bell this was designed as (at 0 dB), at `amplitude`.
+    #[must_use]
+    pub fn bell_moved(self, amplitude: f64) -> Self {
+        let a = amplitude.max(1e-9);
+        let k = self.k / a;
+        Self {
+            g: self.g,
+            k,
+            m0: 1.0,
+            m1: k * a.mul_add(a, -1.0),
+            m2: 0.0,
+        }
+    }
+}
+
+#[cfg(test)]
+mod moved_tests {
+    use super::*;
+
+    #[test]
+    fn a_moved_shelf_or_bell_is_the_one_designed_at_that_gain() {
+        // ⛔ The moved forms against a whole design at the same gain, and the identity at 0 dB.
+        let rate = 48_000.0;
+        for gain_db in [-24.0, -6.0, 0.0, 3.0, 12.0] {
+            let a = 10.0_f64.powf(gain_db / 40.0);
+            for (moved, designed) in [
+                (
+                    Band::low_shelf(300.0, 0.7, 0.0)
+                        .coefficients(rate)
+                        .low_shelf_moved(a),
+                    Band::low_shelf(300.0, 0.7, gain_db).coefficients(rate),
+                ),
+                (
+                    Band::high_shelf(5_000.0, 0.9, 0.0)
+                        .coefficients(rate)
+                        .high_shelf_moved(a),
+                    Band::high_shelf(5_000.0, 0.9, gain_db).coefficients(rate),
+                ),
+                (
+                    Band::bell(1_200.0, 2.0, 0.0)
+                        .coefficients(rate)
+                        .bell_moved(a),
+                    Band::bell(1_200.0, 2.0, gain_db).coefficients(rate),
+                ),
+            ] {
+                for probe in [40.0, 300.0, 1_200.0, 5_000.0, 16_000.0] {
+                    let (m, d) = (
+                        moved.magnitude_db_at(probe, rate),
+                        designed.magnitude_db_at(probe, rate),
+                    );
+                    assert!(
+                        (m - d).abs() < 1e-9,
+                        "{gain_db} dB at {probe} Hz: {m} against {d}"
+                    );
+                }
+            }
+        }
+        // ⚠ At 0 dB the sample comes back to the bit.
+        let mut svf = Svf::default();
+        svf.set_coefficients(
+            Band::low_shelf(300.0, 0.7, 0.0)
+                .coefficients(rate)
+                .low_shelf_moved(1.0),
+        );
+        for x in [0.1, -0.73, 0.333_333_3, 1.0e-7] {
+            assert_eq!(svf.process(x).to_bits(), x.to_bits());
+        }
     }
 }
 
@@ -1095,6 +1534,126 @@ mod tests {
     use super::*;
 
     const RATE: f64 = 48_000.0;
+
+    /// ⛔ TASK-655: **a dispersion chain run a block at a time is the chain run a sample at a
+    /// time, to the bit** — one section, a few, a group and one over, two groups and one over,
+    /// and a spring's hundred and twenty, in blocks shorter and longer than a group and than the
+    /// chain, a block of one among them.
+    #[test]
+    fn a_dispersion_block_is_the_samples_to_the_bit() {
+        for sections in [1, 3, 8, 9, 17, 120] {
+            let mut by_sample = Dispersion::new(sections, 0.62);
+            let mut by_block = Dispersion::new(sections, 0.62);
+            let mut noise = crate::rng::stream(9, "test/filter/dispersion");
+            let input: Vec<f64> = (0..5_000).map(|_| noise.bipolar()).collect();
+            let want: Vec<f64> = input.iter().map(|x| by_sample.process(*x)).collect();
+            let mut got = input.clone();
+            let mut at = 0;
+            for size in [1, 2, 7, 8, 64, 129, 500].iter().cycle() {
+                if at >= got.len() {
+                    break;
+                }
+                let end = (at + size).min(got.len());
+                by_block.process_block(&mut got[at..end]);
+                at = end;
+            }
+            for (n, (g, w)) in got.iter().zip(&want).enumerate() {
+                assert_eq!(g.to_bits(), w.to_bits(), "{sections} sections, frame {n}");
+            }
+        }
+    }
+
+    /// ⛔ TASK-655: **the filter core without `mul_add` is the fused one within rounding** — the
+    /// fused form written out here, every shape at a gentle and a ringing Q, a noise through both,
+    /// apart by no more than rounding's share of the signal, and the taps the same.
+    #[test]
+    fn the_filter_core_is_its_fused_self_within_rounding() {
+        let fused = |coefficients: Coefficients, state: &mut (f64, f64), input: f64| -> f64 {
+            let Coefficients { g, k, m0, m1, m2 } = coefficients;
+            let a1 = 1.0 / g.mul_add(g + k, 1.0);
+            let a2 = g * a1;
+            let a3 = g * a2;
+            let v3 = input - state.1;
+            let v1 = a1.mul_add(state.0, a2 * v3);
+            let v2 = a3.mul_add(v3, a2.mul_add(state.0, state.1));
+            state.0 = flush_denormal(2.0f64.mul_add(v1, -state.0));
+            state.1 = flush_denormal(2.0f64.mul_add(v2, -state.1));
+            m2.mul_add(v2, m0.mul_add(input, m1 * v1))
+        };
+        let mut worst = 0.0_f64;
+        for shape in [
+            Shape::LowPass,
+            Shape::HighPass,
+            Shape::BandPass,
+            Shape::Notch,
+            Shape::AllPass,
+            Shape::Bell,
+            Shape::LowShelf,
+            Shape::HighShelf,
+        ] {
+            for (freq_hz, q) in [(40.0, 0.7), (1_000.0, 12.0), (15_000.0, 2.0)] {
+                let band = Band {
+                    shape,
+                    freq_hz,
+                    q,
+                    gain_db: 9.0,
+                };
+                let mut svf = Svf::new(band, RATE);
+                let mut state = (0.0, 0.0);
+                let mut noise = crate::rng::stream(7, "test/filter/plain");
+                for _ in 0..20_000 {
+                    let x = noise.bipolar();
+                    let plain = svf.process(x);
+                    let reference = fused(band.coefficients(RATE), &mut state, x);
+                    worst = worst.max((plain - reference).abs());
+                }
+            }
+        }
+        assert!(worst < 1e-9, "the plain core moved by {worst:e}");
+    }
+
+    /// ⛔ **A section run with its gains solved elsewhere is the section, to the bit**
+    /// ([`Svf::process_solved`], the budget, 2026-11-15): every shape, a low and a high
+    /// frequency, a tame and a sharp Q, the design moving every sample as `Wavelyne Filter`
+    /// moves it.
+    #[test]
+    fn a_solved_section_is_the_section_to_the_bit() {
+        for shape in [
+            Shape::LowPass,
+            Shape::HighPass,
+            Shape::BandPass,
+            Shape::Notch,
+            Shape::AllPass,
+            Shape::Bell,
+            Shape::LowShelf,
+            Shape::HighShelf,
+        ] {
+            for (freq_hz, q) in [(40.0, 0.7), (1_000.0, 12.0), (15_000.0, 2.0)] {
+                let mut own = Svf::default();
+                let mut solved = Svf::default();
+                let mut noise = crate::rng::stream(11, "test/filter/solved");
+                for at in 0..20_000_u32 {
+                    let band = Band {
+                        shape,
+                        freq_hz: freq_hz * (1.0 + 0.5 * f64::from(at % 97) / 97.0),
+                        q,
+                        gain_db: 9.0,
+                    };
+                    let coefficients = band.coefficients(RATE);
+                    own.set_coefficients(coefficients);
+                    solved.set_coefficients(coefficients);
+                    let x = noise.bipolar();
+                    let a = own.process(x);
+                    let b = solved.process_solved(x, coefficients.gains());
+                    assert_eq!(
+                        a.to_bits(),
+                        b.to_bits(),
+                        "{shape:?} at {freq_hz} Hz, Q {q}, sample {at}"
+                    );
+                }
+            }
+        }
+    }
 
     /// The measured magnitude of a filter at one frequency, by Goertzel over a
     /// settled sine. ⚠ The first half is discarded so the answer is the steady
@@ -1119,6 +1678,43 @@ mod tests {
         }
         let magnitude = real.hypot(imag) / energy.max(1e-30);
         20.0 * magnitude.log10()
+    }
+
+    #[test]
+    fn a_held_svf_is_the_svf_to_rounding() {
+        // ⛔ TASK-636: `HeldSvf` is `Svf` with its reciprocal held and its arithmetic plain —
+        // the same filter, every mode and tap, to a few units in the last place.
+        let mut seed = 0x2545_f491_u32;
+        let mut noise = move || {
+            seed ^= seed << 13;
+            seed ^= seed >> 17;
+            seed ^= seed << 5;
+            f64::from(seed) / f64::from(u32::MAX) - 0.5
+        };
+        let input: Vec<f64> = (0..48_000).map(|_| noise()).collect();
+        for band in [
+            Band::low_pass(40.0, 0.54),
+            Band::high_pass(9_000.0, 1.31),
+            Band::low_pass(16_000.0, core::f64::consts::FRAC_1_SQRT_2),
+            Band::bell(1_000.0, 4.0, 9.0),
+            Band::low_shelf(120.0, 0.7, -6.0),
+        ] {
+            let mut plain = Svf::new(band, RATE);
+            let mut held = HeldSvf::default();
+            held.set(band, RATE);
+            let mut taps = Svf::new(band, RATE);
+            let mut held_taps = HeldSvf::default();
+            held_taps.set(band, RATE);
+            let mut worst = 0.0_f64;
+            for x in &input {
+                worst = worst.max((plain.process(*x) - held.process(*x)).abs());
+                let (a, b) = (taps.process_taps(*x), held_taps.process_taps(*x));
+                for (p, q) in [(a.low, b.low), (a.band, b.band), (a.high, b.high)] {
+                    worst = worst.max((p - q).abs());
+                }
+            }
+            assert!(worst < 1e-12, "{band:?}: {worst:e} apart");
+        }
     }
 
     #[test]

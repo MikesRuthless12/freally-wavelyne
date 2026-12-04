@@ -2127,6 +2127,9 @@ impl Session {
         // stranger's project for nothing (RF-2b follow-up).
         let repairs = opened.repairs;
         self.project = opened.project.into_shared();
+        // ⛔⛔ A peer on an older build sent its lanes at the ranges it had — read across like a
+        // file (`crate::widened`).
+        let _ = crate::widened::read_across(&mut self.project);
         // ⛔⛔ **A PEER'S UNKNOWN KEYS ARE DROPPED, NOT KEPT** — TASK-106B, found
         // by review. Keeping them would write a stranger's unrecognised JSON into
         // this producer's `.wavelyne` on the next save and re-send it to everybody
@@ -2530,6 +2533,10 @@ impl Session {
         read_only: bool,
     ) {
         self.project = opened.project;
+        // ⛔⛔ **AN OLD FILE'S LANES ON A WIDENED CONTROL, READ ACROSS** — the owner's answer of
+        // 2026-11-14 (`crate::widened`), before anything reads the project. ⚠ Left clean: it is
+        // what the file always meant, and it reads the same way next time if it is not saved.
+        let _ = crate::widened::read_across(&mut self.project);
         self.unknown_keys = opened.unknown_keys;
         // ⛔ CRPA20: every chunk besides the manifest, carried to the next save.
         self.chunks = opened.chunks;
@@ -2716,6 +2723,9 @@ impl Session {
             return false;
         };
         self.project = recovery.recovered;
+        // ⛔⛔ A journal an older build wrote holds a snapshot at the ranges it had — read across
+        // like a file (`crate::widened`). ⚠ One this build wrote is already at its version.
+        let _ = crate::widened::read_across(&mut self.project);
         // ⚠ An orphan's journal carries the author of the session that crashed.
         self.project.reauthor(self.author);
         self.history = History::from_log(self.project.log().operations());

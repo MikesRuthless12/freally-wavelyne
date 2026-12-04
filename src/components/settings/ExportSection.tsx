@@ -26,6 +26,7 @@ import { useTranslation } from 'react-i18next';
 import { callBackendResult } from '../../lib/backend';
 import { useExportOptions, refreshExportOptions } from '../../state/exporting';
 import { usePreferences } from '../../state/preferences';
+import { usePreferenceDraft, useRestoreDefaults } from '../../state/settingsDraft';
 import { NumberField } from '../controls/NumberField';
 import { Selector } from '../controls/Selector';
 import { Toggle } from '../controls/Toggle';
@@ -37,8 +38,10 @@ const TAIL_MAX = 30;
 export function ExportSection() {
   const { t } = useTranslation();
   const options = useExportOptions((store) => store.options);
-  const settings = usePreferences((state) => state.export);
-  const update = usePreferences((state) => state.update);
+  // ⛔ Staged, written by Apply or OK (the owner, 2026-11-17).
+  const [settings, setSettings] = usePreferenceDraft('export', 'export');
+  const live = usePreferences((state) => state.export);
+  useRestoreDefaults('export', ['export']);
 
   // ⛔ **Asked for once.** The lists are compiled in and cannot change while
   // the application runs.
@@ -47,7 +50,7 @@ export function ExportSection() {
   }, []);
 
   const set = (patch: Partial<typeof settings>) => {
-    update({ export: { ...settings, ...patch } });
+    setSettings({ ...settings, ...patch });
   };
 
   /** Why the last folder chosen was refused (not on this computer), or `null`. */
@@ -65,8 +68,11 @@ export function ExportSection() {
     }
     if (typeof value !== 'string') return;
     setRefused(null);
-    // ⚠ The latest settings, not this render's: the picker was open meanwhile.
-    update({ export: { ...usePreferences.getState().export, folder: value } });
+    // ⚠ Rust has stored it. The saved preferences take it as they are (the latest, not this
+    // render's: the picker was open meanwhile), and a change staged in this panel takes it too,
+    // so Apply never sends the old folder back.
+    usePreferences.setState({ export: { ...usePreferences.getState().export, folder: value } });
+    if (settings !== live) setSettings({ ...settings, folder: value });
   };
 
   const chosen = options.formats.find((row) => row.token === settings.format);

@@ -50,22 +50,32 @@ import {
   setPan,
   setStripFx,
 } from '../../state/mixer';
+import { useMasterEffectsOff } from '../../state/masterEffects';
 import { useMeterReduction } from '../../state/meters';
+import { useMixerView } from '../../state/mixerView';
 import { usePreferences } from '../../state/preferences';
 import { useArrangement, useMixer } from '../../state/seam';
 import { setArmed } from '../../state/transport';
 import { Fader } from '../controls/Fader';
 import { Knob } from '../controls/Knob';
+import { VuMeter } from '../controls/VuMeter';
 import { REDUCTION_REACH_DB } from '../devices/liveReadings';
 
+import { HeadphonesKey } from './HeadphonesKey';
+import { MasterEffectsKey } from './MasterEffectsKey';
 import { MeterBar } from './MeterBar';
 // ⛔ CRB6: the pan's typed editor reads `50` as R50 — see `pan.ts`.
 import { formatGain, formatPan, PAN_TYPED } from './pan';
 import {
   COMPRESSOR_FX,
+  COMPRESSOR_SOURCES,
+  HEAT_CHARACTERS,
   MASTER_FX,
   STRIP_FX,
   compressorIsOn,
+  TAME_FX,
+  compressorSourceAt,
+  heatCharacterAt,
   reductionLit,
   type StripFxKnob,
 } from './stripFx';
@@ -95,7 +105,18 @@ export function ChannelStripView({
   // ⛔ Folded away unless the rack's Knobs key asked for the grid (owner,
   // 2026-10-10). See `Preferences.mixerKnobs`.
   const knobsShown = usePreferences((state) => state.mixerKnobs);
+  // ⛔ TASK-865: what the rack's Meters switch asks every strip to show.
+  const meterStyle = usePreferences((state) => state.mixerMeters);
+  const vuReferenceDb = usePreferences((state) => state.vuReferenceDb);
+  // ⛔⛔ TASK-866: **the simple view** (the owner, 2026-11-14: *"just faders and
+  // regular meters"*). The strip is its name, pan, fader, plain level meter and
+  // its solo, mute and arm keys; everything else below is the full view's. ⚠ One
+  // boolean off the project, so a strip re-renders when the view changes and
+  // not when anything else in the project does.
+  const simple = useMixerView() === 'simple';
   const isMaster = strip.kind === 'master';
+  // ⛔ TASK-869: whether the project holds the master's effects off.
+  const effectsOff = useMasterEffectsOff();
   const track = strip.trackId;
   const selected = useMixer((state) => state.selected) === track && track !== null;
   const [renaming, setRenaming] = useState(false);
@@ -172,6 +193,9 @@ export function ChannelStripView({
     <section
       className="wavelyne-strip"
       data-kind={strip.kind}
+      // ⛔ TASK-869: the master while its effects are held off, so its Granular
+      // knob can be drawn at rest. The knob keeps its value and still turns.
+      data-effects={isMaster && effectsOff ? 'off' : undefined}
       // ⛔ Dimmed by the engine's answer, not by `mute`. See the module comment.
       data-audible={strip.audible}
       // ⛔ **Selected** — owner's requirement, TASK-045C. The same selection the
@@ -180,6 +204,9 @@ export function ChannelStripView({
       data-selected={selected}
       aria-label={strip.name}
       data-testid={`strip-${strip.id}`}
+      // ⚠ TASK-866: which strip this is, for the rack to hold its place by
+      // when the views' two widths change under a scrolled row.
+      data-strip={strip.id}
       // ⛔ **Reordering is a POINTER drag, not an HTML5 one** — TASK-045D,
       // reopened at Phase Gate 4. `draggable` + `onDragStart` was wired, tested
       // and completely dead in the shipped app, because WebView2 hands the
@@ -245,7 +272,7 @@ export function ChannelStripView({
             {strip.name}
           </header>
           {/* ⛔ TASK-393A: the lock, beside the name it locks. */}
-          {lockable && track !== null && (
+          {lockable && track !== null && !simple && (
             <LockToggle
               track={track}
               name={strip.name}
@@ -254,6 +281,33 @@ export function ChannelStripView({
             />
           )}
         </div>
+      )}
+
+      {/* ⛔⛔ TASK-868: **the master's Headphones key** — the owner's *"on master
+          - headphones toggle for picking your headphones that you own"*. What
+          is HEARD is corrected for the chosen model; the mix is not, so no
+          export carries it. In both views: a correction that is on must never
+          be out of sight. */}
+      {isMaster && <HeadphonesKey />}
+
+      {/* ⛔⛔ TASK-869: **the master's effects key** — the owner's *"all effects
+          on off for master"*. Lit, the master's chain and its Granular play;
+          pressed, every one is held off at once, and no device's own switch is
+          written. In both views: held off is the mix, so it is never out of
+          sight. */}
+      {isMaster && <MasterEffectsKey />}
+
+      {/* ⛔⛔ TASK-865: **the VU meter, over the strip** — a console's meter
+          bridge (the owner, 2026-11-15: *"they need to look "Ultra-realistic""*).
+          A real needle on the standard's ballistics, on every strip and the
+          master, while the rack's Meters switch asks for it. */}
+      {meterStyle !== 'peak' && !simple && (
+        <VuMeter
+          label={strip.name}
+          slot={strip.meter}
+          referenceDb={vuReferenceDb}
+          testId={`strip-vu-${strip.id}`}
+        />
       )}
 
       {/* ⛔⛔ Freally Flipcopy's channel strip, in Wavelyne's mixer (owner,
@@ -267,7 +321,7 @@ export function ChannelStripView({
           no strip draws it while the rack's Knobs key is off: folded, the
           effects still sound and still follow their automation; only the
           knobs are put away. */}
-      {knobsShown && strip.fx !== undefined && (isMaster || track !== null) && (
+      {knobsShown && !simple && strip.fx !== undefined && (isMaster || track !== null) && (
         <div className="wavelyne-strip-fx" data-testid={`strip-fx-${strip.id}`}>
           {(isMaster ? MASTER_FX : STRIP_FX).map((knob) =>
             fxKnob(knob, t(`mixer.knob.${knob.label}`), knob.min < 0 ? 0 : undefined),
@@ -275,11 +329,35 @@ export function ChannelStripView({
         </div>
       )}
 
+      {/* ⛔⛔ TASK-864: **what the strip's Heat is made of** — the owner's
+          *"tape, tube, soft, clip for built-in"*. The Heat knob above drives
+          the engine picked here: the strip's own drive, or a device's. Folded
+          with the grid by the Knobs key; the master has no Heat, so none. */}
+      {knobsShown && !simple && strip.fx !== undefined && !isMaster && track !== null && (
+        <label className="wavelyne-strip-input">
+          <span className="wavelyne-strip-input-label">{t('mixer.heatCharacter')}</span>
+          <select
+            value={String(heatCharacterAt(strip.fx.heatCharacter))}
+            aria-label={t('mixer.heatCharacterFor', { channel: strip.name })}
+            data-testid={`strip-heatCharacter-${strip.id}`}
+            onChange={(event) => {
+              void setStripFx(track, 'heatCharacter', Number(event.target.value));
+            }}
+          >
+            {HEAT_CHARACTERS.map((name, index) => (
+              <option key={name} value={String(index)}>
+                {t(`mixer.character.${name}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+
       {/* ⛔⛔ TASK-423: **Handscore's strip compressor** — its switch, its
           gain-reduction light, then threshold, ratio, attack, release and
           makeup. Off by default; folded with the grid by the Knobs key. The
           master has none, as Handscore's had none. */}
-      {knobsShown && strip.fx !== undefined && !isMaster && track !== null && (
+      {knobsShown && !simple && strip.fx !== undefined && !isMaster && track !== null && (
         <div className="wavelyne-strip-comp" data-testid={`strip-comp-${strip.id}`}>
           <div className="wavelyne-strip-comp-head">
             <HardToggle
@@ -305,9 +383,43 @@ export function ChannelStripView({
               testId={`strip-gr-${strip.id}`}
             />
           </div>
+          {/* ⛔⛔ TASK-867: **what it is compressing** — the owner's *"comp has
+              general, vocal, guitar, bass, synthesizer, drums"*. The one
+              compressor, listening and moving the way that source needs:
+              General is the compressor it always was. */}
+          <label className="wavelyne-strip-input">
+            <span className="wavelyne-strip-input-label">{t('mixer.comp.source')}</span>
+            <select
+              value={String(compressorSourceAt(strip.fx.compressorSource))}
+              aria-label={t('mixer.comp.sourceFor', { channel: strip.name })}
+              data-testid={`strip-compressorSource-${strip.id}`}
+              onChange={(event) => {
+                void setStripFx(track, 'compressorSource', Number(event.target.value));
+              }}
+            >
+              {COMPRESSOR_SOURCES.map((name, index) => (
+                <option key={name} value={String(index)}>
+                  {t(`mixer.compSource.${name}`)}
+                </option>
+              ))}
+            </select>
+          </label>
           <div className="wavelyne-strip-fx">
             {COMPRESSOR_FX.map((knob) => fxKnob(knob, t(`mixer.comp.${knob.label}`)))}
           </div>
+        </div>
+      )}
+
+      {/* ⛔⛔ TASK-867: **Tame** — the owner's *"tame - resonator for harsh
+          frequencies"*: `Wavelyne Resonance`'s own engine, last on the strip.
+          A row of its own, because the compressor's switch does not govern it.
+          Folded with the grid by the Knobs key; the master has none. */}
+      {knobsShown && !simple && strip.fx !== undefined && !isMaster && track !== null && (
+        <div
+          className="wavelyne-strip-fx wavelyne-strip-tame"
+          data-testid={`strip-tame-row-${strip.id}`}
+        >
+          {fxKnob(TAME_FX, t('mixer.knob.tame'))}
         </div>
       )}
 
@@ -342,7 +454,11 @@ export function ChannelStripView({
           }}
           testId={`strip-fader-${strip.id}`}
         />
-        <MeterBar label={strip.name} slot={strip.meter} testId={`strip-meter-${strip.id}`} />
+        {/* ⚠ The peak ladder, unless the rack shows the VU needles alone. ⛔ And
+            always in the simple view, whose plain meter it is (TASK-866). */}
+        {(simple || meterStyle !== 'vu') && (
+          <MeterBar label={strip.name} slot={strip.meter} testId={`strip-meter-${strip.id}`} />
+        )}
       </div>
 
       {/* ⚠ The master has no mute and no solo. Muting the master is what the
@@ -397,19 +513,23 @@ export function ChannelStripView({
           >
             R
           </HardToggle>
-          <HardToggle
-            data-role="monitor"
-            on={strip.monitor}
-            label={t('mixer.monitor', { channel: strip.name })}
-            title={t('mixer.monitor', { channel: strip.name })}
-            data-hint={t('hints.monitor')}
-            data-testid={`strip-monitor-${strip.id}`}
-            onClick={() => {
-              void setMonitor(track, !strip.monitor);
-            }}
-          >
-            I
-          </HardToggle>
+          {/* ⚠ TASK-866: the simple view keeps solo, mute and arm; hearing the
+              input is patched and switched in the full view, beside its input. */}
+          {!simple && (
+            <HardToggle
+              data-role="monitor"
+              on={strip.monitor}
+              label={t('mixer.monitor', { channel: strip.name })}
+              title={t('mixer.monitor', { channel: strip.name })}
+              data-hint={t('hints.monitor')}
+              data-testid={`strip-monitor-${strip.id}`}
+              onClick={() => {
+                void setMonitor(track, !strip.monitor);
+              }}
+            >
+              I
+            </HardToggle>
+          )}
         </div>
       )}
 
@@ -417,7 +537,7 @@ export function ChannelStripView({
           draws as "MIDI From". ⚠ Additive: the track still plays its own
           clips, so a producer layering an arpeggio over a written part gets
           both. */}
-      {!isMaster && track !== null && sources.length > 0 && (
+      {!isMaster && track !== null && !simple && sources.length > 0 && (
         <TrackSourcePicker
           className="wavelyne-strip-input"
           label={t('mixer.notesFrom')}
@@ -433,7 +553,7 @@ export function ChannelStripView({
       {/* ⚠ **The master has no input.** Everything reaches it through the
           rack; patching a device input straight to it would bypass every strip
           and every fader above it. */}
-      {!isMaster && track !== null && (
+      {!isMaster && track !== null && !simple && (
         <label className="wavelyne-strip-input">
           <span className="wavelyne-strip-input-label">{t('mixer.input')}</span>
           <select

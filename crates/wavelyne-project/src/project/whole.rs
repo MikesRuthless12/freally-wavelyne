@@ -339,6 +339,11 @@ impl Project {
                     clamped |= clamp_in_place(&mut stamp.amount, 0.0, 1.0, 0.0);
                     clamped |= clamp_in_place(&mut stamp.offset, 0.0, 1.0, 0.0);
                     clamped |= clamp_in_place(&mut stamp.variance, 0.0, 1.0, 0.0);
+                    // ⚠ A reach that is no range inside the travel is the whole travel.
+                    if stamp.reach.is_some() && stamp.reach() == (0.0, 1.0) {
+                        clamped |= stamp.reach != Some((0.0, 1.0));
+                        stamp.reach = None;
+                    }
                 }
                 if clamped {
                     said.note(format!(

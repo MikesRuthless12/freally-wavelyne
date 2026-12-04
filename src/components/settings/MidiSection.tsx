@@ -38,9 +38,11 @@ import {
   MAX_TRANSPOSE,
   playMidiAs,
   refreshMidiPorts,
+  stagePads,
   useMidi,
   watchMidi,
 } from '../../state/midi';
+import { stageSetting, useDraft, useRestoreDefaults } from '../../state/settingsDraft';
 import { NumberField } from '../controls/NumberField';
 import { Selector } from '../controls/Selector';
 import { Toggle } from '../controls/Toggle';
@@ -119,13 +121,31 @@ function useActivity(notes: number): boolean {
   return lit;
 }
 
+/** The keyboard to listen to, staged: Apply opens it. */
+function choose(name: string | null, live: string | null): void {
+  stageSetting('midi', 'midi.input', name, { live, commit: () => chooseMidiInput(name) });
+}
+
+/** How the keyboard plays, staged: Apply sends it whole. */
+function stagePlaying(next: MidiPlaying, live: MidiPlaying): void {
+  stageSetting('midi', 'midi.playing', next, { live, commit: () => playMidiAs(next) });
+}
+
 export function MidiSection() {
   const { t } = useTranslation();
   const ports = useMidi((state) => state.ports);
   const status = useMidi((state) => state.status) ?? EMPTY;
   const busy = useMidi((state) => state.busy);
   const lit = useActivity(status.notes);
-  const playing = status.playing;
+  // ⛔ Staged, sent by Apply or OK (the owner, 2026-11-17: Settings saves nothing until then): the
+  // keyboard chosen and how it plays are shown here at once and reach the engine only then.
+  const playing = useDraft<MidiPlaying>('midi.playing', status.playing);
+  const chosen = useDraft<string | null>('midi.input', status.chosen);
+  useRestoreDefaults('midi', [], () => {
+    choose(null, status.chosen);
+    stagePlaying(DEFAULT_PLAYING, status.playing);
+    stagePads(DEFAULT_PADS, status.pads);
+  });
 
   useEffect(() => watchMidi(), []);
 
@@ -134,11 +154,12 @@ export function MidiSection() {
    * whole sent, and the promise returned so a field puts the backend's answer
    * back on screen when it settles.
    */
-  const play = (change: Partial<MidiPlaying>): Promise<void> =>
-    playMidiAs({ ...playing, ...change });
+  const play = (change: Partial<MidiPlaying>): Promise<void> => {
+    stagePlaying({ ...playing, ...change }, status.playing);
+    return Promise.resolve();
+  };
 
   const names = (ports ?? []).map((port) => port.name);
-  const chosen = status.chosen;
   // ⛔ **A chosen keyboard that is not plugged in is still listed**, as chosen,
   // so the producer can see what Wavelyne is waiting for rather than a list
   // where their choice has silently vanished.
@@ -170,7 +191,7 @@ export function MidiSection() {
             checked={chosen === null}
             data-testid="midi-port-none"
             onChange={() => {
-              void chooseMidiInput(null);
+              choose(null, status.chosen);
             }}
           />
           {t('midi.none')}
@@ -188,7 +209,7 @@ export function MidiSection() {
               checked={chosen === name}
               data-testid={`midi-port-${index}`}
               onChange={() => {
-                void chooseMidiInput(name);
+                choose(name, status.chosen);
               }}
             />
             {name}

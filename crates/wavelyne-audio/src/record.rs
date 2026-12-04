@@ -1089,6 +1089,52 @@ mod tests {
         let _ = std::fs::remove_file(&path);
     }
 
+    /// ⛔⛔ TASK-900: **what is written is heard while the take is still open** — every
+    /// sample, in order, and the tail that Stop drains too.
+    #[test]
+    fn what_is_written_is_heard_while_the_take_is_still_open() {
+        let path = scratch("heard");
+        let ring = Arc::new(SampleRing::new(1 << 14));
+        let heard = Arc::new(std::sync::Mutex::new(Vec::<f32>::new()));
+        let sink = Arc::clone(&heard);
+        let session =
+            TakeSession::start_heard(&path, 1, 48_000, Arc::clone(&ring), move |samples| {
+                if let Ok(mut all) = sink.lock() {
+                    all.extend_from_slice(samples);
+                }
+            })
+            .expect("opens the take");
+        let so_far = || heard.lock().map(|all| all.len()).unwrap_or(0);
+
+        assert_eq!(session.ring().push(&[0.5_f32; 1_024]), 1_024);
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        while so_far() < 1_024 && std::time::Instant::now() < deadline {
+            std::thread::sleep(std::time::Duration::from_millis(2));
+        }
+        assert_eq!(
+            so_far(),
+            1_024,
+            "⛔ the take is still open and nothing of it was handed on"
+        );
+
+        session.ring().push(&[0.25_f32; 512]);
+        let take = session.finish().expect("finishes");
+        assert_eq!(take.frames, 1_536);
+        let all = heard.lock().expect("the sink");
+        assert_eq!(
+            all.len(),
+            1_536,
+            "⛔ the tail Stop drained was not handed on"
+        );
+        assert!(all[..1_024]
+            .iter()
+            .all(|sample| (*sample - 0.5).abs() < f32::EPSILON));
+        assert!(all[1_024..]
+            .iter()
+            .all(|sample| (*sample - 0.25).abs() < f32::EPSILON));
+        let _ = std::fs::remove_file(&path);
+    }
+
     #[test]
     fn finishing_drains_what_is_still_in_the_ring() {
         // ⛔ **Stopped AND drained, in that order.** Checking the stop flag
@@ -1859,6 +1905,33 @@ impl TakeSession {
         sample_rate: u32,
         ring: Arc<SampleRing>,
     ) -> std::io::Result<Self> {
+        Self::start_heard(path, channels, sample_rate, ring, |_| {})
+    }
+
+    /// ⛔⛔ **[`Self::start`], AND EVERY SAMPLE HANDED TO `heard` AS IT IS
+    /// WRITTEN** — TASK-900 (the owner, 2026-11-16: *"ensure that when you
+    /// record a vocal take, that it shows the waveform as it is recording
+    /// it"*).
+    ///
+    /// ▶ The take's own samples were seen by nothing but the file until Stop:
+    /// what the arrangement drew meanwhile was the track's meter, silent unless
+    /// the track monitors its input. `heard` is called on the writer's thread —
+    /// never the audio thread — with each run of interleaved samples it has
+    /// just drained, in order, the take's tail included; the app folds them
+    /// into the shape it draws.
+    ///
+    /// ⚠ It must be quick and must not panic: it runs between two drains of
+    /// the ring the audio thread is filling.
+    ///
+    /// # Errors
+    /// As [`Self::start`].
+    pub fn start_heard(
+        path: impl AsRef<Path>,
+        channels: u16,
+        sample_rate: u32,
+        ring: Arc<SampleRing>,
+        mut heard: impl FnMut(&[f32]) + Send + 'static,
+    ) -> std::io::Result<Self> {
         let mut writer = TakeWriter::create(path, channels, sample_rate)?;
         let stop = Arc::new(AtomicBool::new(false));
         let for_thread = Arc::clone(&stop);
@@ -1885,16 +1958,6 @@ impl TakeSession {
                 loop {
                     let stopping = for_thread.load(Ordering::Acquire);
                     let taken = ring_for_thread.drain(&mut scratch);
-                    if stopping {
-                        if taken > 0 {
-                            let _ = writer.write(&scratch[..taken]);
-                        }
-                        tail = tail.saturating_sub(1);
-                        if taken == 0 || tail == 0 {
-                            break;
-                        }
-                        continue;
-                    }
                     if taken > 0 {
                         // ⛔ A failed write does not end the loop. `TakeWriter`
                         // remembers the failure and keeps refusing; the loop
@@ -1902,7 +1965,17 @@ impl TakeSession {
                         // a full ring it cannot empty. The take is finished with
                         // whatever fitted — the roadmap's disk-full rule.
                         let _ = writer.write(&scratch[..taken]);
-                    } else {
+                        // ⛔ TASK-900: and handed on, the tail Stop drains too.
+                        heard(&scratch[..taken]);
+                    }
+                    if stopping {
+                        tail = tail.saturating_sub(1);
+                        if taken == 0 || tail == 0 {
+                            break;
+                        }
+                        continue;
+                    }
+                    if taken == 0 {
                         std::thread::sleep(IDLE_SLEEP);
                     }
                 }

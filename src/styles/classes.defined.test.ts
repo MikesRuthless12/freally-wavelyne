@@ -34,7 +34,20 @@ const componentFiles = files.filter((f) => /\.tsx$/.test(f) && !isTestFile(f));
  * Wavelyne's to rename. ⚠ The folder, which `check-cursor-kit.mjs` holds to
  * exactly the kit's files, so nothing of Wavelyne's can hide in it.
  */
-const cssFiles = files.filter((f) => f.endsWith('.css') && !f.includes(`${sep}cursor-kit${sep}`));
+/**
+ * ⛔ **Nor the fleet's plot kit** (TASK-679I): `src/plot-kit/css/plot.css` is synced byte for
+ * byte from `Freally Bugs/plot-kit`, and its classes are the fleet's own `plot-` namespace, the
+ * same in every Freally app. ⚠ The folder, which `check-plot-kit.mjs` holds to exactly the
+ * kit's files.
+ */
+const cssFiles = files.filter(
+  (f) =>
+    f.endsWith('.css') &&
+    !f.includes(`${sep}cursor-kit${sep}`) &&
+    !f.includes(`${sep}plot-kit${sep}`) &&
+    // ⛔ Nor the fleet's EULA kit (TASK-679N): `eula-*` classes, synced byte for byte.
+    !f.includes(`${sep}eula-kit${sep}`),
+);
 
 /** Every `className="…"` / `class="…"` string literal, with the file it came from. */
 function classStrings(): Array<{ file: string; value: string }> {

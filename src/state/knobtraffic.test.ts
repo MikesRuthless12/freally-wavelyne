@@ -90,3 +90,56 @@ describe('⛔ turning a knob', () => {
     expect(useRack.getState().panel).toBeUndefined();
   });
 });
+
+describe('⛔ a knob turned on a card', () => {
+  /** A card carrying two of its device's knobs, `cutoff` at index 2 and `drive` at 4. */
+  const knobOf = (id: string, at: number, value: number) =>
+    ({ at, param: { id, value, label: id } }) as never;
+  const CARD = {
+    id: 'dev-1',
+    presetName: 'Init',
+    knobs: [knobOf('cutoff', 2, 0.25), knobOf('drive', 4, 0.5)],
+  } as never;
+  const answerWith = (cutoff: number) =>
+    ({
+      seam: {},
+      panel: {
+        preset: null,
+        params: [
+          { id: 'mode', value: 0, label: 'mode' },
+          { id: 'cutoff', value: cutoff, label: 'cutoff' },
+          { id: 'drive', value: 0.5, label: 'drive' },
+        ],
+      },
+    }) as never;
+  const cardNow = () => useRack.getState().view.cards.find((card) => card.id === 'dev-1');
+
+  beforeEach(() => {
+    backend.mockReset();
+    // ⚠ Its panel is not the one open: the card is all that shows the device.
+    useRack.setState({
+      panel: undefined,
+      panelFor: undefined,
+      view: { ...useRack.getState().view, cards: [CARD] },
+    });
+  });
+
+  it('⛔ the card reads the value the engine answered, so its picture is asked again', async () => {
+    // ⚠ Found by the release pass of 2026-11-17: the card's picture is asked again when its
+    // knobs' values move, and they stayed at the last rack read: the engine answered another
+    // curve and the card went on drawing the old one.
+    backend.mockResolvedValue(answerWith(0.75));
+    await setDeviceParam('track-1', 'dev-1', 2, 0.75);
+    expect(cardNow()?.knobs.map(({ param }) => [param.id, param.value])).toEqual([
+      ['cutoff', 0.75],
+      ['drive', 0.5],
+    ]);
+  });
+
+  it('⚠ the same card when nothing it shows has moved', async () => {
+    backend.mockResolvedValue(answerWith(0.25));
+    const before = useRack.getState().view;
+    await setDeviceParam('track-1', 'dev-1', 2, 0.25);
+    expect(useRack.getState().view).toBe(before);
+  });
+});

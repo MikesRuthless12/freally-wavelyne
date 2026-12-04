@@ -101,6 +101,10 @@ thread_local! {
     /// and it is the one people forget — dropping a `Box` is a free and nothing
     /// in the source says "allocate".
     static DEALLOCATIONS: Cell<usize> = const { Cell::new(0) };
+
+    /// Bytes this thread holds that it took while armed: what was allocated less
+    /// what was freed. ⚠ Signed: a window may free what was taken before it.
+    static HELD: Cell<isize> = const { Cell::new(0) };
 }
 
 /// Adds one to a thread-local counter, from inside the allocator hook.
@@ -111,6 +115,13 @@ thread_local! {
 /// point anyway; what matters is that the allocation still happens.
 fn bump(counter: &'static std::thread::LocalKey<Cell<usize>>) {
     let _ = counter.try_with(|cell| cell.set(cell.get() + 1));
+}
+
+/// Adds `bytes` taken (or, negative, given back) to what this thread holds. ⚠
+/// `try_with`, for the reason [`bump`] gives.
+fn weigh(taken: usize, given: usize) {
+    let signed = |bytes: usize| isize::try_from(bytes).unwrap_or(isize::MAX);
+    let _ = HELD.try_with(|cell| cell.set(cell.get() + signed(taken) - signed(given)));
 }
 
 /// Is this thread armed? ⚠ `false` if the thread-local is gone, for the same
@@ -128,6 +139,7 @@ unsafe impl GlobalAlloc for CountingAllocator {
     unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
         if is_armed() {
             bump(&ALLOCATIONS);
+            weigh(layout.size(), 0);
         }
         unsafe { System.alloc(layout) }
     }
@@ -135,6 +147,7 @@ unsafe impl GlobalAlloc for CountingAllocator {
     unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
         if is_armed() {
             bump(&DEALLOCATIONS);
+            weigh(0, layout.size());
         }
         unsafe { System.dealloc(ptr, layout) }
     }
@@ -147,6 +160,7 @@ unsafe impl GlobalAlloc for CountingAllocator {
     unsafe fn realloc(&self, ptr: *mut u8, layout: Layout, new_size: usize) -> *mut u8 {
         if is_armed() {
             bump(&ALLOCATIONS);
+            weigh(new_size, layout.size());
         }
         unsafe { System.realloc(ptr, layout, new_size) }
     }
@@ -154,6 +168,7 @@ unsafe impl GlobalAlloc for CountingAllocator {
     unsafe fn alloc_zeroed(&self, layout: Layout) -> *mut u8 {
         if is_armed() {
             bump(&ALLOCATIONS);
+            weigh(layout.size(), 0);
         }
         unsafe { System.alloc_zeroed(layout) }
     }
@@ -195,6 +210,17 @@ fn armed<T>(body: impl FnOnce() -> T) -> (T, Counted) {
             deallocations: DEALLOCATIONS.with(Cell::get),
         },
     )
+}
+
+/// Runs `body` with the counter armed, and reports the bytes it left held: what
+/// it allocated less what it freed. ⚠ What it ASKED the allocator for, which is
+/// what the process commits; a page never written is not yet in its working set.
+fn weighed<T>(body: impl FnOnce() -> T) -> (T, isize) {
+    HELD.with(|cell| cell.set(0));
+    ARMED.with(|flag| flag.set(true));
+    let value = body();
+    ARMED.with(|flag| flag.set(false));
+    (value, HELD.with(Cell::get))
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1275,8 +1301,18 @@ fn every_control_the_swap_may_move_allocates_nothing() {
         let Some(mut device) = registry::build(spec.type_id, 48_000.0, 512) else {
             continue;
         };
+        // ⛔ TASK-679D: a control the device keeps off the audio thread
+        // (`param_is_realtime`, a quality switch that builds or lets go memory)
+        // is never moved by the swap — `rack::carries` builds the device fresh
+        // instead — so it is not the swap's to hold. Asked before arming.
+        let live: Vec<bool> = (0..spec.params.len())
+            .map(|index| device.param_is_realtime(index))
+            .collect();
         let ((), counted) = armed(|| {
             for (index, param) in spec.params.iter().enumerate() {
+                if !live[index] {
+                    continue;
+                }
                 for value in [param.min, param.max, param.default] {
                     device.set_param(index, value);
                 }
@@ -2013,6 +2049,160 @@ fn no_stock_device_allocates_while_it_is_processing() {
     assert!(
         checked > 500,
         "only {checked} device settings were measured, which is not the roster"
+    );
+}
+
+#[test]
+fn wavelyne_eq_allocates_nothing_in_any_mode_over_many_frames() {
+    // ⛔⛔ **TASK-621: every path of `Wavelyne EQ`, long enough for its frames to fire.** The roster
+    // sweep above runs one 512-frame block a setting — shorter than a linear-phase hop (a quarter
+    // of up to 32,768), so a frame's work (its static curve read, its dynamic bands designed, its
+    // spectral bands moved, the side chain's frames read) would never be under the counter. Here
+    // each mode runs 48 blocks armed (24,576 frames, three hops of the longest Resolution), with
+    // dynamic, spectral, keyed, mid/side and brickwall bands sounding, a key in the side chain,
+    // and Delta, Solo, Mix, Character and the mid/side-microphone input each taking their turn.
+    use wavelyne_dsp::device::{Block as DeviceBlock, Context, CHANNELS};
+    use wavelyne_dsp::registry;
+
+    const BLOCK: usize = 512;
+    let spec = registry::find("eq").expect("the EQ is on the roster");
+    let id = |name: String| spec.index_of(&name).unwrap_or_else(|| panic!("{name}"));
+    let mut bands: Vec<(usize, f64)> = Vec::new();
+    // (band, shape, frequency, gain, slope, placement, dynamics, external)
+    for (band, shape, freq, gain, slope, place, dynamics, external) in [
+        (5, 2.0, 220.0, 6.0, 12.0, 0.0, 1.0, 0.0),
+        (6, 2.0, 1_000.0, -3.0, 48.0, 3.0, 1.0, 1.0),
+        (7, 2.0, 3_000.0, 0.0, 12.0, 0.0, 2.0, 0.0),
+        (8, 1.0, 120.0, 4.0, 18.0, 4.0, 2.0, 1.0),
+        (9, 0.0, 40.0, 0.0, 15.5, 1.0, 0.0, 0.0),
+        (10, 4.0, 15_000.0, 0.0, 12.0, 2.0, 0.0, 0.0),
+        (11, 8.0, 900.0, 3.0, 12.0, 0.0, 1.0, 0.0),
+        (12, 6.0, 2_000.0, 0.0, 96.0, 0.0, 0.0, 0.0),
+    ] {
+        bands.extend([
+            (id(format!("on{band}")), 1.0),
+            (id(format!("shape{band}")), shape),
+            (id(format!("freq{band}")), freq),
+            (id(format!("gain{band}")), gain),
+            (id(format!("slope{band}")), slope),
+            (id(format!("place{band}")), place),
+            (id(format!("dynamics{band}")), dynamics),
+            (id(format!("key{band}")), external),
+            (id(format!("threshold{band}")), -40.0),
+            (id(format!("range{band}")), -9.0),
+            (
+                id(format!("auto_threshold{band}")),
+                f64::from(band % 2 == 0),
+            ),
+        ]);
+    }
+    bands.push((id("brickwall10".into()), 1.0));
+    bands.push((id("auto_release".into()), 1.0));
+    let global = |name: &str, value: f64| (id(name.into()), value);
+    let mut cases: Vec<Vec<(usize, f64)>> = Vec::new();
+    for mode in [0.0, 1.0, 2.0] {
+        for resolution in [0.0, 4.0] {
+            let mut case = bands.clone();
+            case.push(global("phase_mode", mode));
+            case.push(global("resolution", resolution));
+            cases.push(case);
+        }
+        for extra in [
+            vec![global("delta", 1.0)],
+            vec![global("solo_band", 6.0)],
+            vec![global("solo_band", 6.0), global("solo_source", 1.0)],
+            vec![
+                global("mix", 40.0),
+                global("character", 2.0),
+                global("output_pan", 30.0),
+            ],
+            vec![
+                global("character", 1.0),
+                global("pan_mode", 1.0),
+                global("output_pan", -50.0),
+            ],
+            vec![
+                global("input_format", 1.0),
+                global("polarity", 1.0),
+                global("auto_gain", 1.0),
+            ],
+        ] {
+            let mut case = bands.clone();
+            case.push(global("phase_mode", mode));
+            case.extend(extra);
+            cases.push(case);
+        }
+    }
+
+    let context = Context {
+        sample_rate: 48_000.0,
+        rolling: true,
+        ..Context::default()
+    };
+    let signal: Vec<f64> = (0..BLOCK * 48)
+        .map(|n| {
+            #[allow(clippy::cast_precision_loss)]
+            let at = n as f64 / 48_000.0;
+            0.3 * (core::f64::consts::TAU * 220.0 * at).sin()
+                + 0.2 * (core::f64::consts::TAU * 3_100.0 * at).sin()
+        })
+        .collect();
+    let key: Vec<f64> = signal.iter().map(|s| s * 2.0).collect();
+    let mut dirty: Vec<String> = Vec::new();
+    for case in &cases {
+        let mut device = registry::build("eq", 48_000.0, BLOCK).expect("it builds");
+        for (index, value) in case {
+            device.set_param(*index, *value);
+        }
+        device.settle();
+        let mut warm = vec![0.0_f64; BLOCK * CHANNELS];
+        warm[..BLOCK].copy_from_slice(&signal[..BLOCK]);
+        warm[BLOCK..].copy_from_slice(&signal[..BLOCK]);
+        {
+            let (head, rest) = warm.split_at_mut(BLOCK);
+            let mut block = DeviceBlock {
+                lanes: [head, rest],
+                notes: &[],
+                context,
+            };
+            device.process_keyed(&mut block, [&key[..BLOCK], &key[..BLOCK]]);
+        }
+        let mut lanes = vec![0.0_f64; BLOCK * CHANNELS];
+        let (_, counted) = armed(|| {
+            for piece in 0..48 {
+                let span = piece * BLOCK..(piece + 1) * BLOCK;
+                let (head, rest) = lanes.split_at_mut(BLOCK);
+                head.copy_from_slice(&signal[span.clone()]);
+                rest.copy_from_slice(&signal[span.clone()]);
+                let mut block = DeviceBlock {
+                    lanes: [head, rest],
+                    notes: &[],
+                    context,
+                };
+                if piece % 2 == 0 {
+                    device.process_keyed(&mut block, [&key[span.clone()], &key[span]]);
+                } else {
+                    device.process(&mut block);
+                }
+            }
+        });
+        assert!(lanes.iter().all(|sample| sample.is_finite()));
+        if !counted.is_clean() {
+            dirty.push(format!(
+                "allocated {} and freed {} at {case:?}",
+                counted.allocations, counted.deallocations
+            ));
+        }
+    }
+    assert!(
+        dirty.is_empty(),
+        "⛔ Wavelyne EQ on the audio thread:\n  {}",
+        dirty.join("\n  ")
+    );
+    assert_eq!(
+        cases.len(),
+        24,
+        "the modes and their turns were not all measured"
     );
 }
 
@@ -3154,21 +3344,45 @@ fn the_interface_sounds_allocate_nothing_and_free_nothing() {
 /// on every mixer strip.
 ///
 /// ▶ Three things the strip does on the audio thread, each under the counter:
-/// a knob moved by the swap (`set_param`, every control at both ends, its
-/// default and a NaN); a block through every stage as it ENGAGES, runs and
-/// DISENGAGES (an engage empties a delay line and a tank, which must be a fill
-/// and never a fresh buffer); and a swap that carries a running strip whose
-/// knobs moved, then renders through it.
+/// a knob moved by the swap (`set_param`, every control the swap may move at
+/// both ends, its default and a NaN); a block through every stage as it
+/// ENGAGES, runs and DISENGAGES (an engage empties a delay line and a tank,
+/// which must be a fill and never a fresh buffer); and a swap that carries a
+/// running strip whose knobs moved, then renders through it.
+///
+/// ⛔ **And a character's engine** (TASK-864): Heat's character is the one
+/// control the swap never moves (`param_is_realtime`), since choosing Tape,
+/// Tube or Clip builds that device. Chosen off the thread, every block
+/// through the device and every Heat move after it is under the counter too.
+///
+/// ⛔ **And Tame's** (TASK-867): its first move off zero builds `Wavelyne
+/// Resonance`, so that one move is the swap's to refuse too. Built off the
+/// thread, every block through it is under the counter: Tame turned, left at
+/// zero until its engine rests, turned up again from cold, and a reset.
 #[test]
 fn the_strip_effects_allocate_nothing_on_the_audio_thread() {
     use wavelyne_audio::mixer::{ChannelKind, Mixer};
     use wavelyne_dsp::device::{Block as DeviceBlock, Context, StockDevice};
-    use wavelyne_dsp::strip::{StripFx, StripKnobs, KNOBS, PARAMS};
+    use wavelyne_dsp::strip::{
+        Character, StripFx, StripKnobs, COMPRESSOR_ON, COMPRESSOR_SOURCE, HEAT, HEAT_CHARACTER,
+        PARAMS, TAME,
+    };
 
     // ── A knob, moved where the swap moves it ───────────────────────────────
     let mut strip = StripFx::new(48_000.0, 512);
+    let live: Vec<usize> = (0..PARAMS.len())
+        .filter(|&index| strip.param_is_realtime(index))
+        .collect();
+    assert_eq!(
+        live.len() + 2,
+        PARAMS.len(),
+        "only Heat's character and Tame's first move off zero stay off the audio thread"
+    );
+    assert!(!strip.param_is_realtime(HEAT_CHARACTER));
+    assert!(!strip.param_is_realtime(TAME));
     let ((), counted) = armed(|| {
-        for (index, param) in PARAMS.iter().enumerate() {
+        for &index in &live {
+            let param = &PARAMS[index];
             for value in [param.min, param.max, param.default, f64::NAN] {
                 strip.set_param(index, value);
             }
@@ -3187,13 +3401,14 @@ fn the_strip_effects_allocate_nothing_on_the_audio_thread() {
         strip.process(&mut block);
     };
     let ((), counted) = armed(|| {
-        for (index, param) in PARAMS.iter().enumerate() {
+        for &index in &live {
+            let param = &PARAMS[index];
             strip.set_param(index, param.max * 0.5 + param.min * 0.25);
         }
         for _ in 0..16 {
             process(&mut strip, &mut samples);
         }
-        for index in 0..KNOBS {
+        for &index in &live {
             strip.set_param(index, 0.0);
         }
         // ⚠ Long enough for the glides to arrive and the echo to ring out;
@@ -3220,6 +3435,106 @@ fn the_strip_effects_allocate_nothing_on_the_audio_thread() {
         counted.allocations,
         counted.deallocations
     );
+
+    // ── TASK-864: a character's engine, chosen off the thread ───────────────
+    for character in [Character::Tape, Character::Tube, Character::Clip] {
+        let mut strip = StripFx::new(48_000.0, 512);
+        // ⚠ Here, uncounted: this is where the graph builds a strip, and it
+        // builds the device.
+        strip.set_param(HEAT_CHARACTER, character.value());
+        strip.settle();
+        assert!(strip.latency_samples() > 0, "{character:?} built no device");
+        let mut samples = vec![0.25_f64; 512 * 2];
+        let ((), counted) = armed(|| {
+            // Heat at zero: the dry side, as late as the device.
+            for _ in 0..4 {
+                process(&mut strip, &mut samples);
+            }
+            for &index in &live {
+                let param = &PARAMS[index];
+                for value in [param.min, param.max, param.default, f64::NAN] {
+                    strip.set_param(index, value);
+                }
+            }
+            // Heat coming up, held, and going back to zero.
+            strip.set_param(HEAT, 0.7);
+            for _ in 0..16 {
+                samples.fill(0.25);
+                process(&mut strip, &mut samples);
+            }
+            strip.set_param(HEAT, 0.0);
+            for _ in 0..16 {
+                samples.fill(0.25);
+                process(&mut strip, &mut samples);
+            }
+            strip.reset();
+            strip.set_param(HEAT, 1.0);
+            for _ in 0..4 {
+                samples.fill(0.25);
+                process(&mut strip, &mut samples);
+            }
+            let _ = strip.latency_samples();
+        });
+        assert!(
+            counted.is_clean(),
+            "⛔ {character:?}: the strip's engine allocated {} and freed {} on the audio thread",
+            counted.allocations,
+            counted.deallocations
+        );
+    }
+
+    // ── TASK-867: Tame's engine, built off the thread ───────────────────────
+    {
+        let mut strip = StripFx::new(48_000.0, 512);
+        // ⚠ Here, uncounted: Tame's first move off zero is where the graph
+        // builds a strip, and it builds the device.
+        strip.set_param(TAME, 0.4);
+        strip.settle();
+        assert!(strip.latency_samples() > 0, "Tame built no device");
+        assert!(
+            strip.param_is_realtime(TAME),
+            "with its engine here, Tame is a knob like any other"
+        );
+        let mut samples = vec![0.25_f64; 512 * 2];
+        let mut blocks = |strip: &mut StripFx, count: usize| {
+            for _ in 0..count {
+                samples.fill(0.25);
+                process(strip, &mut samples);
+            }
+        };
+        let ((), counted) = armed(|| {
+            blocks(&mut strip, 8);
+            for &index in &live {
+                let param = &PARAMS[index];
+                for value in [param.min, param.max, param.default, f64::NAN] {
+                    strip.set_param(index, value);
+                }
+            }
+            // Every source chosen on a compressor that is running.
+            strip.set_param(COMPRESSOR_ON, 1.0);
+            for source in 0..6 {
+                strip.set_param(COMPRESSOR_SOURCE, f64::from(source));
+                blocks(&mut strip, 2);
+            }
+            // Tame up, down to zero until its engine rests, and up from cold.
+            strip.set_param(TAME, 1.0);
+            blocks(&mut strip, 16);
+            strip.set_param(TAME, 0.0);
+            blocks(&mut strip, 64);
+            strip.set_param(TAME, 0.6);
+            blocks(&mut strip, 16);
+            strip.reset();
+            strip.set_param(TAME, 1.0);
+            blocks(&mut strip, 4);
+            let _ = strip.latency_samples();
+        });
+        assert!(
+            counted.is_clean(),
+            "⛔ Tame's engine allocated {} and freed {} on the audio thread",
+            counted.allocations,
+            counted.deallocations
+        );
+    }
 
     // ── A swap that carries a running strip whose knobs moved ───────────────
     let mut mixer = Mixer::new();
@@ -3371,6 +3686,210 @@ fn the_guitar_amp_changes_voicing_without_allocating() {
     // ⚠ The presence half: an amp that went silent allocates nothing too.
     assert!(lanes.iter().all(|sample| sample.is_finite()));
     assert!(lanes.iter().any(|sample| sample.abs() > 1e-3));
+}
+
+/// ⛔⛔ **THE AMP LINE'S NEW PATHS, ARMED** — TASK-648. The sweep sets one control and resets
+/// before it measures, so it never runs a crossfade between two heads, the whole pedalboard
+/// at once, the tuner reading a frame, the keyed compressor, the hosted effects in a chain,
+/// the Amp Head's model fade, the Cabinet's eight microphones mixed or the Doubler's Voices
+/// mode with its Mode crossfade. Here they run under the counter, the controls moved
+/// mid-stream.
+#[test]
+fn the_amp_line_changes_models_pedals_and_microphones_without_allocating() {
+    use wavelyne_dsp::device::{Block as DeviceBlock, Context, CHANNELS};
+    use wavelyne_dsp::registry;
+
+    const BLOCK: usize = 128;
+    let context = Context {
+        sample_rate: 48_000.0,
+        ..Context::default()
+    };
+    let source: Vec<f64> = (0..BLOCK * CHANNELS)
+        .map(|n| {
+            #[allow(clippy::cast_precision_loss)]
+            let at = (n % BLOCK) as f64 / 48_000.0;
+            0.4 * (core::f64::consts::TAU * 110.0 * at).sin()
+        })
+        .collect();
+    let key: Vec<f64> = (0..BLOCK)
+        .map(|n| {
+            #[allow(clippy::cast_precision_loss)]
+            let at = n as f64 / 48_000.0;
+            0.8 * (core::f64::consts::TAU * 60.0 * at).sin()
+        })
+        .collect();
+    let index = |device: &dyn wavelyne_dsp::device::StockDevice, id: &str| {
+        device
+            .spec()
+            .index_of(id)
+            .unwrap_or_else(|| panic!("{} has no {id}", device.spec().type_id))
+    };
+    // Each device: the settings that switch its new paths on, then the changes made while
+    // armed, by block.
+    /// A device, the settings that switch its new paths on, and the changes made while armed
+    /// (block, control, value).
+    type Plan = (
+        &'static str,
+        Vec<(&'static str, f64)>,
+        Vec<(usize, &'static str, f64)>,
+    );
+    let plans: [Plan; 4] = [
+        (
+            "guitar_amp",
+            vec![
+                ("tuner", 1.0),
+                ("noise_gate", 1.0),
+                ("gate_threshold", -70.0),
+                ("compressor", 1.0),
+                ("wah", 2.0),
+                ("octave", 3.0),
+                ("boost", 2.0),
+                ("drive_pedal", 1.0),
+                ("fuzz_pedal", 1.0),
+                ("eq_pedal", 1.0),
+                ("eq_800", 6.0),
+                ("chorus_pedal", 1.0),
+                ("doubler", 1.0),
+                ("delay_pedal", 1.0),
+                ("reverb_pedal", 1.0),
+                ("limiter", 1.0),
+                ("mix", 70.0),
+                ("tremolo_depth", 50.0),
+                ("sidechain", 3.0),
+                ("reference_tone", 1.0),
+            ],
+            vec![
+                (5, "model", 4.0),
+                (12, "model", 10.0),
+                (14, "model", 3.0),
+                (30, "model", 0.0),
+                (40, "model", 26.0),
+                (44, "cabinet", 12.0),
+                (50, "drive_type", 3.0),
+                (52, "fuzz_type", 2.0),
+                (55, "tuning", 6.0),
+            ],
+        ),
+        (
+            "amp_head",
+            vec![("ripple", 50.0), ("tremolo_depth", 40.0), ("voltage", 85.0)],
+            vec![
+                (5, "model", 5.0),
+                (12, "model", 12.0),
+                (14, "model", 0.0),
+                (30, "model", 25.0),
+                (40, "rectifier", 2.0),
+                (44, "supply", 0.9),
+            ],
+        ),
+        (
+            "cabinet",
+            vec![
+                ("cabinet", 10.0),
+                ("mic2", 3.0),
+                ("mic3", 9.0),
+                ("mic3_cabinet", 6.0),
+                ("mic3_delay", 0.4),
+                ("mic4", 1.0),
+                ("mic4_position", 2.0),
+                ("bass", 4.0),
+                ("treble", -3.0),
+            ],
+            vec![
+                (5, "room", 1.0),
+                (12, "mic4_solo", 1.0),
+                (20, "mic2_polarity", 1.0),
+                (30, "cabinet", 0.0),
+                (40, "mic5", 15.0),
+            ],
+        ),
+        // ⛔ Wavelyne Doubler's Voices mode (TASK-648): four voices, an octave, a feedback, the
+        // shelves, Align Direct, and Mode changed both ways mid-stream (its crossfade).
+        (
+            "doubler",
+            vec![
+                ("mode", 1.0),
+                ("voice3", 1.0),
+                ("voice4", 1.0),
+                ("voice1_octave", 1.0),
+                ("voice2_feedback", 60.0),
+                ("voice2_mod_depth", 50.0),
+                ("voice2_mod_rate", 20.0),
+                ("low_shelf_gain", 6.0),
+                ("high_shelf_gain", -24.0),
+                ("align_direct", 1.0),
+                ("stereo_mode", 2.0),
+                ("output", -3.0),
+            ],
+            vec![
+                (5, "mode", 0.0),
+                (8, "mode", 1.0),
+                (12, "latency", 0.0),
+                (20, "mod_reset", 1.0),
+                (25, "stereo_mode", 1.0),
+                (30, "voice3", 0.0),
+                (40, "mode", 0.0),
+                (50, "mode", 1.0),
+            ],
+        ),
+    ];
+    for (type_id, settings, changes) in plans {
+        let Some(mut device) = registry::build(type_id, 48_000.0, BLOCK) else {
+            panic!("{type_id} did not build");
+        };
+        for (id, value) in &settings {
+            let at = index(device.as_ref(), id);
+            device.set_param(at, *value);
+        }
+        device.settle();
+        let mut lanes = source.clone();
+        // ⚠ Warmed outside the window: a device may allocate on its first block.
+        {
+            let (head, rest) = lanes.split_at_mut(BLOCK);
+            let mut frame = DeviceBlock {
+                lanes: [head, rest],
+                notes: &[],
+                context,
+            };
+            device.process(&mut frame);
+        }
+        let moves: Vec<(usize, usize, f64)> = changes
+            .iter()
+            .map(|(block, id, value)| (*block, index(device.as_ref(), id), *value))
+            .collect();
+        let ((), counted) = armed(|| {
+            for block in 0..64 {
+                for (at, control, value) in &moves {
+                    if *at == block {
+                        device.set_param(*control, *value);
+                    }
+                }
+                lanes.copy_from_slice(&source);
+                let (head, rest) = lanes.split_at_mut(BLOCK);
+                let mut frame = DeviceBlock {
+                    lanes: [head, rest],
+                    notes: &[],
+                    context,
+                };
+                if block % 2 == 0 {
+                    device.process_keyed(&mut frame, [&key, &key]);
+                } else {
+                    device.process(&mut frame);
+                }
+            }
+        });
+        assert!(
+            counted.is_clean(),
+            "{type_id} allocated {} and freed {} on the audio thread",
+            counted.allocations,
+            counted.deallocations
+        );
+        assert!(lanes.iter().all(|sample| sample.is_finite()), "{type_id}");
+        assert!(
+            lanes.iter().any(|sample| sample.abs() > 1e-4),
+            "{type_id} went silent"
+        );
+    }
 }
 
 /// ⛔⛔ **THE LISTENING TAP ALLOCATES NOTHING** — TASK-405 (PRD § 7 *Listening*: the analysis
@@ -3792,6 +4311,8 @@ fn every_shown_face_allocates_nothing() {
         .collect();
     let mut history = vec![Entry::default(); 64];
     let mut seen = 0_usize;
+    let mut keyed_seen = 0_usize;
+    let mut heard = vec![0.0_f32; 1_024];
     for shown in keys.chunks(MAX_SHOWN) {
         assert_eq!(bank.show(shown), 0, "the bank refused a face");
         let ((), counted) = armed(|| {
@@ -3814,10 +4335,25 @@ fn every_shown_face_allocates_nothing() {
                 "⛔ a shown face received {} of 16 blocks — the tap never ran for it",
                 read.filled
             );
+            // ⛔ TASK-635: a keyed device's face holds the key it heard (Wavelyne EQ's
+            // side-chain spectrum) — every track but the first is keyed.
+            let at = keys.iter().position(|held| held == key).unwrap_or(0);
+            if at >= EACH && registry::takes_key(effects[at]) {
+                assert!(
+                    face.key_signal(&mut heard) > 0,
+                    "⛔ {}'s face holds no key",
+                    effects[at]
+                );
+                keyed_seen += 1;
+            }
             seen += 1;
         }
     }
     assert_eq!(seen, effects.len(), "not every effect's face was shown");
+    assert!(
+        keyed_seen > 0,
+        "no keyed device's face was read for its key"
+    );
     // ⚠ And every face let go again: a hidden card costs a load, allocates
     // nothing, and receives nothing.
     bank.show(&[]);
@@ -3830,6 +4366,128 @@ fn every_shown_face_allocates_nothing() {
         counted.is_clean(),
         "letting every face go allocated: {counted:?}"
     );
+    assert_eq!(bank.shown(), 0);
+}
+
+/// ⛔⛔ **EVERY INSTRUMENT'S FACE SHOWN, PLAYING, AND THE AUDIO THREAD STILL ALLOCATES NOTHING**
+/// — the M12–M14 release-window probe (2026-11-14).
+///
+/// ▶ An instrument runs through `DeviceRack::process_notes_out`, which took no face, so no
+/// instrument's face was ever drawn live (Wavelyne Wavetable's spectrum never came). That door
+/// now copies around the instrument as [`every_shown_face_allocates_nothing`]'s effects are
+/// copied — and this holds it to the same zero: every instrument on the roster on a track of its
+/// own, a note held on each, every face shown sixteen at a time, each set shown off the window
+/// and its blocks rendered inside it. ⚠ The presence half: every shown face received its blocks.
+#[test]
+fn every_shown_instrument_face_allocates_nothing() {
+    use std::sync::Arc;
+
+    use wavelyne_audio::faces::{Entry, FaceBank, MAX_SHOWN};
+    use wavelyne_audio::live::{LiveNotes, Target};
+    use wavelyne_audio::midi::Message;
+    use wavelyne_audio::mixer::{ChannelKind, Mixer, StockSlot};
+    use wavelyne_audio::rack::DeviceKey;
+    use wavelyne_dsp::device::{Domain, Status};
+    use wavelyne_dsp::registry;
+
+    const FRAMES: usize = 128;
+    let instruments: Vec<&str> = registry::ALL
+        .iter()
+        .filter(|spec| spec.status == Status::Built && spec.domain == Domain::Instrument)
+        .map(|spec| spec.type_id)
+        .collect();
+    assert!(
+        instruments.len() > 10,
+        "only {} instruments",
+        instruments.len()
+    );
+    let key_of = |at: usize| {
+        let mut bytes = [0x6b_u8; 16];
+        bytes[..8].copy_from_slice(&(at as u64 + 1).to_be_bytes());
+        bytes
+    };
+    let mut mixer = Mixer::new();
+    mixer.set_sample_rate(48_000.0);
+    let mut tracks = Vec::new();
+    for (at, type_id) in instruments.iter().enumerate() {
+        let id = mixer.add(ChannelKind::Track, *type_id);
+        if let Some(strip) = mixer.get_mut(id) {
+            strip.notes = Some(u32::try_from(at).unwrap_or(u32::MAX));
+            strip.instrument = Some(
+                StockSlot {
+                    type_id: (*type_id).to_owned(),
+                    params: Vec::new(),
+                    state: Vec::new(),
+                    samples: Vec::new(),
+                    key: Some(key_of(at)),
+                }
+                .into(),
+            );
+        }
+        tracks.push(id);
+    }
+    let mut plan = match mixer.to_graph(FRAMES, &mut NoVoices) {
+        Ok(plan) => plan,
+        Err(error) => panic!("the plan of every instrument did not build: {error:?}"),
+    };
+    plan.set_rolling(true);
+    // ⚠ A note held on every instrument, so each face copies something it played.
+    let lanes = tracks.len() + 1;
+    let target = Target::new(lanes);
+    target.follow(&mixer);
+    let live = Arc::new(LiveNotes::new(lanes));
+    plan.set_live(Arc::clone(&live));
+    for id in &tracks {
+        let Some(lane) = target.lane_of(*id) else {
+            panic!("an instrument's track has no lane");
+        };
+        assert!(live.push(lane, Message::note_on(57, 100)));
+    }
+    let bank: &'static FaceBank = Box::leak(Box::new(FaceBank::new()));
+    let taps = wavelyne_audio::taps::Taps::none().with_faces(bank);
+    let meters = Meters::new(tracks.len() + 4);
+    let input = vec![0.0_f32; FRAMES];
+    let mut output = vec![0.0_f32; FRAMES * 2];
+    // Warm-up outside the window: every instrument's first blocks, and the notes taken.
+    for _ in 0..4 {
+        let _ = plan.process(&input, 1, &mut output, 2, FRAMES, &meters, &taps);
+    }
+    let keys: Vec<DeviceKey> = (0..instruments.len())
+        .map(|at| DeviceKey::Device(key_of(at)))
+        .collect();
+    let mut history = vec![Entry::default(); 64];
+    let mut seen = 0_usize;
+    for shown in keys.chunks(MAX_SHOWN) {
+        assert_eq!(bank.show(shown), 0, "the bank refused a face");
+        let ((), counted) = armed(|| {
+            for _ in 0..16 {
+                let _ = plan.process(&input, 1, &mut output, 2, FRAMES, &meters, &taps);
+            }
+        });
+        assert!(
+            counted.is_clean(),
+            "⛔ rendering with {} instruments' faces shown allocated on the audio thread: {counted:?}",
+            shown.len()
+        );
+        for key in shown {
+            let Some(face) = bank.face(*key) else {
+                panic!("a shown face lost its slot");
+            };
+            let read = face.history(0, &mut history);
+            assert_eq!(
+                read.filled, 16,
+                "⛔ an instrument's shown face received {} of 16 blocks — the tap never ran for it",
+                read.filled
+            );
+            seen += 1;
+        }
+    }
+    assert_eq!(
+        seen,
+        instruments.len(),
+        "not every instrument's face was shown"
+    );
+    bank.show(&[]);
     assert_eq!(bank.shown(), 0);
 }
 
@@ -4470,6 +5128,153 @@ fn the_low_end_pair_allocates_nothing_on_its_own_paths() {
 }
 
 #[test]
+fn the_multiband_and_the_de_esser_allocate_nothing_on_their_own_paths() {
+    // ⛔⛔ **TASK-625 and TASK-626: `no_alloc` over every new process path** — Wavelyne
+    // Multiband in each crossover phase (the linear phase's frames included), six bands, floating
+    // ones, expansion, each trigger region and the key, mid and side bands, every release law,
+    // lookahead, 2× and 4×, listening, the up-and-down mode; Wavelyne De-Esser in Level and
+    // Voice detection (the voice frames, YIN, the decision), Split, Wide and Highs, full band, the
+    // key, mid and side, lookahead, 2× and 4×, both listens — every control turned ON THE AUDIO
+    // THREAD between blocks, HEARING A KEY, as an automation lane and a routed key would. ⚠ Each
+    // device warmed outside the window. ⛔ TASK-679D: Wavelyne Multiband's Crossover Phase is
+    // kept off the audio thread (it builds or lets go the linear phase's frames; the graph builds
+    // the multiband fresh when it moves), so its walk runs once in each phase, built in it off the
+    // thread as the graph builds it.
+    use wavelyne_dsp::device::{Block as DeviceBlock, Context, StockDevice, CHANNELS};
+    use wavelyne_dsp::registry;
+
+    const FRAMES: usize = 256;
+    let context = Context {
+        sample_rate: 48_000.0,
+        rolling: true,
+        ..Context::default()
+    };
+    let multiband_steps: &[(&str, f64)] = &[
+        ("bands", 6.0),
+        ("band2_ratio_up", 3.0),
+        ("band3_threshold", -40.0),
+        ("slope", 4.0),
+        ("band5_floating", 1.0),
+        ("band5_ratio_down", 8.0),
+        ("band5_threshold", -50.0),
+        ("band2_mode", 1.0),
+        ("band2_channels", 1.0),
+        ("band4_channels", 2.0),
+        ("band6_mid_side", -60.0),
+        ("band3_link", 30.0),
+        ("band1_trigger", 1.0),
+        ("band4_detect", 1.0),
+        ("band6_detect", 2.0),
+        ("release_mode", 1.0),
+        ("release_mode", 2.0),
+        ("release_mode", 3.0),
+        ("lookahead", 12.0),
+        ("band3_lookahead", 40.0),
+        ("oversampling", 1.0),
+        ("oversampling", 2.0),
+        ("band2_state", 2.0),
+        ("listen", 1.0),
+        ("listen", 2.0),
+        ("listen", 0.0),
+        ("band2_state", 3.0),
+        ("band1_state", 1.0),
+        ("mode", 1.0),
+        ("depth", 180.0),
+        ("time", 400.0),
+        ("input", 6.0),
+        ("upward", 50.0),
+        ("slope", 0.0),
+        ("oversampling", 0.0),
+        ("bands", 1.0),
+    ];
+    let de_esser_steps: &[(&str, f64)] = &[
+        ("threshold", -40.0),
+        ("detection", 1.0),
+        ("mode", 1.0),
+        ("mode", 2.0),
+        ("full_band", 50.0),
+        ("split_phase", 1.0),
+        ("lookahead", 8.0),
+        ("trigger", 1.0),
+        ("channels", 1.0),
+        ("channels", 2.0),
+        ("stereo_link", 20.0),
+        ("channels", 0.0),
+        ("detect_shape", 1.0),
+        ("oversampling", 1.0),
+        ("oversampling", 2.0),
+        ("mode", 0.0),
+        ("threshold", -60.0),
+        ("listen", 1.0),
+        ("listen", 2.0),
+        ("detection", 0.0),
+        ("shape_sense", 100.0),
+        ("oversampling", 0.0),
+    ];
+    for (type_id, steps, phase_set) in [
+        ("multiband", multiband_steps, Some(0.0)),
+        ("multiband", multiband_steps, Some(1.0)),
+        ("multiband", multiband_steps, Some(2.0)),
+        ("de_esser", de_esser_steps, None),
+    ] {
+        let spec = registry::find(type_id).expect("on the roster");
+        let built: Vec<(usize, f64)> = phase_set
+            .map(|phase| (spec.index_of("crossover_phase").expect("a control"), phase))
+            .into_iter()
+            .collect();
+        let mut device: Box<dyn StockDevice> =
+            registry::build_with(type_id, &built, 48_000.0, FRAMES).expect("it builds");
+        let mut lanes = vec![0.0_f64; FRAMES * CHANNELS];
+        let mut key = vec![0.0_f64; FRAMES];
+        let mut phase = 0.0_f64;
+        let mut seed = 0x9e37_79b9_u32;
+        let mut run = |device: &mut Box<dyn StockDevice>, block: usize| {
+            for n in 0..FRAMES {
+                #[allow(clippy::cast_precision_loss)]
+                let t = (block * FRAMES + n) as f64 / 48_000.0;
+                phase += (180.0 + 40.0 * (core::f64::consts::TAU * t).sin()) / 48_000.0;
+                seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+                let hiss = (f64::from(seed >> 8) / f64::from(1_u32 << 24) - 0.5) * 0.4;
+                // ⚠ A voice with an "s" every quarter second, so the de-esser's voice frames find
+                // both kinds.
+                let s = if (block * FRAMES + n) % 12_000 < 2_400 {
+                    hiss
+                } else {
+                    0.0
+                };
+                let x = 0.4 * (core::f64::consts::TAU * phase).sin() + s;
+                lanes[n] = x;
+                lanes[FRAMES + n] = 0.7 * x - 0.1 * s;
+                key[n] = 0.5 * (core::f64::consts::TAU * phase * 2.0).sin();
+            }
+            let (head, rest) = lanes.split_at_mut(FRAMES);
+            let mut frame = DeviceBlock {
+                lanes: [head, rest],
+                notes: &[],
+                context,
+            };
+            device.process_keyed(&mut frame, [&key[..], &key[..]]);
+        };
+        for block in 0..8 {
+            run(&mut device, block);
+        }
+        let ((), counted) = armed(|| {
+            for (at, (id, value)) in steps.iter().enumerate() {
+                device.set_param(spec.index_of(id).expect("a control"), *value);
+                for block in 0..4 {
+                    run(&mut device, 8 + at * 4 + block);
+                }
+            }
+        });
+        assert!(
+            counted.is_clean(),
+            "⛔ {type_id} (crossover phase {phase_set:?}) allocated on the audio thread with its \
+             controls turned: {counted:?}"
+        );
+    }
+}
+
+#[test]
 fn wavelyne_wavetable_allocates_nothing_at_full_polyphony() {
     // ⛔⛔ **TASK-661's Verify: `no_alloc` at full polyphony** — 32 voices of three oscillators of
     // sixteen copies each, 4× oversampled, every source on (the sub, the noise), both filters in
@@ -4482,9 +5287,11 @@ fn wavelyne_wavetable_allocates_nothing_at_full_polyphony() {
     use wavelyne_dsp::device::{
         Block as DeviceBlock, Context, Expression, NoteMessage, StockDevice, TimedNote, CHANNELS,
     };
-    use wavelyne_dsp::devices::wavetable::engine::modulation::{Matrix, Slot, SourceId};
+    use wavelyne_dsp::devices::wavetable::engine::modulation::mseg::Mseg;
+    use wavelyne_dsp::devices::wavetable::engine::modulation::shape::{Point, Shape};
+    use wavelyne_dsp::devices::wavetable::engine::modulation::{Matrix, Shaping, Slot, SourceId};
     use wavelyne_dsp::devices::wavetable::engine::params::{filter, osc};
-    use wavelyne_dsp::devices::wavetable::engine::state::PatchState;
+    use wavelyne_dsp::devices::wavetable::engine::state::{Envelopes, Lfos, PatchState};
     use wavelyne_dsp::registry;
     use wavelyne_dsp::sample::SampleData;
 
@@ -4505,6 +5312,41 @@ fn wavelyne_wavetable_allocates_nothing_at_full_polyphony() {
         (id("env1_release"), 300.0),
         (id("lfo1_mode"), 1.0),
         (id("bus1_route"), 1.0),
+        // ⛔ TASK-669's sources, every family running: envelopes looping and one-shot, LFOs
+        // drawn, on a path, chaotic, sustain-looped, song-locked, mono and mono legato, smoothed
+        // and swung; the multi-segment envelopes; a sample-and-hold; math; the variation.
+        (id("env2_mode"), 2.0),
+        (id("env3_mode"), 1.0),
+        (id("env3_delay"), 20.0),
+        (id("env4_tempo"), 1.0),
+        (id("lfo2_shape"), 6.0),
+        (id("lfo2_smooth"), 50.0),
+        (id("lfo3_shape"), 7.0),
+        (id("lfo3_mode"), 3.0),
+        (id("lfo4_shape"), 8.0),
+        (id("lfo4_voices"), 1.0),
+        (id("lfo4_mode"), 1.0),
+        (id("lfo5_shape"), 9.0),
+        (id("lfo5_mode"), 5.0),
+        (id("lfo6_swing"), 70.0),
+        (id("lfo6_voices"), 2.0),
+        (id("lfo6_mode"), 1.0),
+        (id("lfo7_sync"), 18.0),
+        (id("mseg2_loop"), 1.0),
+        (id("random1_kind"), 7.0),
+        (id("random1_input"), 7.0),
+        (id("random2_kind"), 3.0),
+        (id("random2_voices"), 1.0),
+        (id("math1_operation"), 7.0),
+        (id("math1_input_a"), 43.0),
+        (id("math2_operation"), 15.0),
+        (id("math2_input_a"), 6.0),
+        (id("math2_input_b"), 12.0),
+        (id("tracker2_glide"), 30.0),
+        (id("voice_pan_variation"), 40.0),
+        (id("voice_detune_variation"), 10.0),
+        (id("voice_cutoff_variation"), 20.0),
+        (id("voice_envelope_variation"), 20.0),
     ];
     for (n, warps) in [(1, [1.0, 19.0]), (2, [22.0, 25.0]), (3, [17.0, 11.0])] {
         let field = |name: &str| id(&format!("osc{n}_{name}"));
@@ -4535,24 +5377,72 @@ fn wavelyne_wavetable_allocates_nothing_at_full_polyphony() {
         aux: SourceId::VELOCITY,
         bipolar: false,
     };
+    let mut slots = vec![
+        slot(SourceId::ENV1, to(filter::index(0, filter::CUTOFF)), 0.4),
+        slot(SourceId::LFO1, to(osc::index(0, osc::POSITION)), 0.3),
+        slot(SourceId::MPE_PRESSURE, to(osc::index(1, osc::LEVEL)), 0.5),
+        slot(
+            SourceId::MPE_TIMBRE,
+            to(osc::index(2, osc::WARP1_AMOUNT)),
+            0.5,
+        ),
+        slot(SourceId::MOD_WHEEL, to(osc::index(0, osc::COARSE)), 0.1),
+        slot(
+            SourceId::MACRO1,
+            to(filter::index(1, filter::RESONANCE)),
+            0.2,
+        ),
+    ];
+    // ⛔ TASK-669: every other source routed, slewed (the shaping beside the slots).
+    let spread = [
+        to(osc::index(0, osc::LEVEL)),
+        to(osc::index(1, osc::PAN)),
+        to(osc::index(2, osc::POSITION)),
+        to(filter::index(1, filter::CUTOFF)),
+    ];
+    let more: Vec<SourceId> = (2..=4)
+        .chain(9..=17)
+        .chain(43..=74)
+        .chain(128..=137)
+        .map(SourceId)
+        .take(58)
+        .collect();
+    for (at, source) in more.iter().enumerate() {
+        slots.push(slot(*source, spread[at % spread.len()], 0.05));
+    }
+    let shaping = (0..slots.len())
+        .map(|at| Shaping {
+            rise: if at % 3 == 0 { 0.05 } else { 0.0 },
+            fall: if at % 3 == 0 { 0.1 } else { 0.0 },
+            ..Shaping::default()
+        })
+        .collect();
+    let mut lfos = Lfos::default();
+    let drawn = Shape::new(vec![
+        Point::at(0.0, 0.5),
+        Point::at(0.3, -1.0),
+        Point::at(0.7, 1.0),
+    ])
+    .expect("a sound shape");
+    lfos.drawn[1] = drawn.clone();
+    lfos.paths[2] = drawn;
+    let mut envelopes = Envelopes::default();
+    envelopes.msegs[1] = Some(Mseg::default());
+    envelopes.voice_table = vec![[0.5, -0.5], [0.25, 1.0]];
+    // ⛔ TASK-674: drawn Curve Maps on osc 1's second slot and osc 2's first — the warps are
+    // turned to Curve Map under the counter (below), osc 2 then made granular.
+    let fold = Shape::new(vec![
+        Point::at(0.0, 0.5),
+        Point::at(0.5, -1.0),
+        Point::at(1.0, 1.0),
+    ])
+    .expect("a sound curve");
+    envelopes.warp_curves[0][1] = fold.clone();
+    envelopes.warp_curves[1][0] = fold;
     let state = PatchState {
-        matrix: Matrix::new(vec![
-            slot(SourceId::ENV1, to(filter::index(0, filter::CUTOFF)), 0.4),
-            slot(SourceId::LFO1, to(osc::index(0, osc::POSITION)), 0.3),
-            slot(SourceId::MPE_PRESSURE, to(osc::index(1, osc::LEVEL)), 0.5),
-            slot(
-                SourceId::MPE_TIMBRE,
-                to(osc::index(2, osc::WARP1_AMOUNT)),
-                0.5,
-            ),
-            slot(SourceId::MOD_WHEEL, to(osc::index(0, osc::COARSE)), 0.1),
-            slot(
-                SourceId::MACRO1,
-                to(filter::index(1, filter::RESONANCE)),
-                0.2,
-            ),
-        ])
-        .expect("a sound matrix"),
+        matrix: Matrix::with_shaping(slots, shaping).expect("a sound matrix"),
+        lfos,
+        envelopes,
         ..PatchState::default()
     };
     assert!(
@@ -4656,6 +5546,8 @@ fn wavelyne_wavetable_allocates_nothing_at_full_polyphony() {
         play(&mut synth, block, &[]);
     }
     let turns = [
+        (id("osc1_warp2"), 12.0),
+        (id("osc2_warp1"), 12.0),
         (id("osc1_table"), 7.0),
         (id("osc3_table"), 0.0),
         (id("osc2_kind"), 3.0),
@@ -4683,4 +5575,3931 @@ fn wavelyne_wavetable_allocates_nothing_at_full_polyphony() {
         counted.is_clean(),
         "⛔ Wavelyne Wavetable allocated on the audio thread at full polyphony: {counted:?}"
     );
+}
+
+#[test]
+fn wavelyne_resonance_allocates_nothing_on_its_own_paths() {
+    // ⛔⛔ **TASK-631 and TASK-632: `no_alloc` over Wavelyne Resonance's every path** — the ones
+    // the roster sweeps, which build it at its defaults and never key it, cannot reach: Smooth in
+    // both characters and Balance, every Quality (a new frame, its latency and its tables) and
+    // every Update Rate (a new hop) switched ON THE AUDIO THREAD between blocks, Mid/Side, the
+    // link, the leans, the tilts, Listen, Delta, Bypass, and a key arriving on half the blocks —
+    // with a sensitivity curve whose node is being listened to. ⚠ The curve is loaded and the
+    // device warmed outside the window: `load_state` allocates by contract, off the thread.
+    use wavelyne_dsp::device::{Block as DeviceBlock, Context, StockDevice, CHANNELS};
+    use wavelyne_dsp::registry;
+
+    const FRAMES: usize = 256;
+    let context = Context {
+        sample_rate: 48_000.0,
+        rolling: true,
+        ..Context::default()
+    };
+    let steps: &[(&str, f64)] = &[
+        ("amount", 150.0),
+        ("character", 1.0),
+        ("quality", 0.0),
+        ("update_rate", 3.0),
+        ("processing", 1.0),
+        ("stereo_link", 0.0),
+        ("stereo_lean", -60.0),
+        ("precision", 90.0),
+        ("precision_tilt", 80.0),
+        ("attack_tilt", -50.0),
+        ("release_tilt", 50.0),
+        ("focus", 40.0),
+        ("quality", 2.0),
+        ("update_rate", 0.0),
+        ("mode", 1.0),
+        ("listening_level", 30.0),
+        ("spectral_lean", 70.0),
+        ("lift_share", -40.0),
+        ("low_freq", 8_000.0),
+        ("high_freq", 300.0),
+        ("update_rate", 2.0),
+        ("quality", 1.0),
+        ("listen", 1.0),
+        ("listen", 0.0),
+        ("delta", 1.0),
+        ("bypass", 1.0),
+        ("bypass", 0.0),
+        ("sidechain", 0.0),
+        ("mode", 0.0),
+        ("makeup", 6.0),
+        ("mix", 40.0),
+    ];
+    let spec = registry::find("resonance").expect("on the roster");
+    let mut device: Box<dyn StockDevice> =
+        registry::build_with("resonance", &[], 48_000.0, FRAMES).expect("it builds");
+    let curve = br#"{"version":1,"nodes":[{"shape":"bell","hz":3200,"db":6,"q":2},{"shape":"low_cut","hz":80,"db":0,"q":0.7,"slope":24,"focus":-0.5},{"shape":"band_pass","hz":2000,"db":0,"q":1,"listen":"removed"}]}"#;
+    assert!(device.load_state(curve), "the curve was refused");
+    let mut lanes = vec![0.0_f64; FRAMES * CHANNELS];
+    let mut key = [vec![0.0_f64; FRAMES], vec![0.0_f64; FRAMES]];
+    let mut phase = 0.0_f64;
+    let mut run = |device: &mut Box<dyn StockDevice>, block: usize| {
+        for n in 0..FRAMES {
+            #[allow(clippy::cast_precision_loss)]
+            let t = (block * FRAMES + n) as f64 / 48_000.0;
+            phase += 3_200.0 / 48_000.0;
+            let ring = 0.3 * (core::f64::consts::TAU * phase).sin();
+            let hiss = 0.05 * (core::f64::consts::TAU * 7_919.0 * t).sin();
+            lanes[n] = ring + hiss;
+            lanes[FRAMES + n] = 0.7 * ring - hiss;
+            key[0][n] = 0.4 * (core::f64::consts::TAU * 1_000.0 * t).sin();
+            key[1][n] = key[0][n];
+        }
+        let (head, rest) = lanes.split_at_mut(FRAMES);
+        let mut frame = DeviceBlock {
+            lanes: [head, rest],
+            notes: &[],
+            context,
+        };
+        if block.is_multiple_of(2) {
+            device.process_keyed(&mut frame, [key[0].as_slice(), key[1].as_slice()]);
+        } else {
+            device.process(&mut frame);
+        }
+    };
+    for block in 0..40 {
+        run(&mut device, block);
+    }
+    let ((), counted) = armed(|| {
+        for (at, (id, value)) in steps.iter().enumerate() {
+            device.set_param(spec.index_of(id).expect("a control"), *value);
+            for block in 0..24 {
+                run(&mut device, 40 + at * 24 + block);
+            }
+        }
+    });
+    assert!(
+        counted.is_clean(),
+        "⛔ Wavelyne Resonance allocated on the audio thread with its controls turned: {counted:?}"
+    );
+}
+
+/// ⛔⛔ **TASK-622 and TASK-623: `no_alloc` over every path the two compressors grew** — every
+/// style, the opto cell and the programme release, oversampling at each factor with a colour
+/// inside it, mid and side, an unlinked and a filtered link, the key, the tempo pulse with the
+/// playhead moving, held notes, the side-chain EQ, the auditions, the guard and the noise; the
+/// bus compressor's mastering mode with its frequency lean, its gentle key high-passes, each
+/// target, the colours, the fade, feed-back and its key. ⚠ Each warmed outside the window and
+/// measured over many blocks, its controls moved inside it as a producer moves them.
+#[test]
+fn the_flagship_compressors_allocate_nothing_on_any_path() {
+    use wavelyne_dsp::device::{
+        Block as DeviceBlock, Context, NoteMessage, StockDevice, TimedNote, CHANNELS,
+    };
+    use wavelyne_dsp::registry;
+
+    const FRAMES: usize = 480;
+    let context = |block: usize| Context {
+        sample_rate: 48_000.0,
+        tempo_bpm: 125.0,
+        ppq: 960,
+        rolling: true,
+        playhead_ticks: u64::try_from(block * 20).unwrap_or(u64::MAX),
+        ..Context::default()
+    };
+    const NOTES_ON: [TimedNote; 1] = [TimedNote {
+        frame: 7,
+        message: NoteMessage::on(60, 0.9),
+    }];
+    const NOTES_OFF: [TimedNote; 1] = [TimedNote {
+        frame: 300,
+        message: NoteMessage::off(60),
+    }];
+    /// The notes block `block` carries: a held note on, later off.
+    fn notes_for(block: usize) -> &'static [TimedNote] {
+        match block % 8 {
+            1 => &NOTES_ON,
+            5 => &NOTES_OFF,
+            _ => &[],
+        }
+    }
+    // A block of signal and of key, built OUTSIDE any measured window.
+    let signal = |block: usize| {
+        let mut lanes = vec![0.0_f64; FRAMES * CHANNELS];
+        let mut key = vec![0.0_f64; FRAMES];
+        for n in 0..FRAMES {
+            let t = (block * FRAMES + n) as f64 / 48_000.0;
+            let x =
+                0.6 * (core::f64::consts::TAU * 180.0 * t).sin() * (1.0 + (t * 3.0).sin()) / 2.0;
+            lanes[n] = x;
+            lanes[FRAMES + n] = 0.7 * x - 0.1 * (core::f64::consts::TAU * 2_300.0 * t).sin();
+            key[n] = 0.8 * (core::f64::consts::TAU * 60.0 * t).sin();
+        }
+        (lanes, key)
+    };
+    // ⚠ Two blocks in three with a key and one without: both doors.
+    let play = |device: &mut Box<dyn StockDevice>, block: usize, lanes: &mut [f64], key: &[f64]| {
+        let (head, rest) = lanes.split_at_mut(FRAMES);
+        let mut frame = DeviceBlock {
+            lanes: [head, rest],
+            notes: notes_for(block),
+            context: context(block),
+        };
+        if block.is_multiple_of(3) {
+            device.process(&mut frame);
+        } else {
+            device.process_keyed(&mut frame, [key, key]);
+        }
+    };
+    let mut measured = 0_usize;
+    let mut check = |type_id: &str, settings: &[(&str, f64)], moves: &[(&str, f64)]| {
+        let spec = registry::find(type_id).expect("on the roster");
+        let saved: Vec<(usize, f64)> = settings
+            .iter()
+            .map(|(id, value)| (spec.index_of(id).expect("a control"), *value))
+            .collect();
+        let moves: Vec<(usize, f64)> = moves
+            .iter()
+            .map(|(id, value)| (spec.index_of(id).expect("a control"), *value))
+            .collect();
+        let mut device =
+            registry::build_with(type_id, &saved, 48_000.0, FRAMES).expect("it builds");
+        for block in 0..4 {
+            let (mut lanes, key) = signal(block);
+            play(&mut device, block, &mut lanes, &key);
+        }
+        // ⚠ The inputs are built before the window: only the device is measured.
+        let mut inputs: Vec<(Vec<f64>, Vec<f64>)> = (4..36).map(signal).collect();
+        let ((), counted) = armed(|| {
+            for (at, (lanes, key)) in inputs.iter_mut().enumerate() {
+                if at.is_multiple_of(8) {
+                    if let Some((index, value)) = moves.get((at / 8) % moves.len().max(1)) {
+                        device.set_param(*index, *value);
+                    }
+                }
+                play(&mut device, at + 4, lanes, key);
+            }
+        });
+        assert!(
+            counted.is_clean(),
+            "⛔ {type_id} {settings:?} allocated on the audio thread: {counted:?}"
+        );
+        measured += 1;
+    };
+    // ── Wavelyne Compressor: every style, then every path around them ─────────────────────
+    for (style, cell) in [
+        (0.0, 0.0),
+        (0.0, 1.0),
+        (0.0, 2.0),
+        (0.0, 3.0),
+        (1.0, 0.0),
+        (2.0, 0.0),
+        (3.0, 0.0),
+        (4.0, 0.0),
+        (5.0, 0.0),
+        (6.0, 0.0),
+        (7.0, 0.0),
+        (8.0, 0.0),
+        (9.0, 0.0),
+        (10.0, 0.0),
+    ] {
+        check(
+            "compressor",
+            &[("style", style), ("cell", cell), ("threshold", -30.0)],
+            &[("auto_release", 1.0), ("hold", 120.0), ("limit", 1.0)],
+        );
+    }
+    // ⛔ The Three-Band style on Wavelyne Multiband's engine (the integration follow-ups):
+    // its oversampling, its lookahead held inside a Lookahead Max, every channel mode (the key
+    // crossed over for each heard from the other), every trigger and both auditions.
+    check(
+        "compressor",
+        &[
+            ("style", 10.0),
+            ("threshold", -36.0),
+            ("oversampling", 4.0),
+            ("lookahead_max", 12.0),
+            ("lookahead", 6.0),
+        ],
+        &[
+            ("channel_mode", 1.0),
+            ("channel_mode", 4.0),
+            ("channel_mode", 5.0),
+            ("oversampling", 1.0),
+        ],
+    );
+    check(
+        "compressor",
+        &[("style", 10.0), ("trigger", 1.0), ("audition", 1.0)],
+        &[("trigger", 2.0), ("trigger", 3.0), ("audition", 2.0)],
+    );
+    for oversampling in 1..=4 {
+        check(
+            "compressor",
+            &[
+                ("oversampling", f64::from(oversampling)),
+                ("character", f64::from(oversampling + 1)),
+                ("drive", 12.0),
+                ("threshold", -30.0),
+            ],
+            &[("character_position", 1.0), ("character", 2.0)],
+        );
+    }
+    check(
+        "compressor",
+        &[
+            ("channel_mode", 1.0),
+            ("stereo_link", 40.0),
+            ("link_filter", 3.0),
+            ("auto_threshold", 1.0),
+            ("auto_makeup", 1.0),
+            ("makeup", 6.0),
+            ("makeup_balance", 60.0),
+        ],
+        &[
+            ("channel_mode", 4.0),
+            ("channel_mode", 0.0),
+            ("link_filter", 1.0),
+        ],
+    );
+    check(
+        "compressor",
+        &[("trigger", 1.0), ("audition", 1.0), ("sidechain_gain", 6.0)],
+        &[("trigger", 2.0), ("trigger", 3.0), ("audition", 2.0)],
+    );
+    check(
+        "compressor",
+        &[
+            ("key_shape1", 1.0),
+            ("key_shape2", 8.0),
+            ("key_place2", 1.0),
+            ("key_shape3", 3.0),
+            ("key_place3", 2.0),
+            ("expander_threshold", -50.0),
+            ("upward_expansion", 30.0),
+        ],
+        &[("key_freq3", 3_000.0), ("key_shape6", 7.0)],
+    );
+    check(
+        "compressor",
+        &[
+            ("clip_guard", 1.0),
+            ("makeup", 18.0),
+            ("circuit_noise", 3.0),
+            ("dry", 0.0),
+            ("mix", 60.0),
+            ("exaggerate", 160.0),
+            ("lookahead_max", 20.0),
+            ("lookahead", 8.0),
+        ],
+        &[("lookahead", 2.0), ("circuit_noise", 1.0), ("input", 9.0)],
+    );
+    // ⛔ The five ranges widened on 2026-11-14 (TASK-620's second table), at their new ends and
+    // moved across the whole of each while it plays.
+    check(
+        "compressor",
+        &[
+            ("ratio", 50.0),
+            ("attack", 0.005),
+            ("release", 5_000.0),
+            ("knee", 72.0),
+            ("makeup", -60.0),
+            ("threshold", -40.0),
+        ],
+        &[
+            ("release", 5.0),
+            ("attack", 300.0),
+            ("ratio", 1.0),
+            ("knee", 0.0),
+            ("makeup", 24.0),
+        ],
+    );
+    // ── Wavelyne Bus Compressor ───────────────────────────────────────────────────────────
+    check(
+        "bus_compressor",
+        &[("threshold", -30.0)],
+        &[("release", 2.0), ("release", 4.0), ("topology", 1.0)],
+    );
+    check(
+        "bus_compressor",
+        &[
+            ("mode", 1.0),
+            ("ratio_shape", 4.0),
+            ("ratio_shape_amount", 80.0),
+            ("depth_timing", -60.0),
+            ("threshold", -30.0),
+        ],
+        &[
+            ("ratio_shape", 2.0),
+            ("peak_offset", 0.0),
+            ("peak_offset", 24.0),
+        ],
+    );
+    check(
+        "bus_compressor",
+        &[
+            ("sidechain_slope", 2.0),
+            ("target", 2.0),
+            ("analogue", 1.0),
+            ("low_colour", 1.0),
+            ("high_colour", 1.0),
+            ("trigger", 1.0),
+        ],
+        &[
+            ("target", 1.0),
+            ("target", 5.0),
+            ("sidechain_slope", 1.0),
+            ("delta", 1.0),
+        ],
+    );
+    check(
+        "bus_compressor",
+        &[
+            ("fade", 1.0),
+            ("fade_time", 1.0),
+            ("stereo_sensitivity", 20.0),
+        ],
+        &[("fade", 2.0), ("fade", 0.0)],
+    );
+    assert!(measured >= 25, "only {measured} settings were measured");
+}
+
+#[test]
+fn wavelyne_wavetable_racks_allocate_nothing() {
+    // ⛔⛔ **TASK-671's Verify: `no_alloc` over the effects racks** — every bus full: the master
+    // with Wavelyne's own devices hosted (an EQ, a compressor, a reverb), a three-band
+    // transparent splitter whose bands hold a drive, a chorus and a delay, a convolver turned
+    // minimum phase, a frequency shifter with feedback and a retrigger, and the synth's filter;
+    // bus 1 a linear-phase splitter with a phaser and a flanger; bus 2 a mid/side splitter and a
+    // convolver playing the producer's own impulse. Macro, mod-wheel and pressure routes on
+    // hosted and own controls. Under the counter: notes (each retriggering the shifter), every
+    // route's source moved between blocks and inside them, a context carrying what other tracks
+    // sound, and a reset. ⚠ The synth, its racks and the impulse are built outside the window.
+    use wavelyne_dsp::device::{
+        Block as DeviceBlock, Context, Expression, NoteMessage, PitchSet, StockDevice, TimedNote,
+        TrackPulse, CHANNELS,
+    };
+    use wavelyne_dsp::devices::wavetable::engine::state::rack::{
+        Chain, Module, Rack, Route, SOURCE_MACRO1, SOURCE_MOD_WHEEL, SOURCE_PRESSURE,
+    };
+    use wavelyne_dsp::devices::wavetable::engine::state::PatchState;
+    use wavelyne_dsp::devices::wavetable::{rack::units, SAMPLE_SLOTS};
+    use wavelyne_dsp::registry;
+    use wavelyne_dsp::sample::SampleData;
+
+    const FRAMES: usize = 256;
+    let spec = registry::find("wavetable").expect("on the roster");
+    let id = |name: &str| spec.index_of(name).expect("a control");
+    let values: Vec<(usize, f64)> = vec![
+        (id("voices"), 8.0),
+        (id("osc1_bus1"), 50.0),
+        (id("osc1_bus2"), 50.0),
+        (id("sub_on"), 1.0),
+        (id("sub_bus2"), 40.0),
+    ];
+    let mut synth: Box<dyn StockDevice> =
+        registry::build_with("wavetable", &values, 48_000.0, FRAMES).expect("it builds");
+    let module = |kind: &str, controls: &[f64]| Module {
+        controls: controls.to_vec(),
+        ..Module::new(kind)
+    };
+    let route = |control: u16, source: u8, amount: f64| Route {
+        control,
+        source,
+        amount,
+    };
+    let mut eq = module("eq", &[]);
+    eq.routes = vec![route(0, SOURCE_MACRO1, 0.4)];
+    let mut split = module(units::SPLIT, &[1.0, 300.0, 3_000.0, 0.0]);
+    split.routes = vec![
+        route(1, SOURCE_MACRO1 + 1, 0.3),
+        route(5, SOURCE_PRESSURE, -0.5),
+    ];
+    split.bands = vec![
+        Chain {
+            modules: vec![module("drive", &[])],
+        },
+        Chain {
+            modules: vec![module("chorus", &[])],
+        },
+        Chain {
+            modules: vec![module("delay", &[])],
+        },
+    ];
+    let mut convolver = module(
+        units::CONVOLVER,
+        &[
+            6.0, 40.0, 10.0, 0.0, 120.0, 5.0, 60.0, 40.0, 80.0, 12_000.0, 1.0,
+        ],
+    );
+    convolver.routes = vec![
+        route(1, SOURCE_MOD_WHEEL, 0.5),
+        route(8, SOURCE_MACRO1, 0.2),
+    ];
+    let mut shifter = module(
+        units::SHIFTER,
+        &[40.0, 0.0, 50.0, 60.0, 20.0, 3.0, 1.0, 70.0],
+    );
+    shifter.routes = vec![
+        route(0, SOURCE_MACRO1 + 2, 0.4),
+        route(4, SOURCE_MOD_WHEEL, 0.2),
+    ];
+    // ⚠ With its Shape, Stereo and Clean Drive (the integration follow-ups), Shape and Stereo on
+    // routes too.
+    let mut filter = module(
+        units::FILTER,
+        &[1.0, 900.0, 40.0, 30.0, 80.0, 40.0, 7.0, 1.0],
+    );
+    filter.routes = vec![
+        route(1, SOURCE_PRESSURE, 0.3),
+        route(5, SOURCE_MOD_WHEEL, -0.4),
+        route(6, SOURCE_MACRO1 + 3, 0.5),
+    ];
+    let mut linear = module(units::SPLIT, &[0.0, 800.0, 3_000.0, 1.0]);
+    linear.bands = vec![
+        Chain {
+            modules: vec![module("phaser", &[])],
+        },
+        Chain {
+            modules: vec![module("flanger", &[])],
+        },
+    ];
+    let mut sides = module(units::SPLIT, &[3.0]);
+    sides.bands = vec![
+        Chain {
+            modules: vec![module("utility", &[])],
+        },
+        Chain {
+            modules: vec![module("reverb", &[])],
+        },
+    ];
+    let state = PatchState {
+        rack: Rack {
+            chains: [
+                Chain {
+                    modules: vec![
+                        eq,
+                        module("compressor", &[]),
+                        split,
+                        convolver,
+                        shifter,
+                        filter,
+                        module("reverb", &[]),
+                    ],
+                },
+                Chain {
+                    modules: vec![linear],
+                },
+                Chain {
+                    modules: vec![sides, module(units::CONVOLVER, &[0.0, 50.0])],
+                },
+            ],
+        },
+        ..PatchState::default()
+    };
+    assert!(
+        synth.load_state(&state.encode()),
+        "the synth refused its racks"
+    );
+    let slot = SAMPLE_SLOTS
+        .iter()
+        .position(|slot| slot.id == "fx_impulse1")
+        .expect("an impulse slot");
+    let impulse: Vec<f32> = (0..9_000)
+        .map(|n| 0.9_f32.powi(n / 50) * if n % 3 == 0 { 1.0 } else { -0.5 })
+        .collect();
+    synth.load_sample(
+        slot,
+        Some(std::sync::Arc::new(SampleData::from_lanes(
+            impulse.clone(),
+            impulse,
+            48_000.0,
+        ))),
+    );
+    assert!(
+        synth.latency_samples() > 0,
+        "the linear-phase split on bus 1 declares nothing"
+    );
+    let macros = [id("macro1"), id("macro2"), id("macro3")];
+    let sounding = vec![PitchSet::default(); 12];
+    let pulse = vec![TrackPulse::default(); 12];
+    let context = |block: usize| Context {
+        sample_rate: 48_000.0,
+        tempo_bpm: 124.0,
+        ppq: 960,
+        rolling: true,
+        playhead_ticks: u64::try_from(block * FRAMES * 2).unwrap_or(0),
+        seed: 3,
+        sounding: &sounding,
+        sounding_soon: &sounding,
+        sounding_ahead: &sounding,
+        pulse: &pulse,
+        ..Context::default()
+    };
+    let chord: Vec<TimedNote> = (0..4_u8)
+        .map(|n| TimedNote {
+            frame: u32::from(n) * 50,
+            message: NoteMessage::on(48 + n * 4, 0.8),
+        })
+        .collect();
+    let moves: Vec<TimedNote> = vec![
+        TimedNote {
+            frame: 10,
+            message: NoteMessage::Channel(Expression::Modulation { amount: 0.8 }),
+        },
+        TimedNote {
+            frame: 20,
+            message: NoteMessage::Channel(Expression::Pressure { amount: 0.6 }),
+        },
+        TimedNote {
+            frame: 30,
+            message: NoteMessage::on(72, 0.9),
+        },
+    ];
+    let mut lanes = vec![0.0_f64; FRAMES * CHANNELS];
+    let mut play = |device: &mut Box<dyn StockDevice>, block: usize, notes: &[TimedNote]| {
+        let (head, rest) = lanes.split_at_mut(FRAMES);
+        let mut frame = DeviceBlock {
+            lanes: [head, rest],
+            notes,
+            context: context(block),
+        };
+        device.process(&mut frame);
+    };
+    play(&mut synth, 0, &chord);
+    for block in 1..6 {
+        play(&mut synth, block, &[]);
+    }
+    let ((), counted) = armed(|| {
+        for block in 6..40 {
+            if block % 5 == 0 {
+                for knob in macros {
+                    #[allow(clippy::cast_precision_loss)]
+                    let value = (block * 7 % 100) as f64;
+                    synth.set_param(knob, value);
+                }
+            }
+            let notes: &[TimedNote] = if block % 7 == 0 { &moves } else { &[] };
+            play(&mut synth, block, notes);
+        }
+        synth.reset();
+        play(&mut synth, 40, &chord);
+        for block in 41..48 {
+            play(&mut synth, block, &[]);
+        }
+    });
+    assert!(
+        counted.is_clean(),
+        "⛔ Wavelyne Wavetable's racks allocated on the audio thread: {counted:?}"
+    );
+}
+
+#[test]
+fn wavelyne_wavetable_filters_allocate_nothing_through_every_type() {
+    // ⛔⛔ **TASK-668's Verify: `no_alloc`** — thirty-two voices into both filter units, each
+    // morphing into a second type, every type of the 111 (the frequency shifter installed by the
+    // device among them) taken by both units and by both morphs in turn, as an automation lane
+    // would turn them between blocks, with the stereo offset, the shape, the drive and full
+    // resonance moving too; then the keys let go and an all-off. ⚠ The synth is built and warmed
+    // outside the window.
+    use wavelyne_dsp::device::{
+        Block as DeviceBlock, Context, NoteMessage, StockDevice, TimedNote, CHANNELS,
+    };
+    use wavelyne_dsp::devices::wavetable::engine::filter::TYPE_NAMES;
+    use wavelyne_dsp::registry;
+
+    const FRAMES: usize = 128;
+    let spec = registry::find("wavetable").expect("on the roster");
+    let id = |name: &str| spec.index_of(name).expect("a control");
+    let values: Vec<(usize, f64)> = vec![
+        (id("voices"), 32.0),
+        (id("noise_on"), 1.0),
+        (id("noise_loop"), 1.0),
+        (id("noise_route"), 2.0),
+        (id("osc1_route"), 2.0),
+        (id("filter1_on"), 1.0),
+        (id("filter2_on"), 1.0),
+        (id("filter1_morph"), 50.0),
+        (id("filter2_morph"), 50.0),
+        (id("filter1_stereo"), 7.0),
+        (id("filter2_stereo"), -5.0),
+        (id("filter1_drive"), 60.0),
+        (id("filter2_clean"), 1.0),
+        (id("filter2_drive"), 40.0),
+        (id("env1_release"), 200.0),
+    ];
+    let mut synth: Box<dyn StockDevice> =
+        registry::build_with("wavetable", &values, 48_000.0, FRAMES).expect("it builds");
+    let context = |block: usize| Context {
+        sample_rate: 48_000.0,
+        tempo_bpm: 120.0,
+        ppq: 960,
+        rolling: true,
+        playhead_ticks: u64::try_from(block * FRAMES * 2).unwrap_or(0),
+        seed: 5,
+        ..Context::default()
+    };
+    let full: Vec<TimedNote> = (0..32_u8)
+        .map(|n| TimedNote {
+            frame: u32::from(n),
+            message: NoteMessage::on(36 + n, 0.9),
+        })
+        .collect();
+    let release: Vec<TimedNote> = (0..32_u8)
+        .map(|n| TimedNote {
+            frame: u32::from(n) * 2,
+            message: NoteMessage::off_with(36 + n, 0.5),
+        })
+        .chain([TimedNote {
+            frame: 100,
+            message: NoteMessage::AllOff,
+        }])
+        .collect();
+    let mut lanes = vec![0.0_f64; FRAMES * CHANNELS];
+    let mut play = |device: &mut Box<dyn StockDevice>, block: usize, notes: &[TimedNote]| {
+        let (head, rest) = lanes.split_at_mut(FRAMES);
+        let mut frame = DeviceBlock {
+            lanes: [head, rest],
+            notes,
+            context: context(block),
+        };
+        device.process(&mut frame);
+    };
+    play(&mut synth, 0, &full);
+    for block in 1..4 {
+        play(&mut synth, block, &[]);
+    }
+    let count = TYPE_NAMES.len();
+    let ((), counted) = armed(|| {
+        let mut block = 4;
+        for at in 0..count {
+            #[allow(clippy::cast_precision_loss)]
+            let (a, b) = (at as f64, ((at * 7 + 3) % count) as f64);
+            synth.set_param(id("filter1_type"), a);
+            synth.set_param(id("filter2_type"), b);
+            synth.set_param(id("filter1_morph_type"), b);
+            synth.set_param(id("filter2_morph_type"), a);
+            #[allow(clippy::cast_precision_loss)]
+            let sweep = (at % 11) as f64 / 10.0;
+            synth.set_param(id("filter1_resonance"), 100.0 * sweep);
+            synth.set_param(id("filter2_resonance"), 100.0);
+            synth.set_param(id("filter1_shape"), 200.0 * sweep - 100.0);
+            synth.set_param(id("filter2_shape"), 100.0 - 200.0 * sweep);
+            synth.set_param(id("filter1_cutoff"), 20.0 * 1_000.0_f64.powf(sweep));
+            play(&mut synth, block, &[]);
+            block += 1;
+        }
+        play(&mut synth, block, &release);
+        for next in block + 1..block + 6 {
+            play(&mut synth, next, &[]);
+        }
+    });
+    assert!(
+        counted.is_clean(),
+        "⛔ Wavelyne Wavetable's filters allocated on the audio thread: {counted:?}"
+    );
+}
+
+#[test]
+fn wavelyne_wavetable_plays_an_edited_table_allocating_nothing() {
+    // ⛔⛔ **TASK-663's `no_alloc`**: the editor's whole path ends at the audio thread as a
+    // table in an oscillator's slot and a recipe in the patch. So: a 256-frame table made in the
+    // editor (a formula over the whole table, a drawn keyframe, a spectral morph), loaded into
+    // all three slots as its export loads, its recipe in the patch's `TBLS` — then, under the
+    // counter, 32 voices of three 8-copy oscillators swept through every frame while keys go
+    // down and up. ⚠ The editing and the loading are off the audio thread, outside the window.
+    use wavelyne_dsp::device::{
+        Block as DeviceBlock, Context, NoteMessage, StockDevice, TimedNote, CHANNELS,
+    };
+    use wavelyne_dsp::devices::wavetable::engine::state::PatchState;
+    use wavelyne_dsp::devices::wavetable::tables::editor::{Command, MorphBy, Point, TableEditor};
+    use wavelyne_dsp::registry;
+    use wavelyne_dsp::sample::SampleData;
+
+    const FRAMES: usize = 256;
+    let mut editor = TableEditor::default();
+    for command in [
+        Command::New { frames: 2 },
+        Command::Formula {
+            text: "sin(2 * pi * x)".to_owned(),
+            harmonics: false,
+            frame: Some(0),
+        },
+        Command::Draw {
+            frame: 1,
+            points: vec![
+                Point {
+                    x: 0.0,
+                    y: -1.0,
+                    curve: 0.0,
+                    segment: Default::default(),
+                },
+                Point {
+                    x: 0.5,
+                    y: 1.0,
+                    curve: 0.5,
+                    segment: Default::default(),
+                },
+            ],
+            mirror: Default::default(),
+        },
+        Command::SpreadKeys { frames: 256 },
+        Command::Morph {
+            by: MorphBy::Spectral,
+        },
+    ] {
+        editor.apply(command).expect("the editor takes it");
+    }
+    assert_eq!(editor.frames().count(), 256);
+    let spec = registry::find("wavetable").expect("on the roster");
+    let id = |name: &str| spec.index_of(name).expect("a control");
+    let mut values: Vec<(usize, f64)> = vec![(id("voices"), 32.0), (id("env1_release"), 80.0)];
+    for n in 1..=3 {
+        values.extend([
+            (id(&format!("osc{n}_on")), 1.0),
+            (id(&format!("osc{n}_table")), 0.0),
+            (id(&format!("osc{n}_unison")), 8.0),
+            (id(&format!("osc{n}_position_spread")), 60.0),
+        ]);
+    }
+    let mut synth: Box<dyn StockDevice> =
+        registry::build_with("wavetable", &values, 48_000.0, FRAMES).expect("it builds");
+    let file = editor.frames().samples().to_vec();
+    for slot in 0..3 {
+        synth.load_sample(
+            slot,
+            Some(std::sync::Arc::new(SampleData::from_lanes(
+                file.clone(),
+                file.clone(),
+                48_000.0,
+            ))),
+        );
+    }
+    let mut state = PatchState::default();
+    state.tables.recipes[0] = Some(editor.recipe());
+    assert!(
+        synth.load_state(&state.encode()),
+        "the synth refused its recipe"
+    );
+    let context = Context {
+        sample_rate: 48_000.0,
+        rolling: true,
+        ..Context::default()
+    };
+    let chord: Vec<TimedNote> = (0..32_u8)
+        .map(|n| TimedNote {
+            frame: u32::from(n) * 5,
+            message: NoteMessage::on(30 + 2 * n, 0.7),
+        })
+        .collect();
+    let release: Vec<TimedNote> = (0..32_u8)
+        .map(|n| TimedNote {
+            frame: u32::from(n) * 3,
+            message: NoteMessage::off_with(30 + 2 * n, 0.5),
+        })
+        .collect();
+    let mut lanes = vec![0.0_f64; FRAMES * CHANNELS];
+    let mut play = |device: &mut Box<dyn StockDevice>, notes: &[TimedNote]| {
+        let (head, rest) = lanes.split_at_mut(FRAMES);
+        device.process(&mut DeviceBlock {
+            lanes: [head, rest],
+            notes,
+            context,
+        });
+    };
+    play(&mut synth, &chord);
+    for _ in 0..3 {
+        play(&mut synth, &[]);
+    }
+    let positions: Vec<(usize, f64)> = (0..24)
+        .map(|step| {
+            (
+                id(&format!("osc{}_position", step % 3 + 1)),
+                f64::from(step) / 23.0 * 100.0,
+            )
+        })
+        .collect();
+    let ((), counted) = armed(|| {
+        for (index, value) in &positions {
+            synth.set_param(*index, *value);
+            play(&mut synth, &[]);
+        }
+        play(&mut synth, &release);
+        play(&mut synth, &chord);
+        for _ in 0..6 {
+            play(&mut synth, &[]);
+        }
+    });
+    assert!(
+        counted.is_clean(),
+        "⛔ Wavelyne Wavetable allocated on the audio thread playing an edited table: {counted:?}"
+    );
+}
+
+#[test]
+fn wavelyne_wavetable_note_stage_tuning_and_layers_allocate_nothing() {
+    // ⛔⛔ **TASK-670's and TASK-672's `no_alloc`**: the arpeggiator (orders turned through,
+    // latch, a step pattern with a tie, chance) and the clip sequencer (poly, random slices, a
+    // launch grid) playing at once, the keyboard transposing and snapping, a key switch played, a
+    // Scala scale on a keyboard map applied after modulation, an oscillator stepped by it, the
+    // concert pitch moved, two layers split with their own transposes, a note's own bend smoothed
+    // — keys struck and let go, an all-off, and the controls turned between blocks, all under the
+    // counter. ⚠ The patch is loaded and the synth warmed outside the window.
+    use wavelyne_dsp::device::{
+        Block as DeviceBlock, Context, NoteMessage, StockDevice, TimedNote, CHANNELS,
+    };
+    use wavelyne_dsp::devices::wavetable::engine::state::arpeggios::{
+        Lane, Pattern, Steps, NOTE, REST, TIE,
+    };
+    use wavelyne_dsp::devices::wavetable::engine::state::clips::{Clip, ClipNote};
+    use wavelyne_dsp::devices::wavetable::engine::state::{
+        Arpeggios, Clips, PatchState, TuningData,
+    };
+    use wavelyne_dsp::devices::wavetable::engine::tuning::scala::{KeyboardMap, Scale};
+    use wavelyne_dsp::registry;
+
+    const FRAMES: usize = 256;
+    let spec = registry::find("wavetable").expect("on the roster");
+    let id = |name: &str| spec.index_of(name).expect("a control");
+    let values: Vec<(usize, f64)> = vec![
+        (id("voices"), 32.0),
+        (id("arp"), 1.0),
+        (id("arp_rate"), 13.0),
+        (id("arp_octaves"), 3.0),
+        (id("arp_chance"), 80.0),
+        (id("arp_gate"), 150.0),
+        (id("clips"), 1.0),
+        (id("clip_key_high"), 59.0),
+        (id("clip_polyphony"), 1.0),
+        (id("clip_playback"), 1.0),
+        (id("clip_launch"), 1.0),
+        (id("key_switch"), 1.0),
+        (id("transpose"), 2.0),
+        (id("scale"), 4.0),
+        (id("tuning"), 2.0),
+        (id("bend_smoothing"), 40.0),
+        (id("layer_mode"), 2.0),
+        (id("split_key"), 64.0),
+        (id("osc2_on"), 1.0),
+        (id("osc2_layer"), 1.0),
+        (id("sub_on"), 1.0),
+        (id("sub_layer"), 1.0),
+        (id("layer2_transpose"), 12.0),
+        (id("osc1_pitch_mode"), 2.0),
+        (id("swing"), 30.0),
+    ];
+    let mut synth: Box<dyn StockDevice> =
+        registry::build_with("wavetable", &values, 48_000.0, FRAMES).expect("it builds");
+    let mut patterns = Arpeggios::default();
+    patterns.patterns[0] = Pattern::default().with(
+        Lane::Trigger,
+        Steps::new(Lane::Trigger, &[NOTE, TIE, REST, NOTE]).expect("a rhythm"),
+    );
+    let mut clips = Clips::default();
+    clips.clips[0] = Clip::new(
+        384,
+        (0..16_u16)
+            .map(|n| ClipNote {
+                start: n * 24,
+                length: 30,
+                pitch: 48 + u8::try_from(n).unwrap_or(0),
+                velocity: 100,
+            })
+            .collect(),
+    )
+    .expect("a clip");
+    let state = PatchState {
+        arpeggios: patterns,
+        clips,
+        tuning: TuningData {
+            scale: Some(Scale::equal(19, 1_200.0)),
+            map: Some(KeyboardMap::default()),
+        },
+        ..PatchState::default()
+    };
+    assert!(
+        synth.load_state(&state.encode()),
+        "the synth refused its patch"
+    );
+    let context = |block: usize| Context {
+        sample_rate: 48_000.0,
+        tempo_bpm: 140.0,
+        ppq: 960,
+        rolling: true,
+        playhead_ticks: u64::try_from(block * FRAMES * 140 / 3_000).unwrap_or(0),
+        seed: 5,
+        ..Context::default()
+    };
+    let keys: Vec<TimedNote> = (0..12_u8)
+        .map(|n| TimedNote {
+            frame: u32::from(n) * 9,
+            message: NoteMessage::on(40 + n * 3, 0.5 + f32::from(n) / 30.0),
+        })
+        .chain([
+            TimedNote {
+                frame: 120,
+                message: NoteMessage::on(3, 1.0), // the key switch
+            },
+            TimedNote {
+                frame: 130,
+                message: NoteMessage::Bend {
+                    note: 70,
+                    semitones: 1.0,
+                },
+            },
+        ])
+        .collect();
+    let lift: Vec<TimedNote> = (0..12_u8)
+        .map(|n| TimedNote {
+            frame: u32::from(n) * 11,
+            message: NoteMessage::off_with(40 + n * 3, 0.5),
+        })
+        .chain([TimedNote {
+            frame: 200,
+            message: NoteMessage::off_with(3, 0.5),
+        }])
+        .collect();
+    let all_off = [TimedNote {
+        frame: 10,
+        message: NoteMessage::AllOff,
+    }];
+    let mut lanes = vec![0.0_f64; FRAMES * CHANNELS];
+    let mut play = |device: &mut Box<dyn StockDevice>, block: usize, notes: &[TimedNote]| {
+        let (head, rest) = lanes.split_at_mut(FRAMES);
+        let mut frame = DeviceBlock {
+            lanes: [head, rest],
+            notes,
+            context: context(block),
+        };
+        device.process(&mut frame);
+    };
+    play(&mut synth, 0, &keys);
+    for block in 1..6 {
+        play(&mut synth, block, &[]);
+    }
+    play(&mut synth, 6, &lift);
+    let turns = [
+        (id("arp_mode"), 10.0),
+        (id("arp_mode"), 9.0),
+        (id("arp_latch"), 1.0),
+        (id("clip_playback"), 2.0),
+        (id("clip_polyphony"), 0.0),
+        (id("tuning"), 1.0),
+        (id("concert_pitch"), 432.0),
+        (id("layer_mode"), 1.0),
+        (id("arp_restart"), 3.0),
+        (id("clips"), 0.0),
+        (id("arp"), 0.0),
+    ];
+    let ((), counted) = armed(|| {
+        play(&mut synth, 7, &keys);
+        for block in 8..14 {
+            play(&mut synth, block, &[]);
+        }
+        for (at, (index, value)) in turns.iter().enumerate() {
+            synth.set_param(*index, *value);
+            play(&mut synth, 14 + at * 3, &keys);
+            play(&mut synth, 15 + at * 3, &[]);
+            play(&mut synth, 16 + at * 3, &lift);
+        }
+        play(&mut synth, 60, &all_off);
+        for block in 61..66 {
+            play(&mut synth, block, &[]);
+        }
+    });
+    assert!(
+        counted.is_clean(),
+        "⛔ Wavelyne Wavetable's note stage, tuning or layers allocated on the audio thread: \
+         {counted:?}"
+    );
+}
+
+#[test]
+fn wavelyne_wavetables_sample_multisample_and_granular_kinds_allocate_nothing() {
+    // ⛔⛔ **TASK-664 and TASK-665's `no_alloc`**: oscillator 1 a sample looping back and forth
+    // with a crossfaded seam and slices, oscillator 2 a dense sprayed granular cloud of sixteen
+    // unison copies, oscillator 3 a library multisample with round robins — 32 voices of them.
+    // Under the counter: notes struck past the pool (voices stolen), released at their own speeds
+    // (the sustain loop letting go), every loop mode, slice mode and kind turned between blocks
+    // as an automation lane turns them, and an all-off. ⚠ The samples arrive and the multisample
+    // renders outside the window, as the app hands them in off the audio thread.
+    use wavelyne_dsp::device::{
+        Block as DeviceBlock, Context, NoteMessage, StockDevice, TimedNote, CHANNELS,
+    };
+    use wavelyne_dsp::devices::wavetable::engine::state::sample::{Layout, SampleZones};
+    use wavelyne_dsp::devices::wavetable::engine::state::PatchState;
+    use wavelyne_dsp::devices::wavetable::kinds::FIRST_SLOT;
+    use wavelyne_dsp::registry;
+    use wavelyne_dsp::sample::SampleData;
+
+    const FRAMES: usize = 256;
+    let spec = registry::find("wavetable").expect("on the roster");
+    let id = |name: &str| spec.index_of(name).expect("a control");
+    let values: Vec<(usize, f64)> = vec![
+        (id("voices"), 32.0),
+        (id("env1_release"), 200.0),
+        (id("osc1_kind"), 1.0),
+        (id("osc1_loop_mode"), 2.0),
+        (id("osc1_loop_start"), 20.0),
+        (id("osc1_loop_end"), 70.0),
+        (id("osc1_loop_crossfade"), 60.0),
+        (id("osc1_slice_mode"), 1.0),
+        (id("osc1_unison"), 4.0),
+        (id("osc1_warp1"), 23.0),
+        (id("osc1_warp1_amount"), 40.0),
+        (id("osc2_on"), 1.0),
+        (id("osc2_kind"), 3.0),
+        (id("osc2_unison"), 16.0),
+        (id("osc2_grain_density"), 32.0),
+        (id("osc2_grain_size"), 30.0),
+        (id("osc2_grain_spray"), 40.0),
+        (id("osc2_grain_pitch_spray"), 5.0),
+        (id("osc2_grain_reverse"), 50.0),
+        (id("osc2_grain_chord"), 4.0),
+        (id("osc3_on"), 1.0),
+        (id("osc3_kind"), 2.0),
+        (id("osc3_loop_mode"), 4.0),
+        (id("osc3_round_robin"), 1.0),
+    ];
+    let mut synth: Box<dyn StockDevice> =
+        registry::build_with("wavetable", &values, 48_000.0, FRAMES).expect("it builds");
+    let instrument = wavelyne_dsp::secretarium::catalogue()
+        .iter()
+        .find(|row| row.pitched)
+        .expect("a pitched instrument");
+    let mut zones = SampleZones::default();
+    zones.oscillators[0].slices = vec![0.0, 0.3, 0.6];
+    zones.oscillators[0].root = 57.0;
+    zones.oscillators[2].instrument = instrument.id.clone();
+    zones.oscillators[2].layout = Layout {
+        step: 12,
+        low: 36,
+        high: 84,
+        layers: 1,
+        takes: 2,
+        hold: 0.5,
+    };
+    let state = PatchState {
+        samples: zones,
+        ..PatchState::default()
+    };
+    assert!(
+        synth.load_state(&state.encode()),
+        "the synth refused its patch"
+    );
+    let file: Vec<f32> = (0..48_000_u16)
+        .map(|n| (f32::from(n) * 0.031).sin() * 0.5)
+        .collect();
+    for oscillator in 0..2 {
+        synth.load_sample(
+            FIRST_SLOT + oscillator,
+            Some(std::sync::Arc::new(SampleData::from_lanes(
+                file.clone(),
+                file.clone(),
+                44_100.0,
+            ))),
+        );
+    }
+    let context = |block: usize| Context {
+        sample_rate: 48_000.0,
+        tempo_bpm: 128.0,
+        ppq: 960,
+        rolling: true,
+        playhead_ticks: u64::try_from(block * FRAMES * 2).unwrap_or(0),
+        seed: 3,
+        ..Context::default()
+    };
+    let full: Vec<TimedNote> = (0..32_u8)
+        .map(|n| TimedNote {
+            frame: u32::from(n) * 3,
+            message: NoteMessage::on(36 + n, 0.3 + f32::from(n) / 50.0),
+        })
+        .collect();
+    let crowd: Vec<TimedNote> = (0..8_u8)
+        .map(|n| TimedNote {
+            frame: u32::from(n) * 9,
+            message: NoteMessage::on(60 + n, 0.9),
+        })
+        .collect();
+    let release: Vec<TimedNote> = (0..24_u8)
+        .map(|n| TimedNote {
+            frame: u32::from(n) * 5,
+            message: NoteMessage::off_with(36 + n, f32::from(n) / 23.0),
+        })
+        .chain([TimedNote {
+            frame: 200,
+            message: NoteMessage::AllOff,
+        }])
+        .collect();
+    let mut lanes = vec![0.0_f64; FRAMES * CHANNELS];
+    let mut play = |device: &mut Box<dyn StockDevice>, block: usize, notes: &[TimedNote]| {
+        let (head, rest) = lanes.split_at_mut(FRAMES);
+        let mut frame = DeviceBlock {
+            lanes: [head, rest],
+            notes,
+            context: context(block),
+        };
+        device.process(&mut frame);
+    };
+    play(&mut synth, 0, &full);
+    for block in 1..4 {
+        play(&mut synth, block, &[]);
+    }
+    let turns = [
+        (id("osc1_loop_mode"), 3.0),
+        (id("osc1_loop_mode"), 5.0),
+        (id("osc1_slice_mode"), 3.0),
+        (id("osc1_sample_speed"), -60.0),
+        (id("osc1_tempo_lock"), 1.0),
+        (id("osc2_grain_freeze"), 1.0),
+        (id("osc2_grain_sync"), 6.0),
+        (id("osc2_grain_window"), 8.0),
+        (id("osc3_timbre_shift"), 7.0),
+        (id("osc1_kind"), 3.0),
+        (id("osc2_kind"), 2.0),
+        (id("osc3_kind"), 1.0),
+    ];
+    let ((), counted) = armed(|| {
+        play(&mut synth, 4, &crowd);
+        for block in 5..12 {
+            play(&mut synth, block, &[]);
+        }
+        for (at, (index, value)) in turns.iter().enumerate() {
+            synth.set_param(*index, *value);
+            play(&mut synth, 12 + at, &crowd);
+        }
+        play(&mut synth, 30, &release);
+        for block in 31..40 {
+            play(&mut synth, block, &[]);
+        }
+    });
+    assert!(
+        counted.is_clean(),
+        "⛔ Wavelyne Wavetable's sample kinds allocated on the audio thread: {counted:?}"
+    );
+}
+
+#[test]
+fn the_limiter_allocates_nothing_on_its_own_paths() {
+    // ⛔⛔ **TASK-624: `no_alloc` over Wavelyne Limiter's every path** — the ones the roster
+    // sweeps, which build it at its defaults and move one control at a time, cannot reach in
+    // turn: each of the eight algorithms (Dense's oversampled pre-clip among them), every
+    // detector factor to 32×, the links, unity gain, the DC filter, the requantiser at every
+    // depth with each dither and shaping, the meter run, paused and reset, the multiband mode
+    // with its crossovers, gains, priorities, separation and solo, and an outside key — every
+    // control turned ON THE AUDIO THREAD between blocks, as an automation lane turns it, and the
+    // transport stopped and started for the meter's auto reset. ⚠ Warmed outside the window.
+    // ⛔ TASK-679D: Crossover Phase is the one control kept off the audio thread (it builds or lets
+    // go the linear split's bank; the graph builds the limiter fresh when it moves), so the whole
+    // walk runs twice — on a limiter built in Minimum phase and on one built in Linear, each built
+    // off the thread as the graph builds it.
+    use wavelyne_dsp::device::{Block as DeviceBlock, Context, StockDevice, CHANNELS};
+    use wavelyne_dsp::registry;
+
+    const FRAMES: usize = 256;
+    let spec = registry::find("limiter").expect("on the roster");
+    let steps: &[(&str, f64)] = &[
+        ("gain", 12.0),
+        ("character", 1.0),
+        ("character", 2.0),
+        ("character", 3.0),
+        ("oversample", 4.0),
+        ("character", 4.0),
+        ("character", 5.0),
+        ("oversample", 5.0),
+        ("character", 6.0),
+        ("attack", 120.0),
+        ("character", 7.0),
+        ("transient_link", 20.0),
+        ("release_link", 60.0),
+        ("unity_gain", 1.0),
+        ("dc_filter", 1.0),
+        ("bit_depth", 5.0),
+        ("noise_shaping", 1.0),
+        ("noise_shaping", 2.0),
+        ("noise_shaping", 3.0),
+        ("dither", 2.0),
+        ("bit_depth", 7.0),
+        ("dither", 0.0),
+        ("meter", 1.0),
+        ("meter", 2.0),
+        ("meter", 0.0),
+        ("lookahead", 10.0),
+        ("multiband", 1.0),
+        ("crossover1", 300.0),
+        ("crossover2", 250.0),
+        ("crossover4", 16_000.0),
+        ("band3_gain", 6.0),
+        ("band2_priority", -12.0),
+        ("priority_link", 1.0),
+        ("separation", 0.0),
+        ("separation", 100.0),
+        ("band_solo", 3.0),
+        ("band_solo", 0.0),
+        ("oversample", 0.0),
+        ("delta", 1.0),
+        ("multiband", 0.0),
+        ("character", 5.0),
+    ];
+    let phase = spec.index_of("crossover_phase").expect("a control");
+    let mut lanes = vec![0.0_f64; FRAMES * CHANNELS];
+    let mut key = vec![0.0_f64; FRAMES];
+    let mut run = |device: &mut Box<dyn StockDevice>, block: usize, rolling: bool, keyed: bool| {
+        for n in 0..FRAMES {
+            #[allow(clippy::cast_precision_loss)]
+            let t = (block * FRAMES + n) as f64 / 48_000.0;
+            let x = 1.4f64.mul_add(
+                (core::f64::consts::TAU * 110.0 * t).sin(),
+                0.4 * (core::f64::consts::TAU * 7_000.0 * t).sin(),
+            );
+            lanes[n] = x;
+            lanes[FRAMES + n] = (-0.8f64).mul_add(x, 0.1);
+            key[n] = 2.0 * (core::f64::consts::TAU * 55.0 * t).sin();
+        }
+        let (head, rest) = lanes.split_at_mut(FRAMES);
+        let mut frame = DeviceBlock {
+            lanes: [head, rest],
+            notes: &[],
+            context: Context {
+                sample_rate: 48_000.0,
+                rolling,
+                ..Context::default()
+            },
+        };
+        if keyed {
+            device.process_keyed(&mut frame, [&key[..], &key[..]]);
+        } else {
+            device.process(&mut frame);
+        }
+    };
+    for (name, crossover_phase) in [("Minimum", 0.0), ("Linear", 1.0)] {
+        let mut device: Box<dyn StockDevice> =
+            registry::build_with("limiter", &[(phase, crossover_phase)], 48_000.0, FRAMES)
+                .expect("it builds");
+        assert!(
+            !device.param_is_realtime(phase),
+            "⛔ Crossover Phase builds memory and must be kept off the audio thread"
+        );
+        for block in 0..8 {
+            run(&mut device, block, true, false);
+        }
+        let ((), counted) = armed(|| {
+            for (at, (id, value)) in steps.iter().enumerate() {
+                device.set_param(spec.index_of(id).expect("a control"), *value);
+                for block in 0..4 {
+                    // ⚠ Every fifth step stopped and started (the meter's auto reset), every
+                    // third keyed by another track.
+                    let rolling = !(at.is_multiple_of(5) && block == 0);
+                    run(
+                        &mut device,
+                        8 + at * 4 + block,
+                        rolling,
+                        at.is_multiple_of(3),
+                    );
+                }
+            }
+        });
+        assert!(
+            counted.is_clean(),
+            "⛔ Wavelyne Limiter ({name} phase) allocated on the audio thread with its controls \
+             turned: {counted:?}"
+        );
+    }
+}
+
+#[test]
+fn wavelyne_wavetable_spectral_allocates_nothing() {
+    // ⛔⛔ **TASK-666's Verify: `no_alloc`** — the three oscillators all Spectral at sixteen copies:
+    // a sample with hits in it (its transients met, each a run of phase resets), the patch's
+    // image scanned back and forth, the table at its position; the band and every spectral
+    // filter shape, a drawn and a table mask; both warp slots, every spectral warp in turn, two
+    // of them listening to another oscillator (Vocode, Mask); the waveform warps on the output;
+    // the scan tempo-locked; 32 voices and their steals. ⚠ The synth, its sample's analysis and
+    // its image are built and warmed outside the window.
+    use wavelyne_dsp::device::{
+        Block as DeviceBlock, Context, NoteMessage, StockDevice, TimedNote,
+    };
+    use wavelyne_dsp::devices::wavetable::engine::params::kinds::spectral;
+    use wavelyne_dsp::devices::wavetable::engine::state::{
+        PatchState, Spectral, SpectralImage, IMAGE_ROWS, MASK_POINTS,
+    };
+    use wavelyne_dsp::registry;
+    use wavelyne_dsp::sample::SampleData;
+
+    const FRAMES: usize = 256;
+    let spec = registry::find("wavetable").expect("on the roster");
+    let id = |name: &str| spec.index_of(name).expect("a control");
+    let mut values: Vec<(usize, f64)> = vec![
+        (id("voices"), 32.0),
+        (id("env1_release"), 200.0),
+        (id("filter1_on"), 1.0),
+    ];
+    for (n, source, filter, warps) in [
+        (1, spectral::SOURCE_SAMPLE, 9.0, [1.0, 16.0]),
+        (2, spectral::SOURCE_IMAGE, 6.0, [4.0, 17.0]),
+        (3, spectral::SOURCE_TABLE, 10.0, [6.0, 14.0]),
+    ] {
+        let field = |name: &str| id(&format!("osc{n}_{name}"));
+        values.extend([
+            (field("on"), 1.0),
+            (field("kind"), 4.0),
+            (field("table"), 5.0),
+            (field("unison"), 16.0),
+            (field("detune"), 40.0),
+            (field("position_spread"), 30.0),
+            (field("warp_spread"), 20.0),
+            (field("warp1"), 28.0),
+            (field("warp1_amount"), 40.0),
+            (field("warp2"), 25.0),
+            (field("warp2_amount"), 30.0),
+            (field("warp2_source"), f64::from((n % 3) as u8)),
+            (field("spectral_source"), source as f64),
+            (field("spectral_sync"), 3.0),
+            (field("spectral_loop"), 2.0),
+            (field("spectral_low_cut"), 60.0),
+            (field("spectral_high_cut"), 9_000.0),
+            (field("spectral_filter"), filter),
+            (field("spectral_warp1"), warps[0]),
+            (field("spectral_warp1_amount"), 50.0),
+            (field("spectral_warp2"), warps[1]),
+            (field("spectral_warp2_amount"), 70.0),
+        ]);
+    }
+    let mut synth: Box<dyn StockDevice> =
+        registry::build_with("wavetable", &values, 48_000.0, FRAMES).expect("it builds");
+    let image: Vec<u8> = (0..8 * IMAGE_ROWS)
+        .map(|n| u8::try_from((n * 37) % 256).unwrap_or(0))
+        .collect();
+    let state = PatchState {
+        spectral: Spectral {
+            masks: [Some([200; MASK_POINTS]), None, Some([90; MASK_POINTS])],
+            image: SpectralImage::new(8, image),
+        },
+        ..PatchState::default()
+    };
+    assert!(
+        synth.load_state(&state.encode()),
+        "the synth refused its patch"
+    );
+    // A held tone with a hit every quarter second: transients to meet.
+    let sample: Vec<f32> = (0..48_000 * 2)
+        .map(|n| {
+            #[allow(clippy::cast_precision_loss)]
+            let t = n as f32 / 48_000.0;
+            let tone = 0.3 * (core::f32::consts::TAU * 220.0 * t).sin();
+            let hit = if n % 12_000 < 24 { 0.8 } else { 0.0 };
+            tone + hit
+        })
+        .collect();
+    let slot = spec
+        .samples
+        .iter()
+        .position(|slot| slot.id == "osc1_spectral")
+        .expect("the spectral slot");
+    synth.load_sample(
+        slot,
+        Some(std::sync::Arc::new(SampleData::from_lanes(
+            sample.clone(),
+            sample,
+            48_000.0,
+        ))),
+    );
+    let context = |block: usize| Context {
+        sample_rate: 48_000.0,
+        tempo_bpm: 128.0,
+        ppq: 960,
+        rolling: true,
+        playhead_ticks: u64::try_from(block * FRAMES * 2).unwrap_or(0),
+        seed: 9,
+        ..Context::default()
+    };
+    let full: Vec<TimedNote> = (0..32_u8)
+        .map(|n| TimedNote {
+            frame: u32::from(n) * 3,
+            message: NoteMessage::on(36 + n, 0.8),
+        })
+        .collect();
+    let crowd: Vec<TimedNote> = (0..8_u8)
+        .map(|n| TimedNote {
+            frame: u32::from(n) * 7,
+            message: NoteMessage::on(70 + n, 0.9),
+        })
+        .collect();
+    let mut lanes = vec![0.0_f64; FRAMES * 2];
+    let mut play = |device: &mut Box<dyn StockDevice>, block: usize, notes: &[TimedNote]| {
+        let (head, rest) = lanes.split_at_mut(FRAMES);
+        let mut frame = DeviceBlock {
+            lanes: [head, rest],
+            notes,
+            context: context(block),
+        };
+        device.process(&mut frame);
+    };
+    play(&mut synth, 0, &full);
+    for block in 1..4 {
+        play(&mut synth, block, &[]);
+    }
+    let ((), counted) = armed(|| {
+        play(&mut synth, 4, &crowd);
+        // Every spectral warp in turn in each slot, every filter shape, every source.
+        for warp in 0..spectral::WARPS.len() {
+            let value = warp as f64;
+            synth.set_param(id("osc1_spectral_warp1"), value);
+            synth.set_param(id("osc2_spectral_warp2"), value);
+            synth.set_param(
+                id("osc3_spectral_filter"),
+                (warp % spectral::FILTERS.len()) as f64,
+            );
+            synth.set_param(
+                id("osc3_spectral_source"),
+                (warp % spectral::SOURCES.len()) as f64,
+            );
+            play(&mut synth, 5 + warp, &[]);
+        }
+        play(&mut synth, 30, &crowd);
+        for block in 31..40 {
+            play(&mut synth, block, &[]);
+        }
+    });
+    assert!(
+        counted.is_clean(),
+        "⛔ Wavelyne Wavetable's spectral oscillators allocated on the audio thread: {counted:?}"
+    );
+}
+
+#[test]
+fn the_tape_and_the_clipper_allocate_nothing_on_their_own_paths() {
+    // ⛔⛔ **TASK-641: `no_alloc` over Wavelyne Tape's and Wavelyne Clipper's every new path**
+    // — the ones a roster sweep at the defaults cannot reach. The Tape: the calibration, auto gain,
+    // the treble saturation, the circuits at no headroom, each path, the record and playback
+    // curves, pre-emphasis, modulation noise, auto mute off, the wobble's rates, crosstalk, the
+    // gap, both azimuths, a track per side, the varispeed, the soft clip, every compander type in
+    // and out, the echo in each mode (free and synced, filtered, alone, offset) and the Stop and
+    // back. The Clipper: Swell over its family, with its room and in three bands at every factor,
+    // Slam with its squash, grit, release, high cut and link, the rounded knee and delta — every
+    // control turned ON THE AUDIO THREAD between blocks. ⚠ Each device warmed outside the window.
+    use wavelyne_dsp::device::{Block as DeviceBlock, Context, StockDevice, CHANNELS};
+    use wavelyne_dsp::registry;
+
+    const FRAMES: usize = 256;
+    let context = Context {
+        sample_rate: 48_000.0,
+        tempo_bpm: 120.0,
+        rolling: true,
+        ..Context::default()
+    };
+    let tape_steps: &[(&str, f64)] = &[
+        ("calibration", 700.0),
+        ("auto_gain", 1.0),
+        ("saturation", 80.0),
+        ("headroom", 0.0),
+        ("path", 1.0),
+        ("path", 2.0),
+        ("path", 0.0),
+        ("record_eq", 3.0),
+        ("playback_eq", 2.0),
+        ("pre_emphasis", 60.0),
+        ("modulation_noise", -60.0),
+        ("auto_mute", 0.0),
+        ("wow_rate", 300.0),
+        ("flutter_rate", 50.0),
+        ("crosstalk", -30.0),
+        ("gap_width", 4.5),
+        ("left_azimuth", 2.0),
+        ("right_azimuth", -2.0),
+        ("stereo_tracks", 1.0),
+        ("varispeed", -75.0),
+        ("formulation", 3.0),
+        ("soft_clip", 1.0),
+        ("encoder", 1.0),
+        ("encoder", 2.0),
+        ("encoder", 3.0),
+        ("encoder", 4.0),
+        ("encoder", 5.0),
+        ("decoder", 3.0),
+        ("decoder", 0.0),
+        ("compander_mix", 50.0),
+        ("echo", 1.0),
+        ("echo", 2.0),
+        ("echo_time", 5.0),
+        ("echo_sync", 3.0),
+        ("echo", 3.0),
+        ("echo_feedback", 100.0),
+        ("echo_low_cut", 500.0),
+        ("echo_high_cut", 2_000.0),
+        ("echo_routing", 1.0),
+        ("echo_offset", 20.0),
+        ("transport", 1.0),
+        ("stop_time", 100.0),
+        ("transport", 0.0),
+        ("input", 18.0),
+        ("hiss", -50.0),
+    ];
+    let clipper_steps: &[(&str, f64)] = &[
+        ("mode", 1.0),
+        ("curve", -50.0),
+        ("internal_headroom", 1.0),
+        ("bands", 1.0),
+        ("oversample", 3.0),
+        ("oversample", 0.0),
+        ("curve", 50.0),
+        ("bands", 0.0),
+        ("mode", 2.0),
+        ("squash", 100.0),
+        ("grit", 100.0),
+        ("release", 1.0),
+        ("high_cut", 2_000.0),
+        ("channel_link", 0.0),
+        ("knee", 2.0),
+        ("knee_width", 6.0),
+        ("knee", 0.0),
+        ("mode", 0.0),
+        ("delta", 1.0),
+    ];
+    for (type_id, steps) in [("tape", tape_steps), ("clipper", clipper_steps)] {
+        let spec = registry::find(type_id).expect("on the roster");
+        let mut device: Box<dyn StockDevice> =
+            registry::build_with(type_id, &[], 48_000.0, FRAMES).expect("it builds");
+        let mut lanes = vec![0.0_f64; FRAMES * CHANNELS];
+        let mut phase = 0.0_f64;
+        let mut run = |device: &mut Box<dyn StockDevice>, block: usize| {
+            for n in 0..FRAMES {
+                #[allow(clippy::cast_precision_loss)]
+                let t = (block * FRAMES + n) as f64 / 48_000.0;
+                phase += (220.0 + 40.0 * (core::f64::consts::TAU * t).sin()) / 48_000.0;
+                let x = 0.5 * (core::f64::consts::TAU * phase).sin();
+                lanes[n] = x;
+                lanes[FRAMES + n] = 0.7 * x;
+            }
+            let (head, rest) = lanes.split_at_mut(FRAMES);
+            let mut frame = DeviceBlock {
+                lanes: [head, rest],
+                notes: &[],
+                context,
+            };
+            device.process(&mut frame);
+        };
+        for block in 0..8 {
+            run(&mut device, block);
+        }
+        let ((), counted) = armed(|| {
+            for (at, (id, value)) in steps.iter().enumerate() {
+                device.set_param(spec.index_of(id).expect("a control"), *value);
+                for block in 0..4 {
+                    run(&mut device, 8 + at * 4 + block);
+                }
+            }
+        });
+        assert!(
+            counted.is_clean(),
+            "⛔ {type_id} allocated on the audio thread with its controls turned: {counted:?}"
+        );
+    }
+}
+
+/// ⛔⛔ **THE GATES AND THE TRANSIENT SHAPER, EVERY NEW PATH, ALLOCATE NOTHING** — TASK-627,
+/// TASK-630.
+///
+/// ▶ The roster sweep above moves one control at a time with no key and no notes sounding; these
+/// paths need more at once: `Wavelyne Gate` oversampled with its look-ahead, keyed, mid/side,
+/// cross-linked and opened by another track's note, in every style; `Wavelyne Smart Gate` keyed
+/// in every style with its mix part-way; `Wavelyne Transient Shaper` over one to four bands in
+/// every shape and guard, and spectral at every window and update rate, unlinked in mid/side. ⚠
+/// Each setting gets a warm-up block outside the window (a newly chosen oversampler or window
+/// starts there), then two blocks keyed and two plain inside it.
+#[test]
+fn the_gates_and_the_transient_shaper_allocate_nothing_in_any_mode() {
+    use wavelyne_dsp::device::{Block as Lanes, Context, PitchSet, StockDevice, CHANNELS};
+    use wavelyne_dsp::registry;
+
+    const FRAMES: usize = 480;
+    let mut chord = PitchSet::new();
+    chord.insert(60);
+    let sounding = [PitchSet::new(), PitchSet::new(), chord];
+    let context = Context {
+        sample_rate: 48_000.0,
+        rolling: true,
+        sounding: &sounding,
+        ..Context::default()
+    };
+    let signal: Vec<f64> = (0..FRAMES)
+        .map(|n| {
+            let t = n as f64 / 48_000.0;
+            let burst = if n % 160 < 8 { 0.6 } else { 0.0 };
+            0.2f64.mul_add((std::f64::consts::TAU * 330.0 * t).sin(), burst)
+        })
+        .collect();
+    let key: Vec<f64> = signal.iter().map(|s| s * 0.5).collect();
+    let other: Vec<f64> = signal.iter().map(|s| -s * 0.7).collect();
+    // ⚠ The lanes are made here, outside the window, and refilled by copying: a `clone` inside
+    // it would be the test's own allocation counted against the device.
+    let mut left = vec![0.0_f64; FRAMES];
+    let mut right = vec![0.0_f64; FRAMES];
+    let mut run = |device: &mut Box<dyn StockDevice>, keyed: bool| {
+        left.copy_from_slice(&signal);
+        right.copy_from_slice(&other);
+        let mut block = Lanes {
+            lanes: [&mut left[..], &mut right[..]],
+            notes: &[],
+            context,
+        };
+        if keyed {
+            let lanes: [&[f64]; CHANNELS] = [&key, &key];
+            device.process_keyed(&mut block, lanes);
+        } else {
+            device.process(&mut block);
+        }
+    };
+    let index = |type_id: &str, id: &str| -> usize {
+        registry::find(type_id)
+            .and_then(|spec| spec.index_of(id))
+            .unwrap_or_else(|| panic!("{type_id} has no {id}"))
+    };
+    // Each device, the settings it is driven through, in turn.
+    type Setting = Vec<(&'static str, f64)>;
+    let mut cases: Vec<(&str, Setting)> = Vec::new();
+    for style in 0..6 {
+        for oversampling in 0..3 {
+            cases.push((
+                "gate",
+                vec![
+                    ("style", f64::from(style)),
+                    ("oversampling", f64::from(oversampling)),
+                    ("lookahead", 10.0),
+                    ("trigger", 1.0),
+                    ("channel_mode", 1.0),
+                    ("stereo_link", -60.0),
+                    ("note_trigger", 2.0),
+                    ("dry_level", -6.0),
+                    ("sidechain_slope", 2.0),
+                ],
+            ));
+        }
+    }
+    cases.push(("gate", vec![("listen", 1.0), ("oversampling", 2.0)]));
+    for style in 0..4 {
+        cases.push((
+            "smart_gate",
+            vec![
+                ("style", f64::from(style)),
+                ("trigger", 1.0),
+                ("mix", 40.0),
+                ("sidechain_slope", 1.0),
+            ],
+        ));
+    }
+    for bands in 1..=4 {
+        for shape in 0..4 {
+            cases.push((
+                "transient_shaper",
+                vec![
+                    ("bands", f64::from(bands)),
+                    ("attack", 9.0),
+                    ("sustain", -6.0),
+                    ("attack_shape", f64::from(shape)),
+                    ("sustain_shape", f64::from(shape)),
+                    ("guard_mode", f64::from(shape % 3)),
+                    ("auto_pad", 1.0),
+                    ("channel_mode", f64::from(shape % 2)),
+                    ("stereo_link", 30.0),
+                    ("delta", f64::from(u8::from(shape == 3))),
+                ],
+            ));
+        }
+    }
+    for window in 0..3 {
+        for rate in 0..3 {
+            cases.push((
+                "transient_shaper",
+                vec![
+                    ("mode", 1.0),
+                    ("attack", -9.0),
+                    ("window_size", f64::from(window)),
+                    ("update_rate", f64::from(rate)),
+                    ("channel_mode", 1.0),
+                    ("stereo_link", 0.0),
+                    ("stereo_lean", 40.0),
+                    ("precision", 20.0),
+                    ("guard_mode", 2.0),
+                ],
+            ));
+        }
+    }
+    let mut dirty = Vec::new();
+    for (type_id, setting) in &cases {
+        let Some(mut device) = registry::build(type_id, 48_000.0, FRAMES) else {
+            panic!("{type_id} did not build");
+        };
+        for (id, value) in setting {
+            device.set_param(index(type_id, id), *value);
+        }
+        run(&mut device, true);
+        let ((), counted) = armed(|| {
+            for keyed in [true, false, true, false] {
+                run(&mut device, keyed);
+            }
+        });
+        if !counted.is_clean() {
+            dirty.push(format!("{type_id} at {setting:?}: {counted:?}"));
+        }
+    }
+    assert!(
+        dirty.is_empty(),
+        "⛔ on the audio thread:\n  {}",
+        dirty.join("\n  ")
+    );
+    // ⚠ The presence half: every case was driven.
+    assert!(cases.len() >= 40, "only {} cases", cases.len());
+}
+
+#[test]
+fn the_modulation_effects_and_the_filter_allocate_nothing_on_their_own_paths() {
+    // ⛔⛔ **TASK-644/645: `no_alloc` over Wavelyne Chorus's, Flanger's, Phaser's and Filter's
+    // new paths** — the ones the roster sweeps, which build each at its defaults, cannot reach:
+    // the chorus's doubler (every style, its voices' long delays and syncs, its feedback), its
+    // ensemble buttons and diffuse modes; the flanger's nine modes; the phaser's styles, editor,
+    // drive and every modulation source; the filter's four filters in every routing and split,
+    // its styles, shapes and slopes, every modulation source, MIDI notes and wheels inside the
+    // block, and its side chain. Every control turned ON THE AUDIO THREAD between blocks, as an
+    // automation lane turns it. ⚠ Each device warmed outside the window.
+    use wavelyne_dsp::device::{
+        Block as DeviceBlock, Context, Expression, NoteMessage, StockDevice, TimedNote, CHANNELS,
+    };
+    use wavelyne_dsp::registry;
+
+    const FRAMES: usize = 256;
+    let context = Context {
+        sample_rate: 48_000.0,
+        rolling: true,
+        ..Context::default()
+    };
+    let notes = [
+        TimedNote {
+            frame: 10,
+            message: NoteMessage::on(60, 0.9),
+        },
+        TimedNote {
+            frame: 40,
+            message: NoteMessage::Channel(Expression::Modulation { amount: 0.6 }),
+        },
+        TimedNote {
+            frame: 90,
+            message: NoteMessage::Channel(Expression::Controller {
+                controller: 1,
+                value: 99,
+            }),
+        },
+        TimedNote {
+            frame: 200,
+            message: NoteMessage::Off {
+                note: 60,
+                velocity: 0.5,
+            },
+        },
+    ];
+    let chorus: &[(&str, f64)] = &[
+        ("mode", 1.0),
+        ("doubler_style", 1.0),
+        ("detune", 30.0),
+        ("drift", 200.0),
+        ("low_keep", 300.0),
+        ("up_delay", 1_500.0),
+        ("down_sync", 3.0),
+        ("feedback", 80.0),
+        ("voice_balance", -40.0),
+        ("tone", 3_000.0),
+        ("doubler_style", 2.0),
+        ("mode", 2.0),
+        ("ensemble_4", 1.0),
+        ("ensemble_2", 1.0),
+        ("mode", 3.0),
+        ("mode", 4.0),
+        ("mode", 0.0),
+    ];
+    let flanger: &[(&str, f64)] = &[
+        ("mode", 1.0),
+        ("direction", 1.0),
+        ("mode", 2.0),
+        ("mode", 3.0),
+        ("mode", 4.0),
+        ("mode", 5.0),
+        ("pre_delay", 200.0),
+        ("mode", 6.0),
+        ("seed", 7.0),
+        ("mode", 7.0),
+        ("mode", 8.0),
+        ("feedback", -90.0),
+    ];
+    let phaser: &[(&str, f64)] = &[
+        ("style", 17.0),
+        ("style", 36.0),
+        ("style", 45.0),
+        ("style", 69.0),
+        ("peaks", 3.0),
+        ("resonance_offset", 60.0),
+        ("notch_colour", 2.0),
+        ("intensity", 2.0),
+        ("circuit_polarity", 2.0),
+        ("resonance_polarity", 2.0),
+        ("character", 7.0),
+        ("input_drive", 18.0),
+        ("output_drive", 12.0),
+        ("mod_depth", 4.0),
+        ("mod_source", 1.0),
+        ("mod_source", 2.0),
+        ("mod_source", 3.0),
+        ("mod_source", 4.0),
+        ("trigger_source", 2.0),
+        ("mod_source", 5.0),
+        ("mod_source", 6.0),
+        ("mod_source", 7.0),
+        ("midi_source", 5.0),
+        ("mod_source", 8.0),
+        ("lfo_range", 1.0),
+        ("mod_phase", 1.0),
+        ("frequency_offset", 1.0),
+        ("resonance_mod", 50.0),
+        ("offset_mod", 50.0),
+        ("style", 0.0),
+    ];
+    let filter: &[(&str, f64)] = &[
+        ("filter_count", 3.0),
+        ("routing", 1.0),
+        ("routing", 2.0),
+        ("routing", 3.0),
+        ("channel_split", 1.0),
+        ("channel_split", 2.0),
+        ("filter1_style", 4.0),
+        ("filter1_shape", 2.0),
+        ("filter1_slope", 3.0),
+        ("filter1_character", 7.0),
+        ("filter2_style", 7.0),
+        ("filter2_shape", 7.0),
+        ("filter3_slope", 0.0),
+        ("filter3_style", 10.0),
+        ("filter4_delay", 30.0),
+        ("filter4_pan", -60.0),
+        ("filter2_character", 5.0),
+        ("mod_source", 1.0),
+        ("mod_source", 2.0),
+        ("key_source", 1.0),
+        ("mod_source", 3.0),
+        ("mod_source", 4.0),
+        ("mod_source", 5.0),
+        ("trigger_source", 1.0),
+        ("mod_source", 6.0),
+        ("mod_source", 7.0),
+        ("midi_source", 4.0),
+        ("mod_source", 8.0),
+        ("level_mod", 6.0),
+        ("resonance_mod", 40.0),
+        ("lfo_range", 1.0),
+        ("input", 12.0),
+        ("output", -6.0),
+    ];
+    for (type_id, steps) in [
+        ("chorus", chorus),
+        ("flanger", flanger),
+        ("phaser", phaser),
+        ("filter", filter),
+    ] {
+        let spec = registry::find(type_id).expect("on the roster");
+        let mut device: Box<dyn StockDevice> =
+            registry::build_with(type_id, &[], 48_000.0, FRAMES).expect("it builds");
+        // ⚠ What the controls cannot hold, handed over off the audio thread.
+        let _ = device.load_state(
+            br#"{"pattern":[true,false,true,true],"steps":[{"value":0.5},{"value":-1.0,"random":true}],"drawn":[{"x":0.0,"y":-1.0},{"x":0.5,"y":1.0,"law":"exponential"}]}"#,
+        );
+        let mut lanes = vec![0.0_f64; FRAMES * CHANNELS];
+        let key = vec![0.3_f64; FRAMES];
+        let mut run = |device: &mut Box<dyn StockDevice>, block: usize| {
+            for n in 0..FRAMES {
+                #[allow(clippy::cast_precision_loss)]
+                let t = (block * FRAMES + n) as f64 / 48_000.0;
+                let x = 0.4 * (core::f64::consts::TAU * 220.0 * t).sin();
+                lanes[n] = x;
+                lanes[FRAMES + n] = 0.7 * x;
+            }
+            let (head, rest) = lanes.split_at_mut(FRAMES);
+            let mut frame = DeviceBlock {
+                lanes: [head, rest],
+                notes: &notes,
+                context: Context {
+                    playhead_ticks: (block * FRAMES) as u64,
+                    ..context
+                },
+            };
+            if block.is_multiple_of(2) {
+                device.process(&mut frame);
+            } else {
+                device.process_keyed(&mut frame, [&key[..], &key[..]]);
+            }
+        };
+        for block in 0..8 {
+            run(&mut device, block);
+        }
+        let ((), counted) = armed(|| {
+            for (at, (id, value)) in steps.iter().enumerate() {
+                device.set_param(spec.index_of(id).expect("a control"), *value);
+                for block in 0..3 {
+                    run(&mut device, 8 + at * 3 + block);
+                }
+            }
+        });
+        assert!(
+            counted.is_clean(),
+            "⛔ {type_id} allocated on the audio thread with its controls turned: {counted:?}"
+        );
+    }
+}
+
+#[test]
+fn wavelyne_voice_changer_allocates_nothing_on_its_own_paths() {
+    // ⛔⛔ **TASK-650's Verify: `no_alloc` over Wavelyne Voice Changer's every path** — a sung
+    // vowel through each mode (Shift, Snap to Scale, Monotone), the formants moved up and down and
+    // linked, every root and a scale or two, the drive, the mix, the output, and the low-latency
+    // mode switched on and off (a ring reset and a new delay, never a new ring) — every control
+    // turned ON THE AUDIO THREAD between blocks, as an automation lane turns it, with keys struck,
+    // let go, bent and all let go inside the blocks. ⚠ Built and warmed outside the window.
+    use wavelyne_dsp::device::{
+        Block as DeviceBlock, Context, Expression, NoteMessage, StockDevice, TimedNote, CHANNELS,
+        READINGS,
+    };
+    use wavelyne_dsp::registry;
+
+    const FRAMES: usize = 256;
+    let spec = registry::find("voice_changer").expect("on the roster");
+    let id = |name: &str| spec.index_of(name).expect("a control");
+    let mut device: Box<dyn StockDevice> =
+        registry::build_with("voice_changer", &[], 48_000.0, FRAMES).expect("it builds");
+    let context = Context {
+        sample_rate: 48_000.0,
+        rolling: true,
+        ..Context::default()
+    };
+    let keys: Vec<TimedNote> = [
+        (0, NoteMessage::on(64, 0.8)),
+        (40, NoteMessage::on(67, 0.8)),
+        (
+            90,
+            NoteMessage::Channel(Expression::Bend {
+                semitones: 1.0,
+                position: 0.5,
+            }),
+        ),
+        (150, NoteMessage::off(67)),
+        (200, NoteMessage::on(60, 0.0)),
+    ]
+    .into_iter()
+    .map(|(frame, message)| TimedNote { frame, message })
+    .collect();
+    let all_off = [TimedNote {
+        frame: 10,
+        message: NoteMessage::AllOff,
+    }];
+    let mut lanes = vec![0.0_f64; FRAMES * CHANNELS];
+    let mut phase = 0.0_f64;
+    let mut readings = [0.0_f32; READINGS];
+    let mut run = |device: &mut Box<dyn StockDevice>, notes: &[TimedNote]| {
+        for n in 0..FRAMES {
+            phase = (phase + 196.0 / 48_000.0).fract();
+            let x: f64 = (1..=12)
+                .map(|k| {
+                    let k = f64::from(k);
+                    (core::f64::consts::TAU * k * phase).sin() / k
+                })
+                .sum();
+            lanes[n] = 0.1 * x;
+            lanes[FRAMES + n] = 0.1 * x;
+        }
+        let (head, rest) = lanes.split_at_mut(FRAMES);
+        let mut frame = DeviceBlock {
+            lanes: [head, rest],
+            notes,
+            context,
+        };
+        device.process(&mut frame);
+        device.readings(&mut readings);
+    };
+    for _ in 0..16 {
+        run(&mut device, &[]);
+    }
+    let steps: &[(&str, f64)] = &[
+        ("pitch", 7.0),
+        ("formant", 5.0),
+        ("formant_link", 1.0),
+        ("mode", 1.0),
+        ("root", 9.0),
+        ("scale", 6.0),
+        ("pitch", -12.0),
+        ("drive", 100.0),
+        ("mix", 40.0),
+        ("output", -6.0),
+        ("mode", 2.0),
+        ("formant", -12.0),
+        ("low_latency", 1.0),
+        ("mode", 0.0),
+        ("pitch", 24.0),
+        ("low_latency", 0.0),
+        ("formant_link", 0.0),
+        ("drive", 0.0),
+        ("pitch", 0.0),
+        ("formant", 0.0),
+    ];
+    let ((), counted) = armed(|| {
+        for (at, (name, value)) in steps.iter().enumerate() {
+            device.set_param(id(name), *value);
+            for block in 0..6 {
+                let notes: &[TimedNote] = match (at % 3, block) {
+                    (0, 1) => &keys,
+                    (1, 4) => &all_off,
+                    _ => &[],
+                };
+                run(&mut device, notes);
+            }
+        }
+        device.reset();
+        run(&mut device, &keys);
+    });
+    assert!(
+        counted.is_clean(),
+        "⛔ Wavelyne Voice Changer allocated on the audio thread with its controls turned: {counted:?}"
+    );
+}
+
+#[test]
+fn the_flagship_reverbs_allocate_nothing_on_their_own_paths() {
+    // ⛔⛔ **TASK-643: `no_alloc` over Wavelyne Reverb's, Plate's and Room's every path**
+    // — the ones the roster sweep, which moves one control at a time from the
+    // defaults, cannot reach: each of the twenty-two modes through each colour era, the
+    // early field drifting, the shaped tail, the decay-rate EQ and the post EQ's every
+    // shape, the dynamics, the sweep, the echoes, freeze and the dry delay; the plate's
+    // every type, the damper, infinite, twin sheets, the auto-decay and the noise; the
+    // room's every chamber, its loudspeaker and microphones, the tape echo running away
+    // and the filters — every control turned ON THE AUDIO THREAD between blocks, as an
+    // automation lane turns it. ⚠ Each device warmed outside the window.
+    use wavelyne_dsp::device::{Block as DeviceBlock, Context, StockDevice, CHANNELS};
+    use wavelyne_dsp::registry;
+
+    const FRAMES: usize = 256;
+    let context = Context {
+        sample_rate: 48_000.0,
+        tempo_bpm: 96.0,
+        rolling: true,
+        seed: 11,
+        ..Context::default()
+    };
+    // ⚠ Every band of both EQs: the decay bands each shape in turn, the post
+    // bands each shape, the steepest slope, every placement.
+    let band_ids: Vec<(String, f64)> = (1..=6_usize)
+        .flat_map(|band| {
+            #[allow(clippy::cast_precision_loss)]
+            let at = |n: usize| (n % 6) as f64;
+            [
+                (format!("decay_eq{band}_shape"), at(band - 1) % 4.0 + 1.0),
+                (format!("band{band}_shape"), at(band - 1) + 1.0),
+                (format!("band{band}_slope"), 6.0),
+                (format!("band{band}_placement"), at(band - 1) % 5.0),
+            ]
+        })
+        .collect();
+    let mut reverb_steps: Vec<(&str, f64)> = Vec::new();
+    for mode in 0..22_u8 {
+        reverb_steps.push(("mode", f64::from(mode)));
+        reverb_steps.push(("era", f64::from(mode % 3)));
+    }
+    reverb_steps.extend_from_slice(&[
+        ("mode", 7.0),
+        ("early_level", 12.0),
+        ("early_feedback", 90.0),
+        ("early_pattern", 9.0),
+        ("mode", 14.0),
+        ("tail_shape", -100.0),
+        ("break_time", 40.0),
+        ("mode", 0.0),
+        ("decay_mode", 1.0),
+        ("attack", 2_000.0),
+        ("late_diffusion", 0.0),
+        ("character", 100.0),
+        ("thickness", 100.0),
+        ("brightness", -100.0),
+        ("distance", 100.0),
+        ("cross_feed", 100.0),
+        ("duck", 24.0),
+        ("compression", 100.0),
+        ("de_ess", 100.0),
+        ("auto_gate", 1.0),
+        ("gate_sync", 5.0),
+        ("predelay_sync", 7.0),
+        ("input_echoes", 7.0),
+        ("echo_route", 1.0),
+        ("output_echoes", 100.0),
+        ("output_chorus", 100.0),
+        ("drive", 24.0),
+        ("analog", 1.0),
+        ("bit_depth", 8.0),
+        ("input_motion", 100.0),
+        ("sweep", 1.0),
+        ("sweep", 2.0),
+        ("sweep_sync", 7.0),
+        ("early_tone", -80.0),
+        ("pan", -100.0),
+        ("balance", 1.0),
+        ("dry_delay", 160.0),
+        ("bypass", 1.0),
+        ("bypass", 0.0),
+        ("freeze", 1.0),
+        ("freeze", 0.0),
+    ]);
+    for (id, value) in &band_ids {
+        reverb_steps.push((id.as_str(), *value));
+    }
+    reverb_steps.push(("auto_gain", 1.0));
+    let mut plate_steps: Vec<(&str, f64)> = Vec::new();
+    for plate in 0..15_u8 {
+        plate_steps.push(("plate", f64::from(plate)));
+    }
+    plate_steps.extend_from_slice(&[
+        ("damper", 6.0),
+        ("decay", 40.0),
+        ("infinite", 1.0),
+        ("infinite", 0.0),
+        ("preamp", 1.0),
+        ("preamp", 2.0),
+        ("preamp", 3.0),
+        ("input", 18.0),
+        ("drive", 100.0),
+        ("noise", -40.0),
+        ("bass_cut", 3.0),
+        ("treble", 12.0),
+        ("low_cut_slope", 0.0),
+        ("high_cut_slope", 2.0),
+        ("warble", 100.0),
+        ("inputs", 1.0),
+        ("inputs", 2.0),
+        ("cross_feed", 100.0),
+        ("balance", -1.0),
+        ("mix_law", 1.0),
+        ("decay_ducking", 1.0),
+        ("threshold", -60.0),
+        ("post_eq", 1.0),
+        ("band1_gain", 12.0),
+        ("band3_gain", -12.0),
+        ("chorus", 100.0),
+        ("chorus_position", 0.0),
+        ("chorus_position", 1.0),
+    ]);
+    let room_steps: &[(&str, f64)] = &[
+        ("chamber", 1.0),
+        ("speaker", 1.0),
+        ("speaker_facing", 1.0),
+        ("mic_position", 2.0),
+        ("mics", 1.0),
+        ("chamber", 2.0),
+        ("chamber", 3.0),
+        ("decay_scale", 150.0),
+        ("echo", 1.0),
+        ("echo_feedback", 120.0),
+        ("loop_drive", 24.0),
+        ("loop_high_cut", 3_500.0),
+        ("loop_low_cut", 6_400.0),
+        ("loop_bell", 6.0),
+        ("amp_mod", 100.0),
+        ("pitch_mod", 100.0),
+        ("sync", 10.0),
+        ("echo_offset", 50.0),
+        ("room_eq", 1.0),
+        ("bell", 10.0),
+        ("bell_frequency", 2.0),
+        ("echo_blend", 50.0),
+        ("input", 18.0),
+        ("output", -24.0),
+        ("chamber", 0.0),
+    ];
+    for (type_id, steps) in [
+        ("reverb", reverb_steps.as_slice()),
+        ("plate", plate_steps.as_slice()),
+        ("room", room_steps),
+    ] {
+        let spec = registry::find(type_id).expect("on the roster");
+        let mut device: Box<dyn StockDevice> =
+            registry::build_with(type_id, &[], 48_000.0, FRAMES).expect("it builds");
+        let mut lanes = vec![0.0_f64; FRAMES * CHANNELS];
+        let mut phase = 0.0_f64;
+        let mut run = |device: &mut Box<dyn StockDevice>, block: usize| {
+            for n in 0..FRAMES {
+                #[allow(clippy::cast_precision_loss)]
+                let t = (block * FRAMES + n) as f64 / 48_000.0;
+                phase += (220.0 + 40.0 * (core::f64::consts::TAU * 0.5 * t).sin()) / 48_000.0;
+                let x = 0.5 * (core::f64::consts::TAU * phase).sin();
+                lanes[n] = x;
+                lanes[FRAMES + n] = -0.7 * x;
+            }
+            let (head, rest) = lanes.split_at_mut(FRAMES);
+            let mut frame = DeviceBlock {
+                lanes: [head, rest],
+                notes: &[],
+                context,
+            };
+            device.process(&mut frame);
+        };
+        for block in 0..8 {
+            run(&mut device, block);
+        }
+        let ((), counted) = armed(|| {
+            for (at, (id, value)) in steps.iter().enumerate() {
+                device.set_param(spec.index_of(id).expect("a control"), *value);
+                for block in 0..3 {
+                    run(&mut device, 8 + at * 3 + block);
+                }
+            }
+        });
+        assert!(
+            counted.is_clean(),
+            "⛔ {type_id} allocated on the audio thread with its controls turned: {counted:?}"
+        );
+    }
+}
+
+#[test]
+fn wavelyne_echo_reverb_allocates_nothing_on_its_own_paths() {
+    // ⛔⛔ **TASK-651's Verify: `no_alloc` over Wavelyne Echo Reverb's every path** — the ones
+    // the roster sweeps, which build it at its defaults, cannot reach: all twenty-two modes
+    // switched on the audio thread (each switch fades, empties the network and rewires it), the
+    // Delay synced and dotted at a tempo that moves, Warp and Density gliding, Feedback at
+    // 100 %, Freeze and Input Mute held and let go, every shimmer way at ±24, Swell, Resonance,
+    // Colour, the pre-delay's echoes back through the space, Mono Input and a swapped Width —
+    // every control turned BETWEEN blocks, as an automation lane turns it. ⚠ Warmed outside the
+    // window, under a signal loud enough to work the limiter in the loop.
+    use wavelyne_dsp::device::{Block as DeviceBlock, Context, StockDevice, CHANNELS};
+    use wavelyne_dsp::registry;
+
+    const FRAMES: usize = 256;
+    let spec = registry::find("echo_reverb").expect("on the roster");
+    let at = |id: &str| spec.index_of(id).expect("a control");
+    let heavy = [
+        (at("feedback"), 100.0),
+        (at("density"), 100.0),
+        (at("mod_depth"), 80.0),
+        (at("mod_rate"), 4.0),
+        (at("shimmer_mode"), 4.0),
+        (at("shimmer"), 70.0),
+        (at("shimmer_pitch"), 24.0),
+        (at("swell"), 50.0),
+        (at("resonance"), 80.0),
+        (at("colour"), 2.0),
+        (at("predelay"), 300.0),
+        (at("predelay_feedback"), 70.0),
+        (at("echo_path"), 1.0),
+        (at("space_level"), 70.0),
+        (at("mix"), 100.0),
+    ];
+    let mut device: Box<dyn StockDevice> =
+        registry::build_with("echo_reverb", &heavy, 48_000.0, FRAMES).expect("it builds");
+    let mut lanes = vec![0.0_f64; FRAMES * CHANNELS];
+    let mut phase = 0.0_f64;
+    let mut run = |device: &mut Box<dyn StockDevice>, block: usize| {
+        for n in 0..FRAMES {
+            phase += 330.0 / 48_000.0;
+            let x = 0.9 * (core::f64::consts::TAU * phase).sin();
+            lanes[n] = if (block / 8).is_multiple_of(2) {
+                x
+            } else {
+                0.0
+            };
+            lanes[FRAMES + n] = -0.7 * x;
+        }
+        #[allow(clippy::cast_precision_loss)]
+        let tempo = 90.0 + (block % 7) as f64 * 10.0;
+        let context = Context {
+            sample_rate: 48_000.0,
+            tempo_bpm: tempo,
+            rolling: true,
+            ..Context::default()
+        };
+        let (head, rest) = lanes.split_at_mut(FRAMES);
+        let mut frame = DeviceBlock {
+            lanes: [head, rest],
+            notes: &[],
+            context,
+        };
+        device.process(&mut frame);
+    };
+    for block in 0..64 {
+        run(&mut device, block);
+    }
+    let steps: Vec<(&str, f64)> = vec![
+        ("sync", 3.0),
+        ("dotted", 1.0),
+        ("warp", 100.0),
+        ("density", 0.0),
+        ("freeze", 1.0),
+        ("freeze", 0.0),
+        ("input_mute", 1.0),
+        ("input_mute", 0.0),
+        ("shimmer_mode", 1.0),
+        ("shimmer_pitch", -24.0),
+        ("shimmer_mode", 2.0),
+        ("shimmer_mode", 3.0),
+        ("shimmer_mode", 0.0),
+        ("echo_path", 0.0),
+        ("mono_input", 1.0),
+        ("width", -100.0),
+        ("low_cut", 800.0),
+        ("high_cut", 900.0),
+        ("colour", 3.0),
+        ("swell", 100.0),
+        ("predelay_sync", 2.0),
+        ("delay", 2_000.0),
+        ("sync", 0.0),
+    ];
+    let ((), counted) = armed(|| {
+        let mut block = 64;
+        for (id, value) in &steps {
+            device.set_param(at(id), *value);
+            for _ in 0..4 {
+                run(&mut device, block);
+                block += 1;
+            }
+        }
+        for mode in 0..22_u32 {
+            device.set_param(at("mode"), f64::from(mode));
+            for _ in 0..4 {
+                run(&mut device, block);
+                block += 1;
+            }
+        }
+    });
+    assert!(
+        counted.is_clean(),
+        "⛔ Wavelyne Echo Reverb allocated on the audio thread with its controls turned: {counted:?}"
+    );
+}
+
+#[test]
+fn wavelyne_shaper_allocates_nothing_on_any_of_its_paths() {
+    // ⛔⛔ **TASK-649's Verify: `no_alloc` over every one of Wavelyne Shaper's paths** — all eleven
+    // shapers on, in three bands, a drawn curve and a bank slot loaded, the side-chain keying the
+    // detector and the followers, MIDI notes restarting curves and loading and letting go of bank
+    // slots, transients restarting the time shaper through its click guard, a block longer than
+    // its piece, and, between blocks, every kind's choices turned as an automation lane turns
+    // them (the drive's curves, the filter's types and slopes, the noises, the comb's engines, the
+    // pitch grains, the time ranges and the slow-downs, the duck shapes). ⚠ Built, loaded and
+    // warmed outside the window.
+    use wavelyne_dsp::device::{
+        Block as DeviceBlock, Context, NoteMessage, StockDevice, TimedNote, CHANNELS,
+    };
+    use wavelyne_dsp::devices::shaper::controls::KIND_IDS;
+    use wavelyne_dsp::devices::shaper::state::{encode, BankSlot, ShaperState};
+    use wavelyne_dsp::devices::shaper::{controls::kind, shapes};
+    use wavelyne_dsp::registry;
+
+    const FRAMES: usize = 1_500;
+    let spec = registry::find("shaper").expect("on the roster");
+    let id = |name: &str| spec.index_of(name).expect("a control");
+    let mut values: Vec<(usize, f64)> = Vec::new();
+    for kind_id in KIND_IDS {
+        values.push((id(&format!("{kind_id}_on")), 1.0));
+        values.push((id(&format!("{kind_id}_bands")), 1.0));
+        values.push((id(&format!("{kind_id}_follow")), 60.0));
+    }
+    values.extend([
+        (id("time_trigger"), 2.0),
+        (id("volume_trigger"), 1.0),
+        (id("bank"), 2.0),
+        (id("bank_sync"), 1.0),
+        (id("detector_source"), 1.0),
+        (id("follow_source"), 1.0),
+        (id("pan_random"), 50.0),
+        (id("pan_delay_mix"), 50.0),
+        (id("crush_dither"), 40.0),
+        (id("crush_jitter"), 40.0),
+        (id("crush_anti_alias"), 1.0),
+        (id("crush_darken"), 50.0),
+        (id("drive_bias"), 20.0),
+        (id("drive_expand"), 30.0),
+        (id("drive_tone"), 40.0),
+        (id("filter_character"), 1.0),
+        (id("time_quality"), 1.0),
+        (id("swing"), 30.0),
+        (id("velocity_width"), 50.0),
+        // ⚠ The register rows' paths (TASK-649): the divider, the followers' shape, hold and push
+        // on the rate, the volume's glide, the slow-down's fade, a noise per band, the reverb's
+        // dry and a bank change's restart.
+        (id("trigger_divide"), 2.0),
+        (id("follow_threshold"), -40.0),
+        (id("follow_offset"), 10.0),
+        (id("follow_range"), 1.0),
+        (id("follow_rate"), 1.0),
+        (id("follow_hold"), 30.0),
+        (id("volume_attack"), 20.0),
+        (id("volume_release"), 50.0),
+        (id("volume_tension"), -50.0),
+        (id("half_time_fade"), 3.0),
+        (id("noise_mid_type"), 30.0),
+        (id("noise_high_type"), 55.0),
+        (id("reverb_dry"), 70.0),
+        (id("bank_restart"), 1.0),
+        (id("comb_spread"), 12.0),
+    ]);
+    let mut device: Box<dyn StockDevice> =
+        registry::build_with("shaper", &values, 48_000.0, FRAMES).expect("it builds");
+    let mut state = ShaperState::default();
+    state.curves[kind::TIME][0][1] = Some(shapes::stutter(8));
+    state.bank[1] = Some(BankSlot {
+        kind: kind::FILTER,
+        lane: 0,
+        band: None,
+        curve: shapes::square(),
+    });
+    assert!(device.load_state(&encode(&state)));
+    let mut lanes = vec![0.0_f64; FRAMES * CHANNELS];
+    let mut key = vec![0.0_f64; FRAMES];
+    let context = Context {
+        sample_rate: 48_000.0,
+        rolling: true,
+        ..Context::default()
+    };
+    let mut run = |device: &mut Box<dyn StockDevice>, block: usize, notes: &[TimedNote]| {
+        for n in 0..FRAMES {
+            #[allow(clippy::cast_precision_loss)]
+            let t = (block * FRAMES + n) as f64 / 48_000.0;
+            let x = 0.4 * (core::f64::consts::TAU * 110.0 * t).sin()
+                + if n % 700 == 0 { 0.5 } else { 0.0 };
+            lanes[n] = x;
+            lanes[FRAMES + n] = 0.8 * x;
+            key[n] = if n % 900 < 40 { 0.9 } else { 0.0 };
+        }
+        let (head, rest) = lanes.split_at_mut(FRAMES);
+        let mut frame = DeviceBlock {
+            lanes: [head, rest],
+            notes,
+            context,
+        };
+        device.process_keyed(&mut frame, [key.as_slice(), key.as_slice()]);
+    };
+    let strike = [
+        TimedNote {
+            frame: 10,
+            message: NoteMessage::on(62, 0.9),
+        },
+        TimedNote {
+            frame: 600,
+            message: NoteMessage::off(62),
+        },
+        TimedNote {
+            frame: 900,
+            message: NoteMessage::on(60, 0.4),
+        },
+    ];
+    for block in 0..8 {
+        run(&mut device, block, &strike);
+    }
+    let turns: Vec<(usize, f64)> = vec![
+        (id("drive_curve"), 6.0),
+        (id("drive_curve"), 10.0),
+        (id("filter_type"), 4.0),
+        (id("filter_slope"), 0.0),
+        (id("filter_slope"), 2.0),
+        (id("noise_type"), 13.0),
+        (id("noise_type"), 8.0),
+        (id("noise_type"), 19.0),
+        (id("noise_type"), 25.0),
+        (id("comb_mode"), 4.0),
+        (id("pitch_grain"), 2.0),
+        (id("time_range"), 6.0),
+        (id("half_time"), 2.0),
+        (id("volume_duck"), 7.0),
+        (id("pan_law"), 4.0),
+        (id("volume_band_slope"), 0.0),
+        (id("reverb_clear"), 1.0),
+        (id("bank"), 1.0),
+        (id("bank"), 3.0),
+        (id("half_time"), 0.0),
+        (id("trigger_steps"), 2.0),
+        (id("follow_response"), 1.0),
+        (id("noise_type"), 40.0),
+        (id("noise_type"), 59.0),
+        (id("listen"), 1.0),
+        (id("listen"), 2.0),
+        (id("listen"), 0.0),
+    ];
+    let ((), counted) = armed(|| {
+        for (at, (index, value)) in turns.iter().enumerate() {
+            device.set_param(*index, *value);
+            run(&mut device, 8 + at, &strike);
+            run(&mut device, 9 + at, &[]);
+        }
+    });
+    assert!(
+        counted.is_clean(),
+        "⛔ Wavelyne Shaper allocated on the audio thread: {counted:?}"
+    );
+}
+
+/// ⛔ `Wavelyne Stutter`'s bank as its own data blob (`STS1`): pattern 1 with every lane on all
+/// sixteen steps in blocks of four, the lanes in their own order, neutral mixers, one lock.
+fn stutter_bank() -> Vec<u8> {
+    let mut out = b"STS1".to_vec();
+    for pattern in 0..12 {
+        out.extend_from_slice(&0_u32.to_le_bytes());
+        for _ in 0..19 {
+            let (on, start): (u32, u32) = if pattern == 0 {
+                (0xFFFF, 0x1111)
+            } else {
+                (0, 0)
+            };
+            out.extend_from_slice(&on.to_le_bytes());
+            out.extend_from_slice(&start.to_le_bytes());
+        }
+    }
+    out.extend((0_u8..19).collect::<Vec<u8>>());
+    // ⛔ TASK-654's seams: every lane's mixer as the face can set it — each filter, a pan, a level
+    // up to double, and each timing (even, triplet, dotted, free).
+    for lane in 0_u8..19 {
+        out.push(lane % 5);
+        let pan = f32::from(lane % 3) - 1.0;
+        let volume = f32::from(lane % 3) * 0.5 + 0.5;
+        for value in [1_000.0_f32, 0.707, 1.0, pan, volume] {
+            out.extend_from_slice(&value.to_le_bytes());
+        }
+        out.push(lane % 4);
+    }
+    out.extend_from_slice(&1_u16.to_le_bytes());
+    out.extend_from_slice(&[0, 18, 0, 0, 6]);
+    for value in [0.5_f32, 0.5, 2.0] {
+        out.extend_from_slice(&value.to_le_bytes());
+    }
+    out
+}
+
+/// ⛔ `Wavelyne Lo-Fi`'s own data blob (`LFS1`) as its face writes it (TASK-654's seams): the
+/// five movable modules in another order (Crush, Drift, Grit, Ambience, Loss) and three locked.
+fn lo_fi_order() -> Vec<u8> {
+    let mut out = b"LFS1".to_vec();
+    out.extend_from_slice(&[2, 0, 1, 3, 4]);
+    out.push(0b10_0101);
+    out
+}
+
+/// ⛔ `Wavelyne Pitch Delay`'s morph and shapes as its own data blob (`PDS1`): one corner moving
+/// the feedback and the pitch, and a drawn shape moving the mix.
+fn pitch_delay_morph() -> Vec<u8> {
+    let mut out = b"PDS1".to_vec();
+    for corner in 0..4 {
+        if corner == 3 {
+            out.push(2);
+            out.push(8);
+            out.extend_from_slice(&80.0_f64.to_le_bytes());
+            out.push(4);
+            out.extend_from_slice(&7.0_f64.to_le_bytes());
+        } else {
+            out.push(0);
+        }
+    }
+    for shape in 0..2 {
+        if shape == 0 {
+            out.push(2);
+            for value in [0.0_f32, 0.0, 0.0, 0.5, 1.0, 0.0] {
+                out.extend_from_slice(&value.to_le_bytes());
+            }
+            out.push(1);
+            out.push(11);
+            out.extend_from_slice(&0.5_f32.to_le_bytes());
+        } else {
+            out.push(0);
+            out.push(0);
+        }
+    }
+    out
+}
+
+#[test]
+fn m13_pitch_delay_lo_fi_and_stutter_allocate_nothing_on_their_own_paths() {
+    // ⛔⛔ **TASK-646, TASK-647, TASK-652: `no_alloc` over every new path** — Wavelyne Pitch
+    // Delay's splice and grains, its stereo offsets, routings, gate/duck, morph and drawn shapes,
+    // and each effect slot's hosted device switched on; Wavelyne Lo-Fi's six modules, every
+    // noise bed and ambience, the codec, the echo with every module in its loop, pitched and
+    // reversed, the varispeed and the record stop, and a re-seed; Wavelyne Stutter's nineteen
+    // lanes playing their blocks, the triggers, a Steps change re-solving its table, and a
+    // re-seed — every control turned ON THE AUDIO THREAD between blocks. ⚠ Each warmed first.
+    use wavelyne_dsp::device::{Block as DeviceBlock, Context, StockDevice, CHANNELS};
+    use wavelyne_dsp::registry;
+
+    const FRAMES: usize = 256;
+    let context = Context {
+        sample_rate: 48_000.0,
+        rolling: true,
+        ..Context::default()
+    };
+    let pitch_steps: &[(&str, f64)] = &[
+        ("engine", 1.0),
+        ("splice", 120.0),
+        ("pitch", 7.0),
+        ("reverse", 50.0),
+        ("pitch_offset", 600.0),
+        ("splice_offset", 30.0),
+        ("delay_offset", 30.0),
+        ("feedback_mode", 1.0),
+        ("feedback_mode", 2.0),
+        ("splice_sync", 3.0),
+        ("gate_duck", -80.0),
+        ("gate_target", 2.0),
+        ("low_cut", 300.0),
+        ("effect1", 1.0),
+        ("effect1", 2.0),
+        ("effect1", 3.0),
+        ("effect1", 4.0),
+        ("effect2", 5.0),
+        ("effect2", 6.0),
+        ("effect2", 7.0),
+        ("compressor", 80.0),
+        ("morph_x", 70.0),
+        ("morph_y", 40.0),
+        ("lfo1_sync", 3.0),
+        ("shape_humanise", 50.0),
+        ("engine", 0.0),
+        ("scale", 3.0),
+        ("pitch_spray", 12.0),
+        ("grain_count", 4.0),
+        ("grain_offset", 40.0),
+        ("grain_shape", 10.0),
+        ("grain_shape", 90.0),
+        ("stretch", 3.0),
+        ("density_spray", 50.0),
+        ("size_spray", 50.0),
+        ("size_lock", 1.0),
+        ("offset_lock", 1.0),
+        ("grain_mix", 60.0),
+        ("retrigger", 3.0),
+        ("octave", 1.0),
+        ("seed", 42.0),
+    ];
+    let mut lo_fi_steps: Vec<(&str, f64)> = Vec::new();
+    for bed in 1..8 {
+        lo_fi_steps.push(("noise_bed", f64::from(bed)));
+    }
+    lo_fi_steps.extend_from_slice(&[
+        ("noise_follow", 60.0),
+        ("noise_duck", 60.0),
+        ("noise_routing", 1.0),
+        ("scratches", 60.0),
+        ("hum", -40.0),
+        ("motor_rumble", -40.0),
+        ("surface_movement", 50.0),
+        ("drift_range", 2.0),
+        ("drift_stereo", 50.0),
+        ("drift_mix", 50.0),
+        ("drift_sync", 2.0),
+        ("drift_shape", 50.0),
+        ("drift_warp", 50.0),
+        ("drift_spread", 50.0),
+        ("drift_movement", 50.0),
+        ("grit_drive", 18.0),
+        ("overload", 50.0),
+        ("grit_low", 300.0),
+        ("grit_type", 2.0),
+        ("grit_movement", 50.0),
+        ("sample_rate", 6_000.0),
+        ("bits", 8.0),
+        ("crush_smooth", 40.0),
+        ("crush_low", 200.0),
+        ("cut_out", 40.0),
+        ("crush_drive", 6.0),
+        ("crush_movement", 50.0),
+        ("ambience", 1.0),
+        ("ambience_type", 20.0),
+        ("tail_stretch", 60.0),
+        ("ambience_duck", 50.0),
+        ("ambience_movement", 50.0),
+        ("wander", 50.0),
+        ("level_flutter", 50.0),
+        ("loss_stereo", 1.0),
+        ("codec", 70.0),
+        ("loss_movement", 50.0),
+        ("low_cut", 80.0),
+        ("high_cut", 9_000.0),
+        ("cut_slope", 1.0),
+        ("tone", 50.0),
+        ("tone_voicing", 2.0),
+        ("era", 3.0),
+        ("glue", 50.0),
+        ("soft_clip", 1.0),
+        ("width", 150.0),
+        ("level_match", 1.0),
+        ("echo_mix", 50.0),
+        ("echo_loop", 31.0),
+        ("echo_pitch", 12.0),
+        ("echo_reverse", 1.0),
+        ("varispeed", 1.0),
+        ("record_stop", 1.0),
+        ("record_stop", 0.0),
+        ("amount", 60.0),
+        ("seed", 7.0),
+    ]);
+    let stutter_steps: &[(&str, f64)] = &[
+        ("density", 60.0),
+        ("swing", 40.0),
+        ("repeat_pattern", 6.0),
+        ("repeat_end", 3.0),
+        ("repeat_capture", 1.0),
+        ("repeat_capture", 2.0),
+        ("repeat_size", 0.0),
+        ("reverse_mode", 1.0),
+        ("stop_order", 2.0),
+        ("stretch_window", 4.0),
+        ("scratch_curve", 3.0),
+        ("scratch_curve", 4.0),
+        ("scratch_position", 60.0),
+        ("pitch_glide", 50.0),
+        ("shuffle_chance", 80.0),
+        ("ring_follow", 50.0),
+        ("crush_rate_mode", 3.0),
+        ("distortion_mode", 2.0),
+        ("vowel_blend", 50.0),
+        ("mod_mode", 1.0),
+        ("tuned_chord", 7.0),
+        ("spectral_lines", 32.0),
+        ("level_limiter", 2.0),
+        ("mix_law", 1.0),
+        ("pan", 30.0),
+        ("steps", 8.0),
+        ("trigger", 3.0),
+        ("pattern_slot", 0.0),
+        ("seed", 3.0),
+    ];
+    let states = [
+        ("pitch_delay", Some(pitch_delay_morph()), pitch_steps),
+        ("lo_fi", Some(lo_fi_order()), lo_fi_steps.as_slice()),
+        ("stutter", Some(stutter_bank()), stutter_steps),
+    ];
+    for (type_id, state, steps) in states {
+        let spec = registry::find(type_id).expect("on the roster");
+        let mut device: Box<dyn StockDevice> =
+            registry::build_with(type_id, &[], 48_000.0, FRAMES).expect("it builds");
+        if let Some(state) = state {
+            assert!(device.load_state(&state), "{type_id} refused its own data");
+        }
+        let mut lanes = vec![0.0_f64; FRAMES * CHANNELS];
+        let mut phase = 0.0_f64;
+        let mut run = |device: &mut Box<dyn StockDevice>, block: usize| {
+            for n in 0..FRAMES {
+                #[allow(clippy::cast_precision_loss)]
+                let t = (block * FRAMES + n) as f64 / 48_000.0;
+                phase += (220.0 + 40.0 * (core::f64::consts::TAU * t).sin()) / 48_000.0;
+                let x = 0.4 * (core::f64::consts::TAU * phase).sin();
+                lanes[n] = x;
+                lanes[FRAMES + n] = 0.7 * x;
+            }
+            let (head, rest) = lanes.split_at_mut(FRAMES);
+            let mut frame = DeviceBlock {
+                lanes: [head, rest],
+                notes: &[],
+                context,
+            };
+            device.process(&mut frame);
+        };
+        for block in 0..16 {
+            run(&mut device, block);
+        }
+        let ((), counted) = armed(|| {
+            for (at, (id, value)) in steps.iter().enumerate() {
+                device.set_param(spec.index_of(id).expect("a control"), *value);
+                for block in 0..4 {
+                    run(&mut device, 16 + at * 4 + block);
+                }
+            }
+        });
+        assert!(
+            counted.is_clean(),
+            "⛔ {type_id} allocated on the audio thread with its controls turned: {counted:?}"
+        );
+    }
+}
+
+#[test]
+fn the_program_eq_the_channel_strip_and_the_utility_allocate_nothing_on_any_path() {
+    // ⛔⛔ **M12's TASK-628, TASK-629 and TASK-633: every new path at once.** The roster sweep
+    // moves one control at a time from the defaults, so a Channel Strip with its console, both
+    // dynamics, the dynamic bands, the saturation, the EQ in the key and the external key all
+    // running together — or a Program EQ with every section, a colour and the variation — is
+    // a combination it never reaches. Each is built, set, warmed (a redesign after a move runs
+    // on the first block) and then measured over a plain block and a keyed one; then a control
+    // is moved while armed, so the redesign itself is under the counter too.
+    use wavelyne_dsp::device::{Block as DeviceBlock, Context, StockDevice, CHANNELS};
+    use wavelyne_dsp::registry;
+
+    const BLOCK: usize = 512;
+    let index = |type_id: &str, id: &str| -> usize {
+        registry::find(type_id)
+            .and_then(|spec| spec.index_of(id))
+            .unwrap_or_else(|| panic!("{type_id} has no control {id}"))
+    };
+    let mut cases: Vec<(&str, Vec<(&str, f64)>)> = Vec::new();
+    // The Program EQ: every section, then each colour driven, the EQ out, the variation.
+    let every_section = vec![
+        ("low_boost", 8.0),
+        ("low_cut", 6.0),
+        ("high_boost", 5.0),
+        ("high_cut", 4.0),
+        ("low_peak", 4.0),
+        ("dip", 5.0),
+        ("high_peak", 3.0),
+        ("tone_low", 6.0),
+        ("tone_mid", -4.0),
+        ("tone_high", 5.0),
+        ("tone_low_phase", 1.0),
+        ("tone_steps", 1.0),
+        ("air", 6.0),
+        ("tilt", 3.0),
+        ("tilt_mode", 1.0),
+        ("high_pass", 40.0),
+        ("high_pass_slope", 1.0),
+        ("low_pass", 12_000.0),
+        ("low_pass_slope", 1.0),
+        ("boost_saturation", 1.0),
+        ("auto_gain", 1.0),
+        ("variation", 1.0),
+        ("seed", 42.0),
+        ("hum", 2.0),
+        ("mid_side", 1.0),
+        ("drive", 12.0),
+    ];
+    for stage in 0..10 {
+        let mut controls = every_section.clone();
+        controls.push(("stage", f64::from(stage)));
+        controls.push(("tone_curve", f64::from(stage % 6)));
+        cases.push(("program_eq", controls));
+    }
+    cases.push((
+        "program_eq",
+        vec![("eq_in", 0.0), ("stage", 9.0), ("hum", 1.0)],
+    ));
+    // The Channel Strip: each family, each compressor character, each console, every section.
+    for family in 0..8 {
+        let controls = vec![
+            ("eq_family", f64::from(family)),
+            ("low_gain", 6.0),
+            ("low_mid_gain", -5.0),
+            ("high_mid_gain", 4.0),
+            ("high_gain", 3.0),
+            ("graphic_250", 4.0),
+            ("graphic_4k", -3.0),
+            ("low_shape", f64::from(family % 3)),
+            ("high_shape", f64::from((family + 1) % 3)),
+            ("split_q", 1.0),
+            ("low_mid_range", 1.0),
+            ("high_mid_range", 1.0),
+            ("eq_channels", f64::from(family % 3)),
+            ("hp_slope", f64::from(family % 4)),
+            ("low_pass", 9_000.0),
+            ("lp_slope", f64::from((family + 2) % 4)),
+            ("low_resonance", f64::from(family % 3)),
+            ("section_order", f64::from(family * 17)),
+            ("eq_to_key", f64::from(family % 3)),
+            ("comp_on", 1.0),
+            ("comp_character", f64::from(family % 6)),
+            ("comp_threshold", -30.0),
+            ("comp_attack_mode", f64::from(family % 3)),
+            ("comp_release_mode", f64::from((family + 1) % 3)),
+            ("comp_key_hp", 120.0),
+            ("comp_key_shelf", 6.0),
+            ("comp_key_bell", -6.0),
+            ("comp_mix", 60.0),
+            ("gate_on", 1.0),
+            ("gate_mode", f64::from(family % 2)),
+            ("gate_threshold", -20.0),
+            ("gate_invert", f64::from((family / 2) % 2)),
+            ("gate_key_hp", 200.0),
+            ("gate_key_lp", 8_000.0),
+            ("dyn_stereo", f64::from(family % 3)),
+            ("external_key", f64::from(family % 2)),
+            ("key_listen", f64::from(family % 3)),
+            ("dyn1_on", 1.0),
+            ("dyn1_shape", f64::from(family % 4)),
+            ("dyn1_threshold", -40.0),
+            ("dyn2_on", 1.0),
+            ("dyn2_shape", f64::from((family + 2) % 4)),
+            ("dyn2_threshold", -40.0),
+            ("sat_character", f64::from(family % 4)),
+            ("sat_amount", 60.0),
+            ("console", f64::from(family % 5)),
+            ("console_stage", f64::from(family % 2)),
+            ("drive", 9.0),
+            ("mic_input", 1.0),
+            ("preamp_gain", 20.0),
+            ("console_channel", f64::from(family + 3)),
+            ("matched_pair", f64::from(family % 2)),
+            ("input_trim", 3.0),
+            ("polarity", 1.0),
+            ("monitor", f64::from(family % 6)),
+        ];
+        cases.push(("channel_strip", controls));
+    }
+    // The Utility: Spread in both styles, Asymmetry, Image Rotation, the matrix both ways.
+    for (style, matrix) in [(0.0, 1.0), (1.0, 2.0)] {
+        cases.push((
+            "utility",
+            vec![
+                ("spread", 80.0),
+                ("spread_style", style),
+                ("asymmetry", -60.0),
+                ("image_rotation", 20.0),
+                ("ms_matrix", matrix),
+                ("width", 150.0),
+                ("mono_below", 150.0),
+                ("rotate", 45.0),
+                ("dc_filter", 1.0),
+                ("mid_trim", 2.0),
+                ("mid_pan", 0.4),
+                ("side_pan", -0.3),
+            ],
+        ));
+    }
+
+    let context = Context {
+        sample_rate: 48_000.0,
+        tempo_bpm: 120.0,
+        rolling: true,
+        ..Context::default()
+    };
+    let signal = |n: usize, hz: f64| -> f64 {
+        #[allow(clippy::cast_precision_loss)]
+        let at = (n % BLOCK) as f64 / 48_000.0;
+        0.5 * (core::f64::consts::TAU * hz * at).sin()
+    };
+    let key: Vec<f64> = (0..BLOCK).map(|n| signal(n, 90.0)).collect();
+    // ⚠ The lanes are reserved here, outside every armed window, and only refilled inside.
+    let mut lanes = vec![0.0_f64; BLOCK * CHANNELS];
+    let run = |device: &mut dyn StockDevice, lanes: &mut [f64], keyed: bool| {
+        for (n, sample) in lanes.iter_mut().enumerate() {
+            *sample = signal(n, 220.0);
+        }
+        let (head, rest) = lanes.split_at_mut(BLOCK);
+        let mut block = DeviceBlock {
+            lanes: [head, rest],
+            notes: &[],
+            context,
+        };
+        if keyed {
+            device.process_keyed(&mut block, [key.as_slice(), key.as_slice()]);
+        } else {
+            device.process(&mut block);
+        }
+    };
+    let mut checked = 0_usize;
+    let mut dirty: Vec<String> = Vec::new();
+    for (type_id, controls) in &cases {
+        let mut device = registry::build(type_id, 48_000.0, BLOCK).expect("built");
+        for (id, value) in controls {
+            device.set_param(index(type_id, id), *value);
+        }
+        device.reset();
+        run(device.as_mut(), &mut lanes, false);
+        run(device.as_mut(), &mut lanes, true);
+        let moved = index(type_id, controls[0].0);
+        let ((), counted) = armed(|| {
+            run(device.as_mut(), &mut lanes, false);
+            run(device.as_mut(), &mut lanes, true);
+            // ⚠ A control moved while armed: the redesign on the next block is measured.
+            device.set_param(moved, controls[0].1 * 0.5);
+            run(device.as_mut(), &mut lanes, true);
+        });
+        checked += 1;
+        if !counted.is_clean() {
+            dirty.push(format!("{type_id} {controls:?}: {counted:?}"));
+        }
+    }
+    assert!(
+        dirty.is_empty(),
+        "⛔ on the audio thread:\n  {}",
+        dirty.join("\n  ")
+    );
+    assert!(checked >= 21, "only {checked} combinations were measured");
+}
+
+/// ⛔⛔ **M12's TASK-629: the engine names every device it builds** — the one door hands a chain
+/// device its project `DeviceId` (`StockDevice::set_identity`), so two `Wavelyne Channel
+/// Strip`s at their Auto with the console on are two console channels (two tracks never match
+/// exactly), and the same id built again in a new session is the same channel (every run).
+#[test]
+fn the_engine_hands_each_device_its_identity() {
+    use wavelyne_audio::mixer::{ChainSlot, ChannelKind, Mixer, StockSlot};
+    use wavelyne_dsp::device::identity_seed;
+
+    let spec = wavelyne_dsp::registry::find("channel_strip").expect("in the roster");
+    let mut params = spec.defaults();
+    let console = spec
+        .params
+        .iter()
+        .position(|param| param.id == "console")
+        .expect("a console control");
+    params[console] = 1.0;
+    let render = |key: [u8; 16]| -> Vec<f32> {
+        let strip: ChainSlot = StockSlot {
+            type_id: "channel_strip".to_owned(),
+            params: params.clone(),
+            state: Vec::new(),
+            samples: Vec::new(),
+            key: Some(key),
+        }
+        .into();
+        let mut mixer = Mixer::new();
+        mixer.set_sample_rate(48_000.0);
+        let vox = mixer.add(ChannelKind::Track, "Vox");
+        match mixer.get_mut(vox) {
+            Some(channel) => {
+                channel.input = Some(0);
+                channel.monitor = true;
+                channel.chain = vec![strip];
+            }
+            None => panic!("the channel that was just added is not there"),
+        }
+        let (scheduler, mut audio): (_, AudioSide<RenderPlan>) = schedule::channel();
+        match mixer.to_graph(128, &mut NoVoices) {
+            Ok(plan) => scheduler.publish(Box::new(plan)),
+            Err(error) => panic!("the plan did not build: {error:?}"),
+        }
+        audio.take_pending();
+        let meters = Meters::new(4);
+        #[allow(clippy::cast_precision_loss)]
+        let input: Vec<f32> = (0..128).map(|i| (i as f32 * 0.07).sin() * 0.3).collect();
+        let mut output = vec![0.0_f32; 128 * 2];
+        let mut heard = Vec::new();
+        for _ in 0..40 {
+            audio.render(
+                &input,
+                1,
+                &mut output,
+                2,
+                128,
+                &meters,
+                &wavelyne_audio::taps::Taps::none(),
+            );
+            heard.extend_from_slice(&output);
+        }
+        heard
+    };
+    let channel_of = |key: [u8; 16]| identity_seed(key) % 96;
+    let a = [0x21_u8; 16];
+    let b = (0..=255_u8)
+        .map(|k| {
+            let mut b = a;
+            b[5] = k;
+            b
+        })
+        .find(|b| channel_of(*b) != channel_of(a))
+        .expect("another channel");
+    let first = render(a);
+    assert!(
+        first.iter().any(|s| s.abs() > 1e-3),
+        "nothing was heard, so this proves nothing"
+    );
+    assert_eq!(first, render(a), "one device built twice is two channels");
+    assert_ne!(first, render(b), "two devices are one channel");
+}
+
+/// ⛔⛔ **TASK-641: `no_alloc` over every path Wavelyne Saturator, Wavelyne Drive and Wavelyne
+/// Tube Saturator grew** — the roster's sweep builds each at its defaults with no key, no notes
+/// and no file, and reaches none of them. Here: the Saturator's six bands in both crossover
+/// phases at every oversampling factor, every special style, the four-corner blend, the loop
+/// ringing and endless, the dynamics both ways, mid/side, the convolution stage on the
+/// producer's own file and three generated impulses in either order, the post filter singing,
+/// the air, the level match and the limiter, and the modulation — LFOs free and synced with
+/// random steps, an envelope and the MIDI sources moved by notes in the block, a follower on the
+/// key, a macro, a slot moving a slot; the Drive's seven circuits, the boost, the bump, the
+/// steep high cut and the auto gain; the Tube Saturator's two stages, both inputs, the hiss and
+/// the tone stack — every control switched ON THE AUDIO THREAD between blocks. ⚠ The file and
+/// the device's own data are loaded and the devices warmed outside the window: `load_sample` and
+/// `load_state` allocate by contract, off the thread.
+#[test]
+fn the_saturators_allocate_nothing_on_any_path() {
+    use wavelyne_dsp::device::{
+        Block as DeviceBlock, Context, Expression, NoteMessage, StockDevice, TimedNote, CHANNELS,
+    };
+    use wavelyne_dsp::registry;
+    use wavelyne_dsp::sample::SampleData;
+
+    const FRAMES: usize = 256;
+    let context = Context {
+        sample_rate: 48_000.0,
+        rolling: true,
+        ..Context::default()
+    };
+    let notes = [
+        TimedNote {
+            frame: 17,
+            message: NoteMessage::on(60, 0.9),
+        },
+        TimedNote {
+            frame: 90,
+            message: NoteMessage::Channel(Expression::Controller {
+                controller: 74,
+                value: 100,
+            }),
+        },
+        TimedNote {
+            frame: 140,
+            message: NoteMessage::Channel(Expression::Bend {
+                semitones: 2.0,
+                position: 0.5,
+            }),
+        },
+        TimedNote {
+            frame: 200,
+            message: NoteMessage::off(60),
+        },
+    ];
+    let saturator: &[(&str, f64)] = &[
+        ("bands", 6.0),
+        ("band2_style", 23.0),
+        ("band3_style", 24.0),
+        ("band4_style", 28.0),
+        ("band5_style", 31.0),
+        ("band6_style", 34.0),
+        ("band1_style", 26.0),
+        ("band2_feedback", 80.0),
+        ("band2_feedback_freq", 900.0),
+        ("endless", 1.0),
+        ("band3_dynamics", 70.0),
+        ("band4_dynamics", -70.0),
+        ("band1_blend_x", 40.0),
+        ("band1_blend_y", 60.0),
+        ("band5_tilt", 6.0),
+        ("band6_bass", 6.0),
+        ("band6_presence", -4.0),
+        ("band2_drive_balance", 50.0),
+        ("channels", 1.0),
+        ("crossover_mode", 1.0),
+        ("slope", 3.0),
+        ("oversample", 0.0),
+        ("oversample", 4.0),
+        ("crossover_mode", 0.0),
+        ("slope", 0.0),
+        ("oversample", 2.0),
+        ("convolution", 1.0),
+        ("convolution_x", 70.0),
+        ("convolution_y", 30.0),
+        ("convolution_width", 160.0),
+        ("order", 1.0),
+        ("filter_on", 1.0),
+        ("filter_resonance", 100.0),
+        ("filter_drive", 18.0),
+        ("air", 1.0),
+        ("air_body", 60.0),
+        ("air_link", 1.0),
+        ("auto_gain", 1.0),
+        ("limiter", 1.0),
+        ("lfo1_rate", 5.0),
+        ("mod1_source", 1.0),
+        ("mod1_target", 26.0),
+        ("mod1_amount", 40.0),
+        ("lfo2_sync", 9.0),
+        ("lfo2_mode", 1.0),
+        ("mod2_source", 2.0),
+        ("mod2_target", 10.0),
+        ("mod2_amount", -30.0),
+        ("env1_trigger", 8.0),
+        ("mod3_source", 5.0),
+        ("mod3_target", 8.0),
+        ("mod3_amount", 20.0),
+        ("follower1_source", 1.0),
+        ("follower1_mode", 1.0),
+        ("mod4_source", 7.0),
+        ("mod4_target", 21.0),
+        ("mod4_amount", 50.0),
+        ("midi1_kind", 4.0),
+        ("midi1_controller", 74.0),
+        ("mod5_source", 9.0),
+        ("mod5_target", 19.0),
+        ("mod5_amount", 60.0),
+        ("midi2_kind", 1.0),
+        ("macro1", 80.0),
+        ("macro1_polarity", 1.0),
+        ("mod6_source", 11.0),
+        ("mod6_target", 128.0),
+        ("mod6_amount", -50.0),
+        ("oversample", 3.0),
+        ("bands", 2.0),
+    ];
+    let drive: &[(&str, f64)] = &[
+        ("circuit", 1.0),
+        ("boost", 1.0),
+        ("circuit", 2.0),
+        ("low_bump", 1.0),
+        ("circuit", 3.0),
+        ("high_cut", 4_000.0),
+        ("steep", 1.0),
+        ("circuit", 4.0),
+        ("auto_gain", 1.0),
+        ("circuit", 5.0),
+        ("oversample", 2.0),
+        ("circuit", 6.0),
+        ("tilt", -6.0),
+        ("oversample", 0.0),
+        ("circuit", 0.0),
+        ("bias", 0.4),
+    ];
+    let tube: &[(&str, f64)] = &[
+        ("stages", 0.0),
+        ("stages", 1.0),
+        ("second_stage", 18.0),
+        ("input_type", 1.0),
+        ("circuit_noise", 1.0),
+        ("bass", 8.0),
+        ("treble", -6.0),
+        ("bass", -8.0),
+        ("oversample", 2.0),
+        ("oversample", 0.0),
+        ("bias", 0.5),
+    ];
+    let mut lanes = vec![0.0_f64; FRAMES * CHANNELS];
+    let mut key = [vec![0.0_f64; FRAMES], vec![0.0_f64; FRAMES]];
+    let mut phase = 0.0_f64;
+    let mut run = |device: &mut Box<dyn StockDevice>, block: usize| {
+        for n in 0..FRAMES {
+            #[allow(clippy::cast_precision_loss)]
+            let t = (block * FRAMES + n) as f64 / 48_000.0;
+            phase += 220.0 / 48_000.0;
+            let tone = 0.4 * (core::f64::consts::TAU * phase).sin();
+            let fizz = 0.05 * (core::f64::consts::TAU * 6_100.0 * t).sin();
+            lanes[n] = tone + fizz;
+            lanes[FRAMES + n] = 0.6 * tone - fizz;
+            key[0][n] = 0.3 * (core::f64::consts::TAU * 3.0 * t).sin().abs();
+            key[1][n] = key[0][n];
+        }
+        let (head, rest) = lanes.split_at_mut(FRAMES);
+        let here: &[TimedNote] = if block.is_multiple_of(3) { &notes } else { &[] };
+        let mut frame = DeviceBlock {
+            lanes: [head, rest],
+            notes: here,
+            context,
+        };
+        if block.is_multiple_of(2) {
+            device.process_keyed(&mut frame, [key[0].as_slice(), key[1].as_slice()]);
+        } else {
+            device.process(&mut frame);
+        }
+    };
+    for (type_id, steps) in [
+        ("saturator", saturator),
+        ("drive", drive),
+        ("tube_saturator", tube),
+    ] {
+        let spec = registry::find(type_id).expect("on the roster");
+        let mut device: Box<dyn StockDevice> =
+            registry::build_with(type_id, &[], 48_000.0, FRAMES).expect("it builds");
+        if type_id == "saturator" {
+            // ⚠ The device's own data written out by hand — the magic, the version, four LFOs
+            // of sixteen steps (every third one random) and the four impulse corners: the
+            // producer's file and three generated ones.
+            let mut state = b"OSAT".to_vec();
+            state.push(1);
+            for _ in 0..4 {
+                for step in 0_u8..16 {
+                    let value = f32::from(step) / 8.0 - 1.0;
+                    state.extend_from_slice(&value.to_le_bytes());
+                    state.push(u8::from(step % 3 == 0));
+                }
+            }
+            state.extend_from_slice(&[254, 3, 7, 10]);
+            let file = std::sync::Arc::new(SampleData::from_lanes(
+                (0..4_800).map(|n| 0.9_f32.powi(n)).collect(),
+                (0..4_800).map(|n| 0.8_f32.powi(n)).collect(),
+                48_000.0,
+            ));
+            device.load_sample(0, Some(file));
+            assert!(device.load_state(&state), "the state was refused");
+        }
+        for block in 0..30 {
+            run(&mut device, block);
+        }
+        let ((), counted) = armed(|| {
+            for (at, (id, value)) in steps.iter().enumerate() {
+                device.set_param(spec.index_of(id).expect("a control"), *value);
+                for block in 0..12 {
+                    run(&mut device, 30 + at * 12 + block);
+                }
+            }
+            device.reset();
+            for block in 0..12 {
+                run(&mut device, 2_000 + block);
+            }
+        });
+        assert!(
+            counted.is_clean(),
+            "⛔ {type_id} allocated on the audio thread with its controls turned: {counted:?}"
+        );
+    }
+}
+
+#[test]
+fn the_echoes_allocate_nothing_on_their_own_paths() {
+    // ⛔⛔ **TASK-642: `no_alloc` over Wavelyne Tape Echo's and Wavelyne Delay's every path** —
+    // the ones the roster sweeps, which build each at its defaults and play no notes, cannot
+    // reach: the Tape Echo's five modes, a rhythm of sixteen taps, every one of its forty-five
+    // styles (the tape engine, the bucket brigade, the shifters, the phaser), its time changes,
+    // multiplier, freeze and wobble targets, and its MIDI control with notes in the block; the
+    // Delay's sixty-four taps and chop shapes, all six filters in every type and style, the pitch
+    // in and after the loop, every routing and channel mode, and the modulation matrix with an
+    // LFO on the time and a note's envelope on the input — every control turned ON THE AUDIO
+    // THREAD between blocks, as an automation lane turns it. ⚠ Each device warmed outside the
+    // window.
+    use wavelyne_dsp::device::{
+        Block as DeviceBlock, Context, NoteMessage, StockDevice, TimedNote, CHANNELS,
+    };
+    use wavelyne_dsp::registry;
+
+    const FRAMES: usize = 256;
+    let context = Context {
+        sample_rate: 48_000.0,
+        tempo_bpm: 117.0,
+        rolling: true,
+        ..Context::default()
+    };
+    let notes = [
+        TimedNote {
+            frame: 16,
+            message: NoteMessage::on(24, 0.9),
+        },
+        TimedNote {
+            frame: 64,
+            message: NoteMessage::on(37, 0.9),
+        },
+        TimedNote {
+            frame: 128,
+            message: NoteMessage::on(60, 0.9),
+        },
+        TimedNote {
+            frame: 200,
+            message: NoteMessage::off(60),
+        },
+    ];
+    let mut spool_steps: Vec<(&str, f64)> = vec![
+        ("time", 40.0),
+        ("feedback", 110.0),
+        ("mode", 1.0),
+        ("mode", 2.0),
+        ("mode", 4.0),
+        ("mode", 3.0),
+        ("repeats", 16.0),
+        ("grid", 3.0),
+        ("pattern_length", 8.0),
+        ("tap_pan", 1.0),
+        ("tap_shape", 5.0),
+        ("sync", 13.0),
+        ("groove", 100.0),
+        ("feel", -30.0),
+        ("feel", 30.0),
+        ("mode", 0.0),
+        ("heads", 3.0),
+        ("medium", 1.0),
+        ("time_change", 1.0),
+        ("time", 400.0),
+        ("time_change", 2.0),
+        ("time", 90.0),
+        ("multiplier", 3.0),
+        ("adjust", 60.0),
+        ("multiplier", 0.0),
+        ("wobble", 100.0),
+        ("wobble_target", 1.0),
+        ("wobble_shape", 5.0),
+        ("wobble_target", 2.0),
+        ("diffusion", 80.0),
+        ("diffusion_place", 1.0),
+        ("saturation_type", 6.0),
+        ("output_saturation", 18.0),
+        ("cut_place", 1.0),
+        ("low_decay", -6.0),
+        ("high_shelf", 6.0),
+        ("prime", 1.0),
+        ("auto_gain", 1.0),
+        ("duck", 12.0),
+        ("midi_control", 1.0),
+        ("freeze", 1.0),
+        ("freeze", 0.0),
+    ];
+    for style in 1..45 {
+        spool_steps.push(("style", f64::from(style)));
+    }
+    let relay_steps: Vec<(&str, f64)> = vec![
+        ("time", 300.0),
+        ("feedback", 200.0),
+        ("taps", 64.0),
+        ("spread", 80.0),
+        ("taper", -60.0),
+        ("pre_delay", 50.0),
+        ("tap_width", 100.0),
+        ("smear", 70.0),
+        ("tone", -50.0),
+        ("tone", 50.0),
+        ("tap_feedback", 1.0),
+        ("chop", 100.0),
+        ("chop_shape", 4.0),
+        ("chop_shape", 5.0),
+        ("chop_shape", 6.0),
+        ("chop_sync", 9.0),
+        ("filter1_type", 1.0),
+        ("filter1_style", 9.0),
+        ("filter1_q", 40.0),
+        ("filter2_type", 3.0),
+        ("filter2_slope", 2.0),
+        ("filter3_type", 4.0),
+        ("filter4_type", 5.0),
+        ("filter5_type", 6.0),
+        ("filter6_type", 7.0),
+        ("filter1_stereo", 12.0),
+        ("filter_routing", 1.0),
+        ("filter_routing", 2.0),
+        ("filter_place", 1.0),
+        ("drive", 18.0),
+        ("lo_fi", 80.0),
+        ("dynamics", 100.0),
+        ("dynamics", -100.0),
+        ("pitch", 7.0),
+        ("pitch_place", 1.0),
+        ("mirror", 1.0),
+        ("routing", 1.0),
+        ("routing", 2.0),
+        ("routing", 4.0),
+        ("routing", 5.0),
+        ("routing", 6.0),
+        ("cross_feedback", 50.0),
+        ("feedback_balance", -40.0),
+        ("channels", 1.0),
+        ("channels", 2.0),
+        ("link", 0.0),
+        ("time2", 777.0),
+        ("time_change", 1.0),
+        ("time", 120.0),
+        ("width", 200.0),
+        ("balance", 30.0),
+        ("input_pan", -50.0),
+        ("output", -6.0),
+        ("lfo1_rate", 5.0),
+        ("mod1_source", 1.0),
+        ("mod1_target", 0.0),
+        ("mod1_amount", 10.0),
+        ("env1_trigger", 2.0),
+        ("mod2_source", 5.0),
+        ("mod2_target", 33.0),
+        ("mod2_amount", -30.0),
+        ("follower1_source", 1.0),
+        ("mod3_source", 7.0),
+        ("mod3_target", 1.0),
+        ("mod3_amount", 40.0),
+        ("freeze", 1.0),
+        ("freeze", 0.0),
+    ];
+    for (type_id, steps) in [("tape_echo", spool_steps), ("delay", relay_steps)] {
+        let spec = registry::find(type_id).expect("on the roster");
+        let mut device: Box<dyn StockDevice> =
+            registry::build_with(type_id, &[], 48_000.0, FRAMES).expect("it builds");
+        let mut lanes = vec![0.0_f64; FRAMES * CHANNELS];
+        let mut phase = 0.0_f64;
+        let mut run = |device: &mut Box<dyn StockDevice>, block: usize| {
+            for n in 0..FRAMES {
+                #[allow(clippy::cast_precision_loss)]
+                let t = (block * FRAMES + n) as f64 / 48_000.0;
+                phase += (330.0 + 60.0 * (core::f64::consts::TAU * t).sin()) / 48_000.0;
+                // ⚠ A burst every eighth block, so the onsets, the gates and the duckers move.
+                let gate = if block % 8 < 2 { 0.6 } else { 0.0 };
+                let x = gate * (core::f64::consts::TAU * phase).sin();
+                lanes[n] = x;
+                lanes[FRAMES + n] = 0.7 * x;
+            }
+            let (head, rest) = lanes.split_at_mut(FRAMES);
+            let mut frame = DeviceBlock {
+                lanes: [head, rest],
+                notes: if block.is_multiple_of(3) { &notes } else { &[] },
+                context,
+            };
+            device.process(&mut frame);
+        };
+        for block in 0..8 {
+            run(&mut device, block);
+        }
+        let ((), counted) = armed(|| {
+            for (at, (id, value)) in steps.iter().enumerate() {
+                device.set_param(spec.index_of(id).expect("a control"), *value);
+                for block in 0..3 {
+                    run(&mut device, 8 + at * 3 + block);
+                }
+            }
+        });
+        assert!(
+            counted.is_clean(),
+            "⛔ {type_id} allocated on the audio thread with its controls turned: {counted:?}"
+        );
+    }
+}
+
+/// ⛔⛔ **AN EFFECT THAT HEARS ITS TRACK'S NOTES, ON THE AUDIO THREAD, ALLOCATES NOTHING** — the
+/// routing the M12–M14 effects were proved without (`an_effect_hears_its_tracks_notes.rs`).
+///
+/// Two tracks, every path the notes take to an effect: a lane (the voice through `Wavelyne
+/// Scale`, then `Wavelyne Voice Changer` in Monotone and `Wavelyne Compressor` on its Notes
+/// trigger) and the trunk (the interface through `Wavelyne Phaser`, its Filter's MIDI source and
+/// a hosted effect with a note input), the clip's notes struck and let go across the blocks and a
+/// key played by hand. ⚠ Built and warmed outside the window. ⛔ The presence half: the hosted
+/// effect counts what it was handed inside the window, and the voice's track renders as a lane,
+/// or this measured a route that never ran.
+#[test]
+fn an_effect_hearing_its_tracks_notes_allocates_nothing() {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::sync::Arc;
+
+    use wavelyne_audio::mixer::{ChainSlot, ChannelKind, HostedSlot, Mixer, StockSlot, Voices};
+    use wavelyne_audio::notes::{NoteBank, NoteEvent};
+    use wavelyne_audio::rack::ForeignDevice;
+    use wavelyne_dsp::device::{Context, TimedNote};
+
+    const FRAMES: usize = 256;
+    const COUNTING: [u8; 16] = [7; 16];
+
+    /// A hosted effect with a note input that counts the notes it is handed — atomically, so
+    /// counting allocates nothing.
+    struct Counting(Arc<AtomicUsize>);
+
+    impl ForeignDevice for Counting {
+        fn process_foreign(
+            &mut self,
+            _samples: &mut [f64],
+            notes: &[TimedNote],
+            _events_out: &mut Vec<TimedNote>,
+            _context: Context,
+        ) {
+            self.0.fetch_add(notes.len(), Ordering::Relaxed);
+        }
+
+        fn takes_notes(&self) -> bool {
+            true
+        }
+
+        fn latency_samples(&self) -> u32 {
+            0
+        }
+
+        fn name(&self) -> &str {
+            "Counting"
+        }
+    }
+
+    struct Plugins(Arc<AtomicUsize>);
+
+    impl Voices for Plugins {
+        fn take(&mut self, key: [u8; 16]) -> Option<Box<dyn ForeignDevice>> {
+            (key == COUNTING)
+                .then(|| Box::new(Counting(Arc::clone(&self.0))) as Box<dyn ForeignDevice>)
+        }
+    }
+
+    let stock = |type_id: &str, controls: &[(&str, f64)]| -> ChainSlot {
+        let Some(spec) = wavelyne_dsp::registry::find(type_id) else {
+            panic!("{type_id} is not on the roster");
+        };
+        let mut params = spec.defaults();
+        for (id, value) in controls {
+            if let Some(at) = spec.index_of(id) {
+                params[at] = *value;
+            }
+        }
+        StockSlot {
+            type_id: type_id.to_owned(),
+            params,
+            state: Vec::new(),
+            samples: Vec::new(),
+            key: None,
+        }
+        .into()
+    };
+    let mut mixer = Mixer::new();
+    mixer.set_sample_rate(48_000.0);
+    let lead = mixer.add(ChannelKind::Track, "Lead");
+    let pad = mixer.add(ChannelKind::Track, "Pad");
+    if let Some(strip) = mixer.get_mut(lead) {
+        strip.player = Some(0);
+        strip.notes = Some(0);
+        strip.notes_chain = vec![stock("scale", &[("direction", 1.0)])];
+        strip.chain = vec![
+            stock("voice_changer", &[("mode", 2.0)]),
+            stock("compressor", &[("trigger", 3.0), ("threshold", -20.0)]),
+        ];
+    }
+    if let Some(strip) = mixer.get_mut(pad) {
+        strip.input = Some(0);
+        strip.monitor = true;
+        strip.notes = Some(1);
+        strip.chain = vec![
+            stock("phaser", &[]),
+            stock("filter", &[]),
+            HostedSlot {
+                key: COUNTING,
+                name: "Counting".to_owned(),
+                latency: 0,
+            }
+            .into(),
+        ];
+    }
+    let heard = Arc::new(AtomicUsize::new(0));
+    let mut plan = match mixer.to_graph(FRAMES, &mut Plugins(Arc::clone(&heard))) {
+        Ok(plan) => plan,
+        Err(error) => panic!("the plan did not build: {error:?}"),
+    };
+    assert!(
+        plan.lane_count() >= 1,
+        "the voice's track did not render as a lane, so the lane's path is not measured"
+    );
+
+    // ⛔ A clip on each track: a key struck and let go every 100 subticks, over 40 blocks.
+    let bank = Arc::new(NoteBank::new(2));
+    for slot in 0..2 {
+        if let Some(ring) = bank.ring(slot) {
+            let events: Vec<NoteEvent> = (0..100_u64)
+                .map(|at| {
+                    let note = 48 + u8::try_from(at % 24).unwrap_or(0);
+                    if at % 2 == 0 {
+                        NoteEvent::on(at * 100 + 7, note, 100)
+                    } else {
+                        NoteEvent::off(at * 100 + 7, note - 1)
+                    }
+                })
+                .collect();
+            ring.push(&events);
+        }
+    }
+    let players = Arc::new(wavelyne_audio::player::PlayerBank::new(2));
+    let live = Arc::new(wavelyne_audio::live::LiveNotes::new(4));
+    plan.set_notes(Arc::clone(&bank));
+    plan.set_players(Arc::clone(&players));
+    plan.set_live(Arc::clone(&live));
+    plan.set_rolling(true);
+    let meters = Meters::new(4);
+    let taps = wavelyne_audio::taps::Taps::none();
+    let input: Vec<f32> = (0..FRAMES).map(|n| 0.3 * (n as f32 * 0.05).sin()).collect();
+    let voice: Vec<f32> = (0..FRAMES * 2)
+        .map(|n| 0.2 * ((n / 2) as f32 * 0.03).sin())
+        .collect();
+    let mut output = vec![0.0_f32; FRAMES * 2];
+    let feed = |block: u64| {
+        if let Some(ring) = players.ring(0) {
+            ring.push(&voice);
+        }
+        let from = block * FRAMES as u64;
+        (from, from + FRAMES as u64)
+    };
+    // Warm-up outside the window: a block, the plan's first.
+    let (from, to) = feed(0);
+    plan.set_span(from, to);
+    let _ = plan.process(&input, 1, &mut output, 2, FRAMES, &meters, &taps);
+    // ⚠ The key is pushed here, off the audio thread; the block inside the window drains it.
+    let lane = mixer.index_of(pad).unwrap_or(0);
+    assert!(live.push(lane, wavelyne_audio::midi::Message::note_on(72, 90)));
+    let before = heard.load(Ordering::Relaxed);
+    let spans: Vec<(u64, u64)> = (1..40).map(feed).collect();
+    let ((), counted) = armed(|| {
+        for (from, to) in &spans {
+            plan.set_span(*from, *to);
+            let _ = plan.process(&input, 1, &mut output, 2, FRAMES, &meters, &taps);
+        }
+    });
+    assert!(
+        counted.is_clean(),
+        "⛔ handing a track's notes to its effects allocated on the audio thread: {counted:?}"
+    );
+    assert!(
+        heard.load(Ordering::Relaxed) > before + 10,
+        "the hosted effect was handed no notes inside the window, so this measured nothing"
+    );
+}
+
+/// ⛔⛔ **WHAT EACH DEVICE HOLDS ONCE BUILT** — TASK-679D (the owner, 2026-11-14:
+/// *"i want this project to be fast and nimble, not slow and hogging the ram"*).
+///
+/// ▶ The release app, measured: a session of eight tracks and twenty-four
+/// devices took the app from 55 MB to 311 MB. A device's memory is taken when it
+/// is built (`prepare`), all of it, so that the audio thread never allocates;
+/// what it takes there is what a rack costs. This builds every stock device as
+/// the app does, twice, and weighs both: the second build is what ONE MORE of it
+/// holds, and what the first took beyond that is taken once for every instance
+/// (a kit's samples, a table shared behind an `Arc`).
+///
+/// ⚠ Printed, heaviest first (`-- --nocapture`), and held to a ceiling: a device
+/// that learns to take more than [`CEILING`] for each instance fails here, with
+/// its name. ⚠ What it ASKS for, which is what the process commits: a line it
+/// has not yet written to is not in the working set until it is.
+#[test]
+fn no_device_holds_more_than_its_ceiling() {
+    use wavelyne_dsp::device::Status;
+    use wavelyne_dsp::registry;
+
+    /// ⛔ The most one more of any device may hold, built at 48 kHz for a block
+    /// of 512: a little over what the heaviest holds today (Wavelyne Stutter,
+    /// its four bars at the slowest tempo), so none can grow past it unseen.
+    /// ⚠ TASK-679F: 112 MiB until the delay lines held exactly what they were
+    /// asked for and a Stutter's lane rings only the lanes a pattern plays —
+    /// the Stutter 105 MB → 52, the Shaper 45 → 42, Pitch Delay 26 → 20.
+    const CEILING: isize = 56 * 1024 * 1024;
+
+    // `(the device, what one more holds, what the first took once)`.
+    let mut held: Vec<(&str, isize, isize)> = Vec::new();
+    for spec in registry::ALL
+        .iter()
+        .filter(|spec| spec.status == Status::Built)
+    {
+        let (first, with_shared) = weighed(|| registry::build(spec.type_id, 48_000.0, 512));
+        let (second, alone) = weighed(|| registry::build(spec.type_id, 48_000.0, 512));
+        if first.is_some() && second.is_some() {
+            held.push((spec.type_id, alone, with_shared - alone));
+        }
+        drop(second);
+        drop(first);
+    }
+    held.sort_by_key(|(_, alone, _)| std::cmp::Reverse(*alone));
+    let each: isize = held.iter().map(|(_, alone, _)| *alone).sum();
+    let once: isize = held.iter().map(|(_, _, once)| *once).sum();
+    println!(
+        "{} devices: one of each holds {} KiB, and {} KiB more is taken once",
+        held.len(),
+        each / 1024,
+        once / 1024
+    );
+    for (type_id, alone, once) in &held {
+        println!(
+            "{:>10} KiB  {type_id}  (+{} KiB once)",
+            alone / 1024,
+            once / 1024
+        );
+    }
+    assert!(held.len() > 80, "the roster built {} devices", held.len());
+    let over: Vec<String> = held
+        .iter()
+        .filter(|(_, alone, _)| *alone > CEILING)
+        .map(|(type_id, alone, _)| format!("{type_id} ({} KiB)", alone / 1024))
+        .collect();
+    assert!(
+        over.is_empty(),
+        "⛔ over the {} KiB one more of a device may hold once built: {}",
+        CEILING / 1024,
+        over.join(", ")
+    );
+}
+
+/// ⛔⛔ **THE LISTENING CORRECTION ALLOCATES NOTHING ON THE AUDIO THREAD** — TASK-868 (a
+/// headphone's curve on what the producer hears; `wavelyne_audio::correction`).
+///
+/// The equaliser is built off the thread, one for every plan. Under the counter: blocks with
+/// the key off (the equaliser not run), the key pressed and faded in, pressed off until it
+/// rests, on again from cold (a reset, and for linear phase the wait while it is fed its
+/// latency); then a swap to a plan for the same curve (the playing equaliser taken over, two
+/// pointers) and to a plan for another (the playing one kept as the outgoing side while the two
+/// cross), and the blocks after each.
+#[test]
+fn the_listening_correction_allocates_nothing_on_the_audio_thread() {
+    use wavelyne_audio::correction::Correction;
+    use wavelyne_audio::mixer::{ChannelKind, Mixer};
+    use wavelyne_dsp::devices::{eq_correction_controls, CorrectionBand, CorrectionShape};
+    use std::sync::atomic::Ordering;
+
+    // ⚠ Made-up curves. Never a real model's numbers.
+    let curve = |gain_db: f64, linear_phase: bool| {
+        eq_correction_controls(
+            &[
+                CorrectionBand {
+                    shape: CorrectionShape::LowShelf,
+                    hz: 110.0,
+                    gain_db,
+                    q: 0.7,
+                },
+                CorrectionBand {
+                    shape: CorrectionShape::Bell,
+                    hz: 3_000.0,
+                    gain_db: -gain_db,
+                    q: 2.0,
+                },
+            ],
+            -6.0,
+            linear_phase,
+        )
+    };
+    for (what, first, second) in [
+        ("the same curve", curve(6.0, false), curve(6.0, false)),
+        ("another curve", curve(6.0, false), curve(-6.0, false)),
+        (
+            "linear phase, the same curve",
+            curve(6.0, true),
+            curve(6.0, true),
+        ),
+        (
+            "linear phase, another curve",
+            curve(6.0, true),
+            curve(-3.0, true),
+        ),
+    ] {
+        let mut mixer = Mixer::new();
+        mixer.set_sample_rate(48_000.0);
+        let vox = mixer.add(ChannelKind::Track, "Vox");
+        match mixer.get_mut(vox) {
+            Some(channel) => {
+                channel.input = Some(0);
+                channel.monitor = true;
+            }
+            None => panic!("the channel that was just added is not there"),
+        }
+        let (scheduler, mut audio): (_, AudioSide<RenderPlan>) = schedule::channel();
+        let key = Correction::key();
+        // ⚠ Here, uncounted: this is the live publish, off the audio thread, and it builds
+        // the equaliser.
+        let publish = |controls: &[f64]| {
+            scheduler.collect();
+            let mut plan = match mixer.to_graph_carrying(128, &mut NoVoices, scheduler.carry()) {
+                Ok(plan) => plan,
+                Err(error) => panic!("the plan did not build: {error:?}"),
+            };
+            let correction =
+                Correction::build(controls, 48_000.0, 128, std::sync::Arc::clone(&key));
+            assert!(correction.is_some(), "{what}: the equaliser was not built");
+            plan.set_correction(correction);
+            scheduler.publish(Box::new(plan));
+        };
+        publish(&first);
+        assert!(audio.take_pending(), "{what}: the plan was not picked up");
+        let input = vec![0.2_f32; 128];
+        let mut output = vec![0.0_f32; 128 * 2];
+        let meters = Meters::new(4);
+        let mut blocks = |audio: &mut AudioSide<RenderPlan>, count: usize| {
+            for _ in 0..count {
+                audio.render(
+                    &input,
+                    1,
+                    &mut output,
+                    2,
+                    128,
+                    &meters,
+                    &wavelyne_audio::taps::Taps::none(),
+                );
+            }
+        };
+        let ((), counted) = armed(|| {
+            blocks(&mut audio, 4);
+            key.store(true, Ordering::Relaxed);
+            blocks(&mut audio, 80);
+            key.store(false, Ordering::Relaxed);
+            blocks(&mut audio, 40);
+            key.store(true, Ordering::Relaxed);
+            blocks(&mut audio, 80);
+        });
+        assert!(
+            counted.is_clean(),
+            "⛔ {what}: the correction allocated {} and freed {} on the audio thread",
+            counted.allocations,
+            counted.deallocations
+        );
+        publish(&second);
+        let (swapped, counted) = armed(|| {
+            let swapped = audio.take_pending();
+            blocks(&mut audio, 80);
+            swapped
+        });
+        assert!(swapped, "{what}: the next plan was not picked up");
+        assert!(
+            counted.is_clean(),
+            "⛔ {what}: the swap allocated {} and freed {} on the audio thread",
+            counted.allocations,
+            counted.deallocations
+        );
+    }
 }

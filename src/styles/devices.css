@@ -90,15 +90,31 @@
   min-width: 0;
   overflow-x: auto;
   overflow-y: hidden;
+  /* ⛔ TASK-679C: **how wide the rack shows** — what an open look face may take (`look.css`,
+     `100cqi`), so one face is never wider than the rack and seen a part at a time. ⚠ The list
+     is as wide as the rack whatever it holds (the rack's column stretches it), so containing its
+     inline size changes nothing of its own. */
+  container-type: inline-size;
 }
 
 /*
  * ⚠ **Collapsed hides the detail, never the ORDER.** The thing a producer looks
  * at a rack for is which device comes before which, so a collapsed card keeps
- * its name, its badge and its place and drops everything else.
+ * its name, its badge and its place.
+ *
+ * ⛔⛔ **ABLETON'S SMALL CARD** (the owner, 2026-11-17: *"it should be like
+ * ableton's collapsed rack where it shows the main knobs"*, with Ableton's EQ
+ * Eight small and expanded). A folded card is its head, its picture, its main
+ * knobs and its Open, Reload and Remove, as Ableton's small card keeps its title
+ * bar's buttons; its *Sidechain from* (Ableton keeps a side chain behind a
+ * toggle), its latency and its notes wait for the rack to be expanded, and its
+ * Open shows the expanded card, the face (only where there is more to show, as
+ * some of Ableton's never expand: `opensToMore`). ⚠ It hid the acts before, so on
+ * a busy track (`COLLAPSE_ABOVE`) no device's face opened from its card.
+ * `rackfold.test.ts` holds it.
  */
+.wavelyne-device-rack[data-collapsed='true'] .wavelyne-device-sidechain,
 .wavelyne-device-rack[data-collapsed='true'] .wavelyne-device-latency,
-.wavelyne-device-rack[data-collapsed='true'] .wavelyne-device-card-actions,
 .wavelyne-device-rack[data-collapsed='true'] .wavelyne-device-missing,
 .wavelyne-device-rack[data-collapsed='true'] .wavelyne-device-no-editor,
 .wavelyne-device-rack[data-collapsed='true'] .wavelyne-device-guess {
@@ -216,6 +232,87 @@
     var(--color-surface-2)
   );
   border-block-end: 1px solid var(--color-border);
+}
+
+/*
+ * ⛔⛔ **THE HEAD SELECTS THE CARD, ABLETON'S WAY** (the owner, 2026-11-17: *"i need to group the
+ * same way as Ableton"*). The name and its preset line are one button with no chrome of its own:
+ * the fleet's toggle looks — gray at rest, white under the pointer, green selected (with or
+ * without it) — and a selected card's head lit by a green ring inside it. A press that moves is
+ * the chain's reorder (`data-drag-handle`), as Ableton's title bar is.
+ */
+.wavelyne-device-select {
+  align-items: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-2);
+  font: inherit;
+  text-align: start;
+}
+
+.wavelyne-device-select:hover:not(:disabled) {
+  color: var(--color-text);
+}
+
+.wavelyne-device-select[aria-pressed='true'],
+.wavelyne-device-select[aria-pressed='true']:hover:not(:disabled) {
+  color: var(--color-primary-ink);
+}
+
+.wavelyne-device-select:focus-visible {
+  border-radius: var(--radius-control);
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.wavelyne-device-card[data-selected='true'] .wavelyne-device-card-head {
+  box-shadow: inset 0 0 0 1px var(--color-primary-ink);
+}
+
+/*
+ * ⛔⛔ **THE ARROW BESIDE THE LIGHT, AS SMALL AS IT** (the owner, 2026-11-17: *"the down and up
+ * arrow button needs to be as small as the circle"*, with Ableton's EQ Eight). A ring the lamp's
+ * size (14 px, `controls.css`) with the arrow in it, up on the small card and down once its face is
+ * open, in a box the hit target's size (§ F-35). The fleet's toggle looks: gray off, white under
+ * the pointer, green on (with or without the pointer).
+ */
+.wavelyne-card-arrow {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--hit-target-min);
+  block-size: var(--hit-target-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-2);
+  cursor: pointer;
+}
+
+.wavelyne-card-arrow-ring {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  inline-size: 14px;
+  block-size: 14px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+
+.wavelyne-card-arrow:hover:not(:disabled) {
+  color: var(--color-text);
+}
+
+.wavelyne-card-arrow[aria-pressed='true'],
+.wavelyne-card-arrow[aria-pressed='true']:hover:not(:disabled) {
+  color: var(--color-primary-ink);
+}
+
+.wavelyne-card-arrow:focus-visible {
+  border-radius: 50%;
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
 }
 
 /*
@@ -653,15 +750,8 @@
  *
  * ⚠ It is a bar rather than a box around the cards: a border that had to wrap
  * a run would fight the drop targets that live between them. */
-/* ⚠ The tick that picks a card for a group — TASK-102. It sits with the card
-   rather than on it, so a rack with nothing selected shows a column of quiet
-   boxes rather than a control on every device. */
-.wavelyne-device-pick {
-  display: inline-flex;
-  align-items: center;
-  padding-inline-end: var(--space-1);
-}
-
+/* ⛔ No tick between the cards since 2026-11-17: a card is picked for a group by its head,
+   Ableton's way (`.wavelyne-device-select`, above). */
 .wavelyne-device-groupbar {
   display: flex;
   align-items: center;
@@ -671,6 +761,45 @@
   background: var(--color-surface-2);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
+}
+
+/*
+ * ⛔⛔ **A GROUP, ABLETON'S WAY** (the owner, 2026-11-17: *"i need to group the same way as
+ * Ableton"*): one frame round its cards, its header across the top, as an Ableton rack holds its
+ * devices. ⚠ The header was a box of its own beside the first card (drawn when the chain ran down
+ * the panel), and read as an empty card. The frame takes the chain's row like a card does, the
+ * domain's heading before it.
+ */
+.wavelyne-device-groupframe {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.wavelyne-device-groupbox {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--color-surface-2) 55%, transparent);
+}
+
+.wavelyne-device-groupbox > .wavelyne-device-groupbar {
+  margin: 0 0 var(--space-1);
+  border-color: transparent;
+}
+
+.wavelyne-device-grouprow {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 /* ⚠ **A switched-off group says so on the whole header**, not only on its dot
@@ -777,6 +906,13 @@
    4.5 rem columns and their gap. */
 .wavelyne-device-cell[data-wide='true'] {
   align-items: stretch;
+}
+
+/* ⛔⛔ **A control its device says does nothing as it stands** (`StockDevice::idle` — the
+   owner's rule that no control may be dead): dimmed as a bypassed device is, and drawn
+   disabled, its reason its hint (`DevicePanel`'s `useIdle`). */
+.wavelyne-device-cell[data-idle='true'] {
+  opacity: 0.45;
 }
 
 @container device-grid (min-width: 10rem) {
@@ -1082,17 +1218,27 @@
    stays the thing read; what went in is a thin line in the second text colour.
    ⚠ Tokens only, so both themes hold, and no transition: a spectrum updates
    with the frame, it never animates for show. */
+/* ⛔ TASK-679I: the sound out as light (its colour is its gradient's: the element names the
+   display's soft ink), its top a fine lit edge; the sound in a faint line over it. */
 .wavelyne-device-curve-spectrum-out {
-  fill: var(--color-primary);
-  opacity: 0.22;
   stroke: none;
+}
+
+.wavelyne-device-curve-spectrum-edge {
+  fill: none;
+  stroke: var(--look-accent, var(--color-display-ink));
+  stroke-width: 1;
+  stroke-linejoin: round;
+  stroke-opacity: 0.75;
+  vector-effect: non-scaling-stroke;
 }
 
 .wavelyne-device-curve-spectrum-in {
   fill: none;
-  stroke: var(--color-text-2);
+  stroke: var(--color-display-label);
   stroke-width: 1;
-  opacity: 0.7;
+  stroke-opacity: 0.55;
+  stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
 }
 

@@ -352,4 +352,12 @@ mode: string, } | { "do": "setMetronome",
 /**
  * Whether it clicks.
  */
+on: boolean, } | { "do": "setMixerView", 
+/**
+ * The view, as its token: one of `wavelyne_project::project::MIXER_VIEWS`.
+ */
+view: string, } | { "do": "setMasterEffects", 
+/**
+ * Whether the master's effects play.
+ */
 on: boolean, };

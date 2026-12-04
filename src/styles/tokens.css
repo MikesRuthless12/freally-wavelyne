@@ -66,6 +66,24 @@
   --light-hw-art-switch_track_off: url('/ui/fader/light/switch_track_off.webp');
   --light-hw-art-switch_track_on: url('/ui/fader/light/switch_track_on.webp');
   --light-hw-art-toggle_atlas: url('/ui/fader/light/toggle_atlas.webp');
+  --light-hw-art-meter_bezel: url('/ui/fader/light/meter_bezel.webp');
+  --light-hw-art-meter_glass: url('/ui/fader/light/meter_glass.webp');
+  --light-hw-art-lamp_off: url('/ui/fader/light/lamp_off.webp');
+  --light-hw-art-lamp_on: url('/ui/fader/light/lamp_on.webp');
+  --light-hw-art-lamp_warn: url('/ui/fader/light/lamp_warn.webp');
+  --light-hw-art-lamp_stop: url('/ui/fader/light/lamp_stop.webp');
+  --light-hw-art-meter_cell_off_green: url('/ui/fader/light/meter_cell_off_green.webp');
+  --light-hw-art-meter_cell_off_green_across: url('/ui/fader/light/meter_cell_off_green_across.webp');
+  --light-hw-art-meter_cell_off_yellow: url('/ui/fader/light/meter_cell_off_yellow.webp');
+  --light-hw-art-meter_cell_off_yellow_across: url('/ui/fader/light/meter_cell_off_yellow_across.webp');
+  --light-hw-art-meter_cell_off_red: url('/ui/fader/light/meter_cell_off_red.webp');
+  --light-hw-art-meter_cell_off_red_across: url('/ui/fader/light/meter_cell_off_red_across.webp');
+  --light-hw-art-meter_cell_on_green: url('/ui/fader/light/meter_cell_on_green.webp');
+  --light-hw-art-meter_cell_on_green_across: url('/ui/fader/light/meter_cell_on_green_across.webp');
+  --light-hw-art-meter_cell_on_yellow: url('/ui/fader/light/meter_cell_on_yellow.webp');
+  --light-hw-art-meter_cell_on_yellow_across: url('/ui/fader/light/meter_cell_on_yellow_across.webp');
+  --light-hw-art-meter_cell_on_red: url('/ui/fader/light/meter_cell_on_red.webp');
+  --light-hw-art-meter_cell_on_red_across: url('/ui/fader/light/meter_cell_on_red_across.webp');
   --light-switch-lit: #cfff6c;
   --light-switch-unlit: #caced2;
   --light-grid-bar: #d8dbe3;
@@ -74,6 +92,11 @@
   --light-peer-2: #0e7490;
   --light-peer-3: #b45309;
   --light-peer-4: #15803d;
+  /* ⛔ Every device's ink, light half (see `--device-ink` below): the yellow made amber, to read
+     on the light screen. */
+  --light-device-ink: #6f5200;
+  /* ⚠ No glow on the light theme's LCD: a reflective screen does not shine. */
+  --light-look-glow: 0%;
   --light-blade: #14161c;
 }
 
@@ -144,6 +167,24 @@
   --hw-art-switch_track_off: url('/ui/fader/dark/switch_track_off.webp');
   --hw-art-switch_track_on: url('/ui/fader/dark/switch_track_on.webp');
   --hw-art-toggle_atlas: url('/ui/fader/dark/toggle_atlas.webp');
+  --hw-art-meter_bezel: url('/ui/fader/dark/meter_bezel.webp');
+  --hw-art-meter_glass: url('/ui/fader/dark/meter_glass.webp');
+  --hw-art-lamp_off: url('/ui/fader/dark/lamp_off.webp');
+  --hw-art-lamp_on: url('/ui/fader/dark/lamp_on.webp');
+  --hw-art-lamp_warn: url('/ui/fader/dark/lamp_warn.webp');
+  --hw-art-lamp_stop: url('/ui/fader/dark/lamp_stop.webp');
+  --hw-art-meter_cell_off_green: url('/ui/fader/dark/meter_cell_off_green.webp');
+  --hw-art-meter_cell_off_green_across: url('/ui/fader/dark/meter_cell_off_green_across.webp');
+  --hw-art-meter_cell_off_yellow: url('/ui/fader/dark/meter_cell_off_yellow.webp');
+  --hw-art-meter_cell_off_yellow_across: url('/ui/fader/dark/meter_cell_off_yellow_across.webp');
+  --hw-art-meter_cell_off_red: url('/ui/fader/dark/meter_cell_off_red.webp');
+  --hw-art-meter_cell_off_red_across: url('/ui/fader/dark/meter_cell_off_red_across.webp');
+  --hw-art-meter_cell_on_green: url('/ui/fader/dark/meter_cell_on_green.webp');
+  --hw-art-meter_cell_on_green_across: url('/ui/fader/dark/meter_cell_on_green_across.webp');
+  --hw-art-meter_cell_on_yellow: url('/ui/fader/dark/meter_cell_on_yellow.webp');
+  --hw-art-meter_cell_on_yellow_across: url('/ui/fader/dark/meter_cell_on_yellow_across.webp');
+  --hw-art-meter_cell_on_red: url('/ui/fader/dark/meter_cell_on_red.webp');
+  --hw-art-meter_cell_on_red_across: url('/ui/fader/dark/meter_cell_on_red_across.webp');
 
   /* ⛔⛔ **EVERY COMMAND KEY IS ONE WIDTH** (owner, 2026-10-06: *"ensure that
    * all button widths are wide enough to carry all translations and that they
@@ -212,6 +253,23 @@
   --peer-2: #22d3ee;
   --peer-3: #fbbf24;
   --peer-4: #4ade80;
+
+  /* ⛔⛔ **ONE INK FOR EVERY DEVICE, YELLOW** — the owner, 2026-11-17: *"they should all have the
+   * same colors for their spectrums and stuff, whether it's the yellow or whatever like
+   * Ableton's"*; *"i think yellow goes good with the green knobs"*. Every device's picture is
+   * drawn in it, and its card's top edge carries it, whatever its family. It was one accent per
+   * family (TASK-679C, 2026-11-14: a reverb blue-violet, a compressor teal, an EQ cyan…); a family
+   * still names what a device is (`data-family`), and no longer its colour. ⚠ The ink is a
+   * picture's and a card's edge, never a control's: knobs keep the fleet's green pointer and arc,
+   * toggles their four looks (green when on), focus its green ring. It clears 4.5:1 on every
+   * ground and display window in both themes (`tokens.contrast.test.ts`, `kit.contrast.test.ts`),
+   * so it may be a figure as well as a line. */
+  --device-ink: #ffcf5a;
+  /* ⛔ The ink a look face, screen or card is drawn in, and a look panel's top edge. */
+  --look-accent: var(--device-ink);
+  --look-panel-accent: var(--color-ctl-line);
+  /* How strongly a picture's lines glow on the screen: the dark glass's soft light. */
+  --look-glow: 55%;
 
   /* The cut wipe's leading edge. */
   --blade: #e8eaf0;
@@ -327,8 +385,19 @@
    * different thing that happens to have a similar name. A card that width fits
    * a title and nothing else.
    *
-   * ⚠ Wide enough for four knobs across at 56px each plus the padding. */
-  --device-card: 15rem;
+   * ⚠ Wide enough for four knobs across at 56px each plus the padding.
+   * ⚠ TASK-679C: 16rem, so four named cells (3.5rem each) sit across a card with their names
+   * whole, and the card's head carries its switch, its name and its preset menu. */
+  --device-card: 16rem;
+
+  /* ⛔ **One height per row of cards** — TASK-679C (the owner's card: the face in small). Its
+   * head, its picture, its main knobs and its foot fit with room for a sidechain picker. */
+  --device-card-h: 16.5rem;
+
+  /* ⛔ **A card's head**: tall enough for its name and the worn preset's line under it, so every
+   * card's picture starts on one line — and what the rack's group tick lines up with
+   * (`devicepick.test.ts`). */
+  --device-card-head: 42px;
 
   /* What a card shrinks to when it is folded — title bar only, read sideways. */
   --device-card-folded: 2.25rem;
@@ -546,6 +615,10 @@
     0 1px 0 rgb(255 255 255 / 4%) inset, 0 8px 24px rgb(0 0 0 / 55%), 0 1px 2px rgb(0 0 0 / 60%);
   --kit-display-glow: 0 0 6px rgb(121 217 32 / 45%);
   --kit-led-glow: 0 0 6px rgb(121 217 32 / 75%), 0 0 1px rgb(121 217 32 / 100%);
+  /* ⛔ The rendered lamp's light on the panel round it (TASK-679K): the dark theme's glow; none
+     in the light, where the lamp's own lens is the light (the flat dot's ring there drew a second
+     ring round the rendered bezel). */
+  --kit-lamp-glow: 0 0 6px rgb(121 217 32 / 75%), 0 0 1px rgb(121 217 32 / 100%);
   --kit-chassis: linear-gradient(180deg, #151a15 0%, #121712 100%);
   --kit-chassis-2: linear-gradient(180deg, #1b221b 0%, #171d17 100%);
   /* ⚠ Light only: brushed aluminium, hairlines far below text contrast. */
@@ -584,6 +657,7 @@
     0 1px 2px rgb(40 52 38 / 22%);
   --light-kit-display-glow: none;
   --light-kit-led-glow: 0 0 0 1px #2d6a06, 0 0 5px rgb(108 200 26 / 65%);
+  --light-kit-lamp-glow: none;
   --light-kit-chassis: linear-gradient(180deg, #fbfcfa 0%, #f2f5ef 100%);
   --light-kit-chassis-2: linear-gradient(180deg, #eef1eb 0%, #e5e9e1 100%);
   --light-kit-brush: repeating-linear-gradient(
@@ -619,6 +693,8 @@
   --peer-2: var(--light-peer-2);
   --peer-3: var(--light-peer-3);
   --peer-4: var(--light-peer-4);
+  --device-ink: var(--light-device-ink);
+  --look-glow: var(--light-look-glow);
   --blade: var(--light-blade);
   --hw-art-button_atlas: var(--light-hw-art-button_atlas);
   --hw-art-fader_cap: var(--light-hw-art-fader_cap);
@@ -633,6 +709,24 @@
   --hw-art-switch_track_off: var(--light-hw-art-switch_track_off);
   --hw-art-switch_track_on: var(--light-hw-art-switch_track_on);
   --hw-art-toggle_atlas: var(--light-hw-art-toggle_atlas);
+  --hw-art-meter_bezel: var(--light-hw-art-meter_bezel);
+  --hw-art-meter_glass: var(--light-hw-art-meter_glass);
+  --hw-art-lamp_off: var(--light-hw-art-lamp_off);
+  --hw-art-lamp_on: var(--light-hw-art-lamp_on);
+  --hw-art-lamp_warn: var(--light-hw-art-lamp_warn);
+  --hw-art-lamp_stop: var(--light-hw-art-lamp_stop);
+  --hw-art-meter_cell_off_green: var(--light-hw-art-meter_cell_off_green);
+  --hw-art-meter_cell_off_green_across: var(--light-hw-art-meter_cell_off_green_across);
+  --hw-art-meter_cell_off_yellow: var(--light-hw-art-meter_cell_off_yellow);
+  --hw-art-meter_cell_off_yellow_across: var(--light-hw-art-meter_cell_off_yellow_across);
+  --hw-art-meter_cell_off_red: var(--light-hw-art-meter_cell_off_red);
+  --hw-art-meter_cell_off_red_across: var(--light-hw-art-meter_cell_off_red_across);
+  --hw-art-meter_cell_on_green: var(--light-hw-art-meter_cell_on_green);
+  --hw-art-meter_cell_on_green_across: var(--light-hw-art-meter_cell_on_green_across);
+  --hw-art-meter_cell_on_yellow: var(--light-hw-art-meter_cell_on_yellow);
+  --hw-art-meter_cell_on_yellow_across: var(--light-hw-art-meter_cell_on_yellow_across);
+  --hw-art-meter_cell_on_red: var(--light-hw-art-meter_cell_on_red);
+  --hw-art-meter_cell_on_red_across: var(--light-hw-art-meter_cell_on_red_across);
   --switch-lit: var(--light-switch-lit);
   --switch-unlit: var(--light-switch-unlit);
   /* ⛔ The layout pass's direction C (TASK-437B): see the dark block. */
@@ -655,6 +749,7 @@
   --kit-raise: var(--light-kit-raise);
   --kit-display-glow: var(--light-kit-display-glow);
   --kit-led-glow: var(--light-kit-led-glow);
+  --kit-lamp-glow: var(--light-kit-lamp-glow);
   --kit-chassis: var(--light-kit-chassis);
   --kit-chassis-2: var(--light-kit-chassis-2);
   --kit-brush: var(--light-kit-brush);

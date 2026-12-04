@@ -45,6 +45,10 @@ use crate::track::{DeviceChain, Track};
 mod whole;
 pub(crate) use whole::sort_marks;
 
+// ⛔⛔ 2026-11-14 — an old project's lanes on a widened control, read across once.
+mod lane_ranges;
+pub use lane_ranges::LanesRead;
+
 // ⛔⛔ TASK-437S — the arrangements and the launcher's scenes, inside `apply`.
 mod timelines;
 pub use timelines::MAX_SCENES;
@@ -66,6 +70,18 @@ pub const PPQ: u32 = 960;
 /// versions, and never silently drops fields it does not understand** — FR-010
 /// and `prd.md` § 12.
 pub const SCHEMA_VERSION: u32 = 1;
+
+/// ⛔⛔ **THE VERSION OF THE WIDENED-CONTROLS TABLE THIS BUILD WRITES LANES AT** — the owner's
+/// answer of 2026-11-14 (TASK-620's second table): *"Widen, migrate the lanes"*.
+///
+/// ▶ A lane on a stock device's control is a fraction of that control's travel
+/// ([`crate::automation`]), so a control whose range grew plays an old lane somewhere else.
+/// `wavelyne_dsp::widened` is every such control and how its lanes read across;
+/// [`Project::lane_ranges`] is the version a project's lanes were written at, and
+/// [`Project::migrate_lanes`] brings them to this one, once. ⚠ The same number as
+/// `wavelyne_dsp::widened::VERSION` — this crate depends on nothing internal, so
+/// `wavelyne-app`'s `the_project_s_lane_version_is_the_table_s` holds the two together.
+pub const LANE_RANGES: u32 = 1;
 
 /// The slowest tempo a project may hold.
 pub const MIN_TEMPO: f64 = 5.0;
@@ -519,7 +535,44 @@ pub struct ProjectSettings {
     #[serde(default)]
     #[ts(type = "number")]
     pub seed: u64,
+    /// ⛔⛔ **WHICH VIEW THE MIXER SHOWS: FULL OR SIMPLE** — TASK-866 (the owner,
+    /// 2026-11-14: *"complex & simple view of mixer - everything (knobs and view
+    /// meter), or just faders and regular meters"*).
+    ///
+    /// ⚠ **The project's, not the machine's**: a mix in progress is opened on
+    /// its full strips and a sketch on its faders, whichever the producer left
+    /// each on. Written like the snap mode beside it — one settings write, one
+    /// undo press — and for the snap mode's reasons a **token**: one of
+    /// [`MIXER_VIEWS`]. ⚠ `serde(default)`: a `.wavelyne` written before this
+    /// opens with the empty string, which is no view, and the reader
+    /// (`src/state/mixerView.ts`) shows anything it does not know as the full
+    /// view — every strip as it was drawn before there was a choice.
+    #[serde(default)]
+    pub mixer_view: String,
+    /// ⛔⛔ **EVERY EFFECT ON THE MASTER, HELD OFF AT ONCE** — TASK-869 (the
+    /// owner, 2026-11-14: *"all effects on off for master"*).
+    ///
+    /// ▶ While this is set the master plays without its chain and with its
+    /// Granular at rest: the mix as it reaches the master, and nothing after.
+    ///
+    /// ⛔ **It never touches a device's own switch, nor the Granular knob.** Both
+    /// are READ beside this flag where the mixer is projected
+    /// (`wavelyne_app::mixer`), so switching the effects back on returns
+    /// exactly what was on, the device the producer had bypassed on purpose
+    /// still bypassed — the rule a device group's one switch keeps
+    /// ([`crate::track::DeviceGroup::enabled`]).
+    ///
+    /// ⚠ **Named for the unusual state**, so the default is `false` and a
+    /// `.wavelyne` written before there was a key opens with every effect
+    /// playing, as it was saved. ⚠ It IS the mix: a bounce hears the master as
+    /// this leaves it, which is why the strip says so in words while it holds.
+    #[serde(default)]
+    pub master_effects_off: bool,
 }
+
+/// ⛔ **The mixer's views, as their tokens** (TASK-866): every control of every
+/// strip, or faders, pan, mute, solo, arm and plain meters on narrower strips.
+pub const MIXER_VIEWS: [&str; 2] = ["full", "simple"];
 
 /// Why an operation could not be applied.
 ///
@@ -859,6 +912,15 @@ pub struct Project {
     /// written, never skipped when empty: see [`Self::battle`].
     #[serde(default)]
     arrangements: Vec<crate::arrangements::Arrangement>,
+    /// ⛔⛔ **WHICH TABLE OF WIDENED CONTROLS ITS LANES WERE WRITTEN AT** — see [`LANE_RANGES`].
+    ///
+    /// ⚠ `serde(default)`: a `.wavelyne` written before it reads `0` — lanes drawn against the
+    /// ranges v0.17.0 shipped — and [`Self::migrate_lanes`] brings them across once, then
+    /// writes the version here so the next open moves nothing. A new project starts at
+    /// [`LANE_RANGES`]: its lanes are drawn on this build's ranges. No schema bump (FR-010), as
+    /// for every additive field. ⛔ Always written, never skipped: see [`Self::battle`].
+    #[serde(default)]
+    lane_ranges: u32,
     log: OperationLog,
     /// ⛔ **Which clips sit on which track, in tick order.**
     ///
@@ -1080,6 +1142,8 @@ impl Project {
             ),
             // ⚠ TASK-437S: one arrangement, with no list until a second.
             arrangements: Vec::new(),
+            // ⛔ Its lanes are drawn on this build's ranges.
+            lane_ranges: LANE_RANGES,
             log: OperationLog::new(author),
             index: ClipIndex::default(),
         }
@@ -1094,6 +1158,12 @@ impl Project {
     #[must_use]
     pub const fn schema_version(&self) -> u32 {
         self.schema_version
+    }
+
+    /// ⛔ **The widened-controls table version its lanes are at** — see [`LANE_RANGES`].
+    #[must_use]
+    pub const fn lane_ranges(&self) -> u32 {
+        self.lane_ranges
     }
 
     /// Its identity.
@@ -1408,6 +1478,37 @@ impl Project {
         crate::timeline::seconds_at(tick, self.ppq, &self.tempo_map)
     }
 
+    /// ⛔⛔ **HOW MANY TICKS `frames` OF AUDIO AT `sample_rate` COVER FROM
+    /// `start_tick`** — on this project's grid, through its tempo map: the
+    /// seconds the audio lasts, laid from where it starts, turned back into
+    /// ticks. So a file dropped into a 174 BPM project covers the bars it
+    /// actually covers.
+    ///
+    /// ⛔ **One sum, and two things stand on it** (TASK-900): the clip a
+    /// finished take becomes, and the shape of that take drawn while it is
+    /// still being written — which is why the finished clip lands exactly where
+    /// the growing one stood.
+    ///
+    /// ⚠ Never zero: a clip of no length is refused by `apply`, and audio
+    /// shorter than one tick is a click, not an error. A rate of zero is no
+    /// audio at all, and covers the one tick.
+    #[must_use]
+    pub fn ticks_covered(&self, start_tick: u64, frames: u64, sample_rate: u32) -> u64 {
+        #[allow(clippy::cast_precision_loss)]
+        let seconds = if sample_rate == 0 {
+            0.0
+        } else {
+            frames as f64 / f64::from(sample_rate)
+        };
+        crate::timeline::tick_at(
+            self.seconds_at(start_tick) + seconds,
+            self.ppq,
+            &self.tempo_map,
+        )
+        .saturating_sub(start_tick)
+        .max(1)
+    }
+
     /// ⛔ **Rebuilds the derived clip index.**
     ///
     /// ⚠ `pub(crate)`, deliberately: it changes no project content — every
@@ -1503,6 +1604,8 @@ impl Project {
             length_ticks: self.length_ticks,
             // ⚠ TASK-437S: a copy plays what it is given, never another timeline.
             arrangements: Vec::new(),
+            // ⚠ Its tracks' lanes are the session's, so their version is too.
+            lane_ranges: self.lane_ranges,
             // ⚠ Nobody's log: nothing is ever committed to this copy.
             log: OperationLog::new(AuthorId::nil()),
             index: ClipIndex::default(),
@@ -1587,6 +1690,7 @@ impl Project {
             audio_midi_balance: self.audio_midi_balance,
             length_ticks: self.length_ticks,
             arrangements: self.arrangements.clone(),
+            lane_ranges: self.lane_ranges,
             // ⛔ The one field left behind.
             log: OperationLog::new(self.log.author()),
             index: self.index.clone(),
@@ -5365,6 +5469,17 @@ fn check_stamps(stamps: &[crate::kata::Stamp]) -> Result<(), ApplyError> {
             ),
         });
     }
+    // ⛔ 2026-11-14: a reach is a range inside the travel, low before high.
+    if let Some((low, high)) = stamps.iter().find_map(|stamp| {
+        stamp
+            .reach
+            .filter(|(low, high)| !((0.0..=1.0).contains(low) && (*low..=1.0).contains(high)))
+    }) {
+        return Err(ApplyError::OutOfRange {
+            what: "a Kata stamp's reach".to_owned(),
+            detail: format!("{low} to {high} — a range inside 0.0 to 1.0, low first"),
+        });
+    }
     Ok(())
 }
 
@@ -6204,7 +6319,10 @@ fn check_track_field(field: TrackField, value: &Value) -> Result<(), ApplyError>
             | TrackField::CompressorRatio
             | TrackField::CompressorAttackMs
             | TrackField::CompressorReleaseMs
-            | TrackField::CompressorMakeupDb,
+            | TrackField::CompressorMakeupDb
+            | TrackField::HeatCharacter
+            | TrackField::CompressorSource
+            | TrackField::Tame,
             Value::Real(value),
         ) => match field.strip_fx() {
             Some(knob) => check_strip_knob(knob, *value),
@@ -6457,7 +6575,10 @@ fn write_track_field(track: &mut Track, field: TrackField, after: &Value) -> Val
         | TrackField::CompressorRatio
         | TrackField::CompressorAttackMs
         | TrackField::CompressorReleaseMs
-        | TrackField::CompressorMakeupDb => match field.strip_fx() {
+        | TrackField::CompressorMakeupDb
+        | TrackField::HeatCharacter
+        | TrackField::CompressorSource
+        | TrackField::Tame => match field.strip_fx() {
             Some(knob) => {
                 let slot = knob.slot(&mut track.fx);
                 let previous = *slot;
@@ -6641,7 +6762,10 @@ fn read_track_field(track: &Track, field: TrackField) -> Value {
         | TrackField::CompressorRatio
         | TrackField::CompressorAttackMs
         | TrackField::CompressorReleaseMs
-        | TrackField::CompressorMakeupDb => field.strip_fx().map_or(Value::Absent, |knob| {
+        | TrackField::CompressorMakeupDb
+        | TrackField::HeatCharacter
+        | TrackField::CompressorSource
+        | TrackField::Tame => field.strip_fx().map_or(Value::Absent, |knob| {
             Value::Real(f64::from(knob.get(&track.fx)))
         }),
         TrackField::Muted => Value::Bool(track.muted),
@@ -7322,6 +7446,31 @@ mod identity_tests {
     /// untrusted, and a hostile file could. The result would be a track that
     /// draws, plays, and that no later operation can touch, because every
     /// operation addresses by the id the entity carries.
+    /// ⛔⛔ TASK-900: **audio covers the ticks its seconds last, from where it starts** — the
+    /// one sum a finished take's clip and its live shape both stand on.
+    #[test]
+    fn audio_covers_the_ticks_its_seconds_last_from_where_it_starts() {
+        let project = Project::new(AuthorId::new(), "Take", 0);
+        let ppq = u64::from(project.ppq());
+        let rate = 48_000_u32;
+        // ⚠ Two beats of audio, at whatever tempo a new project has.
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let frames = (project.seconds_at(ppq * 2) * f64::from(rate)).round() as u64;
+        for start in [0, ppq * 3, ppq * 64 + 17] {
+            let covered = project.ticks_covered(start, frames, rate);
+            assert!(
+                covered.abs_diff(ppq * 2) <= 1,
+                "two beats of audio from tick {start} cover {covered} ticks, not {}",
+                ppq * 2
+            );
+        }
+        // ⚠ Twice the audio, twice the ticks: the live shape grows as the clip will stand.
+        assert!(project.ticks_covered(0, frames * 2, rate).abs_diff(ppq * 4) <= 1);
+        // ⚠ Never zero: nothing recorded yet, or no rate at all, is the one tick.
+        assert_eq!(project.ticks_covered(ppq, 0, rate), 1);
+        assert_eq!(project.ticks_covered(ppq, frames, 0), 1);
+    }
+
     #[test]
     fn a_track_filed_under_an_id_it_does_not_carry_is_refused() {
         let author = AuthorId::new();

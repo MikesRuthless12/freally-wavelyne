@@ -41,6 +41,11 @@
 //!
 //! ## ⛔ The control labels ARE localised, and the key comes from here
 //!
+//! ▶ And so are a selector's choices: [`PanelParam::choice_keys`] is
+//! `ParamSpec::choice_key` for each, looked up as `controlChoices.<key>` and
+//! held by `every_choice_has_a_key` and `the_catalogs_name_every_choice` as the
+//! labels are by the two below.
+//!
 //! [`PanelParam::label_key`] is `ParamSpec::label_key` — **319 keys, one per
 //! distinct label across the whole roster**, so `Gain` is one string rather
 //! than the eleven it would be if the key were `device.<type_id>.<id>`. The
@@ -404,8 +409,18 @@ pub struct PanelParam {
     pub taper: String,
     /// How many decimals the readout shows before `Shift`.
     pub decimals: u32,
-    /// The labels, when this is a selector. ⚠ Empty otherwise.
+    /// The labels, when this is a selector. ⚠ Empty otherwise. ⛔ In ENGLISH: the
+    /// FALLBACK, as [`Self::name`] is — the panel shows [`Self::choice_keys`]'
+    /// translations.
     pub choices: Vec<String>,
+    /// ⛔ **Each choice's locale key's leaf**, in [`Self::choices`]' order — the
+    /// panel looks up `controlChoices.<this>` (`src/components/devices/choices.ts`).
+    ///
+    /// ▶ `ParamSpec::choice_key`: one key per MEANING across the roster, so `Off`
+    /// is one string for every device and `Peak` the detector is not `Peak` the
+    /// band's shape. ⚠ Computed here rather than slugged in TypeScript, for
+    /// [`Self::label_key`]'s reason. Empty for a continuous control.
+    pub choice_keys: Vec<String>,
     /// Where it is.
     pub value: f64,
     /// ⛔ Where the control sits, in `0.0 ..= 1.0`, **through this control's
@@ -428,6 +443,21 @@ pub struct PanelParam {
     /// find. A panel inferring it from the numbers would infer it differently
     /// the first time a range changed.
     pub detent: Option<f64>,
+    /// ⛔⛔ **Why this control does nothing as the device stands**, as a locale key's leaf —
+    /// the panel draws it disabled, saying `controlIdle.<this>` — or `None` while it is heard.
+    ///
+    /// ▶ The owner's rule for every release: no control may be dead. Wavelyne Guitar Amp on
+    /// Crunch with its cabinet Paired ignored the microphone and the room while the panel left
+    /// them live (TASK-653 §5.1). ⚠ **From the device itself** (`StockDevice::idle`), built with
+    /// these settings — never a rule the panel keeps about another device's controls.
+    /// ⚠ Absent while heard, so optional on the page's side.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub idle_key: Option<String>,
+    /// ⛔ **The same reason in English** — the FALLBACK, as [`Self::name`] is the label's.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub idle: Option<String>,
 }
 
 /// A stock device's whole panel.
@@ -512,6 +542,13 @@ pub struct DevicePanelView {
     #[ts(optional)]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub recipe_leaves_out: Option<String>,
+    /// ⛔ **The factory preset this device wears, and whether it was edited since** — TASK-679C
+    /// (`crate::factory::worn`): the project's own record, so the open panel's mark is right
+    /// after every move, an undo or a project opened again. Nothing for a device that wears
+    /// none.
+    #[ts(optional)]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub preset: Option<crate::factory::WornPreset>,
 }
 
 /// The name a taper goes by across the seam.
@@ -559,11 +596,15 @@ pub(crate) fn panel_param(spec: &ParamSpec, value: f64) -> PanelParam {
             .iter()
             .map(|label| (*label).to_owned())
             .collect(),
+        choice_keys: spec.choice_keys(),
         value,
         travel: spec.to_travel(value),
         readout,
         readout_fine,
         detent,
+        // ⚠ Only a built device can say; `panel_of` asks the one it builds.
+        idle_key: None,
+        idle: None,
     }
 }
 
@@ -759,7 +800,15 @@ pub fn set_param(
 ) -> Option<wavelyne_project::ops::Gesture> {
     let held = track.chain.devices.iter().find(|each| each.id == device)?;
     if let DeviceKind::Stock { type_id } = &held.kind {
-        let fresh = defaults_of(type_id);
+        let mut fresh = defaults_of(type_id);
+        // ⚠ The tail it completes is what the old project meant (`registry::MOVED_DEFAULTS`).
+        if let Some(spec) = spec_of(type_id) {
+            for (at, value) in fresh.iter_mut().enumerate().skip(held.params.len()) {
+                if let Some(before) = wavelyne_dsp::registry::moved_default(spec, at) {
+                    *value = before;
+                }
+            }
+        }
         if held.params.len() < fresh.len() && index < fresh.len() {
             return wavelyne_project::chain::set_param_completing(
                 track, device, fresh, index, value,
@@ -785,11 +834,17 @@ pub fn set_param(
 fn needs_a_build(spec: &DeviceSpec) -> bool {
     // ⚠ An envelope face is drawn from the controls through the runtime, with
     // no device built (`envelope_traces`) — building an `Wavelyne Modelled Synth` to draw one
-    // would be SP4's second of synthesis for nothing.
+    // would be SP4's second of synthesis for nothing. ⛔ TASK-674: nor a spectrum or a scope,
+    // which are drawn only from the engine's own instance (`faces`): a device built here has
+    // heard nothing — and building Wavelyne Wavetable (its engine, its kinds) on every knob move
+    // of its face was its turn of SP4.
     spec.domain != wavelyne_dsp::device::Domain::Instrument
         || !matches!(
             spec.face.visual,
-            wavelyne_dsp::face::Visual::None | wavelyne_dsp::face::Visual::Envelope
+            wavelyne_dsp::face::Visual::None
+                | wavelyne_dsp::face::Visual::Envelope
+                | wavelyne_dsp::face::Visual::Spectrum
+                | wavelyne_dsp::face::Visual::Scope
         )
 }
 
@@ -890,7 +945,7 @@ fn panel_of(device: &Device, sample_rate: u32, always_build: bool) -> Option<Dev
     // or a factory instrument added before CRAPP5 — reads what a freshly built
     // one holds, which is what a device a producer has not touched actually is.
     let fresh = defaults_of(type_id);
-    let params = spec
+    let mut params: Vec<PanelParam> = spec
         .params
         .iter()
         .enumerate()
@@ -940,6 +995,15 @@ fn panel_of(device: &Device, sample_rate: u32, always_build: bool) -> Option<Dev
         None
     };
     if let Some(mut built) = built {
+        // ⛔⛔ **WHICH CONTROLS DO NOTHING AS IT STANDS, AND WHY** — the device's own answer
+        // (`StockDevice::idle`), so the panel draws each disabled with its reason rather than
+        // live and dead (the owner's rule: no control may be dead).
+        for (index, param) in params.iter_mut().enumerate() {
+            if let Some(idle) = built.idle(index) {
+                param.idle_key = Some(idle.key.to_owned());
+                param.idle = Some(idle.english.to_owned());
+            }
+        }
         if built.curve_db_at(1_000.0).is_some() {
             curve = (0..wavelyne_dsp::fft::AXIS_POINTS)
                 .filter_map(|index| {
@@ -1010,6 +1074,7 @@ fn panel_of(device: &Device, sample_rate: u32, always_build: bool) -> Option<Dev
         moved_notes,
         voice_overflow,
         correlation,
+        preset: crate::factory::worn(device),
         envelopes: draws_envelopes.then(|| envelope_traces(&device.params, &device.state)),
         recipe_leaves_out: draws_envelopes
             .then(|| {
@@ -1109,6 +1174,40 @@ mod tests {
             assert!(
                 !view.curve.is_empty(),
                 "⛔ {id} declares an EQ curve and its panel carried none — the card would draw nothing"
+            );
+        }
+    }
+
+    /// ⛔⛔ **EVERY DEVICE THAT DECLARES AN EQ CURVE CARRIES ONE ON ITS PANEL** — the M12–M14
+    /// release-window probe (2026-11-14). ▶ `Wavelyne Filter` declared `Visual::EqCurve` and
+    /// had no `curve_db_at`, so its panel carried no curve and its card drew nothing: no curve,
+    /// and no live spectrum either, which is drawn into the curve's own axes. ⚠ The whole
+    /// roster, so the next device to declare one without answering for it is caught here.
+    #[test]
+    fn every_device_that_declares_an_eq_curve_carries_one() {
+        let declared: Vec<&str> = wavelyne_dsp::registry::ALL
+            .iter()
+            .filter(|spec| {
+                spec.status == wavelyne_dsp::device::Status::Built
+                    && spec.face.visual == wavelyne_dsp::face::Visual::EqCurve
+            })
+            .map(|spec| spec.type_id)
+            .collect();
+        assert!(
+            declared.contains(&"filter"),
+            "Wavelyne Filter no longer declares an EQ curve, so this gate is watching the wrong devices"
+        );
+        for id in declared {
+            let Some(view) = device_panel_at(&stock(id)) else {
+                panic!("{id} built no panel")
+            };
+            assert!(
+                !view.curve.is_empty(),
+                "⛔ {id} declares an EQ curve and its panel carried none — its card draws no curve and no live spectrum"
+            );
+            assert!(
+                view.curve.iter().all(|point| point.db.is_finite()),
+                "{id}'s curve has a point that is not a number"
             );
         }
     }
@@ -1243,6 +1342,44 @@ mod tests {
     }
 
     #[test]
+    fn a_control_the_device_cannot_hear_reaches_the_panel_with_its_reason() {
+        // ⛔⛔ The owner's rule: no control may be dead. Wavelyne Guitar Amp at its defaults
+        // is Crunch on Paired — its own built-in 4×12 — so the microphone and the room do
+        // nothing there, and the panel must be told why (TASK-653 §5.1). ⚠ From the device's
+        // own `idle`, so a cabinet chosen wakes them on the same panel.
+        let idle = |panel: &DevicePanelView, id: &str| {
+            panel
+                .params
+                .iter()
+                .find(|param| param.id == id)
+                .map(|param| (param.idle_key.clone(), param.idle.clone()))
+                .expect("on the panel")
+        };
+        let mut amp = stock("guitar_amp");
+        let panel = device_panel_at(&amp).expect("a panel");
+        for id in ["mic_type", "mic_position", "mic_distance", "room_blend"] {
+            let (key, english) = idle(&panel, id);
+            assert!(key.is_some(), "{id} is drawn live on Paired Crunch");
+            assert!(
+                english.as_deref().is_some_and(|text| !text.is_empty()),
+                "{id} has no reason in English"
+            );
+        }
+        assert_eq!(idle(&panel, "gain"), (None, None), "Gain is heard");
+        let cabinet = wavelyne_dsp::registry::find("guitar_amp")
+            .and_then(|spec| spec.index_of("cabinet"))
+            .expect("a Cabinet control");
+        amp.params = defaults_of("guitar_amp");
+        amp.params[cabinet] = 12.0;
+        let chosen = device_panel_at(&amp).expect("a panel");
+        assert_eq!(
+            idle(&chosen, "room_blend"),
+            (None, None),
+            "a chosen cabinet hears its room"
+        );
+    }
+
+    #[test]
     fn the_readout_is_the_dsps_own_and_not_a_second_formatter() {
         // ⛔ GATE 8. The panel is handed the string the DSP's formatter made,
         // so there is no second answer to drift from the first.
@@ -1299,7 +1436,9 @@ mod tests {
             .find(|param| param.id == "cell")
             .expect("a cell selector");
         assert_eq!(cell.readout, "VCA");
-        assert_eq!(cell.choices, ["VCA", "Opto", "FET", "Vari-Mu"]);
+        assert_eq!(cell.choices, ["VCA", "Opto", "FET", "Tube"]);
+        // ⛔ And each choice's key, so the panel can say it in the producer's language.
+        assert_eq!(cell.choice_keys, ["vCA", "opto", "fET", "tube"]);
         assert_eq!(cell.taper, "stepped");
         assert!(cell.unit.is_empty());
     }

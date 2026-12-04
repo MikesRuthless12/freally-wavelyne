@@ -119,17 +119,32 @@ function setVar(env, key, value) {
  * profile or a project is what a running one would be handed (see
  * {@link wavelyneIsRunning}). `folders` is the scratch profile's, or `null`.
  *
+ * ⚠ `browserArgs` are more WebView2 switches after the debugger port, each one
+ * `--switch` or `--switch=value`: the filmed tours' (`scripts/showcase.mjs`,
+ * TASK-679B) keep the window painting while another covers it, as Freally MIDI
+ * Master's recorder learned to. None by default: every probe's launch is as it
+ * was.
+ *
  * @param {number} port the port WebView2 opens its debugger on
- * @param {{ exe?: string, args?: string[], profile?: string | null }} [options]
+ * @param {{ exe?: string, args?: string[], profile?: string | null, browserArgs?: string[] }} [options]
  * @param {NodeJS.ProcessEnv} [base] the environment the child inherits
  */
 export function launchPlan(
   port,
-  { exe = shippedExe(), args = [], profile = null } = {},
+  { exe = shippedExe(), args = [], profile = null, browserArgs = [] } = {},
   base = process.env,
 ) {
+  for (const arg of browserArgs) {
+    if (!/^--[a-z0-9-]+(=\S+)?$/i.test(arg)) {
+      throw new Error(`a browser argument must be one switch, --name or --name=value: ${arg}`);
+    }
+  }
   const env = { ...base };
-  setVar(env, 'WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS', `--remote-debugging-port=${port}`);
+  setVar(
+    env,
+    'WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS',
+    [`--remote-debugging-port=${port}`, ...browserArgs].join(' '),
+  );
   const folders = profile === null ? null : scratchProfile(profile);
   if (folders !== null) {
     setVar(env, 'APPDATA', folders.roaming);
@@ -237,6 +252,11 @@ function killTree(child) {
  * @param {string} [options.exe] another build to launch. ⚠ Only for proving a
  *   probe against a debug build; a verdict about the product comes from
  *   `shippedExe()`, the default.
+ * @param {() => boolean} [options.running] whether an Wavelyne already runs
+ *   on this machine; `wavelyneIsRunning` by default. ⚠ Only for the launch's
+ *   own tests, which read what a child is handed and must not depend on what
+ *   else the machine has open; every probe keeps the default.
+ * @param {string[]} [options.browserArgs] more WebView2 switches (`launchPlan`).
  * @returns `{ page, child, kill }` — call `kill()` in a `finally`, always. It is
  *   also called here if attaching fails, so a launch that never answers does not
  *   leave a window behind.
@@ -249,13 +269,15 @@ export async function driveShippedApp(
     args = [],
     profile = null,
     exe = shippedExe(),
+    running = wavelyneIsRunning,
+    browserArgs = [],
   } = {},
 ) {
   if (!existsSync(exe)) {
     throw new Error(`${exe} does not exist — run \`npm run tauri:build\` first`);
   }
-  const plan = launchPlan(port, { exe, args, profile });
-  if (plan.alone && wavelyneIsRunning()) {
+  const plan = launchPlan(port, { exe, args, profile, browserArgs });
+  if (plan.alone && running()) {
     throw new Error(
       'an Wavelyne is already running, and a second launch would hand its argv to that one ' +
         "(single instance) — on the owner's profile. Close it first.",

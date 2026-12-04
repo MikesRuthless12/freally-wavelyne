@@ -367,8 +367,8 @@
   border: 0;
   background: none;
   box-shadow: none;
-  backdrop-filter: none;
   -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 /* ⚠ "The track's colour": no colour of its own, so a diagonal through the plain chassis. */
@@ -1398,6 +1398,16 @@
   border: none;
 }
 
+/* ⛔ A fold is a toggle (TASK-678): white under the pointer, Freally green open. */
+.wavelyne-shadows-head:hover:not(:disabled) {
+  color: var(--color-text);
+}
+
+.wavelyne-shadows-head[aria-expanded='true'],
+.wavelyne-shadows-head[aria-expanded='true']:hover:not(:disabled) {
+  color: var(--color-primary-ink);
+}
+
 .wavelyne-shadows-size {
   color: var(--color-text-2);
 }
@@ -1537,9 +1547,11 @@
 
 /* ⚠ Open reads as open without a glyph of its own — `aria-expanded` is the
    source of truth for the screen reader and for the paint, so the two cannot
-   disagree. */
-.wavelyne-keys-toggle[aria-expanded='true'] {
-  color: var(--color-text);
+   disagree. ⛔ A fold is a toggle (TASK-678): open is Freally green, under the
+   pointer too. */
+.wavelyne-keys-toggle[aria-expanded='true'],
+.wavelyne-keys-toggle[aria-expanded='true']:hover:not(:disabled) {
+  color: var(--color-primary-ink);
 }
 
 .wavelyne-keys {

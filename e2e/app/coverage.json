@@ -25,6 +25,12 @@
       "tasks": ["TASK-029", "TASK-045F", "TASK-045G"]
     },
     {
+      "id": "arrange.transport-lit-keys",
+      "name": "Play, Stop and Record show what the transport is doing (TASK-902), each lit from the state the engine published and never from the press: Stop while it is stopped, Play while it rolls (playing, and through a take), Record filled while a take is written and ringed while it counts in; Play and Stop carry the kit's LED pip; both themes",
+      "specs": [],
+      "tasks": ["TASK-902"]
+    },
+    {
       "id": "arrange.playback",
       "name": "The arrangement plays its clips (the scheduler reads the project)",
       "specs": [],
@@ -569,6 +575,12 @@
       "name": "Input monitoring",
       "specs": [],
       "tasks": ["TASK-033"]
+    },
+    {
+      "id": "record.live-waveform",
+      "name": "A take's waveform drawn while it records (TASK-900): the growing clip on the armed track carries the take's own peaks as they are written (folded from the samples by the rule a finished file is scanned by), monitoring or not, from the punch-in or the count-in's handover; when the take lands the clip stands where it stood, the same peaks at the same height",
+      "specs": [],
+      "tasks": ["TASK-900"]
     },
     {
       "id": "record.punch",
@@ -1693,6 +1705,12 @@
       "tasks": ["TASK-638"]
     },
     {
+      "id": "shell.drawings",
+      "name": "Every drawing from data at the display’s standard (TASK-679I): the envelope editors, the device curves, the analysers, the automation lanes and clip waveforms, the roll’s and step lanes’ lines, the meters and the performance meter — smooth through every point with no overshoot, lit crisp lines, nothing drawn before the data; both themes photographed",
+      "specs": [],
+      "tasks": ["TASK-679I"]
+    },
+    {
       "id": "shell.single-instance",
       "name": "One Wavelyne: a second launch hands its file to the first",
       "specs": [],
@@ -1843,6 +1861,12 @@
       "tasks": ["TASK-021"]
     },
     {
+      "id": "shell.modal-blur",
+      "name": "A dialog blurs the app behind it (the owner, 2026-08-29: when any modal shows over the DAW, the background parts of the DAW should be blurred and only that modal should be visible): the scrim's blur and the glass's own are in the BUILT stylesheet, where the release build's minifier had dropped them (found and fixed with TASK-868); reduced motion still turns the scrim's blur off",
+      "specs": [],
+      "tasks": ["TASK-868"]
+    },
+    {
       "id": "shell.themes",
       "name": "Light, dark and System",
       "specs": [],
@@ -1903,6 +1927,12 @@
       "tasks": ["TASK-019"]
     },
     {
+      "id": "shell.frame-rate",
+      "name": "About 60 frames a second on any display (TASK-679D): everything the app steps itself (the meters, the faces, the stage, the playhead, the wordmark’s turn) paced to about 60 a second by an even division of the display’s own rate, never the 240 a fast screen offers; Settings → Appearance → Frame rate raises it to the display’s own, kept across a restart",
+      "specs": [],
+      "tasks": ["TASK-679D"]
+    },
+    {
       "id": "shell.settings-language",
       "name": "Settings → Language",
       "specs": [],
@@ -1940,15 +1970,21 @@
     },
     {
       "id": "shell.splash",
-      "name": "The splash: the Freally logo animation",
+      "name": "The splash: the Freally intro, taking no mouse (every click goes through to the apps beneath)",
       "specs": [],
-      "tasks": ["TASK-022", "TASK-134A"]
+      "tasks": ["TASK-022", "TASK-134A", "TASK-679M", "TASK-679P"]
+    },
+    {
+      "id": "shell.still-while-idle",
+      "name": "Nothing moves while idle: the wordmark and the status mark stand still, no animation runs for ever or out of sight, no frame asked for (scripts/idle-probe.mjs)",
+      "specs": [],
+      "tasks": ["TASK-679O"]
     },
     {
       "id": "shell.eula",
       "name": "The licence agreement on a first run",
       "specs": [],
-      "tasks": ["TASK-014A", "TASK-024A"]
+      "tasks": ["TASK-014A", "TASK-024A", "TASK-679N"]
     },
     {
       "id": "shell.crash-reports",
@@ -1994,13 +2030,13 @@
     },
     {
       "id": "shell.cursor",
-      "name": "The fleet cursor: a ring and its dot",
+      "name": "The fleet cursor: a ring and its dot, on every surface including M12–M14's (every device face, Wavelyne Wavetable and its editor, the performance meter and its popover)",
       "specs": [],
       "tasks": ["TASK-212A", "TASK-339", "TASK-677"]
     },
     {
       "id": "shell.toggles",
-      "name": "Toggles under the pointer: gray, white, green",
+      "name": "Toggles under the pointer: gray, white, green, on every surface including M12–M14's (every face's power, bypass, solo, listen, delta, link, freeze, sync and mode toggles; the Wavetable's switches; the meter's open state); every toggle has an on look",
       "specs": [],
       "tasks": ["TASK-212B", "TASK-340", "TASK-678"]
     },
@@ -2083,6 +2119,12 @@
       "tasks": ["TASK-437O", "TASK-437Q"]
     },
     {
+      "id": "arrange.paint-picked-pattern",
+      "name": "A picked pattern can always be drawn (TASK-901): the pattern New pattern makes in the Pattern Rack, and any pattern pressed in the rack's list, is the pick, in this window and every other (a rack in a window of its own picks for the arrangement in the main one); the Draw tool places one copy a press on any row that can take it (a drag on an audio row still draws a blank clip), the Paint tool a stroke; the pick survives a tool change, a list read that had not caught up, and undo then redo; and where nothing is picked, the pattern has no rows, the row is the wrong kind or a clip is in the way, the status line says why",
+      "specs": [],
+      "tasks": ["TASK-901"]
+    },
+    {
       "id": "arrange.zoom-bar",
       "name": "The zoom bar above the arrangement: drag the thumb to scroll, either end to zoom, the wheel to zoom in and out, double-click to fit",
       "specs": [],
@@ -2093,6 +2135,12 @@
       "name": "The Erase tool: a click or a drag deletes clips",
       "specs": [],
       "tasks": ["TASK-437Q"]
+    },
+    {
+      "id": "arrange.erase-drag-restores",
+      "name": "An erase drag puts clips back as it returns (TASK-903), MIDI Master's way: with the erase tool, or the right button with the paint or erase tool, what goes is the span from where the press began to where the pointer is now (the rectangle between the two corners, across lanes), worked out again at every move, so dragging back draws again what the span let go; nothing is written until the button comes up (one edit, one undo); back where it began nothing is erased and no edit is sent; a press that never left its clip still erases it",
+      "specs": [],
+      "tasks": ["TASK-903"]
     },
     {
       "id": "arrange.mute-tool",
@@ -3043,6 +3091,48 @@
       "tasks": ["TASK-420", "TASK-425"]
     },
     {
+      "id": "mixer.strip-character",
+      "name": "What the strip's Heat is made of (TASK-864, the owner's tape, tube, soft, clip): a picker under each strip's knob grid sets its Heat to the strip's own drive, Wavelyne Tape's machine, Wavelyne Tube Saturator's stage, the shared shaper's soft knee or Wavelyne Clipper's curve — each the device's own engine at the same drive, to the bit, oversampled as the device is, the strip as late as it and compensated; Heat at zero is the dry sound; Heat turned never clicks; the default is the Heat it always was, so an old project is the same to the bit; only a strip that chose a device holds its memory; saved, undone a choice a press, shared in a room and a lane",
+      "specs": [],
+      "tasks": ["TASK-864"]
+    },
+    {
+      "id": "mixer.vu-meters",
+      "name": "VU meters on the strips (TASK-865, the owner's view meters for built in, ultra-realistic): a real VU meter over every strip and the master, modelled and rendered in Blender (the housing, the lit dial card and its printed scale, the needle and its shadow, the glass), the needle on the standard's ballistics (99 % in 300 ms, a 1 to 1.5 % swing past, the same on the way down), landing on the printed mark the level means; the rack's Meters switch shows the peak ladder, the VU needle or both, remembered; 0 VU's level set in the rack (−18 dBFS by default); the reading said as a number; a meter that has arrived asks for no frames",
+      "specs": [],
+      "tasks": ["TASK-865"]
+    },
+    {
+      "id": "mixer.simple-full-view",
+      "name": "The mixer's simple and full views (TASK-866): a Simple | Full switch in the rack's Show group, kept with the project (one operation, one undo press, every window on the same view); Simple draws each strip as its name, pan, fader, plain level meter, solo, mute and arm on a narrower strip and puts the Meters and Knobs keys away; Full draws every control; switching keeps the selected strip and the strip at the row's leading edge; worked from the keyboard; both themes",
+      "specs": [],
+      "tasks": ["TASK-866"]
+    },
+    {
+      "id": "mixer.strip-comp-sources",
+      "name": "The strip compressor by source (TASK-867, the owner's comp has general, vocal, guitar, bass, synthesizer, drums): a Source picker in each strip's compressor block makes the one strip compressor listen and move the way that source needs (how the level is heard, how the attack and the release follow their knobs, the knee, how much of the ratio, where the detector is high-passed), each a style of Wavelyne Compressor's; General is the compressor it always was, to the bit; a source chosen while it is reducing never clicks; the choice is one project operation, one undo press, saved, shared and automatable",
+      "specs": [],
+      "tasks": ["TASK-867"]
+    },
+    {
+      "id": "mixer.strip-tame",
+      "name": "Tame on the strip (TASK-867, the owner's tame, a resonator for harsh frequencies): a Tame knob on each strip, on a row of its own under the compressor, puts Wavelyne Resonance's own engine last on the strip (its Smooth mode, the knob its Amount from nothing to 100 %), the strip as late as that device and compensated; off at rest, when the strip holds no engine and is no later; turned to zero the strip passes the dry sound and the engine is not run; turned up again it never drops out; the turn is one project operation, saved, undone, shared and automatable",
+      "specs": [],
+      "tasks": ["TASK-867"]
+    },
+    {
+      "id": "mixer.headphone-correction",
+      "name": "Headphone correction on the master (TASK-868, the owner's on master, a headphones toggle for picking the headphones you own): a Headphones key on the master strip, lit while a correction plays, with a badge that says it is on the monitoring path only; its dialog lists the models a curve is published for (names only, nothing measured is bundled), finds one by its words, and asks before the first download in words that say what is fetched and that nothing about the producer is sent; allowed, the picked model's curve is fetched once from the open AutoEq project through the one door (HTTPS, one pinned host and commit); a curve file of the producer's own (the published text, or a frequency/gain list fitted to the equaliser's bands) loads with no network; the curve is Wavelyne EQ's own bands, zero latency or linear phase; what is heard is corrected and an export, a bounce or a stem never is; a malformed file is refused with its line",
+      "specs": [],
+      "tasks": ["TASK-868"]
+    },
+    {
+      "id": "mixer.all-effects-toggle",
+      "name": "Every effect on the master, off or on at once (TASK-869, the owner's all effects on off for master): an FX key on the master strip, lit while the master's effects play; pressed, its whole chain and its Granular are held off at once and a badge beside the unlit key says so in words; pressed again they are back exactly as they were, a device bypassed on purpose still bypassed; no device's own switch and not the Granular knob is written; one undo press; the master's Granular knob is drawn at rest while held and still turns; Mix it for me brings the effects back on when it lands",
+      "specs": [],
+      "tasks": ["TASK-869"]
+    },
+    {
       "id": "mixsir.pair",
       "name": "MixSir paired (TASK-437, FR-131): Send to my phone in the Room panel renders the mix and a part per track with the producer's own plugins at 48 kHz (file N of M on the export bar), starts the wavelyne-mixsir sidecar on the LAN with a one-session token, and shows the QR (dark on white, a four-module quiet zone, both themes), the address to copy, the parts and an LED word (Rendering…, Ready on your network, Stopped); the phone's page downloads the mix and the stems as WAV and MP3 that play off the network, mixes them (gain, pan, mute, solo) and exports locally; Listen at the desk streams the mix as Ogg Opus, nothing saved; Stop, pairing again, five bad tokens and the main window closing each end it; every refusal a sentence with no path (an empty song, no network, the port taken); the page says nothing of generating (TASK-437N)",
       "specs": [],
@@ -3505,6 +3595,18 @@
       "tasks": ["TASK-648"]
     },
     {
+      "id": "devices.idle-controls",
+      "name": "A control its device says does nothing as it stands is drawn disabled, on the open panel and on a rack card, and says why under the pointer and to a screen reader; nothing moves it, and it turns again when the choice that silenced it changes: Wavelyne Guitar Amp's microphone and room on Crunch or High Gain with the cabinet Paired and on No Cabinet, its heads-only parts (Bright, Bias and the supply) on Crunch and High Gain, and Wah Sensitivity on the pedal's wah; Wavelyne Cabinet's own-box knobs once a cabinet is chosen, and Port Tune with no port; Wavelyne Doubler's Seeded controls in Voices mode, its Voices controls in Seeded mode, and its pans in Mono",
+      "specs": [],
+      "tasks": ["TASK-653"]
+    },
+    {
+      "id": "devices.guitar-amp-mix-law",
+      "name": "Wavelyne Guitar Amp's chorus, doubler, delay and spring hold the level at any Mix (within a decibel of the amp alone), each effect sitting against the amp as it always did; a Mix of zero is the pedal off; Output and the limiter after it act on the whole output, the dry side of Mix included",
+      "specs": [],
+      "tasks": ["TASK-653"]
+    },
+    {
       "id": "devices.shaper",
       "name": "Wavelyne Shaper: a stack of drawn-curve shapers (volume, pan, filter, width, time, noise, crush, drive), synced or triggered",
       "specs": [],
@@ -3865,6 +3967,114 @@
       "tasks": ["TASK-654"]
     },
     {
+      "id": "devices.hold-freeze",
+      "name": "Hold to freeze on Wavelyne Reverb and Wavelyne Echo Reverb: the tail held while the cap is, played and never written (no undo step, nothing saved, nothing sent to a room); the latched Freeze is the edit, and the hold waits under it",
+      "specs": [],
+      "tasks": ["TASK-654"]
+    },
+    {
+      "id": "devices.cards.instrument-picture",
+      "name": "Every stock instrument's card draws the note it plays, measured from the engine: its level over time, where the key comes up, the time it covers; redrawn when a control moves; an instrument that sounds nothing says so and draws no shape",
+      "specs": [],
+      "tasks": ["TASK-679C"]
+    },
+    {
+      "id": "devices.cards.effect-picture",
+      "name": "Every stock audio effect's card draws its own picture, measured from the engine: the curve it declares over frequency, its transfer or its levels against the line of no change, else its own answer to a hit (its echoes, its tail, or the spectrum of an answer over in a blink); redrawn when a control moves; an instrument is sent no hit",
+      "specs": [],
+      "tasks": ["TASK-679C", "TASK-990"]
+    },
+    {
+      "id": "devices.no-plain-grid",
+      "name": "No stock device draws the plain control grid: every one without a face of its own wears the look face worked out from its own controls (what it is at its head, its picture, its headline knobs large, every other control in its detail, a run of alike units one at a time), every control on it and reaching the device",
+      "specs": [],
+      "tasks": ["TASK-991", "TASK-992"]
+    },
+    {
+      "id": "devices.look.live",
+      "name": "A stock device that wears the look is live while it plays: the level coming out on its display's meter, the sound now as a dot on its level curve or its transfer, the spectrum of what is sounding behind its curve, and under its display a dynamics device's reduction over the last seconds with its figure or a stereo device's goniometer and correlation; nothing of a sound is drawn at rest, and with reduced motion the figures without the moving parts",
+      "specs": [],
+      "tasks": ["TASK-679C"]
+    },
+    {
+      "id": "devices.cards.note-phrase",
+      "name": "Every stock note device (all nineteen: the arpeggiator, the chord, scale, velocity and length devices, the echo, the humanizer, the strummer and the rest) draws a picture on its rack card and its face, measured by the engine: one phrase played through the device as it is set, the notes that went in drawn faint and the notes it sends on lit, each as strongly as it was struck, on a small roll in bars and beats; asked again and redrawn when a control moves; never sent a hit, a shape or a note",
+      "specs": [],
+      "tasks": ["TASK-679L"]
+    },
+    {
+      "id": "devices.own-faces.frame",
+      "name": "Every stock device that draws a face of its own (26 of them: the EQ, the compressors and limiter, the gates, the tape and clipper, the modulation and filter devices, the rooms, the pitch delay, lo-fi and stutter, the shaper, the wavetable and the grain layers) is drawn in the look's frame: its face in its panel's body on the look's chassis, in its family's accent, the look's display over it (the device's own picture from the engine, none over a face that draws its own), every control a cell of the look's grid (named above, a knob's value in its window) under the test id its face always had, each turned through the one door",
+      "specs": [],
+      "tasks": ["TASK-679C"]
+    },
+    {
+      "id": "arrange.waveform-depth",
+      "name": "An audio clip's waveform, and a take's while it is recorded, is drawn in depth from the engine's three figures for each slice (its lowest sample, its highest and its loudness): the band between the extremes soft, the loudness lit from the centre line inside it, a fine lit edge along its top and foot, in the clip's colour; the audio editor draws the clip the same way",
+      "specs": [],
+      "tasks": ["TASK-679I"]
+    },
+    {
+      "id": "explorer.preview-depth",
+      "name": "The Explorer's preview strip draws what it plays in depth from the engine's three figures for each column (its lowest sample, its highest and its loudness): the band between the extremes soft, the loudness lit from the centre line inside it, a fine lit edge along its top and foot; the part not yet played matte, the part played lit under the playhead",
+      "specs": [],
+      "tasks": ["TASK-679I"]
+    },
+    {
+      "id": "editors.lanes.pen",
+      "name": "The Editor's lanes are drawn in the fleet's pen: each note lane's bar (velocity, deviation, chance, pan, fine pitch, release, the mods) filled with light by level and capped at its value, never a flat block; a controller lane and the automation lane filled with light under a lit line, the automation's what the engine plays, smooth through every sample",
+      "specs": [],
+      "tasks": ["TASK-679I"]
+    },
+    {
+      "id": "devices.racks.fold",
+      "name": "Every stock device's card, collapsed, is the small card: its head, its picture, its main knobs and its Open, Reload and Remove, every card one height; its Sidechain from, its latency and its notes wait for the rack to be expanded; a main knob turned on a folded card reaches the engine, Open on it shows its face with the rack still folded, Remove takes its device off",
+      "specs": [],
+      "tasks": ["TASK-102"]
+    },
+    {
+      "id": "shell.settings.apply",
+      "name": "Settings saves nothing until Apply or OK: a change is shown (a look on the window at once), its panel wears a dot and Apply lights, the stored document unchanged; Apply saves and stays open; OK saves and closes; Cancel, the close button, Escape and a press on the ground throw the changes away and put the window back; Restore Defaults stages the open panel's defaults; a folder to scan added only by Apply, by the picker's token",
+      "specs": [],
+      "tasks": ["TASK-676"]
+    },
+    {
+      "id": "devices.racks.select",
+      "name": "Devices grouped: a card's head pressed selects it, Ctrl adds or takes it out, Shift selects the run, a selected head lit; Ctrl+G (or the rack's Group) groups the selection, Ctrl+Shift+G takes the selected card's group apart, a group's Add takes the selected cards in; no checkbox between the cards",
+      "specs": [],
+      "tasks": ["TASK-102"]
+    },
+    {
+      "id": "devices.cards.head",
+      "name": "A device card's head: the hardware set's lamp is the device's switch (on its card, its group's bar and its open face), clicked to switch it off and on in the engine; beside it, where the card opens to more, the arrow that expands the card to its face (up) and retracts it (down, lit), every stock device's face carrying every one of its controls; a hosted plugin keeps its worded Open",
+      "specs": [],
+      "tasks": ["TASK-102"]
+    },
+    {
+      "id": "devices.own-faces.pen",
+      "name": "Every picture a stock device's own face draws (the EQ's curve and analyser, the compressors' transfer, key and history, the Limiter's loudness and waveform, Resonance's analyser, the band maps, the Shaper's curve, the Wavetable's table, envelopes, LFOs and filters, the rooms', the echo network's, the pitch and modulation pictures) is in the display's pen, as the look's are: its window the display's glass, every measured shape filled with the display's inks under a lit line in the family's accent, the spectra and levels a smooth curve through every measured point, the glow the dark theme's and none in the light",
+      "specs": [],
+      "tasks": ["TASK-679I"]
+    },
+    {
+      "id": "shell.hardware.meters",
+      "name": "Every level meter is a ladder of the fleet set's rendered LEDs (Freally/blender/fader.py's meter, synced by art:fader): the mixer's 24 LEDs and its clip light, the ladder beside every look display, and the older faces' bar meters as strips across; dark lenses keep their zone's tint, lit ones burn, green to yellow from -12 dBFS to red from -3; the level is the engine's and its figure stands beside it; and the kit's state lamp (every LED word, the tabs) is the set's rendered lamp, smoked when off, lit green, amber or red",
+      "specs": [],
+      "tasks": ["TASK-679K"]
+    },
+    {
+      "id": "devices.preset-worn",
+      "name": "The factory preset a device wears is the project's own record: its name under the card's and on the face, marked edited once a control moves and unmarked when it is put back, kept by a save, taken back by undo (one step for the preset and its name)",
+      "specs": [],
+      "tasks": ["TASK-679C"]
+    },
+    {
+      "id": "devices.preset-tags",
+      "name": "The preset menu in the producer’s language (TASK-679C, the owner’s fifth note): every category and tag of the 1,381 the factory libraries write, worded in all 18 languages; a preset found by the word on screen or by the library’s English one",
+      "specs": [],
+      "tasks": ["TASK-679C"]
+    },
+    {
       "id": "shell.no-outbound",
       "name": "Nothing phones home: the app's own web view makes no connection outside this machine (its background networking switched off)",
       "specs": [],
@@ -3947,6 +4157,12 @@
       "name": "No UI long task over 50 ms while the transport plays the demo project; meters, faces and timeline within their draw budget",
       "specs": [],
       "tasks": ["TASK-679D"]
+    },
+    {
+      "id": "browser.vocal-chains",
+      "name": "The vocal chains (TASK-679H): about eighty on the Chains shelf grouped by Rap, Singing, Backing, Spoken and Effect voices, each named in the producer's language, found by its words or any device, and loaded onto the selected audio track as one undo step",
+      "specs": [],
+      "tasks": ["TASK-679H"]
     }
   ]
 }

@@ -1,9 +1,9 @@
-//! ⛔ **Multisample mode** — a stub that makes silence, for TASK-664's builder to replace.
+//! ⛔ **Multisample mode's placeholder** — silence, for an engine no device has installed into.
 //!
-//! ⚠ Multisamples come from Freally MIDI Master's library (`freally_library`, which only
-//! `wavelyne_dsp` links), so the real kind most likely lives in
-//! `wavelyne_dsp::devices::wavetable::kinds` and is installed with `Engine::set_kind`. Its zones
-//! (or the instrument's id) go in the state blob's `SMPL` section. See `SEAMS.md`.
+//! ▶ Multisamples are rendered from Freally MIDI Master's library (`freally_library`, which
+//! only `wavelyne_dsp` links), so the real kind (TASK-664) is
+//! `wavelyne_dsp::devices::wavetable::kinds::multisample::MultisampleKind`, installed with
+//! `Engine::set_kind`. The instrument's id and the zones' layout ride in the `SMPL` section.
 
 use super::{OscFrame, OscKind, Start};
 

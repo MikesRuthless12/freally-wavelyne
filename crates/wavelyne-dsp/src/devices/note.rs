@@ -531,8 +531,11 @@ impl Reseed {
 /// so reading it per block would move every step by a different amount at 480
 /// frames than at 441. The anchor is taken once and the clock counts frames
 /// from it, which makes the grid exact and the same at every block size.
+///
+/// ⚠ `pub(crate)`: `Wavelyne Shaper`'s curves ride the same transport clock (TASK-649) — one
+/// clock, never a second.
 #[derive(Clone, Copy, Debug)]
-struct StepClock {
+pub(crate) struct StepClock {
     /// Frames this device has processed.
     now: u64,
     /// The beat position `anchor_frame` sits on.
@@ -551,7 +554,7 @@ struct StepClock {
 
 impl StepClock {
     /// No anchor yet.
-    const fn new() -> Self {
+    pub(crate) const fn new() -> Self {
         Self {
             now: 0,
             anchor_beats: 0.0,
@@ -579,7 +582,7 @@ impl StepClock {
     /// move at all while frames passed is a host that is not advancing it —
     /// a rendered preview, a test — which free-runs rather than snapping back
     /// to the same beat every block.
-    fn begin(&mut self, context: &Context) {
+    pub(crate) fn begin(&mut self, context: &Context) {
         let per_beat = frames_per_beat(context);
         let ppq = f64::from(context.ppq.max(1));
         #[allow(clippy::cast_precision_loss)]
@@ -606,7 +609,7 @@ impl StepClock {
     }
 
     /// The beat position of device frame `frame`.
-    fn beats_at(&self, frame: u64) -> f64 {
+    pub(crate) fn beats_at(&self, frame: u64) -> f64 {
         #[allow(clippy::cast_precision_loss)]
         let since = frame.saturating_sub(self.anchor_frame) as f64;
         self.anchor_beats + since / self.per_beat
@@ -636,8 +639,19 @@ impl StepClock {
     }
 
     /// The block is over.
-    fn end(&mut self, frames: usize) {
+    pub(crate) fn end(&mut self, frames: usize) {
         self.now += frames as u64;
+    }
+
+    /// ⚠ The device frame the block now running starts on — for a device that reads
+    /// [`Self::beats_at`] a frame at a time (`Wavelyne Shaper`).
+    pub(crate) const fn now(&self) -> u64 {
+        self.now
+    }
+
+    /// Frames per beat at the tempo it last anchored to.
+    pub(crate) const fn per_beat(&self) -> f64 {
+        self.per_beat
     }
 }
 
@@ -1795,7 +1809,10 @@ impl StockDevice for NoteEcho {
 /// ⚠ **The honest limit:** the *source* of the key is the device's own Root and
 /// Scale controls. § 2's project-key and chord-track sources need the project,
 /// which [`Context`] does not carry — see the module header.
-const SCALES: [&[u8]; 8] = [
+///
+/// ⚠ `pub(crate)`: `Wavelyne Voice Changer` (TASK-650) snaps a voice to the same
+/// scales, under the same Root and Scale labels — one table, never a second.
+pub(crate) const SCALES: [&[u8]; 8] = [
     &[0, 2, 4, 5, 7, 9, 11],                 // Major
     &[0, 2, 3, 5, 7, 8, 10],                 // Natural minor
     &[0, 2, 3, 5, 7, 8, 11],                 // Harmonic minor
@@ -5160,7 +5177,7 @@ impl StockDevice for MpeShaper {
         // bend is a click on every instrument that reads it.
         let coefficient = if smoothing_s > 0.0 {
             #[allow(clippy::cast_possible_truncation)]
-            let step = (1.0 - (-1.0 / (smoothing_s * rate_hz)).exp()) as f32;
+            let step = (1.0 - crate::filter::time_coefficient(smoothing_s, rate_hz)) as f32;
             step
         } else {
             1.0

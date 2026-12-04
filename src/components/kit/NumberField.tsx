@@ -158,6 +158,8 @@ export function NumberField({
           type="text"
           inputMode="decimal"
           role="spinbutton"
+          // ⛔ A typed figure reads left to right in every language (`controls/figure.ts`).
+          dir="ltr"
           className="wavelyne-kit-number"
           aria-label={hideLabel === true ? label : undefined}
           aria-valuemin={min}

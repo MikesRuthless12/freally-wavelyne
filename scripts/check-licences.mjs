@@ -529,7 +529,8 @@ const OWNER_ASSETS = [
     authors: ['Mike Weaver'],
     url: 'images/icon-main.png',
     note:
-      'Owner-supplied, generated with ChatGPT. Usable commercially; copyright ' +
+      'Owner-supplied, generated with ChatGPT: Freally Handscore’s icon, ' +
+      'Wavelyne’s since 2026-11-17. Usable commercially; copyright ' +
       'ownership is unlikely and trademark is the protection that applies. ' +
       'See ATTRIBUTION.md.',
   },
@@ -542,15 +543,8 @@ const OWNER_ASSETS = [
     url: 'images/freally-logo-gif.gif',
     note: 'Owner-supplied, generated with ChatGPT. See ATTRIBUTION.md.',
   },
-  {
-    kind: 'asset',
-    name: 'Freally Wavelyne status strip mark',
-    version: '1',
-    licence: 'AGPL-3.0-only',
-    authors: ['Mike Weaver'],
-    url: 'images/freally-logo-gif-2.gif',
-    note: 'Owner-supplied, generated with ChatGPT. See ATTRIBUTION.md.',
-  },
+  // ⚠ The status strip's mark is no entry of its own since 2026-11-17: it is drawn from the
+  // application icon above (`scripts/lib/status-logo.mjs`).
   // ⛔ Phase M3 (TASK-371): Freally Handscore's stage came with its own art, in
   // no lockfile — so named here, where § F-30 says it must be.
   {

@@ -3,13 +3,17 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 use super::{spring, widen, ReverbChannel};
-use crate::delay::DelayLine;
+use crate::delay::{DelayLine, LagrangeKernel};
 use crate::device::{Block, DeviceSpec, StockDevice, CHANNELS};
 use crate::devices::{Params, Smoothed};
 use crate::fdn::Fdn;
 use crate::filter::{Band, Dispersion, Svf};
 use crate::level;
 use crate::shaper::{Curve, Shaper};
+
+/// The most frames the springs run as one piece — a host's usual block (TASK-655: a piece on
+/// the stack, never a buffer).
+const PIECE: usize = 128;
 
 /// ⛔ **How many dispersive all-pass stages one of `Wavelyne Spring`'s springs has.**
 ///
@@ -98,6 +102,9 @@ struct Spring {
     offset: DelayLine,
     /// How long that offset is, in samples.
     offset_samples: f64,
+    /// ⚠ The offset's read weights, kept: the offset never moves, and solving them was thirty
+    /// divides a spring a frame ([`DelayLine::read_kept`], TASK-655).
+    kernel: LagrangeKernel,
     /// The rate it runs at — its poles are carried to it, see
     /// [`pole_at_rate`].
     sample_rate: f64,
@@ -115,6 +122,7 @@ impl Spring {
             #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
             offset: DelayLine::new((4_096.0 * rate_scale.max(1.0)) as usize),
             offset_samples: offset_samples * rate_scale,
+            kernel: LagrangeKernel::new(),
             sample_rate,
         }
     }
@@ -134,9 +142,23 @@ impl Spring {
     }
 
     /// One sample through the spring.
+    #[cfg(test)]
     fn process(&mut self, input: f64) -> f64 {
         self.offset.write(input);
-        self.chain.process(self.offset.read(self.offset_samples))
+        self.chain
+            .process(self.offset.read_kept(self.offset_samples, &mut self.kernel))
+    }
+
+    /// ⛔ **A piece through the spring** — [`Self::process`] a sample at a time, to the bit, its
+    /// chain run over the piece a group of sections at a time ([`Dispersion::process_block`],
+    /// TASK-655).
+    fn process_block(&mut self, input: &[f64], out: &mut [f64]) {
+        for (slot, x) in out.iter_mut().zip(input) {
+            self.offset.write(*x);
+            *slot = self.offset.read_kept(self.offset_samples, &mut self.kernel);
+        }
+        let frames = input.len().min(out.len());
+        self.chain.process_block(&mut out[..frames]);
     }
 }
 
@@ -305,46 +327,62 @@ impl StockDevice for SpringDevice {
 
         let frames = block.frames();
         let [left, right] = &mut block.lanes;
-        for index in 0..frames {
-            // ⛔ Per SAMPLE — see `Smoothed` (CRD16).
-            let mix = self.mix.advance();
-            let width = self.width.advance();
-            let dry = [left[index], right[index]];
-            // ⛔ **The transducer is a real nonlinearity and it is FIRST.** A
-            // spring tank is driven by a coil that saturates, which is why a
-            // loud snare into a spring sounds different from a quiet one at the
-            // same setting rather than just louder. ⚠ One transducer, because
-            // the tank has one input.
-            let struck = (dry[0] + dry[1]) * 0.5;
-            let driven = self.transducer.process(struck * drive) * recover;
-
-            let mut sprung = [0.0_f64; MAX_SPRINGS];
-            for (index, spring) in self.springs.iter_mut().take(count).enumerate() {
-                sprung[index] = spring.process(driven);
+        // ⛔ **A piece at a time** (TASK-655): the transducer over the piece, then each spring's
+        // chain over it ([`Dispersion::process_block`]), then the rest a sample at a time —
+        // each part's state moves in the order it always did, so every sample is what it was.
+        let mut start = 0;
+        while start < frames {
+            let take = (frames - start).min(PIECE);
+            let mut driven = [0.0_f64; PIECE];
+            for (slot, index) in driven.iter_mut().zip(start..start + take) {
+                // ⛔ **The transducer is a real nonlinearity and it is FIRST.** A
+                // spring tank is driven by a coil that saturates, which is why a
+                // loud snare into a spring sounds different from a quiet one at the
+                // same setting rather than just louder. ⚠ One transducer, because
+                // the tank has one input.
+                let struck = (left[index] + right[index]) * 0.5;
+                *slot = self.transducer.process(struck * drive) * recover;
             }
-
-            let mut wet = [0.0_f64; CHANNELS];
-            for (channel, pickup) in Self::PICKUPS.iter().enumerate() {
-                let picked: f64 = sprung
-                    .iter()
-                    .zip(pickup)
-                    .take(count)
-                    .map(|(sample, weight)| sample * weight)
-                    .sum();
-                let scaled = picked / share;
-                // ⚠ Drip blends the chirping path against the plain one, so the
-                // control has something to be at zero.
-                wet[channel] =
-                    self.channels[channel].feed_tank(drip.mul_add(scaled - driven, driven), 0.0);
+            let mut pieces = [[0.0_f64; PIECE]; MAX_SPRINGS];
+            for (piece, spring) in pieces.iter_mut().zip(self.springs.iter_mut()).take(count) {
+                spring.process_block(&driven[..take], &mut piece[..take]);
             }
-            let tank = self.tank.process(wet, 0.0, 0.0);
-            let toned = [
-                self.channels[0].out_of_tank(self.resonance[0].process(tank[0])),
-                self.channels[1].out_of_tank(self.resonance[1].process(tank[1])),
-            ];
-            let spread = widen(toned, width);
-            left[index] = mix.mul_add(spread[0] - dry[0], dry[0]);
-            right[index] = mix.mul_add(spread[1] - dry[1], dry[1]);
+            for at in 0..take {
+                let index = start + at;
+                // ⛔ Per SAMPLE — see `Smoothed` (CRD16).
+                let mix = self.mix.advance();
+                let width = self.width.advance();
+                let dry = [left[index], right[index]];
+                let driven = driven[at];
+                let mut sprung = [0.0_f64; MAX_SPRINGS];
+                for (slot, piece) in sprung.iter_mut().zip(&pieces).take(count) {
+                    *slot = piece[at];
+                }
+
+                let mut wet = [0.0_f64; CHANNELS];
+                for (channel, pickup) in Self::PICKUPS.iter().enumerate() {
+                    let picked: f64 = sprung
+                        .iter()
+                        .zip(pickup)
+                        .take(count)
+                        .map(|(sample, weight)| sample * weight)
+                        .sum();
+                    let scaled = picked / share;
+                    // ⚠ Drip blends the chirping path against the plain one, so the
+                    // control has something to be at zero.
+                    wet[channel] = self.channels[channel]
+                        .feed_tank(drip.mul_add(scaled - driven, driven), 0.0);
+                }
+                let tank = self.tank.process(wet, 0.0, 0.0);
+                let toned = [
+                    self.channels[0].out_of_tank(self.resonance[0].process(tank[0])),
+                    self.channels[1].out_of_tank(self.resonance[1].process(tank[1])),
+                ];
+                let spread = widen(toned, width);
+                left[index] = mix.mul_add(spread[0] - dry[0], dry[0]);
+                right[index] = mix.mul_add(spread[1] - dry[1], dry[1]);
+            }
+            start += take;
         }
     }
 }
@@ -429,6 +467,39 @@ mod tests {
             low > high * 1.5,
             "the low band arrived at {low:.1} ms and the high at {high:.1} ms — that is not a chirp"
         );
+    }
+
+    /// ⛔ TASK-655: **the tank run a piece at a time is the tank run a frame at a time, to the
+    /// bit.** A block of one frame is the old order exactly (the transducer, each spring, the
+    /// rest, then the next frame), so every longer block, across the piece's edges and short of
+    /// them, must give the same bits: three springs, all drip, the transducer driven, the
+    /// channels apart.
+    #[test]
+    fn a_tank_in_pieces_is_the_tank_a_frame_at_a_time_to_the_bit() {
+        let mut noise = crate::rng::stream(11, "test/spring/pieces");
+        let left: Vec<f64> = (0..6_000).map(|_| noise.bipolar() * 0.5).collect();
+        let right: Vec<f64> = (0..6_000).map(|_| noise.bipolar() * 0.5).collect();
+        let run = |block: usize| {
+            let mut spring = reverb("spring");
+            #[allow(clippy::cast_precision_loss)]
+            spring.set_param(spring::SPRINGS, (MAX_SPRINGS - 1) as f64);
+            spring.set_param(spring::DRIP, 100.0);
+            spring.set_param(spring::DRIVE, 12.0);
+            spring.set_param(spring::MIX, 100.0);
+            crate::testing::render_stereo(spring.as_mut(), &left, &right, block)
+        };
+        let (want_left, want_right) = run(1);
+        for block in [7, 64, 65, 128, 500] {
+            let (got_left, got_right) = run(block);
+            for (n, (g, w)) in got_left
+                .iter()
+                .zip(&want_left)
+                .chain(got_right.iter().zip(&want_right))
+                .enumerate()
+            {
+                assert_eq!(g.to_bits(), w.to_bits(), "blocks of {block}, sample {n}");
+            }
+        }
     }
 
     #[test]

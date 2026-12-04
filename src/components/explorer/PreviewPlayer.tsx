@@ -39,7 +39,7 @@ import { IconButton, IconToggle } from '../kit/IconButton';
 import { Segmented } from '../kit/Segmented';
 
 import { PreviewStrip } from './PreviewStrip';
-import { outlineOf } from './waveform';
+import { outlineOf, waveOf } from './waveform';
 
 export function PreviewPlayer() {
   const { t } = useTranslation();
@@ -51,6 +51,8 @@ export function PreviewPlayer() {
   usePreviewPolling();
 
   const outline = useMemo(() => outlineOf(shape.low, shape.high), [shape]);
+  // ⛔ TASK-679I: the same peaks in depth, the engine's loudness lit inside them.
+  const wave = useMemo(() => waveOf(shape.low, shape.high, shape.rms), [shape]);
 
   const elapsed = state.sampleRate > 0 ? state.position / state.sampleRate : 0;
 
@@ -110,6 +112,7 @@ export function PreviewPlayer() {
       <PreviewStrip
         clip={loaded?.clip}
         path={outline}
+        wave={wave}
         placeholder={t('preview.empty')}
         label={loaded ? t('preview.waveformOf', { name: loaded.label }) : t('preview.waveform')}
         progress={progress}

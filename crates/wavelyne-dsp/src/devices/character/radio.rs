@@ -151,7 +151,9 @@ impl StockDevice for Radio {
         } else {
             level::from_db(static_db)
         };
-        let squelch_db = self.params.get(radio::SQUELCH);
+        // ⚠ The squelch compared as a level, never in decibels: one `from_db` a block rather
+        // than a `log10` a sample (the threshold is at least −90 dB, far over the old 1e-9 floor).
+        let squelch_level = level::from_db(self.params.get(radio::SQUELCH));
         self.mix.set(self.params.get(radio::MIX) / 100.0);
 
         for channel in 0..CHANNELS {
@@ -195,7 +197,7 @@ impl StockDevice for Radio {
 
                 self.lines[channel].write(signal);
                 let delayed = self.lines[channel].read(path.max(1.0));
-                signal = signal.mul_add(1.0, delayed * second);
+                signal += delayed * second;
 
                 // ⛔ **A 2:1 syllabic compander**, which is what a shortwave
                 // link uses to fit speech into its dynamic range — and what
@@ -218,8 +220,11 @@ impl StockDevice for Radio {
                     signal += (core::f64::consts::TAU * self.carrier).sin() * noise * 6.0;
                 }
 
-                let level_db = level::to_db(signal.abs().max(1e-9));
-                let wanted = if level_db < squelch_db { 0.0 } else { 1.0 };
+                let wanted = if signal.abs() < squelch_level {
+                    0.0
+                } else {
+                    1.0
+                };
                 self.squelch += (wanted - self.squelch) * 0.001;
                 lane[index] = mix.mul_add(signal * self.squelch - dry, dry);
             }

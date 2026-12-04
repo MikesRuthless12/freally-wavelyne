@@ -75,7 +75,7 @@ function state(over: Partial<PreviewState> = {}): PreviewState {
 function atSecond(seconds: number): void {
   usePreview.setState({
     state: state({ position: seconds * RATE, playing: true }),
-    shape: { low: [], high: [], seconds: 0 },
+    shape: { low: [], high: [], rms: [], seconds: 0 },
     loaded: { label: 'groove.mid', kind: 'midi', music: MUSIC_SECONDS, clip: CLIP },
     refusal: null,
   });
@@ -192,7 +192,7 @@ describe('an audio file is unaffected by any of this', () => {
     // length, and there is no tail.
     usePreview.setState({
       state: state({ position: 1.25 * RATE, playing: true }),
-      shape: { low: [-0.5, -0.4], high: [0.5, 0.4], seconds: BUFFER_SECONDS },
+      shape: { low: [-0.5, -0.4], high: [0.5, 0.4], rms: [], seconds: BUFFER_SECONDS },
       loaded: { label: 'kick.wav', kind: 'file' },
       refusal: null,
     });

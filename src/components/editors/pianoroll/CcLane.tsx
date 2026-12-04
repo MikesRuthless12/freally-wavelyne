@@ -19,6 +19,15 @@ import { useTranslation } from 'react-i18next';
 import type { EditorCcPoint } from '../../../bindings/EditorCcPoint';
 import { prepareCanvas, readPalette, type Palette } from '../../arrangement/draw';
 import {
+  areaTo,
+  canvasInk,
+  readInks,
+  straightThrough,
+  strokeLit,
+  type CanvasInks,
+} from '../../../plot-kit/core/plot';
+import { usePaintGate, useFrameLoop } from '../../../lib/paintGate';
+import {
   LFO_WAVES,
   editNotes,
   removeCcLane,
@@ -56,9 +65,13 @@ export function CcLane({ controller }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const palette = useRef<Palette | null>(null);
+  /** The fleet pen's colours (`plot.css`), read with the palette and again on a theme change. */
+  const pen = useRef<CanvasInks | null>(null);
   /** ⛔ What a drag has drawn so far, committed as ONE operation on release. */
   const pending = useRef(new Map<number, EditorCcPoint>());
   const dragging = useRef(false);
+  // ⛔ TASK-679D: the lane paints when its picture changed — see `frame`.
+  const gate = usePaintGate();
 
   const view = useEditor((state) => state.view);
   // ⛔ TASK-437T: the lanes' LFO — one choice for every lane, as a stamp is.
@@ -83,8 +96,15 @@ export function CcLane({ controller }: Props) {
     const prepared = prepareCanvas(element, holder);
     if (prepared === null) return;
     const { ctx, width, height } = prepared;
-    if (palette.current === null) palette.current = readPalette(holder);
+    if (palette.current === null) {
+      palette.current = readPalette(holder);
+      pen.current = readInks(holder);
+    }
     const colours = palette.current;
+    const inks = pen.current ?? readInks(holder);
+    // ⛔ TASK-679D: painted only when the picture changed. ⚠ The drag's points move only
+    // under a pointer, which the gate hears; everything else is `frame`'s own.
+    if (!gate.due([width, height, window.devicePixelRatio, colours])) return;
 
     ctx.clearRect(0, 0, width, height);
     ctx.fillStyle = colours.surface;
@@ -97,30 +117,22 @@ export function CcLane({ controller }: Props) {
     const drawn = mergeByTick(lane?.points ?? [], pending.current);
     if (drawn.length === 0) return;
 
-    // ⚠ A line, so the green ink — the lime is a fill and reads only on dark.
-    ctx.strokeStyle = colours.primaryInk;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    drawn.forEach(({ tick, value }, at) => {
-      const x = GUTTER_WIDTH + tickToX(tick, layout);
-      const y = height - (Math.min(127, Math.max(0, value)) / 127) * (height - 4) - 2;
-      if (at === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    });
-    ctx.stroke();
-  }, [view, lane, layout]);
+    // ⛔ TASK-679I (the fleet display): **in the fleet's pen** — filled with light under it (the
+    // accent, strong at the top and gone by the foot) and its line lit, the pen's green ink as a
+    // line (`--plot-accent`, the lime only a fill). ⚠ Straight from point to point: each segment
+    // is the lane's own, and smoothing it would draw a value the lane never sends.
+    const along = drawn.map(({ tick, value }) => ({
+      x: GUTTER_WIDTH + tickToX(tick, layout),
+      y: height - (Math.min(127, Math.max(0, value)) / 127) * (height - 4) - 2,
+    }));
+    if (along.length > 1) {
+      ctx.fillStyle = canvasInk(ctx, inks.accent, 'body', 0, height);
+      ctx.fill(new Path2D(areaTo(along, height)));
+    }
+    strokeLit(ctx, inks, new Path2D(straightThrough(along)), 2);
+  }, [view, lane, layout, gate]);
 
-  useEffect(() => {
-    let handle = 0;
-    const tick = (): void => {
-      frame();
-      handle = requestAnimationFrame(tick);
-    };
-    handle = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(handle);
-    };
-  }, [frame]);
+  useFrameLoop(frame, gate);
 
   useEffect(() => {
     const observer = new MutationObserver(() => {

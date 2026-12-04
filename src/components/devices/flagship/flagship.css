@@ -1,0 +1,366 @@
+/*
+ * ⛔ Phase M13's six faces — TASK-654. THE LAYOUT PASS's look (design-system/freally-wavelyne/
+ * MASTER.md, direction C): the main controls first and large, groups split by rules (never boxes
+ * in boxes), the live figures in a recessed display window, the detail behind the kit's tab rail.
+ * ⚠ Logical properties throughout, so Arabic runs right to left; a frequency axis and a cycle run
+ * low to high left to right in every language, as the roll's time axis does. ⛔ Tokens only, in
+ * both themes; the arrow and the hand from stylesheets, and the cursors that mean something (a
+ * step's ↕, the drawing's crosshair, a point's grab) the system's.
+ */
+
+.wavelyne-fp-face {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-block: 8px;
+  padding-inline: 8px;
+  border-block-start: 1px solid var(--color-border);
+}
+
+.wavelyne-fp-head,
+.wavelyne-fp-main,
+.wavelyne-fp-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 16px;
+}
+
+/* The main controls: first, large, and ruled off from the detail with the rule's lit edge. */
+.wavelyne-fp-main {
+  padding-block-end: 12px;
+  border-block-end: 1px solid var(--color-border);
+  box-shadow: 0 1px 0 var(--kit-lit-edge);
+}
+
+.wavelyne-fp-switch {
+  align-items: center;
+}
+
+/* Sections side by side, each split from the next by a vertical rule. */
+.wavelyne-fp-sections {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px 0;
+}
+
+.wavelyne-fp-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-inline: 12px;
+  border-inline-start: 1px solid var(--color-border);
+}
+
+.wavelyne-fp-section:first-child {
+  padding-inline-start: 0;
+  border-inline-start: none;
+}
+
+.wavelyne-fp-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.wavelyne-fp-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wavelyne-fp-tabpanel {
+  padding-block-start: 4px;
+}
+
+/* ── The live strip: a recessed display window, each figure a bar and its number ── */
+
+.wavelyne-fp-live {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding-block: 8px;
+  padding-inline: 12px;
+  border-radius: 7px;
+  background: var(--color-display-bg);
+  box-shadow:
+    var(--kit-well-shadow),
+    0 1px 0 var(--kit-lit-edge);
+  color: var(--color-display-ink);
+}
+
+.wavelyne-fp-meter {
+  display: grid;
+  grid-template-columns: minmax(7rem, 1fr) auto;
+  grid-template-areas:
+    'label label'
+    'track value';
+  align-items: center;
+  gap: 2px 8px;
+  min-inline-size: 12rem;
+}
+
+.wavelyne-fp-meter-label {
+  grid-area: label;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-display-label);
+}
+
+/* ⛔ TASK-679K: the bar is a strip of the set's LEDs (`LedLadder`), sunk in the display. */
+.wavelyne-fp-meter-track {
+  grid-area: track;
+  position: relative;
+  display: block;
+  block-size: 12px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--color-display-bg);
+  box-shadow: var(--kit-well-shadow);
+}
+
+.wavelyne-fp-meter-track[data-axis='frequency'] {
+  direction: ltr;
+}
+
+.wavelyne-fp-meter-value {
+  grid-area: value;
+  min-inline-size: 5.5rem;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  color: var(--color-display-ink);
+  text-shadow: var(--kit-display-glow);
+}
+
+.wavelyne-fp-meter-fill {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  background: var(--color-display-ink);
+}
+
+.wavelyne-fp-meter-mark,
+.wavelyne-fp-meter-centre {
+  position: absolute;
+  inset-block: 0;
+  inline-size: 2px;
+  background: var(--color-display-label);
+}
+
+.wavelyne-fp-meter-centre {
+  inset-inline-start: calc(50% - 1px);
+}
+
+.wavelyne-fp-meter-needle {
+  position: absolute;
+  inset-block: 0;
+  inline-size: 3px;
+  margin-inline-start: -1px;
+  background: var(--color-display-ink);
+}
+
+/* ── The modulation block's editors ── */
+
+/* A pattern cell, and a step's random switch: the fleet's toggle — gray, white under the pointer,
+   green on, the on rule outranking the hover through a `:hover` of its own. */
+.wavelyne-fp-cell {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 24px;
+  block-size: 24px;
+  padding: 0;
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 3px;
+  background: var(--color-well);
+  color: var(--color-text-2);
+}
+
+.wavelyne-fp-cell:hover:not(:disabled) {
+  border-color: var(--color-text);
+  color: var(--color-text);
+}
+
+.wavelyne-fp-cell[aria-pressed='true'],
+.wavelyne-fp-cell[aria-pressed='true']:hover:not(:disabled) {
+  border-color: var(--color-primary-ink);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.wavelyne-fp-cell:focus-visible,
+.wavelyne-fp-step-column:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.wavelyne-fp-pattern {
+  /* ⚠ Time: left to right in every language, as the roll's axis is. */
+  direction: ltr;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.wavelyne-fp-pattern-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.wavelyne-fp-steps {
+  /* ⚠ Time: left to right in every language, as the roll's axis is. */
+  direction: ltr;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.wavelyne-fp-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.wavelyne-fp-step-column {
+  position: relative;
+  inline-size: 24px;
+  block-size: 96px;
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 3px;
+  background: var(--color-well);
+  box-shadow: var(--kit-well-shadow);
+  cursor: ns-resize;
+  touch-action: none;
+}
+
+/* The middle of a step: zero. */
+.wavelyne-fp-step-column::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: calc(50% - 0.5px);
+  block-size: 1px;
+  background: var(--color-ctl-line);
+}
+
+.wavelyne-fp-step-bar {
+  position: absolute;
+  inset-inline: 3px;
+  background: var(--color-primary-ink);
+}
+
+/* A random step rolls its value each pass: its drawn value is faded, the switch under it lit. */
+.wavelyne-fp-step-column[data-random='true'] .wavelyne-fp-step-bar {
+  opacity: 0.35;
+}
+
+.wavelyne-fp-drawn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 12px;
+}
+
+.wavelyne-fp-drawn-picture {
+  direction: ltr;
+  inline-size: min(100%, 360px);
+  block-size: 128px;
+  padding: 4px;
+  border-radius: 7px;
+  background: var(--color-display-bg);
+  box-shadow: var(--kit-well-shadow);
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.wavelyne-fp-drawn-zero {
+  stroke: var(--color-display-label);
+  stroke-width: 1;
+  opacity: 0.4;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.wavelyne-fp-drawn-line {
+  fill: none;
+  stroke: var(--color-display-ink);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+/* Undrawn: the sine the device plays, dashed — it is the default, not a drawing. */
+.wavelyne-fp-drawn-line[data-undrawn='true'] {
+  stroke-dasharray: 4 3;
+}
+
+.wavelyne-fp-drawn-point {
+  fill: var(--color-display-bg);
+  stroke: var(--color-display-ink);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  cursor: grab;
+}
+
+.wavelyne-fp-drawn-point[data-chosen='true'] {
+  fill: var(--color-display-ink);
+}
+
+/* ⛔ The WebKit rule: a ring the engine would paint off an SVG point is the point's own stroke. */
+.wavelyne-fp-drawn-point:focus-visible {
+  outline: none;
+  stroke: var(--color-focus);
+  stroke-width: 3;
+}
+
+/* ── ⛔⛔ THE DISPLAY'S PEN (TASK-679I; the owner, 2026-11-16: "ensure you finish every single
+   stock plugin with the kit that you made and ensure that they all look phenomenal") ──────────
+   Every picture's window is the display's GLASS, as the look's screens are: lit faintly in the
+   family's accent from its top, sunk in the chassis. Every drawn line is LIT: the accent, round
+   at its joins, a tight glow and a wide one in the dark theme (none in the light, as an LCD's). */
+.wavelyne-fp-drawn-picture,
+.wavelyne-fp-live {
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 10px;
+  background:
+    radial-gradient(
+      120% 150% at 28% 0%,
+      color-mix(in srgb, var(--look-accent, var(--color-display-ink)) 9%, transparent),
+      transparent 62%
+    ),
+    var(--color-display-bg);
+  box-shadow:
+    var(--kit-well-shadow),
+    0 1px 0 var(--kit-lit-edge);
+}
+
+.wavelyne-fp-drawn-line {
+  stroke: var(--look-accent, var(--color-display-ink));
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(
+      0 0 2px
+        color-mix(
+          in srgb,
+          var(--look-accent, var(--color-display-ink)) var(--look-glow),
+          transparent
+        )
+    )
+    drop-shadow(
+      0 0 6px
+        color-mix(
+          in srgb,
+          var(--look-accent, var(--color-display-ink)) calc(var(--look-glow) * 0.6),
+          transparent
+        )
+    );
+}

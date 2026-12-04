@@ -192,7 +192,7 @@ export async function acceptAgreement(page: Page): Promise<void> {
   await page.getByTestId('eula-agree').click();
   // ⚠ The **scrim**, not just the dialog: the scrim is what intercepts clicks,
   // and it outlives the dialog by the length of the cut.
-  await expect(page.getByTestId('eula-scrim')).toHaveCount(0);
+  await expect(page.getByTestId('eula-gate')).toHaveCount(0);
 }
 
 /**
@@ -249,6 +249,15 @@ export async function closeSettings(page: Page): Promise<void> {
 }
 
 /**
+ * Saves what was changed in Settings and closes it: OK. ⚠ Closing (the ✕, Escape, the scrim) is
+ * Cancel since Settings' bar (2026-11-17): a change shown live goes back as it was.
+ */
+export async function saveSettings(page: Page): Promise<void> {
+  await page.getByTestId('settings-ok').click();
+  await expect(page.getByTestId('settings-scrim')).toHaveCount(0);
+}
+
+/**
  * Switches the interface language, through the only picker there is.
  *
  * ⚠ It leaves Settings **closed**, because that is the state every caller wants
@@ -259,7 +268,7 @@ export async function chooseLanguage(page: Page, locale: string): Promise<void> 
   await openSettings(page, 'language');
   await page.getByTestId('settings-language').selectOption(locale);
   await expect(page.locator('html')).toHaveAttribute('lang', locale);
-  await closeSettings(page);
+  await saveSettings(page);
 }
 
 /**
@@ -280,7 +289,7 @@ export async function chooseTheme(page: Page, theme: 'system' | 'dark' | 'light'
   const root = page.locator('html');
   if (theme === 'system') await expect(root).not.toHaveAttribute('data-theme', /.*/);
   else await expect(root).toHaveAttribute('data-theme', theme);
-  await closeSettings(page);
+  await saveSettings(page);
 }
 
 /**

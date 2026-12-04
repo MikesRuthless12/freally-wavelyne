@@ -25,7 +25,7 @@ import { loadPreferences, usePreferences } from './state/preferences';
 import { rememberOpenWindows } from './state/reopen';
 import { checkAtLaunch } from './state/updates';
 import { applyTheme } from './state/theme';
-import { applyMotion, reducedMotion } from './state/motion';
+import { applyFrameRate, applyMotion, reducedMotion } from './state/motion';
 import { guardDisabled } from './state/disabled';
 import { TooltipLayer } from './components/kit/Tooltip';
 // ⛔ Imported for its registration: another window's language reaches this one.
@@ -79,11 +79,13 @@ void loadPreferences().then(async () => {
   // correcting once the file arrives is a visible flash of the wrong theme on
   // every launch — and on a light machine whose user chose dark, it is a white
   // flash in a dark room, which is the worst version of it.
-  const { theme, locale, motion } = usePreferences.getState();
+  const { theme, locale, motion, frameRate } = usePreferences.getState();
   applyTheme(theme);
   // ⚠ The motion pair rides with the theme, for the same reason: a producer
   // who chose Reduce must never see the title turn for the first frames.
   applyMotion(motion);
+  // ⛔ TASK-679D: and the frame rate, before the first loop asks for a frame.
+  applyFrameRate(frameRate);
   // ⚠ Same reason as the theme: correcting the language after the first paint
   // is a visible flash of English on every launch for anybody who is not
   // reading it.
@@ -93,8 +95,15 @@ void loadPreferences().then(async () => {
   // it here made the parameter unreachable and meant a corrupted `locale` — a
   // language Wavelyne does not ship — was handed straight to i18next instead of
   // falling back to English.
+  //
+  // ⛔ TASK-679D: **awaited**, because a language other than English is a chunk
+  // of its own now (`i18n/index.ts`) — loaded here, before the first render, so
+  // the first frame is already in it. It is the bundle's own file: no request
+  // leaves the machine.
   const chosen = initialLocale(locale);
-  if (chosen !== i18n.language) void i18n.changeLanguage(chosen);
+  if (chosen !== i18n.language || !i18n.hasResourceBundle(chosen, 'translation')) {
+    await i18n.changeLanguage(chosen);
+  }
 
   // ⛔ **The count-in preference reaches the engine at startup, not when
   // Settings happens to be opened.** It was pushed by a `useEffect` inside the

@@ -270,7 +270,7 @@ impl Lfo {
 
 /// ⛔ A value `-1.0 ..= 1.0` for the `cycle`-th draw of `domain` under `seed`.
 fn draw(seed: u64, domain: &str, cycle: u64) -> f64 {
-    let mut stream = rng::stream(seed ^ cycle.wrapping_mul(0x9E37_79B9_7F4A_7C15), domain);
+    let mut stream = rng::stream(rng::vary(seed, cycle), domain);
     stream.bipolar()
 }
 

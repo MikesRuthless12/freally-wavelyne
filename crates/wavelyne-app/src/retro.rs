@@ -63,8 +63,10 @@ pub const TRIGGER_GAP_MS: u64 = 300;
 pub const MAX_COLUMNS: u32 = 4_096;
 /// The worker's pass while capture is on (ms).
 const PASS_MS: u64 = 10;
-/// The worker's pass while nothing is held (ms).
-const IDLE_MS: u64 = 50;
+/// ⛔ TASK-679D: **passes the worker still runs at [`PASS_MS`] once capture
+/// stops**, so a block the engine was writing as the tap closed is drained
+/// into what is held before the worker sleeps.
+const GRACE_PASSES: u32 = 5;
 /// The sustain pedal.
 const SUSTAIN: u8 = 64;
 
@@ -600,6 +602,21 @@ pub struct RetroRecord {
     /// ⛔ R6-10 (488.2): **a wipe happened**, so the worker zeroes its own scratch on its next
     /// pass — the last block it drained is not left in it.
     scrub: AtomicBool,
+    /// ⛔ TASK-679D: **how many passes the worker has run**, for its idle test and the release
+    /// baseline: none while nothing is captured.
+    passes: AtomicU64,
+    /// ⛔ TASK-679D: **the worker's bell.** It woke twenty times a second for the life of the
+    /// application with nothing held, and a hundred while minutes were held with capture off; it
+    /// now sleeps until a trigger, a pedal learned, capture or a wipe rings it. ⚠ Its own `Arc`,
+    /// so the worker, which holds Retro Record only weakly, can sleep by it.
+    waker: Arc<crate::pacing::Waker>,
+}
+
+impl Drop for RetroRecord {
+    /// ⚠ The worker, asleep, wakes to find Retro Record gone, and ends.
+    fn drop(&mut self) {
+        self.waker.wake();
+    }
 }
 
 impl std::fmt::Debug for RetroRecord {
@@ -650,7 +667,15 @@ impl RetroRecord {
             running: AtomicBool::new(false),
             reader: Mutex::new(()),
             scrub: AtomicBool::new(false),
+            passes: AtomicU64::new(0),
+            waker: Arc::new(crate::pacing::Waker::new()),
         })
+    }
+
+    /// ⛔ TASK-679D: how many passes the worker has run.
+    #[must_use]
+    pub fn worker_passes(&self) -> u64 {
+        self.passes.load(Ordering::Acquire)
     }
 
     /// ⛔ **The product's**, its settings beside the application's data.
@@ -744,6 +769,8 @@ impl RetroRecord {
     pub fn capture(self: &Arc<Self>, on: bool) -> Result<RetroStatus, String> {
         if !on {
             self.controls.retro.close();
+            // ⛔ TASK-679D: the worker drains what came before the close, then sleeps.
+            self.waker.wake();
             return Ok(self.status());
         }
         let settings = self.settings();
@@ -787,6 +814,8 @@ impl RetroRecord {
         }
         lock(&self.inner).problem = None;
         self.start_worker();
+        // ⛔ TASK-679D: a worker already running, asleep, drains from now.
+        self.waker.wake();
         Ok(self.status())
     }
 
@@ -820,6 +849,8 @@ impl RetroRecord {
         }
         // ⛔ R6-10: and the worker's own buffer, which held the last block it drained.
         self.scrub.store(true, Ordering::Release);
+        // ⛔ TASK-679D: now, not when the worker next happens to wake.
+        self.waker.wake();
     }
 
     /// ⛔ **Calibrate the gate**: the next three seconds are the room.
@@ -874,6 +905,9 @@ impl RetroRecord {
                 self.footswitch
                     .store(u32::from(controller) + 1, Ordering::Relaxed);
                 self.learning.store(false, Ordering::Relaxed);
+                // ⛔ TASK-679D: kept by the worker now. ⚠ An atomic store and an
+                // `unpark`: no lock, no allocation, as this thread requires.
+                self.waker.wake();
             }
             return;
         }
@@ -897,6 +931,8 @@ impl RetroRecord {
     /// save it asks for runs on a thread of its own.
     pub fn trigger(&self, trigger: Trigger) {
         self.waiting.fetch_or(trigger.bit(), Ordering::AcqRel);
+        // ⛔ TASK-679D: answered now. ⚠ Lock-free, so the MIDI port's thread may ring it.
+        self.waker.wake();
     }
 
     // ── The worker ────────────────────────────────────────────────────────
@@ -910,14 +946,30 @@ impl RetroRecord {
             return;
         }
         let weak = Arc::downgrade(self);
+        let waker = Arc::clone(&self.waker);
         let spawned = std::thread::Builder::new()
             .name("wavelyne-retro".to_owned())
             .spawn(move || {
+                waker.adopt();
                 let mut scratch = vec![0.0_f32; retro::TRANSFER_SAMPLES];
+                let mut grace = GRACE_PASSES;
                 while let Some(this) = weak.upgrade() {
                     let busy = this.pass(&mut scratch);
+                    this.passes.fetch_add(1, Ordering::AcqRel);
                     drop(this);
-                    std::thread::sleep(Duration::from_millis(if busy { PASS_MS } else { IDLE_MS }));
+                    // ⛔⛔ TASK-679D: capturing, a pass every PASS_MS; stopped,
+                    // a few more for what was on its way, then asleep until
+                    // something rings (`waker`).
+                    if busy {
+                        grace = GRACE_PASSES;
+                    } else if grace > 0 {
+                        grace -= 1;
+                    } else {
+                        waker.sleep(None);
+                        grace = GRACE_PASSES;
+                        continue;
+                    }
+                    std::thread::sleep(Duration::from_millis(PASS_MS));
                 }
             });
         if spawned.is_err() {
@@ -928,12 +980,14 @@ impl RetroRecord {
 
     /// ⛔⛔ **ONE PASS OF THE WORKER** — the tap drained into the store, the arm
     /// handed to the tap, a calibration finished, a learned foot-switch kept,
-    /// and the triggers sent to their saves. `true` while anything is held.
+    /// and the triggers sent to their saves. `true` while capturing: something
+    /// held and the tap open (TASK-679D: held with capture off, nothing comes in
+    /// to drain, and the worker may sleep).
     /// ⚠ Public for the tests, which run it without the thread.
     pub fn pass(self: &Arc<Self>, scratch: &mut [f32]) -> bool {
         self.controls.retro.set_armed((self.armed)());
         let held = lock(&self.held).clone();
-        let busy = held.is_some();
+        let busy = held.is_some() && self.controls.retro.is_open();
         match held {
             Some(held) => self.drain(&held, scratch),
             None => {
@@ -1920,6 +1974,84 @@ mod tests {
         let mut scratch = vec![0.0_f32; 16];
         retro.pass(&mut scratch);
         assert_eq!(retro.settings().footswitch, Some(67));
+    }
+
+    /// The worker's passes after `quiet` has gone by.
+    fn passes_over(retro: &RetroRecord, quiet: Duration) -> u64 {
+        let before = retro.worker_passes();
+        std::thread::sleep(quiet);
+        retro.worker_passes() - before
+    }
+
+    /// Waits up to a second for the worker to pass again; answers how long it took.
+    fn next_pass(retro: &RetroRecord, since: u64) -> Duration {
+        let began = std::time::Instant::now();
+        while retro.worker_passes() == since && began.elapsed() < Duration::from_secs(1) {
+            std::thread::sleep(Duration::from_millis(1));
+        }
+        began.elapsed()
+    }
+
+    /// ⛔⛔ TASK-679D: **the worker sleeps while nothing is captured** — it woke twenty times a
+    /// second for the life of the application, and a hundred while a buffer was held with
+    /// capture off — **and a trigger, a learned pedal, capture and a wipe wake it at once.**
+    /// ⚠ Long enough for the worker's [`GRACE_PASSES`] to run out wherever it runs: a
+    /// `PASS_MS` sleep is a whole system tick on Windows (15.6 ms) unless something in the
+    /// process asked for a finer one, so the grace takes about 95 ms there, not 50. A 100 ms
+    /// wait left one or two of its passes inside the window that counts the worker asleep.
+    fn grace_ran_out() -> Duration {
+        Duration::from_millis((u64::from(GRACE_PASSES) + 2) * PASS_MS.max(16) + 100)
+    }
+
+    #[test]
+    #[ignore = "a clock-reading test, run alone after the lanes by scripts/cargo-test-parallel.mjs (ALONE_TESTS)"]
+    fn the_worker_sleeps_until_something_needs_it() {
+        let (controls, retro) = controls_and_retro();
+        retro.start_worker();
+        std::thread::sleep(grace_ran_out());
+        let idle = passes_over(&retro, Duration::from_millis(400));
+        assert!(idle <= 1, "{idle} passes in 400 ms with nothing held");
+
+        // ⚠ A hotkey with nothing held is still answered (*nothing is held*), at once.
+        let since = retro.worker_passes();
+        retro.trigger(Trigger::Hotkey);
+        assert!(
+            next_pass(&retro, since) < Duration::from_millis(50),
+            "the hotkey woke it"
+        );
+
+        // ⚠ A pedal learned is kept at once, not at the next tick.
+        retro.learn(true);
+        let since = retro.worker_passes();
+        retro.hear_midi(&[0xB0, 69, 127]);
+        assert!(
+            next_pass(&retro, since) < Duration::from_millis(50),
+            "the pedal woke it"
+        );
+
+        // ⛔ Capture on: it drains every tick.
+        retro.set(consented(5)).unwrap();
+        retro.capture(true).unwrap();
+        assert!(controls.retro.is_open());
+        let capturing = passes_over(&retro, Duration::from_millis(300));
+        assert!(capturing >= 10, "{capturing} passes in 300 ms capturing");
+
+        // ⛔ Capture off, the minutes still held: nothing comes in, so it sleeps.
+        retro.capture(false).unwrap();
+        std::thread::sleep(grace_ran_out());
+        let held = passes_over(&retro, Duration::from_millis(400));
+        assert!(
+            held <= 1,
+            "{held} passes in 400 ms holding with capture off"
+        );
+
+        // ⛔ R6-10: a wipe wakes it, so its own scratch is zeroed now.
+        let since = retro.worker_passes();
+        retro.wipe();
+        assert!(
+            next_pass(&retro, since) < Duration::from_millis(50),
+            "the wipe woke it"
+        );
     }
 
     #[test]

@@ -346,6 +346,25 @@ describe('Wavelyne Grain Layers’ face', () => {
     expect(bytesText(2048)).toBe('2 KiB');
   });
 
+  it('⛔ draws a choice as a dropdown where a language’s word would not fit a segment', async () => {
+    // ▶ The pick read the English choices alone, so Erosion Clock's Free, Sync and Per Note drew a
+    // segmented switch — and its Russian, Синхронизация, crowded the segment it was given. With
+    // the shipped keys it is a dropdown in every language; a list with no translation that fits
+    // in English stays a switch.
+    const keyed = PARAMS.map((param) =>
+      param.id === 'erosion_clock' ? { ...param, choiceKeys: ['free', 'sync', 'perNote'] } : param,
+    );
+    render(<GrainLayersFace track="t1" device="d1" params={keyed} onParam={vi.fn()} />);
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    const clock = screen.getByTestId('grain-param-erosion_clock');
+    expect(clock.getAttribute('role')).not.toBe('radiogroup');
+    expect(clock.getAttribute('aria-haspopup')).toBe('listbox');
+    expect(screen.getByTestId('grain-param-quality').getAttribute('role')).toBe('radiogroup');
+  });
+
   it('⛔ stands still under WebKit: no frame loop, its own ring, and it says so', async () => {
     const frames = vi.spyOn(window, 'requestAnimationFrame');
     await shown();

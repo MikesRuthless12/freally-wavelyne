@@ -37,8 +37,9 @@ The device re-exports the engine as `wavelyne_dsp::devices::wavetable::engine`, 
 
 ⛔ **Never two of the same.** If `wavelyne_dsp` has it, use it from the device side; don't copy
 it into the engine. The engine keeps exactly three small primitives of its own, each because it
-runs per voice inside the engine where no device-level one reaches: the SVF placeholder, the
-half-band decimator (D9), and a SplitMix64 for seeded draws.
+runs per voice inside the engine where no device-level one reaches: the per-voice filter models
+(`filter/`, TASK-668 — their shared pieces once, in `filter/math.rs`), the half-band decimator
+(D9), and a SplitMix64 for seeded draws.
 
 ## The parameter blocks
 
@@ -56,12 +57,12 @@ with it, and every index that reads them is computed.
 | `Sub` | `params/osc.rs` | core | 10 |
 | `Noise` | `params/osc.rs` | core | 12 |
 | `Mixer` | `params/mixer.rs` | core (TASK-667) | 14 |
-| `Filters` | `params/filter.rs` | **TASK-668** | 2 × 7, seeded |
-| `Modulation` | `params/modulation.rs` | **TASK-669** | envelope 1, LFO 1, macros 1–8, seeded |
-| `Sample` | `params/kinds.rs` | **TASK-664** | empty |
-| `Granular` | `params/kinds.rs` | **TASK-665** | empty |
-| `Spectral` | `params/kinds.rs` | **TASK-666** | empty |
-| `Editor` | `params/kinds.rs` | **TASK-663** | empty |
+| `Filters` | `params/filter.rs` | **TASK-668** | 2 × 12: on, type, cutoff, resonance, drive, key track, mix, shape, stereo, clean, morph type, morph |
+| `Modulation` | `params/modulation.rs` | **TASK-669** | 246: 4 envelopes, 10 LFOs, 8 macros, 4 multi-segment envelopes, 4 random, 4 math, 4 trackers, scales and variation |
+| `Sample` | `params/sample.rs` | **TASK-664** | 3 × 18 (also read by Granular) |
+| `Granular` | `params/granular.rs` | **TASK-665** | 3 × 23 |
+| `Spectral` | `params/kinds.rs` | **TASK-666** | 3 × 16, `kinds::spectral` (built) |
+| `Editor` | `params/kinds.rs` | **TASK-663** | empty — the editor runs off the audio thread and has no control |
 | `Sequencing` | `params/sequencing.rs` | **TASK-670** | empty |
 | `Effects` | `params/sequencing.rs` | **TASK-671** | empty |
 | `Tuning` | `params/tuning.rs` | **TASK-672** | empty |
@@ -100,7 +101,11 @@ whole table under it (`params.rs`' test asserts it).
 **The face** reads the same map: `wavelyne_wavetable::params` (blocks, bases, field constants),
 re-exported as `wavelyne_dsp::devices::wavetable::params`. The ids follow the blocks
 (`osc2_warp1_amount`, `filter1_cutoff`, `env1_attack`, `macro3`), so it can also find a control by
-id. Live readings: `devices::wavetable::reading` (slot 0: voices sounding).
+id. Live readings (TASK-674): the engine's `Glance` (`Engine::glance`: the voices sounding and the
+newest voice's positions, envelope levels, LFO values and cutoffs, `None` for what does not run),
+packed three bytes a reading by `devices::wavetable::reading::pack` and read back by `unpack`. What
+the face draws of the controls goes through the engine's own code: `wavelyne_wavetable::face`
+(an envelope's line, an LFO's cycle, a filter's curve).
 
 ## The state blob
 
@@ -113,12 +118,12 @@ file slot (below).
 | tag | type | file | owner |
 |---|---|---|---|
 | `MTRX` | `Matrix` | `modulation/matrix.rs` | core; TASK-669 grows it |
-| `TBLS` | `Tables` | `state/sections/tables.rs` | TASK-663 |
+| `TBLS` | `Tables` | `state/sections/tables.rs` | TASK-663 (built: each oscillator's `Recipe`) |
 | `LFOS` | `Lfos` | `state/sections/lfos.rs` | TASK-669 |
-| `ENVS` | `Envelopes` | `state/sections/envelopes.rs` | TASK-669 |
-| `SMPL` | `SampleZones` | `state/sections/sample.rs` | TASK-664 |
-| `GRAN` | `Granular` | `state/sections/granular.rs` | TASK-665 |
-| `SPEC` | `Spectral` | `state/sections/spectral.rs` | TASK-666 |
+| `ENVS` | `Envelopes` | `state/sections/envelopes.rs` | TASK-669 (TASK-674: the Curve Maps' drawn curves) |
+| `SMPL` | `SampleZones` | `state/sections/sample.rs` | TASK-664 (built: root, slices, edits, library instrument + layout) |
+| `GRAN` | `Granular` | `state/sections/granular.rs` | TASK-665 (built: each X/Y point's second axis) |
+| `SPEC` | `Spectral` | `state/sections/spectral.rs` | TASK-666 (built: masks, the image) |
 | `ARPS` | `Arpeggios` | `state/sections/arpeggios.rs` | TASK-670 |
 | `CLIP` | `Clips` | `state/sections/clips.rs` | TASK-670 |
 | `FXRK` | `Rack` | `state/sections/rack.rs` | TASK-671 |
@@ -164,58 +169,112 @@ allocates nothing; a kind switched under a sounding voice is `start`ed there.
 - ⛔ **D10 (spectral)**: transients frame by frame by a broadband onset function (spectral flux
   with phase deviation) and phase reset at a transient frame; never peaks classed tonal/transient
   into two streams.
+- ⛔ **A kind's own controls reach it through the voice** (added by TASK-664/665; one door
+  for every kind): `params::kinds::blocks_of(kind)` names the per-oscillator blocks a kind
+  reads, and the voice hands their fields for the kind's oscillator — resolved per voice per
+  tick, the matrix included, continuous ones glided across the tick, selectors held — as
+  `OscFrame::controls` (read with `frame.control(at, index, fallback)` / `control_now`).
+  `OscFrame::held` says the key is still down; `OscFrame::tempo_bpm` is the song's tempo.
+  Spectral's block is in `blocks_of` the same way (TASK-666 built its own door, `KindControls`;
+  the integration kept this one, so there is one).
+- **Built (TASK-664/665)**: `wavelyne_dsp::devices::wavetable::kinds` — `SampleKind` and
+  `MultisampleKind` through one player (`kinds::player`), `GranularKind`; installed by the device
+  in `Wavetable::new`, fed by `kinds::Kinds` from the `osc1_sample` … slots and `SMPL`.
+- **Spectral is built** (TASK-666): `wavelyne_dsp::devices::wavetable::spectral`, installed over
+  `osc/spectral.rs`'s placeholder in `Wavetable::new`. Its slots `osc1_spectral` …, its `SPEC`
+  section (the drawn masks and the patch's image), its PNG reader (`spectral::read_png`,
+  `spectral::with_image` for the app) — reusable for TASK-663's image import.
 
-## The filters — `FilterModel` (TASK-668)
+## The filters — `FilterModel` (TASK-668, built)
 
-`src/filter/mod.rs`: a **model** is a `FilterModel` (one file each, `filter/svf.rs` is the seed);
-a **type** in the selector is a model and a mode (`TYPES`, named by `TYPE_NAMES`); `MODELS` lists
-each model's constructor. Add a model: its file, a constructor at the end of `MODELS`, its types
-at the end of `TYPE_NAMES`/`TYPES` (⛔ never between: the selector's index is saved). A model
-needing `wavelyne_dsp` goes in the device and comes in through `Engine::set_filter_model`.
+`src/filter/mod.rs`: a **model** is a `FilterModel` (one file each); a **type** in the selector is
+a model and a mode, one row of `CATALOGUE` (its name, its model and mode, what its Shape does —
+`ShapeRole` — and how it answers its response — `Kind`); `TYPE_NAMES` and `TYPES` are made from
+it; `MODELS` lists each model's constructor. **111 types in 16 models**: the seeded svf, the
+slopes (6–48 dB), the transistor ladder, the diode cascade, the Sallen-Key pair and the
+saturating svf (all four on one zero-delay-feedback solver, `filter/network.rs`), pairs and
+morphs, combs and flangers, phasers and all-passes, vowel and peak banks, shelves and bells,
+sample-and-hold and ring, level-warped low passes, small rooms, a pole-zero section, and the
+frequency shifter. Add a model: its file, a constructor at the end of `MODELS`, its types at the
+end of `CATALOGUE` (⛔ never between: the selector's index is saved). A model needing
+`wavelyne_dsp` goes in the device (`devices/wavetable/filters/`), holds its place here with a
+`Wire` (as `MODEL_SHIFT` does), and comes in through `Engine::set_filter_model`.
 
 - `process(voice, &FilterSettings, left, right)` — one voice's segment in place; coefficients
-  once a segment are fine (a tick is 32 samples).
-- `response_db` is what the face draws and your Verify measures against.
-- `FilterSettings` carries mode, cutoff (key-tracked and modulated), resonance, drive, mix,
-  rate. Add the type-dependent control, the stereo offset, the morph there and in
-  `params/filter.rs` (your block), and fill them in `Voice::tick` (`voice.rs`, the filters loop).
+  once a segment (a tick is 32 samples), never smoothed across calls (the block-size test).
+- `response_db` is what the face draws (`Engine::filter_response_db`) and the tests measure
+  every `Kind::Exact`/`Rings` type against (`filter/tests.rs`, 0.1 dB).
+- `FilterSettings`: mode, cutoff (key-tracked, modulated), resonance, drive, mix, rate, **shape**
+  (−1 ..= 1), **stereo** (semitones: `cutoff_of(channel)`), **clean** (drive without the clip).
+- ⛔ **The morph**: each unit has a second set of every model (`SETS` = 4: unit 1, unit 2,
+  their morphs). The morph type filters a copy of the unit's input and the two cross-fade per
+  sample (`voice.rs`, the filters loop); a model that starts under a sounding voice is reset.
+- `filter/math.rs` holds the shared pieces (prewarp, the TPT stage and one-pole, the
+  saturators, the drive, complex arithmetic for responses) — use them, never a second copy.
 - The routing (series / parallel, each filter's level, pan and sends) is the mixer's, done.
 
 ## Modulation (TASK-669)
 
-`src/modulation/`. Sources by stable id (`sources.rs`: the table of reserved ranges — envelopes
-2–4 are ids 2–4, LFOs 2–10 are 9–17, the multi-segment envelope, random, S&H, chaos at 48–63,
-audio-rate sources at 64–79). **Adding a source**: its id in its range; `is_known`, `per_voice`
-and `bipolar` in `sources.rs`; its controls in `params/modulation.rs` (after `MACRO8`); its
-value in `Voice::source_value` (`voice.rs`), computed in `Voice::tick` once a tick. Drawn shapes,
-curves and paths are data: `LFOS` / `ENVS`.
+`src/modulation/`, built. Sources by stable id (`sources.rs`, its table the map): envelopes 1–4
+(1–4), LFOs 1–10 (8–17) and their second axes (128–137), macros (24–31), the note and the player
+(32–47: velocity, note, wheels, pressure, MPE, note random, alternate, constant, release velocity,
+gate, the voice table's index and two values), the multi-segment envelopes (48–51), random (52–55),
+math (56–59), trackers (60–63), the voice's own signals followed (64–70), the keyboard (71–74).
+`SOURCE_NAMES`/`SOURCE_IDS` are what a source selector offers (append only). **Adding a source**:
+its id in a free id of its family's range; `is_known`, `per_voice` and `bipolar` in `sources.rs`;
+its controls in `params/modulation.rs` (appended; read through `envelope(n, env::…)`,
+`lfo(n, lfo::…)`, `mseg`, `random`, `math`, `tracker`); its value in the voice's bank
+(`modulation/bank.rs`: `Bank::value`, worked out in `Bank::tick` once a tick, and only when
+`uses_of` says something reads it). Drawn shapes, paths, the multi-segment envelopes, the
+trackers' curves and the voice table are data: `LFOS` / `ENVS` → `ModData` →
+`Engine::set_modulation`.
 
 ⛔ **Sample-accurate at block edges** (TASK-669's Verify): a voice re-reads modulation every
-`TICK` (32) of **its own** samples and ramps between readings. Never compute anything from the
-host's block boundaries — `engine/tests.rs`' `modulation_is_the_same_at_every_block_size` and
-`wavelyne_dsp`'s `instruments_hold_their_shape` (one frame a block against 512) hold it to a part
-in a billion.
+`TICK` (32) of **its own** samples and ramps between readings. Every source is advanced per sample
+by the voice (the envelopes), a **pure function of time** (the LFOs — chaotic ones read from loops
+integrated once, `chaos.rs` — the multi-segment envelopes, the random kinds), or kept per voice
+from tick to tick (slews, lags, glides, sample-and-holds). Never compute anything from the host's
+block boundaries — `engine/modulation_tests.rs`' `every_source_is_the_same_at_every_block_size`,
+`engine/tests.rs`' `modulation_is_the_same_at_every_block_size` and `wavelyne_dsp`'s
+`instruments_hold_their_shape` hold it to a part in a billion.
 
 The matrix (`matrix.rs`): 64 slots, source → destination (a modulatable control's index), amount,
-curve, aux, bipolar. Destinations resolve per voice per tick. ⚠ Global controls (voice mode,
-oversampling, output level, bus levels) are `.fixed()`: the matrix moves only per-voice controls.
+curve, aux, bipolar; each slot's `Shaping` beside it (unipolar, rectify, quantize, rise and fall,
+aux curve and invert, bypass, lock) so a `Slot` literal written before it still compiles.
+Destinations resolve per voice per tick; the macros are destinations too (a source reads a macro as
+last tick resolved it). Drag-and-drop's data model is the matrix's pure functions (`assign`,
+`routes_to`, `remove`, `moved`, `with_slot`, `swap_sources`, `baked`, `keep_locked`, `sorted`).
+⚠ Global controls (voice mode, oversampling, output level, bus levels) are `.fixed()`: the matrix
+moves only per-voice controls.
 
 ## The note stage — `NoteStage` (TASK-670)
 
 `src/note_stage.rs`. The engine hands each block's events (`event::TimedEvent`) to the stage and
 plays what it writes (`EventBuffer`, bounded; say when it overflows). The transport (tempo, the
-block's start beat, rolling, the seed) comes with each call, so patterns land on the song's grid.
-Install with `Engine::set_note_stage`; patterns arrive through `ARPS` / `CLIP`. A stage holding
-notes past a block keeps them itself, and lets every one up on `NoteEvent::AllOff`.
+block's start beat, rolling, the seed) and the whole control table come with each call, so
+patterns land on the song's grid. A stage holding notes past a block keeps them itself, and lets
+every one up on `NoteEvent::AllOff`.
+
+✅ **Built (TASK-670):** the engine's own stage is `note_stage::NoteSequencer` — the keyboard
+(`keyboard.rs`: transpose, scale snap, key switch), the clip sequencer (`clips.rs`) and the
+arpeggiator (`arp.rs`) in a row, on one beat clock locked to the transport (`clock.rs`). At its
+defaults it is exactly a wire. Its controls are the `Sequencing` block; its banks arrive through
+`ARPS` / `CLIP` in `Wavetable::load_state` (`note_stage_mut().as_any_mut()` → `NoteSequencer`).
 
 ## Tuning (TASK-672)
 
-`src/tuning.rs`: `Tuning::pitch_of(note)` is the one function from a note to a pitch position
-(equal-tempered semitones, A4 = 69); `Tuning::from_table(&[f64; 128], concert)` makes one from
-each note's frequency — what a Scala scale on a KBM map becomes. Read the files from `TUNE`,
-install with `Engine::set_tuning`. Bends and glides stay equal-tempered on top. The layers (two
-sound layers, split or stacked) are `LAYR` and your block; MPE per-note bend, pressure and timbre
-already reach each voice (`NoteEvent::Bend`/`Pressure`/`Timbre`, sources 37–39).
+`src/tuning.rs`: `Tuning::note_target(note)` is where a struck note's glide aims and
+`Tuning::hz_of(position)` turns a voice's position into hertz — read every pitch through these two
+(`pitch_of` and `hz` stay for the arithmetic). A Scala scale and KBM map (`tuning::scala`, parsed
+safely) become a table with `Tuning::from_scale`, kept against 440 Hz; `Engine::set_tuning` stores
+it and the *Tuning* and *Concert Pitch* controls apply it (equal, at the note, or after
+modulation). `Tuning::steps` is an oscillator's "Scale Steps" pitch mode.
+
+✅ **Built (TASK-672):** `TUNE` (the parsed scale and map), `LAYR` (the layers' names), the
+`Tuning` block (keyboard, tuning, bend smoothing, the two layers and each source's layer), and
+`layers.rs` (a voice's `mask` of sounding sources, set at its note; each source's layer transpose
+and level read once a tick). MPE per-note bend, pressure and timbre reach each voice
+(`NoteEvent::Bend`/`Pressure`/`Timbre`, sources 37–39); the bend is smoothed by *Bend Smoothing*.
 
 ## The effects rack — `EffectChain` (TASK-671)
 
@@ -224,8 +283,23 @@ until installed. Bus 1 returns to the master or into bus 2 (`bus1_route`), bus 2
 the master through its own chain. ⛔ **Never a second set**: host Wavelyne's own devices, built
 through `wavelyne_dsp::registry::build` (the one door), so a hosted device is bit-identical to
 the same device on a track. Their controls and data go in `FXRK`, never in the parameter table.
-⚠ **Latency**: the device declares `Engine::latency()` (the master chain's); a bus chain with
-latency must be aligned against the dry path inside the synth, or it combs.
+⚠ **Latency**: the device declares `Engine::latency()` — the master chain's, plus both buses'
+when either is late: `mixer::Alignment` delays every path so they arrive together (sized by
+`Engine::set_chain`; a chain whose latency moves is installed again, never changed in place).
+
+**Built (TASK-671)**: the data is `state::rack` (`Rack` → three `Chain`s → `Module`s: a kind, on,
+controls by position, a hosted device's own data, modulation `Route`s from the macros, the mod
+wheel or pressure, and a splitter's bands one level deep; `Chain::encode`/`Module::encode` are a
+rack's and a module's own blobs for copy, paste and presets). The device side is
+`wavelyne_dsp::devices::wavetable::rack`: `RackChain` (an `EffectChain`), `units` (which roster
+devices a rack hosts — `hostable`, `controls_of` — and the rack's own four: `rack.split`,
+`rack.convolver`, `rack.shifter`, `rack.filter`), built off the audio thread in `load_state` and
+handed the synth's own `Context`, macros, wheels and note-ons each block. The shared DSP it adds
+is `wavelyne_dsp::convolve` (zero-latency partitioned convolution, impulses made in code) and
+`wavelyne_dsp::freqshift` (one shifter: the rack's unit and TASK-668's shifting filter types).
+⚠ `rack.filter` builds its model through `devices::wavetable::filters::model` — the engine's
+`filter::MODELS`, and the device side's own where it installs one (`Engine::set_filter_model`): a
+new device-side model is added there too.
 
 ## Tables (TASK-663, TASK-673)
 
@@ -238,9 +312,18 @@ aliasing at 48 kHz across the keyboard (`a_saw_keeps_its_aliases_under_minus_nin
 - **Factory tables** (`table/factory.rs`): written in code; TASK-673 appends to `NAMES` (the
   selector's "From File" is index 0, so the list grows at its end for ever) and adds its
   recipes. The device builds them once per process (`devices::wavetable::tables::factory`).
-- **The editor** (TASK-663): a drawn, formula-filled or imported table is a file in the
-  project (exported, then loaded through the oscillator's slot), never samples in the blob; its
-  recipe (formula text, harmonic edits) can go in `TBLS`.
+- **The editor** (TASK-663, built): `table::edit` — the table being edited (`edit::Frames`,
+  32-bit floats, keyframes marked) and every operation as a pure function: `draw` (points and
+  curves, grid tools, nudge, mirror), `formula` (⛔ a bounded math expression, never a script),
+  `spectrum` (each harmonic's magnitude and phase), `morph` (five ways between keyframes),
+  `process` (one frame or the table), `import` (pitch-detected cycles, resynthesis, a spectral
+  split, any frame size resampled, a single cycle), `image`, and `wav` (the export, and a
+  file's frame-size marker). The device's `tables::editor::TableEditor` runs them as
+  serialisable `Command`s for the face, with undo; `tables::import` brings decoded audio in
+  with `wavelyne-studio`'s YIN. A finished table is a file in the project (`export_wav`, then
+  loaded through the oscillator's slot — built by the same path, so it plays to the bit as
+  edited), never samples in the blob; its recipe (formula, drawing, keyframes, morph) is `TBLS`
+  (`state::Recipe`), for the editor to open it again.
 
 ## What every builder keeps green
 
@@ -255,19 +338,29 @@ extend it over your own path); `the_wavetable_within_its_budget` (in the ALONE l
   builds for baseline x86-64, where each is a call into the C runtime: taking them out of the read
   path halved the oscillators' cost. Write `a * b + c`; `warp::floor` / `warp::fraction` truncate.
 - Read a table through `Wavetable::view` once a segment (`View::read` per sample), not
-  `Wavetable::read` per sample.
-- The bench (`the_wavetable_within_its_budget`, TASK-675's shape: 8 voices × 3 × 16 copies, both
-  filters) measured 38 % of a 128-frame block on the owner's shared E-cores; it states half the
-  block as its line for now. TASK-675 brings the whole synth to the PRD's line — the four-point
-  read across copies (four at once) is where that speed is.
+  `Wavetable::read` per sample; many copies of one oscillator, four at once (`table::read4`, as
+  the wavetable kind's plain path does). ⛔ The read is single precision (`table::lagrange4`) on
+  the table's own `f32` samples, and its whole part comes from rounding against 1.5·2⁵² and the
+  level's power-of-two mask (`table::split`) — no float-to-integer cast, which on baseline x86-64
+  is a saturating dozen instructions (TASK-675: 14 → 6 ns a copy on a P-core).
+- The bench (`the_wavetable_within_its_budget`) holds TASK-675's shape **with the rack** (8 voices ×
+  3 × 16 copies, both filters, the factory library's master rack) under half a 128-frame block,
+  no block over it: 26–30 % on a P-core, 53 % on a loaded E-core (TASK-675, 2026-11-15; 41–44 %
+  and 63 % before). ⚠ The devices' quarter is not met yet: the rack's own devices take 11–13 %
+  (P-core) at their defaults, and the reads the rest; see the bench's note for what is next.
 
 ## Left open by the core (for the builders and the face)
 
 - **Offline renders at the highest quality** (Serum's render override): `Context` does not say a
   block is offline; wire it when the host carries that.
-- **Pitch modes**: Semitones and Harmonics are built; Ratio and Scale Step append to
-  `PITCH_MODES` (Scale Step needs TASK-672's scale).
+- **Pitch modes**: Semitones, Harmonics and Scale Steps (TASK-672) are built; Ratio appends to
+  `PITCH_MODES`.
 - **Sync's smoothness** is two warps (Hard Sync, Soft Sync), not a continuous control.
-- **Curve Map** is a fixed S-curve until TASK-663/669 give it a drawn curve (`TBLS` or `LFOS`).
+- **Curve Map**: built (TASK-674). Each oscillator's two warp slots may hold a drawn curve (`ENVS`
+  tags 9–14, `Envelopes::warp_curves`), turned off the audio thread into a fixed 257-point table
+  (`warp::CurveTable`, in `ModData`) and handed to every kind through `OscFrame::curves`; the
+  amplitude stage reads it through `warp::amplitude_drawn`. Nothing drawn is the fixed S-curve,
+  bit for bit. The face draws it over the engine's own transfer (`face::warp_curve_line`).
 - **The noise** plays six colours made in code; a wavetable frame sent to it is TASK-663's.
-- **Per-voice variation** (random pan, detune, cutoff, envelope times per voice) is TASK-669's.
+- **Per-voice variation** (random pan, detune, cutoff, envelope times per voice): built by
+  TASK-669 (`voice_*_variation`, each voice's seeded draws in its bank).

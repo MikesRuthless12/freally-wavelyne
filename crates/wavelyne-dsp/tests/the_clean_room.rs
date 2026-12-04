@@ -24,6 +24,7 @@ use wavelyne_amp as _;
 use wavelyne_drumsynth as _;
 use wavelyne_studio as _;
 use wavelyne_wavetable as _;
+use png as _;
 use serde as _;
 use synth as _;
 use thiserror as _;
@@ -173,6 +174,23 @@ fn nobody_elses_name_is_on_the_roster_or_in_a_factory_library() {
                     format!("{}.{} choice", spec.type_id, param.id),
                     choice,
                 );
+            }
+        }
+    }
+    // ⛔ Wavelyne Wavetable's racks' own units (TASK-671): their names, labels and choices, and
+    // the impulses made in code.
+    for (id, name, params) in wavelyne_dsp::devices::wavetable::rack::units::UNITS {
+        let mut check = |scope: Scope, what: String, text: &str| {
+            looked += 1;
+            for mark in hits(&marks, scope, text) {
+                found.push(format!("{what}: \"{mark}\" in {text:?}"));
+            }
+        };
+        check(Scope::Name, format!("{id} name"), name);
+        for param in *params {
+            check(Scope::Label, format!("{id}.{} label", param.id), param.name);
+            for choice in param.choices {
+                check(Scope::Label, format!("{id}.{} choice", param.id), choice);
             }
         }
     }

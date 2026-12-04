@@ -33,7 +33,7 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { HardToggle } from '../hardware/HardButton';
+import { LampToggle } from '../hardware/LampToggle';
 
 export interface DeviceShellProps {
   /** What it is called. */
@@ -112,10 +112,11 @@ export function DeviceShell({
             bypass is not a remove: the device stays loaded and its delay stays
             compensated, so nothing else on the track moves (§ F-34).
 
-            ⛔⛔ **The dot is the toggle key's LED now** (owner, 2026-10-06:
-            Freally Flipcopy's on/off toggles all across the app) — the same
-            key the card and the group bar draw, with no legend of its own. */}
-        <HardToggle
+            ⛔⛔ **The dot is the light itself now** (the owner, 2026-11-17: *"you
+            should just have to click the light to turn on and off the plugin …
+            just like Ableton's"*) — the set's lamp the card and the group bar
+            draw, with no legend of its own. */}
+        <LampToggle
           on={enabled}
           label={enabled ? t('devices.switchOff') : t('devices.switchOn')}
           data-testid="device-power"

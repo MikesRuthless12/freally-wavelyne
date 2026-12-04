@@ -30,6 +30,11 @@ use std::f64::consts::TAU;
 use wavelyne_studio::lowend::{flush, PitchTracker, Svf, PITCH_HIGH_HZ, PITCH_LOW_HZ};
 
 use super::wrapped;
+// `seconds` as a one-pole's coefficient at `rate` (0 for an instant), the crate's one. ⚠ Only
+// the coefficient: not `crate::filter::OnePole`, because the level follows by two poles in turn
+// (Attack rising, Decay falling) and Align's detector flushes at the low-end core's floor, not
+// the filter's.
+use crate::filter::time_coefficient as pole;
 
 /// YIN's confidence under which a reading is not a pitch.
 const CONFIDENT: f32 = 0.5;
@@ -85,17 +90,6 @@ pub(crate) struct Follow {
     align_pole: f64,
     z_pole: f64,
     until_control: usize,
-}
-
-/// `seconds` as a one-pole's coefficient at `rate` (0 for an instant). ⚠ Only the coefficient:
-/// not `crate::filter::OnePole`, because the level follows by two poles in turn (Attack rising,
-/// Decay falling) and Align's detector flushes at the low-end core's floor, not the filter's.
-fn pole(seconds: f64, rate: f64) -> f64 {
-    if seconds <= 0.0 {
-        0.0
-    } else {
-        (-1.0 / (seconds * rate)).exp()
-    }
 }
 
 impl Follow {

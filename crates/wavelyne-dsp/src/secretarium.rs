@@ -755,6 +755,22 @@ pub fn render_phrase(
     tail_secs: f32,
     sample_rate: f64,
 ) -> Option<Vec<f32>> {
+    render_phrase_take(type_id, notes, tail_secs, sample_rate, 0)
+}
+
+/// ⛔⛔ **[`render_phrase`], as another take** — TASK-664's round robins: the same
+/// preset and notes with its voices seeded `take` steps from the preset's own
+/// seed, so each take is the instrument played again rather than another
+/// instrument. ⚠ Take 0 is [`render_phrase`] itself, byte for byte (the
+/// library's own `render` is `render_patch` at the preset's seed).
+#[must_use]
+pub fn render_phrase_take(
+    type_id: &str,
+    notes: &[NoteEvent],
+    tail_secs: f32,
+    sample_rate: f64,
+    take: u64,
+) -> Option<Vec<f32>> {
     let preset = find(type_id)?.preset;
     let rate = engine_rate(sample_rate)?;
     if notes.is_empty() {
@@ -772,12 +788,18 @@ pub fn render_phrase(
         }
         None => held.insert(freally_library::audition::NoteRenderer::new(rate)),
     };
-    let rendered = renderer.render(
-        freally_library::audition::Toner::Preset(preset),
-        notes,
-        &[],
-        tail_secs,
-    );
+    let rendered = if take == 0 {
+        renderer.render(
+            freally_library::audition::Toner::Preset(preset),
+            notes,
+            &[],
+            tail_secs,
+        )
+    } else {
+        let seed = freally_library::audition::preset_seed(preset)
+            ^ take.wrapping_mul(0x9E37_79B9_7F4A_7C15).rotate_left(17);
+        renderer.render_patch(&preset.build(), seed, notes, &[], tail_secs)
+    };
     drop(held);
     let mut samples = Vec::with_capacity(rendered.left.len() * 2);
     for (left, right) in rendered.left.iter().zip(&rendered.right) {

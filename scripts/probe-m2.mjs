@@ -118,7 +118,8 @@ async function setTheme(win, theme) {
     theme,
     { timeout: 5000 },
   );
-  await win.keyboard.press('Escape');
+  // ⛔ OK, never Escape (2026-11-17): Escape is a Cancel now, and puts the theme back.
+  await win.getByTestId('settings-ok').click({ timeout: 5000 });
   await win.getByTestId('settings').waitFor({ state: 'detached', timeout: 5000 });
 }
 

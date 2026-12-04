@@ -84,11 +84,15 @@ pub const TARGET: usize = 200;
 
 /// ⛔ **The longest line that will be looked at**, in bytes.
 ///
-/// ▶ **Checked before anything is allocated.** 4 096 is twenty times § F-18's
-/// 200-character target and still small enough that a hostile paste cannot
-/// spend memory; a line longer than this is not a recipe that any device in this
-/// roster could have produced.
-pub const MAX_RECIPE: usize = 4_096;
+/// ▶ **Checked before anything is allocated.** Still small enough that a hostile
+/// paste cannot spend memory; a line longer than this is not a recipe that any
+/// device in this roster could have produced.
+///
+/// ⚠ **16 384 since TASK-621** (was 4 096, twenty times § F-18's 200-character
+/// target): `Wavelyne EQ`'s 498 controls, every one moved from its default, write
+/// a sparse line of about 4 900 characters — the roster's longest. Four times the
+/// old bound leaves room for that and for the next device of its size.
+pub const MAX_RECIPE: usize = 16_384;
 
 /// ⛔ **What went wrong with a line somebody pasted**, in words they can act on.
 // ⚠ Not `Eq`: `OutOfRange` carries the `f64` that arrived, and comparing two
@@ -335,7 +339,17 @@ pub fn from_recipe(text: &str) -> Result<Recipe, RecipeError> {
     // a hole — but *"check the count before you fill anything"* is the rule this
     // codebase keeps, and a rule carrying an exception is one somebody copies
     // without the exception.
-    if fields != spec.params.len() {
+    //
+    // ⛔⛔ **A SHORTER line is an older one, and it loads** — the owner's answer of
+    // 2026-11-14 (TASK-620's second table: *"an old project's values … rewritten
+    // on load so it sounds as it did"*). A device only ever APPENDS controls (its
+    // list is positional in every saved project), so a line written before it
+    // grew carries the controls it had, in their places, and every control
+    // appended since is its default — exactly what a project saved then opens
+    // with. ⚠ A LONGER line is still refused: no build ever wrote one, so it is a
+    // damaged line or another device's, and guessing which controls to drop is
+    // the guess this module never makes.
+    if fields > spec.params.len() {
         return Err(RecipeError::WrongCount {
             device: spec.name,
             got: fields,
@@ -343,11 +357,11 @@ pub fn from_recipe(text: &str) -> Result<Recipe, RecipeError> {
         });
     }
 
-    let mut values = Vec::with_capacity(spec.params.len());
+    let mut values = spec.defaults();
     for (at, field) in payload.split(',').take(fields).enumerate() {
-        values.push(number(at, field)?);
+        values[at] = number(at, field)?;
     }
-    for (param, value) in spec.params.iter().zip(&values) {
+    for (param, value) in spec.params.iter().zip(&values).take(fields) {
         in_range(param, *value)?;
     }
     Ok(Recipe {
@@ -656,13 +670,62 @@ mod tests {
     }
 
     #[test]
-    fn a_recipe_with_the_wrong_number_of_settings_says_both_numbers() {
-        let line = format!("wavelyne:1:channel_strip:{}", encode(b"1,2,3"));
+    fn a_recipe_with_too_many_settings_says_both_numbers() {
+        // ⚠ A LONGER dense line than the device has: no build ever wrote one.
+        let spec = registry::find("channel_strip").expect("in the roster");
+        let count = spec.params.len() + 1;
+        let payload: Vec<String> = spec
+            .params
+            .iter()
+            .map(|param| format!("{}", param.default))
+            .chain(std::iter::once("0".to_owned()))
+            .collect();
+        let line = format!(
+            "wavelyne:1:channel_strip:{}",
+            encode(payload.join(",").as_bytes())
+        );
         let error = from_recipe(&line).expect_err("refused");
         assert!(
-            matches!(error, RecipeError::WrongCount { got: 3, .. }),
+            matches!(error, RecipeError::WrongCount { got, want, .. }
+                if got == count && want == count - 1),
             "{error:?}"
         );
+    }
+
+    #[test]
+    fn an_older_shorter_line_loads_with_the_appended_controls_at_their_defaults() {
+        // ⛔ The owner's answer of 2026-11-14 (TASK-620's second table). `Wavelyne
+        // Compressor` had twelve controls when a v0.17.0 producer copied its line; it has
+        // appended thirty-one since. The twelve read back where they were, every one after
+        // them at its default — what a project saved then opens with.
+        let spec = registry::find("compressor").expect("in the roster");
+        assert!(spec.params.len() > 12);
+        let old = [
+            -24.0, 6.0, 3.0, 220.0, 9.0, 2.0, 1.0, 0.0, 80.0, 1.5, 70.0, 4.5,
+        ];
+        let payload: Vec<String> = old.iter().map(|value| format!("{value}")).collect();
+        // ⚠ By its old id, as that build wrote it.
+        let line = format!("wavelyne:1:vise:{}", encode(payload.join(",").as_bytes()));
+        let recipe = from_recipe(&line).expect("an older line loads");
+        assert_eq!(recipe.type_id, "compressor");
+        assert_eq!(recipe.values.len(), spec.params.len());
+        assert_eq!(recipe.values[..12], old);
+        for (index, param) in spec.params.iter().enumerate().skip(12) {
+            assert_eq!(
+                recipe.values[index].to_bits(),
+                param.default.to_bits(),
+                "{} is not its default",
+                param.id
+            );
+        }
+        // ⚠ The settings it does carry are still checked, and refused out of range.
+        let mut wild = payload;
+        wild[0] = "90".to_owned();
+        let line = format!("wavelyne:1:vise:{}", encode(wild.join(",").as_bytes()));
+        assert!(matches!(
+            from_recipe(&line),
+            Err(RecipeError::OutOfRange { .. })
+        ));
     }
 
     #[test]

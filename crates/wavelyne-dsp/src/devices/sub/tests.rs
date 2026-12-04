@@ -264,6 +264,7 @@ fn smooth_at_nothing_keeps_a_kicks_transient() {
 /// ⛔ **TASK-606's Verify: the tiers' CPU, measured** (written down here; the budget is
 /// TASK-613's `wave_four_within_its_budget.rs`).
 #[test]
+#[ignore = "a clock-reading test, run alone after the lanes by scripts/cargo-test-parallel.mjs (ALONE_TESTS)"]
 fn each_quality_is_measured() {
     let source = sine(100.0, 0.4, 0.0, frames(2.0));
     let mut costs = Vec::new();

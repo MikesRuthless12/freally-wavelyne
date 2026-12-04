@@ -138,6 +138,24 @@ describe('the channel strip fits its own controls', () => {
     ).toBeGreaterThanOrEqual(floor);
   });
 
+  it('⛔ the simple view’s strip is narrower, and still holds its three keys in one row', () => {
+    // ⛔ TASK-866 (the owner, 2026-11-14: *"just faders and regular meters"*). The simple
+    // view draws solo, mute and arm, three keys, on a narrower strip: narrower than the
+    // full one, and never so narrow that a key is pushed onto a second row or out of it.
+    const simple = resolve(rule(".wavelyne-mixer[data-view='simple'] .wavelyne-strip", 'width'));
+    const full = resolve(rule('.wavelyne-strip', 'width'));
+    expect(simple, 'the simple strip is not narrower than the full one').toBeLessThan(full);
+
+    const [, horizontal] = rule('.wavelyne-strip', 'padding').split(/\s+/);
+    const content = simple - resolve(horizontal ?? '0px') * 2 - 2;
+    const gap = resolve(rule('.wavelyne-strip-buttons', 'gap'));
+    const keys = 3;
+    expect(
+      keys * key() + (keys - 1) * gap,
+      `solo, mute and arm need more than the ${content}px a ${simple}px strip has`,
+    ).toBeLessThanOrEqual(content);
+  });
+
   it('wraps the button row, because the buttons do not fit on one line', () => {
     // ⛔ **The actual bug.** Four buttons at the floor need 108px and the strip
     // has 62px. Without `flex-wrap`, a flex row does not shrink past its items'
@@ -202,5 +220,14 @@ describe('the channel strip fits its own controls', () => {
       `channel strip: ${buttons} buttons, ${perRow} per row, ${rows} row(s), ` +
         `${widest}px of ${content}px used`,
     );
+  });
+
+  it('⛔ sits the compressor’s Source picker as the strip’s other pickers sit: in the middle, at its own width (TASK-867)', () => {
+    // ⚠ The strip centres what it holds, which is how Heat's character and the
+    // input picker sit. The compressor's block stretches what it holds, so a
+    // picker in it was as wide as the strip while the two beside it were not
+    // (seen in the release window, build 9).
+    expect(rule('.wavelyne-strip', 'align-items')).toBe('center');
+    expect(rule('.wavelyne-strip-comp > .wavelyne-strip-input', 'align-self')).toBe('center');
   });
 });

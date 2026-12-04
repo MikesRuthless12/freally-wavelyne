@@ -881,7 +881,9 @@ fn render_notes(
 /// (`graph::rack_keyed`): controls, data, files, then settled. ▶ It was the
 /// controls alone — a drum machine's shaped pads and an `Wavelyne Modelled Synth`'s drawn
 /// envelopes never reached the render, nor a sampler's file.
-fn built(
+///
+/// ⚠ `pub(crate)`: an instrument's picture (`noteview`) is the same device, built the same way.
+pub(crate) fn built(
     held: Option<&wavelyne_project::track::Device>,
     type_id: &str,
     sample_rate: f64,
@@ -896,6 +898,11 @@ fn built(
         .map(|held| held.params.iter().copied().enumerate().collect())
         .unwrap_or_default();
     let mut device = wavelyne_dsp::registry::build_with(type_id, &params, sample_rate, 512)?;
+    // ⛔ M12's TASK-629: who it is, as the rack hands it — so a strip seeded
+    // per instance renders as the same channel the session played.
+    if let Some(held) = held {
+        device.set_identity(held.id.to_bytes());
+    }
     // ⚠ A block the device cannot read is refused by it, which keeps its
     // starting shapes — as the rack does.
     if let Some(state) = held

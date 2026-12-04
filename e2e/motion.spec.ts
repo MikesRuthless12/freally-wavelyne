@@ -11,10 +11,10 @@ import { closeSettings, openApp, openSettings, storedPreferences } from './suppo
  *   'Reduce' button … it actually straightens the titlebar label so that it is
  *   flat, instead of kind of tilted"*; TASK-F01): with reduced motion — the
  *   producer's or the system's — the wordmark stops square to the viewer.
- * - ▶ **Quick turns it quicker** (owner, 2026-10-06: *"ensure that when you
- *   press the 'Quick' button that it actually goes quicker instead of the same
- *   pace as normal does for the rotations"*; TASK-F02): half the turn's 7 s.
- * - ⛔ Reduced motion wins over both speeds.
+ * - ⛔⛔ **And since 2026-11-22 it never turns** (TASK-679O, the fleet's rule:
+ *   nothing moves while idle; *"The family's turning wordmark stands still,
+ *   facing front"*): held flat and square at every setting. *Quick* (TASK-F02)
+ *   no longer reaches it; it speeds the stage's camera and the sheets' turn.
  */
 
 const SPIN = '.wavelyne-wordmark__spin';
@@ -23,7 +23,7 @@ const SPIN = '.wavelyne-wordmark__spin';
 const storedMotion = async (page: Page) =>
   (await storedPreferences<{ motion?: { speed?: string; reduce?: string } }>(page))?.motion;
 
-/** The wordmark's turn: its animation and its duration. */
+/** The wordmark's animation, if any: its name and its duration. */
 const turn = (page: Page) =>
   page.locator(SPIN).evaluate((el) => {
     const style = getComputedStyle(el);
@@ -61,15 +61,15 @@ async function expectTitleHeld(page: Page): Promise<void> {
   expect(await spin.evaluate((el) => getComputedStyle(el).transform)).toBe(first);
 }
 
-test.describe('the turning title and the motion settings', () => {
-  test('turns by default, in the family’s 7 s', async ({ page }) => {
+test.describe('the title and the motion settings', () => {
+  test('stands still by default, flat and square to the viewer', async ({ page }) => {
     await openApp(page);
-    expect(await turn(page)).toEqual({ duration: '7s', name: 'wavelyne-wordmark-turn' });
+    await expectTitleHeld(page);
     await expect(page.locator('html')).not.toHaveAttribute('data-motion', /.*/);
     await expect(page.locator('html')).not.toHaveAttribute('data-speed', /.*/);
   });
 
-  test('Reduce stops it flat, square to the viewer — not tilted', async ({ page }) => {
+  test('Reduce keeps it flat, square to the viewer — not tilted', async ({ page }) => {
     await openApp(page);
     await chooseMotion(page, 'settings-reduce', 'reduce');
     await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduce');
@@ -80,34 +80,19 @@ test.describe('the turning title and the motion settings', () => {
     await expect.poll(async () => (await storedMotion(page))?.reduce ?? null).toBe('reduce');
   });
 
-  test('the system’s reduced motion lays it flat as well', async ({ page }) => {
+  test('the system’s reduced motion keeps it flat as well', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await openApp(page);
     await expectTitleHeld(page);
   });
 
-  test('Quick turns it in half the time; Normal keeps the family’s 7 s', async ({ page }) => {
+  test('Quick leaves it still', async ({ page }) => {
     await openApp(page);
-    expect((await turn(page)).duration).toBe('7s');
     await chooseMotion(page, 'settings-speed', 'quick');
     await expect(page.locator('html')).toHaveAttribute('data-speed', 'quick');
-    expect((await turn(page)).duration).toBe('3.5s');
+    await expectTitleHeld(page);
     await chooseMotion(page, 'settings-speed', 'normal');
     await expect(page.locator('html')).not.toHaveAttribute('data-speed', /.*/);
-    expect((await turn(page)).duration).toBe('7s');
-  });
-
-  test('reduced motion wins over Quick — the producer’s and the system’s', async ({ page }) => {
-    await openApp(page);
-    await chooseMotion(page, 'settings-speed', 'quick');
-    await chooseMotion(page, 'settings-reduce', 'reduce');
-    await expectTitleHeld(page);
-
-    await chooseMotion(page, 'settings-reduce', 'followSystem');
-    await expect(page.locator('html')).not.toHaveAttribute('data-motion', /.*/);
-    expect((await turn(page)).duration).toBe('3.5s');
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await expectTitleHeld(page);
   });
 
   test('a saved choice is worn from the first frame after a relaunch', async ({ page }) => {
@@ -117,6 +102,5 @@ test.describe('the turning title and the motion settings', () => {
     await page.reload();
     await expect(page.getByTestId('app-frame')).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('data-speed', 'quick');
-    expect((await turn(page)).duration).toBe('3.5s');
   });
 });

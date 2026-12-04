@@ -384,7 +384,6 @@
   "features.e81deb2b9e8b": "Szesnaście padów z czterema wbudowanymi zestawami, każde uderzenie wybierane według siły gry, do czterech warstw na pad, wyciszanie, odwracanie i normalizacja. Siatka perkusyjna to sekwencer krokowy ze swingiem i dynamiką, Mapa perkusji gra na twoim zestawie perkusję napisaną dla innego, a twój własny kontroler padów może nauczyć się padów. Nowość w v0.9.0.",
   "features.ea63c07ebd35": "Klawiatura MIDI gra na uzbrojonej ścieżce z transpozycją, zakresem pitch bend, krzywą dynamiki i akordami w skali projektu. Kółko wysokości, kółko modulacji i nacisk docierają do instrumentów z biblioteki i twoich wtyczek. Nowość w v0.9.0.",
   "features.ef0a07e0d7a5": "Jeden skrót renderuje do opublikowania obraz sesji 1200×630. Poklatkowy zapis sesji odtwarza całą sesję z jej dziennika edycji jako animowany obraz z rozdziałami — nawet sesję, której nikt nie pomyślał nagrać.",
-  "features.f0774f2a34b1": "wymuszone bramką kompilacji",
   "features.f28162be8d9f": "własność ścieżki, na prośbę",
   "features.f4d5f7765113": "Kumite",
   "features.f997324cb19b": "Każda funkcja, dla każdego. Bez płatnego planu, bez wersji próbnej, która wygasa, bez klucza licencyjnego, bez konta i bez zakupów w aplikacji.",
@@ -797,5 +796,13 @@
   "ladder.rung.v0.21.0": "Wavelyne Analog oraz podniesione: warstwowy syntezator, sampler, perkusja i odtwarzacz.",
   "ladder.rung.v0.22.0": "Wavelyne Retake — edytor nut i wokalista z Freally Retake, wbudowane.",
   "ladder.rung.v0.23.0": "Wavelyne Master, zestaw narzędzi naprawczych i edytor spektralny oraz modele trenowane tutaj.",
-  "ladder.rung.v0.24.0": "Każde wbudowane urządzenie i każdy preset fabryczny na poziomie flagowym."
+  "ladder.rung.v0.24.0": "Każde wbudowane urządzenie i każdy preset fabryczny na poziomie flagowym.",
+  "docs.aeadaa3d9693": "Grupuj zaznaczone urządzenia lub rozgrupuj grupę zaznaczonego urządzenia, gdy fokus jest w stojaku urządzeń",
+  "features.170557f4cd55": "Rozdziela miks na stemy",
+  "features.3c421eab5f31": "własny model, trenowany tutaj na własnym materiale, offline",
+  "features.792623720cc2": "tylko w edycji Suite",
+  "features.2f5121eceda5": "zapowiedziane na zimę 2026",
+  "features.df976a7fe00c": "od wersji 2026.11",
+  "features.61b56f9cf521": "tylko własne rozdzielanie stemów, zrobione tutaj z własnego materiału",
+  "features.addbfcfc22e6": "Wiersz o rozdzielaniu stemów dodano 1 grudnia 2026 roku, na podstawie ogłoszeń każdego producenta z tego dnia."
 }

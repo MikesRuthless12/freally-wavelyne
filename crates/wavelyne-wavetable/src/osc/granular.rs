@@ -1,9 +1,9 @@
-//! ⛔ **Granular mode** — a stub that makes silence, for TASK-665's builder to replace.
+//! ⛔ **Granular mode's placeholder** — silence, for an engine no device has installed into.
 //!
-//! ⚠ Seeded: draw every grain's scatter from the voice's [`super::Start::seed`], never from a
-//! clock or a shared generator, so a seed re-renders identically (TASK-665's Verify).
-//! `wavelyne_dsp::granular` is the shared grain engine to reuse — which puts the real kind in
-//! `wavelyne_dsp::devices::wavetable::kinds`, installed with `Engine::set_kind`. See `SEAMS.md`.
+//! ▶ The real kind (TASK-665) reads its grains through Wavelyne Grain Layers' levels and
+//! windows in `wavelyne_dsp`, so it is
+//! `wavelyne_dsp::devices::wavetable::kinds::granular::GranularKind`, installed with
+//! `Engine::set_kind`; every scatter is drawn from the voice's [`super::Start::seed`].
 
 use super::{OscFrame, OscKind, Start};
 

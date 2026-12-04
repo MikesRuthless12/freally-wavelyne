@@ -34,7 +34,8 @@ export interface StripFxKnob {
     | 'ratio'
     | 'attack'
     | 'release'
-    | 'makeup';
+    | 'makeup'
+    | 'tame';
   readonly min: number;
   readonly max: number;
   readonly step: number;
@@ -112,6 +113,63 @@ export const COMPRESSOR_FX: readonly StripFxKnob[] = [
     format: decibels,
   },
 ];
+
+/**
+ * ⛔⛔ **What the strip's Heat is made of** (TASK-864, the owner's *"tape, tube,
+ * soft, clip for built-in"*, 2026-11-14), in the engine's order
+ * (`wavelyne_dsp::strip::Character`): the strip's own drive, `Wavelyne Tape`'s
+ * machine, `Wavelyne Tube Saturator`'s stage, the shared shaper's soft knee and
+ * `Wavelyne Clipper`'s curve. The strip keeps the choice as its place in this
+ * list (`heatCharacter`), saved and undone like every knob.
+ */
+export const HEAT_CHARACTERS = ['heat', 'tape', 'tube', 'soft', 'clip'] as const;
+
+/**
+ * ⛔ **The place in a list of `count` a strip's value names** — the engine's
+ * rule for every choice the strip keeps as a number: rounded, and held to the
+ * list, so a value from a file or a lane always names one that is there.
+ */
+const choiceAt = (value: number | undefined, count: number): number => {
+  const index = Math.round(value ?? 0);
+  if (!Number.isFinite(index)) return 0;
+  return Math.min(Math.max(index, 0), count - 1);
+};
+
+/** ⛔ The place in {@link HEAT_CHARACTERS} a strip's value names. */
+export const heatCharacterAt = (value: number | undefined): number =>
+  choiceAt(value, HEAT_CHARACTERS.length);
+
+/**
+ * ⛔⛔ **What the strip compressor is compressing** (TASK-867, the owner's *"comp
+ * has general, vocal, guitar, bass, synthesizer, drums"*, 2026-11-14), in the
+ * engine's order (`wavelyne_dsp::strip::Source`). General is the strip
+ * compressor as it always was; each of the others is one of `Wavelyne
+ * Compressor`'s styles: how the level is heard, how the attack and the release
+ * follow their knobs, the knee, how much of the ratio, and where the detector
+ * is high-passed. The strip keeps the choice as its place in this list
+ * (`compressorSource`), saved and undone like every knob.
+ */
+export const COMPRESSOR_SOURCES = ['general', 'vocal', 'guitar', 'bass', 'synth', 'drums'] as const;
+
+/** ⛔ The place in {@link COMPRESSOR_SOURCES} a strip's value names. */
+export const compressorSourceAt = (value: number | undefined): number =>
+  choiceAt(value, COMPRESSOR_SOURCES.length);
+
+/**
+ * ⛔⛔ **Tame** (TASK-867, the owner's *"tame - resonator for harsh
+ * frequencies"*): how much of a ringing resonance `Wavelyne Resonance`'s own
+ * engine takes off, last on the strip. Zero is off, and where it rests. ⚠ Not
+ * one of the compressor's: it works whether the compressor is on or not.
+ */
+export const TAME_FX: StripFxKnob = {
+  field: 'tame',
+  label: 'tame',
+  min: 0,
+  max: 1,
+  step: 0.01,
+  rest: 0,
+  format: percent,
+};
 
 /** ⛔ Whether a compressor switch value reads on — the engine's rule: a half or more. */
 export const compressorIsOn = (value: number | undefined): boolean => (value ?? 0) >= 0.5;

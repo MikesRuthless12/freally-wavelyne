@@ -1129,6 +1129,11 @@ pub(crate) struct Harmony {
     mix: Smoothed,
     /// The rate it was prepared at.
     sample_rate: f64,
+    /// ⛔ **The cepstrum's transform, planned** ([`crate::fft::Plan`]): its twiddles and bit
+    /// reversal tabled once, here, off the audio thread, and read by every voice — the
+    /// liftering runs two transforms a voice a hop, which [`crate::fft::transform`] would work
+    /// a `sin` and a `cos` out for at every stage and offset of each.
+    cepstrum_plan: crate::fft::Plan,
 }
 
 impl Harmony {
@@ -1143,6 +1148,7 @@ impl Harmony {
             dry: core::array::from_fn(|_| DryPath::delayed(HARMONY_FRAME)),
             mix: Smoothed::glide(1.0),
             sample_rate: 48_000.0,
+            cepstrum_plan: crate::fft::Plan::new(HARMONY_FRAME),
         }
     }
 
@@ -1249,19 +1255,32 @@ impl Harmony {
     /// ▶ § 2's *"40-band cepstral envelope"*. The cepstrum is the transform of
     /// the log spectrum; its low quefrencies are the slow shape — the formants
     /// — and its high ones are the harmonic comb. Keeping the first
-    /// [`PLY_CEPSTRUM`] and transforming back leaves the shape without the comb.
-    fn envelope_of(magnitude: &[f64], cepstrum: &mut [Complex], envelope: &mut [f64]) {
-        // ⚠ The log spectrum, mirrored, so the cepstrum is real.
-        for (bin, slot) in cepstrum.iter_mut().enumerate() {
-            let from = if bin < HARMONY_BINS {
-                bin
-            } else {
-                HARMONY_FRAME - bin
-            };
-            let value = magnitude.get(from).copied().unwrap_or(0.0).max(1e-12);
+    /// [`HARMONY_CEPSTRUM`] and transforming back leaves the shape without the comb.
+    ///
+    /// ⚠ Both transforms through `plan` ([`Harmony::cepstrum_plan`], made with the device): the
+    /// audio thread works out no twiddle. Agrees with [`crate::fft::transform`] to rounding
+    /// (`the_planned_cepstrum_is_the_worked_out_one`).
+    fn envelope_of(
+        plan: &crate::fft::Plan,
+        magnitude: &[f64],
+        cepstrum: &mut [Complex],
+        envelope: &mut [f64],
+    ) {
+        // ⚠ The log spectrum, mirrored, so the cepstrum is real: each logarithm taken once, for
+        // the bins up to Nyquist, and the mirror copied from them.
+        for (bin, slot) in cepstrum.iter_mut().enumerate().take(HARMONY_BINS) {
+            let value = magnitude.get(bin).copied().unwrap_or(0.0).max(1e-12);
             *slot = Complex::new(value.ln(), 0.0);
         }
-        crate::fft::transform(cepstrum);
+        // Bin `HARMONY_BINS + j` is bin `HARMONY_FRAME − HARMONY_BINS − j`: 2047 down to 1.
+        let (low, high) = cepstrum.split_at_mut(HARMONY_BINS.min(cepstrum.len()));
+        for (slot, mirror) in high
+            .iter_mut()
+            .zip(low.iter().take(HARMONY_BINS - 1).skip(1).rev())
+        {
+            *slot = *mirror;
+        }
+        plan.forward(cepstrum);
         // ⛔ **The lifter.** Everything above the cut is the harmonic comb.
         for (bin, slot) in cepstrum.iter_mut().enumerate() {
             let quefrency = bin.min(HARMONY_FRAME - bin);
@@ -1269,7 +1288,7 @@ impl Harmony {
                 *slot = Complex::ZERO;
             }
         }
-        crate::fft::transform(cepstrum);
+        plan.forward(cepstrum);
         // ⚠ A forward transform twice is the inverse up to a scale and a
         // reversal; the scale is what matters here and the reversal does not,
         // because the log spectrum is symmetric.
@@ -1384,6 +1403,7 @@ impl StockDevice for Harmony {
             placed[voice] = level::pan_gains(place);
         }
 
+        let plan = &self.cepstrum_plan;
         let [left, right] = &mut block.lanes;
         for (channel, lane) in [&mut *left, &mut *right].into_iter().enumerate() {
             let mut mix_ramp = mix_from;
@@ -1441,7 +1461,7 @@ impl StockDevice for Harmony {
                         }
 
                         // ⛔ **The formant envelope, taken BEFORE the shift.**
-                        Harmony::envelope_of(magnitude, cepstrum, envelope);
+                        Harmony::envelope_of(plan, magnitude, cepstrum, envelope);
 
                         // ⛔ **What the part is playing.** The fundamental is
                         // found by the harmonic product spectrum — see
@@ -2632,6 +2652,152 @@ mod tests {
             late.abs_diff(prompt + expected) < 64,
             "held back by {} frames rather than {expected}",
             late - prompt
+        );
+    }
+
+    /// A voiced line's magnitude spectrum at Harmony's frame: partials every 220 Hz under the two
+    /// resonances [`voiced`] has, over a floor.
+    #[allow(clippy::cast_precision_loss)]
+    fn formant_comb() -> Vec<f64> {
+        (0..HARMONY_BINS)
+            .map(|bin| {
+                let hz = bin as f64 * GATE_RATE / HARMONY_FRAME as f64;
+                let shape = 1.0 / (1.0 + ((hz - 700.0) / 200.0).powi(2))
+                    + 0.7 / (1.0 + ((hz - 1_200.0) / 250.0).powi(2));
+                let along = (hz / 220.0).fract();
+                let comb = (-(along.min(1.0 - along) * 220.0 / 40.0).powi(2)).exp();
+                shape * comb + 1e-6
+            })
+            .collect()
+    }
+
+    /// ⛔ **The envelope as it was worked out before the plan** — [`crate::fft::transform`]
+    /// twice, every logarithm taken for every bin: the yardstick the planned
+    /// [`Harmony::envelope_of`] is held to, and timed against.
+    fn worked_out_envelope(magnitude: &[f64], cepstrum: &mut [Complex], envelope: &mut [f64]) {
+        for (bin, slot) in cepstrum.iter_mut().enumerate() {
+            let from = if bin < HARMONY_BINS {
+                bin
+            } else {
+                HARMONY_FRAME - bin
+            };
+            *slot = Complex::new(magnitude[from].max(1e-12).ln(), 0.0);
+        }
+        crate::fft::transform(cepstrum);
+        for (bin, slot) in cepstrum.iter_mut().enumerate() {
+            if bin.min(HARMONY_FRAME - bin) > HARMONY_CEPSTRUM {
+                *slot = Complex::ZERO;
+            }
+        }
+        crate::fft::transform(cepstrum);
+        #[allow(clippy::cast_precision_loss)]
+        let scale = 1.0 / HARMONY_FRAME as f64;
+        for (value, slot) in envelope.iter_mut().zip(cepstrum.iter()) {
+            *value = (slot.re * scale).exp().max(1e-12);
+        }
+    }
+
+    #[test]
+    fn the_planned_cepstrum_is_the_worked_out_one() {
+        // ⛔ The formant envelope through the device's planned transform (its tables made with
+        // the device, never on the audio thread) is the one the worked-out transform gave, to
+        // rounding: the formants stay where they were.
+        let magnitude = formant_comb();
+        let plan = crate::fft::Plan::new(HARMONY_FRAME);
+        let mut cepstrum = vec![Complex::ZERO; HARMONY_FRAME];
+        let (mut planned, mut worked) = (vec![0.0; HARMONY_BINS], vec![0.0; HARMONY_BINS]);
+        Harmony::envelope_of(&plan, &magnitude, &mut cepstrum, &mut planned);
+        worked_out_envelope(&magnitude, &mut cepstrum, &mut worked);
+        for (bin, (planned, worked)) in planned.iter().zip(&worked).enumerate() {
+            assert!(
+                ((planned - worked) / worked).abs() < 1e-9,
+                "bin {bin}: {planned} against {worked}"
+            );
+        }
+        // And it is an envelope: the 700 Hz resonance stands over the top of the band.
+        let at = |hz: f64| {
+            #[allow(
+                clippy::cast_possible_truncation,
+                clippy::cast_sign_loss,
+                clippy::cast_precision_loss
+            )]
+            let bin = (hz * HARMONY_FRAME as f64 / GATE_RATE).round() as usize;
+            planned[bin]
+        };
+        assert!(at(700.0) > 10.0 * at(8_000.0));
+    }
+
+    /// ⚠ **What `Wavelyne Harmony` costs a block**, printed (`--ignored --nocapture`): four
+    /// voices on a voiced line under a chord, both channels, per 128-frame block at 48 kHz, the
+    /// least of three passes over four seconds (the machine's load moves the figure; the least
+    /// pass is the device). The integration follow-ups' yardstick for the cepstrum's planned
+    /// transform, run before and after on the same machine back to back.
+    #[test]
+    #[ignore = "a measurement, read by hand"]
+    #[allow(clippy::cast_precision_loss)]
+    fn what_harmony_costs_a_block() {
+        const BLOCK: usize = 128;
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let frames = (GATE_RATE * 4.0) as usize;
+        let signal = voiced(57.0, frames);
+        let sounding = [PitchSet::new(), harmony_chord(&[60, 64, 67, 71])];
+        let mut device = registry::build("harmony", GATE_RATE, BLOCK).expect("built");
+        device.set_param(harmony::SOURCE, 1.0);
+        device.set_param(harmony::VOICES, 4.0);
+        device.set_param(harmony::MIX, 50.0);
+        let context = Context {
+            sample_rate: GATE_RATE,
+            tempo_bpm: 120.0,
+            rolling: true,
+            sounding: &sounding,
+            ..Context::default()
+        };
+        let mut lanes = vec![0.0_f64; 2 * BLOCK];
+        let mut best = f64::INFINITY;
+        for _ in 0..3 {
+            device.reset();
+            let started = std::time::Instant::now();
+            for at in (0..frames - BLOCK).step_by(BLOCK) {
+                lanes[..BLOCK].copy_from_slice(&signal[at..at + BLOCK]);
+                lanes[BLOCK..].copy_from_slice(&signal[at..at + BLOCK]);
+                let mut block = Block::split(&mut lanes, context);
+                device.process(&mut block);
+            }
+            best = best.min(started.elapsed().as_secs_f64());
+        }
+        let per_block = best * 1e6 / ((frames - BLOCK) / BLOCK) as f64;
+        let block_us = 1e6 * BLOCK as f64 / GATE_RATE;
+        println!(
+            "Wavelyne Harmony, four voices: {per_block:.1} µs a block ({:.1} % of it)",
+            100.0 * per_block / block_us
+        );
+        // ⚠ The cepstrum alone, the worked-out transform against the planned one, interleaved
+        // in one run so the machine's load moves both alike: the least of five rounds of 200.
+        let magnitude = formant_comb();
+        let plan = crate::fft::Plan::new(HARMONY_FRAME);
+        let mut cepstrum = vec![Complex::ZERO; HARMONY_FRAME];
+        let mut envelope = vec![0.0; HARMONY_BINS];
+        let (mut worked, mut planned) = (f64::INFINITY, f64::INFINITY);
+        for _ in 0..5 {
+            let started = std::time::Instant::now();
+            for _ in 0..200 {
+                worked_out_envelope(&magnitude, &mut cepstrum, &mut envelope);
+            }
+            worked = worked.min(started.elapsed().as_secs_f64());
+            let started = std::time::Instant::now();
+            for _ in 0..200 {
+                Harmony::envelope_of(&plan, &magnitude, &mut cepstrum, &mut envelope);
+            }
+            planned = planned.min(started.elapsed().as_secs_f64());
+        }
+        let per = |seconds: f64| seconds * 1e6 / 200.0;
+        println!(
+            "one voice's cepstrum a hop: {:.1} µs worked out, {:.1} µs planned ({:.2}×); \
+             eight voices a hop at 1,024: {:.1} µs a 128-frame block saved",
+            per(worked),
+            per(planned),
+            worked / planned,
+            8.0 * (per(worked) - per(planned)) * BLOCK as f64 / 1_024.0
         );
     }
 }

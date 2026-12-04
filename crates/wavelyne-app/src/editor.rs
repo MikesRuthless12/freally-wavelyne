@@ -2296,6 +2296,10 @@ pub struct Attention {
     /// ⚠ `serde(default)`: an attention with none in it reads as none asked.
     #[serde(default)]
     pub lyric_lane: LyricLaneAsk,
+    /// ⛔ **What the arrangement's tools paint**, picked in any window — TASK-901. See
+    /// [`PaintPick`]. ⚠ `serde(default)`: an attention with none in it reads as none picked.
+    #[serde(default)]
+    pub paint: PaintPick,
 }
 
 impl Attention {
@@ -2314,6 +2318,70 @@ impl Attention {
             flow,
         };
         self.lyric_lane.asked
+    }
+
+    /// ⛔ **One more pick to paint** — a picker entry's key, or `None` for nothing picked.
+    /// Answers the pick's number, so the window that picked knows its own when it comes back.
+    ///
+    /// # Errors
+    /// A key that is no picker entry's: a command can arrive from anywhere, and what is kept
+    /// here is handed to every window.
+    pub fn pick_to_paint(&mut self, key: Option<String>) -> Result<u32, String> {
+        if let Some(key) = &key {
+            if !PaintPick::is_a_key(key) {
+                return Err("that is not something the picker lists".to_owned());
+            }
+        }
+        self.paint = PaintPick {
+            picked: self.paint.picked.wrapping_add(1),
+            key,
+        };
+        Ok(self.paint.picked)
+    }
+}
+
+/// ⛔⛔ **WHAT THE ARRANGEMENT'S TOOLS PAINT, KEPT FOR EVERY WINDOW** — TASK-901 (the owner,
+/// 2026-11-16: *"ensure that when you add a pattern, that when you click it in the history,
+/// that you can always click to draw it in the arrangement view when the drawing tool is
+/// selected"*).
+///
+/// ▶ The pick was one window's store (`src/state/picker.ts`), so a pattern pressed in a
+/// Pattern Rack popped out into a window of its own was never what the arrangement in the
+/// main window drew. ⚠ Kept beside the attention and carried on its counter, as a lesson's
+/// lyric ask is ([`LyricLaneAsk`]): every window that draws an arrangement reads the
+/// attention when the counter moves, and takes a pick newer than the last it took. ⚠ Not in
+/// the `.wavelyne`, as nothing of the attention is: what a hand is about to draw is not
+/// the song.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct PaintPick {
+    /// How many picks there have been this session — each new number is a pick to take.
+    pub picked: u32,
+    /// The picker entry's key: its kind and its id (`rack:…`, `pattern:…`, `audio:…`), as
+    /// `keyOf` in `src/state/picker.ts` writes it. ⚠ `None` is nothing picked.
+    pub key: Option<String>,
+}
+
+impl PaintPick {
+    /// ⚠ The longest key kept: a kind, a colon and an id, with room to spare.
+    pub const MAX_KEY: usize = 128;
+
+    /// ⛔ Whether `key` is the shape the picker writes: one of its three kinds, a colon, and
+    /// an id of plain id characters.
+    #[must_use]
+    pub fn is_a_key(key: &str) -> bool {
+        if key.len() > Self::MAX_KEY {
+            return false;
+        }
+        let Some((kind, id)) = key.split_once(':') else {
+            return false;
+        };
+        matches!(kind, "rack" | "pattern" | "audio")
+            && !id.is_empty()
+            && id
+                .chars()
+                .all(|each| each.is_ascii_alphanumeric() || each == '-' || each == '_')
     }
 }
 
@@ -4497,7 +4565,7 @@ mod tests {
         let mut held = Attention {
             selected: Some("track-1".to_owned()),
             clip: Some(a_clip()),
-            lyric_lane: LyricLaneAsk::default(),
+            ..Attention::default()
         };
         assert_eq!(held.ask_lyric_lane(true), 1);
         assert_eq!(held.ask_lyric_lane(false), 2);
@@ -4534,6 +4602,105 @@ mod tests {
         held.look(None, None);
         assert_eq!(held.clip, None);
         assert_eq!(held.lyric_lane.asked, 1);
+    }
+
+    /// ⛔⛔ **The attention every window reads carries the pick to paint** — TASK-901. ▶ A
+    /// pattern pressed in a Pattern Rack in a window of its own was that window's store alone,
+    /// so the arrangement in the main window drew nothing.
+    #[test]
+    fn the_attention_every_window_reads_carries_the_pick_to_paint() {
+        let read = serde_json::to_value(Attention::default()).expect("serialises");
+        assert_eq!(
+            read.get("paint"),
+            Some(&serde_json::json!({ "picked": 0, "key": null })),
+            "⛔ the attention a window reads carries no pick: {read}"
+        );
+        // ⚠ An attention from before there was one still reads, as nothing picked.
+        let older: Attention = serde_json::from_value(serde_json::json!({
+            "selected": null,
+            "clip": null,
+            "lyricLane": { "asked": 2, "flow": false },
+        }))
+        .expect("an attention with no pick still reads");
+        assert_eq!(older.paint, PaintPick::default());
+    }
+
+    /// ⛔ **Each pick counts up and is kept, and moves nothing of where the producer looks.**
+    #[test]
+    fn a_pick_to_paint_counts_up_and_leaves_where_the_producer_looks() {
+        let mut held = Attention {
+            selected: Some("track-1".to_owned()),
+            clip: Some(a_clip()),
+            ..Attention::default()
+        };
+        assert_eq!(held.pick_to_paint(Some("rack:pattern-1".to_owned())), Ok(1));
+        assert_eq!(held.pick_to_paint(Some("pattern:hook_2".to_owned())), Ok(2));
+        assert_eq!(
+            held.paint,
+            PaintPick {
+                picked: 2,
+                key: Some("pattern:hook_2".to_owned())
+            }
+        );
+        assert_eq!(held.selected.as_deref(), Some("track-1"));
+        assert_eq!(held.clip, Some(a_clip()));
+        // ⚠ Nothing picked is a pick too: it counts, so every window lets go.
+        assert_eq!(held.pick_to_paint(None), Ok(3));
+        assert_eq!(held.paint.key, None);
+        // ⚠ A session of picks past the counter's end wraps; it never panics.
+        held.paint.picked = u32::MAX;
+        assert_eq!(held.pick_to_paint(None), Ok(0));
+    }
+
+    /// ⛔ **A look moved, and a lyric ask, keep the pick**: `set_attention` and
+    /// `lyric_lane_ask` change their own half and nothing else.
+    #[test]
+    fn a_look_moved_and_a_lyric_ask_keep_the_pick() {
+        let mut held = Attention::default();
+        held.pick_to_paint(Some("rack:pattern-1".to_owned()))
+            .expect("a picker's key");
+        held.look(Some("track-2".to_owned()), Some(a_clip()));
+        held.ask_lyric_lane(true);
+        assert_eq!(
+            held.paint,
+            PaintPick {
+                picked: 1,
+                key: Some("rack:pattern-1".to_owned())
+            }
+        );
+    }
+
+    /// ⛔ **Only a picker's key is kept**: what is held here is handed to every window, and a
+    /// command can arrive from anywhere. A refused pick changes nothing and counts nothing.
+    #[test]
+    fn a_pick_that_is_no_picker_entry_is_refused() {
+        let mut held = Attention::default();
+        held.pick_to_paint(Some("audio:take-1".to_owned()))
+            .expect("a picker's key");
+        let long = format!("rack:{}", "a".repeat(PaintPick::MAX_KEY));
+        for wrong in [
+            "",
+            "rack",
+            "rack:",
+            ":pattern-1",
+            "device:pattern-1",
+            "rack:pattern 1",
+            "rack:<script>",
+            "rack:pattern-1:again",
+            long.as_str(),
+        ] {
+            assert!(
+                held.pick_to_paint(Some(wrong.to_owned())).is_err(),
+                "⛔ {wrong:?} was kept as a pick"
+            );
+        }
+        assert_eq!(
+            held.paint,
+            PaintPick {
+                picked: 1,
+                key: Some("audio:take-1".to_owned())
+            }
+        );
     }
 }
 

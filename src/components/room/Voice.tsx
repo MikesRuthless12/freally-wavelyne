@@ -39,6 +39,7 @@ import type { Consent } from '../../bindings/Consent';
 import { Toggle } from '../controls/Toggle';
 import { IconToggle } from '../kit/IconButton';
 import { Group } from '../kit/Panel';
+import { requestFrame } from '../../lib/frameClock';
 
 /** ⛔ The floor the meter draws from. Quieter than this is "nothing". */
 const FLOOR_DB = -60;
@@ -63,9 +64,9 @@ function MicLevel() {
         element.style.width = `${filled * 100}%`;
         element.dataset['open'] = String(gateIsOpen());
       }
-      requestAnimationFrame(draw);
+      requestFrame(draw);
     };
-    requestAnimationFrame(draw);
+    requestFrame(draw);
     return () => {
       running = false;
     };

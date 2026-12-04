@@ -32,9 +32,29 @@ vi.mock('../../lib/backend', () => ({
 const { callBackend, callBackendResult } = await import('../../lib/backend');
 
 const AFTER = ['Wavelyne Guitar Amp', 'Wavelyne Delay', 'Wavelyne Reverb'];
+const GUITAR = { group: 'guitars', role: null, flavour: null } as const;
 const SHELF: readonly ChainRow[] = [
-  { id: 'overdriven-guitar', name: 'Overdriven Guitar', devices: ['Electric Guitar', ...AFTER] },
-  { id: 'distortion-guitar', name: 'Distortion Guitar', devices: ['Electric Guitar', ...AFTER] },
+  {
+    id: 'overdriven-guitar',
+    name: 'Overdriven Guitar',
+    devices: ['Electric Guitar', ...AFTER],
+    ...GUITAR,
+  },
+  {
+    id: 'distortion-guitar',
+    name: 'Distortion Guitar',
+    devices: ['Electric Guitar', ...AFTER],
+    ...GUITAR,
+  },
+  // ⛔ TASK-679H: a vocal chain, named by its words.
+  {
+    id: 'rap-lead-trap',
+    name: 'Rap Lead · Trap',
+    devices: ['Wavelyne EQ', 'Wavelyne De-Esser', 'Wavelyne Compressor'],
+    group: 'rap',
+    role: 'rapLead',
+    flavour: 'trap',
+  },
 ];
 
 const settle = async (): Promise<void> => {
@@ -130,6 +150,20 @@ describe('⛔ TASK-374A — the factory chains', () => {
     fireEvent.click(screen.getByTestId('chain-load-overdriven-guitar'));
     await settle();
     expect(screen.getByTestId('browser-add-refusal')).toHaveTextContent('needs a MIDI track');
+  });
+
+  it('⛔ TASK-679H: the vocal chains in their groups, each named by its words', async () => {
+    atChains();
+    render(<Browser />);
+    await settle();
+    expect(screen.getByTestId('chains-group-guitars')).toHaveTextContent('Guitars');
+    const rap = screen.getByTestId('chains-group-rap');
+    expect(rap).toHaveTextContent('Rap');
+    expect(within(rap).getByTestId('chain-rap-lead-trap')).toHaveTextContent('Rap Lead · Trap');
+    // Found by its words and by a device in it.
+    act(() => setPreviewFilter('trap'));
+    expect(screen.getByTestId('chain-rap-lead-trap')).toBeInTheDocument();
+    expect(screen.queryByTestId('chains-group-guitars')).not.toBeInTheDocument();
   });
 
   it('⚠ the search finds a chain by any device in it', async () => {

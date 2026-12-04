@@ -20,9 +20,23 @@ mod stutter;
 #[cfg(test)]
 mod test_util;
 
+/// ⛔ `Wavelyne Lo-Fi`'s face side: the module order and the locks (TASK-654's seams).
+pub use lo_fi::face as lo_fi_face;
+/// ⛔ Where each of `Wavelyne Lo-Fi`'s live readings sits — its face reads by these (TASK-654).
+pub use lo_fi::face_reading as lo_fi_reading;
 pub(crate) use lo_fi::LoFi;
+/// ⛔ The lo-fi's crusher and tape stop — `Wavelyne Pitch Delay`'s bit reducer and
+/// `Wavelyne Stutter`'s crush and tape-stop lanes run them (TASK-646, TASK-652), never a second.
+pub(crate) use lo_fi::{CrushSettings, Crusher, TapeStop};
 pub(crate) use radio::Radio;
 pub(crate) use saturator::Saturator;
+/// ⛔ `Wavelyne Saturator`'s controls (TASK-641), written as macros over their numbers.
+pub(crate) use saturator::PARAMS as SATURATOR_PARAMS;
+/// ⛔ Its one file: the convolution stage's own impulse.
+pub(crate) use saturator::SAMPLE_SLOTS as SATURATOR_SAMPLES;
+/// ⛔ `Wavelyne Stutter`'s face side: its bank as a grid, the editor's moves, its readings' places
+/// (TASK-654).
+pub use stutter::face as stutter_face;
 pub(crate) use stutter::Stutter;
 
 /// The flat Q every simple filter here uses.

@@ -97,6 +97,10 @@ fn main_rs() -> String {
 }
 
 /// Where a needle first appears, or a failure naming what was missing.
+///
+/// ⚠ TASK-679D: a transport request is `ask_transport(&audio, Controls::record)`
+/// — the one door that also wakes the playback worker — so the needles name
+/// `Controls::record` and `Controls::stop`.
 fn position(body: &str, needle: &str, what: &str) -> usize {
     body.find(needle)
         .unwrap_or_else(|| panic!("{what} does not appear at all: expected `{needle}`"))
@@ -106,7 +110,7 @@ fn position(body: &str, needle: &str, what: &str) -> usize {
 fn the_take_is_opened_before_the_transport_rolls() {
     let body = body_of(&main_rs(), "transport_toggle_record");
     let opened = position(&body, "start_take(", "the take never gets opened");
-    let rolled = position(&body, "controls.record()", "the transport never rolls");
+    let rolled = position(&body, "Controls::record", "the transport never rolls");
     assert!(
         opened < rolled,
         "⛔ `transport_toggle_record` rolls the transport before it opens the take.\n\
@@ -118,7 +122,7 @@ fn the_take_is_opened_before_the_transport_rolls() {
 #[test]
 fn the_transport_stops_before_the_take_is_closed() {
     let body = body_of(&main_rs(), "transport_toggle_record");
-    let stopped = position(&body, "controls.stop()", "the transport never stops");
+    let stopped = position(&body, "Controls::stop", "the transport never stops");
     let closed = position(&body, "stop_take(", "the take never gets closed");
     assert!(
         stopped < closed,
@@ -133,7 +137,7 @@ fn stopping_the_transport_also_closes_the_take_and_in_that_order() {
     // ⚠ The Stop button and the Record toggle are two doors to the same
     // requirement, and only one of them used to be checked.
     let body = body_of(&main_rs(), "transport_stop");
-    let stopped = position(&body, "controls.stop()", "the transport never stops");
+    let stopped = position(&body, "Controls::stop", "the transport never stops");
     let closed = position(&body, "stop_take(", "the take is never closed");
     assert!(
         stopped < closed,
@@ -154,7 +158,7 @@ fn the_press_and_the_roll_are_one_command_with_no_round_trip_between_them() {
     let source = main_rs();
     let body = body_of(&source, "transport_toggle_record");
     assert!(
-        body.contains("start_take(") && body.contains("controls.record()"),
+        body.contains("start_take(") && body.contains("Controls::record"),
         "⛔ the toggle no longer opens the take and rolls in one command"
     );
     assert!(

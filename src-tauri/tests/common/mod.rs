@@ -58,6 +58,9 @@ use semver as _;
 use tauri_plugin_updater as _;
 // ⛔ TASK-483 — Retro Record's opt-in global hotkey.
 use tauri_plugin_global_shortcut as _;
+// ⛔ TASK-868 — the one door a headphone's correction curve is fetched through, when the
+// producer has allowed it (`src/headphones.rs`).
+use wavelyne_fetch as _;
 
 // ⛔ TASK-437 — MixSir's one-session secret, from the operating system.
 use getrandom as _;

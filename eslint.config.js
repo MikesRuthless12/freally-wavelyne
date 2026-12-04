@@ -22,6 +22,10 @@ export default tseslint.config(
       'src-tauri/target',
       'playwright-report',
       'test-results',
+      // ⚠ Scratch pages and their builds (`/scratch/` is git-ignored, never part of the tree):
+      // the look's preview page built there (2026-11-16) and `npm run lint` read its minified
+      // bundles as source, 722 errors that are nobody's code.
+      'scratch',
       'src/assets/credits.generated.json',
       // ⛔ The Freally site kit, copied byte-identical from `Freally Bugs/site-kit`
       // and refused by its own manifest check if edited here: linted at home,
@@ -32,6 +36,13 @@ export default tseslint.config(
       // `Freally Bugs/cursor-kit` and refused by `check-cursor-kit.mjs` if edited
       // here, so a lint fix in this copy could only ever break the gate.
       'src/cursor-kit/**',
+      // ⛔ The Freally plot kit (TASK-679I), the same: synced byte for byte from
+      // `Freally Bugs/plot-kit` and refused by `check-plot-kit.mjs` if edited here.
+      'src/plot-kit/**',
+      // `Freally Bugs/intro-kit`, synced here and never edited (the intro engine and this app's scene).
+      'src/intro-kit/**',
+      // `Freally Bugs/eula-kit`, synced here and never edited (the EULA form, TASK-679L).
+      'src/eula-kit/**',
       // ⚠ Git-ignored session papers (`.gitignore` `/private/`), which exist on
       // one machine only. Prettier skips them by reading `.gitignore`, but a flat
       // config never does, so a local CDP script made the lint gate red there and

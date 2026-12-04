@@ -14,10 +14,11 @@
  * - `html[data-motion='reduce']` — the producer's *Reduce*. The stylesheets
  *   carry the same rules for it as for the system's `prefers-reduced-motion`
  *   (`motion.reduced.test.ts` holds the two blocks equal), so either one stops
- *   every animation and lays the turning title flat.
- * - `html[data-speed='quick']` — *Quick*. `tokens.css` halves each motion the
- *   speed governs, and only outside reduced motion: ⛔ reduce wins over both
- *   speeds.
+ *   every animation.
+ * - `html[data-speed='quick']` — *Quick*. No stylesheet reads it since the
+ *   titlebar's turn stood still (TASK-679O, 2026-11-22); what Quick speeds is
+ *   said in script (the stage's camera, the sheets' page turn), and only
+ *   outside reduced motion: ⛔ reduce wins over both speeds.
  *
  * ⚠ *Follow the system* writes nothing: the system's query is honoured by the
  * stylesheets themselves, and by `useReducedMotion` in script.
@@ -32,7 +33,13 @@
 
 import { useSyncExternalStore } from 'react';
 
-import { usePreferences, whenPreferencesArrive, type MotionPrefs } from './preferences';
+import { FRAMES_PER_SECOND, setFrameCap } from '../lib/frameClock';
+import {
+  usePreferences,
+  whenPreferencesArrive,
+  type FrameRate,
+  type MotionPrefs,
+} from './preferences';
 
 /** The system's reduced-motion query. */
 const SYSTEM_REDUCE = '(prefers-reduced-motion: reduce)';
@@ -122,6 +129,18 @@ export function applyMotion(motion: MotionPrefs): void {
 }
 
 /**
+ * ⛔⛔ **Puts the frame rate on the page** — TASK-679D: the page's one frame clock
+ * (`lib/frameClock.ts`) is capped at sixty or follows the display, and `<html>`
+ * says which (`data-frames`). (It was read by the titlebar's turn, which stands still since
+ * TASK-679O.)
+ */
+export function applyFrameRate(rate: FrameRate): void {
+  setFrameCap(rate === 'display' ? null : FRAMES_PER_SECOND);
+  if (typeof document === 'undefined') return;
+  document.documentElement.dataset.frames = rate;
+}
+
+/**
  * ⛔ **A choice made in another window reaches this one** — the theme's rule
  * (CRS4, 2026-09-24): a detached panel re-reads the stored preferences on
  * focus, and would otherwise hold the new pair and draw the old one.
@@ -131,10 +150,22 @@ whenPreferencesArrive((next, before) => {
   if (next.motion.speed !== before.motion.speed || next.motion.reduce !== before.motion.reduce) {
     applyMotion(next.motion);
   }
+  if (next.frameRate !== before.frameRate) applyFrameRate(next.frameRate);
 });
 
 /** Sets the producer's choice, persists it, and puts it on the page at once. */
 export function setMotion(motion: MotionPrefs): void {
   usePreferences.getState().update({ motion });
   applyMotion(motion);
+}
+
+/** ⛔ TASK-679D: sets the frame rate, persists it, and puts it on the page at once. */
+export function setFrameRate(frameRate: FrameRate): void {
+  usePreferences.getState().update({ frameRate });
+  applyFrameRate(frameRate);
+}
+
+/** ⛔ TASK-679D: the frame rate chosen, for a component that draws by it. */
+export function useFrameRate(): FrameRate {
+  return usePreferences((state) => state.frameRate);
 }

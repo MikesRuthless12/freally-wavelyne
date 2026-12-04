@@ -95,6 +95,14 @@
 //!   the same to the bit: the synth's nine fixes and the seeds from the
 //!   library's own hash moved nothing here. ⚠ The 808 Sub's new spread reaches
 //!   its variations only, which this file does not render.
+//! - **2026-11-15, the move to `shared-v31`** (TASK-676's gates; the owner's yes to
+//!   the tag, given in MIDI Master's session): 673 of 4,983 renders, at most
+//!   about 0.2 % RMS (`factory.tom`'s note +0.20 %; most of them a tenth of
+//!   that), peaks unmoved or nearly. MIDI Master's v31 voice fixes (a part's
+//!   envelope heard on a modelled instrument, the auto-pan and LFO-rate routes,
+//!   a retriggered sample-and-hold starting fresh, a reset forgetting
+//!   everything). `a_midi_master_song_drag_sounds_the_same_here` holds the
+//!   two apps' renders equal to the bit at that tag.
 
 use std::fmt::Write as _;
 
@@ -107,6 +115,7 @@ use wavelyne_amp as _;
 use wavelyne_drumsynth as _;
 use wavelyne_studio as _;
 use wavelyne_wavetable as _;
+use png as _;
 use serde as _;
 use serde_json as _;
 use synth as _;

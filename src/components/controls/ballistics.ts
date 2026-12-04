@@ -153,6 +153,16 @@ function same(previous: MeterState, next: MeterState): MeterState {
     : next;
 }
 
+/**
+ * ⛔ **Nothing left to animate**: the needle at the floor and no peak marker lit
+ * — TASK-679D. ⚠ With silence coming in, no later frame can change it, so a
+ * meter's loop may stop here; one with a peak still held may not, or the marker
+ * would never fall.
+ */
+export function atRest(state: MeterState): boolean {
+  return !(state.level > FLOOR_DB) && !(state.peak > FLOOR_DB);
+}
+
 /** Clears the latched clip indicator. */
 export function clearClip(state: MeterState): MeterState {
   return { ...state, clipped: false };

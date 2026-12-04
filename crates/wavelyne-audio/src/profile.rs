@@ -401,6 +401,7 @@ mod tests {
         assert!(is_timed(NodeKind::Instrument {
             slot: 0,
             note_chain: (0, 0),
+            listeners: (0, 0),
             device: None,
             channel: 0,
             emits_to: None,

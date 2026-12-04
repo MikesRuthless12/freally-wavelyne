@@ -11,6 +11,13 @@
 //! turns out to be. It is the same reason a gain envelope is a fraction and not
 //! decibels — see `Clip::gain_points`.
 //!
+//! ⛔⛔ **A STOCK control whose range widened is the one case decided the other
+//! way** — the owner, 2026-11-14: *"an old project's values and automation lanes
+//! rewritten on load so it sounds as it did"*. A stock device is ours, so what a
+//! lane on one asked for is known: [`crate::project::Project::migrate_lanes`]
+//! reads an old project's lanes across at open, by `wavelyne_dsp::widened`'s
+//! table, so each asks for the value it always did.
+//!
 //! ⛔ **The curve is READ, never re-interpolated.** Build Philosophy § 5: the
 //! drawing and the audio thread must not each work out what the value is at a
 //! tick. [`value_at`] is the one answer, and both callers ask it.
@@ -87,6 +94,15 @@ pub enum AutomationTarget {
     CompressorReleaseMs,
     /// Its makeup.
     CompressorMakeupDb,
+    /// ⛔ Heat's character — TASK-864, appended, so every saved lane keeps its
+    /// order. A lane's travel is the five characters, switched where it crosses
+    /// from one to the next.
+    HeatCharacter,
+    /// ⛔ The strip compressor's source — TASK-867, appended. A lane's travel is
+    /// the six sources, switched where it crosses from one to the next.
+    CompressorSource,
+    /// ⛔ Tame — TASK-867, appended.
+    Tame,
 }
 
 impl AutomationTarget {
@@ -109,6 +125,9 @@ impl AutomationTarget {
             Self::CompressorAttackMs => Some(StripFxField::CompressorAttackMs),
             Self::CompressorReleaseMs => Some(StripFxField::CompressorReleaseMs),
             Self::CompressorMakeupDb => Some(StripFxField::CompressorMakeupDb),
+            Self::HeatCharacter => Some(StripFxField::HeatCharacter),
+            Self::CompressorSource => Some(StripFxField::CompressorSource),
+            Self::Tame => Some(StripFxField::Tame),
             Self::Volume | Self::Pan | Self::Mute | Self::Send { .. } | Self::Device { .. } => None,
         }
     }
@@ -132,6 +151,9 @@ impl AutomationTarget {
             StripFxField::CompressorAttackMs => Self::CompressorAttackMs,
             StripFxField::CompressorReleaseMs => Self::CompressorReleaseMs,
             StripFxField::CompressorMakeupDb => Self::CompressorMakeupDb,
+            StripFxField::HeatCharacter => Self::HeatCharacter,
+            StripFxField::CompressorSource => Self::CompressorSource,
+            StripFxField::Tame => Self::Tame,
         }
     }
 }

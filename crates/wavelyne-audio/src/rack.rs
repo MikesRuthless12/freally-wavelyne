@@ -163,8 +163,13 @@ pub(crate) struct Carried {
     state_print: u64,
     /// Whether its controls may be moved on the audio thread.
     live_params: bool,
+    /// ⛔ TASK-679D: the controls that never move on the audio thread
+    /// ([`StockDevice::param_is_realtime`]) — see [`Stock::fixed`].
+    fixed: Arc<[usize]>,
     /// ⛔ TASK-416: whether it has a side-chain input — see [`Stock::keyed`].
     keyed: bool,
+    /// ⛔ Whether it hears its track's notes — see [`Stock::noted`].
+    noted: bool,
     /// The latency that plan was compensated with.
     assumed: u32,
     report: Arc<Report>,
@@ -299,6 +304,9 @@ impl Carry {
                 // ⛔ An instrument's controls never move on the audio thread —
                 // see the module header. Changed, it is built fresh.
                 && (carried.live_params || same_controls(&carried.params, params))
+                // ⛔ TASK-679D: a control that builds or lets go memory (a
+                // quality switch) moved — built fresh, here, off the audio thread.
+                && same_at(&carried.params, params, &carried.fixed)
         })
     }
 }
@@ -313,24 +321,45 @@ fn same_controls(had: &[f64], want: &[f64]) -> bool {
             .all(|(had, want)| had.to_bits() == want.to_bits())
 }
 
+/// The controls at `indices`, compared bit for bit as [`same_controls`] does.
+/// ⚠ A control one list has and the other does not counts as moved: the
+/// device is built fresh, which is never wrong, only slower.
+fn same_at(had: &[f64], want: &[f64], indices: &[usize]) -> bool {
+    indices.iter().all(|&index| {
+        had.get(index).map(|value| value.to_bits()) == want.get(index).map(|value| value.to_bits())
+    })
+}
+
 /// ⛔⛔ **MOVES EVERY CONTROL THAT DIFFERS** — and answers whether one it was
 /// not `allowed` to move did.
 ///
 /// ⚠ **Allocates nothing**: it reads the spec's static defaults for an index one
 /// list has and the other does not (a project writes the controls it knows,
 /// and `Empty means the defaults`). Called on the audio thread with `allowed`
-/// set from [`Stock::live_params`], and off it with `allowed = true`.
-fn move_controls(device: &mut dyn StockDevice, had: &[f64], want: &[f64], allowed: bool) -> bool {
+/// set from [`Stock::live_params`] and `live` set, and off it with `allowed =
+/// true` and `live` clear. ⛔ TASK-679D: with `live` set, a control the device
+/// keeps off the audio thread ([`StockDevice::param_is_realtime`]) is refused
+/// too — the carry already builds such a device fresh, so this is the guard.
+fn move_controls(
+    device: &mut dyn StockDevice,
+    had: &[f64],
+    want: &[f64],
+    allowed: bool,
+    live: bool,
+) -> bool {
     let spec = device.spec();
     let mut refused = false;
     for index in 0..had.len().max(want.len()) {
-        let default = spec.params.get(index).map_or(0.0, |param| param.default);
+        // ⚠ A list that stops before `index` means what an old project meant there
+        // (`registry::MOVED_DEFAULTS`), else the default.
+        let default = crate::graph::registry::moved_default(spec, index)
+            .unwrap_or_else(|| spec.params.get(index).map_or(0.0, |param| param.default));
         let from = had.get(index).copied().unwrap_or(default);
         let to = want.get(index).copied().unwrap_or(default);
         if from.to_bits() == to.to_bits() {
             continue;
         }
-        if allowed {
+        if allowed && (!live || device.param_is_realtime(index)) {
             device.set_param(index, to);
         } else {
             refused = true;
@@ -353,7 +382,7 @@ fn hand_on(from: &mut Stock, stock: &mut Stock) -> bool {
             let Some(mut device) = from.device.take() else {
                 return false;
             };
-            move_controls(device.as_mut(), &from.params, &stock.params, true);
+            move_controls(device.as_mut(), &from.params, &stock.params, true, false);
             // ⛔ CRD16: a device in a plan nobody heard has never processed a
             // sample, so it starts at THIS plan's controls — exactly as one
             // built fresh does (`rack_device`). ⚠ Never on the swap: a device
@@ -421,6 +450,12 @@ struct Stock {
     source: Source,
     /// Whether its controls may be moved on the audio thread.
     live_params: bool,
+    /// ⛔ TASK-679D: **the controls that never move on the audio thread** — the
+    /// ones its device answers `false` to [`StockDevice::param_is_realtime`]
+    /// for, asked as it was built: a quality switch that builds or lets go
+    /// memory. One of them changed, the device is built fresh rather than
+    /// carried. Empty for nearly every device.
+    fixed: Arc<[usize]>,
     /// ⛔⛔ **Whether its device has a side-chain input** — TASK-416,
     /// `StockDevice::takes_key`, read from the device as it was built and
     /// carried with it, so a slot that takes over the RUNNING device (which is
@@ -428,6 +463,17 @@ struct Stock {
     /// routes a key — never the registry: this crate builds devices through
     /// one door and asks the roster nothing else.
     keyed: bool,
+    /// ⛔⛔ **Whether its device hears its track's notes** — `StockDevice::takes_notes`, read from
+    /// the device as it was built and carried with it, exactly as [`Self::keyed`] is.
+    noted: bool,
+    /// ⛔⛔ **The notes its track handed it for the block it is about to run** — written by the
+    /// track's instrument node ([`DeviceRack::hand_notes`]), read by the device's own block
+    /// ([`Self::run`]) and emptied there, so a note is heard once.
+    ///
+    /// ⚠ **Room is made off the audio thread, and only for a device a track hands notes to**
+    /// ([`DeviceRack::open_notes`]): every other slot's is a `Vec` that never allocated, and an
+    /// audio track costs nothing.
+    heard: Vec<wavelyne_dsp::device::TimedNote>,
     /// ⛔ **Built at zero, to glide to its controls rather than be settled at
     /// them** — a strip placed while the stream was already heard. See
     /// [`Carry::has_published`] and [`hand_on`], which must not settle it.
@@ -439,6 +485,11 @@ struct Stock {
     /// [`crate::faces::Shown`]. Resolved on the audio thread only when the
     /// bank's generation moves; a fresh slot resolves on its first block.
     shown: crate::faces::Shown,
+    /// ⛔⛔ TASK-679D: **how many frames in a row it has been handed silence and
+    /// answered silence, the transport stopped** — see [`REST_AFTER_SECONDS`].
+    /// The audio thread counts it in [`Self::run`]; it goes with the device
+    /// into the plan that takes it over ([`DeviceRack::take_over`]).
+    quiet: u64,
 }
 
 impl Stock {
@@ -465,11 +516,15 @@ impl Stock {
             max_block: 0,
             source: Source::Missing,
             live_params: false,
+            fixed: Arc::from(&[][..]),
             keyed: false,
+            noted: false,
+            heard: Vec::new(),
             glides_in: false,
             assumed: 0,
             report: Arc::new(Report::default()),
             shown: crate::faces::Shown::default(),
+            quiet: 0,
         }
     }
 
@@ -486,19 +541,58 @@ impl Stock {
     /// every render but the live stream's — costs nothing at all. ⚠ A slot
     /// whose device has not arrived (a carry that found nothing) leaves the
     /// block alone, like a slot the rack lacks.
+    ///
+    /// ⛔⛔ **And the notes its track handed it** ([`Self::heard`]) in [`Block::notes`] — then
+    /// emptied, so a note is heard in the block it was handed for and never again. ⚠ Empty for
+    /// every device that does not hear notes, which is what it was always handed.
+    /// ⛔⛔ **An instrument comes here too, with its notes** — the M12–M14
+    /// release-window probe (2026-11-14): Wavelyne Wavetable's open panel never
+    /// drew its live spectrum, because [`DeviceRack::process_notes_out`] ran the
+    /// instrument itself and copied nothing for its face, so no instrument's face
+    /// was ever drawn live. ⚠ `notes` is empty for an effect, which is what an
+    /// effect was always handed; what goes IN to an instrument is the silence
+    /// its block starts as.
     fn run(
         &mut self,
         samples: &mut [f64],
         key: Option<&[f64]>,
+        notes: &[wavelyne_dsp::device::TimedNote],
         context: Context,
         faces: Option<&crate::faces::FaceBank>,
     ) {
         let Some(device) = self.device.as_mut() else {
+            self.heard.clear();
             return;
         };
+        // ⚠ An instrument's own notes when it is handed some (the probe's fix); else the
+        // notes its track handed an effect (`Self::heard`).
+        let heard = if notes.is_empty() {
+            &self.heard[..]
+        } else {
+            notes
+        };
+        // ⛔⛔ TASK-679D: **A STOPPED, SILENT DEVICE RESTS** — [`REST_AFTER_SECONDS`].
+        // `still` is this block as the device would be handed it: the live stream's (the
+        // one render with a face bank), the transport stopped, no note, silence on its
+        // input and on its key. ⚠ Two passes of compares over the block, nothing allocated.
+        let still = faces.is_some()
+            && !context.rolling
+            && heard.is_empty()
+            && silent(samples)
+            && key.is_none_or(silent);
+        if still && rested(self.quiet, context.sample_rate) && !device.sounds_alone() {
+            // ⚠ Not run: what it hands on is silence, exactly, and its face keeps the
+            // silence it last drew. `heard` is empty, so there is nothing to clear.
+            samples.fill(0.0);
+            return;
+        }
         let face = faces.and_then(|bank| self.shown.face(bank, self.key));
         let level_in = face.map_or(0.0, |face| face.take_in(samples));
-        let mut block = Block::split(samples, context);
+        // ⛔ TASK-635: the key a keyed device hears, for its face's side-chain spectrum.
+        if let (Some(face), Some(key)) = (face, key) {
+            face.take_key(key);
+        }
+        let mut block = Block::split_with_notes(samples, heard, context);
         match key {
             // ⚠ The key split the way `Block::split` splits the signal: the
             // left lane, then the right, each as long as the block's.
@@ -524,8 +618,83 @@ impl Stock {
             if device.readings(&mut readings) {
                 face.take_readings(&readings);
             }
+            // ⛔ TASK-635: and its per-band readings (Wavelyne Limiter's multiband reduction).
+            if device.band_readings(&mut readings) {
+                face.take_band_readings(&readings);
+            }
+        }
+        // ⛔ TASK-679D: one more block of silence in and silence out, stopped — or the
+        // count starts over: anything else is a device being heard or about to be.
+        self.quiet = if still && silent(samples) {
+            let frames = u64::try_from(samples.len() / crate::graph::CHANNELS).unwrap_or(u64::MAX);
+            self.quiet.saturating_add(frames)
+        } else {
+            0
+        };
+        // ⚠ A `clear`, never a free: the room stays for the next block's.
+        self.heard.clear();
+    }
+}
+
+/// ⛔⛔ **A block held finite** — review of M12–M14 (slices 4, 5 and 12). Nothing between devices
+/// stopped a NaN or an infinity: one from a device's bug, a hosted plugin or a float file with
+/// one in it was held by the next device's filters for ever (a dynamics device answered NaN
+/// until it was reset). Every slot's block passes through here on its way in and on its way
+/// out, so a device never holds one and never hands one on: anything not finite becomes
+/// silence, one bad sample rather than a dead chain. ⚠ A finite block is untouched, so nothing
+/// that plays right moves; a pass of compares, nothing allocated.
+fn hold_finite(samples: &mut [f64]) {
+    for sample in samples.iter_mut() {
+        if !sample.is_finite() {
+            *sample = 0.0;
         }
     }
+}
+
+/// ⛔⛔ **HOW LONG A STOPPED, SILENT DEVICE IS STILL RUN BEFORE IT RESTS**, in
+/// seconds — TASK-679D (the owner, 2026-11-14: *"i want this project to be fast
+/// and nimble, not slow and hogging the ram and cpu usage"*).
+///
+/// ▶ **Measured on the release build:** a session of eight tracks and
+/// twenty-four devices, the transport stopped and nothing sounding, cost the app
+/// half a core for as long as it was open — every device run a hundred times a
+/// second on silence, to answer silence. So the live stream rests a device
+/// ([`Stock::run`]): once it has been handed silence and no notes, and has
+/// answered silence, for this long with the transport stopped, it is not run
+/// again — its block is zeros — until sound or a note comes in, a control of
+/// its own moves, or the transport rolls. It wakes in the very block that
+/// happens in, with everything it held.
+///
+/// ⚠ **A minute, because the wait has to outlast every silence a device can
+/// hold inside its own answer**: the gap between two echoes of the longest
+/// delay, the Shaper's time ring played back. A tail is never cut — a device
+/// still sounding is not silent, and is run. ⛔ A device that falls silent and
+/// then sounds again by itself says so (`StockDevice::sounds_alone`) and is
+/// never rested; a hosted plugin never is (its own window may play it).
+///
+/// ⛔ **The live stream's render alone.** A bounce, a freeze, an export and a
+/// test hand no face bank and are never rested, so what is written to a file is
+/// to the bit what it was. ⚠ While the transport rolls nothing rests either:
+/// devices declaring their own tails so a silent track costs nothing in a
+/// playing song is TASK-830's.
+pub const REST_AFTER_SECONDS: f64 = 60.0;
+
+/// ⚠ What counts as silence, in and out: −160 dBFS, under the last bit of a
+/// 24-bit converter. A tail still above it is being heard, and is run.
+const SILENT: f64 = 1.0e-8;
+
+/// Whether every sample of `samples` is silence ([`SILENT`]).
+fn silent(samples: &[f64]) -> bool {
+    samples.iter().all(|sample| sample.abs() <= SILENT)
+}
+
+/// Whether `quiet` frames of silence at `sample_rate` are [`REST_AFTER_SECONDS`]
+/// of it. ⚠ Never at a rate that is not one: a device is rested only by a clock
+/// that is known.
+fn rested(quiet: u64, sample_rate: f64) -> bool {
+    #[allow(clippy::cast_precision_loss)]
+    let waited = quiet as f64;
+    sample_rate > 0.0 && waited >= REST_AFTER_SECONDS * sample_rate
 }
 
 /// ⛔⛔ **A DEVICE THIS CRATE CANNOT BUILD AND MUST NOT KNOW THE SHAPE OF.**
@@ -616,6 +785,18 @@ pub trait ForeignDevice: Send {
         false
     }
 
+    /// ⛔⛔ **Whether a hosted AUDIO EFFECT has a note input to feed** — a VST 3 with an event
+    /// input bus, a CLAP with a note port, beside its audio. Asked off the audio thread, while a
+    /// plan is built.
+    ///
+    /// ⚠ **`false` unless the device says so**, exactly as [`Self::takes_key`]: the graph hands
+    /// the notes that reach its track (`StockDevice::takes_notes`'s, the same list) only to an
+    /// effect that answers `true`, in `notes` beside its block. ⚠ An instrument and a note
+    /// device are handed their notes whatever this says.
+    fn takes_notes(&self) -> bool {
+        false
+    }
+
     /// ⛔⛔ **HOW LATE THE NOTES IT JUST EMITTED ARE**, in frames — TASK-361.
     ///
     /// ▶ **A hosted plugin answers one block behind** (`wavelyne_host::sandbox`)
@@ -695,6 +876,10 @@ enum Slot {
         /// [`DeviceRack::push_foreign`] time, which is off the audio thread,
         /// and **cleared** rather than reallocated per block.
         events: Vec<wavelyne_dsp::device::TimedNote>,
+        /// ⛔⛔ **The notes its track handed it**, for a hosted effect with a note input
+        /// ([`ForeignDevice::takes_notes`]) — [`Stock::heard`]'s twin, made room for by
+        /// [`DeviceRack::open_notes`] and emptied after each block.
+        heard: Vec<wavelyne_dsp::device::TimedNote>,
     },
 }
 
@@ -828,7 +1013,11 @@ impl DeviceRack {
         glides_in: bool,
     ) -> u32 {
         let live_params = live_params(device.as_ref());
+        let fixed: Arc<[usize]> = (0..device.spec().params.len())
+            .filter(|&index| !device.param_is_realtime(index))
+            .collect();
         let keyed = device.takes_key();
+        let noted = device.takes_notes();
         self.push_slot(Slot::Stock(Stock {
             type_id: device.spec().type_id,
             device: Some(device),
@@ -839,11 +1028,15 @@ impl DeviceRack {
             max_block,
             source: Source::Owned,
             live_params,
+            fixed,
             keyed,
+            noted,
+            heard: Vec::new(),
             glides_in,
             assumed: latency,
             report: Report::new(latency),
             shown: crate::faces::Shown::default(),
+            quiet: 0,
         }))
     }
 
@@ -870,13 +1063,18 @@ impl DeviceRack {
             max_block: carried.max_block,
             source: Source::Wanted,
             live_params: carried.live_params,
+            fixed: Arc::clone(&carried.fixed),
             keyed: carried.keyed,
+            noted: carried.noted,
+            heard: Vec::new(),
             // ⚠ A carried device is playing, never settled; should it come
             // from an unheard plan instead, `hand_on` copies that plan's flag.
             glides_in: false,
             assumed: latency,
             report: Arc::clone(&carried.report),
             shown: crate::faces::Shown::default(),
+            // ⚠ The running device's own count arrives with it, at the swap.
+            quiet: 0,
         }));
         (slot, latency)
     }
@@ -978,7 +1176,9 @@ impl DeviceRack {
                     params: Arc::from(&*stock.params),
                     state_print: stock.state_print,
                     live_params: stock.live_params,
+                    fixed: Arc::clone(&stock.fixed),
                     keyed: stock.keyed,
+                    noted: stock.noted,
                     assumed: stock.assumed,
                     report: Arc::clone(&stock.report),
                 },
@@ -1004,18 +1204,30 @@ impl DeviceRack {
             };
             let taken = match old.devices.get_mut(at as usize) {
                 Some(Slot::Stock(from)) if from.fits(stock) => {
-                    from.device.take().map(|device| (device, &from.params))
+                    let quiet = from.quiet;
+                    from.device
+                        .take()
+                        .map(|device| (device, &from.params, quiet))
                 }
                 _ => None,
             };
-            let Some((mut device, had)) = taken else {
+            let Some((mut device, had, quiet)) = taken else {
                 // ⚠ Nothing there. Heard as a missing device for one plan, and
                 // the scheduler is asked for a fresh one.
                 stock.source = Source::Missing;
                 stock.report.rebuild.store(true, Ordering::Release);
                 continue;
             };
-            if move_controls(device.as_mut(), had, &stock.params, stock.live_params) {
+            // ⛔ TASK-679D: **a resting device goes on resting** — every edit publishes a
+            // plan, and one that woke the whole session would cost what resting saves.
+            // ⚠ Unless a control of its own differs: then it is run again for the wait,
+            // so what it smooths arrives in silence, as it always did.
+            stock.quiet = if same_controls(had, &stock.params) {
+                quiet
+            } else {
+                0
+            };
+            if move_controls(device.as_mut(), had, &stock.params, stock.live_params, true) {
                 stock.report.rebuild.store(true, Ordering::Release);
             }
             stock
@@ -1035,6 +1247,8 @@ impl DeviceRack {
         self.push_slot(Slot::Foreign {
             device,
             events: Vec::with_capacity(wavelyne_dsp::device::MAX_BLOCK_NOTES),
+            // ⚠ No room until a track hands it notes — `open_notes`.
+            heard: Vec::new(),
         })
     }
 
@@ -1079,6 +1293,71 @@ impl DeviceRack {
         }
     }
 
+    /// ⛔⛔ **Whether the device in `slot` hears its track's notes** — an audio effect that
+    /// answers MIDI. Off the audio thread, while a plan is built: a hosted one answers for itself
+    /// ([`ForeignDevice::takes_notes`]); a stock one by what it said when it was built
+    /// ([`Stock::noted`]), even before a carried one has arrived. ⚠ `false` for a slot the rack
+    /// does not have.
+    #[must_use]
+    pub fn takes_notes(&self, slot: usize) -> bool {
+        match self.devices.get(slot) {
+            Some(Slot::Stock(stock)) => stock.noted,
+            Some(Slot::Foreign { device, .. }) => device.takes_notes(),
+            None => false,
+        }
+    }
+
+    /// ⛔ **Room for a block's notes in `slot`** — a device its track will hand notes to
+    /// ([`Self::hand_notes`]). Off the audio thread, when the plan is built: the audio thread then
+    /// never grows it. ⚠ A slot the rack does not have is left alone.
+    pub(crate) fn open_notes(&mut self, slot: usize) {
+        if let Some(heard) = self.heard_mut(slot) {
+            heard.reserve_exact(wavelyne_dsp::device::MAX_BLOCK_NOTES);
+        }
+    }
+
+    /// ⛔⛔ **HAND THE DEVICE IN `slot` THE NOTES THAT REACHED ITS TRACK THIS BLOCK.** The
+    /// audio thread: the track's instrument node, before the device's own block runs.
+    ///
+    /// ⚠ What it held is replaced, never added to. Each note is moved inside the block
+    /// ([`inside`]) — B-2's rule for anything a device is handed — and the list put in time
+    /// order, stably: a key played by hand arrives at frame 0 after the clip's notes, and a
+    /// note-off and a note-on on one frame keep the order they came in.
+    ///
+    /// ⛔ **Never past the room [`Self::open_notes`] made**, which is a whole block's: a slot it
+    /// was not opened for takes nothing, and nothing allocates.
+    pub(crate) fn hand_notes(
+        &mut self,
+        slot: usize,
+        notes: &[wavelyne_dsp::device::TimedNote],
+        frames: usize,
+    ) {
+        let Some(heard) = self.heard_mut(slot) else {
+            return;
+        };
+        heard.clear();
+        let room = heard.capacity();
+        heard.extend(notes.iter().take(room).map(|note| inside(*note, frames)));
+        // ⚠ An insertion sort: stable, in place, and one pass over a list already in order —
+        // which nearly every block's is.
+        for at in 1..heard.len() {
+            let mut back = at;
+            while back > 0 && heard[back - 1].frame > heard[back].frame {
+                heard.swap(back - 1, back);
+                back -= 1;
+            }
+        }
+    }
+
+    /// The notes `slot` was handed, of either kind of device.
+    fn heard_mut(&mut self, slot: usize) -> Option<&mut Vec<wavelyne_dsp::device::TimedNote>> {
+        match self.devices.get_mut(slot) {
+            Some(Slot::Stock(stock)) => Some(&mut stock.heard),
+            Some(Slot::Foreign { heard, .. }) => Some(heard),
+            None => None,
+        }
+    }
+
     /// ⛔⛔ **How far ahead the stock note device in `slot` wants the arrangement's notes**,
     /// in frames — TASK-446 (`StockDevice::reads_ahead_frames`). ⚠ 0 for anything else: a
     /// hosted plugin is handed its block's notes, as every host does.
@@ -1117,6 +1396,8 @@ impl DeviceRack {
 
     /// ⛔ **Run one block through the device in `slot`.** The audio thread.
     ///
+    /// ⛔ The block is held finite on its way in and out ([`hold_finite`]).
+    ///
     /// ⚠ A slot the rack does not have leaves the block alone rather than
     /// panicking, exactly as every other slot-holding node in this crate does:
     /// a plan can be published a moment before the rack that goes with it.
@@ -1136,19 +1417,27 @@ impl DeviceRack {
         context: Context,
         faces: Option<&crate::faces::FaceBank>,
     ) {
+        hold_finite(samples);
         match self.devices.get_mut(slot) {
-            Some(Slot::Stock(stock)) => stock.run(samples, None, context, faces),
+            Some(Slot::Stock(stock)) => stock.run(samples, None, &[], context, faces),
             None => {}
             // ⚠ A foreign device with no notes still gets an events list: it
             // may emit without being sent anything, which is exactly what an
             // arpeggiator following a chord device does. ⛔ Its OWN buffer,
             // because a fresh `Vec` here would allocate on the audio thread —
             // see `Slot::Foreign::events`.
-            Some(Slot::Foreign { device, events }) => {
+            // ⛔ And the notes its track handed it, when it has a note input — then emptied.
+            Some(Slot::Foreign {
+                device,
+                events,
+                heard,
+            }) => {
                 events.clear();
-                device.process_foreign(samples, &[], events, context);
+                device.process_foreign(samples, heard, events, context);
+                heard.clear();
             }
         }
+        hold_finite(samples);
     }
 
     /// ⛔⛔ **RUN ONE BLOCK THROUGH THE DEVICE IN `slot`, WITH ITS KEY** —
@@ -1171,14 +1460,21 @@ impl DeviceRack {
         context: Context,
         faces: Option<&crate::faces::FaceBank>,
     ) {
+        hold_finite(samples);
         match self.devices.get_mut(slot) {
-            Some(Slot::Foreign { device, events }) => {
+            Some(Slot::Foreign {
+                device,
+                events,
+                heard,
+            }) => {
                 events.clear();
-                device.process_foreign_keyed(samples, key, &[], events, context);
+                device.process_foreign_keyed(samples, key, heard, events, context);
+                heard.clear();
             }
-            Some(Slot::Stock(stock)) => stock.run(samples, Some(key), context, faces),
+            Some(Slot::Stock(stock)) => stock.run(samples, Some(key), &[], context, faces),
             None => {}
         }
+        hold_finite(samples);
     }
 
     /// ⛔ **How late the notes the device in `slot` last emitted are**, in
@@ -1222,25 +1518,44 @@ impl DeviceRack {
         events_out: &mut Vec<wavelyne_dsp::device::TimedNote>,
         context: Context,
     ) {
+        self.process_notes_out_shown(slot, samples, notes, events_out, context, None);
+    }
+
+    /// ⛔⛔ **[`Self::process_notes_out`], with the live faces' bank** — the M12–M14
+    /// release-window probe (2026-11-14). ▶ The instrument ran here with no face,
+    /// so the engine copied nothing for ANY instrument: Wavelyne Wavetable's open
+    /// panel never drew its declared spectrum while a phrase played, and no
+    /// instrument's face was ever live. ⛔ A stock instrument now runs through
+    /// [`Stock::run`], as an effect does: a shown card's sound copied around it
+    /// into the bank's rings (relaxed stores, nothing allocated —
+    /// `every_shown_instrument_face_allocates_nothing`), a hidden one a load,
+    /// `faces` `None` nothing at all. ⚠ The spectrum and the rest are worked out
+    /// by the poll, off the audio thread, as an effect's are.
+    pub fn process_notes_out_shown(
+        &mut self,
+        slot: usize,
+        samples: &mut [f64],
+        notes: &mut [wavelyne_dsp::device::TimedNote],
+        events_out: &mut Vec<wavelyne_dsp::device::TimedNote>,
+        context: Context,
+        faces: Option<&crate::faces::FaceBank>,
+    ) {
         events_out.clear();
         let frames = samples.len() / crate::graph::CHANNELS;
         for note in notes.iter_mut() {
             *note = inside(*note, frames);
         }
         let notes = &*notes;
+        hold_finite(samples);
         match self.devices.get_mut(slot) {
-            Some(Slot::Stock(Stock {
-                device: Some(device),
-                ..
-            })) => {
-                let mut block = Block::split_with_notes(samples, notes, context);
-                device.process(&mut block);
-            }
+            // ⚠ A slot whose device has not arrived leaves the block alone (`Stock::run`).
+            Some(Slot::Stock(stock)) => stock.run(samples, None, notes, context, faces),
             Some(Slot::Foreign { device, .. }) => {
                 device.process_foreign(samples, notes, events_out, context);
             }
-            Some(Slot::Stock(_)) | None => {}
+            None => {}
         }
+        hold_finite(samples);
     }
 
     /// ⛔ **Run one block of NOTES through the device in `slot`.** The audio
@@ -1277,7 +1592,7 @@ impl DeviceRack {
             // ⚠ `silence` is the caller's scratch, at least `CHANNELS · frames`
             // long and free at this point of the block; zeroed here, so a
             // device can never hear the previous block's instrument.
-            Some(Slot::Foreign { device, events }) => {
+            Some(Slot::Foreign { device, events, .. }) => {
                 events.clear();
                 let wanted = (stream.frames * crate::graph::CHANNELS).min(silence.len());
                 let silence = &mut silence[..wanted];
@@ -1478,6 +1793,321 @@ mod tests {
         }
     }
 
+    // ── A stopped, silent device rests — TASK-679D ───────────────────────────
+
+    /// One of Wavelyne's own, by its shape: it counts its blocks and adds `level` to
+    /// every sample — silence in, silence out at zero; a sound of its own above it.
+    struct Counting {
+        blocks: Arc<std::sync::atomic::AtomicU32>,
+        level: f64,
+        alone: bool,
+    }
+
+    impl StockDevice for Counting {
+        fn spec(&self) -> &'static wavelyne_dsp::device::DeviceSpec {
+            crate::graph::registry::find("eq").expect("the roster has an EQ")
+        }
+
+        fn prepare(&mut self, _sample_rate: f64, _max_block: usize) {}
+
+        fn set_param(&mut self, _index: usize, _value: f64) {}
+
+        fn param(&self, _index: usize) -> f64 {
+            0.0
+        }
+
+        fn latency_samples(&self) -> u32 {
+            0
+        }
+
+        fn reset(&mut self) {}
+
+        fn process(&mut self, block: &mut Block<'_>) {
+            self.blocks.fetch_add(1, Ordering::Relaxed);
+            for lane in &mut block.lanes {
+                for sample in lane.iter_mut() {
+                    *sample += self.level;
+                }
+            }
+        }
+
+        fn sounds_alone(&self) -> bool {
+            self.alone
+        }
+    }
+
+    const REST_RATE: f64 = 48_000.0;
+    const REST_FRAMES: usize = 480;
+    const REST_SAMPLES: usize = REST_FRAMES * crate::graph::CHANNELS;
+
+    /// The blocks a stopped, silent device is still run for: the wait, in blocks.
+    fn the_wait() -> u32 {
+        #[allow(
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss,
+            clippy::cast_precision_loss
+        )]
+        let blocks = (REST_AFTER_SECONDS * REST_RATE / REST_FRAMES as f64) as u32;
+        blocks
+    }
+
+    /// The live stream's bank: what only the render a producer hears is handed.
+    fn live() -> Option<&'static crate::faces::FaceBank> {
+        Some(Box::leak(Box::new(crate::faces::FaceBank::new())))
+    }
+
+    fn stopped() -> Context<'static> {
+        Context {
+            sample_rate: REST_RATE,
+            ..Context::default()
+        }
+    }
+
+    /// A rack of one counting device: `(the rack, its slot, its count of blocks)`.
+    fn counting(level: f64, alone: bool) -> (DeviceRack, usize, Arc<std::sync::atomic::AtomicU32>) {
+        let blocks = Arc::new(std::sync::atomic::AtomicU32::new(0));
+        let mut rack = DeviceRack::new();
+        let slot = rack.push(Box::new(Counting {
+            blocks: Arc::clone(&blocks),
+            level,
+            alone,
+        })) as usize;
+        (rack, slot, blocks)
+    }
+
+    /// Runs `blocks` blocks of silence through `slot`, the transport stopped.
+    fn silence(
+        rack: &mut DeviceRack,
+        slot: usize,
+        blocks: u32,
+        faces: Option<&'static crate::faces::FaceBank>,
+    ) {
+        let mut samples = [0.0_f64; REST_SAMPLES];
+        for _ in 0..blocks {
+            samples.fill(0.0);
+            rack.process_shown(slot, &mut samples, stopped(), faces);
+        }
+    }
+
+    fn ran(blocks: &std::sync::atomic::AtomicU32) -> u32 {
+        blocks.load(Ordering::Relaxed)
+    }
+
+    /// ⛔⛔ **A STOPPED, SILENT DEVICE IS RUN FOR THE WAIT AND THEN NOT AGAIN** — TASK-679D.
+    /// ▶ Measured on the release build: eight tracks and twenty-four devices, stopped and
+    /// silent, cost the app half a core for as long as the session was open.
+    #[test]
+    fn a_stopped_silent_device_rests_after_the_wait() {
+        let (mut rack, slot, blocks) = counting(0.0, false);
+        let faces = live();
+        silence(&mut rack, slot, the_wait(), faces);
+        assert_eq!(ran(&blocks), the_wait(), "it is run for the whole wait");
+        silence(&mut rack, slot, 500, faces);
+        assert_eq!(
+            ran(&blocks),
+            the_wait(),
+            "⛔ a stopped, silent device was still run after the wait"
+        );
+        // ⚠ And what it hands on while it rests is exact silence.
+        let mut samples = [1.0e-9_f64; REST_SAMPLES];
+        rack.process_shown(slot, &mut samples, stopped(), faces);
+        assert!(samples.iter().all(|sample| *sample == 0.0));
+    }
+
+    /// ⛔ Sound coming in is processed in the block it comes in, and the wait starts over.
+    #[test]
+    fn sound_coming_in_wakes_a_resting_device_at_once() {
+        let (mut rack, slot, blocks) = counting(0.0, false);
+        let faces = live();
+        silence(&mut rack, slot, the_wait() + 10, faces);
+        let before = ran(&blocks);
+        assert_eq!(before, the_wait(), "it was resting");
+        let mut loud = [0.25_f64; REST_SAMPLES];
+        rack.process_shown(slot, &mut loud, stopped(), faces);
+        assert_eq!(
+            ran(&blocks),
+            before + 1,
+            "⛔ sound came in and it was not run"
+        );
+        assert!(loud.iter().all(|sample| (*sample - 0.25).abs() < 1e-12));
+        silence(&mut rack, slot, the_wait(), faces);
+        assert_eq!(
+            ran(&blocks),
+            before + 1 + the_wait(),
+            "⛔ it was not run for the whole wait after it woke"
+        );
+    }
+
+    /// ⛔ A note wakes it too: an instrument's own, and the notes a track hands an effect.
+    #[test]
+    fn a_note_wakes_a_resting_device_at_once() {
+        let (mut rack, slot, blocks) = counting(0.0, false);
+        let faces = live();
+        silence(&mut rack, slot, the_wait() + 10, faces);
+        let before = ran(&blocks);
+        assert_eq!(before, the_wait(), "it was resting");
+        let mut samples = [0.0_f64; REST_SAMPLES];
+        let mut events = Vec::new();
+        rack.process_notes_out_shown(
+            slot,
+            &mut samples,
+            &mut [a_note(60)],
+            &mut events,
+            stopped(),
+            faces,
+        );
+        assert_eq!(
+            ran(&blocks),
+            before + 1,
+            "⛔ an instrument's note did not wake it"
+        );
+
+        silence(&mut rack, slot, the_wait() + 10, faces);
+        let before = ran(&blocks);
+        assert_eq!(before, 2 * the_wait() + 1, "it was resting again");
+        rack.open_notes(slot);
+        rack.hand_notes(slot, &[a_note(64)], REST_FRAMES);
+        samples.fill(0.0);
+        rack.process_shown(slot, &mut samples, stopped(), faces);
+        assert_eq!(
+            ran(&blocks),
+            before + 1,
+            "⛔ a note its track handed it did not wake it"
+        );
+    }
+
+    /// ⛔ Nothing rests while the transport rolls, and a stop starts the wait from nothing.
+    #[test]
+    fn a_rolling_transport_keeps_every_device_running() {
+        let (mut rack, slot, blocks) = counting(0.0, false);
+        let faces = live();
+        let rolling = Context {
+            rolling: true,
+            ..stopped()
+        };
+        let mut samples = [0.0_f64; REST_SAMPLES];
+        for _ in 0..the_wait() + 50 {
+            rack.process_shown(slot, &mut samples, rolling, faces);
+        }
+        assert_eq!(
+            ran(&blocks),
+            the_wait() + 50,
+            "⛔ a device rested while the song played"
+        );
+        silence(&mut rack, slot, the_wait(), faces);
+        assert_eq!(
+            ran(&blocks),
+            2 * the_wait() + 50,
+            "⛔ the wait did not start over when the transport stopped"
+        );
+        silence(&mut rack, slot, 10, faces);
+        assert_eq!(ran(&blocks), 2 * the_wait() + 50, "and then it rests");
+    }
+
+    /// ⛔ A device still sounding is being heard: its tail is never cut.
+    #[test]
+    fn a_device_that_still_sounds_never_rests() {
+        let (mut rack, slot, blocks) = counting(0.01, false);
+        silence(&mut rack, slot, the_wait() + 200, live());
+        assert_eq!(ran(&blocks), the_wait() + 200);
+    }
+
+    /// ⛔ One that falls silent and sounds again by itself says so, and is always run.
+    #[test]
+    fn a_device_that_sounds_alone_never_rests() {
+        let (mut rack, slot, blocks) = counting(0.0, true);
+        silence(&mut rack, slot, the_wait() + 200, live());
+        assert_eq!(ran(&blocks), the_wait() + 200);
+    }
+
+    /// ⛔ **No render but the live stream's rests** — a bounce, a freeze, an export and a test
+    /// hand no face bank, so what is written to a file is what it was.
+    #[test]
+    fn no_render_but_the_live_one_rests() {
+        let (mut rack, slot, blocks) = counting(0.0, false);
+        silence(&mut rack, slot, the_wait() + 200, None);
+        assert_eq!(ran(&blocks), the_wait() + 200);
+    }
+
+    /// ⛔ A key that sounds keeps a keyed device running: what it holds follows its key.
+    #[test]
+    fn a_key_that_sounds_keeps_a_keyed_device_running() {
+        let (mut rack, slot, blocks) = counting(0.0, false);
+        let faces = live();
+        let mut samples = [0.0_f64; REST_SAMPLES];
+        let loud = [0.5_f64; REST_SAMPLES];
+        for _ in 0..the_wait() + 50 {
+            rack.process_keyed(slot, &mut samples, &loud, stopped(), faces);
+        }
+        assert_eq!(
+            ran(&blocks),
+            the_wait() + 50,
+            "⛔ it rested under a key that sounded"
+        );
+        let quiet = [0.0_f64; REST_SAMPLES];
+        for _ in 0..the_wait() + 50 {
+            rack.process_keyed(slot, &mut samples, &quiet, stopped(), faces);
+        }
+        assert_eq!(
+            ran(&blocks),
+            2 * the_wait() + 50,
+            "a silent key lets it rest"
+        );
+    }
+
+    /// ⛔ **A resting device goes on resting in the plan that takes it over** — every edit
+    /// publishes a plan, and one that woke the whole session would cost what resting saves.
+    /// ⛔ **Unless a control of its own moved**: then it is run again for the wait, so what it
+    /// smooths arrives in silence, as it always did.
+    #[test]
+    fn a_resting_device_is_carried_resting_and_a_moved_control_wakes_it() {
+        let key = DeviceKey::Device([7; 16]);
+        let faces = live();
+        let blocks = Arc::new(std::sync::atomic::AtomicU32::new(0));
+        let device = Box::new(Counting {
+            blocks: Arc::clone(&blocks),
+            level: 0.0,
+            alone: false,
+        });
+        let mut memory = Carry::default();
+        let mut playing = DeviceRack::new();
+        let slot = playing.push_built(device, Some(key), &[1.0], 0, REST_RATE, 512, 0, false);
+        let slot = slot as usize;
+        playing.record(&mut memory, 0);
+        silence(&mut playing, slot, the_wait() + 10, faces);
+        let rested_at = ran(&blocks);
+
+        // The next plan, its controls the same: it takes the device over, still resting.
+        let take = |from: &mut DeviceRack, memory: &mut Carry, params: &[f64]| {
+            let carried = memory
+                .carries(key, "eq", params, 0, REST_RATE, 512)
+                .cloned()
+                .expect("the device can be carried");
+            let mut next = DeviceRack::new();
+            let (slot, _) = next.push_wanted(key, &carried, params);
+            assert_eq!(next.resolve(None, memory), 0);
+            next.record(memory, 0);
+            next.take_over(from);
+            (next, slot as usize)
+        };
+        let (mut same, slot) = take(&mut playing, &mut memory, &[1.0]);
+        silence(&mut same, slot, 50, faces);
+        assert_eq!(
+            ran(&blocks),
+            rested_at,
+            "⛔ a plan with nothing of its own changed woke a resting device"
+        );
+
+        // And one that moved a control of its own: run again, for the whole wait.
+        let (mut moved, slot) = take(&mut same, &mut memory, &[2.0]);
+        silence(&mut moved, slot, the_wait() + 50, faces);
+        assert_eq!(
+            ran(&blocks),
+            rested_at + the_wait(),
+            "⛔ a moved control did not wake it for the wait"
+        );
+    }
+
     /// A DEVICE THIS CRATE DID NOT BUILD ACTUALLY PROCESSES.
     ///
     /// THE GATE THE WHOLE DEFECT NEEDED. For all of Phase 6 and 7 a hosted
@@ -1485,6 +2115,24 @@ mod tests {
     /// only ever hold one of Wavelyne's own seventy-five - so the signal went
     /// straight past it. Audio in, changed audio out, through something
     /// `registry::build` cannot make.
+    /// ⛔ Review of M12–M14 (slice 12): **what a device hands on is finite** — a device that
+    /// answers NaN hands the next one silence, never the NaN its filters would hold for ever.
+    #[test]
+    fn a_device_that_answers_nan_hands_the_next_one_silence() {
+        let blocks = std::sync::Arc::new(std::sync::atomic::AtomicU32::new(0));
+        let mut rack = DeviceRack::new();
+        let slot = rack.push_foreign(Box::new(Stub {
+            blocks: std::sync::Arc::clone(&blocks),
+            latency: 0,
+            emits: Vec::new(),
+            gain: f64::NAN,
+        })) as usize;
+        let mut samples = [1.0_f64; 8];
+        rack.process(slot, &mut samples, Context::default());
+        assert_eq!(blocks.load(std::sync::atomic::Ordering::Relaxed), 1);
+        assert!(samples.iter().all(|s| *s == 0.0), "{samples:?}");
+    }
+
     #[test]
     fn a_foreign_device_in_the_rack_actually_processes() {
         let blocks = std::sync::Arc::new(std::sync::atomic::AtomicU32::new(0));

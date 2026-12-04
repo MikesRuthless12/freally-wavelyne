@@ -14,6 +14,8 @@ import { useTranslation } from 'react-i18next';
 import type { PanelParam } from '../../bindings/PanelParam';
 import { Knob } from '../controls/Knob';
 
+import { choiceLabel } from './choices';
+import { useIdle } from './idle';
 import { travelFromValue, valueFromTravel } from './taper';
 
 export interface ParamKnobProps {
@@ -28,10 +30,18 @@ export interface ParamKnobProps {
    * became the mixer strip's own effects.)
    */
   readonly label?: string;
+  /**
+   * ⚠ The cap's size in pixels — a face's main control drawn larger than its detail (TASK-635).
+   * Left out, the knob's own size.
+   */
+  readonly size?: number | undefined;
 }
 
-export function ParamKnob({ param, onChange, testId, label }: ParamKnobProps) {
+export function ParamKnob({ param, onChange, testId, label, size }: ParamKnobProps) {
   const { t } = useTranslation();
+  // ⛔⛔ **Drawn disabled, saying why, while its device says it does nothing** (`useIdle`) —
+  // here rather than in each caller, so the panel, a rack card and a face all honour it.
+  const idle = useIdle(param);
   return (
     <Knob
       // ⚠ **`param.name` is the fallback, and the right one.** A control whose
@@ -53,7 +63,16 @@ export function ParamKnob({ param, onChange, testId, label }: ParamKnobProps) {
       // ⛔ The readouts the BACKEND made, not ones this file could make. Both
       // come from one formatter, so the fine one cannot contradict the coarse —
       // and the panel, the card and the rack cannot format one number three ways.
-      format={(_value, fine) => (fine ? param.readoutFine : param.readout)}
+      // ⚠ A knob over a selector reads its choice in the producer's language (`choices.ts`), as
+      // words that keep the page's direction rather than a figure isolated left to right.
+      words={param.choices.length > 0}
+      format={(_value, fine) =>
+        param.choices.length > 0
+          ? choiceLabel(t, param, Math.round(param.value))
+          : fine
+            ? param.readoutFine
+            : param.readout
+      }
       // ⛔ § 3.3's detent, decided by the backend — see `PanelParam::detent`.
       // ⚠ In TRAVEL, because that is what this knob's value is.
       detent={param.detent === null ? undefined : travelFromValue(param, param.detent)}
@@ -66,7 +85,11 @@ export function ParamKnob({ param, onChange, testId, label }: ParamKnobProps) {
         fromTyped: (value) => travelFromValue(param, value),
       }}
       onChange={(travel) => onChange(valueFromTravel(param, travel))}
+      {...(size === undefined ? {} : { size })}
       testId={testId}
+      {...(size === undefined ? {} : { size })}
+      disabled={idle !== undefined}
+      hint={idle}
     />
   );
 }

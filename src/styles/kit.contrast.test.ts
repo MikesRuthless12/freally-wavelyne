@@ -47,6 +47,9 @@ const PAIRS: readonly (readonly [string, string, number, string])[] = [
   // ring is `--color-primary-ink` (the dark green in light), and that is what
   // tells it from an unlit one — with its word beside it, always.
   ['--color-primary-ink', '--color-led-off', 3, 'a lit LED’s ring against one unlit'],
+  // ⛔ Every device's picture is drawn in the one ink on the display window (2026-11-17: yellow,
+  // like Ableton's, for every family).
+  ['--device-ink', '--color-display-bg', 4.5, 'every device’s picture and its figures'],
 ];
 
 describe('⛔ the layout pass’s pairs (TASK-437B)', () => {

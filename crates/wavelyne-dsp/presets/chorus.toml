@@ -1,0 +1,254 @@
+# ⛔ Wavelyne Chorus's factory library (TASK-653; the gate: TASK-604, crate::factory::gate).
+# ⚠ Written by scripts/presets/m13a-libraries.mjs from its table in scripts/presets/m13a/ —
+# edit the table there, then run it (its header has the level-matching loop).
+[library]
+device = "chorus"
+category = "stereo"
+
+[[preset]]
+name = "Two Voice Classic"
+tags = { type = ["chorus", "guitar"], genre = ["pop"], character = ["classic"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+voices = 1.0
+rate = 0.7
+depth = 2.2
+mix = 26.0
+low_cut = 50.0
+width = 150.0
+
+[[preset]]
+name = "Dark Bucket Chorus"
+tags = { type = ["chorus", "keys"], genre = ["soul"], character = ["vintage"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+voices = 2.0
+stages = 2.0
+rate = 0.45
+depth = 3.0
+clock_noise = -72.0
+low_cut = 70.0
+mix = 26.0
+width = 140.0
+
+[[preset]]
+name = "Fast Warble"
+tags = { type = ["chorus", "keys"], genre = ["indie"], character = ["warbly"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+voices = 0.0
+rate = 4.5
+depth = 1.1
+spread = 0.0
+mix = 24.0
+low_cut = 50.0
+
+[[preset]]
+name = "Six Voice Thick"
+tags = { type = ["chorus", "synth"], genre = ["edm"], character = ["thick"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Feedback", param = "feedback" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+voices = 5.0
+rate = 0.9
+depth = 3.5
+feedback = 30.0
+spread = 150.0
+mix = 30.0
+low_cut = 50.0
+width = 160.0
+
+[[preset]]
+name = "Slow Wide Pad"
+tags = { type = ["chorus", "pad"], genre = ["ambient"], character = ["wide"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Width", param = "width" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+voices = 3.0
+rate = 0.18
+depth = 4.5
+width = 190.0
+spread = 180.0
+mix = 48.0
+low_cut = 60.0
+
+[[preset]]
+name = "Bass Safe Chorus"
+tags = { type = ["chorus", "bass"], genre = ["funk"], character = ["focused"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+voices = 1.0
+rate = 0.8
+depth = 1.8
+low_cut = 200.0
+width = 100.0
+mix = 24.0
+
+[[preset]]
+name = "Doubler Warm Tight"
+tags = { type = ["doubler", "vocal"], genre = ["pop"], character = ["tight"] }
+macros = [{ label = "Detune", param = "detune" }, { label = "Width", param = "width" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+doubler_style = 0.0
+detune = 6.0
+mix = 26.0
+width = 190.0
+
+[[preset]]
+name = "Doubler Clear Wide"
+tags = { type = ["doubler", "guitar"], genre = ["rock"], character = ["wide"] }
+macros = [{ label = "Detune", param = "detune" }, { label = "Width", param = "width" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+doubler_style = 1.0
+detune = 12.0
+width = 200.0
+mix = 27.0
+
+[[preset]]
+name = "Doubler Loose Drift"
+tags = { type = ["doubler", "synth"], genre = ["synthwave"], character = ["drifting"] }
+macros = [{ label = "Detune", param = "detune" }, { label = "Width", param = "width" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+doubler_style = 2.0
+detune = 20.0
+drift = 180.0
+mix = 26.0
+width = 200.0
+
+[[preset]]
+name = "Doubler Slapped Pair"
+tags = { type = ["doubler", "vocal"], genre = ["rock"], character = ["roomy"] }
+macros = [{ label = "Detune", param = "detune" }, { label = "Mix", param = "mix" }, { label = "Tone", param = "tone" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 1.0
+doubler_style = 1.0
+detune = 8.0
+up_delay = 18.0
+down_delay = 31.0
+tone = 7000.0
+mix = 25.0
+width = 190.0
+
+[[preset]]
+name = "Ensemble Button One"
+tags = { type = ["ensemble", "keys"], genre = ["pop"], character = ["subtle"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Width", param = "width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 2.0
+mix = 50.0
+
+[[preset]]
+name = "Ensemble Button Two"
+tags = { type = ["ensemble", "guitar"], genre = ["indie"], character = ["airy"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Width", param = "width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 2.0
+ensemble_1 = 0.0
+ensemble_2 = 1.0
+mix = 50.0
+
+[[preset]]
+name = "Ensemble Button Three"
+tags = { type = ["ensemble", "synth"], genre = ["synthwave"], character = ["animated"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Width", param = "width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 2.0
+ensemble_1 = 0.0
+ensemble_3 = 1.0
+mix = 50.0
+
+[[preset]]
+name = "Ensemble Button Four"
+tags = { type = ["ensemble", "pad"], genre = ["ambient"], character = ["deep"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Width", param = "width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 2.0
+ensemble_1 = 0.0
+ensemble_4 = 1.0
+mix = 55.0
+
+[[preset]]
+name = "Ensemble All Buttons"
+tags = { type = ["ensemble", "strings"], genre = ["cinematic"], character = ["lush"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Width", param = "width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 2.0
+ensemble_2 = 1.0
+ensemble_3 = 1.0
+ensemble_4 = 1.0
+mix = 60.0
+
+[[preset]]
+name = "Diffuse Haze"
+tags = { type = ["diffuse", "pad"], genre = ["ambient"], character = ["hazy"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 3.0
+voices = 2.0
+rate = 0.35
+depth = 3.0
+mix = 32.0
+low_cut = 50.0
+width = 170.0
+
+[[preset]]
+name = "Diffuse Glass Keys"
+tags = { type = ["diffuse", "keys"], genre = ["lo-fi"], character = ["glassy"] }
+macros = [{ label = "Rate", param = "rate" }, { label = "Tone", param = "tone" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 3.0
+voices = 1.0
+rate = 1.3
+depth = 1.6
+low_cut = 150.0
+tone = 9000.0
+mix = 25.0
+width = 170.0
+
+[[preset]]
+name = "Lush Bloom"
+tags = { type = ["lush", "pad"], genre = ["cinematic"], character = ["blooming"] }
+macros = [{ label = "Feedback", param = "feedback" }, { label = "Depth", param = "depth" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 4.0
+voices = 3.0
+rate = 0.3
+depth = 3.5
+feedback = 50.0
+mix = 34.0
+low_cut = 50.0
+width = 160.0
+
+[[preset]]
+name = "Lush Deep Space"
+tags = { type = ["lush", "synth"], genre = ["ambient"], character = ["spacious"] }
+macros = [{ label = "Feedback", param = "feedback" }, { label = "Rate", param = "rate" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+mode = 4.0
+voices = 5.0
+rate = 0.12
+depth = 6.0
+feedback = 70.0
+width = 180.0
+mix = 50.0
+low_cut = 60.0

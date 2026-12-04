@@ -1,10 +1,9 @@
-//! ⛔ **Sample mode** — a stub that makes silence, for TASK-664's builder to replace.
+//! ⛔ **Sample mode's placeholder** — silence, for an engine no device has installed into.
 //!
-//! ⚠ Replace [`SampleOsc`] with the real kind here (or, if it needs `wavelyne_dsp::sample`'s
-//! read heads and `SampleData`, write it in `wavelyne_dsp::devices::wavetable::kinds` and
-//! install it with `Engine::set_kind`). Its controls go in `params::kinds::SAMPLE_PARAMS`; its
-//! data (loop points the controls cannot hold, slices) in the state blob's `SMPL` section
-//! (`state::sample`). See `SEAMS.md`.
+//! ▶ The real kind (TASK-664) reads `wavelyne_dsp::sample`'s band-limited head and
+//! `SampleData`, so it is `wavelyne_dsp::devices::wavetable::kinds::sample::SampleKind`,
+//! installed by the device with `Engine::set_kind`. Its controls are [`crate::params::sample`];
+//! its data (root, slices, edits) the state blob's `SMPL` section ([`crate::state::sample`]).
 
 use super::{OscFrame, OscKind, Start};
 

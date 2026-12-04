@@ -505,6 +505,19 @@ export interface Preferences {
    */
   readonly mixerKnobs: boolean;
   /**
+   * ⛔⛔ **WHAT THE MIXER'S METERS ARE** — TASK-865 (the owner, 2026-11-14:
+   * *"view meters for built in"*; 2026-11-15: *"i want realistic vu meters …
+   * they need to look "Ultra-realistic""*): the peak ladder beside each fader,
+   * a VU needle over each strip, or both.
+   *
+   * ⚠ **Both by default**: he asked for the VU meters built in, and a meter
+   * that has to be found in a menu is not built in. The ladder stays beside
+   * it because a VU is slow by design and a peak is what a level is set with.
+   */
+  readonly mixerMeters: MeterStyle;
+  /** ⛔ The level 0 VU stands for, in dBFS — see [[VU_REFERENCE_DB]]. */
+  readonly vuReferenceDb: number;
+  /**
    * ⛔⛔ **WHETHER THE INTERFACE SOUNDS PLAY** — a dialog opening and closing,
    * a panel shown and hidden, popped out and back in.
    *
@@ -538,6 +551,16 @@ export interface Preferences {
    * onto `<html>`.
    */
   readonly motion: MotionPrefs;
+  /**
+   * ⛔⛔ **HOW OFTEN WHAT MOVES IS DRAWN** — TASK-679D (the owner, 2026-11-16, of his
+   * 240 Hz screen, with the release build's baseline in hand: *"60 fps
+   * everywhere"*). `'sixty'`: every loop that draws is given about sixty frames a
+   * second whatever the display (`lib/frameClock.ts`), a quarter of the drawing on
+   * his. `'display'`: the display's own rate, for anyone who wants it. Settings ▸
+   * Appearance ▸ Frame rate. ⚠ Its own key, beside the family's motion pair and
+   * not inside it: `MotionPrefs` is Freally Flipcopy's shape, field for field.
+   */
+  readonly frameRate: FrameRate;
   /**
    * ⛔⛔ **THE ROOM'S NETWORK SETTINGS** — TASK-103 and TASK-104.
    *
@@ -575,6 +598,20 @@ export interface Preferences {
    * network being down.
    */
   readonly updateCheckAtLaunch: boolean;
+  /**
+   * ⛔⛔ **MAY A HEADPHONE'S CORRECTION CURVE BE DOWNLOADED?** — TASK-868 (the
+   * owner, 2026-11-16: *"Opt-in download + files"*). Wavelyne carries only the
+   * names of headphones; a picked model's curve is fetched once from the open
+   * AutoEq project, and only while this is on.
+   *
+   * ⚠ **Off by default**, and the one that decides is Rust: `headphones_pick`
+   * reads this key from the STORED document (`wavelyne_app::headphones::
+   * may_fetch`), never from the page, exactly as the updater reads
+   * `updateCheckAtLaunch`. The page writes it through
+   * `headphones_allow_downloads`, so the answer is on disk before the fetch
+   * that follows it asks.
+   */
+  readonly headphoneDownloads: boolean;
   /**
    * ⛔⛔ **WHETHER THE PRODUCER HAS BEEN ASKED ABOUT THE LAUNCH CHECK.**
    *
@@ -738,6 +775,20 @@ export function clampPrompterSize(raw: number): PrompterSize {
 }
 
 /** How fast the turning things turn: the family's Normal, or Quick at half the time. */
+/**
+ * ⛔ **What every strip's meter shows** (TASK-865, the owner's *"view meters for
+ * built in"*): the peak ladder, a VU needle, or both.
+ */
+export const METER_STYLES = ['peak', 'vu', 'both'] as const;
+export type MeterStyle = (typeof METER_STYLES)[number];
+
+/**
+ * ⛔ **The level 0 VU stands for, in dBFS**: a sine tone peaking there reads
+ * 0 VU. −18 is where a studio lines a digital desk up (EBU R 68); −20 is the
+ * SMPTE line-up, and a hotter reference suits louder material.
+ */
+export const VU_REFERENCE_DB = { min: -24, max: -8, rest: -18 } as const;
+
 export type MotionSpeed = 'normal' | 'quick';
 
 /** Whether to reduce motion: as the system says, or always. */
@@ -754,6 +805,10 @@ export interface MotionPrefs {
 
 /** Every speed, in the order Settings lists them. */
 export const MOTION_SPEEDS: readonly MotionSpeed[] = ['normal', 'quick'];
+
+/** ⛔ TASK-679D: how often what moves is drawn — about sixty a second, or the display's own rate. */
+export const FRAME_RATES = ['sixty', 'display'] as const;
+export type FrameRate = (typeof FRAME_RATES)[number];
 
 /** Every reduced-motion choice, in the order Settings lists them. */
 export const MOTION_REDUCES: readonly MotionReduce[] = ['followSystem', 'reduce'];
@@ -1052,11 +1107,16 @@ export const DEFAULTS: Preferences = {
   },
   // ⚠ **Folded away**: the owner asked for the room back. See the field.
   mixerKnobs: false,
+  // ⚠ **Both**: the VU meters are built in, and the peak ladder stays.
+  mixerMeters: 'both',
+  vuReferenceDb: VU_REFERENCE_DB.rest,
   // ⚠ **On**: the owner asked for the sounds, and the switch is for turning
   // them off.
   interfaceSounds: true,
   // ⚠ **Normal, and the system decides**, as Freally Flipcopy ships it.
   motion: { speed: 'normal', reduce: 'followSystem' },
+  // ⛔ TASK-679D: sixty a second on any display — the owner's answer.
+  frameRate: 'sixty',
   // ⚠ **The shipped STUN list, no relay, no handle.** An empty handle is drawn
   // as the peer's own short id — see `RoomPanel` — rather than as "Anonymous",
   // which would look like an account somebody chose not to make.
@@ -1070,6 +1130,8 @@ export const DEFAULTS: Preferences = {
   // ⛔ **Off.** Charter rule 3's exception is opt-in, and this is where "opt-in"
   // is actually a value rather than a sentence in a document.
   updateCheckAtLaunch: false,
+  // ⚠ **Off**: nothing is downloaded until the producer says so. See the field.
+  headphoneDownloads: false,
   // ⛔ **Not yet asked**, which is what a fresh install is. The first run puts
   // the question up; every run after that reads the answer.
   updateCheckAsked: false,
@@ -1253,12 +1315,25 @@ export function parsePreferences(raw: unknown): Preferences {
     // ⚠ **`=== true`**: folded is the default, so a missing key — a document
     // from before the key existed — keeps the room the owner asked for.
     mixerKnobs: source.mixerKnobs === true,
+    // ⚠ A style this build knows, or both: a document from before the VU
+    // meters gets them, as a new one does.
+    mixerMeters: METER_STYLES.find((style) => style === source.mixerMeters) ?? 'both',
+    // ⚠ A whole number inside the range, or the line-up level.
+    vuReferenceDb:
+      typeof source.vuReferenceDb === 'number' &&
+      Number.isInteger(source.vuReferenceDb) &&
+      source.vuReferenceDb >= VU_REFERENCE_DB.min &&
+      source.vuReferenceDb <= VU_REFERENCE_DB.max
+        ? source.vuReferenceDb
+        : VU_REFERENCE_DB.rest,
     // ⚠ **`!== false`, like `keyboardOpen`**: on is the default, so a document
     // from before the switch existed leaves them on. ⛔ And it is the rule
     // `wavelyne_app::uisfx::on_in` applies to the same key, so the page and
     // the engine cannot read one document two ways.
     interfaceSounds: source.interfaceSounds !== false,
     motion: readMotion(source.motion),
+    // ⚠ Against its list: an unknown value draws at sixty, never at a rate nobody chose.
+    frameRate: FRAME_RATES.find((rate) => rate === source.frameRate) ?? 'sixty',
     collaboration: readCollaboration(source.collaboration),
     prompter: readPrompter(source.prompter),
     // ⛔⛔ **`=== true`, and the safe direction is the one that contacts
@@ -1268,6 +1343,8 @@ export function parsePreferences(raw: unknown): Preferences {
     // key** (`prefs::flag_in`), so a document the two read differently is a
     // document that cannot exist.
     updateCheckAtLaunch: source.updateCheckAtLaunch === true,
+    // ⚠ **`=== true`**: off unless the document says otherwise, word for word.
+    headphoneDownloads: source.headphoneDownloads === true,
     // ⚠ **`=== true`, the same rule as the key above.** A missing key is "not
     // asked", so a document written by an older build asks the question once --
     // which is right: that producer never was asked.

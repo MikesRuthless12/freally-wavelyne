@@ -1,0 +1,558 @@
+/*
+ * ⛔ The flagship faces — TASK-635: Wavelyne EQ, Resonance, Compressor, Bus Compressor and
+ * Limiter, in THE LAYOUT PASS's look (direction C, Hardware Modern;
+ * design-system/freally-wavelyne/MASTER.md): each picture in a recessed display window, the
+ * figures in a display strip, groups split by rules (never boxes in boxes), the main knobs larger
+ * and first, the detail behind tabs. Both themes through the tokens alone.
+ *
+ * ⚠ A frequency, level or time axis runs left to right in every language, as the roll's time
+ * axis does (`direction: ltr` on the pictures); everything else is logical, so Arabic runs right
+ * to left. ⛔ Lines differ by shape (solid, dashed, dotted, filled), never by colour alone.
+ * ⛔ The fleet cursor: the arrow and the hand come from stylesheets; a handle that moves a
+ * frequency and a level asks for `grab`, a drawn curve `crosshair` — the system's own.
+ */
+
+.wavelyne-flag-face {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-block: 8px;
+  padding-inline: 8px;
+  border-block-start: 1px solid var(--color-border);
+}
+
+/* The face's head: its character choices at the start, its tools at the end. */
+.wavelyne-flag-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 12px;
+}
+
+.wavelyne-flag-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 4px;
+  margin-inline-start: auto;
+}
+
+/* The display window: one or more pictures side by side, wrapping on a narrow panel. */
+.wavelyne-flag-screen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ⛔⛔ TASK-679I (the owner, 2026-11-16: "ensure you finish every single stock plugin with the kit
+   that you made and ensure that they all look phenomenal"): each window is the display's GLASS, as
+   the look's screens are: lit faintly in the family's accent from its top, sunk in the chassis,
+   a sheen across its top third and a shade gathering at its foot over everything drawn. */
+.wavelyne-flag-window {
+  position: relative;
+  flex: 1 1 260px;
+  min-inline-size: 0;
+  padding: 8px;
+  overflow: hidden;
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 10px;
+  background:
+    radial-gradient(
+      120% 150% at 28% 0%,
+      color-mix(in srgb, var(--look-accent, var(--color-display-ink)) 9%, transparent),
+      transparent 62%
+    ),
+    var(--color-display-bg);
+  box-shadow:
+    var(--kit-well-shadow),
+    0 1px 0 var(--kit-lit-edge);
+}
+
+/* ⚠ Paint only: it takes no pointer and no room, so every handle under it is still pressed. */
+.wavelyne-flag-window::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-display-label) 9%, transparent) 0%,
+      transparent 30%
+    ),
+    linear-gradient(
+      0deg,
+      color-mix(in srgb, var(--color-display-bg) 45%, transparent) 0%,
+      transparent 22%
+    );
+}
+
+.wavelyne-flag-window[data-size='wide'] {
+  flex-basis: 100%;
+}
+
+.wavelyne-flag-window[data-size='narrow'] {
+  flex: 0 1 180px;
+}
+
+.wavelyne-flag-plot {
+  direction: ltr;
+  display: block;
+  inline-size: 100%;
+  block-size: 140px;
+}
+
+.wavelyne-flag-plot[data-size='tall'] {
+  block-size: 220px;
+}
+
+.wavelyne-flag-plot[data-size='short'] {
+  block-size: 72px;
+}
+
+.wavelyne-flag-caption {
+  direction: ltr;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  padding-block-start: 2px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-display-label);
+}
+
+/* ── The plots' marks ─────────────────────────────────────────────────────────────────────── */
+
+/* The grid: the look's, faint and dotted, its line of 0 solid. */
+.wavelyne-flag-grid {
+  stroke: var(--color-display-label);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+  stroke-opacity: 0.22;
+  vector-effect: non-scaling-stroke;
+}
+
+.wavelyne-flag-grid[data-zero='true'] {
+  stroke-dasharray: none;
+  stroke-opacity: 0.34;
+}
+
+/* ⛔ The device's own curve: a LIT line, round at every join, a tight glow and a wide one in the
+   dark theme (the light theme's glow is nothing, as an LCD's is). The light under it is the
+   shape's own fill, from the display's inks (`wavelyne-look-band-fill`). */
+.wavelyne-flag-curve {
+  fill: none;
+  stroke: var(--look-accent, var(--color-display-ink));
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(
+      0 0 2px
+        color-mix(
+          in srgb,
+          var(--look-accent, var(--color-display-ink)) var(--look-glow),
+          transparent
+        )
+    )
+    drop-shadow(
+      0 0 7px
+        color-mix(
+          in srgb,
+          var(--look-accent, var(--color-display-ink)) calc(var(--look-glow) * 0.6),
+          transparent
+        )
+    );
+}
+
+/* What went in: a quiet field, in the label's tone, behind what the device does to it. */
+.wavelyne-flag-spectrum-in,
+.wavelyne-flag-level-in,
+.wavelyne-flag-wave-in {
+  fill: var(--color-display-label);
+  fill-opacity: 0.13;
+  stroke: none;
+}
+
+/* What came out: a fine lit line over its own light. */
+.wavelyne-flag-spectrum-out,
+.wavelyne-flag-level-out,
+.wavelyne-flag-wave-out {
+  fill: none;
+  stroke: var(--look-accent, var(--color-display-ink));
+  stroke-width: 1.25;
+  stroke-linejoin: round;
+  stroke-opacity: 0.9;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(
+    0 0 2px
+      color-mix(in srgb, var(--look-accent, var(--color-display-ink)) var(--look-glow), transparent)
+  );
+}
+
+/* The side-chain key: dashed, in the signal ink. */
+.wavelyne-flag-spectrum-key {
+  fill: none;
+  stroke: var(--color-signal);
+  stroke-width: 1.25;
+  stroke-dasharray: 5 3;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Another instance's spectrum: dotted. */
+.wavelyne-flag-spectrum-other {
+  fill: none;
+  stroke: var(--color-display-label);
+  stroke-width: 1.5;
+  stroke-dasharray: 1 3;
+  vector-effect: non-scaling-stroke;
+}
+
+/* D1's collisions: hatched columns where both stand close — a shape as well as a colour. */
+.wavelyne-flag-collision {
+  fill: var(--color-warning);
+  opacity: 0.22;
+}
+
+.wavelyne-flag-collision-tick {
+  stroke: var(--color-warning);
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The reduction taken: hanging from the top edge, the accent as light, its edge lit. */
+.wavelyne-flag-taken {
+  fill: var(--look-accent, var(--color-display-ink));
+  fill-opacity: 0.34;
+  stroke: var(--look-accent, var(--color-display-ink));
+  stroke-opacity: 0.85;
+  stroke-width: 1;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* A raise (Resonance's Balance): the same ink, outlined only. */
+.wavelyne-flag-raised {
+  fill: none;
+  stroke: var(--look-accent, var(--color-display-ink));
+  stroke-width: 1.5;
+  stroke-dasharray: 3 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.wavelyne-flag-threshold {
+  stroke: var(--color-display-label);
+  stroke-width: 1;
+  stroke-dasharray: 6 3;
+  stroke-opacity: 0.6;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The line of no change: what goes in comes out. Dashed, in the label's tone (the look's). */
+.wavelyne-flag-unity {
+  stroke: var(--color-display-label);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+  stroke-linecap: round;
+  stroke-opacity: 0.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.wavelyne-flag-knee {
+  fill: var(--look-accent, var(--color-display-ink));
+  fill-opacity: 0.07;
+}
+
+/* The sound now, on the curve: the display's own ink, a lit dot. */
+.wavelyne-flag-dot {
+  fill: var(--color-display-ink);
+  stroke: var(--color-display-bg);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(
+    0 0 4px color-mix(in srgb, var(--color-display-ink) var(--look-glow), transparent)
+  );
+}
+
+/* A sensitivity curve (Resonance's): dashed, its own ink. */
+.wavelyne-flag-sensitivity {
+  fill: none;
+  stroke: var(--color-primary-ink);
+  stroke-width: 2;
+  stroke-dasharray: 8 4;
+  vector-effect: non-scaling-stroke;
+}
+
+/* ── Handles on a curve (the EQ's bands, Resonance's nodes) ────────────────────────────────── */
+
+.wavelyne-flag-handle {
+  cursor: grab;
+}
+
+.wavelyne-flag-handle:active {
+  cursor: grabbing;
+}
+
+.wavelyne-flag-handle circle {
+  fill: var(--color-display-bg);
+  stroke: var(--look-accent, var(--color-display-ink));
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(
+    0 0 3px
+      color-mix(in srgb, var(--look-accent, var(--color-display-ink)) var(--look-glow), transparent)
+  );
+}
+
+.wavelyne-flag-handle[data-chosen='true'] circle {
+  fill: var(--look-accent, var(--color-display-ink));
+  stroke: var(--look-accent, var(--color-display-ink));
+}
+
+.wavelyne-flag-handle[data-off='true'] circle {
+  stroke-dasharray: 2 2;
+  opacity: 0.6;
+}
+
+.wavelyne-flag-handle text {
+  fill: var(--look-accent, var(--color-display-ink));
+  font-family: var(--font-mono);
+  font-size: 11px;
+  pointer-events: none;
+}
+
+.wavelyne-flag-handle[data-chosen='true'] text {
+  fill: var(--color-on-primary);
+}
+
+/* ⛔ The fleet's WebKit rule: the focus ring is the handle's own, drawn in the picture. */
+.wavelyne-flag-handle:focus {
+  outline: none;
+}
+
+.wavelyne-flag-handle:focus-visible circle {
+  stroke: var(--color-focus);
+  stroke-width: 3;
+}
+
+/* A dynamic band's movement now: a bar from its gain to where it is. */
+.wavelyne-flag-movement {
+  stroke: var(--color-primary-ink);
+  stroke-width: 4;
+  stroke-linecap: square;
+  vector-effect: non-scaling-stroke;
+}
+
+/* A surface a curve is drawn or a peak grabbed on: the system's crosshair. */
+.wavelyne-flag-surface {
+  fill: transparent;
+}
+
+.wavelyne-flag-surface[data-mode='sketch'],
+.wavelyne-flag-surface[data-mode='grab'] {
+  cursor: crosshair;
+}
+
+.wavelyne-flag-sketch {
+  fill: none;
+  stroke: var(--color-primary-ink);
+  stroke-width: 2;
+  stroke-dasharray: 4 2;
+  vector-effect: non-scaling-stroke;
+}
+
+/* ── The piano under the EQ's analyser ─────────────────────────────────────────────────────── */
+
+.wavelyne-flag-piano {
+  direction: ltr;
+  display: block;
+  inline-size: 100%;
+  block-size: 22px;
+}
+
+.wavelyne-flag-piano-key {
+  fill: var(--color-display-label);
+  opacity: 0.18;
+}
+
+.wavelyne-flag-piano-key[data-black='true'] {
+  opacity: 0.55;
+}
+
+.wavelyne-flag-piano-c {
+  fill: var(--color-display-ink);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+/* ── The bars (the Limiter's loudness and bands, the Bus Compressor's meter) ───────────────── */
+
+.wavelyne-flag-bar-track {
+  fill: var(--color-display-label);
+  opacity: 0.1;
+}
+
+/* ⚠ A bar's colour is its gradient's (the element names the display's ink): none is set here. */
+.wavelyne-flag-bar {
+  stroke: var(--look-accent, var(--color-display-ink));
+  stroke-opacity: 0.8;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.wavelyne-flag-bar[data-kind='short'] {
+  opacity: 0.6;
+}
+
+.wavelyne-flag-target {
+  stroke: var(--look-accent, var(--color-display-ink));
+  stroke-width: 2;
+  stroke-dasharray: 4 2;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The needle: lit, as a meter's pointer under its glass. */
+.wavelyne-flag-needle {
+  stroke: var(--look-accent, var(--color-display-ink));
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(
+    0 0 3px
+      color-mix(in srgb, var(--look-accent, var(--color-display-ink)) var(--look-glow), transparent)
+  );
+}
+
+.wavelyne-flag-scale {
+  fill: none;
+  stroke: var(--color-display-label);
+  stroke-width: 1.5;
+  stroke-opacity: 0.7;
+  vector-effect: non-scaling-stroke;
+}
+
+.wavelyne-flag-scale-text {
+  fill: var(--color-display-label);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+/* ── The controls ──────────────────────────────────────────────────────────────────────────── */
+
+.wavelyne-flag-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 12px;
+}
+
+/* The main knobs: first and larger, one group. */
+.wavelyne-flag-main {
+  gap: 8px 16px;
+  padding-block-end: 8px;
+  border-block-end: 1px solid var(--color-border);
+  box-shadow: 0 1px 0 var(--kit-lit-edge);
+}
+
+.wavelyne-flag-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-block-start: 8px;
+}
+
+.wavelyne-flag-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wavelyne-flag-switch-word {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-text-2);
+}
+
+/* ⛔ TOGGLES UNDER THE POINTER: the word beside a switch wears its four looks with it — gray
+   off, white off under the pointer, green on with or without it (the on rule its own :hover). */
+.wavelyne-flag-switch:hover:not(:disabled) .wavelyne-flag-switch-word {
+  color: var(--color-text);
+}
+
+.wavelyne-flag-switch[data-on='true'] .wavelyne-flag-switch-word,
+.wavelyne-flag-switch[data-on='true']:hover:not(:disabled) .wavelyne-flag-switch-word {
+  color: var(--color-primary-ink);
+}
+
+.wavelyne-flag-note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--color-text-2);
+}
+
+.wavelyne-flag-said {
+  margin: 0;
+  font-size: 12px;
+  color: var(--color-text);
+}
+
+/* The EQ's instance list: each EQ a row, its curve a minimap. */
+.wavelyne-flag-instances {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-block-size: 260px;
+  overflow-y: auto;
+}
+
+.wavelyne-flag-instance {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-block: 4px;
+  border-block-end: 1px solid var(--color-border);
+}
+
+.wavelyne-flag-instance-map {
+  direction: ltr;
+  flex: 0 0 120px;
+  block-size: 32px;
+  border-radius: 5px;
+  background: var(--color-display-bg);
+}
+
+.wavelyne-flag-instance-name {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  color: var(--color-text);
+}
+
+.wavelyne-flag-instance-detail {
+  font-size: 12px;
+  color: var(--color-text-2);
+}
+
+.wavelyne-flag-search {
+  inline-size: min(100%, 240px);
+  block-size: 28px;
+  padding-inline: 8px;
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 5px;
+  background: var(--color-well);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 13px;
+}
+
+.wavelyne-flag-search:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}

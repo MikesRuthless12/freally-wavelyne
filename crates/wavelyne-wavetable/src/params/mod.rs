@@ -28,10 +28,12 @@
 
 pub mod core;
 pub mod filter;
+pub mod granular;
 pub mod kinds;
 pub mod mixer;
 pub mod modulation;
 pub mod osc;
+pub mod sample;
 pub mod sequencing;
 pub mod tuning;
 
@@ -388,6 +390,11 @@ pub const COUNT: usize = base(BlockId::Appendix) + BlockId::Appendix.params().le
 const UNSET: ParamDef = ParamDef::percent("", "", 0.0, 1.0, 0.0);
 
 /// ⛔ **Every control, in panel and storage order** — the blocks laid end to end.
+///
+/// ⚠ A `const`, not a `static`, however large it grows: the device converts it to the roster's
+/// specs at compile time (`wavelyne_dsp::devices::wavetable::params`), which a static cannot
+/// feed.
+#[allow(clippy::large_const_arrays)]
 pub const PARAMS: [ParamDef; COUNT] = {
     let mut out = [UNSET; COUNT];
     let mut at = 0;

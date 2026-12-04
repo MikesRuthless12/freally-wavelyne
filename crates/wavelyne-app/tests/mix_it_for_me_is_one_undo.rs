@@ -406,6 +406,39 @@ fn a_solo_is_listening_and_the_master_lands_the_whole_mix() {
     assert_eq!(soloed.report, whole.report);
 }
 
+/// ⛔ TASK-869: **the master's effects held off, *Mix it for me* brings them back on.** The
+/// limiter it sets is what makes the mix land, and a master holding its effects off would not
+/// play it. The plan is the one it makes with the effects on; one undo holds them off again.
+#[test]
+fn the_masters_effects_held_off_are_brought_back_by_the_landing() {
+    let (mut session, _) = song();
+    let whole = plan(session.project(), "effects-on");
+    let held = wavelyne_project::project::ProjectSettings {
+        master_effects_off: true,
+        ..session.project().settings().clone()
+    };
+    commit(&mut session, ops::set_settings(held));
+    let from_held = plan(session.project(), "effects-held");
+    assert_eq!(
+        mixit::settings_of(&from_held),
+        mixit::settings_of(&whole),
+        "⛔ the effects held off moved the mix"
+    );
+    assert_eq!(from_held.report, whole.report);
+
+    let landing = mixit::gesture(session.project(), &from_held);
+    commit(&mut session, landing);
+    assert!(
+        !session.project().settings().master_effects_off,
+        "⛔ the mix landed on a master that does not play its limiter"
+    );
+    session.undo(2).expect("one undo");
+    assert!(
+        session.project().settings().master_effects_off,
+        "⛔ one undo did not put the master back as it was held"
+    );
+}
+
 /// ⛔ 425.2 (G-R4): a card its group switched off is not heard — `silenced_by_group`, the one
 /// answer the mixer, the rack and the bounce share — so *Mix it for me* leaves it as it is, as it
 /// leaves a card switched off on its own. Its part is still levelled.
