@@ -7000,6 +7000,12 @@ pub(crate) fn patch_value(parent: &mut Value, child: &Target, current: &Value) {
         (Value::Note(note), Target::NoteField { field, .. }) => {
             let _ = write_note_field(note, *field, current);
         }
+        // ⛔ Gemini's review, B-14: a newer rename inside an older whole arrangement.
+        (Value::Arrangement(entry), Target::ArrangementName { .. }) => {
+            if let Some(name) = current.as_text() {
+                name.clone_into(&mut entry.name);
+            }
+        }
         (
             Value::TempoMap(map),
             Target::ProjectField {
@@ -7019,6 +7025,39 @@ pub(crate) fn patch_value(parent: &mut Value, child: &Target, current: &Value) {
             }
         }
         _ => {}
+    }
+}
+
+/// ⛔ Gemini's review (2026-12-01), B-14: a rename is a child of its whole arrangement
+/// (`Target::ArrangementName`'s parent is `Target::Arrangement`), and a room rebases an older
+/// whole write onto every newer child through [`patch_value`]. With no arm for the name, the
+/// older whole write landing second put the old name back on one machine and not the other.
+#[cfg(test)]
+mod a_rename_inside_a_whole_arrangement {
+    use super::{patch_value, Target, Value};
+    use crate::arrangements::Arrangement;
+    use crate::id::ArrangementId;
+
+    #[test]
+    fn a_newer_name_is_kept_when_an_older_whole_arrangement_lands() {
+        let id = ArrangementId::new();
+        let mut whole = Value::Arrangement(Box::new(Arrangement {
+            id,
+            name: "Verse".to_owned(),
+            current: false,
+            clips: Vec::new(),
+            markers: Vec::new(),
+        }));
+        patch_value(
+            &mut whole,
+            &Target::ArrangementName { id },
+            &Value::Text("Chorus".to_owned()),
+        );
+        let name = match &whole {
+            Value::Arrangement(entry) => entry.name.clone(),
+            _ => String::new(),
+        };
+        assert_eq!(name, "Chorus", "the older whole write put the old name back");
     }
 }
 
