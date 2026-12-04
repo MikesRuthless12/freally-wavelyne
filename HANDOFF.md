@@ -1,4 +1,33 @@
-## ▶▶▶ NEXT SESSION, FIRST — 2026-12-04 (from the Havoc Software session): the denylist private, the red checks, the open security findings
+## ▶▶▶ NEXT SESSION, FIRST — 2026-12-05: merge the two lines, then the open flags and findings
+
+**What 2026-12-04's Wavelyne session did** (all pushed on `merge/m12-eq-dynamics`, `2d4053a6..8b18af1a`, 22 commits; every fix test-first, `docs/bug-fixes.md` now 67 fixes):
+- **The denylist is private** (`72463bb0`): in `freally-private-docs\Freally Wavelyne\` (`650a1f2`), read at check time (`scripts/lib/private-docs.mjs`; `FREALLY_PRIVATE_DOCS` or the folder beside the checkout); SKIPPED where absent; `clean-room` left the hosted run. ⏳ Still in the history.
+- **The red checks:** `updater_signature` (the rename had rewritten the signed payload's text; a fresh fixture key held only in memory, `9fdd4df2`); the docs-site check (79 re-keys, 4 changelog blocks, a partial ignored, `cc92e622`); the unsafe registry (a nested worktree, `fe9fd121`); `tsc` (the three 11-26 stale files set aside as `*.recovered-stale-2026-11-26` and the committed ones restored, the owner's yes); the product-names gate (`7d98857c`); the notices (`08a9e016`).
+- **Gemini's security findings, all but S-9:** S-8 (`7a69f0fa`, the export folder only from the system picker), S-11 (`4ee07953`), S-13 (`4b7a2a96`, `SetDllDirectoryW("")`; ⚠ not yet run against real plugins), S-16 (`6432c991`), S-17 (`cfc63183`), S-22 (`1a558bc5`). Verdicts in `freally-private-docs\…\verdicts.json`.
+- **Gemini's bugs:** B-1 (`aff500c0`, a negotiated data channel: real joins waited for ever), B-2 in part (`a1ddbd46`, the window pumped while idle; held: a modal loop still stalls audio), B-3 (`a249f251`, a sequence lock), B-4 (`8807c8f0`).
+- **TASK-LEGAL1, the legal register** (`6de3f40b`, the owner's word through the Havoc session): `docs/legal-review.md` complete, the history audit over all 40 pushed refs, and **the release gate** (`scripts/check-legal-flags.mjs` in `release:local`, `release-linux.mjs`, `release:upload` and `release.yml`). Credits added: Groove MIDI, E-GMD, WaivOps, PDMX (`08a9e016`, `d37c54e9`).
+- **AGPL-3.0-only, dual-licensed** (`4f533927`, the owner's decision of 2026-12-04): LICENSE is gnu.org's text, the installers show an unwrapped copy (`beforeBundleCommand`); manifests, EULA (shown again), README, CONTRIBUTING, TRADEMARKS, About and footer in 18 languages, changelog. Tag `explorer-v2` pushed for Flipcopy.
+- **Free forever on this branch's site** and the docs-site gate's rule 8 changed to it (`00207e7e`); site kit `26c6a5b444bc`.
+
+**Do, in this order:**
+1. ⛔⛔ **Merge the two lines.** `merge/m12-eq-dynamics` (this checkout: today's security, legal and licence work, 94 commits the other lacks) and `integrate/m12-14` (M12–M14's code: the Wavetable, the icon-alone intro, TASK-679O *nothing moves while idle*; 525 commits this one lacks) have diverged; `recovered/integrate-m12-14` is 13 past `integrate/m12-14`. Nothing of today's reaches the product until they are one. Expect conflicts in `docs/i18n/*` (hashed keys: re-key before `site:build`, memory `site-build-prunes-stale-keys`), `coverage.json` (take the union by id), `CHANGELOG.md`, `Cargo.lock`. Run the gates after. ⚠ `check-app-coverage` is red here (16 roadmap features whose entries live only on the integration line); the merge clears it.
+2. **The six open legal flags** (`node scripts/check-legal-flags.mjs` names them; nothing is released while one is open):
+   - **patents:** a free Google Patents search per post-2005 technique (pYIN, PolyBLEP, AAC-LC decoding, landmark fingerprinting, each flagship device's own);
+   - **MIDI Master's tuning constants:** moving the pins to the shared tag with its re-measured constants (its session tells us which);
+   - **`.oscillaterack`:** save as `.wavelynerack`, still open the old;
+   - **the icon:** the owner's reverse-image and trademark check;
+   - **the updater's account:** `FreallyProducts` (an organisation from 2026-09-02, not shown as his); point it at `MikesRuthless12/freally-wavelyne`'s releases, or he confirms it;
+   - **the site's two "No model" sentences** (version 1.0 carries its own stem model), republished on his yes.
+3. **Gemini's remaining findings:** 22 bugs (B-5–B-27 less B-10) and 10 speed findings (O-1–O-10) are *not yet judged* in `verdicts.json`. Read each against the code, critical and high first; fix the agreed ones. ⚠ O-1 (idle redraw loops) is TASK-679O's ground and may be fixed on the integration line already.
+4. **macOS:** S-9 and B-10 need a hosted macOS run; none has run since 2026-10-01 (every commit carries `[skip ci]`). Dispatching one spends the account's macOS minutes: the owner's call.
+5. **B-2's other half:** processing on a thread of its own, so a modal loop in a plugin's window cannot stall audio.
+6. Then the integration line's own open items: the intro's hold (8,409 ms, in the intro-kit); the artist named in a comment by `SPLASH_MS` (`main.rs:9621` there); the 11-23 Wavetable test ids, probe inventory skip and clip-cell race; TASK-723A, TASK-1201, TASK-1212, #52.
+
+**For the owner:** the six flags above that are his (the icon check, the updater's account, the macOS run, publishing the site); the record-label suggestion list (nominative, kept; dropping it is his choice); the history audit's 1.77 GB of blob copies in this session's scratchpad (`C:\Users\miken\AppData\Local\Temp\claude\s\293804116876\scratchpad\audit-work`), his to delete.
+
+---
+
+## ▶▶▶ (DONE 2026-12-04, kept for the record) NEXT SESSION, FIRST — 2026-12-04 (from the Havoc Software session): the denylist private, the red checks, the open security findings
 
 The owner, 2026-12-04: *"as for MIDI Master, and the Wavelyne tasks, put those in their handoffs to do first"*; he opens this app's own terminal for them. The global rules' history audit and *NOTHING MOVES WHILE IDLE* still come first where they are not done. The fleet's part is in `Havoc Software\HANDOFF.md` › *HANDOFF 2026-12-04*.
 
