@@ -1949,14 +1949,21 @@ mod writer_tests {
         slow.tempo = vec![(0, 2.0)];
         let read_back = read_song(&write(&slow)).expect("a slow song is a file");
         let micros = read_back.tempo.first().map_or(0, |t| t.micros_per_quarter);
-        assert_eq!(micros, 0x00FF_FFFF, "the slow tempo was written as {micros} µs");
+        assert_eq!(
+            micros, 0x00FF_FFFF,
+            "the slow tempo was written as {micros} µs"
+        );
 
         // A division of 32,768 or more sets bit 15, which a reader takes for SMPTE time.
         let mut fine = song();
         fine.ppq = 40_000;
         let bytes = write(&fine);
         let division = u16::from_be_bytes([bytes[12], bytes[13]]);
-        assert_eq!(division & 0x8000, 0, "the division {division:#06x} reads as SMPTE");
+        assert_eq!(
+            division & 0x8000,
+            0,
+            "the division {division:#06x} reads as SMPTE"
+        );
         // ⚠ And the timing holds: the same notes at the same times as at 480.
         let at = |song: &OutSong| {
             read(&write(song))

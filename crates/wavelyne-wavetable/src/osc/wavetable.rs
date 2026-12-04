@@ -489,8 +489,18 @@ mod tests {
     /// `0 ..< 1` and climbing, for every warp after it to read.
     #[test]
     fn a_step_past_one_cycle_still_wraps_into_the_cycle() {
-        for (phase, wrapped) in [(2.5, 0.5), (7.25, 0.25), (-2.25, 0.75), (-0.5, 0.5), (1.5, 0.5)] {
-            assert!((wrap(phase) - wrapped).abs() < 1e-12, "{phase} wrapped to {}", wrap(phase));
+        for (phase, wrapped) in [
+            (2.5, 0.5),
+            (7.25, 0.25),
+            (-2.25, 0.75),
+            (-0.5, 0.5),
+            (1.5, 0.5),
+        ] {
+            assert!(
+                (wrap(phase) - wrapped).abs() < 1e-12,
+                "{phase} wrapped to {}",
+                wrap(phase)
+            );
         }
         assert_eq!(wrap(f64::NAN), 0.0);
         assert_eq!(wrap(f64::INFINITY), 0.0);

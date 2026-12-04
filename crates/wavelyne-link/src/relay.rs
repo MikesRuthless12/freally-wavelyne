@@ -856,12 +856,20 @@ mod tests {
                 kind,
                 body: "body".to_owned(),
             };
-            assert_eq!(elsewhere.route(B, &members, A), Route::Forged, "{kind:?} to C, at B");
+            assert_eq!(
+                elsewhere.route(B, &members, A),
+                Route::Forged,
+                "{kind:?} to C, at B"
+            );
             let here = Envelope {
                 to: B.to_owned(),
                 ..elsewhere
             };
-            assert_eq!(here.route(B, &members, A), Route::Mine, "{kind:?} to B, at B");
+            assert_eq!(
+                here.route(B, &members, A),
+                Route::Mine,
+                "{kind:?} to B, at B"
+            );
         }
     }
 

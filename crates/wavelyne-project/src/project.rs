@@ -7057,7 +7057,10 @@ mod a_rename_inside_a_whole_arrangement {
             Value::Arrangement(entry) => entry.name.clone(),
             _ => String::new(),
         };
-        assert_eq!(name, "Chorus", "the older whole write put the old name back");
+        assert_eq!(
+            name, "Chorus",
+            "the older whole write put the old name back"
+        );
     }
 }
 

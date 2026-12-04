@@ -583,9 +583,22 @@ mod tests {
         for (author, stamp) in [(me, 1), (me, 2), (me, 5), (them, 3), (them, 4)] {
             log.append(fader(author, stamp, track, 0.0, -1.0));
         }
-        let stamps = |upto: u64| log.up_to(upto).iter().map(|op| op.lamport).collect::<Vec<_>>();
-        assert_eq!(stamps(3), vec![1, 2, 3], "Session Rewind to 3 dropped or took the wrong ones");
+        let stamps = |upto: u64| {
+            log.up_to(upto)
+                .iter()
+                .map(|op| op.lamport)
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(
+            stamps(3),
+            vec![1, 2, 3],
+            "Session Rewind to 3 dropped or took the wrong ones"
+        );
         assert_eq!(stamps(4), vec![1, 2, 3, 4]);
-        assert_eq!(stamps(5), vec![1, 2, 5, 3, 4], "every operation, in the order it was applied");
+        assert_eq!(
+            stamps(5),
+            vec![1, 2, 5, 3, 4],
+            "every operation, in the order it was applied"
+        );
     }
 }

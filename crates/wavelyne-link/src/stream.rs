@@ -266,7 +266,11 @@ mod tests {
         let packets = stream.push(&tone(1.0)).expect("packets");
         assert!(!packets.is_empty());
         for packet in &packets {
-            assert_eq!(packet.capacity(), packet.len(), "a packet kept its encoding buffer");
+            assert_eq!(
+                packet.capacity(),
+                packet.len(),
+                "a packet kept its encoding buffer"
+            );
         }
     }
 

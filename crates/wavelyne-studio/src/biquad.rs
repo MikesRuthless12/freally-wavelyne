@@ -326,7 +326,10 @@ mod tests {
             }
         }
         for hz in [f32::NAN, f32::INFINITY] {
-            assert_eq!(Design::new(Shape::Peak, hz, 1.0, 6.0, RATE), Design::IDENTITY);
+            assert_eq!(
+                Design::new(Shape::Peak, hz, 1.0, 6.0, RATE),
+                Design::IDENTITY
+            );
         }
     }
 }

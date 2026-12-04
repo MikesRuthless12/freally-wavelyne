@@ -172,7 +172,12 @@ impl PeakCache {
         // ⛔ Gemini's review, B-21: a hit is the newest use, as an insert is (the highest count
         // plus one), never its own count plus one, which left the waveform just looked at to be
         // evicted ahead of files nobody had touched since.
-        let newest = self.entries.values().map(|entry| entry.used).max().unwrap_or(0);
+        let newest = self
+            .entries
+            .values()
+            .map(|entry| entry.used)
+            .max()
+            .unwrap_or(0);
         let entry = self.entries.get_mut(&now.path)?;
         if entry.used < newest {
             entry.used = newest.saturating_add(1);
@@ -428,7 +433,9 @@ mod tests {
         }
         assert!(cache.get(&a.0).is_some());
         let used = |file: &Scratch| {
-            let key = SourceKey::of(&file.0).map(|key| key.path).unwrap_or_default();
+            let key = SourceKey::of(&file.0)
+                .map(|key| key.path)
+                .unwrap_or_default();
             cache.entries.get(&key).map_or(0, |entry| entry.used)
         };
         assert!(
