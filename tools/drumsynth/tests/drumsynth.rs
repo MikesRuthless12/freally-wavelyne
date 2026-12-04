@@ -5,7 +5,7 @@
 
 use wavelyne_drumsynth::dsp::{Ahdsr, Decay, Mode, Stage, Svf};
 use wavelyne_drumsynth::{
-    checks, each_sound, kit, kits, render, render_hit, render_sound, sound_for_note, wav,
+    checks, each, each_sound, kit, kits, render, render_hit, render_sound, sound_for_note, wav,
     Perspective, Render, LAYERS, RATE, ROBINS,
 };
 
@@ -365,4 +365,13 @@ fn a_decay_falls_60db_in_its_time() {
         y = d.tick();
     }
     assert!((y - 0.001).abs() < 0.0001, "{y}");
+}
+
+/// ⛔ Gemini's review (2026-12-01), B-27: `each` over no work panicked (`jobs.clamp(1, 0)`, a
+/// minimum over its maximum) instead of answering nothing.
+#[test]
+fn each_over_no_work_answers_nothing() {
+    let none: [u32; 0] = [];
+    assert!(each(&none, 4, |n| n * 2).is_empty());
+    assert_eq!(each(&[1_u32, 2, 3], 8, |n| n * 2), vec![2, 4, 6]);
 }

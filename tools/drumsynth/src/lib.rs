@@ -351,6 +351,10 @@ pub fn each_sound<T: Send>(jobs: usize, f: impl Fn(&str, &str) -> T + Sync) -> V
 // re-raised by `thread::scope` itself, and a scope that returns ran every item.
 #[allow(clippy::expect_used)]
 pub fn each<W: Sync, T: Send>(work: &[W], jobs: usize, f: impl Fn(&W) -> T + Sync) -> Vec<T> {
+    // ⛔ Gemini's review, B-27: no work is no results, never `clamp(1, 0)` (a panic).
+    if work.is_empty() {
+        return Vec::new();
+    }
     let next = AtomicUsize::new(0);
     let results = Mutex::new((0..work.len()).map(|_| None).collect::<Vec<_>>());
     std::thread::scope(|scope| {
