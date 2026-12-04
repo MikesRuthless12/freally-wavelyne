@@ -518,6 +518,14 @@ impl Envelope {
             // misses the message. That is only true mid-join — in a formed mesh
             // everybody holds everybody — and a missed chat line is better than
             // three copies of every line.
+            //
+            // ⛔ **And one addressed to somebody else is nobody's here** (Gemini's review, B-11).
+            // An honest peer sends an addressed kind over its recipient's own channel, so one
+            // handed to this machine for another was sent wrong or on purpose: a strike against
+            // its sender, never acted on as this machine's own.
+            if !self.is_broadcast() && self.to != me {
+                return Route::Forged;
+            }
             return Route::Mine;
         }
         // ⛔⛔ **A RELAYED OFFER OR ANSWER NAMING A PEER THIS MACHINE ALREADY
@@ -828,6 +836,32 @@ mod tests {
                 let wire = envelope.write().expect("writes");
                 assert_eq!(parse(&wire, B).expect("parses"), envelope, "{kind:?}");
             }
+        }
+    }
+
+    /// ⛔ Gemini's review (2026-12-01), B-11: a kind that may not be relayed, addressed to one
+    /// peer and handed over by its own sender to another, was taken as the other's own. Honest
+    /// peers send an addressed kind over its recipient's own channel, so only a sender that is
+    /// wrong or hostile hands one to anybody else.
+    #[test]
+    fn an_addressed_kind_that_may_not_be_relayed_is_for_its_recipient_alone() {
+        let members = vec![A.to_owned(), C.to_owned()];
+        for kind in Kind::ALL
+            .into_iter()
+            .filter(|kind| !kind.relayable() && kind.routing() == Routing::Peer)
+        {
+            let elsewhere = Envelope {
+                from: A.to_owned(),
+                to: C.to_owned(),
+                kind,
+                body: "body".to_owned(),
+            };
+            assert_eq!(elsewhere.route(B, &members, A), Route::Forged, "{kind:?} to C, at B");
+            let here = Envelope {
+                to: B.to_owned(),
+                ..elsewhere
+            };
+            assert_eq!(here.route(B, &members, A), Route::Mine, "{kind:?} to B, at B");
         }
     }
 
