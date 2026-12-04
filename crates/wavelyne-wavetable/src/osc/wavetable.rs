@@ -76,15 +76,19 @@ pub fn start_phase(phase: f64, random: f64, seed: u64, copy: usize) -> f64 {
     moved - moved.floor()
 }
 
-/// Wrap a phase into `0 ..= 1` after one step (a step is under one cycle either way).
+/// Wrap a phase into `0 ..< 1` after one step.
+///
+/// ⚠ An ordinary step is under a cycle, and one cycle added or taken is the whole wrap. ⛔ Gemini's
+/// review, B-19: a step can pass a cycle (a high pitch, steep or through-zero FM), and that phase
+/// goes to [`inside`] (its fraction; nothing that is not a number), never out of the cycle.
 #[inline]
 fn wrap(phase: f64) -> f64 {
-    if phase >= 1.0 {
+    if (1.0..2.0).contains(&phase) {
         phase - 1.0
-    } else if phase < 0.0 {
+    } else if (-1.0..0.0).contains(&phase) {
         phase + 1.0
     } else {
-        phase
+        inside(phase)
     }
 }
 
@@ -479,6 +483,19 @@ impl OscKind for WavetableOsc {
 mod tests {
     use super::*;
     use crate::osc::Ramp;
+
+    /// ⛔ Gemini's review (2026-12-01), B-19: one subtraction wrapped a phase only when a step was
+    /// under a cycle; a higher one (a high pitch, steep or through-zero FM) left it outside
+    /// `0 ..< 1` and climbing, for every warp after it to read.
+    #[test]
+    fn a_step_past_one_cycle_still_wraps_into_the_cycle() {
+        for (phase, wrapped) in [(2.5, 0.5), (7.25, 0.25), (-2.25, 0.75), (-0.5, 0.5), (1.5, 0.5)] {
+            assert!((wrap(phase) - wrapped).abs() < 1e-12, "{phase} wrapped to {}", wrap(phase));
+        }
+        assert_eq!(wrap(f64::NAN), 0.0);
+        assert_eq!(wrap(f64::INFINITY), 0.0);
+        assert_eq!(wrap(0.25), 0.25);
+    }
     use crate::table::{build, factory, Harmonics, Normalise, Wavetable};
     use crate::testing::{amplitude_at, TestFourier};
     use crate::unison::{Layout, Settings};
