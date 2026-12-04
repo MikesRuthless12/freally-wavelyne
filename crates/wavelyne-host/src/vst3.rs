@@ -60,11 +60,10 @@
 
 #![allow(unsafe_code)]
 
-use std::cell::RefCell;
 use std::collections::HashMap;
 use std::ffi::c_void;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicI32, Ordering};
+use std::sync::atomic::{AtomicI32, AtomicU32, Ordering};
 use std::sync::{Mutex, MutexGuard, PoisonError, TryLockError};
 
 use crate::noteids::NoteIds;
@@ -319,21 +318,37 @@ impl IComponentHandlerTrait for ComponentHandler {
 }
 
 /// `IBStream` over a `Vec<u8>` — how state crosses in both directions.
+///
+/// ⛔ **One `Mutex` over the bytes and the cursor** (Gemini's review, S-11): a
+/// plugin reads and writes its state from whichever thread it likes, and two
+/// `RefCell`s were a data race, or a borrow panic unwinding across COM. Held
+/// together, so a read never sees a cursor another thread's write moved
+/// half-way.
 struct MemoryStream {
-    bytes: RefCell<Vec<u8>>,
-    cursor: RefCell<usize>,
+    state: Mutex<StreamState>,
+}
+
+/// The stream's bytes and where it is in them, changed together.
+struct StreamState {
+    bytes: Vec<u8>,
+    cursor: usize,
 }
 
 impl MemoryStream {
     fn new(bytes: Vec<u8>) -> Self {
         Self {
-            bytes: RefCell::new(bytes),
-            cursor: RefCell::new(0),
+            state: Mutex::new(StreamState { bytes, cursor: 0 }),
         }
     }
 
+    /// The stream, for whichever thread asks: waits its turn, and a panic
+    /// elsewhere never stops it (nothing may unwind across COM).
+    fn state(&self) -> MutexGuard<'_, StreamState> {
+        self.state.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
     fn take(&self) -> Vec<u8> {
-        self.bytes.borrow().clone()
+        self.state().bytes.clone()
     }
 }
 
@@ -351,8 +366,8 @@ impl IBStreamTrait for MemoryStream {
         if buffer.is_null() || num_bytes < 0 {
             return kInvalidArgument;
         }
-        let bytes = self.bytes.borrow();
-        let mut cursor = self.cursor.borrow_mut();
+        let mut state = self.state();
+        let StreamState { bytes, cursor } = &mut *state;
         let available = bytes.len().saturating_sub(*cursor);
         let wanted = num_bytes as usize;
         let taken = available.min(wanted);
@@ -385,8 +400,8 @@ impl IBStreamTrait for MemoryStream {
             return kInvalidArgument;
         }
         let wanted = num_bytes as usize;
-        let mut bytes = self.bytes.borrow_mut();
-        let mut cursor = self.cursor.borrow_mut();
+        let mut state = self.state();
+        let StreamState { bytes, cursor } = &mut *state;
         // ⛔ **Bounded before it is allocated for.** A plugin's `getState` is
         // somebody else's code writing into a host's buffer, and § 2.7 does not
         // stop applying because the bytes came from a plugin rather than a file.
@@ -414,8 +429,9 @@ impl IBStreamTrait for MemoryStream {
     }
 
     unsafe fn seek(&self, pos: int64, mode: int32, result: *mut int64) -> tresult {
-        let length = self.bytes.borrow().len() as i64;
-        let mut cursor = self.cursor.borrow_mut();
+        let mut state = self.state();
+        let length = state.bytes.len() as i64;
+        let cursor = &mut state.cursor;
         // ⛔ **Compared as `i64`, and that is a portability fix rather than a
         // style.** The `vst3` crate's own CHANGELOG says it: an enum with no
         // explicit base type has a different underlying integer type on
@@ -452,7 +468,7 @@ impl IBStreamTrait for MemoryStream {
             return kInvalidArgument;
         }
         // SAFETY: the caller's out-parameter.
-        unsafe { *pos = *self.cursor.borrow() as i64 };
+        unsafe { *pos = self.state().cursor as i64 };
         kResultOk
     }
 }
@@ -474,26 +490,43 @@ const POINTS_PER_QUEUE: usize = 32;
 
 /// One parameter's points inside one block.
 ///
-/// ⚠ The id is a `Cell` because the queue is **reused** for whichever
-/// parameter the next block moves — see [`ParameterChanges`].
+/// ⚠ The id changes because the queue is **reused** for whichever parameter
+/// the next block moves — see [`ParameterChanges`].
+///
+/// ⛔ **An atomic and a `Mutex`, not a `Cell` and a `RefCell`** (Gemini's
+/// review, S-11): a plugin may write its output changes from its own worker
+/// threads inside one `process` call, and two at once were a data race, or a
+/// borrow panic unwinding across COM. Uncontended, the lock is one atomic
+/// exchange and never allocates; only the plugin's own threads ever wait on it.
 struct ParameterQueue {
-    id: std::cell::Cell<ParamID>,
-    points: RefCell<Vec<(int32, ParamValue)>>,
+    id: AtomicU32,
+    points: Mutex<Vec<(int32, ParamValue)>>,
 }
 
 impl ParameterQueue {
     /// An empty queue whose points are reserved now, off the render path.
     fn reserved() -> Self {
         Self {
-            id: std::cell::Cell::new(0),
-            points: RefCell::new(Vec::with_capacity(POINTS_PER_QUEUE)),
+            id: AtomicU32::new(0),
+            points: Mutex::new(Vec::with_capacity(POINTS_PER_QUEUE)),
         }
+    }
+
+    /// The parameter this queue carries this block.
+    fn id(&self) -> ParamID {
+        self.id.load(Ordering::Acquire)
+    }
+
+    /// The points, for whichever thread asks: waits its turn, and a panic
+    /// elsewhere never stops it (nothing may unwind across COM).
+    fn points(&self) -> MutexGuard<'_, Vec<(int32, ParamValue)>> {
+        self.points.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
     /// ⛔ Add a point without ever growing the list: a full queue replaces its
     /// last point, so the value the block ends on is the one that survives.
     fn add(&self, sample_offset: int32, value: ParamValue) -> Option<usize> {
-        let mut points = self.points.borrow_mut();
+        let mut points = self.points();
         if points.len() < points.capacity() {
             points.push((sample_offset, value));
             return Some(points.len() - 1);
@@ -510,11 +543,11 @@ impl Class for ParameterQueue {
 
 impl IParamValueQueueTrait for ParameterQueue {
     unsafe fn getParameterId(&self) -> ParamID {
-        self.id.get()
+        self.id()
     }
 
     unsafe fn getPointCount(&self) -> int32 {
-        i32::try_from(self.points.borrow().len()).unwrap_or(i32::MAX)
+        i32::try_from(self.points().len()).unwrap_or(i32::MAX)
     }
 
     unsafe fn getPoint(
@@ -526,7 +559,7 @@ impl IParamValueQueueTrait for ParameterQueue {
         if index < 0 || sample_offset.is_null() || value.is_null() {
             return kInvalidArgument;
         }
-        let points = self.points.borrow();
+        let points = self.points();
         let Some(point) = points.get(index as usize) else {
             return kResultFalse;
         };
@@ -573,7 +606,13 @@ struct ParameterChanges {
     wrappers: Vec<ComWrapper<ParameterQueue>>,
     pointers: Vec<ComPtr<IParamValueQueue>>,
     /// How many of them this block has claimed.
-    used: std::cell::Cell<usize>,
+    ///
+    /// ⛔ **Behind a lock, held for the whole claim** (Gemini's review, S-11):
+    /// two of the plugin's threads adding parameters at once could each read
+    /// the same count and claim the same queue. ⚠ Always taken before a
+    /// queue's own points, never after, so the two locks cannot wait on each
+    /// other.
+    used: Mutex<usize>,
 }
 
 impl ParameterChanges {
@@ -588,28 +627,34 @@ impl ParameterChanges {
         Self {
             wrappers,
             pointers,
-            used: std::cell::Cell::new(0),
+            used: Mutex::new(0),
         }
+    }
+
+    /// The claimed count, for whichever thread asks (see `used`).
+    fn used(&self) -> MutexGuard<'_, usize> {
+        self.used.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
     /// The queue already carrying `id` this block, or a fresh one claimed from
     /// the pool — `None` only when the pool is spent.
     fn queue_for(&self, id: ParamID) -> Option<usize> {
-        let used = self.used.get();
-        if let Some(at) = self.wrappers[..used]
+        let mut used = self.used();
+        let claimed = *used;
+        if let Some(at) = self.wrappers[..claimed]
             .iter()
-            .position(|queue| queue.id.get() == id)
+            .position(|queue| queue.id() == id)
         {
             return Some(at);
         }
-        if used >= self.pointers.len() {
+        if claimed >= self.pointers.len() {
             return None;
         }
-        let queue = &self.wrappers[used];
-        queue.id.set(id);
-        queue.points.borrow_mut().clear();
-        self.used.set(used + 1);
-        Some(used)
+        let queue = &self.wrappers[claimed];
+        queue.id.store(id, Ordering::Release);
+        queue.points().clear();
+        *used = claimed + 1;
+        Some(claimed)
     }
 
     /// Add one point, claiming the parameter's queue if it is the first.
@@ -624,17 +669,20 @@ impl ParameterChanges {
     /// ⛔ Forget everything, so the object can carry the next block — WITHOUT
     /// freeing a queue or a point list.
     fn clear(&self) {
-        for queue in &self.wrappers[..self.used.get()] {
-            queue.points.borrow_mut().clear();
+        let mut used = self.used();
+        for queue in &self.wrappers[..*used] {
+            queue.points().clear();
         }
-        self.used.set(0);
+        *used = 0;
     }
 
     /// ⛔ The value each parameter ENDED the block on — allocation-free.
     fn for_each_last(&self, mut each: impl FnMut(ParamID, ParamValue)) {
-        for queue in &self.wrappers[..self.used.get()] {
-            if let Some((_, value)) = queue.points.borrow().last() {
-                each(queue.id.get(), *value);
+        let used = *self.used();
+        for queue in &self.wrappers[..used] {
+            let last = queue.points().last().map(|(_, value)| *value);
+            if let Some(value) = last {
+                each(queue.id(), value);
             }
         }
     }
@@ -655,14 +703,14 @@ impl Class for ParameterChanges {
 
 impl IParameterChangesTrait for ParameterChanges {
     unsafe fn getParameterCount(&self) -> int32 {
-        i32::try_from(self.used.get()).unwrap_or(i32::MAX)
+        i32::try_from(*self.used()).unwrap_or(i32::MAX)
     }
 
     unsafe fn getParameterData(&self, index: int32) -> *mut IParamValueQueue {
         let Ok(index) = usize::try_from(index) else {
             return std::ptr::null_mut();
         };
-        if index >= self.used.get() {
+        if index >= *self.used() {
             return std::ptr::null_mut();
         }
         self.pointers
@@ -811,15 +859,48 @@ const fn still_asked_after_a_restart(during: int32) -> int32 {
 }
 
 /// `IEventList` — notes, in either direction.
+///
+/// ⛔ **A `Mutex`, not a `RefCell`** (Gemini's review, S-11): a plugin may add
+/// its output events from its own worker threads inside one `process` call,
+/// and two at once were a data race, or a borrow panic unwinding across COM.
+/// Uncontended, the lock is one atomic exchange and never allocates.
 struct EventList {
-    events: RefCell<Vec<vst3::Steinberg::Vst::Event>>,
+    events: Mutex<Events>,
+}
+
+/// One list's events.
+struct Events(Vec<vst3::Steinberg::Vst::Event>);
+
+// SAFETY: an `Event` is plain data, copied in and handed back by value. The
+// pointers some kinds carry (a SysEx's bytes, a text's characters) are the
+// plugin's, valid for the block, and this list never reads through them: it
+// only holds the values, so which thread holds them does not matter.
+unsafe impl Send for Events {}
+
+impl std::ops::Deref for Events {
+    type Target = Vec<vst3::Steinberg::Vst::Event>;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+
+impl std::ops::DerefMut for Events {
+    fn deref_mut(&mut self) -> &mut Self::Target {
+        &mut self.0
+    }
 }
 
 impl EventList {
     fn new() -> Self {
         Self {
-            events: RefCell::new(Vec::new()),
+            events: Mutex::new(Events(Vec::new())),
         }
+    }
+
+    /// The events, for whichever thread asks: waits its turn, and a panic
+    /// elsewhere never stops it (nothing may unwind across COM).
+    fn events(&self) -> MutexGuard<'_, Events> {
+        self.events.lock().unwrap_or_else(PoisonError::into_inner)
     }
 }
 
@@ -829,14 +910,14 @@ impl Class for EventList {
 
 impl IEventListTrait for EventList {
     unsafe fn getEventCount(&self) -> int32 {
-        i32::try_from(self.events.borrow().len()).unwrap_or(i32::MAX)
+        i32::try_from(self.events().len()).unwrap_or(i32::MAX)
     }
 
     unsafe fn getEvent(&self, index: int32, e: *mut vst3::Steinberg::Vst::Event) -> tresult {
         if index < 0 || e.is_null() {
             return kInvalidArgument;
         }
-        let events = self.events.borrow();
+        let events = self.events();
         let Some(event) = events.get(index as usize) else {
             return kResultFalse;
         };
@@ -849,7 +930,7 @@ impl IEventListTrait for EventList {
         if e.is_null() {
             return kInvalidArgument;
         }
-        let mut events = self.events.borrow_mut();
+        let mut events = self.events();
         if events.len() >= crate::device::MAX_BLOCK_EVENTS {
             return kResultFalse;
         }
@@ -2483,8 +2564,8 @@ impl Device for Vst3Device {
         copy_lanes(&mut self.key_channels, block.key, frames);
 
         // Events and automation in.
-        self.events_in.events.borrow_mut().clear();
-        self.events_out.events.borrow_mut().clear();
+        self.events_in.events().clear();
+        self.events_out.events().clear();
         self.changes_in.clear();
         self.changes_out.clear();
         // ⛔⛔ IT4 — what the plugin's own window and the host changed since the
@@ -2735,7 +2816,7 @@ impl Device for Vst3Device {
         // translation is [`note_event_from`] so it can be driven by a test:
         // this loop needs a live plugin to run at all, and *"correct mechanism,
         // nothing calling it"* is this project's signature defect.
-        for event in self.events_out.events.borrow().iter() {
+        for event in self.events_out.events().iter() {
             if let Some(translated) = note_event_from(event) {
                 block.events_out.push(translated);
             }
@@ -2884,7 +2965,7 @@ fn push_note(
 
 /// One event onto the list, while it has room.
 fn push_event(list: &ComWrapper<EventList>, event: vst3::Steinberg::Vst::Event) {
-    let mut events = list.events.borrow_mut();
+    let mut events = list.events();
     if events.len() < crate::device::MAX_BLOCK_EVENTS {
         events.push(event);
     }
@@ -3038,6 +3119,7 @@ fn arrangement_for(channels: u16) -> u64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::cell::RefCell;
 
     /// ⛔ Gemini's review (2026-12-01), S-11: a plugin calls `performEdit` and
     /// `restartComponent` from whatever thread it likes (its UI, a timer, a
@@ -3073,6 +3155,97 @@ mod tests {
         assert_eq!(ids, (0..8).collect::<Vec<_>>());
         assert_eq!(handler.take_restart(), 0xff);
         assert_eq!(handler.take_restart(), 0, "taken once");
+    }
+
+    /// ⛔ Gemini's review (2026-12-01), S-11's rest: the stream a plugin's state
+    /// crosses in, the block's parameter changes and its event lists held their
+    /// data in `RefCell`s and `Cell`s, and a plugin may write its output changes
+    /// and events from its own worker threads inside one `process` call. Two at
+    /// once were a data race, or a borrow panic unwinding across COM. Each is
+    /// `Sync` now, and eight threads writing at once lose nothing and share no
+    /// queue.
+    #[test]
+    fn the_block_objects_take_writes_from_any_thread() {
+        fn shared_across_threads<T: Send + Sync>() {}
+        shared_across_threads::<MemoryStream>();
+        shared_across_threads::<ParameterQueue>();
+        shared_across_threads::<ParameterChanges>();
+        shared_across_threads::<EventList>();
+
+        // Eight threads, each adding its own parameter's points.
+        let changes = std::sync::Arc::new(ParameterChanges::new());
+        let threads: Vec<_> = (0..8u32)
+            .map(|n| {
+                let changes = std::sync::Arc::clone(&changes);
+                std::thread::spawn(move || {
+                    for point in 0..20 {
+                        let mut at = 0;
+                        // SAFETY: the trait's methods are `unsafe` for COM's sake;
+                        // these take a live id and out-parameter.
+                        let queue = unsafe { changes.addParameterData(&n, &mut at) };
+                        assert!(!queue.is_null(), "the pool had room");
+                        assert!(changes.push(n, point, f64::from(n)));
+                    }
+                })
+            })
+            .collect();
+        for thread in threads {
+            thread.join().expect("no thread panicked");
+        }
+        let mut ended = changes.collect();
+        ended.sort_by_key(|(id, _)| *id);
+        assert_eq!(
+            ended,
+            (0..8u32).map(|n| (n, f64::from(n))).collect::<Vec<_>>(),
+            "each parameter has one queue of its own, ending on its own value"
+        );
+        // SAFETY: as above.
+        assert_eq!(unsafe { changes.getParameterCount() }, 8);
+
+        // Eight threads adding events at once: every one lands, up to the cap.
+        let events = std::sync::Arc::new(EventList::new());
+        let threads: Vec<_> = (0..8)
+            .map(|n| {
+                let events = std::sync::Arc::clone(&events);
+                std::thread::spawn(move || {
+                    for _ in 0..16 {
+                        let mut event = an_event(MediaTypes_::kEvent, n);
+                        // SAFETY: a live event, read before the call returns.
+                        unsafe { events.addEvent(&mut event) };
+                    }
+                })
+            })
+            .collect();
+        for thread in threads {
+            thread.join().expect("no thread panicked");
+        }
+        // SAFETY: as above.
+        assert_eq!(unsafe { events.getEventCount() }, 8 * 16);
+
+        // Eight threads writing a state stream at once: every byte lands.
+        let stream = std::sync::Arc::new(MemoryStream::new(Vec::new()));
+        let threads: Vec<_> = (0..8u8)
+            .map(|n| {
+                let stream = std::sync::Arc::clone(&stream);
+                std::thread::spawn(move || {
+                    for _ in 0..64 {
+                        let mut byte = n;
+                        let mut written = 0;
+                        // SAFETY: one readable byte and an out-parameter.
+                        unsafe {
+                            stream.write(std::ptr::from_mut(&mut byte).cast(), 1, &mut written);
+                        }
+                    }
+                })
+            })
+            .collect();
+        for thread in threads {
+            thread.join().expect("no thread panicked");
+        }
+        let mut written = stream.take();
+        assert_eq!(written.len(), 8 * 64, "no write overwrote another");
+        written.sort_unstable();
+        assert_eq!(written.iter().filter(|&&b| b == 7).count(), 64);
     }
 
     /// ⛔ Gemini's review (2026-12-01), S-5: on Windows `InitDll` takes no
@@ -4370,8 +4543,7 @@ mod tests {
         device.process(&mut block);
         let offsets: Vec<i32> = device
             .events_in
-            .events
-            .borrow()
+            .events()
             .iter()
             .map(|event| event.sampleOffset)
             .collect();
@@ -4469,7 +4641,7 @@ mod tests {
                 transport: crate::device::TransportInfo::default(),
             };
             device.process(&mut block);
-            let list = device.events_in.events.borrow().clone();
+            let list = device.events_in.events().clone();
             list.iter()
                 .map(|event| {
                     // SAFETY: each member read is the one its `type` names.
@@ -4583,7 +4755,7 @@ mod tests {
             transport: crate::device::TransportInfo::default(),
         };
         device.process(&mut block);
-        let list = device.events_in.events.borrow().clone();
+        let list = device.events_in.events().clone();
         list.iter()
             .map(|event| {
                 // SAFETY: each member read is the one its `type` names.
