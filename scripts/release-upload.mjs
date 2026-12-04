@@ -49,6 +49,11 @@ import { fileURLToPath } from 'node:url';
 import { walk } from './lib/files.mjs';
 import { UPDATABLE, carriesVersion } from './lib/updater-manifest.mjs';
 import { readVersions, tagOf, versionProblems, WHY_IT_MATTERS } from './lib/version.mjs';
+import { refuseWhileFlagged } from './check-legal-flags.mjs';
+
+// ⛔ Nothing flagged is released (the global rule *Always legal, always disclosed*): asked before
+// anything is collected or uploaded.
+refuseWhileFlagged();
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 

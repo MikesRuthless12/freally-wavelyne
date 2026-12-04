@@ -5,7 +5,25 @@ The global rule *Always legal, always disclosed, always free* (owner, 2026-11-30
 - the project's history: everything from outside it ever used;
 - anything found wrong, with what was done and when.
 
-TASK-1320 fills the feature register before Wavelyne goes public. This file was started on 2026-12-01 with what is already known. Nothing in it is ever softened or deleted.
+TASK-1320 fills the feature register before Wavelyne goes public. This file was started on 2026-12-01 with what is already known, and completed on 2026-12-04 (TASK-LEGAL1, the owner's word that day: every repo's register now). Nothing in it is ever softened or deleted.
+
+⛔ **The register below is a gate.** `scripts/check-legal-flags.mjs` reads its table, and `release:local`, `release-linux.mjs`, `release:upload` and the release workflow refuse while any row is **flagged** (`check-legal-flags.test.mjs` pins all four). Claude is not a lawyer: a verdict here is a reasoned finding with its check named, never a promise that nothing could be claimed.
+
+## Where it stands (checked 2026-12-04)
+
+| What | Found | The check |
+|---|---|---|
+| Visibility | **Private.** | `gh repo view MikesRuthless12/freally-wavelyne --json visibility` |
+| Licence at the tip | **Proprietary, source-available** (`LICENSE`; `LicenseRef-AllRightsReserved` in `Cargo.toml` and `package.json`). Not yet GPL-3.0. ⚠ Its text says the source "is published publicly", which is not true while the repository is private. | `LICENSE`, the manifests |
+| GitHub releases | **None at all** (no draft, no published release). | `gh release list -R MikesRuthless12/freally-wavelyne` |
+| Actions artifacts | **None** (0 in total, 0 live). | `gh api repos/MikesRuthless12/freally-wavelyne/actions/artifacts` |
+| Downloads anywhere | **None.** The docs site says "There are no downloads yet" (site kit `26c6a5b444bc`). | the live site and the kit |
+| Free forever, no ads | **Yes**, in the app (`EULA.md`, `README.md`: no tier, no licence key, no purchase), on this branch's docs site since `00207e7e`, and on the live site in all 18 languages (`kit.price`, `footer.licence`). | `git grep` over what a user reads; `curl` of the live pages |
+| Paid-plan wording | **None at the tip.** No trial, licence key, subscription, checkout, Polar or price of Wavelyne's own. The only prices are the other products' in the docs site's dated comparison (nominative, sourced). | `git grep` over the locales, the site and the EULA |
+| The Report target | `MikesRuthless12/freally-bugs` (public) while this repository is private. Nothing is sent by the app itself. | `src/components/report/ReportDialog.tsx` |
+| The clean-room denylist | **Out of the tree** (`72463bb0`); read from `freally-private-docs` at check time; ⏳ still in the history. | `scripts/lib/private-docs.test.mjs` |
+| No AI at the tip | **None**: no inference runtime, no model file (the charter gate: 657 crates, 377 npm packages). | `node scripts/check-denylist.mjs` |
+| The old name at the tip | **Clean in every word a user reads** except one file extension (the register's row *The old name inside file formats*). The rest are internal format tags and comments. | `git grep -i oscillate` over the tip |
 
 ## The name: Freally Wavelyne
 
@@ -18,16 +36,38 @@ TASK-1320 fills the feature register before Wavelyne goes public. This file was 
 
 **Verdict: cleared** (2026-12-01). The name is used unregistered; registering it would cost a filing fee, which he does not pay (the rule *Free to make*).
 
+## The history audit (2026-12-04)
+
+Over **every blob reachable from the pushed refs**: origin's 29 branches and the 11 tags, 40 refs, never a local backup ref. That is 938 commits from 2026-08-24 to 2026-12-04 and 27,246 blobs. The 26,033 text blobs were read whole; media and fonts are listed by path. The scripts ran in the session's scratchpad (`history_audit_fast.py`, `audit_detail.py`). They read their word lists at run time (the pack names from the global rules, the former roster from `freally-private-docs`), never write them anywhere, and print only which check matched and where.
+
+| Check | In the history | At the tip | What it means |
+|---|---|---|---|
+| Private key blocks, minisign/Tauri secret keys, AWS, GitHub, Slack, Google, Stripe and Polar tokens | 0 | 0 | No secret was ever committed. |
+| Key files (`.pfx`, `.p12`, `.pem`, `.key`, `id_rsa`, `.env`, `secrets.json`, …) | 0 paths | 0 | None ever. |
+| The values in `~/.freally-bugs/*.json` (15 key-like values, never printed) | 1 value, 53 files | the same | The one found is `secrets.json`'s `notify_to`, which is the public product address `freallyproducts@gmail.com` (`LICENSE`, `EULA.md`, the manifests). No key, token or password from those stores is in any commit. |
+| Free-mail addresses in files | 7 files | the same 7 | Only the product address, and npm authors' public package metadata in the generated credits. **Neither of the owner's private addresses appears in any file.** |
+| Commit identities | his private Gmail (822 commits), an AOL address (97), his GitHub noreply address (16, merges), Claude (1) | n/a | Personal data in commit metadata: *Before Wavelyne goes public*, below. |
+| Phone numbers | 0 | 0 | |
+| His home folder in a path (`C:\Users\<his user name>`) | 68 files | 66: 60 under `private/`, 3 in `crates/` (a drop test and a room test's fixtures, `drop.rs`), `HANDOFF.md`, `Live-To-Do.md`, one doc | His Windows user name, a form of his name: *Before Wavelyne goes public*. |
+| The scrubbed pack names | 0 | 0 | The scrub holds over every pushed ref. |
+| Real people's names (MIDI Master's former roster, 6,578 spellings) | **1,813 blobs** | **0** | At the tip, the 30 files the screen matched hold ordinary words only ("high-contrast", "ding-dong", "Zone 2", "too-short", "B G") and two record labels' names. In the history: MIDI Master's style models named after real artists and producers (`data/artists`, `data/producers`: 1,690 blobs), its genres and engine tests, which came in with `454bd32c` (2026-09-02) and left with `8bb01489` the same day. They are reachable now only from the pushed branch `phase-8/generators-and-explorer`. Also 36 earlier versions of the roadmap. *Before Wavelyne goes public*. |
+| Media ever committed | 659 paths | 655 | The 271 lesson starts; the 11 synthesized kits (CC0); the 7 interface sounds; 4 of MIDI Master's engine-test snapshots (history only). **No intro audio and no recording from outside is in any pushed ref.** |
+| Fonts ever committed | 12 | 12 | Inter and JetBrains Mono on the docs site (OFL-1.1, their licences beside them). |
+| Paid wording (trial, licence key, subscription, checkout, Polar, a price of Wavelyne's own) | | 0 | At the tip, only *"no paid tier, no licence key"* statements and the dated prices of other products in the site's comparison. |
+
 ## The history: what was found wrong, and what was done
 
 - **The old name, *Freally Oscillate*** (OSCIL8 conflict, above): renamed everywhere on 2026-12-01.
   - Covered: the code, the app, the docs, the repository (`freally-wavelyne`), the folder, the sites, and **every commit's history**, force-pushed 2026-12-01 with the owner's yes.
   - Also rewritten: `freally-home` and `mikesruthless12.github.io`, on the same day.
   - The old histories are kept as bundles in `Havoc Software\_rewrite-backups\2026-12-01\`.
+  - ⚠ **Found 2026-12-04:** the rewrite replaced the name's word forms, not its lower-case technical spellings. Still at the tip: the chain-preset extension `.oscillaterack` (a word a user sees in a file name), the journal's `.oscillatejournal` and its magic `OSCILJ`, and the relay's wire tag `OSCILLATER1`. The register's row says what happens to each.
+  - ⚠ **Found 2026-12-04:** the rewrite also changed the text of the updater's signed test payload, so its signature stopped verifying and two tests went red. Signed again with a fresh key that never touched a disk (`9fdd4df2`).
 - **The intro's beat** was made from purchased sample packs, whose terms allow their sounds in his songs, not in software.
   - Removed from the app (the intro is the icon alone, silent) and from **every commit** (`intro.wav`, `music.json`, `levels.json`; 2026-12-01).
   - The hands' melody had been taken from a purchased loop; it was removed with the scene.
   - A new intro will be made from this project's own sounds only.
+  - ✅ **Checked 2026-12-04:** no `intro.wav` or other intro audio is reachable from any pushed branch or tag (`git log --remotes=origin --tags -- '*intro*.wav'`: nothing; the history audit's media list below).
 - **The bundled plugins** (`bundled-plugins.lock`) pin Freally MIDI Master `v1.0.0RC`, whose build carried pack-derived statistics and about 2,350 real artists' names.
   - Wavelyne's release builds ship **without** the bundled plugins until the pins point at cleared builds (TASK-1320; #52).
   - MIDI Master's names became descriptive style names on 2026-12-01 (its `3fc3d07e`).
@@ -36,7 +76,42 @@ TASK-1320 fills the feature register before Wavelyne goes public. This file was 
   - Moved the same day: the private copy is in `freally-private-docs\Freally Wavelyne\` (`650a1f2`). The gates read it from there at check time, and say SKIPPED where it is absent. A test fails if any tracked file holds it.
   - ⏳ **Still in this repository's history** (since `2026-11-12`, on 10 branches). Before Wavelyne goes public it leaves the history too: a fresh public history, or a rewrite with a backup bundle first, on the owner's yes.
 - **The site said "future versions may be sold"**, against the rule *Free, always*. It now says free forever, with the licence line kept true (published 2026-12-01).
+  - ⚠ **Found 2026-12-04:** that change (`1f2a9a0c`) was made on `recovered/integrate-m12-14` only. This branch's site still said "may be sold", and its own docs-site gate still *required* it and refused "free forever". Both fixed on 2026-12-04 (`00207e7e`): the wording in 18 languages, and the gate now holds the current rule.
 - **The comparison table's "No AI" row** said Wavelyne 1.0 had no machine learning. Corrected 2026-12-01: its own models only (stem separation, TASK-723A), made here from its own material.
+  - ⚠ **Found 2026-12-04:** two other sentences on the live site still say *"No model, no inference, nothing generative"* (the features page) and *"No model, no inference, no 'smart' anything"* (the home page). The features page describes version 1.0, which is planned to carry its own stem-separation model. The register's row *The docs site* holds this.
+- **MIDI Master's Groove MIDI statistics** (CC BY 4.0) are compiled into its `engine` crate, which Wavelyne links, and Wavelyne's notices did not credit them. ⚠ Found and credited 2026-12-04 (`08a9e016`).
+- **The 271 lesson starts** shipped without the credits for the CC BY corpora behind their style models (E-GMD, WaivOps, PDMX). ⚠ Found and credited 2026-12-04 (`d37c54e9`).
+- **The third-party notices were out of date** from 2026-12-03 (`eb3a3694` linked `freally-window-picture` without regenerating them). Regenerated 2026-12-04 (`08a9e016`).
+- **MIDI Master's tuning constants.** On 2026-12-04 MIDI Master's session reported a new finding in its own register. A few tuning numbers in `synth`, `freally-library` and `freally-extract` (hat decay times, a piano's spectral fall and "knock" targets, a ring-length reference, drum-band medians and thresholds) were measured in September 2026 on Ableton Live's bundled library previews and on one-shots from the owner's purchased sample packs. No audio and no sequence was copied, but the rule forbids DAW-bundled sounds and purchased samples in any statistic. Wavelyne links those crates at `shared-v28`. Flagged below.
+
+## Third-party material (checked 2026-12-04)
+
+- **Dependencies:** 1,045 components, 664 of them shipped (`node scripts/check-licences.mjs`, written to `THIRD-PARTY-NOTICES.md` and `src/assets/credits.generated.json`). `cargo deny` allows only MIT, Apache-2.0 (with or without the LLVM exception), BSD-2/3-Clause, ISC, MPL-2.0, Unicode-3.0, Zlib, CC0-1.0 and the Unlicense (`deny.toml`).
+  - Shipped beyond those: CDLA-Permissive-2.0 (`webpki-root-certs`, data) and OFL-1.1 (two fonts inside VexFlow). Build-only: Python-2.0 (`argparse`), CC-BY-4.0 (`caniuse-lite`), BlueOak-1.0.0, MIT-0, 0BSD. Every one of these is compatible with GPL-3.0.
+  - **No GPL or LGPL dependency** today. Going GPL-3.0 changes nothing here.
+- **The owner's own crates from Freally MIDI Master** (`engine`, `synth`, `freally-library`, `freally-extract`, `freally-drag` at `shared-v28`; `freally-window-picture` at `shared-v34`): `LicenseRef-AllRightsReserved`, his own copyright.
+  - ⏳ Before Wavelyne goes public under GPL-3.0, these must carry a GPL-compatible licence too: their source becomes part of a GPL program.
+  - What they compile in (MIDI Master's session, checked against `shared-v28` with `git ls-tree` and `git grep`, 2026-12-04): only `engine/data/humanize/groove.json` (Groove MIDI Dataset, CC BY 4.0, now credited) and `engine/data/novelty/hooks.hash` (fingerprints of 47 public-domain melodies). The pack-derived style profiles and the pack loops were never compiled into them (removed in MIDI Master's `a43d7fb3`, in `shared-v34` and later). The tuning constants are the flagged row below.
+- **Codecs:** `rusty_mp3` (Apache-2.0), `flacenc` (Apache-2.0), `opus-pure` (BSD-3-Clause), `rusty_vorbis` (Apache-2.0) to write; `symphonia` (MPL-2.0) to read, through MIDI Master's extractor: WAV, AIFF, FLAC, ALAC, MP3, Vorbis, ADPCM and AAC.
+- **Plug-in SDKs:** the VST 3 SDK, MIT (`docs/legal/vst3-sdk.md`, read from its own licence file); CLAP through `clack-host`, MIT OR Apache-2.0. No ASIO, no AudioUnit, no ARA code at the tip (`git grep`, 2026-12-04).
+- **Fonts:** no text font ships in the app (it uses the system's). Inside VexFlow: Bravura and Petaluma Script (OFL-1.1, Steinberg's), Roboto Slab (Apache-2.0). On the docs site: Inter and JetBrains Mono (OFL-1.1, their `OFL-*.txt` beside them in `docs/kit/fonts/`).
+- **Data:**
+  - the CMU Pronouncing Dictionary (BSD-2-Clause, its licence beside it);
+  - the AOSP keyboard word list (Apache-2.0) and `word-list` (MIT; its words CC0);
+  - the 62 classics, each dated 1917 or earlier and credited (US public domain: published before 1931; every lyricist died before 1955);
+  - the passages (scales, a ii–V–I, arpeggios: written in this project's code);
+  - the 271 lesson starts (generated by MIDI Master's engine; their corpora credited);
+  - the loudness targets (public figures, named nominatively);
+  - a list of record labels offered as suggestions for a PDF's credits (company names, nominative and factual).
+- **Sounds:** the 407 drum one-shots in 11 kits are synthesized by MIDI Master's `kitgen` from oscillators and noise, CC0, with no recorded material (`kit.json`'s notice). The 7 interface sounds are made by the fleet's own `blender/ui_sfx.py`. **No third-party sample, impulse response or preset bank** (`ATTRIBUTION.md`).
+- **Art:** the stage's 16 models and 2 environment maps are made by Freally Handscore's own Blender scripts. The panel glyphs and the wordmark are drawn by arithmetic. **The application icon, the old splash animation and the status mark were generated with ChatGPT** and supplied by the owner (`ATTRIBUTION.md`: usable commercially under OpenAI's terms; copyright is unlikely, and trademark is the protection that applies; ⚠ the reverse-image and trademark check for resemblance has not been done).
+- **Models:** none at the tip. The planned ones (TASK-723A, 723B) follow *Rules already decided*.
+- **Research sources:** the docs and roadmap name other DAWs and plugins, nominatively, as the references the flagship devices are compared against. Their names never reach the UI: the clean-room gate refuses all 631 marks in the 18 catalogues and the docs site (98,356 texts checked, none found).
+- **Services and accounts:**
+  - GitHub (this private repository; Pages for the docs site; the public `freally-bugs` for reports). Free, no renewal.
+  - Google's public STUN servers, the rooms' default address servers. Free and unauthenticated, but with no terms of service. ⚠ The user is not told whose they are (the register's row).
+  - The updater asks `github.com/FreallyProducts/freally-wavelyne/releases/latest/download/latest.json`. ⚠ `FreallyProducts` is a GitHub organisation made 2026-09-02, which the owner's account does not show as his (the register's row).
+  - No telemetry, analytics or crash-reporting SDK (the charter gate); no Cloudflare; no server of the owner's.
 
 ## Rules already decided
 
@@ -54,6 +129,43 @@ TASK-1320 fills the feature register before Wavelyne goes public. This file was 
   - the techniques' patent check is still to do (TASK-720).
 - **No real person's name** in the product, the site or the repository, not even *"in the style of"* (2026-12-01).
 
-## The feature register
+## The register
 
-*(TASK-1320 fills this: every feature, cleared / changed / flagged, with its reason and date.)*
+Every feature of `e2e/app/coverage.json` (657 at 2026-12-04) belongs to a row: its area's row, or a row of its own where it raises a question of its own. The checks are the global rule's: copyright and the clean room, patents, trademarks, its licence and its dependencies', interoperability, data and privacy, platform terms.
+
+| Feature or part | Verdict | Why | Date |
+|---|---|---|---|
+| **Patents, every feature** | flagged | No free patent search (Google Patents) has been run per technique yet: TASK-720 covers the models only. Most techniques were published before 2005, so any patent on them has expired: the biquad and Linkwitz–Riley filters, Schroeder and feedback-delay-network reverbs, the phase vocoder, PSOLA and WSOLA, Karplus–Strong, YIN, MP3, LUFS (BS.1770). The rest need a search: pYIN, PolyBLEP, AAC-LC decoding (read through the shared extractor), landmark fingerprinting (Find Similar), and each M12–M14 flagship device's own technique. Clean path: run the free searches and record each one; drop or replace any technique that is still patented. | 2026-12-04 |
+| **MIDI Master's tuning constants in `synth`, `freally-library`, `freally-extract`** (linked at `shared-v28`) | flagged | Measured on Ableton Live's bundled library previews and on purchased pack one-shots (MIDI Master's register, 2026-12-04). A few numbers each, no audio copied, but the rule forbids such sources in any statistic. Clean path: MIDI Master re-measures on the owner's own recordings, CC0 references or published acoustic facts; Wavelyne moves its pins to that shared tag. | 2026-12-04 |
+| **The old name inside file formats** (`.oscillaterack`, `.oscillatejournal`, `OSCILJ`, `OSCILLATER1`) | flagged | `.oscillaterack` is the extension a producer's chain presets are saved with: the old name, which OSCIL8's mark lists, in a file name a user reads. The journal's extension and magic and the relay's tag are internal: no user reads them, and they are kept so earlier files still open. Clean path: save presets as `.wavelynerack` and still open `.oscillaterack`. | 2026-12-04 |
+| **The application icon and the status mark** (generated with ChatGPT) | flagged | Usable commercially (OpenAI's terms assign the output), but whether they resemble an existing mark has not been checked (`ATTRIBUTION.md`). The intro is now the icon alone. Clean path: the owner runs a free reverse-image search (Google Lens, TinEye) and a trademark image search, or replaces them with his own drawing. | 2026-12-04 |
+| **Rooms: the address servers** (`room.stun`, Settings ▸ Collaboration) | flagged | Asking Google's public STUN servers tells Google this computer's public address. The setting lets a producer replace them or turn them off, but nothing says whose they are. Clean path: say it beside the setting and in the privacy text, in 18 languages. | 2026-12-04 |
+| **The updater** (`shell.updater`) | flagged | It asks a GitHub organisation, `FreallyProducts` (made 2026-09-02), that the owner's account does not show as his. Every update is still checked against the shipped key (`updater_signature.rs`), so a stranger could not ship one. But downloads belong on this repository's own releases (the rule *Downloads*). Clean path: point it at `MikesRuthless12/freally-wavelyne`'s releases, or the owner confirms the organisation is his. | 2026-12-04 |
+| **The docs site** | flagged | It says free forever with no paid tier, compares other products nominatively with a dated, sourced table, and says product names are their owners' trademarks. But two sentences still promise *"No model, no inference"* for version 1.0, which is planned to carry its own stem-separation model (TASK-723A). Clean path: say "only its own models, made from its own material" instead, then republish on the owner's yes. | 2026-12-04 |
+| The bundled plugins (`generate.midi-master`, `copy.flipcopy`, `vocal.takelight`) | held | Not in the installer until their pins point at cleared builds (#52). MIDI Master `v1.0.0RC` carried pack-derived statistics and real names. Takelight's real-names question and Flipcopy's notices come first. | 2026-12-04 |
+| ASIO; the models (TASK-723A, 723B); AudioUnit hosting | held | Not in the tree. Each follows *Rules already decided* when it is built. AudioUnit's SDK terms (`ATTRIBUTION.md` Q2) are read first. | 2026-12-04 |
+| The clean-room denylist | changed | Moved to `freally-private-docs` (`72463bb0`); the gates read it there. Out of the history before public. | 2026-12-04 |
+| Arrangement, clips, patterns, launch, tracks (`arrange.*`, `clips.*`, `patterns.*`, `launch.*`, `tracks.*`) | cleared | This project's own code; ordinary DAW functions (no one's expression); no other product's name in the UI (the clean-room gate); the producer's own material. Patents: the row above. | 2026-12-04 |
+| Editors and audio editing (`editors.*`, `audioedit.*`) | cleared | As above. The piano roll, lanes, fades and the clip editor are this project's own. | 2026-12-04 |
+| Recording, Retro Record, listening (`record.*`, `listen.*`) | cleared | Own code. Privacy: audio is kept in this computer's memory and saved only where the producer says. Listening saves no audio (the `listen-private` gate). | 2026-12-04 |
+| Mixer, devices, instruments (`mixer.*`, `devices.*`, `instruments.*`, `drums.*`, `kit.*`) | cleared | Own DSP and own names. The 96 flagship devices match references' features under their own names, faces and code, with nothing copied (*THE FLAGSHIP STANDARD*). Every factory preset is made here. The clean-room gate covers the names, labels, choices and presets (the Rust half too). The one-shots are synthesized (CC0). Patents: the row above. The tuning constants: their row. | 2026-12-04 |
+| Plugin hosting (`host.*`) | cleared | Interoperability: hosts the producer's own VST 3 and CLAP plugins in a sandbox, through the MIT SDKs. No protection is bypassed. "VST" is written as a name only; no logo. | 2026-12-04 |
+| File explorer, import, drag (`explorer.*`, `import.*`, `drag.*`) | cleared | The producer's own files, read in standard formats. The melody check compares against public-domain fingerprints only. Find Similar compares the producer's own files with each other. Patents: the row above (AAC, fingerprinting). | 2026-12-04 |
+| Export, final check, sheets (`export.*`, `master.*`, `sheets.*`) | cleared | Writes standard formats through permissive encoders. Engraving is VexFlow (MIT) with OFL fonts. *Hear it as* uses its own approximations, named generically. The loudness targets are public figures, named nominatively. | 2026-12-04 |
+| Rooms (`room.*`, except the address servers) | cleared | Peer to peer: no server of the owner's, no account. Purchased sample packs stay with their owner; only a take the producer recorded travels (`room.sample-packs`). Kumite and the split sheet are this project's own. | 2026-12-04 |
+| MixSir (`mixsir.*`) | cleared | On the local network only, behind a pairing secret. Nothing goes to the internet. | 2026-12-04 |
+| Lessons, classics, passages, lyrics (`lessons.*`, `classics.*`, `passages.*`, `lyrics.*`, `score.*`, `live.*`) | cleared | Own courses. The classics are US public domain and credited (each dated 1917 or earlier), and only their chords may be dragged out. The passages are this project's own. The dictionaries are BSD, Apache and MIT/CC0 with their notices. The lesson starts are credited to their CC BY corpora and hold no real name (their 36 distinct text events checked). | 2026-12-04 |
+| The stage (`stage.*`) | cleared | Every model and light is the owner's own Blender work (Handscore's scripts). No scan, photo or maker's logo. | 2026-12-04 |
+| Shell, layout, settings, performance (`shell.*` except the updater, `layout.*`, `perf.*`) | cleared | Own code. The report is sent by the person, never by the app. Nothing phones home (`shell.no-outbound`). The EULA says free, with no paid tier. The fleet's kits (cursor, plot, EULA, intro) are the owner's own. WebView2 is installed by Microsoft's own bootstrapper (`downloadBootstrapper`), as Microsoft's distribution terms provide. | 2026-12-04 |
+| The record-label suggestions (the PDF's credits) | cleared | Company names offered so a producer can name the label releasing their own song: nominative and factual, with no logo and no endorsement claimed. The cleaner alternative, no list at all (the producer types it), is the owner's to choose. | 2026-12-04 |
+
+## Before Wavelyne goes public (the open-source rule's order)
+
+None of these blocks a release; each blocks the switch to public. The owner's permission is given in advance, and the audit summary goes to him first.
+1. **The history:** these leave it, by a fresh public history or a rewrite with a backup bundle first:
+   - the denylist (since 2026-11-12);
+   - real people's names (MIDI Master's old style models, on `phase-8/generators-and-explorer`, and 36 old versions of the roadmap);
+   - the personal data below.
+2. **Personal data:** commit identities carry his private Gmail address (822 commits) and an AOL address (97). The rest are his GitHub noreply address and Claude's. Neither address is written here. His Windows user name is in 66 files' paths at the tip, 60 of them in `private/`: which of `private/` goes public at all is his choice, file by file.
+3. **The licence switch:** GPL-3.0 (*-only* or *-or-later*, his choice); `LICENSE` (whose current text wrongly says the source is published publicly); the manifests; the EULA becomes the GPL notice; NOTICE, `THIRD-PARTY-NOTICES.md`, `TRADEMARKS.md`. MIDI Master's shared crates take a GPL-compatible licence first.
+4. **Every flag above** closed.

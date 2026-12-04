@@ -28,6 +28,7 @@
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 
+import { refuseWhileFlagged } from './check-legal-flags.mjs';
 import { ROOT } from './lib/files.mjs';
 import { isMain } from './lib/playbook.mjs';
 import { sharedCheckout } from './lib/shared-crates.mjs';
@@ -71,6 +72,8 @@ function stop(why) {
 }
 
 if (isMain(import.meta.url)) {
+  // ⛔ Nothing flagged is released (the global rule *Always legal, always disclosed*).
+  refuseWhileFlagged();
   // ⛔ A missing daemon must say so in one line, not in a Docker stack trace.
   if (spawnSync('docker', ['info', '--format', '{{.ServerVersion}}']).status !== 0) {
     stop('Docker is not running. Start Docker Desktop and try again.');

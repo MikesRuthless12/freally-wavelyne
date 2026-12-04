@@ -114,6 +114,7 @@ import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { releaseRefusal, stagedProblems } from './check-bundled-pins.mjs';
+import { refuseWhileFlagged } from './check-legal-flags.mjs';
 import {
   fleetDir,
   LOCK_FILE,
@@ -291,6 +292,9 @@ export function buildThenRecheck({ build, lock, stage, bundle, version }) {
  * read the key, let alone start a release build.
  */
 function main() {
+  // ⛔ Nothing flagged is released (the global rule *Always legal, always disclosed*): asked
+  // before the key is read or anything is built.
+  refuseWhileFlagged();
   const key = readKey();
 
   const agreement = publicKeysAgree();

@@ -143,6 +143,11 @@ jobs:
         with:
           node-version-file: '.nvmrc'
 
+      # ⛔ Nothing flagged is released (the global rule *Always legal, always disclosed*):
+      # refused here, before anything is read, built or published.
+      - name: no open legal flag
+        run: node scripts/check-legal-flags.mjs
+
       - id: read
         shell: bash
         env:
