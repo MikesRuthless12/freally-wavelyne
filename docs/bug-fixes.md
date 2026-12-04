@@ -8,9 +8,648 @@ Gathered from the history by Freally Bugs' `fixes/harvest.py` (the owner, 2026-1
 cause and everything as a part of my changelogs"*). It is run again after each fix;
 a fix's commit says what broke, why, and how it was fixed.
 
-67 fixes, the newest on 2026-12-04.
+117 fixes, the newest on 2026-12-04.
 
 ## 2026-12
+
+### Renditions: a second asker waits for the rendition being made and takes it, never deleting it (Gemini's review, B-24)
+
+`59b7ab7e`, 2026-12-04
+
+export), the second could delete the file the first had just published, while playback might
+already have it open, and make it again.
+
+Cause: ensure() waited out only a sweep deleting the name. A second asker found no current file
+(current() false while the first was still writing), then took any file there out of the way
+(remove_file) and made its own: the first's, landing a moment later, went. (The .part names carry a
+nanosecond stamp, so the collision Gemini also named does not happen.)
+
+Fix: ensure() waits while the target is being made too (State::making), on the condvar the sweep
+already uses; the maker wakes it at either end (found current, or made). The waiter then takes the
+ready rendition. Test: a_second_asker_waits_for_the_rendition_being_made_and_takes_it (watched
+failing first: the second asker made it while the first was making it); the renditions' 19 tests
+pass.
+
+### Audio editor: a waveform window and a clip's transients are read with the session's lock given back (Gemini's review, B-9)
+
+`4d9b0051`, 2026-12-04
+
+as long as the disk took: the playback worker (every 20 ms while the transport rolls) and every
+other command waited behind a file being decoded.
+
+Cause: audio_editor_window and audio_editor_transients called editor::wave_window and
+editor::transients inside with_session, and both open and read the recording there.
+
+Fix: each is split in two, the project's half under the lock (wave_window_plan, transient_scan:
+the path, where the clip starts in it, how much plays) and the file's half after it
+(wave_window_read, transients_in); the old names stay, the two halves in one, for callers that
+hold no lock. The chop already worked this way (R9-1). Test: a_waveform_window_and_a_clips_
+transients_are_read_after_the_lock_is_given_back, which reads the two commands' source (watched
+failing first); the editor's tests pass.
+
+### Grain layers: a layer found again is heard at once (Gemini's review, B-16)
+
+`840c5da9`, 2026-12-04
+
+layer was found and playback stayed silent until some other edit rebuilt the engine's plan.
+
+Cause: grain_layers_find committed the new path with apply_relink and returned, without
+seam_state, which every other grain-layer command that changes the session ends in (put_on) or
+reaches through commit_planned.
+
+Fix: seam_state after the relink. Test: every_grain_layer_command_that_changes_the_session_
+refreshes_the_engine, which reads the command's source as every_web_view_is_quiet does (watched
+failing first: no seam_state after apply_relink).
+
+### Masters: a mix whose loudness is not a number is nothing to master, never NaN gains (Gemini's review, B-23)
+
+`206bc99a`, 2026-12-04
+
+measure) went on to be mastered, and every master took a gain that is not a number from it.
+
+Cause: the silence guard was `mix.integrated <= FLOOR_DB`, and a comparison with NaN is false, so
+NaN was taken as not silent.
+
+Fix: audible() asks for a finite loudness above the floor; the guard refuses anything else as
+Silent. Test: a_loudness_that_is_not_a_number_is_nothing_to_master (watched failing first: NaN
+audible); the masters' tests pass.
+
+### Retro take test: the bext description compared at the name's own length, not the old name's (red since the rename)
+
+`95d9c580`, 2026-12-04
+
+chunk's first 22 bytes were "Wavelyne Retro Record\0" against "Wavelyne Retro Record".
+
+Cause: the test sliced 22 bytes, the length of "Oscillate Retro Record"; the rename made the name
+one letter shorter, so the slice took the padding byte after it. The writer is right.
+
+Fix: the slice is retro::NAME's own length, and the byte after it is pinned to 0. 3 of 3 pass.
+
+### Lesson starts re-baked at shared-v34, and the import's library tag with them (three tests red after the shared crates moved)
+
+`4124c2e6`, 2026-12-04
+
+shared crate moved to shared-v34 (8a053612): "the starts were baked at another tag than the
+workspace's: re-bake them".
+
+Cause: the lessons' making-step starts carry the tag the engine baked them at (a preset id at two
+tags may be two sounds), and the baker's pins, its TAG and the import's LIBRARY_TAG each name it.
+
+Fix: the three moved to shared-v34, and the starts baked again with the documented command
+(cargo run --release --manifest-path tools/bake-starts/Cargo.toml --target-dir
+target/bake-starts): 271 files. `-- --check` says every file and index.json is byte for byte the
+bake's. lesson_starts 5 of 5; the import's tag test passes.
+
+### Stutter library written whole by its own generator: the recovered copy was damaged throughout (the preset gate red, 180 findings); the two tag words come back with it
+
+`854b683e`, 2026-12-04
+
+duplicated presets (DuplicateName, NearCopy) and a preset whose data the device refused; the
+clean-room test failed before it on a state that is not base64.
+
+Cause: stutter.toml came back in the 2026-11-30 recovery "from the snapshot alone, unconfirmed",
+and a reused block put other text, and other presets' text, inside it. 1e6bdde3 replaced the one
+preset that would not parse and kept the rest as recovered, reading the rest as later work the
+scripts had lost; the gate shows that rest is the damage. And 5a090b5c, which took "colourful" and
+"tonal" out of the tag catalogues because the recovered library no longer wrote them, read the same
+damage as a revision: 5b0b635b reverts it.
+
+Fix: the library as its generator writes it (scripts/presets/m13b-libraries.mjs --only=stutter,
+the table and its stored levels, at GitHub's version): 400 presets, no duplicate, every state a
+real block. Proof: the_preset_gate passes (507 s), the_clean_room 3 of 3, the tags test 21 of 21.
+
+### Stutter library: the one preset the recovery cut short, made again by its own generator (the clean-room test red: "its state is not base64")
+
+`1e6bdde3`, 2026-12-04
+
+refused the stutter library, preset "Tuned High Octaves Sparkle": "its state is not base64".
+
+Cause: stutter.toml came back in the 2026-11-30 recovery "from the snapshot alone, unconfirmed"
+(RECOVERED-INTEGRATION.md: a reused block can hold another file's text). That preset's state is
+1,709 characters where every other is 3,088 or 4,156: cut short. The recovery drive's copy is
+cut the same way, and GitHub's older library does not have the preset.
+
+Fix: that one [[preset]] block replaced by what its own generator writes for it
+(scripts/presets/m13b-libraries.mjs --only=stutter, the table's row and its stored level); the
+other 399 presets stay exactly as recovered (the generator, at GitHub's 11-19 version, differs
+from the 11-26 library in 90 of them, which are the lost work's and are kept). 400 presets parse;
+the_clean_room passes (3 of 3): no name in any library.
+
+### Shared crates: every one at shared-v34, the one tag a single checkout serves (three tests red after the merge); the register follows
+
+`8a053612`, 2026-12-04
+
+shared-v34 beside the other five at shared-v31, where one checkout of Freally MIDI Master serves
+them all (sharedPin: "the shared crates disagree").
+
+Cause: the merge took the integration line's shared-v31 for engine, synth, freally-library,
+freally-extract and freally-drag, while freally-window-picture (2026-12-03) exists only from
+shared-v34.
+
+Fix: all six at shared-v34 (v31 is its ancestor). v31 to v34 also brings MIDI Master's real names
+turned into descriptive style names (2026-12-01), the rename, and two of Gemini's fixes (sampler
+NaN, symphonia's floor). What they compile in was checked again at v34: the same three include_str
+files, unchanged, no data file, no name. clippy -D warnings green against it in the re-run.
+
+The legal register: every shared crate at shared-v34, the re-check recorded; the icon's row says
+the reverse-image and trademark image search could not run from the session (Chrome's extension
+not connected) and stays the owner's.
+
+### Low end: DecayMeter works its three decibel ratios out once, not three powf per sample (Gemini's review, O-10, in part)
+
+`325af2ac`, 2026-12-04
+
+Speed: DecayMeter::tick computed db_down(FROM_DB), db_down(TO_DB) and db_down(DECAY_SPAN_DB),
+three powf of constants, on every sample of every tick.
+
+Fix: the three ratios are fields worked out in new(). The results are bit-identical (the same
+expressions, evaluated once), so no test could fail first; the studio crate's tests pass. The
+warp half of O-10 (bend_slope per sample on an amount that may move) is left for a measured pass.
+
+### MixSir: the Mix strip's download is what the phone was playing, the stems through their knobs (Gemini's review, B-12)
+
+`ebd7dca6`, 2026-12-04
+
+a pan, a mute or a solo) gave the mix as it came, every change on the phone left out of it.
+
+Cause: save() rendered parts[index] alone through its own knob. Once a stem is touched the stems
+are what play (heard(): the mix and its stems are never heard together), so the Mix strip's sound
+was the stems, and its download was not.
+
+Fix: rendered(index) names what a strip's download renders: a stem, itself; the Mix, the mix as it
+came or, once the stems play, the audible stems; save() sums them in one OfflineAudioContext, each
+through its own gain and pan. Tests: a download is what the phone was playing (watched failing
+first: rendered is not defined); the page's 9 vitest and 23 Rust tests pass.
+
+### Retro's pill in a detached panel window shows the state and is no button (Gemini's review, B-17)
+
+`9516a7b8`, 2026-12-04
+
+that window polled retro_status five times a second until it closed.
+
+Cause: PanelWindow draws the indicator (TASK-482: a panel window must never cover it) but not the
+Retro panel. The pill's click set `open` in that window's own store, which drew nothing there,
+and `open` is one of the two things that keep the poll at 200 ms.
+
+Fix: RetroIndicator takes `opens` (true by default); PanelWindow passes false, and there the pill is
+a status, not a button. Opening the panel from a detached window (the main window's, through Rust)
+is left for later. Test: in a detached window it shows the state and offers no click that opens
+nothing (watched failing first: one button); 66 tests pass, tsc and ESLint clean.
+
+### Rooms: a room left while its code was being made stays left, its connection closed (Gemini's review, B-18)
+
+`ddf54e1e`, 2026-12-04
+
+afterwards: the left room came back as ready with a code, and its RTCPeerConnection stayed open,
+reachable by nothing.
+
+Cause: makeRoomCode, joinWithCode and takeAnswer await the network and the sidecar (offerTo,
+answerFor, codeFor, readCode) and then wrote the session and the phase, with nothing to tell them
+the producer had left meanwhile.
+
+Fix: leaveRoom counts each leave; each setup notes the count when it starts and, after every await,
+gives up if it moved, closing the connection it made (leftSince). Test: a room left while its code
+was being made stays left, its connection closed (watched failing first: 'ready'); the room's 176
+tests pass; tsc and ESLint clean.
+
+### WASAPI exclusive: the whole buffer at every wake-up and one silent buffer before Start; a lost render thread and a refused handle are no longer silent (Gemini's review, B-5, B-6)
+
+`45820db0`, 2026-12-04
+
+Bug-fix (B-5): an exclusive, event-driven stream could fail at its first wake-up and fall back.
+
+Cause: the render loop was the shared one for both modes: it asked GetCurrentPadding and then
+GetBuffer(buffer - padding). An exclusive event-driven stream must be given the whole buffer every
+time (anything else is AUDCLNT_E_BUFFER_SIZE_ERROR), and its buffer filled once before Start.
+
+Fix: Owned knows whether it was opened exclusively; frames_to_fill() answers the whole buffer for an
+exclusive stream and buffer - padding for a shared one, and an exclusive stream asks no padding; its
+buffer is filled with silence and released before Start. Test: an_exclusive_stream_fills_its_whole_
+buffer_and_a_shared_one_what_is_free (watched failing first: 240 against 480).
+
+Bug-fix (B-6): a render thread that could not be started left the engine reporting a stream that
+played silence for good, and an open the client refused leaked its event handle.
+
+Cause: start() discarded the spawn error (.ok()) with `lost` moved into the unstarted closure; and
+SetEventHandle or GetBufferSize failing after CreateEventW returned with `?`, the handle unowned.
+
+(the rest: `git show 45820db0`)
+
+### Hosted plugins: the plan rebuild reads a plugin's latency without the lock the audio thread takes (Gemini's review, B-8)
+
+`e54e3092`, 2026-12-04
+
+Cause: HostedVoices::take, on the 50 Hz plan rebuild, asked VoiceCell::latency_samples, which held
+the voice's own mutex to read atomics in its SandboxState: the mutex the audio thread try_locks for
+every block, so a rebuild preempted while holding it silenced the block that came round.
+
+Fix: the cell keeps the voice's Arc<SandboxState> in a second lock of its own, set on install and
+cleared on remove, and the latency is read through that; the audio thread never takes it. Test:
+a_plugin_latency_is_read_without_the_lock_the_audio_thread_takes (watched failing first: waited
+5.01 s for the audio thread's lock); the host's 220 library tests pass, clippy clean.
+
+### Sandbox: a child that stopped reading never holds a control call past the watchdog, pinned (Gemini's review, B-7: not reproduced)
+
+`82f48225`, 2026-12-04
+
+Gemini's B-7: with a plugin stuck in process, the writer waits on a full pipe, the two-slot queue
+behind it fills, and a control call waits on the queue for ever. Judged on 2026-12-04 against the
+merged line: every path stops after one more send (the voice keeps one request in flight; a timed-
+out control call leaves one more and makes the sandbox hopeless; an offline block faults on its own
+timeout), so the queue never fills past what the writer holds. No change to the sandbox; a test
+pins it, with a writer that never returns and the voice's request queued first: six calls return
+in 0.2 s.
+
+### CLAP editors: one GUI at a time, none left behind, and no editor is an answer, not a crash (Gemini's review, B-25)
+
+`98fc1ce3`, 2026-12-04
+
+set_parent left a created GUI with no window; a device dropped with its editor open never destroyed
+it; and a plugin that draws no window was reported to the producer as crashed.
+
+Cause: ClapDevice::open_editor never closed an open GUI first (the VST 3 side does), returned on a
+set_parent failure without destroy, and ClapDevice had no Drop. hostproc sent DeviceError::NoEditor
+as ControlResponse::Failed, which Sandbox::open_editor turns into DeviceError::Crashed.
+
+Fix: open_editor closes first; a failed set_parent destroys the GUI it created; Drop for ClapDevice
+closes the editor before the plugin goes; a ControlResponse::NoEditor answer that the sandbox turns
+back into DeviceError::NoEditor. Test: a_plugin_with_no_editor_says_so_rather_than_failing (watched
+failing first: Failed { "a stand-in has no window" }); hostproc's and the host's tests pass. The
+GUI half has no plugin to open in a unit test: proved on the app leg with a CLAP's editor.
+
+### Plugin state past 64 MiB is "too large", never a crash, and a cut-off VST 3 state is never kept as whole (Gemini's review, B-26)
+
+`c7d98d0a`, 2026-12-04
+
+or kept the state cut off at the bound as if it were whole (VST 3).
+
+Cause: CLAP's bounded writer refused the write past the bound, the plugin's save then failed, and
+save_state read that failure first (Crashed) before the writer could say StateTooLarge. VST 3's
+stream refused the write with kResultFalse, but nothing remembered it: a plugin that ignored the
+refusal and answered kResultOk had its cut-off bytes returned as its state.
+
+Fix: both ask the bound first. clap.rs: kept() reads the writer's sticky `over` before the save's
+result. vst3.rs: the stream's `over` is sticky (every later write refused too), and saved_state()
+answers StateTooLarge when it is set, whatever getState said. Tests: a_state_past_the_bound_is_
+too_large_never_a_crash and a_state_cut_off_at_the_limit_is_too_large_even_when_the_plugin_says_ok
+(watched failing first: Crashed; Ok(67108864)); the host's 218 library tests pass.
+
+### Two heavy render tests get 30 s of their own again (recovery; they timed out at 5 s beside a CI run)
+
+`d9fe2072`, 2026-12-04
+
+(look.test.tsx) and the rack's Save and Recall icons (racklayout.test.tsx), each past 5,000 ms.
+
+Cause: both render a whole device face or rack, which on a machine busy with a CI run (here the
+side lane's cargo fmt and Prettier, and a second build) takes longer than vitest's default.
+321bb541 (2026-11-23) gave two heavy tests a time limit of their own; its change was lost in the
+2026-11-26 recovery, only its title surviving.
+
+Fix: 30 s each, with the reason beside it. Nothing they check changes. 83 of 83 pass.
+
+### cargo fmt: the afternoon's fixes as rustfmt writes them (the fmt gate red in the re-run)
+
+`39a45823`, 2026-12-04
+
+code (crates/wavelyne-{explorer,project,studio,wavetable}).
+
+Cause: those fixes were written and tested by hand and never formatted; the commits after them
+(B-11, B-13, B-14, O-5) had the same gap.
+
+Fix: cargo fmt -p for each package touched; rustfmt's output only.
+
+### MixSir: each Opus packet holds its own bytes, not its 7 KB encoding buffer (Gemini's review, O-5)
+
+`3b891c3b`, 2026-12-04
+
+Bug-fix (memory): a mix's stream held roughly twenty times the memory its packets need.
+
+Cause: Stream::encode made a fresh MAX_PACKET_BYTES buffer for every 20 ms packet and truncated it,
+which keeps the capacity: a 635-byte packet held 7,662 bytes, and a ten-minute mix has 30,000.
+
+Fix: one scratch buffer the encoder writes into, and each packet a copy of just its bytes. Test:
+a_packet_holds_its_own_bytes_and_no_more (watched failing first: capacity 7662 against 635); the
+stream's 11 tests pass.
+
+### Rooms: an addressed kind that may not be relayed is for its recipient alone (Gemini's review, B-11)
+
+`1ca61af4`, 2026-12-04
+
+another, was acted on by the other as its own.
+
+Cause: Envelope::route checked a non-relayable kind's sender (via == from) and then answered Mine
+whatever its `to` said.
+
+Fix: one addressed to anybody but this machine is Forged: a strike against the peer that handed it
+over, which is its sender. Honest peers send an addressed kind over its recipient's own channel,
+so none is ever refused. Test: an_addressed_kind_that_may_not_be_relayed_is_for_its_recipient_
+alone (watched failing first: "Roster to C, at B: Mine"); wavelyne-link's tests pass.
+
+### Journal: an interval or idle flush puts what is unsynced on the platter before it counts it synced (Gemini's review, B-13)
+
+`cf704133`, 2026-12-04
+
+operations sat in the system's cache: a power cut could still take work up to the next named
+boundary (a stop, a save, a dialog closed), and the UI's unsynced count read zero.
+
+Cause: Journal::flush synced only for the named boundaries (FlushReason::is_immediate) but zeroed
+`unsynced` ("how many operations are not yet on the platter") for every reason.
+
+Fix: a flush syncs whenever anything is unsynced, whatever its reason, and zeroes the count only
+after the sync; a flush with nothing new touches nothing. Test: an_interval_flush_puts_what_is_
+unsynced_on_the_platter_and_only_then_counts_it_synced (a test-only count of syncs; watched failing
+first: 0 against 1); the journal's 22 tests pass.
+
+### Rooms: a newer arrangement rename survives an older whole-arrangement write on every machine (Gemini's review, B-14)
+
+`7a14df39`, 2026-12-04
+
+time, could end with different names for it, for good.
+
+Cause: Target::ArrangementName's parent is Target::Arrangement, and a room rebases an older whole
+write onto every newer child it covers through patch_value. patch_value had no arm for the name,
+so on the machine where the older whole write landed second the old name came back.
+
+Fix: the (Arrangement, ArrangementName) arm, which writes the newer name into the whole one.
+Test: a_newer_name_is_kept_when_an_older_whole_arrangement_lands (watched failing first: "Verse"
+against "Chorus"); all of wavelyne-project's tests pass.
+
+### npm: cross-spawn 7.1.2 and ws 8.23.1, inside their ranges (the npm audit gate red on four new advisories)
+
+`d9734f2e`, 2026-12-04
+
+GHSA-w3gc-668g-rf8f (cross-spawn 7.0.6: command and argument injection on Windows) and
+GHSA-37g9-w4hg-h9qr (ws 8.21.3: memory exhaustion through automatic pongs).
+
+Cause: advisories published since the last full run against two development packages: cross-spawn
+under ESLint, ws under jsdom (the test DOM). Neither ships in the app.
+
+Fix: `npm update cross-spawn ws`: the lockfile only, inside the ranges their parents ask for.
+check-npm-audit: nothing high or critical.
+
+### Session Rewind takes every operation stamped at or before its point, in the order applied (Gemini's review, B-15)
+
+`5d886928`, 2026-12-04
+
+before it, or take one after it.
+
+Cause: OperationLog::up_to binary-searched the stamps (partition_point), but the log is in arrival
+order, and a peer's operation made at the same time as one here can carry a lower stamp than the
+last one here: the stamps are not sorted, and the search cut in the wrong place.
+
+Fix: up_to filters the log by stamp and keeps its order (the one caller copied the slice anyway).
+Test: scrubbing_takes_a_peer_operation_that_arrived_after_a_later_stamp (watched failing first:
+[1, 2] against [1, 2, 3]); the log's 12 tests pass.
+
+### MIDI export: a slow tempo, a fine division, a long gap and a long name are written as the format allows (Gemini's review, B-22)
+
+`dfc47019`, 2026-12-04
+
+Cause, four ways: a tempo under about 3.58 BPM is more microseconds than FF 51 03's three bytes
+hold, and its top byte was dropped (it read back faster); a division of 32,768 or more set the
+header's top bit, which means SMPTE time; a gap past 0x0FFFFFFF ticks was written as a five-byte
+number where the format allows four; a track name over 127 bytes was cut inside a character.
+
+Fix: the tempo clamped to 1..=0xFFFFFF µs; a finer song written at its division divided by the
+smallest whole factor that fits, every tick with it (within_division), so its timing holds; a
+number held at four bytes; the name cut on a character boundary. Tests: a_slow_tempo_a_fine_
+division_and_a_long_name_are_written_as_the_format_allows and a_gap_longer_than_four_varlen_bytes_
+hold_is_never_written_as_five (watched failing first: 13,222,784 µs; [81, 80, 80, 80, 00]);
+smf's 40 tests pass.
+
+### Explorer: a waveform just looked at is the most recently used (Gemini's review, B-21)
+
+`3256506a`, 2026-12-04
+
+nobody had touched since.
+
+Cause: a hit added one to its own count, while an insert took the highest count plus one, so a
+hit's count could stay below every later insert's: neither least-recently nor least-often used.
+
+Fix: a hit takes the highest count plus one, as an insert does. Test: a_waveform_just_looked_at_
+is_the_most_recently_used (watched failing first: "a 2, b 2, c 3"); the cache's 12 tests pass.
+
+### Wavetable: a step past one cycle still wraps into the cycle (Gemini's review, B-19)
+
+`d98fa3d2`, 2026-12-04
+
+climbing (or falling), for every phase and amplitude warp after it to read.
+
+Cause: wrap() added or took one cycle, which is the whole wrap only while a step is under a cycle.
+
+Fix: the one-cycle fast path stays for an ordinary step; anything further goes to inside() (its
+fraction; 0 for what is not a number), as the four-copy read already did. Test: a_step_past_one_
+cycle_still_wraps_into_the_cycle (watched failing first: "2.5 wrapped to 1.5"); all 319 of the
+crate's tests pass.
+
+### Clock-pinned gates return when their command ends, not when something it started ends (recovery; clock-cores test red)
+
+`e98c9a31`, 2026-12-04
+
+bound: a pinned command that leaves a process running held its gate until that process ended.
+
+Cause: clockLaunch ran the command under PowerShell's Start-Process -Wait, which waits for every
+process in the tree (676's check of 2026-11-22: the MSVC linker's vctip.exe held the busiest-studio
+bench's green gate ten minutes more). The fix was made on the integration line and lost in the
+2026-11-30 recovery, which brought clock-cores.mjs back at GitHub's version and its test whole.
+
+Fix: Start-Process -PassThru without -Wait, the handle read (or PowerShell drops the exit code),
+then WaitForExit() on that one process and its exit code passed on. 6 of 6 pass.
+
+### ci:local's side lane rebuilt, and --only=cargo-test / --only=bindings stage what they need (recovery; five ci-plan tests red)
+
+`a004498a`, 2026-12-04
+
+asideFor and quietFor were not functions, no gate was marked side: true, and --only=cargo-test
+selected cargo-test alone.
+
+Cause: the side lane (the owner, 2026-11-22: CI to the fullest) and the two --only fixes of
+2026-11-22/23 (8a4db6ae, a7074b2f) lived in ci-plan.mjs and ci-local.mjs, which the 2026-11-30
+recovery brought back at GitHub's older version (ci-plan.mjs lost whole; ci-local.mjs's partial
+copy kept only its imports and the first gates' side markers). Their tests and spawn.mjs's
+launchAsync came back confirmed.
+
+(the rest: `git show a004498a`)
+
+### The wordmark stands still, facing front: TASK-679O's stylesheet half rebuilt after the recovery (four tests red)
+
+`1bb4cfd6`, 2026-12-04
+
+merged line: an infinite animation in shell.css, @keyframes wavelyne-wordmark-turn,
+--duration-wordmark and Quick's data-speed rule in tokens.css.
+
+Cause: TASK-679O (2026-11-22, the fleet's rule: nothing moves while idle) stood the titlebar's
+wordmark still. Its tests came back in the 2026-11-30 recovery; shell.css and tokens.css did not
+(only partly recovered, left at GitHub's version, which still turned the mark for ever).
+
+Fix, from the tests and the roadmap's Done block: .wavelyne-wordmark__spin holds rotateY(0) with
+no animation, its keyframes and the stepped-turn rule go, --duration-wordmark leaves the tokens
+(and their two reduced-motion floors), and the Quick block, whose one motion it was, gives way to
+a note: Quick changes no stylesheet move. wordmarkTurn.ts is now imported by nothing; its
+stylesheet test says so and pins that no turn is left, and the module is kept until the owner says
+it may be removed. 410 of 410 style and titlebar tests pass.
+
+### Preset tags: "colourful" and "tonal" leave the 18 catalogues; no library writes them since the stutter library's revision (recovery, tags test red)
+
+`5a090b5c`, 2026-12-04
+
+Cause: the catalogues (TASK-679C note 5, 2026-11-18) were built from the libraries as GitHub held
+them; the stutter library was revised on the integration line between 11-19 and 11-26 and came
+back in the 2026-11-30 recovery without the two tags, while the catalogues' regeneration after it
+was lost.
+
+Fix: the two words removed from each catalogue, line by line (nothing else moves). 21 of 21 pass.
+
+### Tauri tests: the two from the integration line name freally-window-picture too (clippy red after the merge)
+
+`3b71903f`, 2026-12-04
+
+`every_web_view_is_quiet`.
+
+Cause: the workspace denies unused_crate_dependencies, so every test binary of the app crate
+names each dependency (`use … as _;`). freally-window-picture joined the crate on 2026-12-03 on
+this line, and the integration line's two newer test files (every_web_view_is_quiet,
+the_workers_sleep_until_rung) were written before it.
+
+Fix: both name it, beside freally_drag. The other 16 test files already did.
+
+### Biquad: a rate of nothing never panics, and a cutoff that is no number designs no filter (Gemini's review, B-20)
+
+`375664d5`, 2026-12-04
+
+silent for good.
+
+Cause: the cutoff was clamped to (1.0, rate * 0.49), and with no rate yet (a device not prepared,
+1.0 after the floor) the ceiling 0.49 fell under the floor: Rust's clamp panics on min > max. A
+NaN cutoff passed the clamp as NaN and made NaN coefficients, which latch the filter state at NaN.
+
+Fix: the ceiling never under the floor ((rate * 0.49).max(1.0)); a cutoff that is not finite
+designs IDENTITY. Test: a_rate_of_nothing_or_a_cutoff_that_is_no_number_designs_a_filter_that_
+still_plays (watched failing first: "min > max, or either was NaN. min = 1.0, max = 0.49").
+
+### Docs site test: the price is free, forever, never "free today" or "may be sold" (the owner's rule of 2026-11-30; the test still pinned the old line)
+
+`a0e9a30a`, 2026-12-04
+
+Cause: they pinned the kit's old price line ("free today, but it might not be free forever:
+future versions may be sold") and a licence footer that said so too, which the owner's rule
+Free, always (2026-11-30) replaced and the kit no longer writes.
+
+Fix: the test holds the rule instead: the price is free, forever; no page says free today, may
+be sold or might not be free; the footer names the GNU AGPL. 15 of 15 pass.
+
+### Drumsynth: each() over no work answers nothing, never a clamp(1, 0) panic (Gemini's review, B-27)
+
+`28129cfc`, 2026-12-04
+
+Cause: the worker count was `jobs.clamp(1, work.len())`, and with no work that is clamp(1, 0):
+a minimum over its maximum, which Rust's clamp refuses with a panic.
+
+Fix: no work returns an empty Vec before any thread is counted. Test: each_over_no_work_answers_
+nothing (watched failing first: "min > max. min = 1, max = 0").
+
+### Prettier: 42 files written as Prettier writes them (the Prettier gate red after the merge)
+
+`0d2fea54`, 2026-12-04
+
+Cause: the integration line's rename (Oscillate to Wavelyne, one letter shorter per name) left
+lines Prettier now joins, and it was not formatted afterwards; the merge brought them here.
+
+Fix: `prettier --write .` with the repository's own config and version; Prettier's output only.
+`prettier --check .` clean after.
+
+### ESLint: .claude/ ignored (two git worktrees there took the lint gate past its 5 GB heap)
+
+`c99fab40`, 2026-12-04
+
+Cause: ESLint's flat config reads no .gitignore, and nothing excluded .claude/. Two git worktrees
+live there since 2026-12-01 and 2026-12-04 (.claude/worktrees/integration, site-free-forever),
+each a whole copy of the repository, so the gate linted the code three times over.
+
+Fix: '.claude/**' in the config's ignores, as .prettierignore already has; nothing tracked under
+it is code (CLAUDE.md, commands and skills' Markdown). vitest collects only src/ and scripts/.
+The gate re-run by itself proves it.
+
+### cargo fmt: the rename's imports and lines put where rustfmt puts them (the fmt gate red after the merge)
+
+`81f00da9`, 2026-12-04
+
+Cause: the integration line renamed every crate from oscillate_* to wavelyne_* and was never
+formatted afterwards: an import that sorted before `tauri` as oscillate_* sorts after it as
+wavelyne_*, and a line one character shorter per name fits where it was wrapped. The merge
+brought those files into this line.
+
+Fix: `cargo fmt -p <package>` for every workspace member (the gate's own one-package-at-a-time
+way, past Windows' command-line limit); rustfmt's output only. `node scripts/cargo-fmt-check.mjs`
+exits 0 after.
+
+### Docs site: free, forever, never "free today" (the owner's rule of 2026-11-30); the description says nothing generative and no ads, in 18 languages
+
+`4fb0d936`, 2026-12-04
+
+version, still said "free today", which the owner's rule *Free, always* (2026-11-30) replaced
+with free, forever; the description also still said "no AI".
+
+Cause: written before the rule, and missed when the kit's own "future versions may be sold"
+line was corrected (1f2a9a0c), since these three are the site's own words, not the kit's.
+
+Fix: "free, forever" in all three, each language written anew (17 translations of 2 strings);
+the description reads "Free, forever: no subscription, no account, no server, no ads and nothing
+generative". The features sentence re-keyed (features.9893f0cf4a3e), the site rebuilt;
+check-docs-site clean, product names clean, no private document. Found by the Havoc session's
+check of the live site.
+
+### Product names: the gate skips docs/bug-fixes.md, which quotes the history word for word
+
+`718df71c`, 2026-12-04
+
+Cause: the harvested file quotes 7d98857c's message, which names the lower-case share path it
+fixed. The file is written from the history (fixes/harvest.py, the owner's rule of 2026-12-03),
+so the only way to change those lines would be to rewrite the history.
+
+Fix: the gate leaves the harvested file out (the global rule: a gate that refuses a tracked doc
+is changed, never the doc). Watched red first (2 problems), green after (--only=names, 1.3 min).
+
+### Docs site: nothing generative and no model but its own, never "No model, no inference"; the connections listed as they are; in 18 languages (legal register: The docs site, changed)
+
+`119fae4e`, 2026-12-04
+
+Cause: the features page said "No model, no inference" and the home page "No model, no
+inference, no 'smart' anything" and "No AI.", written before TASK-723A planned Wavelyne's own
+stem-separation model for 1.0 (which the same page's comparison already shows). The home page's
+"The one connection the application makes" named only the update check, while the features page
+names four (a room, its address lookup, MixSir, the update check).
+
+Fix: "Nothing generative, and no model but its own": the build gate fails on any model file or
+runtime it was not told to admit (today none); the one model planned for 1.0 is trained here only
+on Wavelyne's own material. The headline's third word is "No ads." The connections card lists all
+four, each only when asked for. Every language written anew (17 translations of 9 strings), the two
+hashed keys re-keyed, the site rebuilt; check-docs-site clean.
+
+The legal register: The docs site moves from flagged to changed (republished on the owner's word,
+2026-12-04: "do these for me if you can"); the shared crates are at shared-v31 since the merge, and
+what they compile in was checked again there (the same three files, unchanged; no name added).
+
+### Intro: the icon stays for the old intro's length (the kit's HOLD_MS.wavelyne, 8,409 ms), then fades; the cursor and intro kits synced (ae6e8fc4d6f8, ef1fd710ddb1)
+
+`b96cc9df`, 2026-12-04
+
+still waited 8,829 ms and the owner had asked for the old intro's length.
+
+Cause: when the scene and its beat were taken out (2026-11-30, made from purchased packs), the
+page held the icon for STILL_MS (900 ms, reduced motion's still) and left PLAY_MS (8,409) unused
+behind a `void`. The owner's word the next day (*"stay there … as long as the intro was before …
+and then go to the app"*) went into the intro-kit as HOLD_MS, which no app had taken yet.
+
+Fix: Splash.tsx holds the kit's HOLD_MS.wavelyne (PLAY_MS is that value, never a number of its
+own), and the kit's STILL_MS only under Reduce. splash.window.test.ts reads the kit's hold, so the
+stylesheet's --play-duration and Rust's SPLASH_MS stay pinned to it. Tests: the hand-over comes at
+the hold plus the fade under fake time, the still under Reduce, and the hold is the kit's (watched
+failing first: 1,320 ms against 8,829).
+
+Also: the comment beside SPLASH_MS named a real artist (the rule: no real person's name, not even
+"in the style of"); it now says what the hold is. The cursor kit (Gemini's kit findings) and the
+intro kit (HOLD_MS) re-synced from Freally Bugs, byte for byte.
 
 ### Rooms: "Contact no servers" makes no ICE entry, so same-network rooms start (Gemini's review, B-4)
 
@@ -680,6 +1319,10 @@ overlaps. 890 wavelyne-project tests and clippy green.
 
 `e454aab2`, 2026-12-01
 
+### Wavelyne: the shared kits re-synced from Freally Bugs' renamed, re-sealed sources; the docs site's translations re-keyed to the renamed English (every key reproduced from the old text, nothing re-translated)
+
+`6a0adace`, 2026-12-01
+
 ## 2026-11
 
 ### known-bugs renderer: a DAW read in several slices adds its versions instead of replacing them
@@ -702,6 +1345,60 @@ overlaps. 890 wavelyne-project tests and clippy green.
 
 `83151fd9`, 2026-11-30
 
+### The gates of M12-M14, run 2's reds fixed: 0.20.0, shared-v31, the changelog in 18 languages
+
+`b2c2c7de`, 2026-11-15
+
+Run 2 of ci:local --slow (26 of 37 green) left eight reds. Each one is fixed here:
+
+(the rest: `git show b2c2c7de`)
+
+### The oversampler's half-band stages read fixed windows: the same bits, a round trip in under half the time
+
+`6771dfd7`, 2026-11-15
+
+interpolate and decimate summed each group of four outputs by indexing the
+line per tap; they now take the group's two 19-sample windows and the 16 taps
+once, as arrays of known length (split_first_chunk), so nothing in the inner
+loop is bounds-checked. Each output's sum is the same products added tap by
+tap in the same order: the same bits for every device that oversamples
+(the_interleaved_stages_are_the_ring_stages_to_the_bit).
+
+Measured on the P-cores under bench.lock, base and this back to back:
+- the Saturator's 48 round trips a tick alone, per 128-frame block:
+  8x 808-811 -> 360-385 us, 16x 1737-1774 -> 764-768, 4x 364-374 -> 163,
+  2x 121-124 -> 64;
+- Wavelyne Saturator at its heaviest (the M13 bench's held setting):
+  2899.7 -> 2465.8 us and 2914.6 -> 2531.7 us (x0.85-0.87); six more
+  alternations 2863-2912 -> 2450-2477. Still over its line (92-95 %):
+  the owner's options are in the budget-saturator report.
+
+(the rest: `git show 6771dfd7`)
+
+### TASK-655: the M13 devices' budget bench, the heavy paths made cheaper, and three safety fixes
+
+`0b2ae1fa`, 2026-11-15
+
+The bench (tests/the_m13_devices_within_their_budgets.rs, run alone by
+cargo-test-parallel): every other M13 device at its heaviest, a mean per
+128-frame block against a quarter of it, its best quality printed; and an
+ignored explore_the_heaviest search that times the held setting beside each
+trial (before and after) so a busy machine does not read as a heavier
+control. Guitar Amp's held model is Modern High Gain (15) and the Reverb's
+input echoes Rising (6), the heavier of each by that search.
+
+(the rest: `git show 0b2ae1fa`)
+
+### TASK-653: the Shaper, Lo-Fi and Stutter presets composed as the fixed devices deserve
+
+`4e2ca098`, 2026-11-15
+
+The library pass had composed around four device faults; with them fixed, the
+values the workarounds took away are back, then re-levelled and re-cut by the
+gate's own measure.
+
+(the rest: `git show 4e2ca098`)
+
 ### coverage.json: M12–M14's features, and the night's found fixes, look and speed
 
 `7d49ce04`, 2026-11-14
@@ -714,6 +1411,29 @@ devices.grid-named (TASK-679E); devices.faces.look and
 devices.cards.look (TASK-679C); perf.idle, perf.ram, perf.ram-growth,
 perf.ui-frames and perf.startup (TASK-679D). 650 features,
 check-app-coverage green; the leg itself is built in Phase MR.
+
+### C7: the amp line's red tests fixed, and one antiderivative mean in the amp crate
+
+`afe5faeb`, 2026-11-14
+
+- Wavelyne Cabinet: the twenty-six told apart (every pair over 1.5 dB apart
+  somewhere from 60 Hz to 8 kHz); a bass driver resonates at 0.6 of a guitar
+  driver's size (heavier cone, looser suspension), so the bass cabinets reach
+  lower; the unused Ported constant gone, the original comparison kept.
+- Wavelyne Amp Head: the models' makeup measured against the Classic
+  (-2.8 dB, from 12); Wavelyne Guitar Amp: the heads' makeup measured against
+  the Crunch (-11.5 dB, from 6). Each level test now names every model's level.
+- Tests made to test what they say: Input Channel compared bit for bit (the amp
+  compresses, so twice the input is not twice the output); the Rectifier tried
+  both ways (a model's own rectifier is As Designed); Sag tried with the power
+  section working; the cabinet in the path by its shape, not its level; more
+  gain is more distortion at a level each head plays clean at a tenth.
+- wavelyne-amp: every bend but the Shaper (the pedals' clips, the dead zone,
+  the power valves, the pentode knee, the triode stages) averaged by one
+  `dsp::Mean`, never five copies; the octave pedal's divider a per-sample step,
+  so a host can take the octave below alone (the same …
+
+(the rest: `git show afe5faeb`)
 
 ## 2026-10
 
