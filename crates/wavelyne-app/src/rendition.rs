@@ -495,7 +495,10 @@ impl Renditions {
                 }
                 // ⚠ A sweep deleting this very name is waited out: the file it deletes may be
                 // the one this would find current, or the one this would make.
-                if !state.deleting.contains(&target) {
+                // ⛔ Gemini's review, B-24: and so is another maker of it (the worker, an export):
+                // a second one found no current file, took the first's newly published one out of
+                // the way and made it again. Waited out, the first's is `ready` above.
+                if !state.deleting.contains(&target) && !state.making.contains(&target) {
                     break;
                 }
                 state = self
@@ -521,6 +524,9 @@ impl Renditions {
             if let Some(at) = state.making.iter().position(|path| *path == target) {
                 state.making.swap_remove(at);
             }
+            drop(state);
+            // ⚠ B-24: an asker waiting on this rendition takes it now.
+            self.swept.notify_all();
             return Ok(target);
         }
         // ⚠ An older one is taken out of the way first: `write` leaves a file already there
@@ -539,6 +545,8 @@ impl Renditions {
                 state.making.swap_remove(at);
             }
         }
+        // ⚠ B-24: an asker waiting on this rendition takes it, or makes it if this one failed.
+        self.swept.notify_all();
         made?;
         self.prune();
         Ok(target)
@@ -1318,6 +1326,60 @@ mod tests {
             let hz = pitch_at(lane, 60_000);
             assert!((hz - 440.0).abs() < 440.0 * 0.005, "{hz} Hz for 440");
         }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// ⛔ Gemini's review (2026-12-01), B-24: two makers of one rendition at once (the worker and
+    /// an export): the second found no current file, took the first's newly published one out of
+    /// the way and made it again, under playback that may have opened it. A second asker now waits
+    /// for the first and takes what it made.
+    #[test]
+    fn a_second_asker_waits_for_the_rendition_being_made_and_takes_it() {
+        let dir = scratch("second-asker");
+        let path = dir.join("take.wav");
+        let frames = sine_file(&path, 220.0, 1.0);
+        let (mut project, clip) = session(&path, frames);
+        edit(
+            &mut project,
+            clip,
+            ops::AudioClipEdit::PitchMoves(vec![a_move(4_800, 20_000, -3, 0)]),
+        );
+        let made = plan(&project, the_clip(&project, clip)).expect("moved");
+        let renditions = std::sync::Arc::new(Renditions::at(Some(dir.join("Renditions"))));
+        let target = renditions.path_of(made.key).expect("a folder");
+        // ⚠ Another maker is under way, as the worker would be.
+        renditions.state().making.push(target.clone());
+        let made_again = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let second = {
+            let (renditions, made, made_again) = (
+                std::sync::Arc::clone(&renditions),
+                made.clone(),
+                std::sync::Arc::clone(&made_again),
+            );
+            std::thread::spawn(move || {
+                renditions.ensure(&made, &mut |_, _| {
+                    made_again.store(true, std::sync::atomic::Ordering::Relaxed);
+                })
+            })
+        };
+        std::thread::sleep(std::time::Duration::from_millis(300));
+        assert!(
+            !made_again.load(std::sync::atomic::Ordering::Relaxed),
+            "the second asker made the rendition while the first was making it"
+        );
+        // ⚠ The first maker finishes.
+        {
+            let mut state = renditions.state();
+            state.making.retain(|each| *each != target);
+            state.ready.insert(made.key, target.clone());
+        }
+        renditions.swept.notify_all();
+        let answered = second
+            .join()
+            .expect("the second asker")
+            .expect("a rendition");
+        assert_eq!(answered, target);
+        assert!(!made_again.load(std::sync::atomic::Ordering::Relaxed));
         let _ = std::fs::remove_dir_all(&dir);
     }
 
