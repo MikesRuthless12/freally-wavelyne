@@ -400,7 +400,7 @@
   "features.room.body": "Tối đa bốn nhà sản xuất, nối thẳng máy với máy, không tài khoản và không máy chủ. Con trỏ trực tiếp, trò chuyện, giọng nói, ô camera và chia sẻ màn hình. Lệnh hoàn tác của bạn lấy lại thay đổi của bạn và không bao giờ của người khác.",
   "features.room.title": "Phòng",
   "features.title": "Bên trong có gì",
-  "footer.licence": "Độc quyền — Bảo lưu mọi quyền. © Mike Weaver. Miễn phí sử dụng, mãi mãi. Chưa phải mã nguồn mở.",
+  "footer.licence": "Phần mềm tự do theo giấy phép GNU AGPL, phiên bản 3. © Mike Weaver. Miễn phí sử dụng mãi mãi.",
   "footer.yours": "Những gì bạn làm ra bằng nó là của bạn. Tác giả Wavelyne không đòi quyền sở hữu với các dự án, MIDI, âm thanh hay bản kết xuất mà bạn tạo bằng nó.",
   "hero.cycle": "Không máy chủ.|Không tài khoản.|Không AI.",
   "hero.headline": "<span class=\"hl-muted\">Một phiên.</span> <span class=\"hl-bright\">Bốn nhà sản xuất.</span> <span class=\"cycle\" data-cycle=\"hero.cycle\">Không máy chủ.</span>",

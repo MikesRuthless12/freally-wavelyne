@@ -1,5 +1,8 @@
 {
   "changelog.69c6a54708de": "[Unreleased]",
+  "changelog.f3ec8e880a46": "Licence",
+  "changelog.aa782337ef3c": "**AGPL-3.0-only from 2026-12-04, with a closed-source commercial licence on request** (freallyproducts@gmail.com). It stays free for everyone, forever. Versions published before this keep the licence they were published with.",
+  "changelog.e11730432e3f": "The licence agreement is shown once more at the next start, since its wording changed.",
   "changelog.2a6141e43be0": "Changed",
   "changelog.f72bdc2f6524": "**Every stock device is called `Wavelyne <what it is>`.** The EQ is `Wavelyne EQ`, the compressor `Wavelyne Compressor`, the arpeggiator `Wavelyne Arpeggiator`, the reverb `Wavelyne Reverb` — all seventy-seven that still carried an old name (`Precision EQ`, `Studio Compressor`, `Step Arpeggiator`, `Hall Reverb` and the rest) now read the way the newest devices already did. The name is the same in every language.",
   "changelog.f0fc680eb700": "**Projects, chain presets and recipe lines saved before the rename still open.** Each device's saved id changed with its name, and every old one is read as the device it always was, with its settings, its automation and its place in the chain; saving writes the new id.",

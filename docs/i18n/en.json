@@ -740,7 +740,7 @@
   "features.suggest.body": "Every effect card measures what reaches it and suggests a setting, with its reasons. One key sets the whole mix and lands the master, in one undo step. Arithmetic, not a model.",
   "features.suggest.title": "Suggest, and Mix it for me",
   "features.title": "What is in it",
-  "footer.licence": "Proprietary — All Rights Reserved. © Mike Weaver. Free to use, forever. Not open source yet.",
+  "footer.licence": "Free software under the GNU AGPL, version 3. © Mike Weaver. Free to use, forever.",
   "footer.yours": "What you make with it is yours. Wavelyne's author claims no ownership of the projects, MIDI, audio or renders you create with it.",
   "hero.cycle": "No server.|No account.|No AI.",
   "hero.headline": "<span class=\"hl-muted\">One session.</span> <span class=\"hl-bright\">Four producers.</span> <span class=\"cycle\" data-cycle=\"hero.cycle\" data-words=\"No server.|No account.|No AI.\">No server.</span>",

@@ -45,6 +45,12 @@ export function AboutSection() {
         {t('settings.privacy')}
       </p>
 
+      {/* ⛔ The owner, 2026-12-04: AGPL-3.0-only, with a closed-source commercial licence on
+          request (LICENSE, EULA.md, TRADEMARKS.md). */}
+      <p className="wavelyne-field-description" data-testid="about-licence">
+        {t('settings.licence')}
+      </p>
+
       {/* ⛔ § F-27: the agreement is reopenable at any time. It renders through
           the same component as the first-run gate, from the same file — a
           separate viewer would be a second place the agreement can be shown,

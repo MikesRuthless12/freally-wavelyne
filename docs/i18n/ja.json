@@ -400,7 +400,7 @@
   "features.room.body": "最大 4 人、ピアツーピア、アカウントもサーバーもなし。ライブカーソル、チャット、音声、カメラタイル、画面共有。あなたの取り消しはあなたの変更を戻し、決して他人の変更を戻しません。",
   "features.room.title": "ルーム",
   "features.title": "入っているもの",
-  "footer.licence": "プロプライエタリ — 全著作権所有。© Mike Weaver。ずっと無料で使えます。まだオープンソースではありません。",
+  "footer.licence": "GNU AGPL バージョン 3 の自由ソフトウェア。© Mike Weaver。ずっと無料で使用できます。",
   "footer.yours": "あなたが作ったものはあなたのものです。Wavelyne の作者は、あなたが作成したプロジェクト・MIDI・オーディオ・書き出しに対していかなる所有権も主張しません。",
   "hero.cycle": "サーバーなし。|アカウントなし。|AI なし。",
   "hero.headline": "<span class=\"hl-muted\">ひとつのセッション。</span><span class=\"hl-bright\">4 人のプロデューサー。</span><span class=\"cycle\" data-cycle=\"hero.cycle\">サーバーなし。</span>",

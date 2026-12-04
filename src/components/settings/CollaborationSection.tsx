@@ -112,6 +112,10 @@ export function CollaborationSection() {
             {t('collab.stun')}
           </label>
           <span className="wavelyne-field-description">{t('collab.stunHint')}</span>
+          {/* ⛔ TASK-LEGAL1 (2026-12-04): whose the defaults are, and what asking one tells them. */}
+          <span className="wavelyne-field-description" data-testid="stun-whose">
+            {t('collab.stunWhose')}
+          </span>
         </span>
         <textarea
           id="stun-servers"

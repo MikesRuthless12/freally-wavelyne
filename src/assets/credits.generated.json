@@ -13,7 +13,7 @@
       "Zlib": 22,
       "MPL-2.0": 33,
       "Apache-2.0 AND MIT": 1,
-      "LicenseRef-AllRightsReserved": 14,
+      "LicenseRef-AllRightsReserved": 8,
       "Unicode-3.0": 18,
       "ISC": 20,
       "Apache-2.0 WITH LLVM-exception": 6,
@@ -26,7 +26,8 @@
       "Python-2.0": 1,
       "CC-BY-4.0": 3,
       "BlueOak-1.0.0": 1,
-      "OFL-1.1": 2
+      "OFL-1.1": 2,
+      "AGPL-3.0-only": 6
     }
   },
   "entries": [
@@ -10945,8 +10946,8 @@
       "kind": "asset",
       "name": "Freally Wavelyne application icon",
       "version": "1",
-      "licence": "LicenseRef-AllRightsReserved",
-      "taken": "LicenseRef-AllRightsReserved",
+      "licence": "AGPL-3.0-only",
+      "taken": "AGPL-3.0-only",
       "authors": [
         "Mike Weaver"
       ],
@@ -10957,8 +10958,8 @@
       "kind": "asset",
       "name": "Freally Wavelyne panel glyphs and wordmark",
       "version": "1",
-      "licence": "LicenseRef-AllRightsReserved",
-      "taken": "LicenseRef-AllRightsReserved",
+      "licence": "AGPL-3.0-only",
+      "taken": "AGPL-3.0-only",
       "authors": [
         "Mike Weaver"
       ],
@@ -10969,8 +10970,8 @@
       "kind": "asset",
       "name": "Freally Wavelyne splash animation",
       "version": "1",
-      "licence": "LicenseRef-AllRightsReserved",
-      "taken": "LicenseRef-AllRightsReserved",
+      "licence": "AGPL-3.0-only",
+      "taken": "AGPL-3.0-only",
       "authors": [
         "Mike Weaver"
       ],
@@ -10981,8 +10982,8 @@
       "kind": "asset",
       "name": "Freally Wavelyne status strip mark",
       "version": "1",
-      "licence": "LicenseRef-AllRightsReserved",
-      "taken": "LicenseRef-AllRightsReserved",
+      "licence": "AGPL-3.0-only",
+      "taken": "AGPL-3.0-only",
       "authors": [
         "Mike Weaver"
       ],
@@ -11047,8 +11048,8 @@
       "kind": "asset",
       "name": "The stage’s instrument and hand models",
       "version": "1",
-      "licence": "LicenseRef-AllRightsReserved",
-      "taken": "LicenseRef-AllRightsReserved",
+      "licence": "AGPL-3.0-only",
+      "taken": "AGPL-3.0-only",
       "authors": [
         "Mike Weaver"
       ],
@@ -11059,8 +11060,8 @@
       "kind": "asset",
       "name": "The stage’s studio light",
       "version": "1",
-      "licence": "LicenseRef-AllRightsReserved",
-      "taken": "LicenseRef-AllRightsReserved",
+      "licence": "AGPL-3.0-only",
+      "taken": "AGPL-3.0-only",
       "authors": [
         "Mike Weaver"
       ],

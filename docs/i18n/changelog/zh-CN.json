@@ -1184,5 +1184,8 @@
   "changelog.69c6a54708de": "[Unreleased]",
   "changelog.f72bdc2f6524": "**每台内置设备都叫 `Wavelyne <what it is>`。** 均衡器是 `Wavelyne EQ`，压缩器是 `Wavelyne Compressor`，琶音器是 `Wavelyne Arpeggiator`，混响是 `Wavelyne Reverb`——仍沿用旧名称（`Precision EQ`、`Studio Compressor`、`Step Arpeggiator`、`Hall Reverb` 等）的全部七十七台设备，现在都和最新的设备一样命名。名称在每种语言中都相同。",
   "changelog.f0fc680eb700": "**改名之前保存的项目、链预设和配方行仍然可以打开。** 每台设备保存的 ID 随名称一起改变，每个旧 ID 都会被读作它一直以来的那台设备，连同它的设置、自动化和在链中的位置；保存时会写入新 ID。",
-  "changelog.cd1cd0990391": "那六台已列出名称但显示为灰色的设备，在新名称下保留各自的原因：`Wavelyne Frequency Carve`、`Wavelyne Reverse Reverb` 和 `Wavelyne Chain Morph` 需要听到其他轨道或其他链的声音；`Wavelyne Track Replay` 需要这条轨道自己录下的输出；`Wavelyne Folder Kit` 需要制作人的采样库，这是文件资源管理器的工作；`Wavelyne Hardware` 通过 MIDI 端口演奏外部硬件，而 Wavelyne 还没有 MIDI 端口。"
+  "changelog.cd1cd0990391": "那六台已列出名称但显示为灰色的设备，在新名称下保留各自的原因：`Wavelyne Frequency Carve`、`Wavelyne Reverse Reverb` 和 `Wavelyne Chain Morph` 需要听到其他轨道或其他链的声音；`Wavelyne Track Replay` 需要这条轨道自己录下的输出；`Wavelyne Folder Kit` 需要制作人的采样库，这是文件资源管理器的工作；`Wavelyne Hardware` 通过 MIDI 端口演奏外部硬件，而 Wavelyne 还没有 MIDI 端口。",
+  "changelog.f3ec8e880a46": "许可证",
+  "changelog.aa782337ef3c": "**自 2026-12-04 起采用 AGPL-3.0-only，并可应要求提供闭源商业许可证**（freallyproducts@gmail.com）。它对所有人永久免费。此前发布的版本保留其发布时的许可证。",
+  "changelog.e11730432e3f": "由于措辞有变，下次启动时会再显示一次许可协议。"
 }

@@ -400,7 +400,7 @@
   "features.room.body": "Do czterech producentów, bezpośrednio między komputerami, bez konta i bez serwera. Kursory na żywo, czat, głos, kafelki kamer i udostępnianie ekranu. Twoje cofnięcie cofa twoją zmianę i nigdy cudzą.",
   "features.room.title": "Pokój",
   "features.title": "Co jest w środku",
-  "footer.licence": "Oprogramowanie własnościowe — Wszelkie prawa zastrzeżone. © Mike Weaver. Darmowe w użyciu, na zawsze. Jeszcze nie open source.",
+  "footer.licence": "Wolne oprogramowanie na licencji GNU AGPL, wersja 3. © Mike Weaver. Darmowe w użyciu na zawsze.",
   "footer.yours": "To, co z nim stworzysz, należy do ciebie. Autor Wavelyne nie rości sobie żadnych praw do projektów, MIDI, dźwięku ani renderów, które w nim wykonasz.",
   "hero.cycle": "Bez serwera.|Bez konta.|Bez AI.",
   "hero.headline": "<span class=\"hl-muted\">Jedna sesja.</span> <span class=\"hl-bright\">Czterech producentów.</span> <span class=\"cycle\" data-cycle=\"hero.cycle\">Bez serwera.</span>",

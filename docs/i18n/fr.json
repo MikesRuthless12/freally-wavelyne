@@ -400,7 +400,7 @@
   "features.room.body": "Jusqu'à quatre producteurs, de pair à pair, sans compte et sans serveur. Curseurs en direct, discussion, voix, vignettes caméra et partage d'écran. Votre annulation reprend votre modification et jamais celle d'un autre.",
   "features.room.title": "Le salon",
   "features.title": "Ce qu'il contient",
-  "footer.licence": "Propriétaire — Tous droits réservés. © Mike Weaver. Gratuit à utiliser, pour toujours. Pas encore open source.",
+  "footer.licence": "Logiciel libre sous licence GNU AGPL, version 3. © Mike Weaver. Utilisation gratuite pour toujours.",
   "footer.yours": "Ce que vous faites avec lui vous appartient. L'auteur d'Wavelyne ne revendique aucune propriété sur les projets, le MIDI, l'audio ou les rendus que vous créez avec.",
   "hero.cycle": "Sans serveur.|Sans compte.|Sans IA.",
   "hero.headline": "<span class=\"hl-muted\">Une session.</span> <span class=\"hl-bright\">Quatre producteurs.</span> <span class=\"cycle\" data-cycle=\"hero.cycle\">Sans serveur.</span>",

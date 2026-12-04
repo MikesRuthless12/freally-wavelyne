@@ -4,7 +4,7 @@
   "version": "0.17.0",
   "type": "module",
   "description": "A free, cross-platform DAW where four producers work in the same session at once. No subscription, no account, no server, no AI.",
-  "license": "LicenseRef-AllRightsReserved",
+  "license": "AGPL-3.0-only",
   "author": "Mike Weaver <freallyproducts@gmail.com>",
   "engines": {
     "node": ">=22.12"

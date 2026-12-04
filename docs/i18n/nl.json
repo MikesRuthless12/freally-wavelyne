@@ -400,7 +400,7 @@
   "features.room.body": "Tot vier producers, van computer naar computer, zonder account en zonder server. Live cursors, chat, spraak, cameravensters en schermdeling. Jouw ongedaan maken haalt jouw wijziging terug en nooit die van een ander.",
   "features.room.title": "De ruimte",
   "features.title": "Wat erin zit",
-  "footer.licence": "Eigendom — Alle rechten voorbehouden. © Mike Weaver. Gratis te gebruiken, voor altijd. Nog geen open source.",
+  "footer.licence": "Vrije software onder de GNU AGPL, versie 3. © Mike Weaver. Voor altijd gratis te gebruiken.",
   "footer.yours": "Wat je ermee maakt is van jou. De auteur van Wavelyne claimt geen eigendom van de projecten, MIDI, audio of renders die je ermee maakt.",
   "hero.cycle": "Geen server.|Geen account.|Geen AI.",
   "hero.headline": "<span class=\"hl-muted\">Eén sessie.</span> <span class=\"hl-bright\">Vier producers.</span> <span class=\"cycle\" data-cycle=\"hero.cycle\">Geen server.</span>",

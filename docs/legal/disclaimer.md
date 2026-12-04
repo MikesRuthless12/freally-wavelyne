@@ -1,6 +1,6 @@
 # Disclaimer
 
-**Freally Wavelyne** · © 2026 Mike Weaver. All Rights Reserved.
+**Freally Wavelyne** · © 2026 Mike Weaver. Free software under the GNU AGPL, version 3 only; a commercial licence on request.
 
 This page is the plain-language companion to [`LICENSE`](../../LICENSE) and
 [`EULA.md`](../../EULA.md). ⚠ **Where it and those documents differ, they

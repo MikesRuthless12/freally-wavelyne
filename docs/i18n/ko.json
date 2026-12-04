@@ -400,7 +400,7 @@
   "features.room.body": "최대 네 명, 피어 투 피어, 계정도 서버도 없이. 실시간 커서, 채팅, 음성, 카메라 타일, 화면 공유. 당신의 실행 취소는 당신의 변경을 되돌리며 결코 남의 것을 되돌리지 않습니다.",
   "features.room.title": "룸",
   "features.title": "무엇이 들어 있나",
-  "footer.licence": "독점 소프트웨어 — 모든 권리 보유. © Mike Weaver. 영원히 무료로 사용할 수 있습니다. 아직 오픈 소스가 아닙니다.",
+  "footer.licence": "GNU AGPL 버전 3에 따른 자유 소프트웨어. © Mike Weaver. 영원히 무료로 사용할 수 있습니다.",
   "footer.yours": "당신이 만든 것은 당신의 것입니다. Wavelyne의 저자는 당신이 만든 프로젝트, MIDI, 오디오, 렌더에 대해 어떠한 소유권도 주장하지 않습니다.",
   "hero.cycle": "서버 없음.|계정 없음.|AI 없음.",
   "hero.headline": "<span class=\"hl-muted\">하나의 세션.</span> <span class=\"hl-bright\">네 명의 프로듀서.</span> <span class=\"cycle\" data-cycle=\"hero.cycle\">서버 없음.</span>",

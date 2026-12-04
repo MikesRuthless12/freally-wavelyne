@@ -6,6 +6,7 @@
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://127.0.0.1:1420",
     "beforeBuildCommand": "npm run build",
+    "beforeBundleCommand": "node scripts/write-installer-licence.mjs",
     "frontendDist": "../dist"
   },
   "app": {
@@ -58,11 +59,11 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
-    "copyright": "© 2026 Mike Weaver. All Rights Reserved.",
+    "copyright": "© 2026 Mike Weaver. Free software under the GNU AGPL, version 3 only; a commercial licence on request.",
     "category": "Music",
     "shortDescription": "A DAW where four producers work in the same session at once.",
     "longDescription": "Freally Wavelyne is a free, cross-platform DAW with native peer-to-peer collaboration. Arrangement view, piano roll, mixer, VST3 and CLAP hosting, and its own instruments. Free permanently, offline-first, and contains no AI.",
-    "licenseFile": "../LICENSE",
+    "licenseFile": "../target/installer/LICENSE.txt",
     "linux": {
       "deb": {
         "section": "sound"

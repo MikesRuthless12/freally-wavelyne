@@ -14,7 +14,7 @@ TASK-1320 fills the feature register before Wavelyne goes public. This file was 
 | What | Found | The check |
 |---|---|---|
 | Visibility | **Private.** | `gh repo view MikesRuthless12/freally-wavelyne --json visibility` |
-| Licence at the tip | **Proprietary, source-available** (`LICENSE`; `LicenseRef-AllRightsReserved` in `Cargo.toml` and `package.json`). Not yet GPL-3.0. ⚠ Its text says the source "is published publicly", which is not true while the repository is private. | `LICENSE`, the manifests |
+| Licence at the tip | **AGPL-3.0-only, with a closed-source commercial licence on request**, since 2026-12-04 (*The licence*, below). Until then it was proprietary, source-available, and its text wrongly said the source "is published publicly". | `LICENSE` (the gnu.org text, sha256 `0d96a4ff…`), the manifests |
 | GitHub releases | **None at all** (no draft, no published release). | `gh release list -R MikesRuthless12/freally-wavelyne` |
 | Actions artifacts | **None** (0 in total, 0 live). | `gh api repos/MikesRuthless12/freally-wavelyne/actions/artifacts` |
 | Downloads anywhere | **None.** The docs site says "There are no downloads yet" (site kit `26c6a5b444bc`). | the live site and the kit |
@@ -109,7 +109,7 @@ Over **every blob reachable from the pushed refs**: origin's 29 branches and the
 - **Research sources:** the docs and roadmap name other DAWs and plugins, nominatively, as the references the flagship devices are compared against. Their names never reach the UI: the clean-room gate refuses all 631 marks in the 18 catalogues and the docs site (98,356 texts checked, none found).
 - **Services and accounts:**
   - GitHub (this private repository; Pages for the docs site; the public `freally-bugs` for reports). Free, no renewal.
-  - Google's public STUN servers, the rooms' default address servers. Free and unauthenticated, but with no terms of service. ⚠ The user is not told whose they are (the register's row).
+  - Google's public STUN servers, the rooms' default address servers. Free and unauthenticated, but with no terms of service. Said to the user since 2026-12-04 (the register's row).
   - The updater asks `github.com/FreallyProducts/freally-wavelyne/releases/latest/download/latest.json`. ⚠ `FreallyProducts` is a GitHub organisation made 2026-09-02, which the owner's account does not show as his (the register's row).
   - No telemetry, analytics or crash-reporting SDK (the charter gate); no Cloudflare; no server of the owner's.
 
@@ -139,7 +139,7 @@ Every feature of `e2e/app/coverage.json` (657 at 2026-12-04) belongs to a row: i
 | **MIDI Master's tuning constants in `synth`, `freally-library`, `freally-extract`** (linked at `shared-v28`) | flagged | Measured on Ableton Live's bundled library previews and on purchased pack one-shots (MIDI Master's register, 2026-12-04). A few numbers each, no audio copied, but the rule forbids such sources in any statistic. Clean path: MIDI Master re-measures on the owner's own recordings, CC0 references or published acoustic facts; Wavelyne moves its pins to that shared tag. | 2026-12-04 |
 | **The old name inside file formats** (`.oscillaterack`, `.oscillatejournal`, `OSCILJ`, `OSCILLATER1`) | flagged | `.oscillaterack` is the extension a producer's chain presets are saved with: the old name, which OSCIL8's mark lists, in a file name a user reads. The journal's extension and magic and the relay's tag are internal: no user reads them, and they are kept so earlier files still open. Clean path: save presets as `.wavelynerack` and still open `.oscillaterack`. | 2026-12-04 |
 | **The application icon and the status mark** (generated with ChatGPT) | flagged | Usable commercially (OpenAI's terms assign the output), but whether they resemble an existing mark has not been checked (`ATTRIBUTION.md`). The intro is now the icon alone. Clean path: the owner runs a free reverse-image search (Google Lens, TinEye) and a trademark image search, or replaces them with his own drawing. | 2026-12-04 |
-| **Rooms: the address servers** (`room.stun`, Settings ▸ Collaboration) | flagged | Asking Google's public STUN servers tells Google this computer's public address. The setting lets a producer replace them or turn them off, but nothing says whose they are. Clean path: say it beside the setting and in the privacy text, in 18 languages. | 2026-12-04 |
+| Rooms: the address servers (`room.stun`, Settings ▸ Collaboration) | changed | Asking Google's public STUN servers tells Google this computer's public address. The setting lets a producer replace them or turn them off, but nothing said whose they were. Now said beside the setting in 18 languages (`collab.stunWhose`, `collaboration.test.tsx`) and in the EULA's section 3, which every user reads at the first start. | 2026-12-04 |
 | **The updater** (`shell.updater`) | flagged | It asks a GitHub organisation, `FreallyProducts` (made 2026-09-02), that the owner's account does not show as his. Every update is still checked against the shipped key (`updater_signature.rs`), so a stranger could not ship one. But downloads belong on this repository's own releases (the rule *Downloads*). Clean path: point it at `MikesRuthless12/freally-wavelyne`'s releases, or the owner confirms the organisation is his. | 2026-12-04 |
 | **The docs site** | flagged | It says free forever with no paid tier, compares other products nominatively with a dated, sourced table, and says product names are their owners' trademarks. But two sentences still promise *"No model, no inference"* for version 1.0, which is planned to carry its own stem-separation model (TASK-723A). Clean path: say "only its own models, made from its own material" instead, then republish on the owner's yes. | 2026-12-04 |
 | The bundled plugins (`generate.midi-master`, `copy.flipcopy`, `vocal.takelight`) | held | Not in the installer until their pins point at cleared builds (#52). MIDI Master `v1.0.0RC` carried pack-derived statistics and real names. Takelight's real-names question and Flipcopy's notices come first. | 2026-12-04 |
@@ -159,6 +159,36 @@ Every feature of `e2e/app/coverage.json` (657 at 2026-12-04) belongs to a row: i
 | Shell, layout, settings, performance (`shell.*` except the updater, `layout.*`, `perf.*`) | cleared | Own code. The report is sent by the person, never by the app. Nothing phones home (`shell.no-outbound`). The EULA says free, with no paid tier. The fleet's kits (cursor, plot, EULA, intro) are the owner's own. WebView2 is installed by Microsoft's own bootstrapper (`downloadBootstrapper`), as Microsoft's distribution terms provide. | 2026-12-04 |
 | The record-label suggestions (the PDF's credits) | cleared | Company names offered so a producer can name the label releasing their own song: nominative and factual, with no logo and no endorsement claimed. The cleaner alternative, no list at all (the producer types it), is the owner's to choose. | 2026-12-04 |
 
+## The licence: AGPL-3.0-only, with a commercial licence on request (2026-12-04)
+
+- **What changed.** From 2026-12-04 the project's own code is under the GNU Affero General Public License,
+  version 3 only (`LICENSE`, the text as gnu.org serves it). Until then it was proprietary, All Rights Reserved; no version of it was ever published for download, so no earlier licence travels with any copy. The author also offers a closed-source
+  commercial licence on request (freallyproducts@gmail.com), for anyone who wants to keep their changes
+  closed; the app itself stays free for everyone. The owner's words: *"i want to ensure that anyone can
+  modify it, but if they do they have to share their code"*; *"if they want my version then they have to
+  contact me and buy a license from me"*; *"i am never planning on selling it"*; and for every repository,
+  public and private: *"i want all my repos, public and private to adopt this dual-licensing"*.
+- **Who can relicense.** Only the copyright holder. Every commit in this repository's history is the owner's
+  (under his two author names) or written by Claude at his direction; no outside contribution has been merged.
+  Checked 2026-12-04 over every pushed ref: the commits' authors are Mike Weaver (919, under his private Gmail and an AOL address), Mike DoubleYou (16: his own GitHub account, for pull-request merges, committed as GitHub) and Claude (1). Many commits carry a `Co-Authored-By: Claude` line.
+- **Outside contributions.** None accepted without a contributor licence agreement, since the commercial
+  licence needs the author to hold the copyright of all of the code (`CONTRIBUTING.md`, said in the README).
+  There is no CLA yet, so pull requests are closed unmerged and the change is asked for as an issue.
+- **AI-written code (an open question, disclosed).** Much of the code was written by Claude (an AI) at the
+  owner's direction. The US Copyright Office's report of 29 January 2025 (*Copyright and Artificial
+  Intelligence, Part 2: Copyrightability*) says copyright needs human authorship: purely AI-generated
+  material is not protected, prompts alone generally don't make one its author, and a human's creative
+  selection, arrangement and changes can be (upheld in *Thaler v. Perlmutter*, D.C. Cir., March 2025). How
+  far the owner's own authorship reaches in this repository is unsettled. It bears on how far the AGPL (or
+  a commercial licence) can be enforced, not on anyone's right to use the code. So a commercial licence is
+  offered *as is*, says the code was written with AI assistance under his direction, and promises no more
+  than he holds; his direction and decisions are recorded in the roadmaps, handoffs and commits.
+- **Third-party parts** keep their own licences (`THIRD-PARTY-NOTICES.md`, generated from the build); a commercial licence covers the author's own code
+  only, and never the Freally names or icons (`TRADEMARKS.md`, AGPL-3.0 § 7(e)). Every dependency's licence
+  is one the AGPL-3.0 can include (GPL-3.0 code may be combined with it under § 13 of both). The owner's own shared crates from Freally MIDI Master (`engine`, `synth`, `freally-library`, `freally-extract`, `freally-drag` at `shared-v28`, `freally-window-picture` at `shared-v34`) still say `LicenseRef-AllRightsReserved`: MIDI Master's session switches them to AGPL-3.0-only in its next shared tag, and Wavelyne moves its pins to it. ASIO, when it comes (TASK-1201): the AGPL edition uses the ASIO SDK's GPL-3.0 option, and the owner signs nothing; a closed edition's buyer takes Steinberg's own licence and signs it themselves, or ships without ASIO.
+- **Where it is said:** `LICENSE`, the manifests (`AGPL-3.0-only`), the README's top line and its *Licence*
+  section, `CONTRIBUTING.md`, `TRADEMARKS.md`, the EULA (its 2026-12-04 text, shown once more), the About page and the docs site's footer in all 18 languages, `THIRD-PARTY-NOTICES.md`'s header, `deny.toml`, and `tauri.conf.json` (the installers show `LICENSE` through its unwrapped copy, `scripts/lib/installer-licence.mjs`), and the changelog.
+
 ## Before Wavelyne goes public (the open-source rule's order)
 
 None of these blocks a release; each blocks the switch to public. The owner's permission is given in advance, and the audit summary goes to him first.
@@ -167,5 +197,5 @@ None of these blocks a release; each blocks the switch to public. The owner's pe
    - real people's names (MIDI Master's old style models, on `phase-8/generators-and-explorer`, and 36 old versions of the roadmap);
    - the personal data below.
 2. **Personal data:** commit identities carry his private Gmail address (822 commits) and an AOL address (97). The rest are his GitHub noreply address and Claude's. Neither address is written here. His Windows user name is in 66 files' paths at the tip, 60 of them in `private/`: which of `private/` goes public at all is his choice, file by file.
-3. **The licence switch:** GPL-3.0 (*-only* or *-or-later*, his choice); `LICENSE` (whose current text wrongly says the source is published publicly); the manifests; the EULA becomes the GPL notice; NOTICE, `THIRD-PARTY-NOTICES.md`, `TRADEMARKS.md`. MIDI Master's shared crates take a GPL-compatible licence first.
+3. **The licence switch:** ✅ done 2026-12-04, to AGPL-3.0-only with a commercial licence on request (the owner's decision that day; *The licence*, above). MIDI Master's shared crates follow in their next shared tag.
 4. **Every flag above** closed.

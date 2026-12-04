@@ -10,6 +10,9 @@ and a room you open by pasting a code into Discord.
 
 Windows · macOS · Linux
 
+**Licence: [AGPL-3.0-only](LICENSE), dual-licensed.** Free for everyone, forever. A closed-source
+commercial licence is available on request: freallyproducts@gmail.com ([Licence](#licence)).
+
 </div>
 
 ---
@@ -699,11 +702,27 @@ from what is linked.
 
 ## Licence
 
-**Proprietary — All Rights Reserved.** © Mike Weaver.
-The source is published for transparency, evaluation and contribution; it is not
-open source. See [`LICENSE`](LICENSE), [`EULA.md`](EULA.md),
-[`CONTRIBUTING.md`](CONTRIBUTING.md) and the plain-language
-[disclaimer](docs/legal/disclaimer.md).
+Copyright (C) 2026 Mike Weaver. Freally Wavelyne is free software: you can redistribute it
+and/or modify it under the terms of the GNU Affero General Public License, version 3 only
+([`LICENSE`](LICENSE)). It comes with no warranty. Whoever shares a changed version, or lets
+people use one over a network, offers them its source under the same licence. Third-party parts
+keep their own licences ([`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md)), and the Freally
+name and icons are not covered by the licence ([`TRADEMARKS.md`](TRADEMARKS.md)). See also
+[`EULA.md`](EULA.md) and the plain-language [disclaimer](docs/legal/disclaimer.md).
+
+**Dual licensing.** For anyone who wants to build the code into a closed-source product without
+the AGPL's obligations, a commercial licence is available on request from
+freallyproducts@gmail.com. It covers the author's own code only (third-party parts keep their own
+terms) and never the Freally name or icons. ASIO stays out of a closed edition unless its buyer
+takes Steinberg's own licence and signs it themselves. Wavelyne itself stays free for everyone,
+forever.
+
+**Earlier versions.** Wavelyne was proprietary until 2026-12-04, and no version of it was ever
+published for download. Versions from 2026-12-04 on are AGPL-3.0-only.
+
+**Contributions.** Issues and ideas are welcome. Code from others can't be merged yet: the dual
+licence needs the author to hold the copyright of all of it, so a contribution would first need a
+contributor licence agreement ([`CONTRIBUTING.md`](CONTRIBUTING.md)).
 
 **What you make with it is yours.** Wavelyne's author claims no ownership of, and
 asserts no licence over, the projects, MIDI, audio or renders you create with it.
@@ -712,5 +731,6 @@ no attribution requirement.
 
 Third-party components are listed in
 [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md), generated from the build —
-every one of them free of charge and permissively licensed. GPL and LGPL
-dependencies are denied by `cargo deny` and the build fails if one appears.
+every one of them free of charge and permissively licensed. `cargo deny` allows only permissive
+licences (so a closed edition carries no one else's copyleft), and the build fails if another
+appears.

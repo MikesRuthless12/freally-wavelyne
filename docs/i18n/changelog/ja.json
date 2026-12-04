@@ -1184,5 +1184,8 @@
   "changelog.69c6a54708de": "[Unreleased]",
   "changelog.f72bdc2f6524": "**すべての内蔵デバイスの名前は `Wavelyne <what it is>` になりました。** EQ は `Wavelyne EQ`、コンプレッサーは `Wavelyne Compressor`、アルペジエーターは `Wavelyne Arpeggiator`、リバーブは `Wavelyne Reverb` です。古い名前（`Precision EQ`、`Studio Compressor`、`Step Arpeggiator`、`Hall Reverb` など）のままだった 77 個すべてが、最新のデバイスと同じ形の名前になりました。名前はどの言語でも同じです。",
   "changelog.f0fc680eb700": "**名前の変更前に保存したプロジェクト、チェーンプリセット、レシピ行もそのまま開けます。** 各デバイスの保存 ID は名前とともに変わり、古い ID はどれも、設定、オートメーション、チェーン内の位置をそのままに、もとのデバイスとして読み込まれます。保存すると新しい ID が書き込まれます。",
-  "changelog.cd1cd0990391": "名前が出ていてグレー表示の 6 つのデバイスは、新しい名前のもとでも理由を保っています：`Wavelyne Frequency Carve`、`Wavelyne Reverse Reverb`、`Wavelyne Chain Morph` は他のトラックや他のチェーンの鳴り方を聞く必要があり、`Wavelyne Track Replay` はこのトラック自身の録音済み出力を、`Wavelyne Folder Kit` はプロデューサーのサンプルライブラリー（これはファイルエクスプローラーの役目です）を必要とし、`Wavelyne Hardware` は MIDI ポート経由で外部ハードウェアを鳴らしますが、Wavelyne にはまだ MIDI ポートがありません。"
+  "changelog.cd1cd0990391": "名前が出ていてグレー表示の 6 つのデバイスは、新しい名前のもとでも理由を保っています：`Wavelyne Frequency Carve`、`Wavelyne Reverse Reverb`、`Wavelyne Chain Morph` は他のトラックや他のチェーンの鳴り方を聞く必要があり、`Wavelyne Track Replay` はこのトラック自身の録音済み出力を、`Wavelyne Folder Kit` はプロデューサーのサンプルライブラリー（これはファイルエクスプローラーの役目です）を必要とし、`Wavelyne Hardware` は MIDI ポート経由で外部ハードウェアを鳴らしますが、Wavelyne にはまだ MIDI ポートがありません。",
+  "changelog.f3ec8e880a46": "ライセンス",
+  "changelog.aa782337ef3c": "**2026-12-04 から AGPL-3.0-only。クローズドソースの商用ライセンスはご要望に応じて提供** (freallyproducts@gmail.com)。誰でも永久に無料のままです。これより前に公開されたバージョンは、公開時のライセンスのままです。",
+  "changelog.e11730432e3f": "文面が変わったため、次回の起動時に使用許諾契約がもう一度表示されます。"
 }

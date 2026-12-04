@@ -1,61 +1,31 @@
 # Contributing to Freally Wavelyne
 
-Freally Wavelyne is **proprietary and All Rights Reserved**, and its source is
-published for transparency, evaluation and contribution. Contributions are
-welcome under the terms in [`LICENSE`](LICENSE) — please read that first,
-especially the CONTRIBUTIONS paragraph, because submitting a pull request grants
-the Owner a licence to use your work.
+Thank you for wanting to help.
 
-## What is most useful
+## What's welcome
 
-1. **Bug reports.** Use the in-app reporter (Settings → General, or the dialog
-   that appears after a crash) — it fills in your OS, version, audio device and
-   buffer size for you. Nothing is sent unless you press send.
-2. **Translations.** All 18 locale catalogs live in `src/i18n/locales/`. A fix to
-   a clumsy string in your language is one of the most valuable things you can
-   send.
-3. **Host and hardware reports.** "This plugin does not load in Wavelyne on Fedora"
-   is something CI cannot discover.
-4. **Documentation fixes.**
+- **Bug reports.** The app's **Report** button fills one in for you; you can also open an issue
+  here. Say what you did, what you expected and what happened instead.
+- **Ideas and questions**, as issues.
+- **Translations and wording fixes**, described in an issue: the author makes the change.
 
-## What to check before opening a pull request
+## Code: not yet
 
-```bash
-npm run ci:local          # all fifteen gates, with CI's own environment
-```
+Freally Wavelyne is dual-licensed: free for everyone under the GNU Affero General Public License,
+version 3 only ([`LICENSE`](LICENSE)), and under a closed-source commercial licence on request.
+Offering the second one needs the author to hold the copyright of all of the code. A pull request
+would make you the owner of your part, so code from others can't be merged until there is a
+contributor licence agreement (CLA) for it to be given under. There isn't one yet.
 
-Everything must be green. In particular:
+Pull requests are closed unmerged, with thanks. Please open an issue instead, and describe the
+change: if it's right for the app, the author writes it.
 
-- **`cargo fmt --all --check`** and **`cargo clippy -- -D warnings`**.
-- **The licence gate.** ⛔ A new dependency must be MIT, Apache-2.0, BSD, ISC,
-  MPL-2.0 or equivalent. **GPL and LGPL are refused** and `cargo deny` will fail
-  the build — this is a legal constraint of a proprietary product, not a
-  preference.
-- **The denylist gate.** ⛔ No AI or ML runtime, no model file, no analytics SDK,
-  and no HTTP client outside the collaboration crate.
-- **The locale gate.** A new string goes in **all 18** catalogs with identical
-  keys and placeholders.
-- **The token gate.** No hard-coded colour, spacing or radius — use the custom
-  properties. Both themes must pass contrast.
-- **A new test must have been watched failing.** Break what it guards, confirm
-  red, restore, confirm green. A test that has never been red has never been
-  tested.
+## Forks
 
-## What will be declined
+You're free to fork it under the AGPL-3.0: change it, share it, even sell it, with your source
+always offered to your users (a network service included). A fork uses another name and its own
+icons ([`TRADEMARKS.md`](TRADEMARKS.md)).
 
-- A dependency under a copyleft licence.
-- Anything that adds a machine-learning model, an inference runtime, or a feature
-  described as AI.
-- Anything that makes a network request the user did not initiate — telemetry,
-  analytics, a background update check, a crash report that sends itself.
-- Anything that requires a server, an account, or a paid service to work.
-- A feature that only works on one operating system, unless it is inherently
-  platform-specific and degrades honestly on the others.
-- Anything that copies interface art, icons, presets or sample content from
-  another product.
+## Contact
 
-## Your contribution must be your own
-
-By submitting, you confirm your work is original, that you have the right to
-submit it, and that it contains no code, audio, MIDI or data copied from a
-commercial product, recording or sample pack.
+freallyproducts@gmail.com

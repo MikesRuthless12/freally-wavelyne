@@ -12,6 +12,13 @@ verified but not published.
 
 ## [Unreleased]
 
+### Licence
+
+- **AGPL-3.0-only from 2026-12-04, with a closed-source commercial licence on request**
+  (freallyproducts@gmail.com). It stays free for everyone, forever. Versions published before
+  this keep the licence they were published with.
+- The licence agreement is shown once more at the next start, since its wording changed.
+
 ### Changed
 
 - **Every stock device is called `Wavelyne <what it is>`.** The EQ is

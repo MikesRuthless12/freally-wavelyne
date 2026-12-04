@@ -1,7 +1,9 @@
 # Attribution
 
-Freally Wavelyne is proprietary and All Rights Reserved. This file records what came
-from somewhere else, under what terms, and what still has to be verified.
+Freally Wavelyne is free software under the GNU AGPL, version 3 only, with a
+closed-source commercial licence on request (since 2026-12-04; proprietary and All
+Rights Reserved before that). This file records what came from somewhere else, under
+what terms, and what still has to be verified.
 
 ⛔ **A dependency that is not free of charge, or not permissively licensed, does
 not enter this project.** `cargo deny` and `scripts/check-licences.mjs` enforce

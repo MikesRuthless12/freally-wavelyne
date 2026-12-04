@@ -25,6 +25,17 @@ beforeEach(() => {
 });
 
 describe('⛔⛔ the STUN server list', () => {
+  /**
+   * ⛔ TASK-LEGAL1 (2026-12-04): asking a STUN server tells it this computer's public address,
+   * and the defaults are Google's. Said beside the setting, as the EULA says it.
+   */
+  it('says whose the default servers are, and what asking one tells them', () => {
+    render(<CollaborationSection />);
+    const hint = screen.getByTestId('stun-whose');
+    expect(hint).toHaveTextContent("Google's public STUN servers");
+    expect(hint).toHaveTextContent('public IP address');
+  });
+
   it('⛔⛔ keeps the new line Enter makes, so a second server can be typed', () => {
     render(<CollaborationSection />);
     const box = screen.getByTestId<HTMLTextAreaElement>('stun-servers');

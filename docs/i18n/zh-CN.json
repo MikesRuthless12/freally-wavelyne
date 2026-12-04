@@ -400,7 +400,7 @@
   "features.room.body": "最多四位制作人，点对点，没有账号也没有服务器。实时光标、聊天、语音、摄像头画面和屏幕共享。你的撤销撤回你的改动，永远不会撤回别人的。",
   "features.room.title": "房间",
   "features.title": "里面有什么",
-  "footer.licence": "专有软件 — 保留所有权利。© Mike Weaver。永久免费使用。尚未开源。",
+  "footer.licence": "依据 GNU AGPL 第 3 版发布的自由软件。© Mike Weaver。永久免费使用。",
   "footer.yours": "你用它做出来的东西是你的。Wavelyne 的作者对你用它创建的工程、MIDI、音频或渲染成品不主张任何所有权。",
   "hero.cycle": "无需服务器。|无需账号。|不含 AI。",
   "hero.headline": "<span class=\"hl-muted\">一个工程。</span><span class=\"hl-bright\">四位制作人。</span><span class=\"cycle\" data-cycle=\"hero.cycle\">无需服务器。</span>",

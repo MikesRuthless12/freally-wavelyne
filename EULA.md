@@ -1,47 +1,49 @@
 # Freally Wavelyne — End User License Agreement (EULA)
 
 **Software:** Freally Wavelyne ("the Software")
-**Licensor:** Mike Weaver <freallyproducts@gmail.com> ("the Licensor")
-**Effective date:** ______ *(to be set on release)*
+**Author:** Mike Weaver ("the Author") — freallyproducts@gmail.com
+**Effective date:** 2026-12-04
 
-By installing, copying, or using the Software, you ("the User") agree to this
-Agreement. If you do not agree, do not install or use the Software.
+Freally Wavelyne is free and open-source software. This agreement is shown
+before first use so you know what the Software is, what it does on your
+computer and over the network, and that it comes with no warranty. It takes no
+right away from you: your rights to use, copy, change and share the Software
+come from its licence, below.
 
-> **You cannot use Freally Wavelyne until you have read this Agreement and accepted
-> its terms.** The Software presents this text the first time it opens and will
-> not play, record, generate, export, or save anything until you choose
-> **Agree**. Choosing **Decline** is not a penalty and costs you nothing that was
-> already saved — it simply leaves the Software inert. You may reopen this
-> Agreement and accept it at any time, and the Software becomes usable
-> immediately. If this Agreement changes in a way that materially affects your
-> rights, you will be asked to read and accept it again.
+> **The Software asks you to read this once before it opens.** It presents this
+> text the first time it starts, and again whenever its wording changes.
+> Choosing **Agree** records that you have read it; choosing **Decline** closes
+> the Software and costs you nothing already saved. You may reopen this text at
+> any time from the Software's About page.
 
-## 1. License grant
-The Software is **proprietary** and **All Rights Reserved**. Subject to this
-Agreement, the Licensor grants you a personal, non-exclusive, non-transferable,
-revocable license to install and use the Software for your own lawful purposes.
-No ownership rights are transferred. You may not sell, sublicense, rent, lease, or
-redistribute the Software.
+## 1. Licence: the GNU Affero General Public License, version 3
+The Software is free software: you can redistribute it and/or modify it under
+the terms of the **GNU Affero General Public License, version 3 only**, as
+published by the Free Software Foundation. You may run it for any purpose, study
+and change its source, and share or sell copies, changed or not, as long as you
+pass on the same freedoms and the source code with them; if you let others use
+a changed version over a network, you offer them its source too. The full
+licence is in `LICENSE`, beside this file and in the installer.
+
+The Author also offers a closed-source commercial licence, on request, to anyone
+who wants to keep their own changes closed. It changes nothing for you: this
+copy, and every copy under the licence above, stays free.
 
 The Software is provided **free of charge, in full** — every feature, for
 everyone. There is no paid tier, no license key, no in-app purchase, and no
-advertising.
+advertising, and there never will be.
 
-## 2. Restrictions
-Except to the extent applicable law expressly permits, or as expressly permitted by
-the contribution terms in `LICENSE`, you may not: (a) reverse engineer, decompile, or
-disassemble the Software; (b) remove or alter any proprietary notices; (c) copy the
-Software to develop a competing product; or (d) use the Software in violation of any
-law.
+The name **Freally**, the Freally logo and the product names are not covered by
+the licence: a changed version you share must use another name (see
+`TRADEMARKS.md`).
 
-## 3. Your output, and your responsibility
+## 2. Your output, and your responsibility
 The Software is a general-purpose digital audio workstation. It records, edits,
-arranges, synthesises and renders audio and MIDI; it procedurally generates
-original MIDI patterns and arrangements; it hosts third-party audio plugins; and
-it plays back audio files you choose to import ("User Content").
+arranges, synthesises and renders audio and MIDI, hosts third-party audio
+plugins, and plays back audio files you choose to import ("User Content").
 
 **The projects, MIDI, audio, stems, renders and video you create with the Software
-are yours.** The Licensor claims no ownership of them and asserts no license over
+are yours.** The Author claims no ownership of them and asserts no licence over
 them. You may use them for any lawful purpose, including commercial release, with
 no royalty and no attribution requirement.
 
@@ -55,39 +57,20 @@ limitation:
   into the Software, and for anything you or a collaborator transfers through a
   collaboration session. Do not import or distribute audio you do not have the
   right to use.
-- **Trademark and publicity** laws — artist and producer names appear in the
-  Software's style dataset solely as descriptive references to a musical style.
-  They do not imply endorsement, affiliation, or authorship, and you should not
-  market your output as being *by* an artist, or as an official or authorised work
-  of theirs. See `docs/legal/disclaimer.md`.
-- **Defamation, privacy, and anti-harassment** laws — including in your use of
-  the Software's collaboration features, which carry live voice, video, screen
-  share, chat and file transfer between people you have chosen to connect to.
+- **Trademark, publicity, defamation, privacy and anti-harassment** laws —
+  including in your use of the Software's collaboration features, which carry
+  live voice, video, screen share, chat and file transfer between people you have
+  chosen to connect to.
 
-The Software's style dataset encodes **research-derived stylistic parameters**
-(tempo ranges, swing values, note-density and contour rules, arrangement
-conventions). It contains no copied MIDI, no sampled audio, and no reproduction of
-any specific recording, and the Software has no feature that recreates a specific
-song. Musical style, as distinct from a specific fixed recording or composition, is
-not itself protected by copyright — but you remain responsible for the finished work
-you release.
-
-**The Licensor is not responsible for, and assumes no liability for, any User
-Content you create, generate, import, export, share, transfer, or distribute, or
-for any use you make of the Software, or for the conduct of any other person in a
+**The Author is not responsible for, and assumes no liability for, any User
+Content you create, import, export, share, transfer, or distribute, or for any
+use you make of the Software, or for the conduct of any other person in a
 collaboration session.**
 
-## 4. Indemnification
-You agree to indemnify, defend, and hold harmless the Licensor from and against
-any claims, damages, liabilities, losses, and expenses (including reasonable legal
-fees) arising out of or related to your User Content, your use of the Software, or
-your breach of this Agreement.
-
-## 5. Architecture, network use, and third-party components
+## 3. Network use, and third-party components
 The Software requires **no account**, collects **no telemetry**, and never sends
-your projects, your audio, your generated output, or any information about you or
-your machine anywhere. Recording, editing, generation, playback, mixing and export
-are entirely local.
+your projects, your audio, or any information about you or your machine anywhere.
+Recording, editing, playback, mixing and export are entirely local.
 
 **The Software makes no outbound connection you did not ask for.** There are
 exactly three occasions on which it uses the network, and every one of them is
@@ -98,9 +81,13 @@ something you started — by an action, or by switching an option on:
    in the middle, no account, and nothing is stored anywhere central. ⚠ A room
    code contains your public IP address; the Software tells you so at the point
    you copy one, and you should treat it like a password.
-2. **A STUN lookup**, used only while establishing a collaboration session, to
-   discover your public address. The server contacted is shown in Settings and can
-   be changed or replaced with your own.
+2. **An address lookup (STUN)**, used only while establishing a collaboration
+   session, to discover your public address. By default the Software asks
+   **Google's public STUN servers** (`stun.l.google.com`, `stun1.l.google.com`,
+   `stun2.l.google.com`), so Google learns your public IP address when you open or
+   join a session. Settings ▸ Collaboration shows the servers, lets you replace
+   them with your own, or contact none at all (rooms then work only between
+   computers on the same network).
 3. **An update check**, which runs only when you press *Check for updates*, or at
    launch if you have switched that on — it is **off by default**. It requests a
    static file describing the latest version and sends nothing about you or your
@@ -111,7 +98,7 @@ something you started — by an action, or by switching an option on:
    the Software opens, until you switch it off again. Settings shows the exact
    address that would be contacted and the last time one actually was.
    ⛔ Every update the Software will install carries a cryptographic signature
-   made with a key held only by the author; one that does not verify is refused
+   made with a key held only by the Author; one that does not verify is refused
    with an error rather than installed, and the Software will not fall back to
    an unencrypted connection to fetch one.
 
@@ -131,65 +118,61 @@ capture the network traffic of a whole session with the update check off and no
 collaboration session open, and there is none.
 
 The Software contains **no machine-learning or artificial-intelligence components
-of any kind**. It downloads no models and performs no inference. All generation is
-deterministic, rule-based, procedural code operating on hand-authored style data;
-the same seed and settings reproduce the same output.
+of any kind**. It downloads no models and performs no inference.
 
-The Software incorporates third-party open-source components under their own
-licenses, listed in `THIRD-PARTY-NOTICES.md` and shown in the Software's own
+The Software incorporates third-party open-source components and data under their
+own licences, listed in `THIRD-PARTY-NOTICES.md` and shown in the Software's own
 Credits page, which is generated from the build rather than maintained by hand.
-The Software bundles no fonts; it uses your operating system's own typefaces.
+The Software bundles no text fonts; it uses your operating system's own typefaces.
 Crash and error reports are **never transmitted automatically**: a report is
-written locally, shown to you in full, and sent only if you choose to send it.
+written locally, shown to you in full, and sent only if you choose to send it —
+as a public GitHub issue or an e-mail, by you.
 
-## 6. No warranty
+## 4. No warranty
 THE SOFTWARE IS PROVIDED "AS IS" AND "AS AVAILABLE", WITHOUT WARRANTY OF ANY KIND,
 EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE IMPLIED WARRANTIES OF
-MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT. THE
-LICENSOR DOES NOT WARRANT THAT THE SOFTWARE WILL BE ERROR-FREE OR UNINTERRUPTED,
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT, AS
+SECTIONS 15 AND 16 OF THE GNU AFFERO GENERAL PUBLIC LICENSE ALSO STATE. THE
+AUTHOR DOES NOT WARRANT THAT THE SOFTWARE WILL BE ERROR-FREE OR UNINTERRUPTED,
 THAT ANY COLLABORATION SESSION WILL CONNECT OR REMAIN CONNECTED, THAT ANY
 THIRD-PARTY PLUGIN WILL LOAD OR BEHAVE CORRECTLY, OR THAT AUDIO PLAYBACK AND
 RECORDING WILL BE FREE OF DROPOUTS OR LATENCY, WHICH MAY DEPEND ON YOUR HARDWARE,
 DRIVERS, NETWORK, AND AUDIO DEVICE CONFIGURATION.
 
-## 7. Limitation of liability
-TO THE MAXIMUM EXTENT PERMITTED BY LAW, THE LICENSOR WILL NOT BE LIABLE FOR ANY
+## 5. Limitation of liability
+TO THE MAXIMUM EXTENT PERMITTED BY LAW, AND AS SECTION 16 OF THE GNU AFFERO
+GENERAL PUBLIC LICENSE ALSO STATES, THE AUTHOR WILL NOT BE LIABLE FOR ANY
 INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, OR FOR ANY LOSS
 OF DATA, PROJECTS, SESSIONS, RECORDINGS, PROFITS, OR GOODWILL, ARISING OUT OF OR
-RELATED TO THE SOFTWARE OR THIS AGREEMENT, EVEN IF ADVISED OF THE POSSIBILITY OF
-SUCH DAMAGES. THE LICENSOR'S TOTAL LIABILITY WILL NOT EXCEED THE AMOUNT YOU PAID
-FOR THE SOFTWARE, WHICH IS ZERO.
+RELATED TO THE SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.
 
-## 8. Collaboration sessions
-Collaboration is peer to peer and unmoderated. The Licensor operates no server,
+## 6. Collaboration sessions
+Collaboration is peer to peer and unmoderated. The Author operates no server,
 sees no session, stores no message, and cannot recover, moderate, or intervene in
 anything that happens in one. You choose who you connect to, and you are
 responsible for what you send and receive. Sessions are limited to four
 participants for technical reasons stated in the documentation, and a proportion
-of connections will fail for network reasons outside anyone's control.
+of connections will fail for network reasons outside anyone's control. Sample
+packs stay with whoever owns them: only a take someone recorded travels.
 
-## 9. Third-party plugins
+## 7. Third-party plugins
 The Software can host third-party VST3 and CLAP plugins. Those plugins are not part
-of the Software, are governed by their own licenses, and run as separate processes.
-The Licensor is not responsible for their behaviour, their licensing, or any damage
+of the Software, are governed by their own licences, and run as separate processes.
+The Author is not responsible for their behaviour, their licensing, or any damage
 they cause.
 
-## 10. Termination
-This Agreement terminates automatically if you breach it. On termination you must
-stop using and delete the Software. Sections 3, 4, 6, 7, 8 and 9 survive.
+## 8. Changes to this text
+A new version of this text is shown in the Software for you to read before you
+continue. Your rights under the licence in section 1 do not depend on it.
 
-## 11. Changes to this Agreement
-The Licensor may update this Agreement. A change that materially affects your
-rights is presented in the Software for you to read and accept before you continue
-using it.
+## 9. The whole of it
+This text, `LICENSE` (the GNU Affero General Public License, version 3),
+`TRADEMARKS.md` and `THIRD-PARTY-NOTICES.md` are everything that applies to the
+Software. Where they differ, the GNU Affero General Public License governs your
+rights in the Software.
 
-## 12. Governing law
-This Agreement is governed by the laws of the jurisdiction in which the Licensor
-resides, without regard to conflict-of-law rules.
-
-## 13. Entire agreement
-This Agreement, together with `LICENSE`, is the entire agreement between you and
-the Licensor concerning the Software.
-
-## 14. Contact
+## 10. Contact
 freallyproducts@gmail.com
+
+Copyright (C) 2026 Mike Weaver. Free software under the GNU Affero General
+Public License, version 3 only; a commercial licence on request.

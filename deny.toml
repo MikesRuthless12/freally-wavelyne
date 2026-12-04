@@ -2,10 +2,14 @@
 #
 # ⛔ THIS IS A BUILD GATE, NOT A JUDGEMENT CALL.
 #
-# Freally Wavelyne is a **proprietary, All-Rights-Reserved** product that is given
-# away free of charge. A copyleft dependency arriving transitively is therefore
-# not a style disagreement — it is a legal problem, and the worst possible day
-# to discover it is release day, when the fix is "rewrite the feature".
+# Freally Wavelyne is free software under the **GNU AGPL, version 3 only**, with a
+# closed-source commercial licence offered on request (the owner, 2026-12-04;
+# proprietary, All Rights Reserved, before that). ⚠ The allowlist below stays
+# permissive on purpose: the commercial licence covers the owner's own code only,
+# and a copyleft dependency would follow a closed edition into its buyer's product.
+# Anything new outside the list is a question for the owner, never a line here —
+# and the worst possible day to discover it is release day, when the fix is
+# "rewrite the feature".
 #
 # ⛔ **Freally MIDI Master caught `vst3-sys` exactly this way.** It is the
 # obvious Rust choice for VST3 hosting and it is GPLv3, and if `cargo deny` had
@@ -135,9 +139,9 @@ allow = [
 # permissive text it half-resembles.
 confidence-threshold = 0.93
 
-# ⚠ Wavelyne's own crates carry `LicenseRef-AllRightsReserved`, which is not on the
-# allowlist and must not be — allowing that string globally would also allow a
-# *third-party* crate that happened to use it. `private.ignore` is the precise
+# ⚠ Wavelyne's own crates carry `AGPL-3.0-only` (`LicenseRef-AllRightsReserved`
+# before 2026-12-04), which is not on the allowlist and must not be — allowing that
+# string globally would also allow a *third-party* crate that happened to use it. `private.ignore` is the precise
 # tool: it skips crates that are `publish = false`, which is every crate in this
 # workspace and nothing else.
 private = { ignore = true }

@@ -259,14 +259,16 @@ describe('⛔⛔ check-licences --for: a bundled plugin’s notices', () => {
     expect(done.stderr).toContain('source, out not given');
   });
 
-  it('⛔⛔ the denials sit ON TOP of the plugin’s own deny.toml: a copyleft licence it allows is still refused', () => {
+  it('⛔⛔ the denials sit ON TOP of the plugin’s own deny.toml: a licence it allows that the AGPL cannot take is still refused', () => {
     // ▶ 369.2 (D-3): the leaf was answered by the allowlist before the
     // denials were asked, so a plugin whose `deny.toml` allowed GPL-3.0 carried
-    // a GPL-3.0 package into Wavelyne's installer with every gate green.
+    // a GPL-3.0 package into Wavelyne's installer with every gate green. ⚠ Since
+    // 2026-12-04 Wavelyne is AGPL-3.0-only and GPL-3.0 combines with it; GPL-2.0
+    // *only* does not, so it is this test's denied licence now.
     const root = join(scratch, 'copyleft');
     const copyleft = fixtureTree(root, {
-      allow: ['GPL-3.0'],
-      licenceOf: (index) => (index === 1 ? 'GPL-3.0' : 'MIT'),
+      allow: ['GPL-2.0-only'],
+      licenceOf: (index) => (index === 1 ? 'GPL-2.0-only' : 'MIT'),
     });
     const at = join(root, 'out', 'THIRD-PARTY-NOTICES.md');
     const done = licences([
@@ -285,7 +287,9 @@ describe('⛔⛔ check-licences --for: a bundled plugin’s notices', () => {
 ${done.stderr}`,
     ).toBe(1);
     expect(done.stderr).toContain(npmName(1));
-    expect(done.stderr).toContain('GPL-3.0 — strong copyleft');
+    expect(done.stderr).toContain(
+      'GPL-2.0-only — GPL-2.0 only cannot be combined with the AGPL-3.0',
+    );
     expect(existsSync(at)).toBe(false);
   });
 

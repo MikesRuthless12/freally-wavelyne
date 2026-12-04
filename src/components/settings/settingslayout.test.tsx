@@ -53,8 +53,7 @@ const { setChord, resetChord } = await import('../../lib/shortcuts');
 /** Is this element a small icon key of the kit (a flush cap)? */
 const isCap = (element: HTMLElement): boolean => element.classList.contains('wavelyne-kit-cap');
 /** Is this a worded lesser action (the pass's text button)? */
-const isText = (element: HTMLElement): boolean =>
-  element.classList.contains('wavelyne-textbutton');
+const isText = (element: HTMLElement): boolean => element.classList.contains('wavelyne-textbutton');
 
 /** The rendered keys on screen. */
 const keys = (): HTMLElement[] =>
@@ -205,6 +204,17 @@ describe('About', () => {
     expect(isText(view)).toBe(true);
     expect(view).toHaveTextContent('View the agreement');
     expect(keys()).toEqual([]);
+  });
+
+  /**
+   * ⛔ The owner, 2026-12-04: AGPL-3.0-only, with a closed-source commercial licence on request.
+   * The About page says so, with the address to ask.
+   */
+  it('says the licence, and where a commercial licence is asked for', () => {
+    render(<AboutSection />);
+    const licence = screen.getByTestId('about-licence');
+    expect(licence).toHaveTextContent('GNU AGPL, version 3 only');
+    expect(licence).toHaveTextContent('freallyproducts@gmail.com');
   });
 });
 

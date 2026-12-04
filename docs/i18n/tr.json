@@ -400,7 +400,7 @@
   "features.room.body": "Dört yapımcıya kadar, uçtan uca, hesapsız ve sunucusuz. Canlı imleçler, sohbet, ses, kamera kutucukları ve ekran paylaşımı. Senin geri alman senin değişikliğini geri alır, asla başkasınınkini.",
   "features.room.title": "Oda",
   "features.title": "İçinde ne var",
-  "footer.licence": "Tescilli — Tüm hakları saklıdır. © Mike Weaver. Kullanımı ücretsiz, sonsuza dek. Henüz açık kaynak değil.",
+  "footer.licence": "GNU AGPL sürüm 3 kapsamında özgür yazılım. © Mike Weaver. Kullanımı sonsuza dek ücretsizdir.",
   "footer.yours": "Onunla yaptığın şey senindir. Wavelyne'in yazarı, onunla oluşturduğun projeler, MIDI, ses veya render'lar üzerinde hiçbir mülkiyet iddia etmez.",
   "hero.cycle": "Sunucu yok.|Hesap yok.|Yapay zekâ yok.",
   "hero.headline": "<span class=\"hl-muted\">Tek oturum.</span> <span class=\"hl-bright\">Dört yapımcı.</span> <span class=\"cycle\" data-cycle=\"hero.cycle\">Sunucu yok.</span>",

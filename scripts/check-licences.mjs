@@ -141,8 +141,15 @@ const NPM_ONLY = {
   'OFL-1.1':
     'The SIL Open Font License 1.1, accepted for fonts only: bundling and embedding are allowed, ' +
     'in free or sold software, and the font is never sold on its own.',
+  // ⛔ The owner, 2026-12-04: Wavelyne is AGPL-3.0-only, with a closed-source commercial licence
+  // on request. ⚠ A third party's AGPL package would pass here too, so a new one is a question
+  // for the owner, not a row.
+  'AGPL-3.0-only':
+    "Wavelyne's own crates, the front-end package and its own art (since 2026-12-04). Not third party.",
+  // ⚠ The owner's own crates from Freally MIDI Master, at the shared tag before it switches to
+  // AGPL-3.0-only in its own session. Not third party.
   'LicenseRef-AllRightsReserved':
-    "Wavelyne's own crates and the front-end package. Not third party.",
+    "The owner's own shared crates from Freally MIDI Master, before their AGPL-3.0 tag. Not third party.",
 };
 
 const ALLOWED_BY_DENY = allowedFromDenyToml(DENY_TOML);
@@ -186,9 +193,11 @@ const EXCEPTIONS = exceptionsFromDenyToml(DENY_TOML);
  * licence expression, so `GPL-3.0-or-later` and `(MIT OR GPL-2.0)` both trip.
  */
 const DENIED_PREFIXES = [
-  ['GPL-', 'strong copyleft — Wavelyne is proprietary and All Rights Reserved'],
-  ['LGPL-', 'weak copyleft with linking obligations a closed binary cannot meet'],
-  ['AGPL-', 'network copyleft'],
+  // ⛔ Since 2026-12-04 Wavelyne is AGPL-3.0-only (the owner), so copyleft is no longer the
+  // problem; a licence the AGPL-3.0 cannot be combined with is. GPL-3.0 combines under § 13 of
+  // both, and LGPL and GPL-2.0-or-later convert upward; GPL-1.0 and GPL-2.0 *only* do not.
+  [/^GPL-1\.0/, 'GPL-1.0 cannot be combined with the AGPL-3.0'],
+  [/^GPL-2\.0(-only)?$/, 'GPL-2.0 only cannot be combined with the AGPL-3.0'],
   ['SSPL-', 'not copyleft in the usual sense, and just as unusable'],
   [
     'CC-BY-NC',
@@ -199,9 +208,8 @@ const DENIED_PREFIXES = [
   ['Elastic-', 'source-available with a commercial-use restriction'],
 ];
 
-// ⚠ `GPL-` as a prefix also matches `LGPL-`/`AGPL-`? No — those start with L/A.
-// It does *not* match `Apache-2.0 WITH GPL-3.0-linking-exception`, which is why
-// identifiers are split out of the expression rather than substring-searched.
+// ⚠ Identifiers are split out of the expression rather than substring-searched, so a rule never
+// matches inside `Apache-2.0 WITH GPL-3.0-linking-exception`.
 
 const problems = [];
 const fail = (detail) => problems.push(detail);
@@ -231,7 +239,9 @@ function isAllowed(identifier) {
 
 function deniedReason(identifier) {
   const part = identifier.trim();
-  const denied = DENIED_PREFIXES.find(([prefix]) => part.startsWith(prefix));
+  const denied = DENIED_PREFIXES.find(([rule]) =>
+    rule instanceof RegExp ? rule.test(part) : part.startsWith(rule),
+  );
   return denied === undefined ? null : `${part} — ${denied[1]}`;
 }
 
@@ -515,7 +525,7 @@ const OWNER_ASSETS = [
     kind: 'asset',
     name: 'Freally Wavelyne application icon',
     version: '1',
-    licence: 'LicenseRef-AllRightsReserved',
+    licence: 'AGPL-3.0-only',
     authors: ['Mike Weaver'],
     url: 'images/icon-main.png',
     note:
@@ -527,7 +537,7 @@ const OWNER_ASSETS = [
     kind: 'asset',
     name: 'Freally Wavelyne splash animation',
     version: '1',
-    licence: 'LicenseRef-AllRightsReserved',
+    licence: 'AGPL-3.0-only',
     authors: ['Mike Weaver'],
     url: 'images/freally-logo-gif.gif',
     note: 'Owner-supplied, generated with ChatGPT. See ATTRIBUTION.md.',
@@ -536,7 +546,7 @@ const OWNER_ASSETS = [
     kind: 'asset',
     name: 'Freally Wavelyne status strip mark',
     version: '1',
-    licence: 'LicenseRef-AllRightsReserved',
+    licence: 'AGPL-3.0-only',
     authors: ['Mike Weaver'],
     url: 'images/freally-logo-gif-2.gif',
     note: 'Owner-supplied, generated with ChatGPT. See ATTRIBUTION.md.',
@@ -547,7 +557,7 @@ const OWNER_ASSETS = [
     kind: 'asset',
     name: 'The stage’s instrument and hand models',
     version: '1',
-    licence: 'LicenseRef-AllRightsReserved',
+    licence: 'AGPL-3.0-only',
     authors: ['Mike Weaver'],
     url: 'public/models/manifest.json',
     note:
@@ -561,7 +571,7 @@ const OWNER_ASSETS = [
     kind: 'asset',
     name: 'The stage’s studio light',
     version: '1',
-    licence: 'LicenseRef-AllRightsReserved',
+    licence: 'AGPL-3.0-only',
     authors: ['Mike Weaver'],
     url: 'public/env/manifest.json',
     note:
@@ -573,7 +583,7 @@ const OWNER_ASSETS = [
     kind: 'asset',
     name: 'Freally Wavelyne panel glyphs and wordmark',
     version: '1',
-    licence: 'LicenseRef-AllRightsReserved',
+    licence: 'AGPL-3.0-only',
     authors: ['Mike Weaver'],
     url: 'src/components/glyphs/geometry.ts',
     note:
@@ -898,11 +908,12 @@ const noticesIntro =
 Run \`npm run check:licences\` to regenerate; \`npm run ci:local\` fails if this
 file and the dependency graph disagree.
 
-Freally Wavelyne incorporates the components below. **Every one of them is free of
-charge and permissively licensed** — that is a build gate (\`deny.toml\` and this
-script), not a promise. GPL and LGPL dependencies are denied outright, and a
-dependency whose licence cannot be read is a build failure rather than a
-warning.
+Freally Wavelyne is free software under the GNU AGPL, version 3 only (\`LICENSE\`),
+with a closed-source commercial licence on request. It incorporates the components
+below. **Every one of them is free of charge and permissively licensed** — that is a
+build gate (\`deny.toml\` and this script), not a promise, so a closed edition carries
+no one else's copyleft. A licence the AGPL cannot be combined with is denied outright,
+and a dependency whose licence cannot be read is a build failure rather than a warning.
 
 Each component remains governed by its own licence, and nothing in Freally
 Wavelyne's licence restricts any right you have under theirs.
@@ -920,9 +931,9 @@ Wavelyne, whose installer carries ${PLUGIN.name}, generated this one, and
 
 ${PLUGIN.name} incorporates the components below. **Every one of them is free of
 charge and permissively licensed** — each was read against ${PLUGIN.name}'s own
-\`deny.toml\` at that tag, under Freally Wavelyne's copyleft denials. GPL and LGPL
-dependencies are denied outright, and a dependency whose licence cannot be read
-is a build failure rather than a warning.
+\`deny.toml\` at that tag, under Freally Wavelyne's denials. A licence the AGPL
+cannot be combined with is denied outright, and a dependency whose licence cannot
+be read is a build failure rather than a warning.
 
 Each component remains governed by its own licence, and nothing in
 ${PLUGIN.name}'s licence restricts any right you have under theirs.

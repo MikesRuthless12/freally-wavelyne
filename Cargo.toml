@@ -39,7 +39,7 @@ version = "0.17.0"
 edition = "2021"
 rust-version = "1.97.1"
 authors = ["Mike Weaver <freallyproducts@gmail.com>"]
-license = "LicenseRef-AllRightsReserved"
+license = "AGPL-3.0-only"
 publish = false
 repository = "https://github.com/MikesRuthless12/freally-wavelyne"
 

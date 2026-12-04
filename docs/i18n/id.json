@@ -400,7 +400,7 @@
   "features.room.body": "Sampai empat produser, langsung antar komputer, tanpa akun dan tanpa server. Kursor langsung, obrolan, suara, kotak kamera dan berbagi layar. Undo-mu menarik kembali perubahanmu dan tidak pernah milik orang lain.",
   "features.room.title": "Ruang",
   "features.title": "Apa isinya",
-  "footer.licence": "Proprietari — Hak cipta dilindungi. © Mike Weaver. Gratis digunakan, selamanya. Belum open source.",
+  "footer.licence": "Perangkat lunak bebas di bawah GNU AGPL, versi 3. © Mike Weaver. Gratis digunakan selamanya.",
   "footer.yours": "Apa yang kamu buat dengannya adalah milikmu. Penulis Wavelyne tidak mengklaim kepemilikan atas proyek, MIDI, audio atau render yang kamu buat dengannya.",
   "hero.cycle": "Tanpa server.|Tanpa akun.|Tanpa AI.",
   "hero.headline": "<span class=\"hl-muted\">Satu sesi.</span> <span class=\"hl-bright\">Empat produser.</span> <span class=\"cycle\" data-cycle=\"hero.cycle\">Tanpa server.</span>",

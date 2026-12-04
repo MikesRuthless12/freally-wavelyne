@@ -400,7 +400,7 @@
   "features.room.body": "Bis zu vier Produzierende, direkt miteinander verbunden, ohne Konto und ohne Server. Live-Cursor, Chat, Sprache, Kamerabilder und Bildschirmfreigabe. Dein Rückgängig nimmt deine Änderung zurück und nie die von jemand anderem.",
   "features.room.title": "Der Raum",
   "features.title": "Was drin ist",
-  "footer.licence": "Proprietär — Alle Rechte vorbehalten. © Mike Weaver. Für immer kostenlos nutzbar. Noch nicht Open Source.",
+  "footer.licence": "Freie Software unter der GNU AGPL, Version 3. © Mike Weaver. Für immer kostenlos nutzbar.",
   "footer.yours": "Was du damit machst, gehört dir. Der Autor von Wavelyne erhebt keinerlei Anspruch auf die Projekte, MIDI-Daten, Audiodateien oder Renderings, die du damit erstellst.",
   "hero.cycle": "Kein Server.|Kein Konto.|Keine KI.",
   "hero.headline": "<span class=\"hl-muted\">Eine Session.</span> <span class=\"hl-bright\">Vier Produzierende.</span> <span class=\"cycle\" data-cycle=\"hero.cycle\">Kein Server.</span>",

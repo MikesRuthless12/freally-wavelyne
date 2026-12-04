@@ -4,11 +4,12 @@
 Run `npm run check:licences` to regenerate; `npm run ci:local` fails if this
 file and the dependency graph disagree.
 
-Freally Wavelyne incorporates the components below. **Every one of them is free of
-charge and permissively licensed** — that is a build gate (`deny.toml` and this
-script), not a promise. GPL and LGPL dependencies are denied outright, and a
-dependency whose licence cannot be read is a build failure rather than a
-warning.
+Freally Wavelyne is free software under the GNU AGPL, version 3 only (`LICENSE`),
+with a closed-source commercial licence on request. It incorporates the components
+below. **Every one of them is free of charge and permissively licensed** — that is a
+build gate (`deny.toml` and this script), not a promise, so a closed edition carries
+no one else's copyleft. A licence the AGPL cannot be combined with is denied outright,
+and a dependency whose licence cannot be read is a build failure rather than a warning.
 
 Each component remains governed by its own licence, and nothing in Freally
 Wavelyne's licence restricts any right you have under theirs.
@@ -17,7 +18,7 @@ Wavelyne's licence restricts any right you have under theirs.
 tooling — marked *(build only)* below — and never reach the installed
 application. 1045 in total.
 
-0BSD: 2 · Apache-2.0: 116 · Apache-2.0 AND ISC: 1 · Apache-2.0 AND MIT: 1 · Apache-2.0 WITH LLVM-exception: 6 · BlueOak-1.0.0: 1 · BSD-2-Clause: 12 · BSD-3-Clause: 11 · BSD-3-Clause AND MIT: 1 · CC-BY-4.0: 3 · CC0-1.0: 3 · CDLA-Permissive-2.0: 1 · ISC: 20 · LicenseRef-AllRightsReserved: 14 · MIT: 761 · MIT AND ISC: 1 · MIT AND Unicode-3.0: 1 · MIT-0: 1 · MPL-2.0: 33 · OFL-1.1: 2 · Python-2.0: 1 · Unicode-3.0: 18 · Unlicense: 13 · Zlib: 22
+0BSD: 2 · AGPL-3.0-only: 6 · Apache-2.0: 116 · Apache-2.0 AND ISC: 1 · Apache-2.0 AND MIT: 1 · Apache-2.0 WITH LLVM-exception: 6 · BlueOak-1.0.0: 1 · BSD-2-Clause: 12 · BSD-3-Clause: 11 · BSD-3-Clause AND MIT: 1 · CC-BY-4.0: 3 · CC0-1.0: 3 · CDLA-Permissive-2.0: 1 · ISC: 20 · LicenseRef-AllRightsReserved: 8 · MIT: 761 · MIT AND ISC: 1 · MIT AND Unicode-3.0: 1 · MIT-0: 1 · MPL-2.0: 33 · OFL-1.1: 2 · Python-2.0: 1 · Unicode-3.0: 18 · Unlicense: 13 · Zlib: 22
 
 ## Plug-in SDKs (3)
 
@@ -1084,16 +1085,16 @@ application. 1045 in total.
 | Android Open Source Project keyboard word list (LatinIME en_wordlist.combined) | as packed in src/lyrics/dictionary/en.dic | Apache-2.0 |
 | Bravura music font (inside VexFlow) | vexflow 4.2.5 | OFL-1.1 |
 | CMU Pronouncing Dictionary (cmudict) | 1993-2015 | BSD-2-Clause |
-| Freally Wavelyne application icon | 1 | LicenseRef-AllRightsReserved |
-| Freally Wavelyne panel glyphs and wordmark | 1 | LicenseRef-AllRightsReserved |
-| Freally Wavelyne splash animation | 1 | LicenseRef-AllRightsReserved |
-| Freally Wavelyne status strip mark | 1 | LicenseRef-AllRightsReserved |
+| Freally Wavelyne application icon | 1 | AGPL-3.0-only |
+| Freally Wavelyne panel glyphs and wordmark | 1 | AGPL-3.0-only |
+| Freally Wavelyne splash animation | 1 | AGPL-3.0-only |
+| Freally Wavelyne status strip mark | 1 | AGPL-3.0-only |
 | Groove MIDI Dataset (statistics derived from it) | 1.0.0 | CC-BY-4.0 |
 | Petaluma Script text font (inside VexFlow) | vexflow 4.2.5 | OFL-1.1 |
 | Roboto Slab text font (inside VexFlow) | vexflow 4.2.5 | Apache-2.0 |
 | The lesson starts (statistics from E-GMD, WaivOps and PDMX) | shared-v28 | CC-BY-4.0 |
-| The stage’s instrument and hand models | 1 | LicenseRef-AllRightsReserved |
-| The stage’s studio light | 1 | LicenseRef-AllRightsReserved |
+| The stage’s instrument and hand models | 1 | AGPL-3.0-only |
+| The stage’s studio light | 1 | AGPL-3.0-only |
 | word-list (Sindre Sorhus; its words by Loren Brichter) | as packed in src/lyrics/dictionary/en.dic | MIT |
 
 - **Android Open Source Project keyboard word list (LatinIME en_wordlist.combined)** — Copyright (C) The Android Open Source Project. The Lyric Lane’s words and how often each is written. Modified: words with digits, spaces, hyphens or full stops and words it marks not a word left out, and the list repacked. See ATTRIBUTION.md.

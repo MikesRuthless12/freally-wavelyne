@@ -400,7 +400,7 @@
   "features.room.body": "Até quatro produtores, de ponta a ponta, sem conta e sem servidor. Cursores ao vivo, chat, voz, câmeras e compartilhamento de tela. Seu desfazer volta a sua mudança e nunca a de outra pessoa.",
   "features.room.title": "A sala",
   "features.title": "O que tem dentro",
-  "footer.licence": "Proprietário — Todos os direitos reservados. © Mike Weaver. De uso gratuito, para sempre. Ainda não é código aberto.",
+  "footer.licence": "Software livre sob a GNU AGPL, versão 3. © Mike Weaver. Gratuito para usar, para sempre.",
   "footer.yours": "O que você faz com ele é seu. O autor do Wavelyne não reivindica propriedade sobre os projetos, MIDI, áudio ou renderizações que você cria com ele.",
   "hero.cycle": "Sem servidor.|Sem conta.|Sem IA.",
   "hero.headline": "<span class=\"hl-muted\">Uma sessão.</span> <span class=\"hl-bright\">Quatro produtores.</span> <span class=\"cycle\" data-cycle=\"hero.cycle\">Sem servidor.</span>",
