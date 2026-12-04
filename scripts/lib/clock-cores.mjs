@@ -64,7 +64,13 @@ export function clockLaunch(command, args, env = process.env, platform = process
     '$me = [Diagnostics.Process]::GetCurrentProcess()',
     `$me.ProcessorAffinity = [IntPtr]0x${mask}`,
     "$me.PriorityClass = 'Normal'",
-    `$run = Start-Process -FilePath ${literal(command)}${list} -NoNewWindow -Wait -PassThru`,
+    // ⛔ 676's check (2026-11-22): `-Wait` waits for every process in the tree, and a linker's
+    // `vctip.exe` left running held a green gate for ten minutes more. So the command itself is
+    // waited for, and nothing it started. ⚠ Its handle is read first, or PowerShell forgets the
+    // exit code of a process started without `-Wait`.
+    `$run = Start-Process -FilePath ${literal(command)}${list} -NoNewWindow -PassThru`,
+    '$null = $run.Handle',
+    '$run.WaitForExit()',
     'exit $run.ExitCode',
   ].join('; ');
   return {
