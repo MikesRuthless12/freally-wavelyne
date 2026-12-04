@@ -47,7 +47,7 @@
 <div class="wrap hero__inner">
 <div class="hero__copy">
 <div class="hero__brand"><img class="app-icon" src="wavelyne-icon.png" alt="" width="56" height="56" /><span class="hero__name">Freally Wavelyne</span><p class="badge"><span class="badge__dot"></span><span data-i18n="kit.badge.progress">v0.17.0 is done · v0.18.0 is next</span></p></div>
-<h1 class="display" data-i18n-html="hero.headline"><span class="hl-muted">One session.</span> <span class="hl-bright">Four producers.</span> <span class="cycle" data-cycle="hero.cycle" data-words="No server.|No account.|No AI.">No server.</span></h1>
+<h1 class="display" data-i18n-html="hero.headline"><span class="hl-muted">One session.</span> <span class="hl-bright">Four producers.</span> <span class="cycle" data-cycle="hero.cycle" data-words="No server.|No account.|No ads.">No server.</span></h1>
 <p class="lead" data-i18n="hero.tagline">A DAW where four producers work in the same session at once.</p>
 <div class="actions"><a class="btn btn-primary" href="features.html"><span data-i18n="kit.cta.features">See every feature</span><svg class="icon icon--arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a><a class="btn btn-secondary" href="documentation.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg><span data-i18n="kit.cta.docs">Read the documentation</span></a></div>
 <p class="fineprint" data-i18n="kit.price">Freally Wavelyne is free, forever: no paid tiers, no ads, nothing to buy.</p>
@@ -170,8 +170,8 @@
     <article class="card">
       <div class="card__media"><img src="kit/art/shield.svg" alt="" width="800" height="440" loading="lazy" decoding="async" /></div>
       <div class="card__body">
-        <h3 data-i18n="features.free.title">Free, and no AI</h3>
-        <p data-i18n="features.free.body">No tier, no trial, no account, no licence key. No model, no inference, no "smart" anything — and that is enforced by a build gate that fails on any ML runtime entering the dependency graph, not left as a promise.</p>
+        <h3 data-i18n="features.free.title">Free, and nothing generative</h3>
+        <p data-i18n="features.free.body">No tier, no trial, no account, no licence key, no ads. Nothing generative and no model but its own — and that is enforced by a build gate that fails on any model file or ML runtime it was not told to admit, not left as a promise.</p>
       </div>
     </article>
   </div>
@@ -241,12 +241,12 @@
       <p data-i18n="honest.downloads.body">No beta on this page, no preview build, no early access. A DAW that half-works is worse than one that is not there yet.</p>
     </article>
     <article class="note">
-      <h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/></svg><span data-i18n="honest.ai.title">No AI, and how that is enforced</span></h3>
-      <p data-i18n="honest.ai.body">A build gate walks the dependency graph and fails on any inference runtime, any model file, and any analytics or crash-reporting library. It is a property of the build rather than a sentence on a website.</p>
+      <h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/></svg><span data-i18n="honest.ai.title">Nothing generative, and how that is enforced</span></h3>
+      <p data-i18n="honest.ai.body">A build gate walks the dependency graph and fails on any model file or inference runtime it was not told to admit, and on any analytics or crash-reporting library. Today it admits none. The one model planned for 1.0, which separates a mix into stems, is Wavelyne's own, trained here only on its own material. It is a property of the build rather than a sentence on a website.</p>
     </article>
     <article class="note">
-      <h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg><span data-i18n="honest.updater.title">The one connection the application makes</span></h3>
-      <p data-i18n="honest.updater.body">An update check, and only when you press the button or switch on checking at launch — it is off by default. It asks for one static file and sends nothing about you or your machine, every update is signed, and none is ever installed without your choice.</p>
+      <h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg><span data-i18n="honest.updater.title">The connections it makes, and when</span></h3>
+      <p data-i18n="honest.updater.body">Only when you ask: a room you open or join, the address lookup while that room is set up, MixSir while it sends your mix to a phone on your own network, and an update check that is off until you switch it on. The update check asks for one static file and sends nothing about you or your machine; every update is signed, and none is ever installed without your choice.</p>
     </article>
   </div>
 </div>

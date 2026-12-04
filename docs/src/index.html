@@ -3,7 +3,7 @@
      is the site kit's: kit/build.mjs. -->
 
 <kit-hero>
-  <kit-headline data-i18n-html="hero.headline"><span class="hl-muted">One session.</span> <span class="hl-bright">Four producers.</span> <span class="cycle" data-cycle="hero.cycle" data-words="No server.|No account.|No AI.">No server.</span></kit-headline>
+  <kit-headline data-i18n-html="hero.headline"><span class="hl-muted">One session.</span> <span class="hl-bright">Four producers.</span> <span class="cycle" data-cycle="hero.cycle" data-words="No server.|No account.|No ads.">No server.</span></kit-headline>
   <kit-lede data-i18n="hero.tagline">A DAW where four producers work in the same session at once.</kit-lede>
 </kit-hero>
 
@@ -116,8 +116,8 @@
     <article class="card">
       <div class="card__media"><kit-art name="shield"></kit-art></div>
       <div class="card__body">
-        <h3 data-i18n="features.free.title">Free, and no AI</h3>
-        <p data-i18n="features.free.body">No tier, no trial, no account, no licence key. No model, no inference, no "smart" anything — and that is enforced by a build gate that fails on any ML runtime entering the dependency graph, not left as a promise.</p>
+        <h3 data-i18n="features.free.title">Free, and nothing generative</h3>
+        <p data-i18n="features.free.body">No tier, no trial, no account, no licence key, no ads. Nothing generative and no model but its own — and that is enforced by a build gate that fails on any model file or ML runtime it was not told to admit, not left as a promise.</p>
       </div>
     </article>
   </div>
@@ -150,12 +150,12 @@
       <p data-i18n="honest.downloads.body">No beta on this page, no preview build, no early access. A DAW that half-works is worse than one that is not there yet.</p>
     </article>
     <article class="note">
-      <h3><kit-icon name="cpu"></kit-icon><span data-i18n="honest.ai.title">No AI, and how that is enforced</span></h3>
-      <p data-i18n="honest.ai.body">A build gate walks the dependency graph and fails on any inference runtime, any model file, and any analytics or crash-reporting library. It is a property of the build rather than a sentence on a website.</p>
+      <h3><kit-icon name="cpu"></kit-icon><span data-i18n="honest.ai.title">Nothing generative, and how that is enforced</span></h3>
+      <p data-i18n="honest.ai.body">A build gate walks the dependency graph and fails on any model file or inference runtime it was not told to admit, and on any analytics or crash-reporting library. Today it admits none. The one model planned for 1.0, which separates a mix into stems, is Wavelyne's own, trained here only on its own material. It is a property of the build rather than a sentence on a website.</p>
     </article>
     <article class="note">
-      <h3><kit-icon name="shield"></kit-icon><span data-i18n="honest.updater.title">The one connection the application makes</span></h3>
-      <p data-i18n="honest.updater.body">An update check, and only when you press the button or switch on checking at launch — it is off by default. It asks for one static file and sends nothing about you or your machine, every update is signed, and none is ever installed without your choice.</p>
+      <h3><kit-icon name="shield"></kit-icon><span data-i18n="honest.updater.title">The connections it makes, and when</span></h3>
+      <p data-i18n="honest.updater.body">Only when you ask: a room you open or join, the address lookup while that room is set up, MixSir while it sends your mix to a phone on your own network, and an update check that is off until you switch it on. The update check asks for one static file and sends nothing about you or your machine; every update is signed, and none is ever installed without your choice.</p>
     </article>
   </div>
 </kit-section>
