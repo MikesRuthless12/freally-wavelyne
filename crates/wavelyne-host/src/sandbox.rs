@@ -87,7 +87,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::mpsc::{self, Receiver, SyncSender, TrySendError};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
@@ -432,6 +432,11 @@ pub struct SandboxVoice {
 pub struct VoiceCell {
     /// ⚠ `None` before the plugin is loaded and after it is released.
     voice: Mutex<Option<SandboxVoice>>,
+    /// ⛔ Gemini's review, B-8: **the voice's shared state, in a lock the audio thread never
+    /// takes**, set and cleared with the voice. What the plan rebuild reads (the latency) is atomics
+    /// in here; reading them through `voice` held the lock the audio thread `try_lock`s for every
+    /// block, and a block that came round meanwhile was silence.
+    shared: Mutex<Option<Arc<SandboxState>>>,
 }
 
 /// ⚠ Hand-written because a `SandboxVoice` holds channel endpoints that have no
@@ -452,11 +457,18 @@ impl VoiceCell {
     pub fn new() -> Self {
         Self {
             voice: Mutex::new(None),
+            shared: Mutex::new(None),
         }
+    }
+
+    /// The shared-state lock, whatever a panic elsewhere left it.
+    fn shared(&self) -> MutexGuard<'_, Option<Arc<SandboxState>>> {
+        self.shared.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
     /// ⛔ **Put a voice in.** Off the audio thread. Answers whatever was there.
     pub fn install(&self, voice: SandboxVoice) -> Option<SandboxVoice> {
+        *self.shared() = Some(Arc::clone(voice.state()));
         match self.voice.lock() {
             Ok(mut held) => held.replace(voice),
             // ⚠ A poisoned cell means a render panicked while holding it. The
@@ -469,6 +481,7 @@ impl VoiceCell {
     /// ⛔ **Take the voice out**, for a plugin being unloaded. Off the audio
     /// thread.
     pub fn remove(&self) -> Option<SandboxVoice> {
+        *self.shared() = None;
         match self.voice.lock() {
             Ok(mut held) => held.take(),
             Err(poisoned) => poisoned.into_inner().take(),
@@ -491,13 +504,8 @@ impl VoiceCell {
     /// answer is what it must not do. Found by `/simplify`.
     #[must_use]
     pub fn latency_samples(&self) -> Option<u32> {
-        match self.voice.lock() {
-            Ok(held) => held.as_ref().map(SandboxVoice::latency_samples),
-            Err(poisoned) => poisoned
-                .into_inner()
-                .as_ref()
-                .map(SandboxVoice::latency_samples),
-        }
+        // ⛔ B-8: through the shared state, never the voice's own lock (see `shared`).
+        self.shared().as_deref().map(SandboxState::total_latency)
     }
 
     /// Whether there is a voice in it.
@@ -3493,6 +3501,42 @@ mod tests {
     ///
     /// No child and no pipe - these assert the OWNERSHIP model, which is what
     /// the split is, and none of them needs a plugin to be true.
+    /// ⛔ Gemini's review (2026-12-01), B-8: the 50 Hz plan rebuild asked a hosted plugin's
+    /// latency through the voice's own lock, the one the audio thread `try_lock`s for every block:
+    /// a rebuild that held it as a block came round silenced that block.
+    #[test]
+    fn a_plugin_latency_is_read_without_the_lock_the_audio_thread_takes() {
+        let cell = Arc::new(VoiceCell::new());
+        let mut sandbox = a_disconnected_sandbox();
+        assert!(cell
+            .install(sandbox.take_voice().expect("a voice"))
+            .is_none());
+        let (inside, entered) = mpsc::channel();
+        let (release, released) = mpsc::channel::<()>();
+        let audio = {
+            let cell = Arc::clone(&cell);
+            std::thread::spawn(move || {
+                cell.with(|_voice| {
+                    let _ = inside.send(());
+                    let _ = released.recv_timeout(Duration::from_secs(5));
+                })
+            })
+        };
+        entered
+            .recv_timeout(Duration::from_secs(5))
+            .expect("the audio thread holds the voice");
+        let asked = std::time::Instant::now();
+        let latency = cell.latency_samples();
+        let waited = asked.elapsed();
+        let _ = release.send(());
+        let _ = audio.join();
+        assert!(latency.is_some(), "a loaded plugin answered no latency");
+        assert!(
+            waited < Duration::from_millis(500),
+            "the latency waited {waited:?} for the audio thread's lock"
+        );
+    }
+
     fn a_disconnected_sandbox() -> Sandbox {
         Sandbox::connect(
             std::io::empty(),
