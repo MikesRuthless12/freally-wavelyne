@@ -98,6 +98,13 @@ pub const SNAPSHOT_EVERY: usize = 500;
 /// number, and `u32::MAX` is not.
 pub const MAX_RECORD_BYTES: u32 = 256 * 1024 * 1024;
 
+/// ⚠ Every sync this journal makes, counted — only in this crate's tests, which cannot see a
+/// platter.
+#[cfg(test)]
+thread_local! {
+    static SYNCS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
 /// What kind of record follows.
 const RECORD_OPERATION: u8 = 1;
 const RECORD_SNAPSHOT: u8 = 2;
@@ -328,8 +335,14 @@ impl Journal {
     /// cut. The two are separate on purpose and the reason decides.
     pub fn flush(&mut self, reason: FlushReason) -> Result<(), JournalError> {
         self.writer.flush().map_err(disk(&self.path))?;
-        if reason.is_immediate() {
+        // ⛔ Gemini's review, B-13: an interval or idle flush syncs too whenever anything is not on
+        // the platter yet: `unsynced` counts exactly that, and it is zeroed only after the sync
+        // (a failed one returns above). Writing to the system's cache alone left the count at zero
+        // with a power cut still able to take the work. A flush with nothing new touches nothing.
+        if reason.is_immediate() || self.unsynced > 0 {
             self.writer.get_ref().sync_all().map_err(disk(&self.path))?;
+            #[cfg(test)]
+            SYNCS.with(|syncs| syncs.set(syncs.get() + 1));
         }
         self.unsynced = 0;
         Ok(())
@@ -799,6 +812,34 @@ mod tests {
     fn a_session() -> (Project, AuthorId) {
         let author = AuthorId::new();
         (Project::new(author, "Journalled", 0), author)
+    }
+
+    /// ⛔ Gemini's review (2026-12-01), B-13: an interval flush handed the bytes to the system's
+    /// cache and zeroed the count of operations "not yet on the platter" without putting them
+    /// there; the count read zero while a power cut could still take them.
+    #[test]
+    fn an_interval_flush_puts_what_is_unsynced_on_the_platter_and_only_then_counts_it_synced() {
+        let path = scratch("interval-sync");
+        let (mut project, _) = a_session();
+        let mut journal = Journal::open(&path).unwrap();
+        let op = project
+            .commit(ops::add_track(Track::new(TrackKind::Audio, "Vocal")), 1)
+            .unwrap()
+            .unwrap();
+        journal.append(&op).unwrap();
+        let before = SYNCS.with(std::cell::Cell::get);
+        journal.flush(FlushReason::Interval).unwrap();
+        assert_eq!(
+            SYNCS.with(std::cell::Cell::get) - before,
+            1,
+            "an interval flush with an operation unsynced did not sync it"
+        );
+        assert_eq!(journal.unsynced(), 0);
+        // ⚠ And a flush with nothing new does not touch the disk again.
+        journal.flush(FlushReason::Idle).unwrap();
+        assert_eq!(SYNCS.with(std::cell::Cell::get) - before, 1);
+        drop(journal);
+        let _ = fs::remove_file(&path);
     }
 
     #[test]
