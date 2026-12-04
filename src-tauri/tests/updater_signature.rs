@@ -24,11 +24,17 @@
 //!
 //! ## ⚠ Where the fixture came from, and what is deliberately NOT here
 //!
-//! `test-signing.pub`, `payload.bin` and `payload.bin.sig` were produced once
-//! with `tauri signer generate` and `tauri signer sign`. ⛔ **The private half
-//! was never written into the repository and does not exist any more** — a
-//! signing key in a tree is a signing key in the history, and this one would be
+//! `test-signing.pub`, `payload.bin` and `payload.bin.sig` were produced with
+//! `tauri signer generate` and `tauri signer sign`. ⛔ **The private half was
+//! never written into the repository and does not exist any more** — a signing
+//! key in a tree is a signing key in the history, and this one would be
 //! indistinguishable from the real one to anybody reading the directory.
+//!
+//! ⚠ **Made again on 2026-12-04, with a new key.** The product's rename
+//! (2026-12-01) rewrote every blob of the history, `payload.bin`'s text with
+//! them, so the 2026-09-12 signature no longer covered its bytes and
+//! `an_untouched_artifact_verifies` went red. The new key pair lived only in a
+//! shell variable for the one signing: no file ever held its private half.
 //!
 //! ⚠ That is also why there is no "sign something new" test: signing needs a
 //! secret, and a test that needed one would either have to carry it or be
