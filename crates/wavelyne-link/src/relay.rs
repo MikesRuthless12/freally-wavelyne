@@ -321,14 +321,18 @@ impl Kind {
     #[must_use]
     pub const fn relayable(self) -> bool {
         match self {
-            Self::Offer | Self::Answer | Self::Roster | Self::Hello => true,
+            Self::Offer | Self::Answer | Self::Hello => true,
+            // ⛔ `roster` says whom its SENDER holds, and it goes out only over the sender's
+            // own channel to a peer just held (`relay.ts` `sayTo`), so a relayed one is
+            // somebody else speaking for it (Gemini's review, S-16).
             // ⛔ `packs` asserts *"these are the packs I hold"*, which is a claim
             // about its sender — so, like `chat` and `cursor`, it must come FROM
             // that sender and is never forwarded.
             // ⛔⛔ `take` carries AUDIO and asserts *"I recorded this"*. A
             // relayed one would let any member of a room push bytes onto
             // anybody's disk in a third peer's name — TASK-106D.
-            Self::Bye
+            Self::Roster
+            | Self::Bye
             | Self::Chat
             | Self::Cursor
             | Self::Op
@@ -538,7 +542,14 @@ impl Envelope {
         // recipient may not hold the member yet, and so cannot tell; this machine
         // can. A member with a channel of its own does not need a third party to
         // introduce it anywhere. An offer from a peer to itself is nobody's.
-        if matches!(self.kind, Kind::Offer | Kind::Answer)
+        //
+        // ⛔ **And a greeting ADDRESSED to one peer** (S-16's rest): it goes out over the new
+        // link (`relay.ts` `greetOne`), so one in a held member's name from somebody else is
+        // forged too. A BROADCAST greeting relayed one hop is an honest second copy in a full
+        // mesh, and the page refuses it a rename (`Room.act`).
+        let introduces = matches!(self.kind, Kind::Offer | Kind::Answer)
+            || (self.kind == Kind::Hello && !self.is_broadcast());
+        if introduces
             && ((via != self.from && members.contains(&self.from)) || self.from == self.to)
         {
             return Route::Forged;
@@ -559,6 +570,9 @@ impl Envelope {
             return Route::Mine;
         }
         match members.iter().find(|peer| peer.as_str() == self.to) {
+            // ⛔ **Never handed back to the peer that handed it over** (S-16's rest): it could
+            // have sent it itself, so this machine is being used as a mirror.
+            Some(peer) if peer.as_str() == via => Route::Forged,
             Some(peer) => Route::Forward(vec![peer]),
             // ⛔ **A recipient this machine does not hold is DROPPED, not
             // flooded.** ⚠ The alternative — forward it to everyone and hope —
@@ -1088,13 +1102,17 @@ mod tests {
         // over itself, and an offer in its name from B is forged.
         assert!(matches!(offer.route(A, &ids(&[B, D]), B), Route::Forward(_)));
 
+        // ⛔ Not `roster` (Gemini's review, S-16): a peer's roster says whom IT holds and goes
+        // out only over its own channel (`relay.ts` `sayTo` the peer just held), so a relayed
+        // one is somebody else speaking for it.
         let roster = Envelope {
             from: C.to_owned(),
             to: A.to_owned(),
             kind: Kind::Roster,
             body: String::new(),
         };
-        assert_eq!(roster.route(A, &members, B), Route::Mine);
+        assert_eq!(roster.route(A, &members, B), Route::Forged);
+        assert_eq!(roster.route(A, &members, C), Route::Mine);
 
         // ⛔ `hello` too — discovery does not work without it. What stops it
         // renaming anybody is `Room.act`, not this.
@@ -1240,10 +1258,43 @@ mod tests {
             .into_iter()
             .filter(|kind| kind.relayable())
             .collect();
-        assert_eq!(
-            relayable,
-            vec![Kind::Hello, Kind::Offer, Kind::Answer, Kind::Roster]
-        );
+        assert_eq!(relayable, vec![Kind::Hello, Kind::Offer, Kind::Answer]);
+    }
+
+    /// ⛔ Gemini's review (2026-12-01), S-16's rest: a greeting ADDRESSED to one peer goes out
+    /// over the new link (`relay.ts` `greetOne`), so one in a held member's name handed over by
+    /// somebody else is forged; a broadcast greeting relayed one hop is an honest second copy
+    /// in a full mesh (the page refuses it a rename). And nothing is handed back to the peer
+    /// that handed it over.
+    #[test]
+    fn an_addressed_greeting_in_a_held_members_name_and_a_hand_back_are_forged() {
+        let greeting = Envelope {
+            from: C.to_owned(),
+            to: A.to_owned(),
+            kind: Kind::Hello,
+            body: "grace".to_owned(),
+        };
+        assert_eq!(greeting.route(A, &ids(&[B, C]), B), Route::Forged);
+        assert_eq!(greeting.route(A, &ids(&[B, C]), C), Route::Mine);
+        // ✅ A stranger, introduced: the mesh forming.
+        assert_eq!(greeting.route(A, &ids(&[B]), B), Route::Mine);
+        // ✅ A broadcast greeting heard second-hand in a full mesh.
+        let broadcast = Envelope {
+            to: EVERYONE.to_owned(),
+            ..greeting
+        };
+        assert_eq!(broadcast.route(A, &ids(&[B, C]), B), Route::Mine);
+
+        // ⛔ Handed back: D's offer for B, handed to A by B, would go straight back to B.
+        const D: &str = "0000000000000d44";
+        let back = Envelope {
+            from: D.to_owned(),
+            to: B.to_owned(),
+            kind: Kind::Offer,
+            body: "v=0".to_owned(),
+        };
+        assert_eq!(back.route(A, &ids(&[B, C]), B), Route::Forged);
+        assert!(matches!(back.route(A, &ids(&[B, C]), C), Route::Forward(_)));
     }
 
     // ── What a hostile peer can put in front of this ──────────────────────

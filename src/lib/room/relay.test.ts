@@ -479,6 +479,62 @@ describe('a peer cannot speak as somebody else', () => {
     expect(room.view().members).toEqual([B, C]);
   });
 
+  /**
+   * ⛔ Gemini's review (2026-12-01), S-16's rest, the page's half: a roster says whom its
+   * SENDER holds and only ever comes over the sender's own channel, and nothing is handed back
+   * to the peer that handed it over. The sidecar answers `forged` for both (`relay.rs`); the
+   * page refuses them too, rather than trusting it never sees one.
+   */
+  it('refuses a relayed roster and a hand-back, and strikes the peer that handed them over', async () => {
+    const met: string[] = [];
+    const sent: PeerId[] = [];
+    const refusedFrom: PeerId[] = [];
+    let routed: { verdict: 'mine' | 'forward'; onward: PeerId[]; to: PeerId; kind: RelayKind } = {
+      verdict: 'mine',
+      onward: [],
+      to: A,
+      kind: 'roster',
+    };
+    const transport: Transport = {
+      read: () =>
+        Promise.resolve({
+          routed: {
+            verdict: routed.verdict,
+            onward: routed.onward,
+            envelope: { from: B, to: routed.to, kind: routed.kind, body: D },
+          },
+        }),
+      write: (from, to, kind, body) => Promise.resolve(wire(from, to, kind, body)),
+      send: (to) => {
+        sent.push(to);
+      },
+      offer: (to) => {
+        met.push(to);
+        return Promise.resolve(null);
+      },
+      answer: () => Promise.resolve(null),
+      settle: () => Promise.resolve(false),
+      drop: () => {},
+    };
+    const room = new Room(A, transport, 'mike', {
+      onRefused: (peer) => refusedFrom.push(peer),
+    });
+    await room.admit(B);
+    await room.admit(C);
+    sent.length = 0;
+
+    // B's roster, handed over by C.
+    await room.receive(C, 'anything');
+    expect(refusedFrom, 'a roster in B’s name from C was taken').toEqual([C]);
+    expect(met, 'a relayed roster still reached its peers').toEqual([]);
+
+    // Something for C, handed to A by C, to go straight back to C.
+    routed = { verdict: 'forward', onward: [C], to: C, kind: 'offer' };
+    await room.receive(C, 'anything');
+    expect(sent, 'it was handed back to the peer that handed it over').toEqual([]);
+    expect(refusedFrom).toEqual([C, C]);
+  });
+
   /** ⚠ And a full room answers no offer at all, relayed or not. */
   it('answers no offer once the room is full', async () => {
     const answered: PeerId[] = [];

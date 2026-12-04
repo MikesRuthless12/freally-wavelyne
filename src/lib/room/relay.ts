@@ -1029,6 +1029,14 @@ export class Room {
       return;
     }
 
+    // ⛔ **Never handed back to the peer that handed it over** (Gemini's review, S-16): it
+    // could have sent it itself, so this machine is being used as a mirror. The sidecar answers
+    // `forged` (`relay.rs`); the page refuses it too rather than trusting it never sees one.
+    if (onward.includes(via)) {
+      this.strike(via, 'that message was handed back to its sender');
+      return;
+    }
+
     // ⛔ **Passed on before it is acted on**, so a slow local reaction — opening
     // a connection takes seconds — does not hold up somebody else's signalling.
     if (verdict === 'forward' || verdict === 'broadcast') {
@@ -1065,6 +1073,14 @@ export class Room {
         break;
 
       case 'roster':
+        // ⛔ **From its own sender, on its own channel, or it is nothing** (Gemini's review,
+        // S-16): a roster says whom its sender holds, and goes out only over its own link
+        // (`sayTo`). The sidecar answers `forged` for a relayed one (`Kind::Roster` is not
+        // relayable); this is the page saying the same thing.
+        if (via !== envelope.from) {
+          this.strike(via, 'that roster claims to come from somebody else');
+          break;
+        }
         await this.meet(via, envelope.body);
         break;
 
