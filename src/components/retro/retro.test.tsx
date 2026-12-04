@@ -133,6 +133,20 @@ describe('the indicator', () => {
     expect(indicator.parentElement).toBe(document.body);
   });
 
+  /**
+   * ⛔ Gemini's review (2026-12-01), B-17: a detached panel window draws the indicator too, but no
+   * Retro panel: its click set `open` in that window's own store, which drew nothing and kept the
+   * window polling five times a second until it closed.
+   */
+  it('⛔ in a detached window it shows the state and offers no click that opens nothing', () => {
+    act(() => state.useRetro.setState({ status: CAPTURING }));
+    render(<RetroIndicator opens={false} />);
+    const indicator = screen.getByTestId('retro-indicator');
+    expect(indicator.textContent).toContain(i18n.t('retro.state.capturing'));
+    expect(indicator.querySelectorAll('button')).toHaveLength(0);
+    expect(state.useRetro.getState().open).toBe(false);
+  });
+
   it('⛔ has nothing that hides it: its one control opens the panel', () => {
     act(() => state.useRetro.setState({ status: CAPTURING }));
     render(<RetroIndicator />);

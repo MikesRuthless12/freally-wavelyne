@@ -25,7 +25,12 @@ import './retro.css';
 /** How long a save is said (ms). */
 const SAID_MS = 4000;
 
-export function RetroIndicator() {
+/**
+ * @param opens Whether its click opens the Retro panel. ⛔ Gemini's review, B-17: `false` in a
+ *   detached panel window, which draws no Retro panel: there the pill shows the state and is no
+ *   button, so a click can neither do nothing nor set the window polling five times a second.
+ */
+export function RetroIndicator({ opens = true }: { readonly opens?: boolean } = {}) {
   const { t } = useTranslation();
   const status = useRetro((s) => s.status);
   // ⛔ R6-6: every save ASKED, refused ones too — a refusal counts no save and names nothing, so
@@ -56,7 +61,7 @@ export function RetroIndicator() {
   const label = t('retro.indicator', { state: word, clock: held, memory: ram });
   return createPortal(
     <div className="wavelyne-retro-indicator" data-testid="retro-indicator" data-state={state}>
-      {isLive(status) && (
+      {isLive(status) && opens && (
         <button
           type="button"
           className="wavelyne-retro-pill"
@@ -69,6 +74,13 @@ export function RetroIndicator() {
           <span className="wavelyne-retro-pill-figure">{held}</span>
           <span className="wavelyne-retro-pill-figure">{ram}</span>
         </button>
+      )}
+      {isLive(status) && !opens && (
+        <span className="wavelyne-retro-pill" role="status" aria-label={label}>
+          <LedWord state={ledOf(status)}>{word}</LedWord>
+          <span className="wavelyne-retro-pill-figure">{held}</span>
+          <span className="wavelyne-retro-pill-figure">{ram}</span>
+        </span>
       )}
       {toast !== null && (
         <p className="wavelyne-retro-pill-toast" role="status" data-testid="retro-indicator-said">

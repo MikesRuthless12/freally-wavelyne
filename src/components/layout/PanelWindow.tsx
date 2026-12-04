@@ -81,7 +81,8 @@ export function PanelWindow({ region }: { region: DetachableId }) {
       data-testid="panel-window"
       data-panel={region}
     >
-      <RetroIndicator />
+      {/* ⛔ B-17: shown, never a button here — this window draws no Retro panel to open. */}
+      <RetroIndicator opens={false} />
       <header
         data-testid="panel-titlebar"
         data-hint={t('panels.attachHint')}
