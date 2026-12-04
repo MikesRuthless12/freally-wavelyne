@@ -55,8 +55,14 @@ impl Design {
     /// The cookbook's `shape` at `hz` (held below Nyquist), width `q` (shelves: their slope as a
     /// Q), `gain_db` for the peak and the shelves.
     pub fn new(shape: Shape, hz: f32, q: f32, gain_db: f32, sample_rate: f32) -> Self {
+        // ⛔ Gemini's review, B-20: a cutoff that is no number designs nothing (a NaN coefficient
+        // would latch the filter's state at NaN for good), and the cutoff's ceiling never falls
+        // under its floor, whatever the rate (none yet, before a device is prepared).
+        if !hz.is_finite() {
+            return Self::IDENTITY;
+        }
         let rate = f64::from(sample_rate.max(1.0));
-        let f = f64::from(hz).clamp(1.0, rate * 0.49);
+        let f = f64::from(hz).clamp(1.0, (rate * 0.49).max(1.0));
         let q = f64::from(q).max(0.01);
         let a = 10f64.powf(f64::from(gain_db) / 40.0);
         let w0 = 2.0 * PI * f / rate;
@@ -305,6 +311,22 @@ mod tests {
                 "{hz} Hz: heard {heard} dB, drawn {} dB",
                 d.magnitude_db(hz, RATE)
             );
+        }
+    }
+
+    /// ⛔ Gemini's review (2026-12-01), B-20: a rate under about 2 Hz (none yet, before a device
+    /// is prepared) made the cutoff's clamp a minimum over its maximum, a panic; and a cutoff that
+    /// is not a number made coefficients that are not numbers, a filter silent for good.
+    #[test]
+    fn a_rate_of_nothing_or_a_cutoff_that_is_no_number_designs_a_filter_that_still_plays() {
+        for rate in [0.0, 1.0, 2.0] {
+            let d = Design::new(Shape::LowPass, 1_000.0, 0.7, 0.0, rate);
+            for c in [d.b0, d.b1, d.b2, d.a1, d.a2] {
+                assert!(c.is_finite(), "{rate} Hz: a coefficient is {c}");
+            }
+        }
+        for hz in [f32::NAN, f32::INFINITY] {
+            assert_eq!(Design::new(Shape::Peak, hz, 1.0, 6.0, RATE), Design::IDENTITY);
         }
     }
 }
