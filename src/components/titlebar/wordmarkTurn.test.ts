@@ -41,15 +41,12 @@ describe('⛔ the turn’s angles', () => {
     }
   });
 
-  it('⛔ is the stylesheet’s own turn: the same holds, the same easing', () => {
-    // ⚠ Held against the CSS, so the two cannot drift: the keyframes' stops and the curve.
-    const keyframes = /@keyframes wavelyne-wordmark-turn \{([\s\S]*?)\n\}/.exec(SHELL)?.[1] ?? '';
-    const stops = [...keyframes.matchAll(/(\d+)%/g)].map((found) => Number(found[1]) / 100);
-    expect(stops).toEqual([0, TURN.holdFront, TURN.back, TURN.holdBack, 1]);
-    const easing = /animation: wavelyne-wordmark-turn [^;]*?cubic-bezier\(([^)]*)\)/.exec(
-      SHELL,
-    )?.[1];
-    expect(easing?.split(',').map((part) => Number(part.trim()))).toEqual([...TURN.easing]);
+  // ⛔ TASK-679O (the fleet's rule, 2026-11-22): the wordmark stands still, so the stylesheet holds
+  // no turn for this module to match any more, and nothing imports it. ⚠ It is kept, with its
+  // tests, until the owner says it may be removed (his rule: nothing is deleted without his word).
+  it('⛔ has no stylesheet turn left to match: the wordmark stands still (TASK-679O)', () => {
+    expect(SHELL).not.toMatch(/@keyframes wavelyne-wordmark-turn/);
+    expect(SHELL).not.toMatch(/animation:\s*wavelyne-wordmark-turn/);
   });
 });
 

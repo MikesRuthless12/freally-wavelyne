@@ -291,7 +291,10 @@
   position: relative;
   display: grid;
   place-items: center;
-  animation: wavelyne-wordmark-turn var(--duration-wordmark) cubic-bezier(0.62, 0, 0.38, 1) infinite;
+  /* ⛔⛔ **IT STANDS STILL, FACING FRONT** — TASK-679O (the fleet's rule, the owner 2026-11-22:
+   * nothing moves while idle). It turned on its Y axis for as long as the app was open, which
+   * kept the window drawing for good; the ten layers keep its depth. */
+  transform: rotateY(0deg);
 }
 
 .wavelyne-wordmark__layer {
@@ -340,35 +343,6 @@
   text-shadow: 0 0 7px var(--wordmark-glow-shoulder);
 }
 
-/* ⛔⛔ **IT HOLDS, THEN IT GOES.** A constant `linear` 360° is a spinning GIF;
- * the holds are what make it read as a deliberate object presenting itself,
- * turning away, showing its back, and coming round again. The easing does the
- * rest — slow through each face, quick through each edge, which is also exactly
- * when the extrusion is most worth seeing. */
-@keyframes wavelyne-wordmark-turn {
-  0%,
-  14% {
-    transform: rotateY(0deg);
-  }
-
-  50%,
-  64% {
-    transform: rotateY(180deg);
-  }
-
-  100% {
-    transform: rotateY(360deg);
-  }
-}
-
-/* ⛔⛔ **THE TURN SAID IN STEPS STANDS THIS ONE DOWN** — TASK-679D. On a fast display the CSS
- * turn above runs at the display's rate (240 a second on the owner's), which was the idle
- * window's whole cost. `SpinningWordmark.tsx` says the same turn sixty times a second through
- * `Element.animate` and marks the element; two turns at once would fight over one transform. */
-.wavelyne-wordmark__spin[data-turn='stepped'] {
-  animation: none;
-}
-
 /* ⛔⛔ **PERPETUAL MOTION IS EXACTLY WHAT THIS QUERY IS FOR.** A turning mark
  * runs for as long as the application is open, and for somebody with a
  * vestibular disorder that is not decoration, it is a reason to close the
@@ -382,7 +356,6 @@
  * resting pose, which the floor cannot choose. */
 @media (prefers-reduced-motion: reduce) {
   .wavelyne-wordmark__spin {
-    animation: none;
     transform: rotateY(0deg);
   }
 }
@@ -390,7 +363,6 @@
 /* …and when the producer reduces motion in Settings ▸ Appearance (the Freally
  * family's *Reduce*, TASK-F01): the same still, flat and square. */
 html[data-motion='reduce'] .wavelyne-wordmark__spin {
-  animation: none;
   transform: rotateY(0deg);
 }
 

@@ -453,13 +453,6 @@
   --duration-panel-hide: 280ms;
   --duration-splash: 2400ms; /* leap → strike → cut — mandatory, nothing skips it */
 
-  /* ⛔⛔ **THE ONLY PERPETUAL ANIMATION IN THE PRODUCT.**
-   * ▶ Owner's request, 2026-09-16: the wordmark turns on its Y axis for as
-   * long as the app is open. ⚠ It holds face-on for roughly half of this and
-   * whips round in the rest -- a constant spin is a fidget, a hold-then-turn is
-   * a sign. ⛔ Because it never ends, the reduced-motion floor below matters
-   * more here than anywhere else in the file: there is no end to wait for. */
-  --duration-wordmark: 7000ms;
   --ease-blade: cubic-bezier(0.65, 0, 0.35, 1);
 
   /* ⛔ **The axis every transition in the app shares** — § F-21 and § F-22.
@@ -780,7 +773,6 @@
     --duration-panel-show: 0ms;
     --duration-panel-hide: 0ms;
     --duration-splash: 0ms;
-    --duration-wordmark: 0ms;
   }
 
   *,
@@ -812,7 +804,6 @@ html[data-motion='reduce'] {
   --duration-panel-show: 0ms;
   --duration-panel-hide: 0ms;
   --duration-splash: 0ms;
-  --duration-wordmark: 0ms;
 }
 
 html[data-motion='reduce'] *,
@@ -824,26 +815,7 @@ html[data-motion='reduce'] *::after {
   scroll-behavior: auto !important;
 }
 
-/* ─────────────────────────────────────────────────────────────────────────
- * ⛔⛔ QUICK REACHES EVERY TURNING THING — and only outside reduced motion.
- *
- * ▶ Owner, 2026-10-06: *"ensure that when you press the 'Quick' button that it
- * actually goes quicker instead of the same pace as normal does for the
- * rotations"* (TASK-F02). Settings ▸ Appearance ▸ Speed writes
- * `html[data-speed='quick']` (`state/motion.ts`), and each motion the speed
- * governs takes half its time HERE — this list, and only this list, so a new
- * turning or spinning thing joins the speed by using one of its tokens. Freally
- * Flipcopy's numbers: the title's 7 s turn becomes 3.5 s.
- *
- * ⚠ **The panels and dialogs keep their pace**, because each move is exactly
- * as long as its interface sound (`motion.json`), and the splash is mandatory.
- * ⛔ Reduced motion — the system's or the producer's — wins over both speeds.
- * ⚠ `(prefers-reduced-motion: no-preference)`, never `not (… reduce)`: WebKit
- * before Safari 16.4 reads a bare `not (feature)` as `not all`, which would
- * make Quick silently do nothing on an older Mac (code review, 2026-10-09).
- * ───────────────────────────────────────────────────────────────────────── */
-@media (prefers-reduced-motion: no-preference) {
-  html[data-speed='quick']:not([data-motion='reduce']) {
-    --duration-wordmark: 3500ms;
-  }
-}
+/* ⛔ **Quick changes no move the stylesheet makes** (TASK-F02's speed, since TASK-679O): the
+ * titlebar's turn was the one thing it halved here, and the wordmark now stands still. What Quick
+ * still speeds is said in script: the stage's camera (`StageView.tsx`) and the sheets' page turn
+ * (`sheets/pace.ts`). */
