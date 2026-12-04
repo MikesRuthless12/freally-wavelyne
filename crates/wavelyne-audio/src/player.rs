@@ -109,6 +109,8 @@ pub struct PlayRing {
     /// Monotonic read cursor. ⚠ The callback's, and nothing else writes it.
     read: AtomicUsize,
     /// Bumped when the worker abandons what it has written. See the module note.
+    /// ⚠ A sequence lock since B-3: twice a seek, odd while one is being written
+    /// ([`Self::seek_from`]); [`Self::generation`] halves it.
     generation: AtomicU64,
     /// The write cursor the current generation begins at.
     seek_at: AtomicUsize,
@@ -231,18 +233,26 @@ impl PlayRing {
     /// it has asked for since `origin` is dropped from the front of the new
     /// audio. Nothing here touches the callback's cursors — see the module note.
     pub fn seek_from(&self, origin: u64) {
+        // ⛔⛔ **A SEQUENCE LOCK** (Gemini's review, B-3): odd while the stamp and the
+        // cursor are written, so a callback reading between them knows it caught half
+        // a seek and takes the whole one at its next block. The fence keeps the odd
+        // mark ahead of the two stores.
+        self.generation.fetch_add(1, Ordering::Relaxed);
+        std::sync::atomic::fence(Ordering::Release);
         self.origin.store(origin, Ordering::Relaxed);
         self.seek_at
             .store(self.write.load(Ordering::Relaxed), Ordering::Relaxed);
-        // ⚠ `Release` LAST: a callback that sees the new generation sees the
-        // cursor and the stamp that belong to it.
+        // ⚠ `Release` LAST, and even again: a callback that sees it sees the cursor
+        // and the stamp that belong to it.
         self.generation.fetch_add(1, Ordering::Release);
     }
 
-    /// Which generation the worker is filling.
+    /// Which generation the worker is filling: how many seeks it has made.
+    ///
+    /// ⚠ The sequence underneath moves twice a seek (`seek_from`), so this halves it.
     #[must_use]
     pub fn generation(&self) -> u64 {
-        self.generation.load(Ordering::Acquire)
+        self.generation.load(Ordering::Acquire) / 2
     }
 
     /// Writes read-ahead. ⛔ The worker only. Returns how many were taken.
@@ -272,17 +282,25 @@ impl PlayRing {
         let clock = self.clock.load(Ordering::Relaxed);
         // ⛔ **The seek is honoured first.** Everything before this point in the
         // ring was written for a position the producer has left.
-        let generation = self.generation.load(Ordering::Acquire);
-        if generation != self.seen.load(Ordering::Relaxed) {
-            self.seen.store(generation, Ordering::Relaxed);
-            self.read
-                .store(self.seek_at.load(Ordering::Relaxed), Ordering::Release);
-            // ⛔⛔ **AND THE TIME SINCE THE STAMP IS OWED** — CRPA11. Everything
-            // this callback has asked for since the worker read the playhead
-            // belongs to the timeline, not to the new audio's opening.
+        //
+        // ⛔⛔ **AND ONLY A WHOLE ONE** (Gemini's review, B-3): the cursor and the stamp
+        // are read between two reads of the sequence, and taken only if it was even and
+        // did not move. Otherwise the worker is mid-seek; this block plays on and the
+        // next takes it.
+        let sequence = self.generation.load(Ordering::Acquire);
+        if sequence.is_multiple_of(2) && sequence != self.seen.load(Ordering::Relaxed) {
+            let seek_at = self.seek_at.load(Ordering::Relaxed);
             let origin = self.origin.load(Ordering::Relaxed);
-            self.behind
-                .store(clock.saturating_sub(origin), Ordering::Relaxed);
+            std::sync::atomic::fence(Ordering::Acquire);
+            if self.generation.load(Ordering::Relaxed) == sequence {
+                self.seen.store(sequence, Ordering::Relaxed);
+                self.read.store(seek_at, Ordering::Release);
+                // ⛔⛔ **AND THE TIME SINCE THE STAMP IS OWED** — CRPA11. Everything
+                // this callback has asked for since the worker read the playhead
+                // belongs to the timeline, not to the new audio's opening.
+                self.behind
+                    .store(clock.saturating_sub(origin), Ordering::Relaxed);
+            }
         }
         // ⚠ The clock moves by what was ASKED for, underrun or not: the
         // timeline did not wait for the worker.
@@ -290,11 +308,10 @@ impl PlayRing {
             .store(clock.wrapping_add(out.len() as u64), Ordering::Release);
 
         let mut read = self.read.load(Ordering::Relaxed);
-        let mut available = self
-            .write
-            .load(Ordering::Acquire)
-            .wrapping_sub(read)
-            .min(self.slots.len());
+        // ⛔ **A read cursor past the write cursor plays nothing** (B-3): it wrapped to the
+        // whole ring and played 65,536 samples of stale audio. Only a torn read can make it.
+        let ahead = self.write.load(Ordering::Acquire).wrapping_sub(read);
+        let mut available = if ahead > self.slots.len() { 0 } else { ahead };
 
         // ⛔⛔ **WHAT THE TIMELINE HAS ALREADY PASSED IS DROPPED, NOT PLAYED
         // LATE.** After a seek it is the time the worker spent getting here;
@@ -404,6 +421,55 @@ impl PlayerBank {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// ⛔⛔ Gemini's review (2026-12-01), B-3: `pop` read a seek's cursor and stamp with no
+    /// proof they belonged to the generation it had just seen, so a seek being written
+    /// while it read could pair one seek's cursor with another's (and on a weakly ordered
+    /// CPU, with an older write cursor). Half a seek is not taken: the next block takes the
+    /// whole one.
+    #[test]
+    fn a_seek_still_being_written_is_not_taken_half() {
+        let ring = PlayRing::new();
+        ring.push(&[0.25_f32; 256]);
+        let mut out = [0.0_f32; 64];
+        assert_eq!(ring.pop(&mut out), 64);
+
+        // The worker is half way through a seek: the sequence is odd and the cursor moved.
+        let settled = ring.generation.load(Ordering::Relaxed);
+        ring.generation.store(settled + 1, Ordering::Relaxed);
+        ring.seek_at.store(256, Ordering::Relaxed);
+        let mut out = [0.0_f32; 64];
+        assert_eq!(ring.pop(&mut out), 64, "⛔ half a seek was taken");
+        assert!(out.iter().all(|&sample| sample == 0.25));
+
+        // Written whole: taken at the next block.
+        ring.generation.store(settled + 2, Ordering::Release);
+        ring.push(&[0.5_f32; 64]);
+        let mut out = [0.0_f32; 64];
+        ring.pop(&mut out);
+        assert_eq!(ring.read.load(Ordering::Relaxed), 256 + 64, "the whole seek was not taken");
+    }
+
+    /// ⛔ B-3: a read cursor ahead of the write cursor (a torn read on a weakly ordered CPU)
+    /// wrapped to the whole ring and played 65,536 samples of stale audio. Nothing is played.
+    #[test]
+    fn a_read_cursor_past_the_write_cursor_plays_nothing() {
+        let ring = PlayRing::new();
+        ring.push(&[0.75_f32; 128]);
+        ring.read.store(4_096, Ordering::Relaxed);
+        let mut out = [0.0_f32; 64];
+        assert_eq!(ring.pop(&mut out), 0, "⛔ stale audio was played");
+        assert!(out.iter().all(|&sample| sample == 0.0));
+    }
+
+    /// The public generation still counts seeks, one each.
+    #[test]
+    fn a_generation_is_one_seek() {
+        let ring = PlayRing::new();
+        let before = ring.generation();
+        ring.seek();
+        assert_eq!(ring.generation(), before + 1);
+    }
 
     #[test]
     fn what_goes_in_comes_out_in_order() {
