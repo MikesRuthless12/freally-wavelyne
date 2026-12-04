@@ -114,6 +114,65 @@ impl<R: Read> Read for Within<'_, R> {
 /// roams between access points mid-download.
 pub const WRITE_TIMEOUT: Duration = Duration::from_secs(30);
 
+/// ⛔⛔ **A reply that keeps the least rate, or is given up** (Gemini's review, S-17).
+///
+/// [`WRITE_TIMEOUT`] is per write, so a client that took a long reply a byte at a time
+/// kept the one connection for as long as it liked. Every write goes through here in
+/// pieces of at most [`PACED_PIECE`] bytes, and before each one the reply must have sent
+/// [`LEAST_RATE`] bytes a second since [`PACED_GRACE`] after it began, or it ends with
+/// `TimedOut`. A phone on slow Wi-Fi moves megabytes a second; a phone that roams between
+/// access points has the grace and a write's own [`WRITE_TIMEOUT`].
+pub struct Paced<'a, W, C> {
+    inner: &'a mut W,
+    clock: C,
+    /// When the first piece went: the grace counts from here.
+    started: Option<std::time::Instant>,
+    /// Every byte the other side has taken so far.
+    sent: u64,
+}
+
+/// The most one write hands the socket, so the rate is asked often.
+pub const PACED_PIECE: usize = 16 * 1024;
+/// The least a reply must keep moving past [`PACED_GRACE`]: 32 KiB a second.
+pub const LEAST_RATE: u64 = 32 * 1024;
+/// How long a reply may take before the rate is asked at all.
+pub const PACED_GRACE: Duration = Duration::from_secs(10);
+
+impl<'a, W: Write, C: FnMut() -> std::time::Instant> Paced<'a, W, C> {
+    /// `inner`, paced from its first write by `clock` (`Instant::now` outside a test).
+    pub fn new(inner: &'a mut W, clock: C) -> Self {
+        Self {
+            inner,
+            clock,
+            started: None,
+            sent: 0,
+        }
+    }
+}
+
+impl<W: Write, C: FnMut() -> std::time::Instant> Write for Paced<'_, W, C> {
+    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+        let now = (self.clock)();
+        let started = *self.started.get_or_insert(now);
+        if let Some(over) = now.saturating_duration_since(started).checked_sub(PACED_GRACE) {
+            let owed = u128::from(LEAST_RATE) * over.as_millis() / 1000;
+            if u128::from(self.sent) < owed {
+                return Err(std::io::Error::new(
+                    std::io::ErrorKind::TimedOut,
+                    "the reply was taken too slowly",
+                ));
+            }
+        }
+        let taken = self.inner.write(&buf[..buf.len().min(PACED_PIECE)])?;
+        self.sent += taken as u64;
+        Ok(taken)
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        self.inner.flush()
+    }
+}
+
 /// ⛔ **The port MixSir listens on.**
 ///
 /// ⚠ **Fixed rather than ephemeral, because the QR carries it** and a producer
@@ -395,8 +454,9 @@ pub fn bind() -> std::io::Result<TcpListener> {
 /// something to an unauthorised request by forgetting to ask.
 ///
 /// ⛔ **And every connection is given its deadlines here** — [`READ_TIMEOUT`],
-/// [`WRITE_TIMEOUT`] — so no caller can forget them and one silent socket
-/// cannot hold the door.
+/// [`WRITE_TIMEOUT`], the whole request's [`REQUEST_DEADLINE`] and every reply's
+/// least rate ([`Paced`]) — so no caller can forget them and one silent or
+/// trickling socket cannot hold the door.
 ///
 /// # Errors
 /// [`ServeError`] if the request could not be read or the reply not written.
@@ -412,13 +472,13 @@ pub fn serve_one(
         Err(_) => {
             // ⚠ Even a malformed request gets a well-formed refusal, so a
             // scanner learns nothing from a dropped connection.
-            write_response(stream, status_for(false), "text/plain", b"refused")?;
+            write_response(&mut Paced::new(stream, std::time::Instant::now), status_for(false), "text/plain", b"refused")?;
             return Ok(());
         }
     };
 
     let Some(route) = request.route else {
-        write_response(stream, status_for(false), "text/plain", b"refused")?;
+        write_response(&mut Paced::new(stream, std::time::Instant::now), status_for(false), "text/plain", b"refused")?;
         return Ok(());
     };
 
@@ -426,16 +486,16 @@ pub fn serve_one(
     // before `body` is called — so a handler cannot serve audio to a request
     // that did not present one.
     if route.needs_token() && pairing.check(request.token.as_deref()).is_err() {
-        write_response(stream, status_for(false), "text/plain", b"refused")?;
+        write_response(&mut Paced::new(stream, std::time::Instant::now), status_for(false), "text/plain", b"refused")?;
         return Ok(());
     }
 
     match body(route) {
         Some((content_type, bytes)) => {
-            write_response(stream, status_for(true), &content_type, &bytes)?;
+            write_response(&mut Paced::new(stream, std::time::Instant::now), status_for(true), &content_type, &bytes)?;
         }
         None => {
-            write_response(stream, status_for(false), "text/plain", b"refused")?;
+            write_response(&mut Paced::new(stream, std::time::Instant::now), status_for(false), "text/plain", b"refused")?;
         }
     }
     Ok(())
@@ -443,6 +503,76 @@ pub fn serve_one(
 
 #[cfg(test)]
 mod tests {
+    /// ⛔ Gemini's review (2026-12-01), S-17's rest: [`WRITE_TIMEOUT`] is per write, so a
+    /// client taking a long reply a byte at a time kept the one connection for hours. Past a
+    /// grace, a reply has to have gone at the least rate, or it is given up; a phone on slow
+    /// Wi-Fi is far above it.
+    #[test]
+    fn a_reply_taken_a_byte_at_a_time_is_given_up() {
+        use std::cell::Cell;
+        use std::rc::Rc;
+        use std::time::{Duration, Instant};
+
+        /// Takes one byte a call, and a second of the clock with it.
+        struct Trickle {
+            taken: usize,
+            clock: Rc<Cell<Instant>>,
+            step: Duration,
+            per_call: usize,
+        }
+        impl std::io::Write for Trickle {
+            fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+                self.clock.set(self.clock.get() + self.step);
+                let n = buf.len().min(self.per_call);
+                self.taken += n;
+                Ok(n)
+            }
+            fn flush(&mut self) -> std::io::Result<()> {
+                Ok(())
+            }
+        }
+
+        let start = Instant::now();
+        let clock = Rc::new(Cell::new(start));
+        let body = vec![0_u8; 4 * 1024 * 1024];
+
+        // A byte a second: given up shortly after the grace.
+        let mut slow = Trickle {
+            taken: 0,
+            clock: Rc::clone(&clock),
+            step: Duration::from_secs(1),
+            per_call: 1,
+        };
+        let now = Rc::clone(&clock);
+        let refused = super::write_response(
+            &mut super::Paced::new(&mut slow, move || now.get()),
+            200,
+            "audio/wav",
+            &body,
+        )
+        .expect_err("a byte a second was waited on for ever");
+        assert_eq!(refused.kind(), std::io::ErrorKind::TimedOut);
+        assert!(slow.taken < 64, "it went on for {} bytes", slow.taken);
+
+        // A slow but real phone (64 KiB every 50 ms, about 1.3 MB/s) takes all four MiB.
+        clock.set(start);
+        let mut phone = Trickle {
+            taken: 0,
+            clock: Rc::clone(&clock),
+            step: Duration::from_millis(50),
+            per_call: 64 * 1024,
+        };
+        let now = Rc::clone(&clock);
+        super::write_response(
+            &mut super::Paced::new(&mut phone, move || now.get()),
+            200,
+            "audio/wav",
+            &body,
+        )
+        .expect("a real phone was cut off");
+        assert!(phone.taken > body.len());
+    }
+
     use super::*;
     use crate::pair::SECRET_BYTES;
 
