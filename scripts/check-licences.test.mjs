@@ -317,3 +317,25 @@ ${done.stderr}`,
     );
   });
 });
+
+/**
+ * ⛔ TASK-LEGAL1 (2026-12-04): MIDI Master's `engine`, linked into Wavelyne, compiles in statistics
+ * measured from the Groove MIDI Dataset (CC BY 4.0), and Wavelyne's notices did not credit them.
+ * While the engine is linked, the credit, the licence and what was changed are in the notices.
+ */
+describe('a dataset the linked engine carries is credited', () => {
+  it('names the Groove MIDI Dataset, its licence and its makers wherever the engine is linked', () => {
+    const lock = readFileSync(join(ROOT, 'Cargo.lock'), 'utf8');
+    if (
+      !/name = "engine"\nversion = "[^"]+"\nsource = "git\+https:\/\/github\.com\/MikesRuthless12\/freally-midi-master/.test(
+        lock,
+      )
+    ) {
+      return;
+    }
+    const notices = readFileSync(join(ROOT, 'THIRD-PARTY-NOTICES.md'), 'utf8');
+    expect(notices).toMatch(/\| Groove MIDI Dataset[^|]*\| [^|]+ \| CC-BY-4\.0 \|/);
+    expect(notices).toMatch(/Gillick, Roberts, Engel, Eck and Bamman/);
+    expect(notices).toMatch(/creativecommons\.org\/licenses\/by\/4\.0/);
+  });
+});

@@ -1,7 +1,7 @@
 {
   "generatedBy": "scripts/check-licences.mjs",
   "counts": {
-    "total": 1042,
+    "total": 1044,
     "byLicence": {
       "MIT": 761,
       "Apache-2.0": 116,
@@ -13,7 +13,7 @@
       "Zlib": 22,
       "MPL-2.0": 33,
       "Apache-2.0 AND MIT": 1,
-      "LicenseRef-AllRightsReserved": 13,
+      "LicenseRef-AllRightsReserved": 14,
       "Unicode-3.0": 18,
       "ISC": 20,
       "Apache-2.0 WITH LLVM-exception": 6,
@@ -24,7 +24,7 @@
       "CDLA-Permissive-2.0": 1,
       "MIT-0": 1,
       "Python-2.0": 1,
-      "CC-BY-4.0": 1,
+      "CC-BY-4.0": 2,
       "BlueOak-1.0.0": 1,
       "OFL-1.1": 2
     }
@@ -1774,6 +1774,17 @@
         "Mike Weaver"
       ],
       "url": "https://crates.io/crates/freally-match"
+    },
+    {
+      "kind": "crate",
+      "name": "freally-window-picture",
+      "version": "1.0.0-rc",
+      "licence": "LicenseRef-AllRightsReserved",
+      "taken": "LicenseRef-AllRightsReserved",
+      "authors": [
+        "Mike Weaver"
+      ],
+      "url": "https://github.com/MikesRuthless12/freally-midi-master"
     },
     {
       "kind": "crate",
@@ -10977,6 +10988,22 @@
       ],
       "url": "images/freally-logo-gif-2.gif",
       "note": "Owner-supplied, generated with ChatGPT. See ATTRIBUTION.md."
+    },
+    {
+      "kind": "asset",
+      "name": "Groove MIDI Dataset (statistics derived from it)",
+      "version": "1.0.0",
+      "licence": "CC-BY-4.0",
+      "taken": "CC-BY-4.0",
+      "authors": [
+        "Jon Gillick",
+        "Adam Roberts",
+        "Jesse Engel",
+        "Douglas Eck",
+        "David Bamman"
+      ],
+      "url": "https://magenta.tensorflow.org/datasets/groove",
+      "note": "Google LLC / Magenta; Gillick, Roberts, Engel, Eck and Bamman, \"Learning to Groove with Inverse Sequence Transformations\", ICML 2019; licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Freally MIDI Master’s engine (linked here) carries medians and percentiles measured over it (engine/data/humanize/groove.json): notes mapped onto its own lane names, deviations measured against a 16th-note grid and centred on each performance’s median, reduced to one row per lane per style. No performance, phrase, bar or note of the dataset is reproduced."
     },
     {
       "kind": "asset",

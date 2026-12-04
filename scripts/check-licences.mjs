@@ -631,6 +631,26 @@ const PLUGIN_SDKS = [
  * category and no new label in 18 languages.
  */
 const DATA = [
+  // ⛔ TASK-LEGAL1 (2026-12-04): MIDI Master's `engine` crate, linked here, compiles in
+  // `engine/data/humanize/groove.json` — statistics measured from the Groove MIDI Dataset, CC BY
+  // 4.0 — and Wavelyne's notices did not credit it. CC BY asks for the credit, the licence and
+  // what was changed, wherever the work goes.
+  {
+    kind: 'asset',
+    name: 'Groove MIDI Dataset (statistics derived from it)',
+    version: '1.0.0',
+    licence: 'CC-BY-4.0',
+    authors: ['Jon Gillick', 'Adam Roberts', 'Jesse Engel', 'Douglas Eck', 'David Bamman'],
+    url: 'https://magenta.tensorflow.org/datasets/groove',
+    note:
+      'Google LLC / Magenta; Gillick, Roberts, Engel, Eck and Bamman, "Learning to Groove with ' +
+      'Inverse Sequence Transformations", ICML 2019; licensed CC BY 4.0 ' +
+      '(https://creativecommons.org/licenses/by/4.0/). Freally MIDI Master’s engine (linked ' +
+      'here) carries medians and percentiles measured over it (engine/data/humanize/groove.json): ' +
+      'notes mapped onto its own lane names, deviations measured against a 16th-note grid and ' +
+      'centred on each performance’s median, reduced to one row per lane per style. No ' +
+      'performance, phrase, bar or note of the dataset is reproduced.',
+  },
   {
     kind: 'asset',
     name: 'CMU Pronouncing Dictionary (cmudict)',
