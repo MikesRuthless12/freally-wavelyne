@@ -338,4 +338,11 @@ describe('a dataset the linked engine carries is credited', () => {
     expect(notices).toMatch(/Gillick, Roberts, Engel, Eck and Bamman/);
     expect(notices).toMatch(/creativecommons\.org\/licenses\/by\/4\.0/);
   });
+
+  it('names the corpora behind the lesson starts while the starts ship', () => {
+    if (!existsSync(join(ROOT, 'crates/wavelyne-score/data/lesson-starts/index.json'))) return;
+    const notices = readFileSync(join(ROOT, 'THIRD-PARTY-NOTICES.md'), 'utf8');
+    expect(notices).toMatch(/\| The lesson starts[^|]*\| [^|]+ \| CC-BY-4\.0 \|/);
+    for (const corpus of ['E-GMD', 'WaivOps', 'PDMX']) expect(notices).toMatch(new RegExp(corpus));
+  });
 });
