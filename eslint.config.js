@@ -26,6 +26,10 @@ export default tseslint.config(
       // the look's preview page built there (2026-11-16) and `npm run lint` read its minified
       // bundles as source, 722 errors that are nobody's code.
       'scratch',
+      // ⛔ Claude Code's own folder: its skills, and the git worktrees a session makes there, each
+      // a whole copy of the repository (2026-12-04: two of them took `npm run lint` past its 5 GB
+      // heap). Nothing under it is this application's code, and Prettier ignores it too.
+      '.claude/**',
       'src/assets/credits.generated.json',
       // ⛔ The Freally site kit, copied byte-identical from `Freally Bugs/site-kit`
       // and refused by its own manifest check if edited here: linted at home,
