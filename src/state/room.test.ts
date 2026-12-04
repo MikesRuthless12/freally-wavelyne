@@ -175,6 +175,21 @@ describe('⛔ TASK-101 — the room code', () => {
     vi.useRealTimers();
   });
 
+  /**
+   * ⛔ Gemini's review (2026-12-01), B-18: leaving while the code was still being made let the
+   * setup finish afterwards: the left room came back as `ready` with a code, its connection kept
+   * open and reachable by nothing.
+   */
+  it('⛔ a room left while its code was being made stays left, its connection closed', async () => {
+    install({ gathering: 'later' });
+    const making = makeRoomCode();
+    await leaveRoom();
+    await making;
+    expect(useRoom.getState().phase).not.toBe('ready');
+    expect(useRoom.getState().code).toBeNull();
+    expect(closed).toBeGreaterThan(0);
+  });
+
   it('⛔⛔ sends the offer WITH its candidates, never the bare one', async () => {
     // ⛔ **The defect this whole task is about.** `createOffer`'s SDP has no
     // candidates; they are added to the local description as they arrive. A code

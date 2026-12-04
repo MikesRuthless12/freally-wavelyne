@@ -375,6 +375,20 @@ interface Session {
 let session: Session | null = null;
 
 /**
+ * ⛔ Gemini's review (2026-12-01), B-18: **how many times the room has been left**, so a setup
+ * that was waiting (on the network or the sidecar) when the producer left can tell, and give up
+ * rather than bring the left room back as `ready` with a connection nothing can reach.
+ */
+let left = 0;
+
+/** Whether the room was left since `since`; the connection a setup made is closed if so. */
+function leftSince(since: number, connection?: RTCPeerConnection): boolean {
+  if (left === since) return false;
+  connection?.close();
+  return true;
+}
+
+/**
  * ⛔ **Timers waiting for a channel to open.** ⚠ Held so `leaveRoom` can clear
  * them — see there for what one firing after a room closed looks like.
  */
@@ -1095,6 +1109,7 @@ export async function makeRoomCode(): Promise<void> {
     hosting: true,
   });
 
+  const since = left;
   const live = begin();
   // ⛔ **The previous offer is closed before a new one replaces it.** ⚠ Otherwise
   // it is an `RTCPeerConnection` nothing can reach — and worse, an answer to the
@@ -1106,12 +1121,14 @@ export async function makeRoomCode(): Promise<void> {
   live.outstanding = null;
 
   const made = await offerTo(ice());
+  if (leftSince(since, 'problem' in made ? undefined : made.half.connection)) return;
   if ('problem' in made) {
     failed(made.problem, null);
     return;
   }
 
   const { code, refusal } = await codeFor(live.me, made.half.sdp);
+  if (leftSince(since, made.half.connection)) return;
   if (refusal !== undefined) {
     made.half.connection.close();
     failed(null, refusal);
@@ -1168,7 +1185,9 @@ export async function joinWithCode(pasted: string): Promise<void> {
     hosting: false,
   });
 
+  const since = left;
   const { peer, sdp, refusal } = await readCode(pasted.trim());
+  if (leftSince(since)) return;
   if (refusal !== undefined || peer === undefined || sdp === undefined) {
     failed(null, refusal ?? 'that code carried no offer');
     return;
@@ -1183,12 +1202,14 @@ export async function joinWithCode(pasted: string): Promise<void> {
     return;
   }
   const made = await answerFor(sdp, ice());
+  if (leftSince(since, 'problem' in made ? undefined : made.half.connection)) return;
   if ('problem' in made) {
     failed(made.problem, null);
     return;
   }
 
   const { code, refusal: sealed } = await codeFor(live.me, made.half.sdp);
+  if (leftSince(since, made.half.connection)) return;
   if (sealed !== undefined) {
     made.half.connection.close();
     failed(null, sealed);
@@ -1255,7 +1276,9 @@ export async function takeAnswer(pasted: string): Promise<void> {
   // one character missing saw *nothing at all* change, and the button had
   // already cleared the box, so their paste was gone too. ▶ `RoomPanel` now
   // draws this beside the answer field, where the mistake was made.
+  const since = left;
   const { peer, sdp, refusal } = await readCode(pasted.trim());
+  if (leftSince(since)) return;
   if (refusal !== undefined || peer === undefined || sdp === undefined) {
     useRoom.setState({ refusal: refusal ?? 'that code carried no answer', problem: null });
     return;
@@ -1714,6 +1737,8 @@ async function hostingTheBattle(): Promise<boolean> {
 
 /** ⛔ Leave, saying so rather than going quiet. */
 export async function leaveRoom(): Promise<void> {
+  // ⛔ B-18: any setup still waiting gives up (`leftSince`).
+  left += 1;
   // ⛔⛔ **THE MICROPHONE GOES OFF WITH THE ROOM** — TASK-109. ⚠ Leaving a room
   // with a live capture is the one failure this feature must never have: the
   // light stays on, the producer has no control that turns it off, and the
