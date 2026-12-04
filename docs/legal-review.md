@@ -31,6 +31,10 @@ TASK-1320 fills the feature register before Wavelyne goes public. This file was 
 - **The bundled plugins** (`bundled-plugins.lock`) pin Freally MIDI Master `v1.0.0RC`, whose build carried pack-derived statistics and about 2,350 real artists' names.
   - Wavelyne's release builds ship **without** the bundled plugins until the pins point at cleared builds (TASK-1320; #52).
   - MIDI Master's names became descriptive style names on 2026-12-01 (its `3fc3d07e`).
+- **The clean-room denylist** (`data/clean-room-denylist.json`, since 2026-11-12): 631 other companies' product and brand names (a few of them a person's name used as a brand), kept so the gate can refuse them in the UI. It is a guard, not content, but in a public repository it would be a list of other people's names.
+  - The owner, 2026-12-04: *"Keep that document in freally-private-docs and ensure that it never goes public, never ever."*
+  - Moved the same day: the private copy is in `freally-private-docs\Freally Wavelyne\` (`650a1f2`). The gates read it from there at check time, and say SKIPPED where it is absent. A test fails if any tracked file holds it.
+  - ⏳ **Still in this repository's history** (since `2026-11-12`, on 10 branches). Before Wavelyne goes public it leaves the history too: a fresh public history, or a rewrite with a backup bundle first, on the owner's yes.
 - **The site said "future versions may be sold"**, against the rule *Free, always*. It now says free forever, with the licence line kept true (published 2026-12-01).
 - **The comparison table's "No AI" row** said Wavelyne 1.0 had no machine learning. Corrected 2026-12-01: its own models only (stem separation, TASK-723A), made here from its own material.
 

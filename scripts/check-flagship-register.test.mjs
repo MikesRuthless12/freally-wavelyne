@@ -127,7 +127,7 @@ describe('check-flagship-register', () => {
     reg.references[0].deny.push('Brand New Mark');
     expect(check(reg)).toContainEqual({
       category: 'denylist',
-      detail: 'ref-a: "Brand New Mark" is not in data/clean-room-denylist.json',
+      detail: 'ref-a: "Brand New Mark" is not in the never-use list',
     });
   });
 

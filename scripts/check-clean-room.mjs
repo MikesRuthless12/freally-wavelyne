@@ -7,9 +7,12 @@
  * and code of its own. The names are the part a grep can hold: a reference's
  * product, brand, module, mode and distinctive control names, and the hardware
  * its circuits are described *generically* instead of naming. They are listed
- * once, in `data/clean-room-denylist.json`, and grow the day a reference's
- * register row is written (`check-flagship-register.mjs` fails a row whose
- * marks the list lacks).
+ * once, in the private denylist, and grow the day a reference's register row
+ * is written (`check-flagship-register.mjs` fails a row whose marks the list
+ * lacks). ⛔ The list is the owner's, private for good (2026-12-04): it lives in
+ * `freally-private-docs\Freally Wavelyne\clean-room-denylist.json` and is read
+ * from there at check time (`scripts/lib/private-docs.mjs`). Where it is absent
+ * the gate says SKIPPED and why.
  *
  * This half reads what is text on disk; the registry's device names, control
  * labels and choice labels, and the factory libraries' preset names, are read
@@ -33,9 +36,10 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import { ROOT, repoPath } from './lib/files.mjs';
+import { denylistAbsent, denylistPath } from './lib/private-docs.mjs';
 
-/** The public never-use list. */
-export const DENYLIST = join(ROOT, 'data', 'clean-room-denylist.json');
+/** The never-use list, private (`lib/private-docs.mjs`): `undefined` where no private docs are. */
+export const DENYLIST = denylistPath();
 
 /** Which scopes each match kind reaches. */
 const REACH = {
@@ -186,7 +190,13 @@ const jsonIn = (dir) =>
 
 /** The gate itself. */
 function main() {
-  const list = JSON.parse(readFileSync(DENYLIST, 'utf8'));
+  const absent = denylistAbsent();
+  if (absent !== undefined) {
+    process.stdout.write(`clean room: SKIPPED — ${absent}
+`);
+    return;
+  }
+  const list = JSON.parse(readFileSync(/** @type {string} */ (DENYLIST), 'utf8'));
   const matchers = matchersOf(list.marks);
   const excuse = excusesOf(list.nominative);
   const hits = [];
@@ -231,7 +241,7 @@ function main() {
     }
     process.stderr.write(
       `\nclean room: ${hits.length} hit(s). Name it ours, or describe the circuit generically ` +
-        '(data/clean-room-denylist.json says whose each mark is). The build stops here.\n',
+        '(the private denylist says whose each mark is). The build stops here.\n',
     );
     process.exit(1);
   }

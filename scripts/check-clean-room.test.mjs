@@ -7,7 +7,7 @@
  * (`crates/wavelyne-dsp/tests/the_clean_room.rs`).
  */
 
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
@@ -20,11 +20,16 @@ import {
   textOfHtml,
 } from './check-clean-room.mjs';
 
-const LIST = JSON.parse(readFileSync(DENYLIST, 'utf8'));
+/**
+ * ⛔ The list is private (`lib/private-docs.mjs`): the tests that read it run where it is, the
+ * owner's PC, and are reported skipped anywhere else, never passed.
+ */
+const PRESENT = DENYLIST !== undefined && existsSync(DENYLIST);
+const LIST = PRESENT ? JSON.parse(readFileSync(DENYLIST, 'utf8')) : { marks: [], nominative: [] };
 const matchers = matchersOf(LIST.marks);
 const marksIn = (scope, text) => hitsIn(matchers, scope, 'planted', text).map((hit) => hit.mark);
 
-describe('check-clean-room', () => {
+describe.skipIf(!PRESENT)('check-clean-room, over the private list', () => {
   it('fails a planted 1176 UI string, in any language around it', () => {
     expect(marksIn('prose', 'Ein schneller FET-Kompressor wie der 1176.')).toEqual(['1176']);
     expect(marksIn('prose', '像 1176 那样的压缩')).toEqual(['1176']);
@@ -70,6 +75,14 @@ describe('check-clean-room', () => {
     expect(() => excusesOf([{ marks: ['X'], why: 'because' }])).toThrow(/says why/);
   });
 
+  it('lets every mark through its scope’s screen, in every scope it reaches', () => {
+    for (const m of matchers) {
+      for (const scope of m.reach) expect(marksIn(scope, `a ${m.mark} b`)).toContain(m.mark);
+    }
+  });
+});
+
+describe('check-clean-room, its readers', () => {
   it('reads catalogues and pages as they are written', () => {
     expect(stringsOf({ a: { b: 'one', c: ['two'] } })).toEqual([
       ['a.b', 'one'],
@@ -78,12 +91,6 @@ describe('check-clean-room', () => {
     expect(textOfHtml('<p>A <b>bold</b>&nbsp;move<script>Pro-Q</script></p>').trim()).toBe(
       'A bold move',
     );
-  });
-
-  it('lets every mark through its scope’s screen, in every scope it reaches', () => {
-    for (const m of matchers) {
-      for (const scope of m.reach) expect(marksIn(scope, `a ${m.mark} b`)).toContain(m.mark);
-    }
   });
 
   it('refuses a match kind it does not know', () => {

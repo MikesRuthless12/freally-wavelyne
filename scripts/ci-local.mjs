@@ -56,6 +56,7 @@ import {
   tableRow,
 } from './lib/ci-report.mjs';
 import { ROOT } from './lib/files.mjs';
+import { denylistAbsent } from './lib/private-docs.mjs';
 import { launch } from './lib/spawn.mjs';
 import { readVersions } from './lib/version.mjs';
 
@@ -133,6 +134,10 @@ export const NOT_ON_CI = {
   // there the gate could only print SKIPPED. It runs where the register is.
   'flagship-register':
     'the register is private and git-ignored — CI has none to count; ci:local holds it',
+  // ⛔ The owner, 2026-12-04: the clean-room denylist never goes public, so it is in no file a
+  // runner checks out (`scripts/lib/private-docs.mjs`). It runs on his PC, where the list is.
+  'clean-room':
+    'the denylist is private (freally-private-docs) — a hosted runner has none; ci:local holds it',
 };
 
 /**
@@ -239,6 +244,7 @@ const GATES = [
     title: 'The flagship register is counted',
     command: 'node',
     args: ['scripts/check-flagship-register.mjs', '--closeout'],
+    privateInput: denylistAbsent,
   },
   // ⛔ TASK-603 (PRD FR-193): nobody else's name ships — the never-use list over all 18 UI
   // catalogues and the docs site. The registry's own names, labels and choices and every factory
@@ -248,6 +254,7 @@ const GATES = [
     title: 'Nobody else’s name ships',
     command: 'node',
     args: ['scripts/check-clean-room.mjs'],
+    privateInput: denylistAbsent,
   },
   // ⛔ TASK-405 (PRD FR-115): live listening saves no audio — its code reaches
   // for no file but `listen.json`, and the lessons' page opens no microphone.
@@ -687,6 +694,13 @@ for (const gate of plan.selected) {
   const away = containerSkip(gate, process.env);
   if (away !== undefined) {
     finish({ ...gate, state: 'skipped', note: away });
+    continue;
+  }
+  // ⛔ A gate whose private input is not on this machine (the clean-room denylist, the owner's
+  // since 2026-12-04) could not look: `skip`, with why, never a pass.
+  const unmet = gate.privateInput?.(process.env);
+  if (unmet !== undefined) {
+    finish({ ...gate, state: 'skipped', note: unmet });
     continue;
   }
   if (gate.slow === true && !RUN_SLOW && ONLY === undefined) {

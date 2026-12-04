@@ -16,9 +16,14 @@
 *[Pp]roduct-[Vv]ision*
 /docs/prd.md
 # ⛔ The flagship register (TASK-602): the references, their counts and their features, by name —
-# private like the guide's § F-40 it is the counted form of. Its public half is the never-use list,
-# `data/clean-room-denylist.json`; `check-flagship-register.mjs` holds the two together.
+# private like the guide's § F-40 it is the counted form of. Its other half is the never-use list;
+# `check-flagship-register.mjs` holds the two together.
 /docs/flagship-register*
+# ⛔⛔ The never-use list (the clean-room denylist) is PRIVATE FOR GOOD (the owner, 2026-12-04:
+# "Keep that document in freally-private-docs and ensure that it never goes public, never ever").
+# It lives in `freally-private-docs\Freally Wavelyne\` and is read from there at check time
+# (`scripts/lib/private-docs.mjs`); `scripts/lib/private-docs.test.mjs` fails if a tracked file holds it.
+/data/clean-room-denylist*
 /docs/gtm.md
 /docs/daw-matrix.md
 /docs/competitor-*.md

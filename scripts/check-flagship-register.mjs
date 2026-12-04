@@ -17,7 +17,8 @@
  *   the private roadmap; `ci:linux` rsyncs the working tree, so it runs there.
  * - `crates/wavelyne-dsp/src/registry.rs` — the roster (`type_id` of every
  *   `DeviceSpec` in `ALL`).
- * - `data/clean-room-denylist.json` — the public never-use list (TASK-603).
+ * - the never-use list (TASK-603), private for good since 2026-12-04: it lives in the owner's
+ *   `freally-private-docs` and is read from there (`lib/private-docs.mjs`).
  * - `crates/wavelyne-dsp/presets/<type_id>.toml` — each device's factory
  *   library (TASK-604), counted by its `[[preset]]` tables.
  *
@@ -29,7 +30,7 @@
  *    `why` — *"a reference, or no reference: the category's median count"*;
  * 3. a reference row naming a device that is not in `devices`, a phase that is
  *    not one of `phases` (or `none` without a `gap`), or a never-use name that is
- *    not in the public denylist (the two halves drifting apart);
+ *    not in the never-use list (the two halves drifting apart);
  * 4. for every row of a phase up to `closing`: a version, a feature list and a
  *    preset count **each with a date (YYYY-MM-DD) and a source** — ⛔ *a count
  *    with no date fails*; every feature with a status and what answers it;
@@ -49,6 +50,7 @@ import { pathToFileURL } from 'node:url';
 import { DENYLIST } from './check-clean-room.mjs';
 import { ROOT } from './lib/files.mjs';
 import { reportByCategory } from './lib/gate.mjs';
+import { denylistAbsent } from './lib/private-docs.mjs';
 
 /** Where the private register lives. */
 export const REGISTER = join(ROOT, 'docs', 'flagship-register.json');
@@ -111,7 +113,7 @@ function countedIn(register) {
  * @param {object} input
  * @param {any} input.register the parsed register
  * @param {string[]} input.roster every `type_id` on the roster
- * @param {Set<string>} input.marks every mark in the public denylist
+ * @param {Set<string>} input.marks every mark in the never-use list
  * @param {(typeId: string) => number | null} input.presetCount a device's
  *   factory preset count, or `null` when it has no library file
  * @param {boolean} input.closeout whether the closing phase is held to built
@@ -197,8 +199,7 @@ export function problemsOf({ register, roster, marks, presetCount, closeout }) {
     if (!Array.isArray(ref.deny))
       fail('denylist', `${label}: "deny" is a list (empty if nothing is distinctive)`);
     for (const mark of ref.deny ?? []) {
-      if (!marks.has(mark))
-        fail('denylist', `${label}: "${mark}" is not in data/clean-room-denylist.json`);
+      if (!marks.has(mark)) fail('denylist', `${label}: "${mark}" is not in the never-use list`);
     }
 
     // 4. A row of a phase that has started is counted, each fact dated and sourced.
@@ -291,10 +292,10 @@ export function problemsOf({ register, roster, marks, presetCount, closeout }) {
     }
   }
 
-  // The hardware names the standard's rule 2 lists, all in the public list.
+  // The hardware names the standard's rule 2 lists, all in the never-use list.
   for (const name of register.hardware ?? []) {
     if (!marks.has(name))
-      fail('denylist', `the hardware name "${name}" is not in data/clean-room-denylist.json`);
+      fail('denylist', `the hardware name "${name}" is not in the never-use list`);
   }
   return problems;
 }
@@ -318,7 +319,15 @@ function main() {
     );
     process.exit(1);
   }
-  const marks = new Set(JSON.parse(readFileSync(DENYLIST, 'utf8')).marks.map((m) => m.mark));
+  const absent = denylistAbsent();
+  if (absent !== undefined) {
+    process.stdout.write(`flagship register: SKIPPED — ${absent}
+`);
+    return;
+  }
+  const marks = new Set(
+    JSON.parse(readFileSync(/** @type {string} */ (DENYLIST), 'utf8')).marks.map((m) => m.mark),
+  );
   const presetCount = (typeId) => {
     const file = join(PRESETS, `${typeId}.toml`);
     return existsSync(file) ? presetCountOf(readFileSync(file, 'utf8')) : null;
@@ -331,7 +340,7 @@ function main() {
         shape: '⛔ The register is not shaped as this gate reads it:',
         rows: '⛔ The roster and the device rows disagree:',
         references: '⛔ A reference row is incomplete:',
-        denylist: '⛔ A never-use name is missing from the public list:',
+        denylist: '⛔ A never-use name is missing from the never-use list:',
         counted: '⛔ A row of a started phase is not counted, dated and sourced:',
         closeout: '⛔ The closing phase is not done:',
       },
