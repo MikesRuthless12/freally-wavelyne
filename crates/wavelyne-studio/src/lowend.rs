@@ -368,6 +368,9 @@ pub struct DecayMeter {
     loudest: f64,
     /// ⛔ Each band's own envelope rate, `π·f₀/Q` per second — what [`unlag`] takes out.
     own: [f64; BANDS],
+    /// ⚠ Gemini's review, O-10: `FROM_DB`, `TO_DB` and `DECAY_SPAN_DB` as ratios, worked out
+    /// once here rather than three `powf`s on every sample of every tick.
+    ratios: [f64; 3],
     /// Samples per second.
     rate: f64,
 }
@@ -383,6 +386,7 @@ impl DecayMeter {
             clock: 0.0,
             loudest: 0.0,
             own: core::array::from_fn(|band| core::f64::consts::PI * centre_hz(band) / ANALYSIS_Q),
+            ratios: [db_down(FROM_DB), db_down(TO_DB), db_down(DECAY_SPAN_DB)],
             rate: held_rate(rate),
         }
     }
@@ -401,14 +405,13 @@ impl DecayMeter {
     pub fn tick(&mut self, envelopes: &[f64; BANDS]) {
         self.clock += 1.0;
         let now = self.clock;
-        let from_ratio = db_down(FROM_DB);
-        let to_ratio = db_down(TO_DB);
+        let [from_ratio, to_ratio, span_ratio] = self.ratios;
         for (state, level) in self.state.iter().zip(envelopes) {
             if matches!(state, Fall::Rising { .. }) {
                 self.loudest = self.loudest.max(*level);
             }
         }
-        let audible = self.loudest * db_down(DECAY_SPAN_DB);
+        let audible = self.loudest * span_ratio;
         for (band, &level) in envelopes.iter().enumerate() {
             let before = self.previous[band];
             self.state[band] = match self.state[band] {
