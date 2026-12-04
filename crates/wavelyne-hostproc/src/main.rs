@@ -578,104 +578,249 @@ fn describe(device: &dyn Device) -> ControlResponse {
 /// ▶ **`pump()` is called on every turn**, on the same thread that owns the
 /// window, which is what Windows requires. It drains what is pending and
 /// returns, so a plugin's interface never delays an audio block.
-fn run(source: &mut impl Read, sink: &mut impl Write) {
+#[cfg(test)]
+fn run(source: &mut (impl Read + Send), sink: &mut impl Write) {
     serve(Sandboxed::new(), source, sink);
 }
 
-/// ⚠ [`run`], over a sandbox the caller made — the seam the tests drive with a
-/// stand-in plugin loaded.
-fn serve(mut sandbox: Sandboxed, source: &mut impl Read, sink: &mut impl Write) {
-    let mut buffer = Vec::new();
-    let mut outgoing = Vec::new();
-    loop {
-        // ⚠ Before blocking on the pipe: anything the plugin's window has been
-        // sent while we were busy gets drawn now rather than on the next frame.
-        // ⚠ `windows` alone — see the note on `Sandboxed::window`.
-        #[cfg(windows)]
-        wavelyne_host::hostwindow::pump();
+/// A frame from the supervisor, or `None` once the pipe has closed.
+type Frame = Option<(FrameKind, Vec<u8>)>;
 
-        let kind = match proto::read_frame(source, &mut buffer) {
-            Ok(kind) => kind,
-            // ⛔ The supervisor went away. Exit, taking the plugin with us.
-            Err(_) => return,
+/// ⛔ **How often an open plugin window is pumped while no frame arrives** (Gemini's
+/// review, B-2): about sixty times a second, and only while a window is open.
+const IDLE_PUMP: std::time::Duration = std::time::Duration::from_millis(16);
+
+/// ⛔⛔ **FRAMES ARE READ ON A THREAD OF THEIR OWN** (Gemini's review, B-2).
+///
+/// ▶ The loop blocked on the pipe between frames, so a plugin's open window was pumped
+/// only when a frame came: with the transport stopped it froze, "Not Responding". The
+/// pipe is read here instead, into buffers the loop hands back, so nothing allocates per
+/// frame, and the loop waits on the frames with a timeout while a window is open.
+/// ⚠ Ends when the pipe closes, or when the loop has gone (its ends of the channels
+/// dropped).
+fn read_frames(
+    source: &mut impl Read,
+    frames: &std::sync::mpsc::SyncSender<Frame>,
+    spares: &std::sync::mpsc::Receiver<Vec<u8>>,
+) {
+    loop {
+        let Ok(mut buffer) = spares.recv() else {
+            return;
         };
-        match kind {
-            // ⛔ H1, review item 2: a state arrives as its own frame of raw
-            // bytes, and is answered like any other request.
-            FrameKind::ControlRequest | FrameKind::StateRequest => {
-                let request: ControlRequest = match proto::decode_request(kind, &mut buffer) {
-                    Ok(request) => request,
-                    Err(error) => {
-                        let response = ControlResponse::Failed {
-                            message: error.to_string(),
-                        };
-                        if !send_control(sink, response) {
-                            return;
-                        }
-                        continue;
-                    }
-                };
-                match sandbox.control(request) {
-                    Some(response) => {
-                        if !send_control(sink, response) {
-                            return;
-                        }
-                    }
-                    None => return,
-                }
-            }
-            FrameKind::ProcessRequest => {
-                let answered = match sandbox.process(&buffer) {
-                    Ok(response) => {
-                        response.encode_into(&mut outgoing);
-                        true
-                    }
-                    Err(error) => {
-                        // ⚠ A malformed block is reported on the control
-                        // channel and the loop continues. Exiting would turn a
-                        // protocol bug into a dead device.
-                        let response = ControlResponse::Failed {
-                            message: error.to_string(),
-                        };
-                        if !send_control(sink, response) {
-                            return;
-                        }
-                        false
-                    }
-                };
-                // ⛔⛔ **A PLUGIN THAT HAS DIED IS REPORTED, AND THIS SANDBOX
-                // ENDS** — the review of B-6. ▶ A device that latched a fault
-                // (a VST 3 that would not start again after its side chain was
-                // switched, a CLAP that refused to process) answered silence
-                // for good, and nothing read `Device::fault` — so the host's
-                // voice was never faulted and the producer was never told: the
-                // plugin just went quiet. ⚠ The fault is named on the control
-                // channel and on stderr, which the host inherits, and the loop
-                // ends: the host's voice reads a sandbox that has gone exactly
-                // as it reads a crash, and reports it.
-                if let Some(fault) = sandbox.fault() {
-                    eprintln!("[sandbox] the plugin stopped: {fault}");
-                    let _ = send_control(
-                        sink,
-                        ControlResponse::Failed {
-                            message: format!("the plugin stopped: {fault}"),
-                        },
-                    );
-                    return;
-                }
-                if answered
-                    && proto::write_frame(sink, FrameKind::ProcessResponse, &outgoing).is_err()
-                {
+        match proto::read_frame(source, &mut buffer) {
+            Ok(kind) => {
+                if frames.send(Some((kind, buffer))).is_err() {
                     return;
                 }
             }
-            // ⚠ A supervisor sending a *response* is speaking the wrong half of
-            // the protocol. Say so once and stop.
-            FrameKind::ControlResponse | FrameKind::ProcessResponse | FrameKind::StateResponse => {
-                return
+            Err(_) => {
+                let _ = frames.send(None);
+                return;
             }
         }
     }
+}
+
+/// The two ends of the frames, then the two ends of the spare buffers.
+type Channels = (
+    std::sync::mpsc::SyncSender<Frame>,
+    std::sync::mpsc::Receiver<Frame>,
+    std::sync::mpsc::Sender<Vec<u8>>,
+    std::sync::mpsc::Receiver<Vec<u8>>,
+);
+
+/// The channels between [`read_frames`] and the loop, with two buffers to start.
+fn channels() -> Channels {
+    let (frames_tx, frames_rx) = std::sync::mpsc::sync_channel(1);
+    let (spares_tx, spares_rx) = std::sync::mpsc::channel();
+    for _ in 0..2 {
+        let _ = spares_tx.send(Vec::new());
+    }
+    (frames_tx, frames_rx, spares_tx, spares_rx)
+}
+
+/// Pumps the plugin's window (Windows alone — see the note on `Sandboxed::window`).
+fn platform_pump() {
+    #[cfg(windows)]
+    wavelyne_host::hostwindow::pump();
+}
+
+/// How long the loop may wait for a frame before pumping again: [`IDLE_PUMP`] while a
+/// plugin window is open, for ever (`None`) otherwise, so a sandbox with no window
+/// sleeps until it is spoken to.
+fn idle_wait(sandbox: &Sandboxed) -> Option<std::time::Duration> {
+    #[cfg(windows)]
+    if sandbox.window.is_some() {
+        return Some(IDLE_PUMP);
+    }
+    let _ = sandbox;
+    None
+}
+
+/// The process's own loop: the pipe on a detached reader over standard input, so the
+/// process ends when the loop does whatever the reader is waiting on.
+fn run_stdio(sink: &mut impl Write) {
+    let (frames_tx, frames_rx, spares_tx, spares_rx) = channels();
+    std::thread::spawn(move || read_frames(&mut std::io::stdin(), &frames_tx, &spares_rx));
+    serve_frames(
+        Sandboxed::new(),
+        &frames_rx,
+        &spares_tx,
+        sink,
+        platform_pump,
+        idle_wait,
+    );
+}
+
+/// [`run`], over a sandbox the caller made — the seam the tests drive with a
+/// stand-in plugin loaded.
+#[cfg(test)]
+fn serve(sandbox: Sandboxed, source: &mut (impl Read + Send), sink: &mut impl Write) {
+    serve_pumping(sandbox, source, sink, platform_pump, idle_wait);
+}
+
+/// The loop, its window pump and idle wait given (the seam B-2's test drives). ⚠ The
+/// reader is scoped: when the loop ends its channels are dropped, which ends it.
+#[cfg(test)]
+fn serve_pumping(
+    sandbox: Sandboxed,
+    source: &mut (impl Read + Send),
+    sink: &mut impl Write,
+    pump: impl FnMut(),
+    idle: impl Fn(&Sandboxed) -> Option<std::time::Duration>,
+) {
+    let (frames_tx, frames_rx, spares_tx, spares_rx) = channels();
+    std::thread::scope(|scope| {
+        scope.spawn(move || read_frames(source, &frames_tx, &spares_rx));
+        serve_frames(sandbox, &frames_rx, &spares_tx, sink, pump, idle);
+        drop(frames_rx);
+        drop(spares_tx);
+    });
+}
+
+/// The loop over the frames: the window pumped each turn, each frame answered, its
+/// buffer handed back to the reader.
+fn serve_frames(
+    mut sandbox: Sandboxed,
+    frames: &std::sync::mpsc::Receiver<Frame>,
+    spares: &std::sync::mpsc::Sender<Vec<u8>>,
+    sink: &mut impl Write,
+    mut pump: impl FnMut(),
+    idle: impl Fn(&Sandboxed) -> Option<std::time::Duration>,
+) {
+    let mut outgoing = Vec::new();
+    loop {
+        // ⚠ Before waiting: anything the plugin's window has been sent while we were
+        // busy gets drawn now rather than on the next frame.
+        pump();
+        let next = match idle(&sandbox) {
+            Some(wait) => match frames.recv_timeout(wait) {
+                Ok(next) => next,
+                Err(std::sync::mpsc::RecvTimeoutError::Timeout) => continue,
+                Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => return,
+            },
+            None => match frames.recv() {
+                Ok(next) => next,
+                Err(_) => return,
+            },
+        };
+        // ⛔ The supervisor went away. Exit, taking the plugin with us.
+        let Some((kind, mut buffer)) = next else {
+            return;
+        };
+        let carry_on = answer(&mut sandbox, kind, &mut buffer, &mut outgoing, sink);
+        let _ = spares.send(buffer);
+        if !carry_on {
+            return;
+        }
+    }
+}
+
+/// One frame answered. `false` ends the loop.
+fn answer(
+    sandbox: &mut Sandboxed,
+    kind: FrameKind,
+    buffer: &mut Vec<u8>,
+    outgoing: &mut Vec<u8>,
+    sink: &mut impl Write,
+) -> bool {
+    match kind {
+        // ⛔ H1, review item 2: a state arrives as its own frame of raw
+        // bytes, and is answered like any other request.
+        FrameKind::ControlRequest | FrameKind::StateRequest => {
+            let request: ControlRequest = match proto::decode_request(kind, buffer) {
+                Ok(request) => request,
+                Err(error) => {
+                    let response = ControlResponse::Failed {
+                        message: error.to_string(),
+                    };
+                    if !send_control(sink, response) {
+                        return false;
+                    }
+                    return true;
+                }
+            };
+            match sandbox.control(request) {
+                Some(response) => {
+                    if !send_control(sink, response) {
+                        return false;
+                    }
+                }
+                None => return false,
+            }
+        }
+        FrameKind::ProcessRequest => {
+            let answered = match sandbox.process(buffer) {
+                Ok(response) => {
+                    response.encode_into(outgoing);
+                    true
+                }
+                Err(error) => {
+                    // ⚠ A malformed block is reported on the control
+                    // channel and the loop continues. Exiting would turn a
+                    // protocol bug into a dead device.
+                    let response = ControlResponse::Failed {
+                        message: error.to_string(),
+                    };
+                    if !send_control(sink, response) {
+                        return false;
+                    }
+                    false
+                }
+            };
+            // ⛔⛔ **A PLUGIN THAT HAS DIED IS REPORTED, AND THIS SANDBOX
+            // ENDS** — the review of B-6. ▶ A device that latched a fault
+            // (a VST 3 that would not start again after its side chain was
+            // switched, a CLAP that refused to process) answered silence
+            // for good, and nothing read `Device::fault` — so the host's
+            // voice was never faulted and the producer was never told: the
+            // plugin just went quiet. ⚠ The fault is named on the control
+            // channel and on stderr, which the host inherits, and the loop
+            // ends: the host's voice reads a sandbox that has gone exactly
+            // as it reads a crash, and reports it.
+            if let Some(fault) = sandbox.fault() {
+                eprintln!("[sandbox] the plugin stopped: {fault}");
+                let _ = send_control(
+                    sink,
+                    ControlResponse::Failed {
+                        message: format!("the plugin stopped: {fault}"),
+                    },
+                );
+                return false;
+            }
+            if answered
+                && proto::write_frame(sink, FrameKind::ProcessResponse, outgoing).is_err()
+            {
+                return false;
+            }
+        }
+        // ⚠ A supervisor sending a *response* is speaking the wrong half of
+        // the protocol. Say so once and stop.
+        FrameKind::ControlResponse | FrameKind::ProcessResponse | FrameKind::StateResponse => {
+            return false;
+        }
+    }
+    true
 }
 
 /// Write one control response. `false` means the pipe is gone.
@@ -769,17 +914,45 @@ fn main() {
         std::process::exit(describe_only(format, path));
     }
 
-    let stdin = std::io::stdin();
     let stdout = std::io::stdout();
-    let mut source = stdin.lock();
     let mut sink = stdout.lock();
-    run(&mut source, &mut sink);
+    run_stdio(&mut sink);
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use wavelyne_host::device::Event;
+
+    /// ⛔⛔ Gemini's review (2026-12-01), B-2: the loop blocked on the pipe between frames, so
+    /// a plugin's open window was pumped only when a frame came: with the transport stopped
+    /// it froze, "Not Responding". While a window is open, it is pumped though nothing
+    /// arrives.
+    #[test]
+    fn a_window_is_pumped_while_nothing_arrives() {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        use std::sync::Arc;
+
+        let (mut reader, writer) = std::io::pipe().expect("a pipe");
+        let pumped = Arc::new(AtomicUsize::new(0));
+        let counted = Arc::clone(&pumped);
+        let looping = std::thread::spawn(move || {
+            serve_pumping(
+                Sandboxed::new(),
+                &mut reader,
+                &mut Vec::new(),
+                move || {
+                    counted.fetch_add(1, Ordering::Relaxed);
+                },
+                |_| Some(std::time::Duration::from_millis(5)),
+            );
+        });
+        std::thread::sleep(std::time::Duration::from_millis(150));
+        let turns = pumped.load(Ordering::Relaxed);
+        drop(writer);
+        looping.join().expect("the loop ended when the pipe closed");
+        assert!(turns >= 5, "⛔ the window was pumped {turns} times in 150 ms of quiet");
+    }
 
     /// ⛔ Gemini's review, S-13: the DLL search is narrowed before anything else this process
     /// does — before `--describe` opens a plugin, and before `run` serves one.
@@ -790,7 +963,10 @@ mod tests {
         let narrowed = main
             .find("no_dll_from_the_working_directory()")
             .expect("main narrows the DLL search");
-        for later in ["describe_only(", "run(&mut source"] {
+        let main = &main[..main.find("
+}
+").expect("main's end")];
+        for later in ["describe_only(", "run_stdio("] {
             let at = main.find(later).expect(later);
             assert!(narrowed < at, "{later} comes before the DLL search is narrowed");
         }
