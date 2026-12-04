@@ -46,8 +46,8 @@ function catalogue(code) {
   return holder.FREALLY_I18N[code];
 }
 
-const PRICE =
-  'Freally Wavelyne is free today, but it might not be free forever: future versions may be sold.';
+/** ⛔ The owner's rule *Free, always* (2026-11-30): free, forever, never "free today". */
+const PRICE = 'Freally Wavelyne is free, forever: no paid tiers, no ads, nothing to buy.';
 
 describe('every page keeps the owner’s rules', () => {
   it('finds the four pages the site names', () => {
@@ -65,13 +65,16 @@ describe('every page keeps the owner’s rules', () => {
     expect(css).not.toMatch(/prefers-color-scheme/);
   });
 
-  it('⛔ says free today and that future versions may be sold — never "free forever"', () => {
+  // ⛔ It said the opposite until 2026-12-04 ("free today … future versions may be sold"); the
+  // owner's rule of 2026-11-30 replaced that with free, forever, for every Freally product.
+  it('⛔ says free, forever — never "free today", never that a version may be sold', () => {
     for (const html of Object.values(PAGES)) {
       expect(html).toContain(`data-i18n="kit.price">${PRICE}<`);
-      const text = html.replace(/<[^>]+>/g, ' ').replace(/might not be free forever/gi, '');
-      expect(text).not.toMatch(/free forever/i);
+      const text = html.replace(/<[^>]+>/g, ' ');
+      expect(text).not.toMatch(/free today|may be sold|might not be free/i);
     }
-    expect(SITE.strings['footer.licence']).toMatch(/future versions may be sold/);
+    expect(SITE.strings['footer.licence']).toMatch(/GNU AGPL/);
+    expect(SITE.strings['footer.licence']).not.toMatch(/may be sold|All Rights Reserved/i);
   });
 
   it('⛔ offers nothing to download, and says so', () => {
