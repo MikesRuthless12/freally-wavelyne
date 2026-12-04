@@ -370,7 +370,7 @@ pub fn export(
                     sink,
                 )
             })?;
-        if mix.integrated <= FLOOR_DB {
+        if !audible(mix.integrated) {
             return Err(MasterError::Silent);
         }
         spool.seal()?;
@@ -451,6 +451,15 @@ pub(crate) fn mix_onto_spool(
         Ok(())
     })?;
     Ok((spool, meter.finish()))
+}
+
+/// Whether a mix's integrated loudness is something to master.
+///
+/// ⛔ Gemini's review, B-23: **a number, and above the floor.** `NaN <= FLOOR_DB` is false, so a
+/// loudness that is not a number passed a `<=` guard as not silent, and every master took a gain
+/// that is not a number from it.
+fn audible(integrated: f32) -> bool {
+    integrated.is_finite() && integrated > FLOOR_DB
 }
 
 /// `seconds` of tail at `rate`, in frames.
@@ -704,6 +713,16 @@ pub(crate) fn pass(
 mod tests {
     use super::*;
 
+    /// ⛔ Gemini's review (2026-12-01), B-23: a loudness that is not a number (audio that is not,
+    /// or nothing to measure) passed `<= FLOOR_DB` as not silent, and every master took a gain
+    /// that is not a number from it.
+    #[test]
+    fn a_loudness_that_is_not_a_number_is_nothing_to_master() {
+        assert!(!audible(f32::NAN));
+        assert!(!audible(f32::NEG_INFINITY));
+        assert!(!audible(FLOOR_DB));
+        assert!(audible(-14.0));
+    }
     #[test]
     fn a_row_is_written_in_the_format_it_names() {
         let wav16 = MasterFormat {
