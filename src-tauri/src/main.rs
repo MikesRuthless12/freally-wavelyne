@@ -11530,10 +11530,11 @@ fn chain_preset_load(
     // ⚠ Its own extension, so a producer's file manager can tell a rack from a
     // project and so the picker does not offer them a `.wavelyne` to load as a
     // chain.
+    // ⚠ The old `.oscillaterack` too: a rack saved before 2026-12-05 still opens.
     let Some(chosen) = pick_file(
         &app,
         "Wavelyne chain preset",
-        &[wavelyne_project::chain_preset::EXTENSION],
+        &wavelyne_project::chain_preset::OPENS,
     ) else {
         // ⚠ Cancelling a dialog is not an error.
         return Ok(None);
@@ -11542,7 +11543,7 @@ fn chain_preset_load(
     still_over(over, dialog_over(&project)?, false)?;
     // ⛔⛔ **BOUNDED BY THE FILE'S METADATA, BEFORE THE READ.** ▶ Found by the
     // TASK-141 parser audit. This was a bare `fs::read`, so a four-gigabyte
-    // `.oscillaterack` was entirely resident before `Directory::parse` consulted
+    // `.wavelynerack` was entirely resident before `Directory::parse` consulted
     // `MAX_FILE_BYTES` — which is, word for word, the defect `io::read_bounded`'s
     // own header records having fixed for projects. ⚠ A chain preset is a file
     // somebody else wrote; `chain_preset.rs` says so in its first paragraph.

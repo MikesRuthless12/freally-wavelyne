@@ -170,7 +170,7 @@ pub fn open(path: &Path) -> Result<Opened, IoError> {
 /// already-materialised slice — so a four-gigabyte file was entirely in memory
 /// before the two-gigabyte limit was consulted, and the constant enforced
 /// nothing.
-/// ⛔ **`pub`, because the `.oscillaterack` reader needs the same discipline.**
+/// ⛔ **`pub`, because the `.wavelynerack` reader needs the same discipline.**
 /// ▶ Found by the TASK-141 parser audit: `chain_preset_load` did a bare
 /// `fs::read` and the size cap was then consulted on the already-materialised
 /// slice — verbatim the defect this function's own comment says was fixed for

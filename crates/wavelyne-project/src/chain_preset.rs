@@ -70,7 +70,15 @@ use crate::track::{Device, DeviceChain, DeviceKind, Domain, PluginIdentity};
 /// ⚠ **Its own extension, not `.wavelyne`.** A producer's file manager should be
 /// able to tell a rack from a project, and a picker that offered a project file
 /// as a chain would be offering something this module cannot read.
-pub const EXTENSION: &str = "oscillaterack";
+///
+/// ⛔⛔ **`.wavelynerack` since 2026-12-05** (the legal register's row *The old name inside file
+/// formats*): it was `.oscillaterack`, the product's old name, which a registered mark lists, in
+/// a file name a producer reads. A rack saved before still opens ([`OPENS`]); its content was
+/// never named, so nothing inside it changes.
+pub const EXTENSION: &str = "wavelynerack";
+
+/// What the rack picker offers: the new extension, and the old one so earlier racks still open.
+pub const OPENS: [&str; 2] = [EXTENSION, "oscillaterack"];
 
 /// ⛔ **The preset schema this build writes and reads.**
 ///
@@ -440,6 +448,15 @@ const fn identity_of(kind: &DeviceKind) -> Option<&PluginIdentity> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// ⛔ **Saved as `.wavelynerack`, and an older `.oscillaterack` still opens** (the legal
+    /// register's row *The old name inside file formats*, 2026-12-05): the old name, which a
+    /// registered mark lists, was in a file name a producer reads.
+    #[test]
+    fn a_rack_is_saved_under_the_new_name_and_the_old_one_still_opens() {
+        assert_eq!(EXTENSION, "wavelynerack");
+        assert_eq!(OPENS, ["wavelynerack", "oscillaterack"]);
+    }
 
     /// A resolver for a chain whose devices have no sample slots.
     fn no_samples(_id: crate::id::AudioSourceId) -> Option<String> {

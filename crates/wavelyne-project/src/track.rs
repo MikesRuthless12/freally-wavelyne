@@ -590,7 +590,7 @@ pub const MAX_CHAIN_LENGTH: usize = 64;
 /// an allocator."* ▶ Found by the TASK-141 parser audit: a grep for it over
 /// `wavelyne-project`, `wavelyne-app` and `src-tauri` returned **nothing**.
 /// The first enforcement was in `wavelyne-host`'s sandbox, long after a
-/// `.wavelyne` or `.oscillaterack` had already materialised the blob.
+/// `.wavelyne` or `.wavelynerack` had already materialised the blob.
 ///
 /// ⛔ **The same number as `wavelyne_host::device::MAX_STATE_BYTES`, and there
 /// are two of them because there must be**: this crate is the file format and

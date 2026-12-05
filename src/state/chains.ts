@@ -6,7 +6,7 @@
  * delay and reverb off, into the Wavelyne Guitar Amp, then a delay and a room after the
  * amp (`wavelyne_app::chains`). The shelf lists what Rust ships and loading one
  * is **Rust's gesture**: `chain_factory_load` puts the whole chain on the track
- * through the door a recalled `.oscillaterack` takes (`chain::replace_chain`) —
+ * through the door a recalled `.wavelynerack` takes (`chain::replace_chain`) —
  * one undo step, every device as a drop makes it.
  *
  * ⚠ **It replaces the track's rack**, as *Recall chain* does: a chain is the

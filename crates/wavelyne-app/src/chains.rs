@@ -46,7 +46,7 @@
 //! (`wavelyne_project::chain_preset`, TASK-084A), and a factory chain lands
 //! through the same door: [`chain`] answers a [`DeviceChain`] that
 //! `chain::replace_chain` puts on the track, exactly as a recalled
-//! `.oscillaterack` does. ⚠ **Not a file in the bundle**: a factory chain is
+//! `.wavelynerack` does. ⚠ **Not a file in the bundle**: a factory chain is
 //! built from the registry this binary compiled in, so it cannot name a device
 //! the build does not have, and every control is set by its stable id
 //! ([`Setting`]) over the device's own defaults — never by index, so a control

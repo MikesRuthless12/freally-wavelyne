@@ -1,4 +1,4 @@
-//! ⛔⛔ **A `.oscillaterack` IS A FILE SOMEBODY ELSE WROTE** — TASK-141.
+//! ⛔⛔ **A `.wavelynerack` IS A FILE SOMEBODY ELSE WROTE** — TASK-141.
 //!
 //! ▶ **Found by the parser audit of 2026-09-15.** `Device::state`'s own doc said
 //! *"⛔ Untrusted on the way back in … bounds-checked before it reaches an
