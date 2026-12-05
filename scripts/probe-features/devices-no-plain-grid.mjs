@@ -112,14 +112,26 @@ try {
 
     // ── Every control the device has is on its face ───────────────────────────────────────
     const view = await invoke(win, 'device_panel', { track: each.track, device: card.id });
-    const ids = (view?.params ?? []).map((param) => param.id);
+    // ⛔ A retired control (no live patent, 2026-12-05: `ParamSpec::retired`) is on no face; every
+    // other one is, and a retired one drawn would be the patented control with its knob shown.
+    const params = view?.params ?? [];
+    const ids = params.filter((param) => param.retired !== true).map((param) => param.id);
+    const retired = params.filter((param) => param.retired === true).map((param) => param.id);
     check(`${each.type}: the engine lists its controls`, ids.length > 0, String(ids.length));
     const missing = await missingControls(page, each.type, ids);
     check(
-      `${each.type}: ⛔ every one of its ${String(ids.length)} controls is on the face`,
+      `${each.type}: ⛔ every one of its ${String(ids.length)} controls in use is on the face`,
       missing.length === 0,
       missing.slice(0, 8).join(', '),
     );
+    if (retired.length > 0) {
+      const shown = retired.length - (await missingControls(page, each.type, retired)).length;
+      check(
+        `${each.type}: ⛔ none of its ${String(retired.length)} retired controls is on the face`,
+        shown === 0,
+        retired.join(', '),
+      );
+    }
 
     // ── A main-row knob turned reaches the device ─────────────────────────────────────────
     const main = page.getByTestId(`${each.type}-main`);
