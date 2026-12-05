@@ -66,11 +66,13 @@ use wavelyne_project::Project;
 
 /// ⛔⛔ **THE FACTORY LIBRARY'S TAG, AS THIS BUILD HAS IT.**
 ///
-/// ⚠ The workspace builds `freally-library` from MIDI Master's repository at
-/// this tag, and a preset carried across a drag names the tag it was made with
-/// — the same id at two tags may be two sounds. ⛔ **A second copy of the tag
-/// in the workspace manifest**, so `the_library_tag_is_the_workspace_s` reads
-/// `Cargo.toml` and fails the day the two disagree.
+/// ⚠ A preset carried across a drag names the tag it was made with — the same
+/// id at two tags may be two sounds. ⛔ Since the genre fold (2026-12-04/05,
+/// TASK-1340.4 B) the workspace builds `freally-library` from its own copy,
+/// `crates/midi-master/library`, taken from MIDI Master's repository at this
+/// tag; `the_library_tag_is_the_workspace_s` holds the manifest to that. ⚠ A
+/// change to the library's sounds that a carried preset would hear gives it a
+/// tag of Wavelyne's own (TASK-1340.10, the drag).
 pub const LIBRARY_TAG: &str = "shared-v35";
 
 /// ⚠ **The colour a section's marker is drawn in** — the one the page gives
@@ -1101,18 +1103,21 @@ mod tests {
 
     #[test]
     fn the_library_tag_is_the_workspace_s() {
-        // ⛔⛔ **The constant is a copy, so it is held to the original.** A tag
-        // bump in the workspace that left this behind would call every preset
-        // from the new tag "another library's" and land it on its signature
-        // sound — quietly, on every drop.
+        // ⛔⛔ **The library is the workspace's own copy since the fold**
+        // (2026-12-04/05), taken at `LIBRARY_TAG`: built from anywhere else, a
+        // carried preset's tag would name a library this build does not have.
         let manifest = include_str!("../../../Cargo.toml");
         let line = manifest
             .lines()
             .find(|line| line.starts_with("freally-library = "))
             .expect("the workspace builds freally-library");
         assert!(
-            line.contains(&format!("tag = \"{LIBRARY_TAG}\"")),
-            "⛔ the workspace builds freally-library from {line:?}, and the carrier reads {LIBRARY_TAG}"
+            line.contains("path = \"crates/midi-master/library\""),
+            "⛔ the workspace builds freally-library from {line:?}, not its own copy taken at {LIBRARY_TAG}"
+        );
+        assert_eq!(
+            LIBRARY_TAG, "shared-v35",
+            "the tag the folded copy was taken at"
         );
     }
 

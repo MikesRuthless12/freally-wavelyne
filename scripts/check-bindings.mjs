@@ -268,6 +268,12 @@ for (const dir of ['crates', 'src-tauri'].map((d) => join(ROOT, d))) {
       // worse than one that says nothing: the fix it asks for is a change to
       // code that was never wrong.
       if (!attrs.split(',').some((part) => part.trim() === 'export')) continue;
+      // ⛔ **A type exported INTO ONE NAMED FILE writes no file of its own name** (ts-rs puts every
+      // type whose `export_to` is the same `….ts` together in it): Freally MIDI Master's engine,
+      // folded in on 2026-12-04/05, exports its `Pattern`, `Note`, `Scale`, `Fade` and
+      // `SectionKind` into `src/midi-master/ipc-types.ts`, and they were reported as colliding
+      // with Wavelyne's own `Pattern.ts` and the rest — a gate red on code that was never wrong.
+      if (/\bexport_to\s*=\s*"[^"]*\.ts"/.test(attrs)) continue;
       const rustName = match[2] ?? '';
       const renamed = /\brename\s*=\s*"([^"]+)"/.exec(attrs);
       const name = renamed?.[1] ?? rustName;

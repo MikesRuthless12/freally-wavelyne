@@ -67,7 +67,9 @@ const GOLDENS: [(&str, u64); 5] = [
     ("multisampler", 12_254_132_355_631_977_560),
     ("drum_machine", 8_044_821_699_368_500_316),
     ("grain_layers", 945_472_247_662_743_160),
-    ("siren", 16_978_913_038_756_882_725),
+    // ⚠ Moved 2026-12-05: Siren's oscillators by differentiated polynomial waveforms, no longer
+    // PolyBLEP (a live patent; `docs/legal-review.md`, Patents) — its aliasing, not its release.
+    ("siren", 2_540_488_740_647_368_105),
 ];
 
 /// ⛔ A clip with something in it, at 44.1 kHz — `instruments_hold_their_shape.rs`'s.

@@ -612,7 +612,10 @@ export function drums() {
       'House Machine Open Hat',
       'OpenHat909',
       'factory.openhat909',
-      {},
+      // ⚠ Its own envelope since 2026-12-05: the 909 open hat's tail measured again (VCSL,
+      // E-GMD) rings longer, and held at full sustain it no longer fell 40 dB in its second (the
+      // gate) — so it decays to nothing over 700 ms, an open hat's own length.
+      { d: 700, s: 0 },
       ['hi-hat', 'open', 'machine'],
       ['house'],
       ['open', 'sizzling'],

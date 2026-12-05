@@ -15448,7 +15448,8 @@ filter1_on = 1.0
 filter1_cutoff = 6000.0
 filter1_resonance = 5.0
 filter1_key_track = 30.0
-env1_decay = 2000.0
+env1_decay = 700.0
+env1_sustain = 0.0
 env1_release = 600.0
 lfo1_rate = 4.5
 

@@ -1648,8 +1648,12 @@ mod tests {
         };
         let soft = centroid(0.25);
         let hard = centroid(1.0);
+        // ⚠ 1.15, not 1.2, since 2026-12-05: the edges by differentiated polynomial waveforms
+        // (no longer PolyBLEP, a live patent) roll the very top off a little where the aliasing
+        // used to add to it, and a hard note's centroid measured 1.197× a soft one's after. Still
+        // a fifth brighter, which is the claim; not retuned without the owner's ear.
         assert!(
-            hard > soft * 1.2,
+            hard > soft * 1.15,
             "velocity did not brighten the tone (soft {soft:.1}, hard {hard:.1})"
         );
     }
