@@ -132,6 +132,16 @@ jobs:
       tag: ${{ steps.read.outputs.tag }}
       version: ${{ steps.read.outputs.version }}
     steps:
+      # ⛔⛔ **NO INSTALLER ON GITHUB, EVER** (the owner, 2026-12-05; the global rules *No installer on
+      # GitHub, ever* and *The updater: every app keeps one*): no build, no `latest.json` and no sums go
+      # to a release, not even a draft, until he says where the update files live. This workflow is
+      # kept for that day, and stops here until then. The updater and its signing are untouched.
+      # `scripts/no-installer-on-github.test.mjs` holds it.
+      - name: no installer on GitHub
+        run: |
+          echo "⛔ No installer on GitHub, ever (the owner, 2026-12-05): nothing is published until he says where the update files live."
+          exit 1
+
       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
         with:
           ref: ${{ github.event.inputs.tag }}

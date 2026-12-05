@@ -51,6 +51,15 @@ import { UPDATABLE, carriesVersion } from './lib/updater-manifest.mjs';
 import { readVersions, tagOf, versionProblems, WHY_IT_MATTERS } from './lib/version.mjs';
 import { refuseWhileFlagged } from './check-legal-flags.mjs';
 
+// ⛔⛔ **No installer on GitHub, ever** (the owner, 2026-12-05): this put the signed build on a draft
+// release, and a draft is GitHub. It refuses until he says where the update files live; the build
+// stays on his PC (`release:local`). `scripts/no-installer-on-github.test.mjs` holds it.
+process.stderr.write(
+  '⛔ release:upload: no installer goes to GitHub, not even a draft (the owner, 2026-12-05).\n' +
+    '   The build stays on this PC; the update files wait for his word on where they live.\n',
+);
+process.exit(1);
+
 // ⛔ Nothing flagged is released (the global rule *Always legal, always disclosed*): asked before
 // anything is collected or uploaded.
 refuseWhileFlagged();

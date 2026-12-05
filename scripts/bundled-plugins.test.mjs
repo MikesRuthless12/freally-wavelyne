@@ -775,19 +775,6 @@ describe('⛔ CI’s tag build is not the release: its Windows installer carries
   // ⚠ The comment block above `release:`, back to the blank line before it.
   const header = workflow.slice(workflow.lastIndexOf('\n\n', start), start);
 
-  /** The `with: name:` of the step named `step`, its `${{ matrix.<key> }}` resolved for `os`. */
-  const artifactName = (step, os) => {
-    const at = job.indexOf(`- name: ${step}\n`);
-    expect(at, step).toBeGreaterThan(-1);
-    const name = /\n\s+name: (.+)/.exec(job.slice(job.indexOf('with:', at)))?.[1]?.trim() ?? '';
-    const entry = job.slice(job.indexOf(`- os: ${os}\n`));
-    return name.replace(/\$\{\{\s*matrix\.(\w+)\s*\}\}/g, (_all, key) =>
-      key === 'os'
-        ? os
-        : (new RegExp(`\\n\\s+${key}: (.+)`).exec(entry)?.[1]?.trim() ?? `<no ${key}>`),
-    );
-  };
-
   it('still builds with a plain tauri:build: no overlay, so no plugin', () => {
     expect(start).toBeGreaterThan(-1);
     expect(job).toContain('npm run tauri:build -- --bundles "$bundles"');
@@ -795,12 +782,9 @@ describe('⛔ CI’s tag build is not the release: its Windows installer carries
     expect(job).not.toMatch(/tauri\.bundled-plugins\.conf\.json|--config/);
   });
 
-  it('⛔ names the Windows artifact for what it is: -no-bundled-plugins', () => {
-    expect(artifactName('Upload the installers', 'windows')).toBe(
-      'installers-windows-no-bundled-plugins',
-    );
-    // ⚠ Linux carries no plugin in any build (TASK-361A), so its name is unchanged.
-    expect(artifactName('Upload the installers', 'linux')).toBe('installers-linux');
+  it('⛔ keeps nothing it built: no installer leaves the runner (No installer on GitHub, 2026-12-05)', () => {
+    expect(job).not.toMatch(/upload-artifact/);
+    expect(job).not.toMatch(/gh release (upload|create)/);
   });
 
   it('⛔ and its header no longer claims it builds what a Windows user installs', () => {

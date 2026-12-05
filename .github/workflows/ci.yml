@@ -485,16 +485,11 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
 
-      - name: Upload the installer
-        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.installers)
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: installers-macos
-          path: |
-            target/release/bundle/**/*.dmg
-            bundle-sha256-macos.txt
-          retention-days: 7
-          if-no-files-found: error
+      # ⛔⛔ **NOTHING BUILT LEAVES THE RUNNER** (the owner, 2026-12-05, the global rule *No installer on
+      # GitHub, ever*): no installer as an artifact, a release asset or a draft — anyone signed in to GitHub
+      # can download a public repository's artifacts. The build and its sums (above, in the log) prove it
+      # builds; the runner's copy goes with the runner. The installers a user would get are built and kept on
+      # the owner's PC (`release:local`). `scripts/no-installer-on-github.test.mjs` holds it.
 
   # ── release ────────────────────────────────────────────────────────────────
   # THE END-TO-END RELEASE BUILD (REL-0.1.0), as far as a runner can take it.
@@ -535,11 +530,9 @@ jobs:
         include:
           - os: linux
             runner: ubuntu-latest
-            artifact: installers-linux
+          # ⛔ Not the release: no bundled plugin rides in it. See the header.
           - os: windows
             runner: windows-latest
-            # ⛔ Not the release: no bundled plugin rides in it. See the header.
-            artifact: installers-windows-no-bundled-plugins
           # ⛔ **macOS is not in this matrix**: its `.dmg` is built inside
           # `gates · macos` above. Do not re-add it here without deleting it
           # there.
@@ -651,24 +644,8 @@ jobs:
             echo "⛔ no bundles were produced"; exit 1;
           }
 
-      - name: Upload the installers
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: ${{ matrix.artifact }}
-          path: |
-            target/release/bundle/**/*.msi
-            target/release/bundle/**/*.exe
-            target/release/bundle/**/*.dmg
-            target/release/bundle/**/*.AppImage
-            target/release/bundle/**/*.deb
-            bundle-sha256-${{ matrix.os }}.txt
-          # ⛔⛔ **SEVEN DAYS, NOT FOURTEEN — STORAGE IS METERED TOO.**
-          #
-          # ⚠ A private repository gets **500 MB** of Actions storage free, and
-          # one full sweep uploads **377 MB** of installers. At fourteen days
-          # two sweeps overlapped and the second one was already over quota. ⚠ On
-          # 2026-09-02 this repository was holding **5.42 GB across 326
-          # artifacts** — ten times the allowance, accumulated while it was
-          # public and free. Long enough to install and test by hand is enough.
-          retention-days: 7
-          if-no-files-found: error
+      # ⛔⛔ **NOTHING BUILT LEAVES THE RUNNER** (the owner, 2026-12-05, the global rule *No installer on
+      # GitHub, ever*): no installer as an artifact, a release asset or a draft — anyone signed in to GitHub
+      # can download a public repository's artifacts. The build and its sums (above, in the log) prove it
+      # builds; the runner's copy goes with the runner. The installers a user would get are built and kept on
+      # the owner's PC (`release:local`). `scripts/no-installer-on-github.test.mjs` holds it.
