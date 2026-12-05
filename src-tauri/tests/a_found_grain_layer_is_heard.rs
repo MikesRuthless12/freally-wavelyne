@@ -40,7 +40,8 @@ fn body<'a>(source: &'a str, name: &str) -> &'a str {
 #[test]
 fn every_grain_layer_command_that_changes_the_session_refreshes_the_engine() {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/grain_layers.rs");
-    let source = std::fs::read_to_string(&path).expect("grain_layers.rs");
+    let source = std::fs::read_to_string(&path)
+        .unwrap_or_else(|error| panic!("grain_layers.rs could not be read: {error}"));
     let find = body(&source, "grain_layers_find");
     assert!(
         find.contains("apply_relink"),

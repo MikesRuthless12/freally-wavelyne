@@ -43,7 +43,7 @@ fn body(source: &str, name: &str) -> String {
 fn under_and_after(body: &str) -> (String, String) {
     let at = body
         .find("with_session(")
-        .expect("the command takes the session");
+        .unwrap_or_else(|| panic!("the command takes no session"));
     let closes = body[at..].find("})").map_or(body.len(), |end| at + end + 2);
     (body[at..closes].to_owned(), body[closes..].to_owned())
 }
@@ -51,7 +51,8 @@ fn under_and_after(body: &str) -> (String, String) {
 #[test]
 fn a_waveform_window_and_a_clips_transients_are_read_after_the_lock_is_given_back() {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/main.rs");
-    let source = std::fs::read_to_string(&path).expect("main.rs");
+    let source = std::fs::read_to_string(&path)
+        .unwrap_or_else(|error| panic!("main.rs could not be read: {error}"));
     for (command, project_half, file_half) in [
         (
             "audio_editor_window",
