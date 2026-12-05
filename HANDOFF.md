@@ -6,6 +6,14 @@
 - **Answered for the night:** download VCSL (~4 GB, CC0) and **only the parts of E-GMD** the measurements need (CC BY 4.0, read selectively from `storage.googleapis.com/magentadata/datasets/e-gmd/v1.0.0/e-gmd-v1.0.0.zip`) into `C:\Users\miken\Freally-References\`, never a repo; the **drum machine measured on E-GMD's electronic kits** (Freesound needs an account); **start the genre fold tonight**, he reviews it before anything goes public; a live patent found → **replace with an expired or unpatented technique and record it**.
 - **His standing rule, restated:** every vocal chain, preset, model or reference for Wavelyne and all of Freally comes from his own recordings (raw vocals, vocal stems), never a bought CD (memory `own-vocals-own-material`; roadmap TASK-723B).
 
+**The owner's answers at 23:20, before leaving the night session unattended** (asked first, his word for the whole night):
+- **Retired files:** the tracked files the queue's own tasks retire (the old intro's leftovers, the Skip setting's code, AAC's decoder) are removed by a commit without asking again, each named in its commit and the morning report. Nothing untracked, nothing outside this repo, nothing else.
+- **The genre fold** goes into Wavelyne's private repo once folded and name-scanned clean, its tests un-ignored; the style-data flag stays open until his review.
+- **Patents** in his Chrome (left open, Claude in Chrome connected), a tab of the session's own; the web fetcher if the extension stops answering.
+- **Accessibility's palettes, high-contrast theme and text scale** are cut into `Freally Bugs/ui-kit` tonight, sealed, synced into Wavelyne, Freally Bugs pushed; the other apps sync in their own sessions.
+- **One batched release build and CDP check** near the night's end (scratch profile, nothing installed or posted).
+- **Deleted on his word:** `.claude/src/bindings/`, the worktree `site-free-forever` and its branch `site/free-forever` (merged, local only), `target/bake-starts`, the old scratchpad's `wt-target`.
+
 **Done tonight, all pushed** (`merge/m12-eq-dynamics` = `integrate/m12-14`):
 - `495d05b0` **MIDI Master's eight crates in `crates/midi-master/`** (a name-cleaned snapshot of `shared-v35`, path dependencies, no git source, ci:linux and release:linux mount nothing, licences regenerated). ⚠ **Its style dataset and the 42 tests that read it are held out until the genre fold** (`freally-private-docs/Freally Wavelyne/midi-master-import/`: the cleaned tests, the scripts, how to remake the stripped data); 21 unit tests are `#[ignore]`d with that reason.
 - `c8ea1ca0` **Settings ▸ Speed gone** (TASK-1344). `55f9252d` **the plain-text name in the title bar**, the 3D wordmark deleted on his yes (TASK-1341). `5f36d0b9` `wordmarkTurn.ts` gone. `8389c014` the updater asks this repo's own releases (404 until public).
