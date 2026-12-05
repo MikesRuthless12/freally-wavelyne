@@ -57,13 +57,16 @@ pub const MAX_PATH_BYTES: usize = 4_096;
 
 /// The folder every Freally product on the machine shares, under the
 /// platform's data folder `base` (`dirs::data_dir()` in a product):
-/// `Freally`, or `freally` on Linux.
+/// `Freally`, lower-cased on Linux.
 pub fn family_dir(base: &std::path::Path) -> PathBuf {
-    base.join(if cfg!(target_os = "linux") {
-        "freally"
+    // ⚠ One spelling, lower-cased on Linux (that platform's convention for data folders), so the
+    // family word is written only as it is spelled.
+    const FAMILY: &str = "Freally";
+    if cfg!(target_os = "linux") {
+        base.join(FAMILY.to_lowercase())
     } else {
-        "Freally"
-    })
+        base.join(FAMILY)
+    }
 }
 
 /// A starred instrument.

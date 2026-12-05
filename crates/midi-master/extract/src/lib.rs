@@ -1,6 +1,6 @@
 //! Audio in, notes out (TASK-058D / TASK-058F / TASK-058G / TASK-058I).
 //!
-//! ⛔⛔ **CARVED OUT OF FREALLY MIDI MASTER AS A PURE MOVE (tag `shared-v3`).**
+//! ⛔⛔ **CARVED OUT OF Freally MIDI Master AS A PURE MOVE (tag `shared-v3`).**
 //! The extractor came from `plugin/src/extract/`, the decode door in front of it
 //! from `plugin/src/audio/import.rs` ([`decode`]), the pitch tracker it runs on
 //! from `plugin/src/audio/pitch.rs` ([`pitch`]) and [`midi_hz`] from

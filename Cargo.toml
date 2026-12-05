@@ -27,7 +27,7 @@ members = [
   "crates/wavelyne-tune",
   "tools/drumsynth",
   "tools/listensynth",
-  # ⛔⛔ **FREALLY MIDI MASTER, BUILT HERE** (the owner, 2026-12-04: MIDI Master is
+  # ⛔⛔ **Freally MIDI Master, BUILT HERE** (the owner, 2026-12-04: MIDI Master is
   # Wavelyne's stock plugin, inside Wavelyne only, built the same way as the rest of
   # it). Its eight crates, which this workspace pinned from MIDI Master's repository
   # at `shared-v35` until then, are in the tree: a name-cleaned snapshot of that tag,

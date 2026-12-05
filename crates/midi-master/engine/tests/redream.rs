@@ -550,16 +550,29 @@ fn a_previewed_loop_is_moved_into_the_session_key_by_function() {
     let foreign_degrees = engine::theory::scale_semitones(foreign.scale);
     for (track, original) in moved.lanes.iter().zip(&foreign.lanes) {
         for (note, before) in track.notes.iter().zip(&original.notes) {
-            let was_diatonic =
-                engine::theory::in_scale(i32::from(before.pitch), foreign.key_root, foreign_degrees);
-            let is_diatonic = engine::theory::in_scale(i32::from(note.pitch), ctx.key_root, degrees);
+            let was_diatonic = engine::theory::in_scale(
+                i32::from(before.pitch),
+                foreign.key_root,
+                foreign_degrees,
+            );
+            let is_diatonic =
+                engine::theory::in_scale(i32::from(note.pitch), ctx.key_root, degrees);
             assert_eq!(
-                is_diatonic, was_diatonic,
+                is_diatonic,
+                was_diatonic,
                 "a retuned note changed its function: {} ({}) became {} ({})",
                 before.pitch,
-                if was_diatonic { "in its key" } else { "chromatic" },
+                if was_diatonic {
+                    "in its key"
+                } else {
+                    "chromatic"
+                },
                 note.pitch,
-                if is_diatonic { "in the session's key" } else { "chromatic" }
+                if is_diatonic {
+                    "in the session's key"
+                } else {
+                    "chromatic"
+                }
             );
         }
     }

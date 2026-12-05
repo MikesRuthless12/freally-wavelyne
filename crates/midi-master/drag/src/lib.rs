@@ -6,7 +6,7 @@
 //! audio from the generator to the DAW and ensure it shows a preview of what
 //! you are dragging"* … *"same with the song arrangement"*.
 //!
-//! ⛔⛔ **CARVED OUT OF FREALLY MIDI MASTER'S `plugin/src/drag.rs` AS A PURE
+//! ⛔⛔ **CARVED OUT OF Freally MIDI Master's `plugin/src/drag.rs` AS A PURE
 //! MOVE.** Everything about *how* a file leaves the window is here: the native
 //! drag source per platform, the prepare/status/start/cancel slot, the spool
 //! folder and its sweep, the drag image and the shell's drop description. What

@@ -167,6 +167,6 @@ web/spike/target/
 web/spike/*.wasm
 
 # ⛔ Commercial sample-pack content is never committed (owner, 2026-09-30): any
-# file or folder, anywhere, whose name carries the sample-pack vendor's name the
-# corpus came from — in any case, since git's ignore rules are case-sensitive.
-# (Spelled as a character class so the name itself is not published here.)
+# file or folder, anywhere, whose name carries the sample-pack vendor's name the corpus came
+# from. ⛔ Since 2026-12-05 the pattern lives in this clone's `.git/info/exclude`, not here, so
+# the name is not published even as a character class (before Wavelyne goes public).

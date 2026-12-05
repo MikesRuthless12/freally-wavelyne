@@ -1,6 +1,6 @@
 //! Writing audio files — the one writer every Freally product shares.
 //!
-//! ⛔⛔ **CARVED OUT OF FREALLY MIDI MASTER AS A PURE MOVE (Unloop TASK-059,
+//! ⛔⛔ **CARVED OUT OF Freally MIDI Master AS A PURE MOVE (Unloop TASK-059,
 //! tag `shared-v2`).** The WAV/AIFF writers came from `freally_library::encoder`
 //! (and before that from `plugin/`, for FMM-X01), the reader from
 //! `freally_library::wav_probe`, the resampler and its door from

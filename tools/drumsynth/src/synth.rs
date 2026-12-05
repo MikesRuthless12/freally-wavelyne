@@ -336,7 +336,12 @@ fn wave(w: Wave, t: f64, dt: f64) -> f64 {
         }
         Wave::Square => square(t, dt),
         // The saw starts half a cycle in, as it always did: `2·B₁(t + ½)`.
-        Wave::Saw => dpw(|x| b3(x + 0.5) / 3.0, |x| 2.0 * (x + 0.5).rem_euclid(1.0) - 1.0, t, dt),
+        Wave::Saw => dpw(
+            |x| b3(x + 0.5) / 3.0,
+            |x| 2.0 * (x + 0.5).rem_euclid(1.0) - 1.0,
+            t,
+            dt,
+        ),
     }
 }
 

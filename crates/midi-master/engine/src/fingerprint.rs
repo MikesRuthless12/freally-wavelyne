@@ -856,6 +856,6 @@ mod tests {
         // ever changes, every corpus written by an earlier build silently stops
         // matching — so it is pinned here rather than left to a hasher that is
         // allowed to change between Rust releases.
-        assert_eq!(fnv1a(b"freally"), 0x5d7a_66b8_e91b_691a);
+        assert_eq!(fnv1a(b"Freally"), 0xd96e_fea1_36e1_4a7a);
     }
 }

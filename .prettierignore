@@ -45,6 +45,14 @@ src/bindings
 # ⛔ The same for MIDI Master's engine (TASK-1340.9): its ts-rs types for the panel.
 src/midi-master/ipc-types.ts
 
+# ⛔ MIDI Master's style models (TASK-1340.4, folded 2026-12-05), kept as its own repository kept them
+# (its .prettierignore: "Hand-formatted style models; the grouping carries meaning"); the fold wrote
+# them with the same layout its tests read.
+crates/midi-master/data/
+# ⛔ Its golden snapshots are compared byte for byte: formatting them would rewrite the thing under
+# test (MIDI Master's own rule, the same words).
+crates/midi-master/engine/tests/snapshots/
+
 # ⛔ Hand-authored prose and legal text. Prettier rewrites Markdown tables,
 # list markers and emphasis, and a formatter silently restyling a licence, an
 # EULA or a security policy is a change to a legal document made by a tool that

@@ -54,7 +54,7 @@ describe('the shared crates in Cargo.toml', () => {
       ['freally-window-picture', 'picture'],
     ]) {
       expect(REAL, name).toMatch(
-        new RegExp(`^${name} = \{ path = "crates/midi-master/${dir}"`, 'm'),
+        new RegExp(`^${name} = \\{ path = "crates/midi-master/${dir}"`, 'm'),
       );
     }
   });
