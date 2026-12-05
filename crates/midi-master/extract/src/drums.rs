@@ -40,26 +40,39 @@ use super::onsets::Onset;
 /// ⛔⛔ **A share of the whole hit was the wrong question, and it cost the drum
 /// profiles.** The rule used to be `low / everything >= 0.5`, which is true of
 /// an isolated kick and false of the same kick with a hat over it: measured
-/// medians say a kick is `low .631 / body .309 / presence .052 / air .011` and a
-/// closed hat is `.011 / .076 / .487 / .424`, so a hat only 6 dB down drags the
-/// share to **0.42** — under the bar. The kick then read `Broadband`, and
+/// medians say a kick is `low .626 / body .212 / presence .065 / air .013` and a
+/// closed hat is `.011 / .050 / .426 / .509` (E-GMD, below), so a hat only 6 dB
+/// down drags the share under the bar. The kick then read `Broadband`, and
 /// [`snare_lane`] filed it as a snare variant. That is why
 /// `research/style/drum-profiles.json` had `Kick` in **34–49%** of percussive
 /// loops when nearly every drum loop has one, and `OffSnare` at 44–79%.
 ///
 /// ▶ **Asked below 400 Hz instead, the question survives company**, because a
-/// hat puts almost nothing there: `low / (low + body)` measures **0.671** for a
-/// kick and at most **0.405** for anything else in the kit — the widest gap the
-/// four bands offer. The same kick under an equally loud hat still measures
-/// 0.625.
+/// hat puts almost nothing there: `low / (low + body)` measures **0.739** for a
+/// kick and at most **0.408** for anything else in the kit (a tom's median; a
+/// low floor tom reaches 0.67, the honest limit) — the widest gap the four
+/// bands offer.
+///
+/// ⛔⛔ **MEASURED ON E-GMD** (2026-12-05; the legal register's *tuning
+/// constants* flag). Every drum figure in this file was first measured, in
+/// September 2026, on one-shots from purchased sample packs, which the owner's
+/// rules forbid in any statistic. They were measured again on **E-GMD** (Google
+/// Magenta's Expanded Groove MIDI Dataset, CC BY 4.0, credited): human
+/// performances on ten acoustic kits and the `808 Simple` and `909 Simple`
+/// kits, each hit cut by its MIDI where nothing else sounds half a second
+/// before it or 0.35 s after (`tests/reference_drums.rs`; 341 closed hats, 72
+/// snares, 16 toms, 9 kicks from 562 performances). Every threshold here
+/// still sits between the medians it separates, so each kept its value; the
+/// figures in the comments are E-GMD's.
 const KICK_LOW_OF_BOTTOM: f32 = 0.55;
 
 /// ...and how much of the whole hit has to be down there at all.
 ///
 /// ⚠ **Because the ratio above divides two small numbers.** A hat with a little
 /// room rumble and no body can reach 0.55 on noise alone; a kick cannot be
-/// quiet in its own band. Measured, a kick is 0.631 of the hit and the loudest
-/// non-kick is an open hat at 0.017.
+/// quiet in its own band. Measured (E-GMD), a kick is 0.626 of the hit (0.60 at
+/// its tenth percentile) and a closed hat 0.011; only a tom, at 0.31, has
+/// anything like it, and a tom fails the ratio above.
 const KICK_LOW_FLOOR: f32 = 0.2;
 
 /// ...and how much must be above 2 kHz for it to be a hat or a cymbal.
@@ -82,14 +95,15 @@ const SNARE_HIGH_SHARE: f32 = 0.15;
 /// The longest a broadband hit may ring and still be a snare, in seconds.
 ///
 /// ⛔ **"A tom has body and no crack at all" is not true of real toms**, and the
-/// four bands say so: measured over 60 labelled one-shots each, a snare is
-/// `low .135 / body .465 / presence .261 / air .098` and a tom is
-/// `.151 / .445 / .234 / .133`. They are the same hit spectrally, so
+/// four bands say so: measured on E-GMD's isolated hits, a snare is
+/// `low .128 / body .621 / presence .185 / air .073` and a tom is
+/// `.312 / .483 / .160 / .025`. They are nearly the same hit spectrally, so
 /// [`SNARE_HIGH_SHARE`] alone filed **85% of toms as `Broadband`** — and from
 /// there every one landed in a snare lane.
 ///
-/// ▶ **What does separate them is that a tom rings**: median decay 0.115 s
-/// against a snare's 0.060. It is a soft boundary and it is the only one the
+/// ▶ **What does separate them is that a tom rings**: median decay 0.226 s
+/// against a snare's 0.050 (E-GMD; a snare's three-quarter mark is 0.075 and a
+/// tom's quarter mark 0.110, so 0.12 sits between them). It is a soft boundary and it is the only one the
 /// bands offer, so a gated snare reads as a tom and a damped tom as a snare.
 /// That is the honest limit; inventing a lane to cover it is what TASK-058H
 /// forbids.
@@ -115,7 +129,8 @@ const GHOST_VELOCITY: u8 = 51;
 ///
 /// ⚠ Measured against the envelope's own floor: the 2–8 kHz band is smoothed at
 /// 200 Hz, so the shortest decay it can report is about 5 ms. A closed hat lands
-/// at 20–40 ms and an open one does not reach −12 dB for 150 ms or more.
+/// at 35–50 ms (E-GMD's quartiles; the 909's at 25) and an open one does not
+/// reach −12 dB for 150 ms or more.
 const CLOSED_HAT_DECAY: f32 = 0.09;
 
 /// How many hits at an off-duple spacing make a roll.
@@ -174,10 +189,11 @@ const KIT_SHARE: f32 = 0.5;
 /// Anthem Keys stem came back as **662 drum notes** and the *Vocal* stem as 621.
 ///
 /// ▶ **What actually separates a kit from an instrument is that a kit stops.**
-/// Measured as the median time to fall 12 dB: `Stargazer.wav`, a trap loop, is
-/// **0.105 s**; the Keys, Pad, Brass and Vocal stems are all **0.500** — which is
-/// the cap, meaning none of them had decayed at all. A quarter of a second sits
-/// between them with room on both sides.
+/// Measured as the median time to fall 12 dB: E-GMD's performances read
+/// **0.125 s** on the acoustic kits, 0.145 on the 808 and 0.085 on the 909
+/// (medians over 380, 84 and 80 performances); the Keys, Pad, Brass and Vocal
+/// stems are all **0.500** — which is the cap, meaning none of them had decayed
+/// at all. A quarter of a second sits between them with room on both sides.
 ///
 /// ⚠ It is a *median*, so a loop full of open hats and a crash still reads as
 /// drums as long as most of it is short.
@@ -188,10 +204,13 @@ const KIT_MAX_MEDIAN_DECAY: f32 = 0.25;
 ///
 /// ⛔ **One hit, two drums** (Freally Flipcopy's round trip, TASK-107): a kick
 /// and a hat struck together are one onset, and the kick took it — so every
-/// hat the loop played on a kick was lost. A kick puts a twentieth of itself
-/// up there (`.052 + .011`, the labelled one-shots) and a drum machine's kick,
-/// its click included, a fifth (`.19`, rendered); struck with a hat it is two
-/// fifths (`.36–.42`).
+/// hat the loop played on a kick was lost. A kick puts a twelfth of itself up
+/// there (`.079`, E-GMD's isolated kicks) and a drum machine's kick, its click
+/// included, a fifth (`.19`, rendered); struck with a closed hat it is `.19` at
+/// E-GMD's median and `.36` at its ninetieth percentile. ⚠ So this catches the
+/// hats struck as loud as the kick, and a player's softer hat on the kick stays
+/// under it: the threshold cannot go lower without filing a drum machine's own
+/// kick as two drums.
 const KICK_WITH_HAT: f32 = 0.3;
 
 /// How much more of a backbeat "hat" must sit below 400 Hz than the loop's own
@@ -890,11 +909,12 @@ mod tests {
         );
     }
 
-    /// The band mix of a real drum, as the labelled one-shots measure it.
+    /// The band mix of a real drum, as E-GMD's isolated hits measure it
+    /// (`tests/reference_drums.rs`).
     ///
     /// ⚠ **The old fixtures were too clean to catch anything.** `kick()` above
     /// is `low 1.0 / presence 0.02` — a low share of 0.85, which nothing in a
-    /// real kit reaches. These are the medians of 60 labelled one-shots each.
+    /// real kit reaches. These are E-GMD's medians.
     fn measured(sixteenth: f32, bands: [f32; 4], decay: f32, gain: f32) -> Onset {
         hit(
             sixteenth,
@@ -906,9 +926,10 @@ mod tests {
         )
     }
 
-    const REAL_KICK: [f32; 4] = [0.631, 0.309, 0.052, 0.011];
-    const REAL_HAT: [f32; 4] = [0.011, 0.076, 0.487, 0.424];
-    const REAL_SNARE: [f32; 4] = [0.135, 0.465, 0.261, 0.098];
+    const REAL_KICK: [f32; 4] = [0.626, 0.212, 0.065, 0.013];
+    const REAL_HAT: [f32; 4] = [0.011, 0.050, 0.426, 0.509];
+    const REAL_SNARE: [f32; 4] = [0.128, 0.621, 0.185, 0.073];
+    const REAL_TOM: [f32; 4] = [0.312, 0.483, 0.160, 0.025];
 
     /// Sum two hits that land on the same frame.
     fn together(a: Onset, b: Onset) -> Onset {
@@ -925,10 +946,10 @@ mod tests {
     fn a_kick_under_an_equally_loud_hat_is_still_a_kick() {
         // ⛔⛔ The defect that cost the drum profiles: `low / everything` falls
         // to 0.32 when a hat shares the frame, so the kick read `Broadband` and
-        // was filed as a snare variant. Measured below 400 Hz it is still 0.625.
+        // was filed as a snare variant. Measured below 400 Hz it is still 0.71.
         let stacked = together(
-            measured(0.0, REAL_KICK, 0.100, 1.0),
-            measured(0.0, REAL_HAT, 0.040, 1.0),
+            measured(0.0, REAL_KICK, 0.140, 1.0),
+            measured(0.0, REAL_HAT, 0.045, 1.0),
         );
         assert_eq!(
             proposal_name(&stacked),
@@ -942,7 +963,7 @@ mod tests {
         // `OffSnare` is "a second snare voice, authored per model" — nothing in
         // four bands can hear the difference between a second sample and the
         // first one struck off the beat, so it is never proposed.
-        let loud = |sixteenth: f32| measured(sixteenth, REAL_SNARE, 0.060, 1.0);
+        let loud = |sixteenth: f32| measured(sixteenth, REAL_SNARE, 0.050, 1.0);
         let found = lanes_of(&[loud(0.0), loud(2.0), loud(6.0), loud(10.0), loud(14.0)]);
         // ⛔⛔ **ASSERT THE SEQUENCE, NOT THE ABSENCE.** `snare_lane` can only
         // return `Snare` or `GhostSnare`, so "no `OffSnare`" held even when the
@@ -968,8 +989,8 @@ mod tests {
         // velocity spreads 30 dB over its range, so 0.3 of the loudest hit is
         // -10.5 dB and writes as 92 of 127. A ghost has to be about 7% of the
         // loudest to be written like one.
-        let loud = measured(0.0, REAL_SNARE, 0.060, 1.0);
-        let on_an_e = |gain: f32| measured(5.0, REAL_SNARE, 0.060, gain);
+        let loud = measured(0.0, REAL_SNARE, 0.050, 1.0);
+        let on_an_e = |gain: f32| measured(5.0, REAL_SNARE, 0.050, gain);
 
         let quiet = lanes_of(&[loud, on_an_e(0.05)]);
         assert!(
@@ -988,8 +1009,8 @@ mod tests {
     fn a_broadband_hit_that_rings_is_a_tom_rather_than_a_snare() {
         // A snare and a tom are the same hit spectrally -- .135/.465/.261/.098
         // against .151/.445/.234/.133 -- and only the decay separates them.
-        let snare = measured(0.0, REAL_SNARE, 0.060, 1.0);
-        let tom = measured(0.0, [0.151, 0.445, 0.234, 0.133], 0.150, 1.0);
+        let snare = measured(0.0, REAL_SNARE, 0.050, 1.0);
+        let tom = measured(0.0, REAL_TOM, 0.226, 1.0);
         assert_eq!(proposal_name(&snare), "Broadband");
         assert_eq!(proposal_name(&tom), "Pitched");
     }
@@ -1255,7 +1276,7 @@ mod tests {
         // a kick on its own, the real one and the rendered one, is a kick alone
         let alone = classify(
             &[
-                measured(0.0, REAL_KICK, 0.100, 1.0),
+                measured(0.0, REAL_KICK, 0.140, 1.0),
                 rendered_kick(8.0),
                 rendered_hat(2.0),
                 rendered_hat(6.0),

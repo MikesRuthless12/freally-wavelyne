@@ -893,21 +893,34 @@ fn spec(kind: PianoKind) -> Spec {
 /// amplitude, T60 in seconds).
 type Knock = (f32, f32, f32);
 
-/// The figures the acoustic voice is built from. Every one was read off a
-/// recorded concert grand (p / mf / f / ff, C#1 to B7) and a recorded upright
-/// through the same descriptors run on our own output, then checked against
-/// the published physics it stands for. Only the **measurements** crossed into
-/// this file; no recording did.
+/// The figures the acoustic voice is built from.
+///
+/// ⛔⛔ **MEASURED ON VCSL, CC0** (2026-12-05; the legal register's *tuning
+/// constants* flag). These were first fitted in October 2026 to a recorded
+/// grand and upright from another DAW's bundled library, which the owner's
+/// rules forbid in any statistic. They were measured again on the Versilian
+/// Community Sample Library's two grands and two uprights (398 notes),
+/// through the same descriptors run on our own output
+/// (`tests/reference_piano.rs`, `zz_vcsl_piano_figures`), then checked
+/// against the published physics each stands for. Each figure was either
+/// confirmed by VCSL or re-set to it, and the comments below give VCSL's
+/// number beside ours. Only the **measurements** crossed into this file; no
+/// recording did, and none is in the repository. Where a comment further on
+/// still says "the recorded grand", it is the history of the first tuning:
+/// the constant it set is VCSL's now.
 struct AcousticSpec {
     /// Inharmonicity, `B = b_c4 · (f0/C4)^b_exp + b_bass · (65.4/f0)²`.
     ///
-    /// ⛔ **The classic voice put B at C4 at 1.0e-4; the recorded grand measures
-    /// 3.3e-4**, and 9e-4 at C5, 2.9e-3 at C6 — the classic figures were a third
-    /// of that all the way up. The treble law (B doubling about every 7.7
-    /// semitones) is Young's; the second term is the wound bass strings, whose B
-    /// rises again below C2 instead of falling (measured 9e-5 at A1 against the
-    /// classic 2e-5). Too little stretch keeps the partials phase-locked, and a
-    /// phase-locked harmonic stack is a pulse wave: that is the buzz.
+    /// ⛔ **The classic voice put B at C4 at 1.0e-4; VCSL's grands measure
+    /// 3.3e-4** (3.56e-4 and 2.97e-4), 1.1e-3 at C5 and 2.8e-3 at C6 — the
+    /// classic figures were a third of that all the way up. Ours: 3.3e-4,
+    /// 9.5e-4, 3.3e-3, inside the two grands' spread. The treble law (B
+    /// doubling about every 7.7 semitones) is the published one; the second
+    /// term is the wound bass strings, whose B rises again below C2 instead of
+    /// falling: VCSL's grands read **1.25e-4 at A1 and 1.5e-4 at C2**, which
+    /// `b_bass` 1.0e-4 meets (the law gives 1.7e-4 and 1.4e-4; it was 2.5e-5,
+    /// half VCSL's bass). Too little stretch keeps the partials phase-locked,
+    /// and a phase-locked harmonic stack is a pulse wave: that is the buzz.
     b_c4: f32,
     b_exp: f32,
     b_bass: f32,
@@ -936,7 +949,11 @@ struct AcousticSpec {
     /// at the 8th partial is visible in every recorded note).
     strike: f32,
     /// Prompt-sound T60 at C4 (seconds) and its register exponents below and
-    /// above. Measured: ~10–12 s at A1, 4–4.5 s at C4, 2 s at C5, 1 s at C6.
+    /// above. ▶ **VCSL confirms them** through the level under the note's
+    /// loudest moment at 1, 2 and 4 s, a hard blow: its grand with the pedal
+    /// down reads −13 / −20 / −29 dB at C4 and −7 / −10 / −16 at A1, ours
+    /// −12 / −20 / −30 and −5 / −9 / −18; at C6 −23 / −41 against ours
+    /// −25 / −36.
     ///
     /// ⛔ **The grand's is 4.0, from Mike's reference** (2026-10-12): a recorded
     /// grand's middle C that he gave as *"how a piano should sound completely
@@ -988,19 +1005,31 @@ struct AcousticSpec {
     /// Half-spread of the unison detune, cents.
     detune_cents: f32,
     /// Radiation high-pass (Hz): a soundboard radiates poorly below its first
-    /// modes, which is why a piano's lowest fundamentals are weak (measured:
-    /// A1's fundamental 18 dB under its second partial on the grand, G1's
-    /// 27–31 dB under, and the upright's C2 36 dB under).
+    /// modes, which is why a piano's lowest fundamentals are weak. VCSL, the
+    /// fundamental under its second partial in the first 120 ms: the grands
+    /// G1 −34, A1 −29, C2 −25 dB; the uprights A1 −27, C2 −25. The grand's
+    /// corner was 75 Hz, which left ours at −16 / −13 / −8: **140 Hz**, as the
+    /// upright's, reads −26 / −26 / −24.
     radiation: f32,
-    /// The knock: soundboard and case modes rung by the blow. ⛔ The recorded
-    /// grand carries 10–20 dB-down broadband energy between 100 Hz and 1.4 kHz in
-    /// its first 30 ms at every dynamic; the classic voice carried 30–35 dB less.
+    /// The knock: soundboard and case modes rung by the blow. ⛔ A real grand
+    /// carries broadband energy between its partials from 100 Hz to 1.4 kHz in
+    /// its first 30 ms at every dynamic; the classic voice carried 30–35 dB
+    /// less. VCSL, the median level between the partials there, under the
+    /// strongest partial: the grands **−33 dB at C4 and −27 at C6**, the
+    /// uprights −32 and −22 (−12 to −29 between the two). Ours, at
+    /// `knock_level` 2.0 (was 2.5): −32 and −26; the upright at 5.0 (was 4.0):
+    /// −31 and −26. ⚠ The tables' spectral shape (where the modes sit) is the
+    /// soundboard physics it was drawn from and was not re-measured; its level
+    /// is VCSL's.
     knock: &'static [Knock],
     knock_level: f32,
     /// How the knock moves against the tone up the keyboard, as an exponent of
-    /// `f0/C4`. ⚠ **Opposite signs, both measured**: the grand's knock gains on
-    /// the tone toward the treble (10–17 dB down at C6 against 17–22 at C4),
-    /// while the upright's case thump falls away (−7 dB at C4, −32 at C6).
+    /// `f0/C4`. ▶ **VCSL: both gain on the tone toward the treble**, the grands
+    /// by 6 dB from C4 to C6 and the uprights by 3 to 19. The first tuning had
+    /// the upright's falling away (−0.5); it is 0.0 now (flat: VCSL's two
+    /// uprights disagree, +3 and +19 dB, and more lifts a forte-fortissimo
+    /// treble note into the clipper), and the grand's 0.35
+    /// (was 0.15).
     knock_reg: f32,
     /// Hammer-on-wire noise above `hf_freq`, which rises steeply with the blow.
     hf_noise: f32,
@@ -1010,8 +1039,8 @@ struct AcousticSpec {
     out_gain: f32,
 }
 
-/// A large soundboard: dense modes, the knock centred on 500–1400 Hz, where the
-/// recorded grand puts it (10–22 dB under the tone in its first 30 ms).
+/// A large soundboard: dense modes, the knock centred on 500–1400 Hz. Its level
+/// is VCSL's (see `AcousticSpec::knock`).
 static GRAND_KNOCK: [Knock; 18] = [
     (58.0, 0.03, 0.45),
     (79.0, 0.045, 0.40),
@@ -1033,8 +1062,8 @@ static GRAND_KNOCK: [Knock; 18] = [
     (3610.0, 0.11, 0.010),
 ];
 
-/// A small board in a closed case: the knock sits lower and boxier — the
-/// recorded upright carries its thump at 88–355 Hz, 7–12 dB under the tone.
+/// A small board in a closed case: the knock sits lower and boxier. Its level
+/// is VCSL's (see `AcousticSpec::knock`).
 static UPRIGHT_KNOCK: [Knock; 16] = [
     (72.0, 0.30, 0.30),
     (97.0, 0.60, 0.26),
@@ -1146,7 +1175,7 @@ fn acoustic_spec(kind: PianoKind) -> Option<AcousticSpec> {
     let grand = AcousticSpec {
         b_c4: 3.3e-4,
         b_exp: 1.55,
-        b_bass: 2.5e-5,
+        b_bass: 1.0e-4,
         fc: 700.0,
         s_soft: 4.6,
         s_vel: 3.6,
@@ -1161,10 +1190,10 @@ fn acoustic_spec(kind: PianoKind) -> Option<AcousticSpec> {
         t60_fref: 600.0,
         after_fc: 1000.0,
         detune_cents: 0.5,
-        radiation: 75.0,
+        radiation: 140.0,
         knock: &GRAND_KNOCK,
-        knock_level: 2.5,
-        knock_reg: 0.15,
+        knock_level: 2.0,
+        knock_reg: 0.35,
         hf_noise: 0.5,
         hf_freq: 3000.0,
         damper_t60: 0.13,
@@ -1174,12 +1203,15 @@ fn acoustic_spec(kind: PianoKind) -> Option<AcousticSpec> {
     match kind {
         PianoKind::GrandPiano => Some(grand),
         // Shorter, stiffer strings on a small board in a box: more stretch in
-        // the bass (measured 1.8e-4 at C2), a softer, darker hammer, a quicker
-        // decay and almost no radiated fundamental below C3.
+        // the bass, a softer, darker hammer, a quicker decay and almost no
+        // radiated fundamental below C3. VCSL's uprights: B 3.3e-4 at C4,
+        // 9.2e-4 at C5, 2.55e-3 at C6 (ours 3.29e-4, 9.14e-4, 2.56e-3 with
+        // `b_c4` 3.3e-4 and `b_exp` 1.5; they were 3.0e-4 and 1.6), and
+        // 1.3e-4 at C2 on the one whose bass resolved (`b_bass` 9.0e-5).
         PianoKind::UprightPiano => Some(AcousticSpec {
-            b_c4: 3.0e-4,
-            b_exp: 1.6,
-            b_bass: 1.2e-4,
+            b_c4: 3.3e-4,
+            b_exp: 1.5,
+            b_bass: 9.0e-5,
             fc: 450.0,
             s_soft: 4.9,
             strike: 0.13,
@@ -1191,12 +1223,15 @@ fn acoustic_spec(kind: PianoKind) -> Option<AcousticSpec> {
             detune_cents: 0.8,
             radiation: 140.0,
             knock: &UPRIGHT_KNOCK,
-            knock_level: 4.0,
-            knock_reg: -0.5,
+            knock_level: 5.0,
+            knock_reg: 0.0,
             hf_noise: 0.35,
             hf_freq: 2500.0,
             damper_t60: 0.11,
             body: &UPRIGHT_ACOUSTIC_BODY,
+            // ⚠ Its own, not the grand's 0.38: with the knock gaining toward the
+            // treble as VCSL's uprights do, a forte-fortissimo A5 reached 0.95.
+            out_gain: 0.33,
             ..grand
         }),
         // A neglected upright: unisons drifted ~14 cents apart, hardened
@@ -3083,7 +3118,7 @@ mod tests {
         }
     }
 
-    /// The recorded grand's partial 12 at C4 sits ~40 cents sharp of 12 f0
+    /// VCSL's grands put partial 12 at C4 ~40 cents sharp of 12 f0
     /// (B ≈ 3.3e-4); the classic voice's sat ~13 cents sharp.
     #[test]
     fn acoustic_inharmonicity_is_the_measured_figure() {
@@ -3109,15 +3144,15 @@ mod tests {
         let cents = 1200.0 * (best as f32 * SR / N as f32 / (12.0 * f0)).log2();
         assert!(
             (28.0..55.0).contains(&cents),
-            "partial 12 is {cents:.1} cents from 12 f0; the measured grand is ~40"
+            "partial 12 is {cents:.1} cents from 12 f0; VCSL's grands are ~40"
         );
     }
 
     /// ⛔ **A struck note is not a pulse train.** In phase, a run of level
     /// partials sums to one narrow spike per period. On this index (a pure sine
     /// reads 0.48) the classic voice reads 0.80–0.87 at C2 and 0.65–0.70 at C4,
-    /// every strike; the recorded grand reads 0.54–0.63 and 0.47–0.52, the
-    /// recorded upright 0.65 and 0.42. ⚠ Averaged over eight strikes, because
+    /// every strike; VCSL's grands read 0.49–0.60 and 0.48–0.59, its uprights
+    /// 0.64–0.75 and 0.45–0.59. ⚠ Averaged over eight strikes, because
     /// the phases carry a little jitter per strike.
     #[test]
     fn an_acoustic_note_is_not_a_pulse_train() {

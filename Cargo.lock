@@ -1431,6 +1431,7 @@ version = "0.20.0"
 dependencies = [
  "engine",
  "freally-encode",
+ "midly",
  "serde",
  "symphonia",
 ]

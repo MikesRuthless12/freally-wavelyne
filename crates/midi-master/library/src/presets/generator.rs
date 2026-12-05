@@ -948,22 +948,25 @@ fn modelled_defaults(p: &mut Patch, inst: Instrument, voice: PianoVoice) {
     if matches!(p.engine, EngineKind::Piano) {
         // ⛔⛔ **READ OFF RECORDED PIANOS, ONE NUMBER AT A TIME.** Energy above
         // 2 kHz, from the strike to 300 ms later, measured through the same
-        // descriptor on a real instrument and on ours:
+        // descriptor on real instruments and on ours. The classic voice, when
+        // these figures were set:
         //
         // | | fall |
         // |---|---|
-        // | recorded grand, hard | +5.6 dB |
-        // | recorded grand, soft | +3.2 dB |
-        // | recorded upright | +0.5 dB |
-        // | recorded electric piano | −0.5 dB |
         // | **our grand** | **+10.8 dB** |
         // | **our upright** | **+16.9 dB** |
         // | **our Wurlitzer** | **+12.5 dB** |
-        // | *a recorded plucked string* | *+13.5 dB* |
         // | *our own guitar* | *+14.9 dB* |
         //
-        // ▶ Every hammered piano we ship was shedding its top end at the rate of
-        // a **plucked** string, our upright by more than our own guitar does.
+        // ⛔ **The references, measured again on VCSL (CC0, 2026-12-05;** the
+        // legal register's *tuning constants* flag; they were first another
+        // DAW's bundled recordings, which the owner's rules forbid in any
+        // statistic): its two grands fall **+7.0 dB** soft and +7.1 hard, its
+        // two uprights +3.3 and +3.6 (`synth`'s `tests/reference_piano.rs`).
+        // A plucked string falls about 13 dB there.
+        //
+        // ▶ Every hammered piano we shipped was shedding its top end at the rate
+        // of a **plucked** string, our upright by more than our own guitar did.
         // That is the whole of *"they start off with a guitar type of sound
         // instead of the sound you get when you press a key"* — a long, heavy,
         // soundboard-coupled string holds its upper partials, and a plucked one
@@ -974,12 +977,21 @@ fn modelled_defaults(p: &mut Patch, inst: Instrument, voice: PianoVoice) {
         // 1.0 is the point rather than an omission.
         //
         // ⛔⛔ **CLOSE TO THE REFERENCE, DELIBERATELY NOT ON IT.** Mike,
-        // 2026-09-01: *"push them closer to Ableton like 5.6, 0.87 so that they
-        // are similar but not exactly the same"*, and *"i don't want every sound
-        // to sound exactly like a commercial library because i don't want to
-        // steal their sounds just mimic."* Each figure below was swept and then
-        // set a few per cent off the recorded one — near enough to read as the
-        // same instrument, far enough to be ours.
+        // 2026-09-01: *"similar but not exactly the same"*, and *"i don't want
+        // every sound to sound exactly like a commercial library because i
+        // don't want to steal their sounds just mimic."*
+        //
+        // ▶ **What is still live below, and what it stands on now.** The three
+        // hammered kinds' figures are overridden by the acoustic voice (the note
+        // after this match). The Rhodes, Wurlitzer, celeste and toy piano keep
+        // theirs, and no clean recording of them exists in the references, so
+        // they are held by the physics instead: a tine's or a reed's overtones
+        // are made by the pickup from the fundamental's motion, and a struck
+        // bar's die with it, so over the first 300 ms the top end should fall
+        // about as far as the whole note does. Ours (`synth`'s
+        // `tests/reference_piano.rs`, `zz_vcsl_mallet_figures`): the top end
+        // falls 2.5 dB more than the whole note on the Rhodes, 0.3 on the
+        // Wurlitzer, 0.2 on the celeste and 0.8 on the toy piano.
         let (damp, decay) = match p.model.piano.kind {
             // Ableton +5.6 dB, ours +5.2.
             //
@@ -1015,8 +1027,9 @@ fn modelled_defaults(p: &mut Patch, inst: Instrument, voice: PianoVoice) {
         // set this to 0.35 to sharpen the unison knee toward Weinreich's measured
         // ratio between the in-phase and out-of-phase decays. Measured, that put
         // the first 25 ms at **1.42x** the level a tenth of a second later, where
-        // every recorded piano in the reference sits between **0.80 and 1.15** —
-        // the knee was real, and it was in the wrong place by half again.
+        // VCSL's four pianos sit between **0.78 and 1.22** (each one's median
+        // over every note; `zz_vcsl_piano_figures`) — the knee was real, and it
+        // was in the wrong place by half again.
         p.model.piano.prompt_decay = 1.1;
         p.model.piano.hammer_noise = 1.0;
 

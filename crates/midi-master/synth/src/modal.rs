@@ -623,25 +623,38 @@ impl ModalParams {
         // `decay: 1.0, brightness: 0.5` and differed solely by its partial
         // table — the same defect the reference bench found in `bowed` and
         // `wind`, where all eight strings and all sixteen winds shared one
-        // player. Measured against the reference: Marimba's knee read **2.02**
-        // against **0.75** and it stopped at 250 ms against 510; Glockenspiel's
-        // centroid read **1,906** against **5,612**.
+        // player.
         //
         // ▶ A yarn mallet on rosewood is dark and it RINGS; a steel bar struck
-        // with plastic is the opposite of both. Only the kinds the reference
+        // with plastic is the opposite of both. Only the kinds a reference
         // actually measures are moved — the rest keep the values they had,
         // because a number with no measurement behind it is a guess.
+        //
+        // ⛔⛔ **MEASURED ON VCSL, CC0** (2026-12-05; the legal register's
+        // *tuning constants* flag). These two were first set in September 2026
+        // against another DAW's bundled recordings, which the owner's rules
+        // forbid in any statistic; they were measured again on the Versilian
+        // Community Sample Library's marimba and glockenspiel with the same
+        // descriptors (`tests/reference_piano.rs`, `zz_vcsl_marimba_and_glockenspiel`,
+        // ours swept at the same pitches):
+        // - **Marimba** (15 notes, G3 to C5): t20 **1,170 ms**, centroid at
+        //   15 ms **680 Hz**, knee 0.53. Ours reaches t20 1,240 at decay 4.0 and
+        //   930 at 3.0, so **3.6**; brightness barely moves the centroid, and
+        //   0.6 is the nearest it gets. ⚠ The knee (the strike quieter than
+        //   the bloom 100 ms later, the resonator filling) is beyond these
+        //   three figures: ours bottoms out at 1.15.
+        // - **Glockenspiel** (18 notes, G5 to C8): centroid **5,266 Hz**, t20
+        //   **740 ms**, knee 1.87. Ours peaks at 3,482 Hz with brightness 1.0
+        //   and a stretch of **0.25** (0.45 read 3,095), knee 1.75; decay
+        //   **2.0** doubles its t20 of 380 ms toward 740.
         // ⚠ `decay` and `brightness` are multipliers over the partial table,
-        // so their authority is bounded by it: Marimba at 2.1 moved t20 only
-        // 250 ms to 280, and Glockenspiel at 0.95 moved the centroid 1,856 to
-        // 2,057. The values below are what the measurement asked for, not what
-        // looked reasonable — and the glockenspiel additionally needs its
+        // so their authority is bounded by it; the glockenspiel also needs its
         // partials STRETCHED, because a struck steel bar is inharmonic and no
         // amount of mallet hardness puts energy in partials the table does not
         // have.
         let (decay, brightness, inharmonicity) = match kind {
-            ModalKind::Marimba => (2.2, 0.30, 0.0),
-            ModalKind::Glockenspiel => (1.0, 1.0, 0.45),
+            ModalKind::Marimba => (3.6, 0.6, 0.0),
+            ModalKind::Glockenspiel => (2.0, 1.0, 0.25),
             _ => (1.0, 0.5, 0.0),
         };
         ModalParams {

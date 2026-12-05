@@ -47,3 +47,8 @@ symphonia = { version = "0.6.1", default-features = false, features = [
     "ogg",
     "vorbis",
 ] }
+
+[dev-dependencies]
+# The E-GMD reference harness (`tests/reference_drums.rs`) reads each
+# performance's MIDI to cut its isolated hits. Already in the lockfile (engine).
+midly = "0.5"

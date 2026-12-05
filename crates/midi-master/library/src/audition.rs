@@ -201,10 +201,12 @@ pub const AUDITION_TAIL_SECS: f32 = 2.5;
 /// The tail of a piano that rings a released note out
 /// (`synth::piano::PianoParams::repedal`).
 ///
-/// ⛔ Mike, 2026-10-12, of a recorded grand that rings for 7.7 s: *"it should
-/// play the entire waveform"*. At [`AUDITION_TAIL_SECS`] the preview — and the
-/// one-shot dragged out of it — stopped at four seconds with the note still
-/// 24 dB up. `slot::trim_tail` ends it where it falls under the floor.
+/// ⛔ Mike, 2026-10-12, of a recorded grand ringing for seconds: *"it should
+/// play the entire waveform"*. VCSL's grands (CC0; `synth`'s
+/// `tests/reference_piano.rs`) ring **13 s** at middle C before they are 60 dB
+/// down, and are 29 dB down at 4 s. At [`AUDITION_TAIL_SECS`] the preview — and
+/// the one-shot dragged out of it — stopped at four seconds with the note
+/// still 24 dB up. `slot::trim_tail` ends it where it falls under the floor.
 pub const RING_OUT_TAIL_SECS: f32 = 6.5;
 
 /// One instrument, at the note it sounds most like itself on, as mono samples.
@@ -415,11 +417,30 @@ mod tests {
             "the organ auditioned for {} s",
             secs(&organ)
         );
+        // ⚠ **Sustained against decayed, not longer against shorter.** This
+        // asked that the organ's audition outlast the marimba's; since the
+        // marimba was measured again on VCSL (2026-12-05, `synth::modal`'s
+        // `for_kind`) it rings as a real one does, 20 dB down only after
+        // 1.2 s, and its ring-out passes an organ released at the gate. What
+        // the owner's complaint was about is the shape: at one second the
+        // organ is still playing at its opening level and the bar is not.
+        let level = |v: &Vec<f32>, from: f32, to: f32| {
+            let (a, b) = ((from * 48_000.0) as usize, (to * 48_000.0) as usize);
+            let w = &v[a.min(v.len())..b.min(v.len())];
+            (w.iter().map(|x| x * x).sum::<f32>() / w.len().max(1) as f32).sqrt()
+        };
+        let held =
+            |v: &Vec<f32>| 20.0 * (level(v, 0.9, 1.1) / level(v, 0.0, 0.1).max(1e-9)).log10();
         assert!(
-            secs(&organ) > secs(&marimba),
-            "the organ ({} s) did not outlast the marimba ({} s)",
-            secs(&organ),
-            secs(&marimba)
+            held(&organ) > -6.0,
+            "the organ fell {:.1} dB by one second",
+            held(&organ)
+        );
+        assert!(
+            held(&marimba) < held(&organ) - 12.0,
+            "the marimba ({:.1} dB at one second) sustained like the organ ({:.1} dB)",
+            held(&marimba),
+            held(&organ)
         );
     }
 

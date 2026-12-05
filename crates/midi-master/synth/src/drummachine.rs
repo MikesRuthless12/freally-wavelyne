@@ -976,13 +976,23 @@ impl DrumMachineVoice {
                 self.gain = 0.55;
             }
             // No noise generator anywhere in the 808 metal section: six squares.
-            // ⛔⛔ **THE HATS ALL STOPPED THREE TO FIVE TIMES TOO SOON**, and
-            // it took Mike's own corpus to see it. Measured against 931
-            // labelled drum-machine one-shots from his sample packs — the
-            // right reference, because Ableton's 52 rows are all ACOUSTIC and
-            // an 808 hat is not an acoustic hat — every closed hat read a t20
-            // of 20-30 ms against a reference 60-110, and every open hat 80-160
-            // against 210-430.
+            // ⛔⛔ **THE HATS ALL STOPPED THREE TO FIVE TIMES TOO SOON.** Every
+            // closed hat read a t20 of 20-30 ms and every open hat 80-160. A
+            // drum machine's hat has to be measured against drum machines' hats,
+            // not acoustic ones.
+            //
+            // ⛔⛔ **MEASURED ON E-GMD** (2026-12-05; the legal register's
+            // *tuning constants* flag: these were first matched to one-shots
+            // from purchased sample packs, which the owner's rules forbid in any
+            // statistic). E-GMD (CC BY 4.0, credited) renders human performances
+            // on an `808 Simple` and a `909 Simple` kit; cut by their MIDI
+            // (`freally-extract`'s `tests/reference_drums.rs`), their closed
+            // hats fall 20 dB in **60-70 ms** (52 hats) and their open hats in
+            // **330 ms to past 600** (read above 6 kHz, six hats: players
+            // almost never leave an open hat alone). Every machine's hats here
+            // are set into that range (`tests/reference_drum_machine.rs`: closed
+            // 60-70, open 320-360); E-GMD has no 707 or 606 kit, so theirs take
+            // the same class's range.
             //
             // ⚠ **And that is what the `bright = 0` reading was.** The bench
             // reports a centroid at 400 ms; a hat that has stopped by 30 ms has
@@ -999,7 +1009,7 @@ impl DrumMachineVoice {
                     6.0,
                     19000.0,
                     0.0,
-                    0.135 * d,
+                    0.175 * d,
                     0.0,
                     0.0,
                 );
@@ -1017,7 +1027,7 @@ impl DrumMachineVoice {
                     19000.0,
                     0.0,
                     0.09,
-                    1.15 * d,
+                    1.6 * d,
                     0.75,
                 );
                 self.gain = 0.53;
@@ -1135,7 +1145,7 @@ impl DrumMachineVoice {
                     19000.0,
                     0.30 * ns,
                     0.12,
-                    0.70 * d,
+                    1.55 * d,
                     0.75,
                 );
                 self.gain = 0.80;
@@ -1216,7 +1226,7 @@ impl DrumMachineVoice {
                     5.0,
                     19000.0,
                     0.45 * ns,
-                    0.220 * d,
+                    0.19 * d,
                     0.0,
                     0.0,
                 );
@@ -1234,7 +1244,7 @@ impl DrumMachineVoice {
                     19000.0,
                     0.45 * ns,
                     0.10,
-                    0.90 * d,
+                    1.25 * d,
                     0.7,
                 );
                 self.gain = 0.74;
@@ -1293,7 +1303,7 @@ impl DrumMachineVoice {
                     7.0,
                     19000.0,
                     0.0,
-                    0.160 * d,
+                    0.21 * d,
                     0.0,
                     0.0,
                 );

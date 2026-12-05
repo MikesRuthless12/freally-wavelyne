@@ -103,6 +103,20 @@
 //!   a retriggered sample-and-hold starting fresh, a reset forgetting
 //!   everything). `a_midi_master_song_drag_sounds_the_same_here` holds the
 //!   two apps' renders equal to the bit at that tag.
+//! - **2026-12-05, the tuning constants measured again** (the legal register's
+//!   flag; the owner's night queue: *"`the_factory_sounds_the_same.rs` will move
+//!   with new constants: expected; re-record it"*). The constants first measured
+//!   on another DAW's bundled recordings and on purchased pack one-shots were
+//!   measured again on VCSL (CC0) and E-GMD (CC BY 4.0) and set to them: the
+//!   acoustic grand's bass stretch, radiation and knock, the upright's
+//!   stretch, knock and level, the marimba's and glockenspiel's mallets, and
+//!   the drum machines' hat lengths. 36 renders moved, exactly those 12
+//!   subjects (`acousticpiano`, `grandpiano`, `uprightpiano`, `glockenspiel`,
+//!   `marimba`, `hat808`, `openhat808`, `openhat909`, `closedhat707`,
+//!   `openhat707`, `closedhat606`, and the Section Player's `muster.modal`);
+//!   the hats' RMS by −7 % to +33 % (their tails longer), peaks within 1 % but
+//!   the 606 closed hat's (+5 %). Every other render is the same to the bit.
+//!   Blessed with the owner away, on his queue's word.
 
 use std::fmt::Write as _;
 
