@@ -8,9 +8,63 @@ Gathered from the history by Freally Bugs' `fixes/harvest.py` (the owner, 2026-1
 cause and everything as a part of my changelogs"*). It is run again after each fix;
 a fix's commit says what broke, why, and how it was fixed.
 
-117 fixes, the newest on 2026-12-04.
+121 fixes, the newest on 2026-12-04.
 
 ## 2026-12
+
+### Two source tests read their file without expect (clippy red: expect_used)
+
+`e6bcfb70`, 2026-12-04
+
+expect() on an Option value (and the grain-layer test the same way).
+
+Cause: the B-9 and B-16 tests (4d9b0051, 840c5da9) used .expect(), which the workspace's clippy
+lints deny in tests; every_web_view_is_quiet reads its files with unwrap_or_else and a panic! that
+names the file.
+
+Fix: the same shape. clippy -D warnings green by itself (41 s).
+
+### Five heavy checks get 30 s of their own: the two axe sweeps and the Grade sentences per language (recovery; they timed out beside a CI run)
+
+`3891d6d9`, 2026-12-04
+
+axe sweeps in both themes timed out at 5 s (and a timed-out axe left 'Axe is already running' for
+the next), and the Grade panel's sentences in pl.
+
+Cause: each sweeps a whole face, or every key of a language from its file, which on a machine busy
+with a CI run beside it takes longer than vitest's default. b5eecd4a (2026-11-23) gave the M13
+faces' second axe check its own limit; the change was lost in the 2026-11-26 recovery.
+
+Fix: 30 s each, the reason beside it; nothing they check changes. 167 of 167 pass.
+
+### Shared crates at shared-v35, the tag whose MIDI Master plugin names its own library; the starts re-baked, the register and the credits with it (the last full run's cargo test and licences gates red)
+
+`69bd67ac`, 2026-12-04
+
+another library than this build's": shared-v31 against shared-v34; FMM Chords played its
+instrument's signature sound, not its preset), and the licences gate found the credits and the
+third-party notices out of date.
+
+Cause: at shared-v34 MIDI Master's plugin still writes `shared-v33` in a part carrier (its
+SHARED_TAG lags one tag, as at v28), so a song it drags names a library this build calls another's
+and every part falls back to its signature sound; and the dependency moves of the evening
+(npm's cross-spawn and ws, the shared tag) were never written into the credits.
+
+Fix: every shared crate, the baker's pins and TAG, and smf_import's LIBRARY_TAG at shared-v35
+(618447ce), whose plugin names shared-v35; the drag test's copy read again there (dated note); the
+starts baked again (271 files, --check reproducible); `npm run check:licences`; the legal
+register's five mentions. v34 to v35 is 40 lines in freally-window-picture only, and what the
+shared crates compile in is the same three files. Proof: the drag tests 2 of 2, lesson_starts 5 of
+5, the import's tag test, shared-crates and release-linux tests pass, licences clean.
+
+### Journal: the test-only sync count's comment is a plain comment (clippy red: unused doc comment on a macro call)
+
+`4218e9ed`, 2026-12-04
+
+Cause: cf704133 (B-13) put a /// doc comment on the #[cfg(test)] thread_local! that counts syncs,
+and a doc comment on a macro call documents nothing (rustc's unused_doc_comments).
+
+Fix: a plain // comment. clippy on the crate clean.
 
 ### Renditions: a second asker waits for the rendition being made and takes it, never deleting it (Gemini's review, B-24)
 
