@@ -90,7 +90,7 @@ function build(files, overrides = {}) {
     notes: 'The first release.',
     pubDate: '2026-09-11T20:00:00.000Z',
     baseUrl: (name) =>
-      `https://github.com/FreallyProducts/freally-wavelyne/releases/download/v1.0.0/${encodeURIComponent(name)}`,
+      `https://github.com/MikesRuthless12/freally-wavelyne/releases/download/v1.0.0/${encodeURIComponent(name)}`,
     files,
     signatureOf: signaturesFrom(files),
     ...overrides,
@@ -631,5 +631,18 @@ describe('the suffix table matches the overlay', () => {
     ).toBe(true);
     expect(UPDATABLE['windows-x86_64']).toEqual(['-setup.exe', '.msi']);
     expect(UPDATABLE['linux-x86_64']).toEqual(['.AppImage']);
+  });
+});
+
+describe('⛔ the release and the app name one repository', () => {
+  it('latest.json points at the releases the installed app asks (owner, 2026-12-04: GitHub, his own)', () => {
+    // ⚠ The script's REPO writes every installer's address into latest.json; the app asks the
+    // endpoint in tauri.conf.json. Two different repositories and every update is a 404.
+    const script = readFileSync(join(ROOT, 'scripts', 'build-updater-manifest.mjs'), 'utf8');
+    const repo = /^const REPO = '([^']+)';$/m.exec(script)?.[1];
+    const config = JSON.parse(readFileSync(join(ROOT, 'src-tauri', 'tauri.conf.json'), 'utf8'));
+    const [endpoint] = config.plugins.updater.endpoints;
+    expect(repo).toBe('MikesRuthless12/freally-wavelyne');
+    expect(endpoint).toBe(`https://github.com/${repo}/releases/latest/download/latest.json`);
   });
 });

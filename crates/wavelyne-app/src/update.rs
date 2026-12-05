@@ -38,22 +38,24 @@ use ts_rs::TS;
 
 /// ⛔ **The one endpoint, and the only URL in the application shell.**
 ///
-/// ⛔⛔ **UNDECIDED — AND NOT A PUBLIC REPOSITORY, EVER.** The owner,
-/// 2026-10-09: *"i am doing LemonSqueezy, i do not want installers to be public
-/// at all"* — every download, trial and paid, comes through Polar. So no
-/// public GitHub release will ever answer this URL (the `FreallyProducts`
-/// organisation is retired, and nothing was published there). ▶ **The owner
-/// chose *notify only*** (2026-10-09): the build that turns sales on reads a
-/// small public version file on freallyproducts.com and sends the buyer to their
-/// Polar order for the new installer — so this endpoint, its test and
-/// `tauri.conf.json` are replaced then, not repointed. ⚠ Until then *Check for updates*
-/// cannot reach anything, which is honest for a build nobody can download.
+/// ⛔⛔ **THE REPOSITORY'S OWN RELEASES** (the owner, 2026-12-04: the updaters, like
+/// freallyproducts.com's download links, point to GitHub, for his AGPL-3.0 side of the dual
+/// licence). Wavelyne is free, so there is no paid store and nothing to buy: an update is the
+/// next release on `MikesRuthless12/freally-wavelyne`, the account that holds the code, signed
+/// with the key in `tauri.conf.json`. It replaces the `FreallyProducts` organisation (made
+/// 2026-09-02, not shown as his, nothing ever published there) and the old paid plans
+/// (LemonSqueezy, then Polar), retired by the free-forever rule.
+///
+/// ⚠ **The repository is private until its turn to go public.** A private repository's release
+/// files need a sign-in, so until then this URL answers 404 and *Check for updates* finds
+/// nothing, which is honest for a build nobody can download yet. Going public is what turns it
+/// on: nothing here changes then.
 ///
 /// ⚠ `releases/latest/download/latest.json` rather than a versioned path: the
 /// tag moves, the URL does not, and a per-release URL would mean an installed
 /// build could only ever learn about the release that existed when it shipped.
 pub const MANIFEST_ENDPOINT: &str =
-    "https://github.com/FreallyProducts/freally-wavelyne/releases/latest/download/latest.json";
+    "https://github.com/MikesRuthless12/freally-wavelyne/releases/latest/download/latest.json";
 
 /// The preferences key that holds the launch opt-in.
 ///
@@ -206,8 +208,10 @@ mod tests {
         // *how many*. A second endpoint, or this one moved to a host nobody
         // reviewed, is the finding this assertion exists for.
         assert!(endpoint_is_safe(MANIFEST_ENDPOINT));
+        // ⛔ The repository's own releases (owner, 2026-12-04): the AGPL side's downloads are
+        // on GitHub, under the account that holds the code.
         assert!(
-            MANIFEST_ENDPOINT.starts_with("https://github.com/FreallyProducts/freally-wavelyne/")
+            MANIFEST_ENDPOINT.starts_with("https://github.com/MikesRuthless12/freally-wavelyne/")
         );
         assert!(MANIFEST_ENDPOINT.ends_with("/latest.json"));
     }

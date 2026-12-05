@@ -48,7 +48,7 @@ import {
 import { walk } from './lib/files.mjs';
 
 /** The repository the release lives on. ⚠ One place, and the app agrees with it. */
-const REPO = 'FreallyProducts/freally-wavelyne';
+const REPO = 'MikesRuthless12/freally-wavelyne';
 
 function argument(name, fallback) {
   const index = process.argv.indexOf(`--${name}`);

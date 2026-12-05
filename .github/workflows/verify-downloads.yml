@@ -113,7 +113,7 @@ jobs:
       - name: The endpoint the application would actually ask
         run: |
           set -euo pipefail
-          url="https://github.com/FreallyProducts/freally-wavelyne/releases/latest/download/latest.json"
+          url="https://github.com/MikesRuthless12/freally-wavelyne/releases/latest/download/latest.json"
           code=$(curl -sSL -o fetched.json -w '%{http_code}' "$url" || echo "000")
           if [ "$code" = "200" ]; then
             echo "✅ $url answered 200"
