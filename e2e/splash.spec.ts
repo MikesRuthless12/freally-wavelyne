@@ -254,7 +254,7 @@ test.describe('the splash page', () => {
     const drawn = await page.evaluate(
       () => getComputedStyle(document.querySelector('[data-testid="splash-figure"]')!).content,
     );
-    expect(drawn, `reduced motion still draws ${drawn}`).toContain('splash-still');
+    expect(drawn, `reduced motion still draws ${drawn}`).toContain('logo');
   });
 
   /**
@@ -279,7 +279,7 @@ test.describe('the splash page', () => {
     const drawn = await page.evaluate(
       () => getComputedStyle(document.querySelector('[data-testid="splash-figure"]')!).content,
     );
-    expect(drawn, `the producer's Reduce still draws ${drawn}`).toContain('splash-still');
+    expect(drawn, `the producer's Reduce still draws ${drawn}`).toContain('logo');
   });
 
   /**

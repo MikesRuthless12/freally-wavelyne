@@ -5225,8 +5225,6 @@
     "shortcut": "단축키",
     "shortcuts": "단축키",
     "shortcutsDescription": "단축키를 클릭한 뒤 원하는 키를 누르세요.",
-    "skipSplash": "스플래시 화면 건너뛰기",
-    "skipSplashDescription": "다음 실행부터 작업 공간으로 바로 이동합니다.",
     "crashReports": "충돌 보고서",
     "crashPrivacy": "충돌 보고서는 이 컴퓨터에만 기록됩니다. 파일 경로도, 프로젝트 이름도, 다른 사람에 대한 정보도 담고 있지 않으며, 보내기를 선택할 때만 컴퓨터를 떠납니다.",
     "theme": "테마",

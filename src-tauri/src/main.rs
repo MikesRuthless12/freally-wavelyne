@@ -9610,24 +9610,22 @@ const MAIN_WINDOW: &str = "main";
 /// The transparent window the splash plays in.
 const SPLASH_WINDOW: &str = "splash";
 
-/// The preference the splash sets when it has played all the way through.
+/// The preference the splash sets when it has played all the way through. ⛔ Once it is set
+/// the intro never plays again (`wavelyne_app::prefs::splash_plays`, the owner 2026-12-04).
 const SPLASH_SEEN: &str = "splashSeen";
 
-/// The preference that turns it off — ⛔ honoured only once `SPLASH_SEEN` is set.
-const SKIP_SPLASH: &str = "skipSplash";
-
-/// The intro, plus its fade. ⛔ Must match `PLAY_MS + LEAVE_MS` in
-/// `src/splash/Splash.tsx`; `splash.window.test.ts` fails the build if they part.
+/// The intro, plus its fade. ⛔ Must match the page's length in `src/splash/Splash.tsx`, the
+/// intro kit's `SCAN_MS + LEAVE_MS`; `splash.window.test.ts` fails the build if they part.
 ///
-/// ▶ **8409 is the old intro's length** (the intro-kit's `HOLD_MS.wavelyne`): since 2026-11-30
-/// the intro is the icon alone, and it stays as long as the old intro played (the owner,
-/// 2026-12-01: *"stay there … as long as the intro was before … and then go to the app"*).
-/// ⚠ It was `3900 + 420`, two loops of the old logo GIF, then `8127 + 420`, the first beat's.
+/// ▶ **4000 is the kit's two sweeps of 2 s** (the owner, 2026-12-04: the website's scanner over
+/// the icon, *"2 times … 2 seconds for each one, that would be 4 seconds"*). ⚠ It was
+/// `3900 + 420`, two loops of the old logo GIF, then `8127 + 420`, the first beat's, then
+/// `8409 + 420`, the icon held for the old intro's length.
 ///
 /// ⚠ Not on macOS: its splash is native and hands over at its own schedule
 /// (`splash_macos::PLAY_MS + LEAVE_MS`), so there this would be an unused constant.
 #[cfg(not(target_os = "macos"))]
-const SPLASH_MS: u64 = 8409 + 420;
+const SPLASH_MS: u64 = 4000 + 420;
 
 /// How long past the end of the animation the watchdog waits before forcing the
 /// hand-off itself.
@@ -14561,20 +14559,10 @@ fn save_geometry_with(
     });
 }
 
-/// Should the splash play on this launch?
-///
-/// ⛔ **Both halves, and the second one is the point.** The setting alone is not
-/// enough: the splash is mandatory until it has run through at least once on
-/// this machine, so a `preferences.json` copied from another machine — or
-/// hand-edited — cannot skip a title card this one has never shown. Owner
-/// decision, 2026-08-25.
+/// Should the splash play on this launch? ⛔ **The first run only, never again** (the owner,
+/// 2026-12-04): see `wavelyne_app::prefs::splash_plays`. No file at all is a first run.
 fn should_play_splash() -> bool {
-    let Some(document) = store::read_document(store::PREFERENCES_FILE) else {
-        // No file at all is a first run, which is exactly when it must play.
-        return true;
-    };
-    !(wavelyne_app::prefs::flag_in(&document, SKIP_SPLASH)
-        && wavelyne_app::prefs::flag_in(&document, SPLASH_SEEN))
+    wavelyne_app::prefs::splash_plays(store::read_document(store::PREFERENCES_FILE).as_deref())
 }
 
 /// ⛔⛔ **macOS OPENS A NATIVE WINDOW INSTEAD — TASK-134A.**
@@ -14616,10 +14604,9 @@ fn open_splash(_app: &tauri::AppHandle) -> Option<u64> {
     // is not a watchdog behind a page, it *is* the hand-off. See
     // `SPLASH_GRACE_MS` for what adding it here cost.
     //
-    // ⛔ **The native splash's own length, not `SPLASH_MS`.** Since 2026-11-17
-    // `SPLASH_MS` is the page's intro (8.1 s of the hands at the piano), while a
-    // Mac still plays `splash.gif` twice (3.9 s): handing over at `SPLASH_MS` left
-    // four seconds of nothing between the faded logo and the app's window.
+    // ⛔ **The native splash's own length, not `SPLASH_MS`**: it plays `splash.gif`, the
+    // scanner's one 2 s sweep, twice (TASK-1342), and is the only clock on a Mac. (From
+    // 2026-11-17 the two differed, and handing over at `SPLASH_MS` left seconds of nothing.)
     Some(splash_macos::PLAY_MS + splash_macos::LEAVE_MS)
 }
 

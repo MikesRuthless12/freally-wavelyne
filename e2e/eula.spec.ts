@@ -22,7 +22,7 @@ async function firstRun(page: Page): Promise<void> {
   // ⚠ The splash is seeded away: this file is about the agreement, and sitting
   // through a two-second title card before each of its cases tests nothing.
   // `splash.spec.ts` covers the splash, including that it precedes the gate.
-  await seedPreferences(page, { skipSplash: true, splashSeen: true });
+  await seedPreferences(page, { splashSeen: true });
   await page.goto('/');
   await dismissSplash(page);
   await expect(page.getByTestId('eula')).toBeVisible();

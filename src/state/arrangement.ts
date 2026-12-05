@@ -726,7 +726,7 @@ export function zoomToFit(): void {
  * followPlayhead: source.followPlayhead !== false,   // in parsePreferences
  * ```
  *
- * ⚠ **`!== false`, like `keyboardOpen` and unlike `skipSplash`**, because the
+ * ⚠ **`!== false`, like `keyboardOpen` and unlike a `=== true` flag**, because the
  * safe direction here is *on*: a missing key, a document written by an older
  * build or a hand-edited `"followPlayhead": "no"` must not silently take a
  * behaviour away that the producer never switched off.

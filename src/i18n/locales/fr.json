@@ -5259,8 +5259,6 @@
     "shortcut": "Raccourci",
     "shortcuts": "Raccourcis",
     "shortcutsDescription": "Cliquez sur un raccourci, puis appuyez sur les touches voulues.",
-    "skipSplash": "Ignorer l'écran d'accueil",
-    "skipSplashDescription": "Aller directement à l'espace de travail dès le prochain démarrage.",
     "crashReports": "Rapports de plantage",
     "crashPrivacy": "Les rapports de plantage restent sur cette machine. Ils ne contiennent aucun chemin de fichier, aucun nom de projet et rien sur qui que ce soit d’autre, et ne quittent votre ordinateur que si vous choisissez d’en envoyer un.",
     "theme": "Thème",

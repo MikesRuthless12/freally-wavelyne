@@ -5259,8 +5259,6 @@
     "shortcut": "Atajo",
     "shortcuts": "Atajos",
     "shortcutsDescription": "Haz clic en un atajo y pulsa las teclas que quieras.",
-    "skipSplash": "Omitir la pantalla de inicio",
-    "skipSplashDescription": "Ir directamente al espacio de trabajo desde el próximo inicio.",
     "crashReports": "Informes de fallos",
     "crashPrivacy": "Los informes de fallos se guardan solo en este equipo. No contienen rutas de archivos, ni nombres de proyectos, ni nada sobre otras personas, y solo salen de tu ordenador si decides enviar uno.",
     "theme": "Tema",

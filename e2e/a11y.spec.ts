@@ -153,7 +153,7 @@ test.describe('⛔ every surface passes WCAG 2.1 AA, in both themes', () => {
     // ⚠ **Before `openApp`**, because `openApp` accepts it. § F-27's gate is
     // the one surface every single producer meets, and it is the one most
     // likely to have been written once and never looked at again.
-    await seedPreferences(page, { skipSplash: true, splashSeen: true });
+    await seedPreferences(page, { splashSeen: true });
     await page.goto('/');
 
     const agreement = page.getByTestId('eula');

@@ -36,9 +36,10 @@ export function GeneralSection() {
   const dismissed = usePreferences((state) => state.dismissedCrash);
   const update = usePreferences((state) => state.update);
   // ⛔ Staged, written by Apply or OK (the owner, 2026-11-17: Settings saves nothing until then).
-  const [skipSplash, setSkipSplash] = usePreferenceDraft('general', 'skipSplash');
+  // ⛔ No *Skip the splash screen* (TASK-1342, the owner 2026-12-04): the intro plays on the first
+  // run only and never again, so there is nothing left to skip.
   const [interfaceSounds, setInterfaceSounds] = usePreferenceDraft('general', 'interfaceSounds');
-  useRestoreDefaults('general', ['skipSplash', 'interfaceSounds']);
+  useRestoreDefaults('general', ['interfaceSounds']);
 
   useEffect(() => {
     let cancelled = false;
@@ -55,20 +56,6 @@ export function GeneralSection() {
 
   return (
     <div className="wavelyne-settings-group">
-      {/* ⚠ **Always available, and deliberately not disabled on a first run.**
-          Owner decision: the splash is mandatory until it has played through
-          once, and that is enforced in Rust where the record lives — turning it
-          on during the very first launch simply takes effect from the next one.
-          A control greyed out for reasons the user cannot see is worse than one
-          whose description says when it applies. */}
-      <Toggle
-        label={t('settings.skipSplash')}
-        description={t('settings.skipSplashDescription')}
-        checked={skipSplash}
-        testId="settings-skip-splash"
-        onChange={setSkipSplash}
-      />
-
       {/* ⛔⛔ **THE INTERFACE SOUNDS' ON/OFF** — owner, 2026-10-06: *"ensure that
           in the Settings modal you have a toggle for On & Off to turn the sounds
           off for the animations"*. ⚠ It switches the sounds of the moves — a

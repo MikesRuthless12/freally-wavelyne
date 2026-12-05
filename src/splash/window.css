@@ -1,5 +1,7 @@
 /*
- * ⛔⛔ THE SPLASH WINDOW — a transparent window with a logo in the middle of it.
+ * ⛔⛔ THE SPLASH WINDOW — a transparent window with a logo in the middle of it. Since
+ * 2026-12-04 the logo and its scanner are the intro kit's (`../intro-kit/scan/scan.css`);
+ * this file is the window, the stage and its fade.
  *
  * ▶ Owner, 2026-09-17: *"just play this gif here for like 3.5-4 seconds"*,
  * *"have it center screen"*, *"nothing else around it, no form, no exit button,
@@ -22,10 +24,10 @@
    * design system. The Rust side owns the schedule and passes the same numbers
    * to its own timer, so `splash.window.test.ts` checks the two agree. */
 
-  /* ⛔ **The intro's own length** (2026-11-17): the lead-in, four bars of the
-   * hands' trap phrase at 140 BPM and the last chord's ring (`Splash.tsx`'s
-   * PLAY_MS, its scene's `duration`). */
-  --play-duration: 8409ms;
+  /* ⛔ **The intro's own length** (2026-12-04): the intro kit's two sweeps of the
+   * scanner over the icon, 2 s each (`SCAN_MS`, which `Splash.tsx` takes through
+   * `scanLength`). */
+  --play-duration: 4000ms;
   --leave-duration: 420ms;
 }
 
@@ -75,6 +77,8 @@ body {
    * the middle of the desktop. */
   opacity: 0;
   transition: opacity var(--leave-duration) ease-out;
+  /* ⛔ Nothing here hears the pointer: the window takes no mouse (TASK-679P). */
+  pointer-events: none;
 }
 
 .wavelyne-splash-stage[data-playing='true'] {
@@ -91,23 +95,9 @@ body {
 }
 
 /*
- * ⛔⛔ **THE ICON ALONE** (the owner, 2026-11-30: *"i just want the icon for the intro of the app,
- * and i want it the same size as the intro picture/blender render is even now"*): the size the
- * scene drew it, 84 % of the 560 px window. ⚠ It takes no pointer, like the whole window
- * (TASK-679P). `splash.window.test.ts` pins it.
- */
-.wavelyne-splash-icon {
-  display: block;
-  width: 470px;
-  height: 470px;
-  background: transparent;
-  pointer-events: none;
-}
-
-/*
  * ⛔⛔ **REDUCED MOTION: THE STILL, AND NO FADE.** The system's query or the producer's own
- * *Reduce* (`Splash.tsx` writes `html[data-motion='reduce']`): the intro draws the icon's own pose
- * and holds it, silent, and the stage does not fade.
+ * *Reduce* (`Splash.tsx` writes `html[data-motion='reduce']`): the kit's band does not sweep, the
+ * icon holds still for the kit's `STILL_MS`, silent, and the stage does not fade.
  */
 @media (prefers-reduced-motion: reduce) {
   .wavelyne-splash-stage {

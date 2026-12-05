@@ -5242,8 +5242,6 @@
     "shortcut": "Shortcut",
     "shortcuts": "Shortcuts",
     "shortcutsDescription": "Click a shortcut, then press the keys you want.",
-    "skipSplash": "Skip the splash screen",
-    "skipSplashDescription": "Go straight to the workspace from the next launch.",
     "crashReports": "Crash reports",
     "crashPrivacy": "Crash reports are written to this machine only. They contain no file paths, no project names and nothing about anyone else, and leave your computer only if you choose to send one.",
     "theme": "Theme",

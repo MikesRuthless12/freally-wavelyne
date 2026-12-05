@@ -5225,8 +5225,6 @@
     "shortcut": "快捷键",
     "shortcuts": "快捷键",
     "shortcutsDescription": "点击某个快捷键，然后按下你想要的按键。",
-    "skipSplash": "跳过启动画面",
-    "skipSplashDescription": "从下次启动起直接进入工作区。",
     "crashReports": "崩溃报告",
     "crashPrivacy": "崩溃报告只写在这台机器上。其中没有文件路径、没有项目名称，也没有关于其他人的任何信息；只有你选择发送时，才会离开你的电脑。",
     "theme": "主题",

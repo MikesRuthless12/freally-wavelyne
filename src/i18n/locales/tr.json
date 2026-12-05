@@ -5242,8 +5242,6 @@
     "shortcut": "Kısayol",
     "shortcuts": "Kısayollar",
     "shortcutsDescription": "Bir kısayola tıklayın, sonra istediğiniz tuşlara basın.",
-    "skipSplash": "Açılış ekranını atla",
-    "skipSplashDescription": "Bir sonraki açılıştan itibaren doğrudan çalışma alanına git.",
     "crashReports": "Çökme raporları",
     "crashPrivacy": "Çökme raporları yalnızca bu bilgisayara yazılır. İçlerinde dosya yolu, proje adı ya da başkalarına dair hiçbir şey yoktur ve bilgisayarınızdan yalnızca birini göndermeyi seçerseniz çıkarlar.",
     "theme": "Tema",

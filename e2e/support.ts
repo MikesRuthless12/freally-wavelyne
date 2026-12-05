@@ -53,7 +53,7 @@ export async function openApp(page: Page): Promise<void> {
   // roughly two seconds each, on every one of them. Seeding the setting is the
   // honest way past it: it is a real preference a real user can set, and
   // `splash.spec.ts` is where the splash itself is tested, without the seed.
-  await seedPreferences(page, { skipSplash: true, splashSeen: true });
+  await seedPreferences(page, { splashSeen: true });
   await page.goto('/');
   await enterApp(page);
 }
@@ -154,7 +154,7 @@ export async function answerUpdateConsent(page: Page): Promise<void> {
  *
  * ⛔ **It is no longer dismissed — nothing dismisses it.** This used to press
  * `Escape`; there is no skip any more, so the only thing to do is wait. Callers
- * that seeded `skipSplash` never see one, and this returns immediately.
+ * that seeded `splashSeen` never see one, and this returns immediately.
  *
  * ⚠ The wait is still *for the element*, not a sampled `count()`. `goto`
  * resolves before React mounts, so a bare count returns 0 in that gap and this

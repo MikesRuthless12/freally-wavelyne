@@ -247,7 +247,7 @@ mod tests {
             Some(""),
             Some("not json"),
             Some(r#"{"updateCheckAtLaunch":false}"#),
-            // ⚠ A hand-edited "yes" is not a yes, the same rule `skipSplash`
+            // ⚠ A hand-edited "yes" is not a yes, the same rule `prefs::flag_in`
             // has — and here it is the difference between a socket that opens
             // and one that does not.
             Some(r#"{"updateCheckAtLaunch":"yes"}"#),

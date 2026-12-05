@@ -423,21 +423,6 @@ export interface Preferences {
   /** How big each resizable region is, in CSS pixels. */
   readonly panelSizes: Readonly<Record<SplitId, number>>;
   /**
-   * Go straight to the application, without the splash.
-   *
-   * ⛔ **Rust decides whether to honour it**, and only once the splash has
-   * actually played through once on this machine. The splash is mandatory the
-   * first time — the same rule FL Studio has — so this cannot be planted in the
-   * file to skip a title card nobody has seen.
-   *
-   * ⚠ The record it is checked against (`splashSeen`) is **not** in this type
-   * on purpose. It is written by Rust when the splash window closes and is
-   * preserved through the front end's writes by `window::merge_preferences`,
-   * exactly like `window` — one owner per key is what keeps two processes
-   * writing one file from erasing each other.
-   */
-  readonly skipSplash: boolean;
-  /**
    * ⛔ **How long the count-in is** — owner's requirement, TASK-045H.
    *
    * ⚠ **Off by default**, because Record means record on the press. A count-in
@@ -1079,10 +1064,6 @@ export const DEFAULTS: Preferences = {
     // ⚠ The Final check's band, docked: room for its destinations and a tab.
     finalcheck: 420,
   },
-  // ⚠ The splash plays by default. Whether the setting above is honoured is
-  // decided in Rust, which also owns the `splashSeen` record it depends on —
-  // see the note on `skipSplash`.
-  skipSplash: false,
   // ⛔ Off. See the field.
   countIn: 'off',
   // ⚠ **Open**, so the board is found. See the field's own note.
@@ -1289,15 +1270,15 @@ export function parsePreferences(raw: unknown): Preferences {
         ? source.dismissedCrash
         : null,
     panelSizes: readSizes(source.panelSizes, SPLIT_IDS, DEFAULTS.panelSizes, splitMin),
-    // ⚠ `=== true` rather than truthiness: a hand-edited `"skipSplash": "yes"`
-    // is not a yes, and the default is the safe direction — show the splash.
-    skipSplash: source.skipSplash === true,
+    // ⛔ No `skipSplash` (TASK-1342, the owner 2026-12-04): the intro plays on the first run only,
+    // decided in Rust from its own `splashSeen` record (`wavelyne_app::prefs::splash_plays`), so an
+    // older file's choice is read past here and, not kept, never written back.
     // ⚠ Checked against the shipped list rather than merely being a string: a
     // hand-edited `"countIn": "bars-97"` would otherwise reach the engine as a
     // ninety-seven-bar count-in, which the transport would bound but which
     // nothing in the interface could explain.
     countIn: isCountInId(source.countIn) ? source.countIn : DEFAULTS.countIn,
-    // ⛔ **`!== false`, not `=== true`, and the asymmetry with `skipSplash`
+    // ⛔ **`!== false`, not `=== true`, and the asymmetry with a `=== true` flag
     // above is deliberate.** The safe direction for the splash is to show it, so
     // anything that is not exactly `true` means show. The safe direction here is
     // the opposite: the board is open by default, so anything that is not
@@ -1332,7 +1313,7 @@ export function parsePreferences(raw: unknown): Preferences {
     collaboration: readCollaboration(source.collaboration),
     prompter: readPrompter(source.prompter),
     // ⛔⛔ **`=== true`, and the safe direction is the one that contacts
-    // nobody.** The same rule `skipSplash` carries, for a sharper reason: this
+    // nobody.** The same rule a `=== true` flag carries, for a sharper reason: this
     // is the difference between an application that opens a socket at launch
     // and one that does not. ⚠ **Rust applies exactly this rule to exactly this
     // key** (`prefs::flag_in`), so a document the two read differently is a

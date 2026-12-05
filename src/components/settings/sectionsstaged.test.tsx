@@ -71,12 +71,17 @@ afterEach(() => {
 describe('⛔ General', () => {
   it('a toggle is staged, its panel marked, and Apply writes it', async () => {
     openAt('general');
-    const before = usePreferences.getState().skipSplash;
-    fireEvent.click(screen.getByTestId('settings-skip-splash'));
-    expect(usePreferences.getState().skipSplash).toBe(before);
+    const before = usePreferences.getState().interfaceSounds;
+    fireEvent.click(screen.getByTestId('settings-sounds-interface'));
+    expect(usePreferences.getState().interfaceSounds).toBe(before);
     expect(screen.getByTestId('settings-tab-general-mark')).toBeInTheDocument();
     await apply();
-    expect(usePreferences.getState().skipSplash).toBe(!before);
+    expect(usePreferences.getState().interfaceSounds).toBe(!before);
+  });
+
+  it('⛔ has no Skip the splash screen: the intro plays on the first run only (TASK-1342)', () => {
+    openAt('general');
+    expect(screen.queryByTestId('settings-skip-splash')).toBeNull();
   });
 
   it('Restore Defaults stages the defaults; Cancel writes nothing', () => {

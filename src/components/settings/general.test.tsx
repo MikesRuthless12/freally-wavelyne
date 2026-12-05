@@ -145,7 +145,8 @@ describe('the crash notice', () => {
   it('holds the switches a producer sets for the whole application', async () => {
     withReports();
     render(<GeneralSection />);
-    expect(screen.getByTestId('settings-skip-splash')).toBeInTheDocument();
+    // ⛔ No *Skip the splash screen* since 2026-12-04 (TASK-1342): the intro plays once.
+    expect(screen.queryByTestId('settings-skip-splash')).not.toBeInTheDocument();
     expect(screen.getByTestId('settings-sounds-interface')).toBeInTheDocument();
     await waitFor(() => {
       expect(screen.getByTestId('general-no-crashes')).toBeInTheDocument();

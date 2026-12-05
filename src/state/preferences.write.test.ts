@@ -137,24 +137,24 @@ describe('⛔ update() persists only what it changed', () => {
     window.dispatchEvent(new Event('focus'));
     await settle();
 
-    usePreferences.getState().update({ skipSplash: true });
+    usePreferences.getState().update({ interfaceSounds: false });
     flushPreferences();
 
     const written = lastWritten();
-    expect(written.skipSplash).toBe(true);
+    expect(written.interfaceSounds).toBe(false);
     expect(written.theme).toBe('dark');
   });
 
   it('⚠ writes nothing it was not asked to — no DEFAULTS filled in', async () => {
-    usePreferences.getState().update({ skipSplash: true });
+    usePreferences.getState().update({ interfaceSounds: false });
     flushPreferences();
     await settle();
 
     const written = lastWritten();
     expect(Object.keys(written).sort()).toEqual([
+      'interfaceSounds',
       'layoutVersion',
       'locale',
-      'skipSplash',
       'theme',
       'window',
     ]);
@@ -164,11 +164,11 @@ describe('⛔ update() persists only what it changed', () => {
     // ▶ The whole document went, so two windows writing in the same instant
     // each wrote the file as it stood before the other — and one lost. ⚠ A
     // patch cannot carry another window's key, stale or otherwise.
-    usePreferences.getState().update({ skipSplash: true });
+    usePreferences.getState().update({ interfaceSounds: false });
     flushPreferences();
     await settle();
 
-    expect(lastSent()).toEqual({ skipSplash: true });
+    expect(lastSent()).toEqual({ interfaceSounds: false });
   });
 
   it('⛔ a window that never re-read cannot put back what another wrote', async () => {
@@ -178,11 +178,11 @@ describe('⛔ update() persists only what it changed', () => {
     const other = JSON.stringify({ theme: 'dark' });
     await callBackend('preferences_write', { document: other });
 
-    usePreferences.getState().update({ skipSplash: true });
+    usePreferences.getState().update({ interfaceSounds: false });
     flushPreferences();
 
     const written = lastWritten();
-    expect(written.skipSplash).toBe(true);
+    expect(written.interfaceSounds).toBe(false);
     expect(written.theme, '⛔⛔ a stale window put its old theme back').toBe('dark');
   });
 });

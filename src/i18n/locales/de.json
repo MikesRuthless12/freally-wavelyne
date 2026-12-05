@@ -5242,8 +5242,6 @@
     "shortcut": "Tastenkürzel",
     "shortcuts": "Tastenkürzel",
     "shortcutsDescription": "Auf ein Kürzel klicken und die gewünschten Tasten drücken.",
-    "skipSplash": "Startbildschirm überspringen",
-    "skipSplashDescription": "Ab dem nächsten Start direkt zum Arbeitsbereich.",
     "crashReports": "Absturzberichte",
     "crashPrivacy": "Absturzberichte werden nur auf diesem Rechner gespeichert. Sie enthalten keine Dateipfade, keine Projektnamen und nichts über andere Personen und verlassen Ihren Computer nur, wenn Sie einen davon senden.",
     "theme": "Farbschema",

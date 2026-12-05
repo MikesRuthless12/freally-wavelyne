@@ -1,8 +1,8 @@
 /**
- * ⛔⛔ **THE INTRO IS THE ICON ALONE, AND IT NEVER WAITS ON ANYTHING** (the owner, 2026-11-30: the
- * scene and its beat removed; its beat was made from purchased sample packs). No sound to start,
- * no WebGL, no face to decode: the icon shows once the producer's Reduce is known, and the page
- * tells Rust it is done after the hold and the fade.
+ * ⛔⛔ **THE INTRO IS THE KIT'S SCANNER OVER THE ICON, AND IT NEVER WAITS ON ANYTHING** (the owner,
+ * 2026-12-04: the website's scanner sweeping down the logo twice, 2 s each, silent, first run
+ * only). No sound to start, no WebGL: the icon and its band show once the producer's Reduce is
+ * known, and the page tells Rust it is done after the two sweeps and the fade.
  */
 
 import { act, render, waitFor } from '@testing-library/react';
@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { HOLD_MS, LEAVE_MS, STILL_MS } from '../intro-kit/core/intro.js';
+import { LEAVE_MS, SCAN_MS, STILL_MS } from '../intro-kit/scan/scan.js';
 import type * as Backend from '../lib/backend';
 
 const backend = vi.fn<(command: string) => Promise<null>>(() => Promise.resolve(null));
@@ -32,8 +32,8 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe('the intro, the icon alone', () => {
-  it('⛔⛔ shows the icon, and hands over only after the hold and the fade (below)', async () => {
+describe('the intro, the scanner over the icon', () => {
+  it('⛔⛔ shows the icon under the band, and hands over only after the sweeps and the fade', async () => {
     render(<Splash />);
     await waitFor(() => {
       expect(document.querySelector('.wavelyne-splash-stage')).toHaveAttribute(
@@ -41,19 +41,22 @@ describe('the intro, the icon alone', () => {
         'true',
       );
     });
-    expect(document.querySelector('img.wavelyne-splash-icon')).not.toBeNull();
-    expect(document.querySelector('canvas')).toBeNull();
+    expect(
+      document.querySelector('.freally-scan .freally-scan__frame img.freally-scan__logo'),
+    ).not.toBeNull();
+    expect(document.querySelectorAll('.freally-scan')).toHaveLength(1);
+    expect(document.querySelector('canvas, audio, video')).toBeNull();
     expect(backend).not.toHaveBeenCalled();
   });
 });
 
 /**
- * ⛔⛔ **THE ICON STAYS AS LONG AS THE OLD INTRO PLAYED** (the owner, 2026-12-01: *"stay there … as
- * long as the intro was before … and then go to the app"*). The hold is the intro-kit's
- * `HOLD_MS.wavelyne` (8,409 ms), never a number of Wavelyne's own; only Reduce shows the kit's
- * short still (`STILL_MS`).
+ * ⛔⛔ **TWO SWEEPS, THEN THE APP** (the owner, 2026-12-04: *"2 times … 2 seconds for each one,
+ * that would be 4 seconds"*). The length is the intro kit's `SCAN_MS`, never a number of
+ * Wavelyne's own; only Reduce shows the kit's still (`STILL_MS`), with no sweep. (Until then it
+ * held the icon for the old intro's 8,409 ms.)
  */
-describe('⛔⛔ the hold, from the intro-kit', () => {
+describe('⛔⛔ the length, from the intro-kit', () => {
   /** Renders the splash under fake time and tells how long it took to say it is done. */
   async function handsOverAfter(): Promise<number> {
     vi.useFakeTimers();
@@ -72,10 +75,10 @@ describe('⛔⛔ the hold, from the intro-kit', () => {
     return elapsed;
   }
 
-  it("⛔⛔ holds the icon for the kit's HOLD_MS.wavelyne, then fades", async () => {
+  it("⛔⛔ sweeps for the kit's SCAN_MS (4 s), then fades", async () => {
     const took = await handsOverAfter();
-    expect(took).toBeGreaterThanOrEqual(HOLD_MS.wavelyne + LEAVE_MS);
-    expect(took).toBeLessThan(HOLD_MS.wavelyne + LEAVE_MS + 100);
+    expect(took).toBeGreaterThanOrEqual(SCAN_MS + LEAVE_MS);
+    expect(took).toBeLessThan(SCAN_MS + LEAVE_MS + 100);
   });
 
   it("⛔ under Reduce, the kit's still, then the hand-over", async () => {
@@ -85,9 +88,26 @@ describe('⛔⛔ the hold, from the intro-kit', () => {
     expect(took).toBeLessThan(STILL_MS + LEAVE_MS + 100);
   });
 
-  it('⛔ takes the hold from the kit, never a number of its own', () => {
+  it('⛔ takes the length from the kit, never a number of its own', () => {
     const source = readFileSync(join(__dirname, 'Splash.tsx'), 'utf8');
-    expect(source).toMatch(/HOLD_MS\.wavelyne/);
-    expect(source).not.toMatch(/const STILL_MS = /);
+    expect(source).toMatch(/scanLength\(/);
+    expect(source).not.toMatch(/const (STILL_MS|SCAN_MS|LEAVE_MS|PLAY_MS) = /);
+  });
+
+  it('⛔ under Reduce, the band does not sweep', async () => {
+    reduces.mockResolvedValue(true);
+    render(<Splash />);
+    await waitFor(() => {
+      expect(document.documentElement.dataset.motion).toBe('reduce');
+    });
+    // The kit stills its band under `html[data-motion='reduce']`; the page must set it, and
+    // mount the logo only once it has.
+    await waitFor(() => {
+      expect(document.querySelector('.freally-scan')).not.toBeNull();
+    });
+    expect(document.querySelector('.wavelyne-splash-stage')).toHaveAttribute(
+      'data-reduced',
+      'true',
+    );
   });
 });

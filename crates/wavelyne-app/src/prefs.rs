@@ -26,6 +26,23 @@ pub fn bool_in(document: &str, key: &str) -> Option<bool> {
         .and_then(|value| value.get(key).and_then(Value::as_bool))
 }
 
+/// Should the intro play on this launch?
+///
+/// ⛔⛔ **First run only, never again** (the owner, 2026-12-04, for every Freally app: *"it only
+/// shows the full intro the first time … most people just want to get to their apps"*; *"it can
+/// just be literally a first run splash screen and literally never show again"*). It plays while
+/// `splashSeen`, which Rust records when it has played through, is not `true`: no preferences
+/// file, an empty one or a damaged one is a first run. `document` is the preferences file's text,
+/// `None` when there is none.
+///
+/// ⚠ **The retired *Skip the splash screen* (`skipSplash`) is read past**, never honoured and
+/// never written back: there is nothing left to skip. Until 2026-12-04 the intro played every
+/// launch unless that choice and `splashSeen` were both set.
+#[must_use]
+pub fn splash_plays(document: Option<&str>) -> bool {
+    document.is_none_or(|text| !flag_in(text, "splashSeen"))
+}
+
 /// Reads a boolean flag. ⚠ Anything that is not literally `true` is `false` —
 /// a hand-edited `"skipSplash": "yes"` is not a yes.
 #[must_use]
@@ -191,6 +208,25 @@ pub fn export_settings_in(document: Option<&str>) -> crate::exporting::ExportSet
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// ⛔⛔ **First run only, never again** (the owner, 2026-12-04: *"it can just be literally a
+    /// first run splash screen and literally never show again"*).
+    #[test]
+    fn the_intro_plays_only_until_it_has_been_seen() {
+        // No preferences file at all: the very first start.
+        assert!(splash_plays(None));
+        assert!(splash_plays(Some("{}")));
+        assert!(splash_plays(Some(r#"{"splashSeen":false}"#)));
+        // A damaged file is a first run too: the intro plays, then the record is written.
+        assert!(splash_plays(Some("{ not json")));
+        assert!(!splash_plays(Some(r#"{"splashSeen":true}"#)));
+        // ⛔ The retired *Skip the splash screen* choice is read past: it neither stops a
+        // first run nor brings an intro back once seen.
+        assert!(splash_plays(Some(r#"{"skipSplash":true}"#)));
+        assert!(!splash_plays(Some(
+            r#"{"skipSplash":false,"splashSeen":true}"#
+        )));
+    }
 
     #[test]
     fn a_flag_is_read_only_when_it_is_really_true() {

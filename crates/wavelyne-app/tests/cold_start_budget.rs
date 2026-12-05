@@ -150,8 +150,10 @@ fn the_splash_artwork_is_what_is_actually_drawn() {
     // entire job is to appear immediately, so the bound is kept and pointed at
     // the file that is now decoded.
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    // ⚠ Since 2026-12-04 (TASK-1342): the page draws the intro kit's scanner over `logo.png`;
+    // a Mac's native splash plays `splash.gif`, the same scanner rendered into one sweep.
     let drawn = root.join("src/assets/splash/splash.gif");
-    let still = root.join("src/assets/splash/splash-still.png");
+    let still = root.join("src/assets/splash/logo.png");
 
     let size = |path: &std::path::Path| -> u64 {
         std::fs::metadata(path).map_or_else(

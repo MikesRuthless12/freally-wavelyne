@@ -125,17 +125,18 @@ unsafe extern "C" {
 /// schedule, three files; a splash that is 320 ms shorter on macOS than
 /// ⛔⛔ **HOW LONG THE LOGO PLAYS, IN MILLISECONDS.**
 ///
-/// ▶ Two whole loops of `splash.gif`, which is 39 frames totalling 1.95 s.
-/// ⚠ **macOS's own schedule since 2026-11-17**: the page's intro (`PLAY_MS` in
-/// `src/splash/Splash.tsx`, 8127 ms of the hands at the piano) is the scene the
-/// webview plays, and this native window still plays the old logo until the
-/// intro is ported to it. `main.rs`'s macOS `open_splash` hands over at this
-/// plus `LEAVE_MS`, never at `SPLASH_MS`; `splash.window.test.ts` holds it.
+/// ▶ **Two loops of `splash.gif`: the Freally intro's two sweeps of 2 s** (TASK-1342, the owner
+/// 2026-12-04: the website's scanner over the icon, *"2 times … 2 seconds for each one"*,
+/// silent, first run only). `scripts/make-splash-assets.mjs` renders the intro kit's band into
+/// one 2 s sweep (25 frames of 80 ms) and this window loops it twice: the same intro the page
+/// plays everywhere else. `main.rs`'s macOS `open_splash` hands over at this plus `LEAVE_MS`;
+/// `splash.window.test.ts` holds it to the kit's `SCAN_MS`. ⚠ It was 3900, two loops of the old
+/// 1.95 s logo animation.
 ///
 /// ⚠ **It replaced `LEAP_HOLD_MS` and `LEAP_DURATION_MS`** on 2026-09-17. The
 /// splash used to stand still for 320 ms and then jump for 2200; a GIF has no
 /// hold and no jump, so there is one number instead of two.
-pub const PLAY_MS: u64 = 3900;
+pub const PLAY_MS: u64 = 4000;
 
 /// How long the figure takes to fade once it has landed.
 ///

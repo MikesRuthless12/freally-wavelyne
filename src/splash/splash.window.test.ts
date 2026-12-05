@@ -25,7 +25,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import { HOLD_MS, STILL_MS } from '../intro-kit/core/intro.js';
+import { LEAVE_MS, SCAN_MS, STILL_MS, SWEEPS, SWEEP_MS } from '../intro-kit/scan/scan.js';
 import { stripComments } from '../styles/tokens.parse';
 
 const CSS = stripComments(readFileSync(join(__dirname, 'window.css'), 'utf8'));
@@ -40,17 +40,17 @@ function cssDuration(name: string): number {
 }
 
 /**
- * A `const NAME = 1234;` from the splash component. ⛔ `PLAY_MS` is the intro-kit's hold
- * (`HOLD_MS.wavelyne`, the owner 2026-12-01), never a number of the page's own.
+ * The page's two numbers. ⛔ Both are the intro kit's (`SCAN_MS`, `LEAVE_MS`, the owner
+ * 2026-12-04: two sweeps of 2 s, then the app), never numbers of the page's own.
  */
-function tsConstant(name: string): number {
+function tsConstant(name: 'PLAY_MS' | 'LEAVE_MS'): number {
   if (name === 'PLAY_MS') {
-    expect(SPLASH_TSX).toMatch(/const PLAY_MS = HOLD_MS\.wavelyne;/);
-    return HOLD_MS.wavelyne;
+    expect(SPLASH_TSX).toMatch(/\bSCAN_MS\b|scanLength\(/);
+    return SCAN_MS;
   }
-  const found = new RegExp(`const ${name} = (\\d+);`).exec(SPLASH_TSX);
-  expect(found, `Splash.tsx declares no ${name}`).not.toBeNull();
-  return Number(found?.[1]);
+  expect(SPLASH_TSX).toMatch(/\bLEAVE_MS\b/);
+  expect(SPLASH_TSX, "the fade is the kit's").not.toMatch(/const LEAVE_MS = /);
+  return LEAVE_MS;
 }
 
 describe('the splash window keeps one schedule', () => {
@@ -69,22 +69,19 @@ describe('the splash window keeps one schedule', () => {
   });
 
   /**
-   * ⛔⛔ **THE ICON ALONE** (the owner, 2026-11-30: *"i just want the icon for the intro of the app,
-   * and i want it the same size as the intro picture/blender render is even now, just remove
-   * everything accept for the image"*). Its beat and its melody came from purchased sample packs
-   * and loops, which no sample licence allows inside an app: no scene, no canvas, no sound; the
-   * icon at the size the scene drew it (84 % of the 560 px window), shown for the old intro's
-   * length (the kit's `HOLD_MS.wavelyne`), or its `STILL_MS` under Reduce.
+   * ⛔⛔ **THE SCANNER OVER THE ICON, SILENT** (the owner, 2026-12-04: *"the same thing as the
+   * website does on the freallyproducts.com main page with the logo …, where that scanner type of
+   * bar goes down it"*; *"2 times … 2 seconds for each one, that would be 4 seconds"*; *"no
+   * music, nothing else"*). The kit draws it: the logo at 470 px, the band sweeping twice.
    */
-  it('⛔ shows the icon alone, the size the scene drew it, and no sound', () => {
-    expect(SPLASH_TSX).toMatch(/<img[\s\S]*?className="wavelyne-splash-icon"/);
-    expect(SPLASH_TSX).not.toMatch(/<canvas|intro-kit\/scene-|\.wav'|AudioContext|createIntro/);
+  it("⛔ is the kit's scanner over the icon, two sweeps of 2 s, and no sound", () => {
+    expect(SPLASH_TSX).toMatch(/mountScan\(/);
+    expect(SPLASH_TSX).toMatch(/from '\.\.\/intro-kit\/scan\/scan\.js'/);
+    expect(SPLASH_TSX).not.toMatch(
+      /<canvas|intro-kit\/core|intro-kit\/scene-|\.wav'|AudioContext|new Audio|createIntro/,
+    );
+    expect([SWEEPS, SWEEP_MS, SCAN_MS]).toEqual([2, 2000, 4000]);
     expect(STILL_MS).toBeLessThan(tsConstant('PLAY_MS'));
-    expect(tsConstant('PLAY_MS') + tsConstant('LEAVE_MS')).toBeLessThanOrEqual(12_000);
-    const icon = /\.wavelyne-splash-icon\s*\{([^}]*)\}/.exec(CSS)?.[1] ?? '';
-    expect(icon).toMatch(/width:\s*470px/);
-    expect(icon).toMatch(/height:\s*470px/);
-    expect(Math.round(560 * 0.84)).toBe(470);
   });
 
   /**
@@ -125,6 +122,12 @@ describe('the splash window keeps one schedule', () => {
     const mac = /#\[cfg\(target_os = "macos"\)\]\s*fn open_splash[\s\S]*?\n\}\n/.exec(MAIN_RS)?.[0];
     expect(mac, 'main.rs has no macOS open_splash').toBeDefined();
     expect(mac).toContain('Some(splash_macos::PLAY_MS + splash_macos::LEAVE_MS)');
+    // ⛔ And the native splash plays the kit's two sweeps too (its GIF is one sweep, looped twice).
+    const macOs = readFileSync(
+      join(__dirname, '..', '..', 'src-tauri', 'src', 'splash_macos.rs'),
+      'utf8',
+    );
+    expect(Number(/pub const PLAY_MS: u64 = (\d+);/.exec(macOs)?.[1])).toBe(SCAN_MS);
     expect(mac).not.toContain('Some(SPLASH_MS)');
   });
 
