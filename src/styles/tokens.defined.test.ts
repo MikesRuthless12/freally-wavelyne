@@ -68,6 +68,11 @@ const THE_CURSOR_KIT = `${sep}cursor-kit${sep}`;
 const THE_PLOT_KIT = `${sep}plot-kit${sep}`;
 /** ⛔ The fleet's EULA kit (TASK-679N), synced byte for byte: its `--eula-*` are its own. */
 const THE_EULA_KIT = `${sep}eula-kit${sep}`;
+/**
+ * ⛔ The fleet's intro kit (TASK-1342), synced byte for byte: its `--freally-scan-*` are its own,
+ * set on the element by its `mountScan`.
+ */
+const THE_INTRO_KIT = `${sep}intro-kit${sep}`;
 
 const sourceFiles = walk(SRC_DIR).filter(
   (f) =>
@@ -76,7 +81,8 @@ const sourceFiles = walk(SRC_DIR).filter(
     !f.endsWith(OUTSIDE_THE_SYSTEM) &&
     !f.includes(THE_CURSOR_KIT) &&
     !f.includes(THE_PLOT_KIT) &&
-    !f.includes(THE_EULA_KIT),
+    !f.includes(THE_EULA_KIT) &&
+    !f.includes(THE_INTRO_KIT),
 );
 
 describe('tokens.defined', () => {

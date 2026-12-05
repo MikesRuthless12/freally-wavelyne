@@ -46,7 +46,10 @@ const cssFiles = files.filter(
     !f.includes(`${sep}cursor-kit${sep}`) &&
     !f.includes(`${sep}plot-kit${sep}`) &&
     // ⛔ Nor the fleet's EULA kit (TASK-679N): `eula-*` classes, synced byte for byte.
-    !f.includes(`${sep}eula-kit${sep}`),
+    !f.includes(`${sep}eula-kit${sep}`) &&
+    // ⛔ Nor the fleet's intro kit (TASK-1342): `freally-scan*`, synced byte for byte and held to
+    // the kit's files by `check-intro-kit.mjs`.
+    !f.includes(`${sep}intro-kit${sep}`),
 );
 
 /** Every `className="…"` / `class="…"` string literal, with the file it came from. */
