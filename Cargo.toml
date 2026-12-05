@@ -25,6 +25,20 @@ members = [
   "crates/wavelyne-wavetable",
   "tools/drumsynth",
   "tools/listensynth",
+  # ⛔⛔ **FREALLY MIDI MASTER, BUILT HERE** (the owner, 2026-12-04: MIDI Master is
+  # Wavelyne's stock plugin, inside Wavelyne only, built the same way as the rest of
+  # it). Its eight crates, which this workspace pinned from MIDI Master's repository
+  # at `shared-v35` until then, are in the tree: a name-cleaned snapshot of that tag,
+  # no history (roadmap TASK-1340.9). Its style dataset and the tests that read it
+  # come in after the genre fold.
+  "crates/midi-master/engine",
+  "crates/midi-master/library",
+  "crates/midi-master/synth",
+  "crates/midi-master/extract",
+  "crates/midi-master/encode",
+  "crates/midi-master/match",
+  "crates/midi-master/drag",
+  "crates/midi-master/picture",
 ]
 # ⛔⛔ **THE ONE PLACE A GENERATOR RUNS, AND IT IS NOT IN THIS WORKSPACE**
 # (TASK-401A). `tools/bake-starts` runs MIDI Master's engine once, at the shared
@@ -134,7 +148,7 @@ toml = "0.8"
 # `shared-v33`); MIDI Master's real names become descriptive style names (2026-12-01), the rename,
 # and two of Gemini's fixes (the sampler's NaN step, symphonia's floor). What it compiles in is
 # the same three files (`docs/legal-review.md`).
-freally-extract = { git = "https://github.com/MikesRuthless12/freally-midi-master", tag = "shared-v35", package = "freally-extract" }
+freally-extract = { path = "crates/midi-master/extract" }
 
 # ⛔ **MIDI Master's shared engine and instrument library, at the same tag** —
 # Phase M1 (TASK-315), for `wavelyne-score` (Freally Handscore's core, which
@@ -147,8 +161,8 @@ freally-extract = { git = "https://github.com/MikesRuthless12/freally-midi-maste
 # Wavelyne as its generator). ▶ Held since TASK-401A by `wavelyne-score`'s
 # `tests/no_generator.rs`, which reads every member's source for those calls; the
 # lessons' starting songs are baked outside the workspace (`exclude` above).
-engine = { git = "https://github.com/MikesRuthless12/freally-midi-master", tag = "shared-v35", package = "engine" }
-freally-library = { git = "https://github.com/MikesRuthless12/freally-midi-master", tag = "shared-v35", package = "freally-library" }
+engine = { path = "crates/midi-master/engine" }
+freally-library = { path = "crates/midi-master/library" }
 
 # ⛔⛔ **THE SYNTH — MIDI MASTER'S OWN, CONSUMED, NEVER COPIED** (TASK-312).
 # Every Crucible sound, every Muster player and every factory preset is a pure
@@ -162,7 +176,7 @@ freally-library = { git = "https://github.com/MikesRuthless12/freally-midi-maste
 # before the move and identical after it. A tag bump that moves a sound fails
 # there, by name. ⛔ A DSP fix goes to MIDI Master and comes back with a tag —
 # never a patch here.
-synth = { git = "https://github.com/MikesRuthless12/freally-midi-master", tag = "shared-v35", package = "synth" }
+synth = { path = "crates/midi-master/synth" }
 
 # ⛔⛔ **THE OS DRAG SOURCE — MIDI MASTER'S, CONSUMED, NEVER COPIED** (TASK-367).
 # A track, several tracks or the whole arrangement leave the window as files:
@@ -183,10 +197,10 @@ synth = { git = "https://github.com/MikesRuthless12/freally-midi-master", tag = 
 # `nih_plug_webview`, `nih_plug`, `baseview`, a vendored `wry` 0.35 and
 # `clap-sys` on Windows (about a hundred packages and three git sources) for
 # nothing; `deny.toml` admitted those three, and no longer does.
-freally-drag = { git = "https://github.com/MikesRuthless12/freally-midi-master", tag = "shared-v35", package = "freally-drag", default-features = false }
+freally-drag = { path = "crates/midi-master/drag", default-features = false }
 # ⛔ A picture of Wavelyne's own window on the clipboard for a report (the owner,
 # 2026-12-03): the family's shared crate, by tag, like `freally-drag`.
-freally-window-picture = { git = "https://github.com/MikesRuthless12/freally-midi-master", tag = "shared-v35", package = "freally-window-picture" }
+freally-window-picture = { path = "crates/midi-master/picture" }
 
 # The lessons' Days, the classics and CMUdict compiled into `wavelyne-score`
 # (TASK-315), so it relies on no install layout. MIT.

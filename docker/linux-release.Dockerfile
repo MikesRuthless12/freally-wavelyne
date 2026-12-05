@@ -125,14 +125,15 @@ COPY tools ./tools
 # its own on Windows' side of the graph (the owner's nih-plug fork,
 # RustAudio/baseview, micahrj/clap-sys; `deny.toml`, owner 2026-10-30), and
 # those are fetched from GitHub like any crate, with no credential to hold.
+# ▶ Since TASK-1340.9 (2026-12-04) the crates are in the tree, the URL is empty and
+# there is nothing to redirect: ⛔ an empty `insteadOf` would match EVERY url, so it
+# is written only when there is one.
 ARG WAVELYNE_MM_GIT
 RUN --mount=type=bind,from=mm,target=/mm \
-    if [ -z "$WAVELYNE_MM_GIT" ]; then \
-      echo "⛔ no WAVELYNE_MM_GIT: build this image with npm run release:linux" >&2; \
-      exit 1; \
+    if [ -n "$WAVELYNE_MM_GIT" ]; then \
+      git config --global --add safe.directory /mm \
+      && git config --global url."file:///mm".insteadOf "$WAVELYNE_MM_GIT"; \
     fi \
-    && git config --global --add safe.directory /mm \
-    && git config --global url."file:///mm".insteadOf "$WAVELYNE_MM_GIT" \
     && CARGO_NET_GIT_FETCH_WITH_CLI=true cargo fetch
 
 COPY . .

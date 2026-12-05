@@ -1,0 +1,17 @@
+[package]
+name = "freally-match"
+description = "Fits a sound's knobs to a target sound: a seeded CMA-ES finished by Nelder-Mead, and the distance it fits by."
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+publish = false
+
+[lints.rust]
+unsafe_code = "forbid"
+
+# ⛔ No dependencies, and that is the point (Phase 6.7, rule 7): the optimizer
+# and the distance are written here from the papers, so nothing GPL or
+# non-commercial rides in, and a consumer (Freally Wavelyne's Wavetable, its
+# Phase M19) pins it alone.
+[dependencies]

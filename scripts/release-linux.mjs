@@ -41,18 +41,22 @@ const MM_CONTEXT = 'mm';
 /**
  * `docker build`'s arguments: the Dockerfile, the shared crates' checkout as
  * the `mm` context, its URL for `insteadOf`, and the tree as the context.
+ * ▶ With the crates in the tree (`{ inTree: true }`, TASK-1340.9) there is no
+ * checkout: the `mm` context is the `docker/` folder, only so the mount has
+ * something to read in place of the fallback stage that refuses, and the URL is
+ * empty, which the Dockerfile reads as "nothing to redirect".
  *
  * @param {string} root
- * @param {{ git: string, dir: string }} mm what `sharedCheckout` returned
+ * @param {{ git: string, dir: string } | { inTree: true }} mm what `sharedCheckout` returned
  */
 export const buildArgs = (root, mm) => [
   'build',
   '-f',
   join(root, 'docker', 'linux-release.Dockerfile'),
   '--build-context',
-  `${MM_CONTEXT}=${join(mm.dir, '.git')}`,
+  `${MM_CONTEXT}=${'inTree' in mm ? join(root, 'docker') : join(mm.dir, '.git')}`,
   '--build-arg',
-  `WAVELYNE_MM_GIT=${mm.git}`,
+  `WAVELYNE_MM_GIT=${'inTree' in mm ? '' : mm.git}`,
   '-t',
   IMAGE,
   root,

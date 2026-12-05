@@ -1,0 +1,1017 @@
+{
+  "afrobeat": {
+    "files": 13,
+    "lanes": {
+      "closedHat": {
+        "accent": 127,
+        "ghost": 31,
+        "leanMs": 2.94,
+        "main": 70,
+        "notes": 3449,
+        "spreadMs": 10.29
+      },
+      "kick": {
+        "accent": 127,
+        "ghost": 47,
+        "leanMs": 0.0,
+        "main": 70,
+        "notes": 5037,
+        "spreadMs": 11.11
+      },
+      "offSnare": {
+        "accent": 127,
+        "ghost": 113,
+        "leanMs": 1.36,
+        "main": 127,
+        "notes": 1468,
+        "spreadMs": 10.67
+      },
+      "openHat": {
+        "accent": 127,
+        "ghost": 84,
+        "leanMs": 0.0,
+        "main": 127,
+        "notes": 1083,
+        "spreadMs": 9.72
+      },
+      "pedalHat": {
+        "accent": 92,
+        "ghost": 32,
+        "leanMs": -13.16,
+        "main": 62,
+        "notes": 3444,
+        "spreadMs": 13.16
+      },
+      "ride": {
+        "accent": 127,
+        "ghost": 41,
+        "leanMs": 1.47,
+        "main": 99,
+        "notes": 2391,
+        "spreadMs": 9.49
+      },
+      "rim": {
+        "accent": 75,
+        "ghost": 43,
+        "leanMs": 0.0,
+        "main": 59,
+        "notes": 574,
+        "spreadMs": 10.64
+      },
+      "snare": {
+        "accent": 127,
+        "ghost": 26,
+        "leanMs": 5.68,
+        "main": 62,
+        "notes": 4617,
+        "spreadMs": 17.05
+      }
+    },
+    "swing": 0.504,
+    "swingFiles": 13
+  },
+  "afrocuban": {
+    "files": 7,
+    "lanes": {
+      "closedHat": {
+        "accent": 99,
+        "ghost": 21,
+        "leanMs": 4.03,
+        "main": 49,
+        "notes": 937,
+        "spreadMs": 11.44
+      },
+      "kick": {
+        "accent": 76,
+        "ghost": 11,
+        "leanMs": 3.02,
+        "main": 40,
+        "notes": 3051,
+        "spreadMs": 18.5
+      },
+      "offSnare": {
+        "accent": 127,
+        "ghost": 94,
+        "leanMs": -1.14,
+        "main": 108,
+        "notes": 698,
+        "spreadMs": 11.97
+      },
+      "pedalHat": {
+        "accent": 85,
+        "ghost": 30,
+        "leanMs": -9.22,
+        "main": 67,
+        "notes": 3107,
+        "spreadMs": 15.08
+      },
+      "ride": {
+        "accent": 105,
+        "ghost": 34,
+        "leanMs": 2.38,
+        "main": 53,
+        "notes": 2693,
+        "spreadMs": 14.48
+      },
+      "rideBell": {
+        "accent": 127,
+        "ghost": 50,
+        "leanMs": 5.04,
+        "main": 88,
+        "notes": 1203,
+        "spreadMs": 14.11
+      },
+      "rim": {
+        "accent": 86,
+        "ghost": 43,
+        "leanMs": 4.76,
+        "main": 68,
+        "notes": 861,
+        "spreadMs": 17.87
+      },
+      "snare": {
+        "accent": 85,
+        "ghost": 15,
+        "leanMs": 0.0,
+        "main": 39,
+        "notes": 2665,
+        "spreadMs": 16.67
+      },
+      "tomHigh": {
+        "accent": 122,
+        "ghost": 56,
+        "leanMs": -1.01,
+        "main": 89,
+        "notes": 835,
+        "spreadMs": 17.14
+      }
+    },
+    "swing": 0.516,
+    "swingFiles": 7
+  },
+  "blues": {
+    "files": 4,
+    "lanes": {
+      "kick": {
+        "accent": 49,
+        "ghost": 11,
+        "leanMs": -15.62,
+        "main": 31,
+        "notes": 632,
+        "spreadMs": 45.14
+      },
+      "ride": {
+        "accent": 117,
+        "ghost": 45,
+        "leanMs": 3.47,
+        "main": 62,
+        "notes": 432,
+        "spreadMs": 56.16
+      },
+      "snare": {
+        "accent": 103,
+        "ghost": 6,
+        "leanMs": 5.21,
+        "main": 18,
+        "notes": 626,
+        "spreadMs": 45.14
+      }
+    }
+  },
+  "country": {
+    "files": 2,
+    "lanes": {
+      "snare": {
+        "accent": 94,
+        "ghost": 19,
+        "leanMs": 4.39,
+        "main": 40,
+        "notes": 1213,
+        "spreadMs": 13.16
+      }
+    }
+  },
+  "dance": {
+    "files": 7,
+    "lanes": {
+      "closedHat": {
+        "accent": 127,
+        "ghost": 36,
+        "leanMs": 1.82,
+        "main": 65,
+        "notes": 4215,
+        "spreadMs": 10.04
+      },
+      "kick": {
+        "accent": 127,
+        "ghost": 44,
+        "leanMs": 0.91,
+        "main": 70,
+        "notes": 2284,
+        "spreadMs": 10.47
+      },
+      "offSnare": {
+        "accent": 127,
+        "ghost": 109,
+        "leanMs": 0.91,
+        "main": 127,
+        "notes": 437,
+        "spreadMs": 10.04
+      },
+      "openHat": {
+        "accent": 127,
+        "ghost": 37,
+        "leanMs": -1.04,
+        "main": 99,
+        "notes": 792,
+        "spreadMs": 10.57
+      },
+      "pedalHat": {
+        "accent": 92,
+        "ghost": 25,
+        "leanMs": -19.79,
+        "main": 60,
+        "notes": 948,
+        "spreadMs": 17.62
+      },
+      "ride": {
+        "accent": 127,
+        "ghost": 52,
+        "leanMs": -1.04,
+        "main": 81,
+        "notes": 463,
+        "spreadMs": 10.42
+      },
+      "snare": {
+        "accent": 127,
+        "ghost": 17,
+        "leanMs": 0.74,
+        "main": 51,
+        "notes": 1870,
+        "spreadMs": 12.81
+      }
+    },
+    "swing": 0.5,
+    "swingFiles": 6
+  },
+  "funk": {
+    "files": 58,
+    "lanes": {
+      "closedHat": {
+        "accent": 127,
+        "ghost": 22,
+        "leanMs": 2.14,
+        "main": 55,
+        "notes": 14584,
+        "spreadMs": 10.62
+      },
+      "crash": {
+        "accent": 127,
+        "ghost": 11,
+        "leanMs": -1.16,
+        "main": 67,
+        "notes": 421,
+        "spreadMs": 15.15
+      },
+      "kick": {
+        "accent": 110,
+        "ghost": 23,
+        "leanMs": -1.3,
+        "main": 57,
+        "notes": 10176,
+        "spreadMs": 15.18
+      },
+      "offSnare": {
+        "accent": 127,
+        "ghost": 102,
+        "leanMs": 0.0,
+        "main": 127,
+        "notes": 3297,
+        "spreadMs": 12.28
+      },
+      "openHat": {
+        "accent": 127,
+        "ghost": 51,
+        "leanMs": -2.5,
+        "main": 111,
+        "notes": 2343,
+        "spreadMs": 12.3
+      },
+      "pedalHat": {
+        "accent": 82,
+        "ghost": 30,
+        "leanMs": -13.89,
+        "main": 55,
+        "notes": 5076,
+        "spreadMs": 14.33
+      },
+      "ride": {
+        "accent": 127,
+        "ghost": 32,
+        "leanMs": 0.0,
+        "main": 69,
+        "notes": 3160,
+        "spreadMs": 11.57
+      },
+      "rim": {
+        "accent": 89,
+        "ghost": 40,
+        "leanMs": 4.46,
+        "main": 77,
+        "notes": 523,
+        "spreadMs": 15.27
+      },
+      "snare": {
+        "accent": 127,
+        "ghost": 16,
+        "leanMs": 4.69,
+        "main": 39,
+        "notes": 13323,
+        "spreadMs": 21.13
+      }
+    },
+    "swing": 0.502,
+    "swingFiles": 44
+  },
+  "highlife": {
+    "files": 2,
+    "lanes": {
+      "closedHat": {
+        "accent": 105,
+        "ghost": 45,
+        "leanMs": 3.97,
+        "main": 73,
+        "notes": 480,
+        "spreadMs": 8.93
+      },
+      "kick": {
+        "accent": 127,
+        "ghost": 46,
+        "leanMs": 2.98,
+        "main": 67,
+        "notes": 626,
+        "spreadMs": 9.92
+      },
+      "pedalHat": {
+        "accent": 85,
+        "ghost": 32,
+        "leanMs": -8.93,
+        "main": 70,
+        "notes": 622,
+        "spreadMs": 10.42
+      },
+      "ride": {
+        "accent": 127,
+        "ghost": 69,
+        "leanMs": 3.97,
+        "main": 127,
+        "notes": 518,
+        "spreadMs": 8.93
+      },
+      "snare": {
+        "accent": 125,
+        "ghost": 23,
+        "leanMs": 0.0,
+        "main": 62,
+        "notes": 1199,
+        "spreadMs": 14.88
+      }
+    }
+  },
+  "hiphop": {
+    "files": 61,
+    "lanes": {
+      "closedHat": {
+        "accent": 127,
+        "ghost": 24,
+        "leanMs": 0.0,
+        "main": 68,
+        "notes": 6201,
+        "spreadMs": 11.88
+      },
+      "kick": {
+        "accent": 101,
+        "ghost": 31,
+        "leanMs": -1.79,
+        "main": 62,
+        "notes": 4064,
+        "spreadMs": 15.01
+      },
+      "offSnare": {
+        "accent": 127,
+        "ghost": 105,
+        "leanMs": 0.0,
+        "main": 127,
+        "notes": 1041,
+        "spreadMs": 14.29
+      },
+      "openHat": {
+        "accent": 127,
+        "ghost": 43,
+        "leanMs": 4.17,
+        "main": 127,
+        "notes": 1220,
+        "spreadMs": 11.31
+      },
+      "pedalHat": {
+        "accent": 80,
+        "ghost": 25,
+        "leanMs": -13.89,
+        "main": 57,
+        "notes": 998,
+        "spreadMs": 13.89
+      },
+      "ride": {
+        "accent": 127,
+        "ghost": 33,
+        "leanMs": 1.67,
+        "main": 99,
+        "notes": 489,
+        "spreadMs": 11.41
+      },
+      "snare": {
+        "accent": 127,
+        "ghost": 18,
+        "leanMs": 5.0,
+        "main": 57,
+        "notes": 3124,
+        "spreadMs": 22.93
+      }
+    },
+    "swing": 0.501,
+    "swingFiles": 17
+  },
+  "jazz": {
+    "files": 50,
+    "lanes": {
+      "closedHat": {
+        "accent": 127,
+        "ghost": 23,
+        "leanMs": 1.14,
+        "main": 63,
+        "notes": 1182,
+        "spreadMs": 14.56
+      },
+      "kick": {
+        "accent": 127,
+        "ghost": 36,
+        "leanMs": 0.0,
+        "main": 59,
+        "notes": 5580,
+        "spreadMs": 17.05
+      },
+      "openHat": {
+        "accent": 127,
+        "ghost": 51,
+        "leanMs": 0.0,
+        "main": 79,
+        "notes": 674,
+        "spreadMs": 14.53
+      },
+      "pedalHat": {
+        "accent": 97,
+        "ghost": 30,
+        "leanMs": -6.7,
+        "main": 70,
+        "notes": 5235,
+        "spreadMs": 17.17
+      },
+      "perc2": {
+        "accent": 127,
+        "ghost": 40,
+        "leanMs": 2.08,
+        "main": 81,
+        "notes": 2037,
+        "spreadMs": 16.27
+      },
+      "ride": {
+        "accent": 103,
+        "ghost": 42,
+        "leanMs": 0.0,
+        "main": 64,
+        "notes": 7931,
+        "spreadMs": 14.65
+      },
+      "snare": {
+        "accent": 126,
+        "ghost": 20,
+        "leanMs": 1.5,
+        "main": 46,
+        "notes": 10706,
+        "spreadMs": 17.5
+      },
+      "tomHigh": {
+        "accent": 127,
+        "ghost": 42,
+        "leanMs": 5.39,
+        "main": 90,
+        "notes": 1371,
+        "spreadMs": 17.89
+      }
+    },
+    "swing": 0.638,
+    "swingFiles": 30
+  },
+  "latin": {
+    "files": 54,
+    "lanes": {
+      "closedHat": {
+        "accent": 123,
+        "ghost": 25,
+        "leanMs": 1.49,
+        "main": 52,
+        "notes": 7009,
+        "spreadMs": 13.39
+      },
+      "crash": {
+        "accent": 111,
+        "ghost": 51,
+        "leanMs": -5.95,
+        "main": 86,
+        "notes": 438,
+        "spreadMs": 11.9
+      },
+      "kick": {
+        "accent": 67,
+        "ghost": 11,
+        "leanMs": 4.92,
+        "main": 36,
+        "notes": 20363,
+        "spreadMs": 17.71
+      },
+      "offSnare": {
+        "accent": 127,
+        "ghost": 95,
+        "leanMs": -2.48,
+        "main": 116,
+        "notes": 3059,
+        "spreadMs": 12.11
+      },
+      "openHat": {
+        "accent": 127,
+        "ghost": 33,
+        "leanMs": 0.0,
+        "main": 99,
+        "notes": 767,
+        "spreadMs": 11.84
+      },
+      "pedalHat": {
+        "accent": 92,
+        "ghost": 35,
+        "leanMs": -6.51,
+        "main": 67,
+        "notes": 13841,
+        "spreadMs": 16.04
+      },
+      "perc": {
+        "accent": 127,
+        "ghost": 55,
+        "leanMs": -12.88,
+        "main": 98,
+        "notes": 794,
+        "spreadMs": 12.88
+      },
+      "perc2": {
+        "accent": 127,
+        "ghost": 61,
+        "leanMs": -1.34,
+        "main": 87,
+        "notes": 2507,
+        "spreadMs": 13.64
+      },
+      "ride": {
+        "accent": 118,
+        "ghost": 36,
+        "leanMs": 3.23,
+        "main": 61,
+        "notes": 9580,
+        "spreadMs": 11.28
+      },
+      "rideBell": {
+        "accent": 127,
+        "ghost": 47,
+        "leanMs": 2.31,
+        "main": 93,
+        "notes": 1918,
+        "spreadMs": 10.2
+      },
+      "rim": {
+        "accent": 84,
+        "ghost": 26,
+        "leanMs": -2.05,
+        "main": 58,
+        "notes": 4986,
+        "spreadMs": 12.83
+      },
+      "snare": {
+        "accent": 100,
+        "ghost": 15,
+        "leanMs": 0.0,
+        "main": 43,
+        "notes": 25950,
+        "spreadMs": 18.75
+      },
+      "tom": {
+        "accent": 127,
+        "ghost": 51,
+        "leanMs": -4.46,
+        "main": 85,
+        "notes": 1785,
+        "spreadMs": 14.4
+      },
+      "tomHigh": {
+        "accent": 127,
+        "ghost": 49,
+        "leanMs": -3.91,
+        "main": 91,
+        "notes": 3393,
+        "spreadMs": 14.36
+      }
+    },
+    "swing": 0.504,
+    "swingFiles": 38
+  },
+  "middleeastern": {
+    "files": 1,
+    "lanes": {
+      "closedHat": {
+        "accent": 108,
+        "ghost": 29,
+        "leanMs": 3.97,
+        "main": 64,
+        "notes": 621,
+        "spreadMs": 9.92
+      },
+      "kick": {
+        "accent": 43,
+        "ghost": 11,
+        "leanMs": -5.95,
+        "main": 35,
+        "notes": 487,
+        "spreadMs": 13.89
+      },
+      "snare": {
+        "accent": 80,
+        "ghost": 8,
+        "leanMs": 0.99,
+        "main": 38,
+        "notes": 557,
+        "spreadMs": 13.89
+      }
+    }
+  },
+  "neworleans": {
+    "files": 30,
+    "lanes": {
+      "closedHat": {
+        "accent": 127,
+        "ghost": 31,
+        "leanMs": 4.03,
+        "main": 67,
+        "notes": 1614,
+        "spreadMs": 13.18
+      },
+      "kick": {
+        "accent": 88,
+        "ghost": 12,
+        "leanMs": 1.26,
+        "main": 42,
+        "notes": 4252,
+        "spreadMs": 19.57
+      },
+      "offSnare": {
+        "accent": 127,
+        "ghost": 100,
+        "leanMs": -3.05,
+        "main": 125,
+        "notes": 1875,
+        "spreadMs": 14.41
+      },
+      "openHat": {
+        "accent": 127,
+        "ghost": 57,
+        "leanMs": -6.1,
+        "main": 127,
+        "notes": 400,
+        "spreadMs": 15.24
+      },
+      "pedalHat": {
+        "accent": 97,
+        "ghost": 27,
+        "leanMs": -11.1,
+        "main": 55,
+        "notes": 2578,
+        "spreadMs": 17.21
+      },
+      "perc2": {
+        "accent": 127,
+        "ghost": 77,
+        "leanMs": -9.57,
+        "main": 127,
+        "notes": 444,
+        "spreadMs": 13.29
+      },
+      "ride": {
+        "accent": 125,
+        "ghost": 53,
+        "leanMs": 3.99,
+        "main": 77,
+        "notes": 489,
+        "spreadMs": 13.17
+      },
+      "rim": {
+        "accent": 86,
+        "ghost": 30,
+        "leanMs": 2.78,
+        "main": 58,
+        "notes": 635,
+        "spreadMs": 13.87
+      },
+      "snare": {
+        "accent": 109,
+        "ghost": 18,
+        "leanMs": 4.17,
+        "main": 43,
+        "notes": 8069,
+        "spreadMs": 23.11
+      }
+    },
+    "swing": 0.5,
+    "swingFiles": 9
+  },
+  "pop": {
+    "files": 17,
+    "lanes": {
+      "closedHat": {
+        "accent": 127,
+        "ghost": 19,
+        "leanMs": 0.95,
+        "main": 66,
+        "notes": 1435,
+        "spreadMs": 10.91
+      },
+      "kick": {
+        "accent": 73,
+        "ghost": 27,
+        "leanMs": -0.91,
+        "main": 51,
+        "notes": 900,
+        "spreadMs": 13.23
+      },
+      "snare": {
+        "accent": 127,
+        "ghost": 12,
+        "leanMs": 1.81,
+        "main": 73,
+        "notes": 643,
+        "spreadMs": 16.87
+      }
+    },
+    "swing": 0.5,
+    "swingFiles": 15
+  },
+  "punk": {
+    "files": 6,
+    "lanes": {
+      "kick": {
+        "accent": 83,
+        "ghost": 34,
+        "leanMs": 0.98,
+        "main": 47,
+        "notes": 1251,
+        "spreadMs": 15.63
+      },
+      "offSnare": {
+        "accent": 127,
+        "ghost": 101,
+        "leanMs": -2.68,
+        "main": 125,
+        "notes": 659,
+        "spreadMs": 10.02
+      },
+      "perc2": {
+        "accent": 127,
+        "ghost": 67,
+        "leanMs": 6.25,
+        "main": 103,
+        "notes": 509,
+        "spreadMs": 10.16
+      },
+      "snare": {
+        "accent": 127,
+        "ghost": 10,
+        "leanMs": -0.89,
+        "main": 33,
+        "notes": 632,
+        "spreadMs": 18.69
+      }
+    },
+    "swing": 0.5,
+    "swingFiles": 4
+  },
+  "reggae": {
+    "files": 4,
+    "lanes": {
+      "closedHat": {
+        "accent": 94,
+        "ghost": 25,
+        "leanMs": -0.99,
+        "main": 51,
+        "notes": 1638,
+        "spreadMs": 16.64
+      },
+      "kick": {
+        "accent": 61,
+        "ghost": 22,
+        "leanMs": 2.66,
+        "main": 32,
+        "notes": 765,
+        "spreadMs": 12.58
+      },
+      "openHat": {
+        "accent": 100,
+        "ghost": 32,
+        "leanMs": 1.38,
+        "main": 62,
+        "notes": 426,
+        "spreadMs": 11.13
+      },
+      "snare": {
+        "accent": 81,
+        "ghost": 7,
+        "leanMs": 4.43,
+        "main": 28,
+        "notes": 923,
+        "spreadMs": 23.05
+      }
+    },
+    "swing": 0.5,
+    "swingFiles": 3
+  },
+  "rock": {
+    "files": 208,
+    "lanes": {
+      "closedHat": {
+        "accent": 127,
+        "ghost": 26,
+        "leanMs": 2.69,
+        "main": 70,
+        "notes": 18049,
+        "spreadMs": 13.98
+      },
+      "crash": {
+        "accent": 127,
+        "ghost": 34,
+        "leanMs": 0.0,
+        "main": 91,
+        "notes": 3403,
+        "spreadMs": 15.62
+      },
+      "kick": {
+        "accent": 127,
+        "ghost": 34,
+        "leanMs": -1.23,
+        "main": 65,
+        "notes": 24511,
+        "spreadMs": 15.73
+      },
+      "offSnare": {
+        "accent": 127,
+        "ghost": 71,
+        "leanMs": 1.0,
+        "main": 127,
+        "notes": 6960,
+        "spreadMs": 14.28
+      },
+      "openHat": {
+        "accent": 127,
+        "ghost": 8,
+        "leanMs": -4.9,
+        "main": 62,
+        "notes": 5056,
+        "spreadMs": 19.35
+      },
+      "pedalHat": {
+        "accent": 119,
+        "ghost": 35,
+        "leanMs": -9.78,
+        "main": 70,
+        "notes": 13347,
+        "spreadMs": 16.22
+      },
+      "perc2": {
+        "accent": 127,
+        "ghost": 50,
+        "leanMs": 2.17,
+        "main": 88,
+        "notes": 3290,
+        "spreadMs": 14.85
+      },
+      "ride": {
+        "accent": 113,
+        "ghost": 38,
+        "leanMs": 2.91,
+        "main": 69,
+        "notes": 15888,
+        "spreadMs": 14.56
+      },
+      "rideBell": {
+        "accent": 127,
+        "ghost": 36,
+        "leanMs": 0.69,
+        "main": 93,
+        "notes": 1149,
+        "spreadMs": 13.89
+      },
+      "rim": {
+        "accent": 89,
+        "ghost": 28,
+        "leanMs": 1.25,
+        "main": 73,
+        "notes": 703,
+        "spreadMs": 18.49
+      },
+      "snare": {
+        "accent": 127,
+        "ghost": 19,
+        "leanMs": 2.08,
+        "main": 51,
+        "notes": 21847,
+        "spreadMs": 17.71
+      },
+      "tom": {
+        "accent": 127,
+        "ghost": 54,
+        "leanMs": -0.46,
+        "main": 90,
+        "notes": 1065,
+        "spreadMs": 16.08
+      },
+      "tomHigh": {
+        "accent": 127,
+        "ghost": 46,
+        "leanMs": 2.0,
+        "main": 69,
+        "notes": 6157,
+        "spreadMs": 14.25
+      }
+    },
+    "swing": 0.502,
+    "swingFiles": 123
+  },
+  "soul": {
+    "files": 35,
+    "lanes": {
+      "closedHat": {
+        "accent": 122,
+        "ghost": 28,
+        "leanMs": 1.45,
+        "main": 66,
+        "notes": 3777,
+        "spreadMs": 10.17
+      },
+      "kick": {
+        "accent": 65,
+        "ghost": 21,
+        "leanMs": -2.38,
+        "main": 45,
+        "notes": 2370,
+        "spreadMs": 13.93
+      },
+      "offSnare": {
+        "accent": 127,
+        "ghost": 97,
+        "leanMs": -1.23,
+        "main": 118,
+        "notes": 707,
+        "spreadMs": 11.94
+      },
+      "pedalHat": {
+        "accent": 85,
+        "ghost": 40,
+        "leanMs": -8.33,
+        "main": 67,
+        "notes": 813,
+        "spreadMs": 16.15
+      },
+      "ride": {
+        "accent": 111,
+        "ghost": 18,
+        "leanMs": 1.2,
+        "main": 46,
+        "notes": 593,
+        "spreadMs": 12.02
+      },
+      "snare": {
+        "accent": 121,
+        "ghost": 9,
+        "leanMs": 4.22,
+        "main": 43,
+        "notes": 2204,
+        "spreadMs": 17.91
+      }
+    },
+    "swing": 0.501,
+    "swingFiles": 24
+  }
+}

@@ -1,9 +1,9 @@
 {
   "generatedBy": "scripts/check-licences.mjs",
   "counts": {
-    "total": 1044,
+    "total": 1043,
     "byLicence": {
-      "MIT": 761,
+      "MIT": 768,
       "Apache-2.0": 116,
       "BSD-3-Clause": 11,
       "0BSD": 2,
@@ -13,7 +13,6 @@
       "Zlib": 22,
       "MPL-2.0": 33,
       "Apache-2.0 AND MIT": 1,
-      "LicenseRef-AllRightsReserved": 8,
       "Unicode-3.0": 18,
       "ISC": 20,
       "Apache-2.0 WITH LLVM-exception": 6,
@@ -1479,17 +1478,6 @@
     },
     {
       "kind": "crate",
-      "name": "engine",
-      "version": "1.0.0-rc",
-      "licence": "LicenseRef-AllRightsReserved",
-      "taken": "LicenseRef-AllRightsReserved",
-      "authors": [
-        "Mike Weaver"
-      ],
-      "url": "https://github.com/MikesRuthless12/freally-midi-master"
-    },
-    {
-      "kind": "crate",
       "name": "enumflags2",
       "version": "0.7.12",
       "licence": "MIT OR Apache-2.0",
@@ -1720,72 +1708,6 @@
         "The rust-url developers"
       ],
       "url": "https://github.com/servo/rust-url"
-    },
-    {
-      "kind": "crate",
-      "name": "freally-drag",
-      "version": "1.0.0-rc",
-      "licence": "LicenseRef-AllRightsReserved",
-      "taken": "LicenseRef-AllRightsReserved",
-      "authors": [
-        "Mike Weaver"
-      ],
-      "url": "https://github.com/MikesRuthless12/freally-midi-master"
-    },
-    {
-      "kind": "crate",
-      "name": "freally-encode",
-      "version": "1.0.0-rc",
-      "licence": "LicenseRef-AllRightsReserved",
-      "taken": "LicenseRef-AllRightsReserved",
-      "authors": [
-        "Mike Weaver"
-      ],
-      "url": "https://github.com/MikesRuthless12/freally-midi-master"
-    },
-    {
-      "kind": "crate",
-      "name": "freally-extract",
-      "version": "1.0.0-rc",
-      "licence": "LicenseRef-AllRightsReserved",
-      "taken": "LicenseRef-AllRightsReserved",
-      "authors": [
-        "Mike Weaver"
-      ],
-      "url": "https://github.com/MikesRuthless12/freally-midi-master"
-    },
-    {
-      "kind": "crate",
-      "name": "freally-library",
-      "version": "1.0.0-rc",
-      "licence": "LicenseRef-AllRightsReserved",
-      "taken": "LicenseRef-AllRightsReserved",
-      "authors": [
-        "Mike Weaver"
-      ],
-      "url": "https://github.com/MikesRuthless12/freally-midi-master"
-    },
-    {
-      "kind": "crate",
-      "name": "freally-match",
-      "version": "1.0.0-rc",
-      "licence": "LicenseRef-AllRightsReserved",
-      "taken": "LicenseRef-AllRightsReserved",
-      "authors": [
-        "Mike Weaver"
-      ],
-      "url": "https://crates.io/crates/freally-match"
-    },
-    {
-      "kind": "crate",
-      "name": "freally-window-picture",
-      "version": "1.0.0-rc",
-      "licence": "LicenseRef-AllRightsReserved",
-      "taken": "LicenseRef-AllRightsReserved",
-      "authors": [
-        "Mike Weaver"
-      ],
-      "url": "https://github.com/MikesRuthless12/freally-midi-master"
     },
     {
       "kind": "crate",
@@ -3241,6 +3163,17 @@
     },
     {
       "kind": "crate",
+      "name": "num-integer",
+      "version": "0.1.47",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "The Rust Project Developers"
+      ],
+      "url": "https://github.com/rust-num/num-integer"
+    },
+    {
+      "kind": "crate",
       "name": "num-traits",
       "version": "0.2.19",
       "licence": "MIT OR Apache-2.0",
@@ -3777,6 +3710,17 @@
     },
     {
       "kind": "crate",
+      "name": "primal-check",
+      "version": "0.3.4",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Huon Wilson <dbau.pp@gmail.com>"
+      ],
+      "url": "https://github.com/huonw/primal"
+    },
+    {
+      "kind": "crate",
       "name": "proc-macro-crate",
       "version": "1.3.1",
       "licence": "MIT OR Apache-2.0",
@@ -3959,6 +3903,17 @@
     },
     {
       "kind": "crate",
+      "name": "realfft",
+      "version": "3.5.0",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [
+        "HEnquist <henrik.enquist@gmail.com>"
+      ],
+      "url": "https://github.com/HEnquist/realfft"
+    },
+    {
+      "kind": "crate",
       "name": "redox_syscall",
       "version": "0.5.18",
       "licence": "MIT",
@@ -4095,6 +4050,17 @@
     },
     {
       "kind": "crate",
+      "name": "rubato",
+      "version": "0.15.0",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [
+        "HEnquist <henrik.enquist@gmail.com>"
+      ],
+      "url": "https://github.com/HEnquist/rubato"
+    },
+    {
+      "kind": "crate",
       "name": "rustc_version",
       "version": "0.4.1",
       "licence": "MIT OR Apache-2.0",
@@ -4112,6 +4078,18 @@
         "The Rust Project Developers"
       ],
       "url": "https://github.com/rust-lang/rustc-hash"
+    },
+    {
+      "kind": "crate",
+      "name": "rustfft",
+      "version": "6.4.1",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Allen Welkie <allen.welkie at gmail>",
+        "Elliott Mahler <join.together at gmail>"
+      ],
+      "url": "https://github.com/ejmahler/RustFFT"
     },
     {
       "kind": "crate",
@@ -4676,6 +4654,17 @@
     },
     {
       "kind": "crate",
+      "name": "strength_reduce",
+      "version": "0.2.4",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Elliott Mahler <join.together@gmail.com>"
+      ],
+      "url": "http://github.com/ejmahler/strength_reduce"
+    },
+    {
+      "kind": "crate",
       "name": "string_cache",
       "version": "0.9.0",
       "licence": "MIT OR Apache-2.0",
@@ -4942,17 +4931,6 @@
         "Nika Layzell <nika@thelayzells.com>"
       ],
       "url": "https://github.com/mystor/synstructure"
-    },
-    {
-      "kind": "crate",
-      "name": "synth",
-      "version": "1.0.0-rc",
-      "licence": "LicenseRef-AllRightsReserved",
-      "taken": "LicenseRef-AllRightsReserved",
-      "authors": [
-        "Mike Weaver"
-      ],
-      "url": "https://github.com/MikesRuthless12/freally-midi-master"
     },
     {
       "kind": "crate",
@@ -5551,6 +5529,17 @@
         "Tokio Contributors <team@tokio.rs>"
       ],
       "url": "https://github.com/tokio-rs/tracing"
+    },
+    {
+      "kind": "crate",
+      "name": "transpose",
+      "version": "0.2.3",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Elliott Mahler <join.together@gmail.com>"
+      ],
+      "url": "https://github.com/ejmahler/transpose"
     },
     {
       "kind": "crate",

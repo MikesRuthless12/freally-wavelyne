@@ -325,9 +325,13 @@ echo "── the shared crates, from the host's checkout ───────�
 # sharedCheckout). WAVELYNE_MM_GIT is always passed, because of set -u.
 # The mount belongs to another user, so git is told it is safe - by the path a
 # fetch from it names, /mm/.git, as well as /mm.
-git config --global --add safe.directory /mm
-git config --global --add safe.directory /mm/.git
-git config --global url."file:///mm".insteadOf "$WAVELYNE_MM_GIT"
+# ⛔ Empty since TASK-1340.9 (the crates are in the tree): nothing to redirect, and
+# an empty insteadOf would match EVERY url, so it is never written then.
+if [ -n "$WAVELYNE_MM_GIT" ]; then
+  git config --global --add safe.directory /mm
+  git config --global --add safe.directory /mm/.git
+  git config --global url."file:///mm".insteadOf "$WAVELYNE_MM_GIT"
+fi
 
 echo "── npm ci ───────────────────────────────────────────────────────────────"
 # ⚠ Linux's own node_modules. The host's are Windows binaries and are excluded
@@ -481,11 +485,12 @@ async function main() {
     // ⚠ Absent for an ordinary clone, where `.git` rsyncs with the tree.
     ...(WT ? ['-v', `${WT.common}:/srcgit:ro`] : []),
     // ⛔ The shared crates' checkout, read-only — see `sharedCheckout`. ⚠ With
-    // the git CLI doing cargo's fetch, so `insteadOf` applies to it.
-    '-v',
-    `${MM.dir}:/mm:ro`,
+    // the git CLI doing cargo's fetch, so `insteadOf` applies to it. ▶ None since
+    // TASK-1340.9 (the crates are in the tree): no mount, and an empty URL, which the
+    // recipe reads as "nothing to redirect".
+    ...('inTree' in MM ? [] : ['-v', `${MM.dir}:/mm:ro`]),
     '-e',
-    `WAVELYNE_MM_GIT=${MM.git}`,
+    `WAVELYNE_MM_GIT=${'inTree' in MM ? '' : MM.git}`,
     '-e',
     'CARGO_NET_GIT_FETCH_WITH_CLI=true',
     // ⚠ Always passed, empty for an ordinary clone: the recipe runs under
@@ -515,9 +520,10 @@ async function main() {
     // of a key an older run left in the volume.
     args.push(
       '-lc',
-      'git config --global --add safe.directory /mm; ' +
+      'if [ -n "$WAVELYNE_MM_GIT" ]; then ' +
+        'git config --global --add safe.directory /mm; ' +
         'git config --global --add safe.directory /mm/.git; ' +
-        'git config --global url."file:///mm".insteadOf "$WAVELYNE_MM_GIT"; ' +
+        'git config --global url."file:///mm".insteadOf "$WAVELYNE_MM_GIT"; fi; ' +
         'rm -rf /work/packaging/secrets; exec bash -l',
     );
   } else {

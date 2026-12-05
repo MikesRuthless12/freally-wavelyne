@@ -455,6 +455,13 @@ fn no_workspace_crate_calls_a_generator() {
     let mut scanned = 0usize;
     let mut wrong = Vec::new();
     for member in &members {
+        // ▶ **Freally MIDI Master's own crates are the generator** (TASK-1340.9, 2026-12-04:
+        // the owner made MIDI Master Wavelyne's stock plugin, built inside it). They join the
+        // workspace as its engine, so they are not held to a rule about calling it; Wavelyne's
+        // own crates still are, until the MIDI Master panel is wired (TASK-1340.9's next step).
+        if member.starts_with("crates/midi-master/") {
+            continue;
+        }
         let dir = root().join(member);
         // A dependency on the engine under another name would hide every call from this scan.
         if let Ok(manifest) = std::fs::read_to_string(dir.join("Cargo.toml")) {

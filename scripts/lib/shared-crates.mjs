@@ -8,6 +8,11 @@
  * of that URL there. ⚠ `Cargo.lock` is untouched: the commit it pins is the
  * commit cargo checks out, from the host's copy.
  *
+ * ▶ **Since 2026-12-04 the crates are in the tree** (TASK-1340.9: Freally MIDI Master is
+ * built inside Wavelyne), so the manifest names no git dependency on its repository and
+ * there is nothing to check out: {@link sharedPin} answers `{ inTree: true }`, and both
+ * Linux runners mount nothing. The checkout stays for a manifest that pins it again.
+ *
  * Plumbing only: the runner says what a refusal means and ends the run.
  */
 
@@ -56,7 +61,7 @@ export function sharedCrates(manifest) {
  * container as a missing ref, far from the line that caused it.
  *
  * @param {string} manifest the workspace's `Cargo.toml`
- * @returns {{ git: string, tag: string } | { problem: string, reason: string }}
+ * @returns {{ git: string, tag: string } | { inTree: true } | { problem: string, reason: string }}
  */
 export function sharedPin(manifest) {
   const crates = sharedCrates(manifest);
@@ -69,12 +74,8 @@ export function sharedPin(manifest) {
       reason: unreadable,
     };
   }
-  if (crates.length === 0) {
-    return {
-      problem: 'Cargo.toml has no git dependency on Freally MIDI Master’s repository.',
-      reason: unreadable,
-    };
-  }
+  // ⛔ No git dependency on it: its crates are workspace members (TASK-1340.9).
+  if (crates.length === 0) return { inTree: true };
   const untagged = crates.filter((crate) => crate.tag === undefined).map((crate) => crate.name);
   if (untagged.length > 0) {
     return {
@@ -98,11 +99,11 @@ export function sharedPin(manifest) {
  *
  * @param {string} root
  * @param {(line: string) => void} [say]
- * @returns {{ git: string, tag: string, dir: string } | { problem: string, reason: string }}
+ * @returns {{ git: string, tag: string, dir: string } | { inTree: true } | { problem: string, reason: string }}
  */
 export function sharedCheckout(root, say = (line) => process.stdout.write(`${line}\n`)) {
   const pin = sharedPin(readFileSync(join(root, 'Cargo.toml'), 'utf8'));
-  if ('problem' in pin) return pin;
+  if ('problem' in pin || 'inTree' in pin) return pin;
   const dir = join(root, 'target', 'ci-linux-mm', pin.tag);
   if (!existsSync(join(dir, '.git'))) {
     say(`▶ checking out Freally MIDI Master ${pin.tag} on the host, for the shared crates`);

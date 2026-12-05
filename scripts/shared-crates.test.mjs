@@ -17,38 +17,52 @@ import { describe, expect, it } from 'vitest';
 import { sharedCrates, sharedPin } from './lib/shared-crates.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const MANIFEST = readFileSync(join(ROOT, 'Cargo.toml'), 'utf8');
+/** ⛔ The real manifest: since TASK-1340.9 (2026-12-04) the crates are in the tree. */
+const REAL = readFileSync(join(ROOT, 'Cargo.toml'), 'utf8');
+
+/**
+ * ⚠ A manifest of the shape the Linux runners still serve, a git dependency per crate on one tag,
+ * for the refusals: a repository that pins MIDI Master again is held to the same rules.
+ */
+const MANIFEST = [
+  '[workspace]',
+  'members = ["src-tauri"]',
+  '[workspace.dependencies]',
+  ...['freally-extract', 'engine', 'freally-library', 'synth', 'freally-drag'].map(
+    (name) =>
+      `${name} = { git = "https://github.com/MikesRuthless12/freally-midi-master", tag = "shared-v35", package = "${name}" }`,
+  ),
+  '',
+].join('\n');
 
 /** `name`'s line in the manifest, with its tag swapped for `tag`. */
 const retagged = (name, tag) =>
   MANIFEST.replace(new RegExp(`^(${name} = \\{[^\\n]*\\btag = ")[^"]+`, 'm'), `$1${tag}`);
 
 describe('the shared crates in Cargo.toml', () => {
-  it('⛔⛔ every git dependency on Freally MIDI Master names the same tag', () => {
-    const crates = sharedCrates(MANIFEST);
-    expect(crates, 'a dependency on the repository is in a shape the reader skips').toBeDefined();
-    // ⚠ `freally-drag` since TASK-367: the OS drag source a track, several or
-    // the whole arrangement leaves the window by. One more line on the same
-    // tag, fetched from the same checkout as the other four.
-    expect(crates?.map((crate) => crate.name)).toEqual(
-      expect.arrayContaining([
-        'freally-extract',
-        'engine',
-        'freally-library',
-        'synth',
-        'freally-drag',
-      ]),
-    );
-    const tags = new Set(crates?.map((crate) => crate.tag));
-    expect([...tags], crates?.map(({ name, tag }) => `${name} = ${tag}`).join(', ')).toHaveLength(
-      1,
-    );
-    expect([...tags][0]).toMatch(/^shared-v\d+$/);
-    expect(new Set(crates?.map((crate) => crate.git)).size).toBe(1);
+  it('⛔⛔ Freally MIDI Master is built here: no git dependency on its repository is left (TASK-1340.9)', () => {
+    // The owner, 2026-12-04: MIDI Master is Wavelyne's stock plugin, built the same way as the rest
+    // of it. Its crates are workspace members, so the Linux runners have nothing to check out.
+    expect(sharedCrates(REAL)).toEqual([]);
+    expect(sharedPin(REAL)).toEqual({ inTree: true });
+    for (const [name, dir] of [
+      ['freally-extract', 'extract'],
+      ['engine', 'engine'],
+      ['freally-library', 'library'],
+      ['synth', 'synth'],
+      ['freally-drag', 'drag'],
+      ['freally-window-picture', 'picture'],
+    ]) {
+      expect(REAL, name).toMatch(
+        new RegExp(`^${name} = \{ path = "crates/midi-master/${dir}"`, 'm'),
+      );
+    }
   });
 
-  it('⛔ is the URL and tag the host checks out', () => {
-    const [first] = sharedCrates(MANIFEST) ?? [];
+  it('⛔ a manifest that pins it again names one tag, and that is what the host checks out', () => {
+    const crates = sharedCrates(MANIFEST);
+    expect(new Set(crates?.map((crate) => crate.tag))).toEqual(new Set(['shared-v35']));
+    const [first] = crates ?? [];
     expect(sharedPin(MANIFEST)).toEqual({ git: first?.git, tag: first?.tag });
   });
 });
@@ -84,8 +98,8 @@ describe('⛔ the checkout refuses a manifest it cannot serve, and says which cr
     expect(sharedPin(planted)).toHaveProperty('problem');
   });
 
-  it('⛔ a manifest with no shared crate at all', () => {
-    expect(sharedPin('[workspace]\nmembers = []\n')).toHaveProperty('problem');
+  it('⛔ a manifest with no shared crate at all: the crates are in the tree, nothing to check out', () => {
+    expect(sharedPin('[workspace]\nmembers = []\n')).toEqual({ inTree: true });
   });
 
   it('⚠ a comment naming the repository is not a crate', () => {

@@ -1,0 +1,57 @@
+[package]
+name = "freally-encode"
+description = "The audio file writers every Freally product shares: WAV and AIFF (with the `acid` tempo chunk), FLAC and MP3, the WAV reader, and the one resampling door in front of them."
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+# ⛔ **Why this crate exists: Freally Unloop (Unloop TASK-059, tag `shared-v2`).**
+# Unloop prints arrangements to WAV, AIFF, FLAC and MP3 and drags them into a
+# DAW, and a second copy of `freally_library::encoder` in its tree is how two
+# products start writing the same loop two different ways — the `acid` chunk
+# forgotten in one of them is exactly the 96-BPM bug this project already paid
+# for. So the writers moved here, unchanged, and both products consume them.
+# `freally_library::encoder`, `freally_library::wav_probe`,
+# `plugin::audio::encoder` and `plugin::audio::resample` re-export what moved,
+# so no MIDI Master call site changed.
+
+[lints.rust]
+unsafe_code = "forbid"
+
+# ⚠ **Every codec beyond WAV/AIFF is opt-in**, so a consumer's dependency tree
+# grows only by what it asks for. `freally-library` takes none (it reaches a
+# browser tab, and a tab renders at its own device rate); MIDI Master's plugin
+# takes `resample`, exactly the `rubato` it already linked; Unloop takes all
+# three.
+[features]
+default = []
+# The band-limited resampler (`rubato`) and the `encode` doors that put every
+# file through it. Native only by choice, not by necessity: see `resample.rs`.
+resample = ["dep:rubato"]
+# FLAC 16/24 through `flacenc` — pure Rust, Apache-2.0, no `build.rs` that
+# compiles C. `default-features = false` drops its `par` (a thread pool inside
+# somebody's DAW, and non-deterministic scheduling), `log` and `serde`.
+flac = ["dep:flacenc"]
+# MP3 through `rusty_mp3` — pure Rust, Apache-2.0, no dependencies and no
+# `build.rs`; the encoder MIDI Master's MixSir sidecar vetted (`link/Cargo.toml`).
+mp3 = ["dep:rusty_mp3"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+rubato = { version = "0.15", optional = true }
+flacenc = { version = "0.5.1", default-features = false, optional = true }
+rusty_mp3 = { version = "0.7", optional = true }
+
+[dev-dependencies]
+# ⛔ **A decoder nobody here wrote, for the round trips.** A FLAC or MP3 checked
+# only by its own encoder proves the two agree, not that a DAW can read it.
+# Symphonia is the decoder MIDI Master's plugin already vets for untrusted
+# files (MPL-2.0, which `deny.toml` allows for decoders) — a dev-dependency,
+# so it reaches no consumer's build.
+# `id3v2` so the MP3's `TBPM`/`TIT2` are read back rather than skipped.
+# ⚠ **0.6.1 at least**: it stopped pre-allocating from the lengths a file
+# *declares*, which is what a decoder reading hostile bytes must not trust.
+symphonia = { version = "0.6.1", default-features = false, features = ["flac", "mp3", "wav", "pcm", "aiff", "id3v2"] }

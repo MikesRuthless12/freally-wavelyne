@@ -181,8 +181,11 @@ describe('⛔⛔ the release image fetches the shared crates from the host, neve
 
 describe('⛔ release-linux.mjs builds it with the host checkout as the `mm` context', () => {
   it('⛔⛔ passes the checkout’s .git as `mm`, the URL as an argument, the tree as the context', () => {
-    const pin = sharedPin(MANIFEST);
-    if ('problem' in pin) throw new Error(pin.problem);
+    // ⚠ A manifest that pins MIDI Master by tag, as this one did until TASK-1340.9.
+    const pin = sharedPin(
+      'engine = { git = "https://github.com/MikesRuthless12/freally-midi-master", tag = "shared-v35", package = "engine" }\n',
+    );
+    if (!('tag' in pin)) throw new Error('the fixture pins no tag');
     const mm = { ...pin, dir: join(ROOT, 'target', 'ci-linux-mm', pin.tag) };
     const args = buildArgs(ROOT, mm);
     expect(args).toEqual([
@@ -206,6 +209,16 @@ describe('⛔ release-linux.mjs builds it with the host checkout as the `mm` con
       `${join(ROOT, 'out')}:/out`,
       'wavelyne-linux',
     ]);
+  });
+
+  it('⛔⛔ with the crates in the tree (TASK-1340.9): no checkout, an empty URL, the docker folder as `mm`', () => {
+    expect(sharedPin(MANIFEST)).toEqual({ inTree: true });
+    const args = buildArgs(ROOT, { inTree: true });
+    expect(args).toContain(`mm=${join(ROOT, 'docker')}`);
+    expect(args).toContain('WAVELYNE_MM_GIT=');
+    expect(args.join(' ')).not.toMatch(/ci-linux-mm|--secret|--ssh|TOKEN/i);
+    // ⛔ And the Dockerfile writes no `insteadOf` for an empty URL: it would match every url.
+    expect(RELEASE).toMatch(/if \[ -n "\$WAVELYNE_MM_GIT" \]; then/);
   });
 
   it('⛔ both Linux builds read one checkout; neither keeps a copy of the logic', () => {

@@ -14,11 +14,11 @@ and a dependency whose licence cannot be read is a build failure rather than a w
 Each component remains governed by its own licence, and nothing in Freally
 Wavelyne's licence restricts any right you have under theirs.
 
-**663 components ship inside Freally Wavelyne.** A further 381 are build
+**662 components ship inside Freally Wavelyne.** A further 381 are build
 tooling — marked *(build only)* below — and never reach the installed
-application. 1044 in total.
+application. 1043 in total.
 
-0BSD: 2 · AGPL-3.0-only: 5 · Apache-2.0: 116 · Apache-2.0 AND ISC: 1 · Apache-2.0 AND MIT: 1 · Apache-2.0 WITH LLVM-exception: 6 · BlueOak-1.0.0: 1 · BSD-2-Clause: 12 · BSD-3-Clause: 11 · BSD-3-Clause AND MIT: 1 · CC-BY-4.0: 3 · CC0-1.0: 3 · CDLA-Permissive-2.0: 1 · ISC: 20 · LicenseRef-AllRightsReserved: 8 · MIT: 761 · MIT AND ISC: 1 · MIT AND Unicode-3.0: 1 · MIT-0: 1 · MPL-2.0: 33 · OFL-1.1: 2 · Python-2.0: 1 · Unicode-3.0: 18 · Unlicense: 13 · Zlib: 22
+0BSD: 2 · AGPL-3.0-only: 5 · Apache-2.0: 116 · Apache-2.0 AND ISC: 1 · Apache-2.0 AND MIT: 1 · Apache-2.0 WITH LLVM-exception: 6 · BlueOak-1.0.0: 1 · BSD-2-Clause: 12 · BSD-3-Clause: 11 · BSD-3-Clause AND MIT: 1 · CC-BY-4.0: 3 · CC0-1.0: 3 · CDLA-Permissive-2.0: 1 · ISC: 20 · MIT: 768 · MIT AND ISC: 1 · MIT AND Unicode-3.0: 1 · MIT-0: 1 · MPL-2.0: 33 · OFL-1.1: 2 · Python-2.0: 1 · Unicode-3.0: 18 · Unlicense: 13 · Zlib: 22
 
 ## Plug-in SDKs (3)
 
@@ -39,7 +39,7 @@ application. 1044 in total.
 | rusty_mp3 | 0.7.0 | Apache-2.0 |
 | rusty_vorbis | 0.1.1 | Apache-2.0 |
 
-## Rust crates (635)
+## Rust crates (634)
 
 | Component | Version | Licence |
 |---|---|---|
@@ -164,7 +164,6 @@ application. 1044 in total.
 | embed_plist | 1.2.2 | MIT OR Apache-2.0 |
 | embed-resource | 3.0.11 | MIT |
 | endi | 1.1.1 | MIT |
-| engine | 1.0.0-rc | LicenseRef-AllRightsReserved |
 | enumflags2 | 0.7.12 | MIT OR Apache-2.0 |
 | enumflags2_derive | 0.7.12 | MIT OR Apache-2.0 |
 | equivalent | 1.0.2 | Apache-2.0 OR MIT |
@@ -186,12 +185,6 @@ application. 1044 in total.
 | foreign-types-macros | 0.2.4 | MIT/Apache-2.0 |
 | foreign-types-shared | 0.3.1 | MIT/Apache-2.0 |
 | form_urlencoded | 1.2.2 | MIT OR Apache-2.0 |
-| freally-drag | 1.0.0-rc | LicenseRef-AllRightsReserved |
-| freally-encode | 1.0.0-rc | LicenseRef-AllRightsReserved |
-| freally-extract | 1.0.0-rc | LicenseRef-AllRightsReserved |
-| freally-library | 1.0.0-rc | LicenseRef-AllRightsReserved |
-| freally-match | 1.0.0-rc | LicenseRef-AllRightsReserved |
-| freally-window-picture | 1.0.0-rc | LicenseRef-AllRightsReserved |
 | futures-channel | 0.3.34 | MIT OR Apache-2.0 |
 | futures-core | 0.3.34 | MIT OR Apache-2.0 |
 | futures-executor | 0.3.34 | MIT OR Apache-2.0 |
@@ -325,6 +318,7 @@ application. 1044 in total.
 | num-complex | 0.4.6 | MIT OR Apache-2.0 |
 | num-conv | 0.2.2 | MIT OR Apache-2.0 |
 | num-derive | 0.4.2 | MIT OR Apache-2.0 |
+| num-integer | 0.1.47 | MIT OR Apache-2.0 |
 | num-traits | 0.2.19 | MIT OR Apache-2.0 |
 | objc2 | 0.6.4 | MIT |
 | objc2-app-kit | 0.3.2 | Zlib OR Apache-2.0 OR MIT |
@@ -377,6 +371,7 @@ application. 1044 in total.
 | powerfmt | 0.2.0 | MIT OR Apache-2.0 |
 | ppv-lite86 | 0.2.21 | MIT OR Apache-2.0 |
 | precomputed-hash | 0.1.1 | MIT |
+| primal-check | 0.3.4 | MIT OR Apache-2.0 |
 | proc-macro-crate | 1.3.1 | MIT OR Apache-2.0 |
 | proc-macro-crate | 2.0.2 | MIT OR Apache-2.0 |
 | proc-macro-crate | 3.5.0 | MIT OR Apache-2.0 |
@@ -394,6 +389,7 @@ application. 1044 in total.
 | raw-window-handle | 0.6.2 | MIT OR Apache-2.0 OR Zlib |
 | rayon | 1.12.0 | MIT OR Apache-2.0 |
 | rayon-core | 1.13.0 | MIT OR Apache-2.0 |
+| realfft | 3.5.0 | MIT |
 | redox_syscall | 0.5.18 | MIT |
 | redox_users | 0.5.2 | MIT |
 | ref-cast | 1.0.27 | MIT OR Apache-2.0 |
@@ -406,8 +402,10 @@ application. 1044 in total.
 | rfd | 0.16.0 | MIT |
 | ring | 0.17.14 | Apache-2.0 AND ISC |
 | rqrr *(build only)* | 0.9.3 | (MIT OR Apache-2.0) AND ISC |
+| rubato | 0.15.0 | MIT |
 | rustc_version | 0.4.1 | MIT OR Apache-2.0 |
 | rustc-hash | 2.1.3 | Apache-2.0 OR MIT |
+| rustfft | 6.4.1 | MIT OR Apache-2.0 |
 | rustix | 1.1.4 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
 | rustls | 0.23.46 | Apache-2.0 OR ISC OR MIT |
 | rustls-native-certs | 0.8.4 | Apache-2.0 OR ISC OR MIT |
@@ -459,6 +457,7 @@ application. 1044 in total.
 | soup3-sys | 0.5.0 | MIT |
 | stable_deref_trait | 1.2.1 | MIT OR Apache-2.0 |
 | static_vcruntime | 3.0.0 | MIT OR Apache-2.0 OR Zlib |
+| strength_reduce | 0.2.4 | MIT OR Apache-2.0 |
 | string_cache | 0.9.0 | MIT OR Apache-2.0 |
 | string_cache_codegen | 0.6.1 | MIT OR Apache-2.0 |
 | strsim | 0.11.1 | MIT |
@@ -483,7 +482,6 @@ application. 1044 in total.
 | syn | 3.0.4 | MIT OR Apache-2.0 |
 | sync_wrapper | 1.0.2 | Apache-2.0 |
 | synstructure | 0.13.2 | MIT |
-| synth | 1.0.0-rc | LicenseRef-AllRightsReserved |
 | sysinfo | 0.40.3 | MIT |
 | system-configuration | 0.7.0 | MIT OR Apache-2.0 |
 | system-configuration-sys | 0.6.0 | MIT OR Apache-2.0 |
@@ -538,6 +536,7 @@ application. 1044 in total.
 | tracing | 0.1.44 | MIT |
 | tracing-attributes | 0.1.31 | MIT |
 | tracing-core | 0.1.36 | MIT |
+| transpose | 0.2.3 | MIT OR Apache-2.0 |
 | tray-icon | 0.25.1 | MIT OR Apache-2.0 |
 | try-lock | 0.2.5 | MIT |
 | ts-rs | 11.1.0 | MIT |

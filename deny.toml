@@ -237,9 +237,11 @@ allow-registry = ["https://github.com/rust-lang/crates.io-index"]
 # `nih-plug`'s `clap-sys`. `shared-v27` put that lookup behind `freally-drag`'s
 # `webview` feature (Wavelyne's ask 7), the workspace turns it off, and the
 # three lines went. A git source that reappears here fails `cargo deny`.
-allow-git = [
-  "https://github.com/MikesRuthless12/freally-midi-master",
-]
+#
+# ▶ **None since 2026-12-04 (TASK-1340.9).** Freally MIDI Master is built inside
+# Wavelyne: its crates are workspace members (`crates/midi-master/`), so no git
+# source is left, and one that appears fails `cargo deny`.
+allow-git = []
 # ⛔ **"By tag, always", enforced rather than promised.** A git dependency named
 # by branch, or by nothing, fails; `tag` admits a tag or a `rev`, the stricter
 # pin.
