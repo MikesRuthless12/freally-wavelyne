@@ -49,7 +49,10 @@ route to protect these, and it is open.
 
 ⚠ **The residual risk is ordinary and checkable**: a generated image can resemble
 an existing mark. ▶ A reverse-image and trademark search before leaning on them
-commercially is the whole of the diligence, and it has **not been done yet**.
+commercially is the whole of the diligence. ✅ **Done 2026-12-04** (TinEye, Google
+Lens and WIPO's Global Brand Database, for the icon, the Freally "F" and the name):
+no copy of the icon and no mark like it; the F has one lookalike, a different drawing
+and newer than his. The results are in `docs/legal-review.md`.
 
 ## Sibling Freally projects
 
