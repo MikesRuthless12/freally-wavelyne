@@ -130,14 +130,11 @@ export function applyMotion(motion: MotionPrefs): void {
 
 /**
  * ⛔⛔ **Puts the frame rate on the page** — TASK-679D: the page's one frame clock
- * (`lib/frameClock.ts`) is capped at sixty or follows the display, and `<html>`
- * says which (`data-frames`). (It was read by the titlebar's turn, which stands still since
- * TASK-679O.)
+ * (`lib/frameClock.ts`) is capped at sixty or follows the display. (`<html>` no longer says
+ * which: its one reader was the titlebar's turn, gone with `wordmarkTurn.ts`, owner 2026-12-04.)
  */
 export function applyFrameRate(rate: FrameRate): void {
   setFrameCap(rate === 'display' ? null : FRAMES_PER_SECOND);
-  if (typeof document === 'undefined') return;
-  document.documentElement.dataset.frames = rate;
 }
 
 /**

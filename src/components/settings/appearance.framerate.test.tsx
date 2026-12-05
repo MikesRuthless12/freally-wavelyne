@@ -2,7 +2,7 @@
  * ⛔⛔ **SETTINGS ▸ APPEARANCE ▸ FRAME RATE** — TASK-679D (the owner, 2026-11-16, of his 240 Hz
  * screen: *"60 fps everywhere"*, with a setting to raise it). Sixty by default; *Display rate*
  * gives the page's one frame clock back to the display (`lib/frameClock.ts`), remembered
- * (`state/preferences.ts` › `frameRate`) and said on `<html>` for the titlebar's wordmark.
+ * (`state/preferences.ts` › `frameRate`).
  */
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -36,7 +36,7 @@ describe('⛔ Settings ▸ Appearance ▸ Frame rate', () => {
     expect(frameCap()).toBe(FRAMES_PER_SECOND);
   });
 
-  it('⛔ Display rate takes the cap off the page’s frame clock, remembers it and says so on the page', async () => {
+  it('⛔ Display rate takes the cap off the page’s frame clock, remembers it and remembers it', async () => {
     render(<AppearanceSection />);
     const control = screen.getByTestId('settings-frame-rate');
     act(() => {
@@ -45,7 +45,9 @@ describe('⛔ Settings ▸ Appearance ▸ Frame rate', () => {
     // ⛔ Shown on the page at once, remembered only by Apply (2026-11-17: Settings saves nothing
     // until Apply or OK).
     expect(frameCap()).toBeNull();
-    expect(document.documentElement.dataset.frames).toBe('display');
+    // ⚠ Nothing on `<html>` any more: its one reader was the titlebar's turn, gone (owner,
+    // 2026-12-04).
+    expect(document.documentElement.dataset.frames).toBeUndefined();
     expect(control).toHaveValue('display');
     expect(usePreferences.getState().frameRate).toBe('sixty');
     await act(() => applySettings());
@@ -57,7 +59,6 @@ describe('⛔ Settings ▸ Appearance ▸ Frame rate', () => {
     await act(() => applySettings());
     expect(usePreferences.getState().frameRate).toBe('sixty');
     expect(frameCap()).toBe(FRAMES_PER_SECOND);
-    expect(document.documentElement.dataset.frames).toBe('sixty');
   });
 
   it('says what each choice is, and what it costs', () => {
