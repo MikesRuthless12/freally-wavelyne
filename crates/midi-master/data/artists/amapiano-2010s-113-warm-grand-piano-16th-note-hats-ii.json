@@ -1,0 +1,203 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "amapiano-2010s-113-warm-grand-piano-16th-note-hats-ii",
+  "type": "artist",
+  "name": "Amapiano 2010s · 113 BPM · warm grand piano, 16th-note hats II",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "amapiano"
+  ],
+  "era": "2019-present",
+  "genres": [
+    "amapiano",
+    "african",
+    "soul"
+  ],
+  "relatedGenres": [
+    "amapiano",
+    "afrobeats",
+    "house",
+    "afro-house"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 112,
+      "max": 115,
+      "mode": 113
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "dorian",
+        "natural_minor",
+        "major"
+      ],
+      "weights": [
+        4,
+        4,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        4
+      ],
+      "anchors": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "syncopation": 0.06,
+      "tresilloBias": 0.05,
+      "offbeat8thShare": 0.04
+    },
+    "snare": {
+      "rimshotLayer": true,
+      "lockedBackbeat": false,
+      "offSnare": {
+        "prob": 0.72,
+        "pos": [
+          "2&",
+          "4&"
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "rim",
+        "woodblock",
+        "perc",
+        "snap",
+        "pedalHat"
+      ],
+      "densityPerBar": [
+        5,
+        7
+      ],
+      "placement": "any",
+      "gainOffsetDb": -5
+    },
+    "bass808": null
+  },
+  "bassline": {
+    "rhythm": "independent_riff",
+    "followRootsProb": 0.65,
+    "register": [
+      26,
+      41
+    ],
+    "glideProb": 0.5,
+    "anticipationProb": 0.26,
+    "cellShapes": [
+      [
+        "1",
+        "5",
+        "1",
+        "b7"
+      ],
+      [
+        "1",
+        "b7",
+        "5"
+      ],
+      [
+        "1",
+        "5",
+        "4",
+        "1"
+      ],
+      [
+        "1",
+        "5"
+      ]
+    ]
+  },
+  "melody": {
+    "register": [
+      57,
+      80
+    ],
+    "densityPerBar": [
+      2,
+      5
+    ],
+    "structure": "long_arc",
+    "contour": {
+      "riff": 0.24,
+      "descend": 0.38,
+      "arch": 0.38
+    },
+    "chordToneBias": 0.72,
+    "emptyBarBias": 0.14,
+    "phraseBars": {
+      "values": [
+        4,
+        8
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "countermelody": {
+    "registerOffset": 7,
+    "densityRatio": 0.6,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "octave_echo",
+        "sustain_pad"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VII",
+          "VI"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "vi",
+          "ii",
+          "V"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.06,
+      "seventh": 0.44,
+      "ninth": 0.5
+    },
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord",
+        "1_per_bar"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  }
+}

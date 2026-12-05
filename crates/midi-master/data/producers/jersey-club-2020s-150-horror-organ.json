@@ -1,0 +1,120 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jersey-club-2020s-150-horror-organ",
+  "type": "producer",
+  "name": "Jersey Club 2020s · 150 BPM · horror organ",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "jersey-club"
+  ],
+  "era": "2021-present",
+  "genres": [
+    "club",
+    "rap",
+    "jersey club"
+  ],
+  "relatedGenres": [
+    "jersey-club",
+    "ny-drill",
+    "rage",
+    "pop-2020s"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 148,
+      "max": 152,
+      "mode": 150
+    },
+    "keys": {
+      "values": [
+        "B"
+      ],
+      "weights": [
+        3
+      ]
+    },
+    "scales": {
+      "values": [
+        "major"
+      ],
+      "weights": [
+        4
+      ]
+    }
+  },
+  "drums": {
+    "velocityTiers": {
+      "accent": [
+        108,
+        127
+      ],
+      "main": [
+        92,
+        107
+      ]
+    },
+    "kick": {
+      "lockTo808": 1
+    },
+    "bass808": {
+      "sustain": "staccato",
+      "slideProb": 0,
+      "distortion": "saturated"
+    }
+  },
+  "melody": {
+    "register": [
+      72,
+      96
+    ],
+    "structure": "riff_loop",
+    "motifPitchCount": [
+      2,
+      4
+    ],
+    "phraseBars": {
+      "values": [
+        1,
+        2
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "densityPerBar": [
+      3,
+      6
+    ],
+    "endVariation": false,
+    "twoBarCellRepeat": 0.7,
+    "timbreHint": "horror_organ"
+  },
+  "chords": {
+    "maxChords": 1,
+    "impliedByRiff": true
+  },
+  "arrangement": {
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "hook",
+          "verse",
+          "hook",
+          "hook",
+          "outro"
+        ],
+        "weight": 4
+      }
+    ],
+    "sectionBars": {
+      "intro": 8,
+      "verse": 8,
+      "hook": 16,
+      "outro": 8
+    }
+  }
+}

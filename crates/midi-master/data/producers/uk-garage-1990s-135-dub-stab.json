@@ -1,0 +1,221 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "uk-garage-1990s-135-dub-stab",
+  "type": "producer",
+  "name": "UK Garage 1990s · 135 BPM · dub stab",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "uk-garage"
+  ],
+  "era": "1997-2004",
+  "genres": [
+    "garage",
+    "club"
+  ],
+  "relatedGenres": [
+    "uk-garage",
+    "uk-underground",
+    "techno",
+    "jungle"
+  ],
+  "confidence": "medium",
+  "session": {
+    "keys": {
+      "values": [
+        "Fm",
+        "Cm",
+        "Gm",
+        "Am",
+        "Bbm"
+      ],
+      "weights": [
+        3,
+        3,
+        3,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian",
+        "phrygian"
+      ],
+      "weights": [
+        5,
+        2,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "velocityTiers": {
+      "accent": [
+        98,
+        116
+      ],
+      "main": [
+        72,
+        92
+      ],
+      "ghost": [
+        24,
+        44
+      ]
+    },
+    "kick": {
+      "densityPerBar": [
+        2,
+        2
+      ],
+      "anchors": [
+        "1"
+      ],
+      "secondaryAnchor": "3&",
+      "syncopation": 0.9,
+      "offbeat8thShare": 0.75,
+      "tresilloBias": 0.2
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": true,
+      "layerClapOffsetMs": [
+        3,
+        9
+      ],
+      "offSnare": {
+        "pos": [
+          "4e"
+        ],
+        "prob": 0.15
+      },
+      "ghost": {
+        "prob": 0.25,
+        "pos": [
+          "4a"
+        ],
+        "vel": [
+          0.18,
+          0.36
+        ]
+      }
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.9,
+      "velocities": {
+        "main": [
+          0.5,
+          0.8
+        ],
+        "ghost": [
+          0.18,
+          0.44
+        ]
+      },
+      "openHat": {
+        "prob": 0.35,
+        "pos": [
+          "2&",
+          "4&"
+        ],
+        "perBar": [
+          1,
+          1
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "rim"
+      ],
+      "placement": "offbeat",
+      "densityPerBar": [
+        1,
+        2
+      ],
+      "gainOffsetDb": -5
+    },
+    "fills": {
+      "smallEveryBars": 8,
+      "bigEveryBars": 16,
+      "fillBeforeSection": false,
+      "snareRollLadder": false
+    }
+  },
+  "melody": {
+    "register": [
+      60,
+      84
+    ],
+    "structure": "riff_loop",
+    "intervals": {
+      "step": 0.62,
+      "third": 0.28,
+      "leap": 0.1
+    },
+    "contour": {
+      "riff": 0.4,
+      "descend": 0.4,
+      "arch": 0.2
+    },
+    "chordToneBias": 0.8,
+    "octaveJumpProb": 0.04,
+    "phraseBars": {
+      "values": [
+        4,
+        8
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "timbreHint": "dub_stab"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.15
+  },
+  "chords": {
+    "extensions": {
+      "triad": 0.15,
+      "seventh": 0.55,
+      "ninth": 0.3
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.85,
+    "rhythm": "independent_riff",
+    "register": [
+      24,
+      40
+    ],
+    "glideProb": 0.45,
+    "passingTones": [
+      "P5",
+      "m7"
+    ],
+    "anticipationProb": 0.02
+  },
+  "arrangement": {
+    "sectionBars": {
+      "intro": 16,
+      "verse": 16,
+      "hook": 16,
+      "bridge": 16,
+      "outro": 16
+    },
+    "transitions": {
+      "fillBeforeSection": false,
+      "dropOutBeats": {
+        "prob": 0.85,
+        "beats": 4
+      },
+      "switchUpProb": 0.06
+    }
+  }
+}

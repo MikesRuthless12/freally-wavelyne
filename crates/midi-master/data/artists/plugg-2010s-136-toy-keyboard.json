@@ -1,0 +1,243 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "plugg-2010s-136-toy-keyboard",
+  "type": "artist",
+  "name": "Plugg 2010s · 136 BPM · toy keyboard",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "plugg"
+  ],
+  "era": "2016-present",
+  "genres": [
+    "rap",
+    "plugg",
+    "cloud"
+  ],
+  "relatedGenres": [
+    "plugg",
+    "cloud-rap",
+    "dark-plugg",
+    "jerk"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 120,
+      "max": 150,
+      "mode": 136
+    },
+    "halfTime": true,
+    "scales": {
+      "values": [
+        "minor_pentatonic",
+        "natural_minor"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.58
+    },
+    "humanize": {
+      "quantizeStrength": 0.82,
+      "velocityVar": 0.18
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        1,
+        3
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.5,
+      "tresilloBias": 0.18,
+      "lockTo808": 0.85
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "lowPassedClap": true,
+      "ghost": {
+        "prob": 0.2,
+        "pos": [
+          "4&"
+        ],
+        "vel": [
+          0.3,
+          0.45
+        ]
+      },
+      "offGridMs": [
+        0,
+        6
+      ]
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": false,
+      "fillDensity": 0.15,
+      "velocities": {
+        "main": [
+          0.55,
+          0.78
+        ],
+        "ghost": [
+          0.28,
+          0.45
+        ]
+      },
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16"
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "positions": [
+          "phrase_end"
+        ],
+        "freqPerBar": 0.2,
+        "velocityRamp": false
+      },
+      "openHat": {
+        "prob": 0.25,
+        "pos": [
+          "3&"
+        ],
+        "perBar": [
+          1,
+          1
+        ]
+      }
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "monoCutSelf": true,
+      "slideProb": 0.3,
+      "slideIntervals": {
+        "values": [
+          "P5",
+          "P8"
+        ],
+        "weights": [
+          3,
+          2
+        ]
+      },
+      "slidePositions": [
+        "phrase_end"
+      ],
+      "register": [
+        22,
+        36
+      ],
+      "distortion": "none"
+    }
+  },
+  "melody": {
+    "register": [
+      69,
+      91
+    ],
+    "densityPerBar": [
+      2,
+      4
+    ],
+    "intervals": {
+      "step": 0.72,
+      "third": 0.22,
+      "leap": 0.06
+    },
+    "contour": {
+      "riff": 0.5,
+      "descend": 0.32,
+      "arch": 0.18
+    },
+    "chordToneBias": 0.8,
+    "halfStepDissonance": 0.03,
+    "octaveJumpProb": 0.06,
+    "phraseBars": {
+      "values": [
+        2
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "loopVerbatim": true,
+    "timbreHint": "toy_keyboard"
+  },
+  "countermelody": {
+    "registerOffset": -12,
+    "densityRatio": 0.28,
+    "styles": {
+      "values": [
+        "octave_echo"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 2,
+    "extensions": {
+      "triad": 0.55,
+      "seventh": 0.36,
+      "ninth": 0.09
+    },
+    "voicing": {
+      "style": "close",
+      "register": [
+        52,
+        74
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord",
+        "1_per_bar"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    },
+    "susSubstitutionProb": 0.12
+  },
+  "kit": {
+    "preview": "plugg-default"
+  }
+}

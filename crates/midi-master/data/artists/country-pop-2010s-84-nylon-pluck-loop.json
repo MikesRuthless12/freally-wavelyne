@@ -1,0 +1,265 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "country-pop-2010s-84-nylon-pluck-loop",
+  "type": "artist",
+  "name": "Country Pop 2010s · 84 BPM · nylon pluck loop",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "country-pop"
+  ],
+  "era": "2016-2021",
+  "genres": [
+    "country-pop",
+    "country",
+    "country rap"
+  ],
+  "relatedGenres": [
+    "country-pop",
+    "trap-soul",
+    "trap",
+    "rnb-2000s"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 60,
+      "max": 111,
+      "mode": 84
+    },
+    "scales": {
+      "values": [
+        "major",
+        "natural_minor",
+        "minor_pentatonic",
+        "major_pentatonic"
+      ],
+      "weights": [
+        5,
+        3,
+        2,
+        2
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.97,
+      "velocityVar": 0.08,
+      "timingJitterMs": {
+        "kick": 1,
+        "snare": 1,
+        "snap": 1,
+        "closedHat": 2,
+        "bass808": 2
+      }
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        3
+      ],
+      "anchors": [
+        "1"
+      ],
+      "secondaryAnchor": "3&",
+      "syncopation": 0.37,
+      "offbeat8thShare": 0.55,
+      "lockTo808": 0.8
+    },
+    "snare": {
+      "layered": true,
+      "layerClapOffsetMs": [
+        1,
+        2
+      ],
+      "ghost": {
+        "prob": 0.06,
+        "pos": [
+          "3a"
+        ],
+        "vel": [
+          0.14,
+          0.26
+        ]
+      }
+    },
+    "hihat": {
+      "base": "16th",
+      "fillDensity": 0.48,
+      "openHat": {
+        "prob": 0.12,
+        "pos": [
+          "4&"
+        ],
+        "perBar": [
+          0,
+          1
+        ]
+      },
+      "rolls": {
+        "vocab": {
+          "values": [
+            "32",
+            "16"
+          ],
+          "weights": [
+            4,
+            2
+          ]
+        },
+        "positions": [
+          "phrase_end",
+          "pre_downbeat"
+        ],
+        "freqPerBar": 0.38,
+        "velocityRamp": true
+      }
+    },
+    "percs": {
+      "lanes": [
+        "snap",
+        "perc",
+        "ride"
+      ],
+      "densityPerBar": [
+        3,
+        6
+      ],
+      "gainOffsetDb": -4,
+      "tambourine": false
+    },
+    "fills": {
+      "smallEveryBars": 8,
+      "bigEveryBars": 8,
+      "fillBeforeSection": true
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "register": [
+        22,
+        36
+      ],
+      "slideProb": 0.35,
+      "slideIntervals": {
+        "values": [
+          "P5",
+          "M2",
+          "P4"
+        ],
+        "weights": [
+          3,
+          2,
+          2
+        ]
+      },
+      "slidePositions": [
+        "phrase_end",
+        "bar_4"
+      ],
+      "distortion": "none"
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 6
+      },
+      {
+        "roman": [
+          "i",
+          "IV"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "vi",
+          "IV",
+          "I",
+          "V"
+        ],
+        "weight": 2
+      }
+    ],
+    "extensions": {
+      "triad": 0.44,
+      "seventh": 0.44,
+      "ninth": 0.12
+    },
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord",
+        "vamp"
+      ],
+      "weights": [
+        5,
+        4
+      ]
+    }
+  },
+  "melody": {
+    "register": [
+      47,
+      74
+    ],
+    "densityPerBar": [
+      3,
+      8
+    ],
+    "straightEighthsProb": 0.24,
+    "intervals": {
+      "step": 0.74,
+      "third": 0.2,
+      "leap": 0.06
+    },
+    "contour": {
+      "riff": 0.3,
+      "descend": 0.36,
+      "arch": 0.34
+    },
+    "chordToneBias": 0.7,
+    "octaveJumpProb": [
+      0.12,
+      0.24
+    ],
+    "timbreHint": "nylon_pluck_loop"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.44,
+    "styles": {
+      "values": [
+        "sustain_pad",
+        "arp",
+        "answer_lick"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.9,
+    "rhythm": "mirror_kick",
+    "register": [
+      22,
+      36
+    ],
+    "glideProb": 0.3,
+    "passingTones": [
+      "P5",
+      "m7"
+    ],
+    "anticipationProb": 0.16
+  }
+}

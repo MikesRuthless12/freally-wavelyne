@@ -1,0 +1,175 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jungle-2020s-166-pitched-vocal",
+  "type": "artist",
+  "name": "Jungle 2020s · 166 BPM · pitched vocal",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "jungle"
+  ],
+  "era": "2020-present",
+  "genres": [
+    "jungle",
+    "dnb",
+    "breakbeat",
+    "pop"
+  ],
+  "relatedGenres": [
+    "jungle",
+    "pop-dnb",
+    "liquid-dnb",
+    "dance-pop"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 160,
+      "max": 174,
+      "mode": 166
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian",
+        "major",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        2
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.78,
+      "velocityVar": 0.24
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        6
+      ],
+      "syncopation": 0.85
+    },
+    "snare": {
+      "ghost": {
+        "prob": 0.65
+      }
+    },
+    "fills": {
+      "smallEveryBars": 2,
+      "bigEveryBars": 8
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.8,
+    "register": [
+      24,
+      38
+    ],
+    "glideProb": 0.3,
+    "anticipationProb": 0.5,
+    "cellShapes": [
+      [
+        "1",
+        "1",
+        "7"
+      ],
+      [
+        "1",
+        "5"
+      ],
+      [
+        "1",
+        "1"
+      ]
+    ]
+  },
+  "melody": {
+    "register": [
+      62,
+      86
+    ],
+    "densityPerBar": [
+      4,
+      9
+    ],
+    "structure": "question_answer",
+    "chordToneBias": 0.76,
+    "phraseBars": {
+      "values": [
+        4,
+        8
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "endVariation": true,
+    "timbreHint": "pitched_vocal"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.4,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "sustain_pad"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.25,
+      "seventh": 0.45,
+      "ninth": 0.3
+    },
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord",
+        "1_per_bar"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  }
+}

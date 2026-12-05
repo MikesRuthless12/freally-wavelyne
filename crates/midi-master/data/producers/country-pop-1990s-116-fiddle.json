@@ -1,0 +1,132 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "country-pop-1990s-116-fiddle",
+  "type": "producer",
+  "name": "Country Pop 1990s · 116 BPM · fiddle",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "country-pop"
+  ],
+  "era": "1997-2004",
+  "genres": [
+    "country",
+    "pop",
+    "rock"
+  ],
+  "relatedGenres": [
+    "country-pop",
+    "pop-2000s",
+    "rock"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 100,
+      "max": 130,
+      "mode": 116
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "major",
+        "mixolydian"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.25,
+      "lockTo808": 0.1
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": true,
+      "offGridMs": 0
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": true,
+      "fillDensity": 0.3
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "slideProb": 0,
+      "register": [
+        28,
+        45
+      ]
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      5,
+      9
+    ],
+    "register": [
+      64,
+      88
+    ],
+    "chordToneBias": 0.8,
+    "endVariation": false,
+    "timbreHint": "fiddle"
+  },
+  "countermelody": {
+    "densityRatio": 0.7,
+    "styles": {
+      "values": [
+        "octave_echo",
+        "answer_lick"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "IV",
+          "V"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 4
+      }
+    ],
+    "maxChords": 4,
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.95
+  }
+}

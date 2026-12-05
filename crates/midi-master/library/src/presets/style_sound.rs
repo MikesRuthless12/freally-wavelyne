@@ -616,7 +616,6 @@ mod tests {
     /// until 2026-08-29, because nothing on either side of the bridge read the
     /// field. This is the gate on that never happening quietly again.
     #[test]
-    #[ignore = "needs MIDI Master's style dataset, which comes into Wavelyne after the genre fold (roadmap TASK-1340.9)"]
     fn an_artist_gets_the_instrument_their_research_names() {
         let models = shipped();
         let checks: [(&str, &str, Instrument); 4] = [
@@ -655,7 +654,6 @@ mod tests {
     /// instruments should also be at a realistic preset … and they should load
     /// into the artist/producer's instruments and sound real from the start"*.
     #[test]
-    #[ignore = "needs MIDI Master's style dataset, which comes into Wavelyne after the genre fold (roadmap TASK-1340.9)"]
     fn every_default_sound_is_the_signature_variation() {
         let models = shipped();
         let mut wrong = Vec::new();
@@ -725,7 +723,6 @@ mod tests {
     /// or a pluck** (Mike, 2026-11-15). Country (Train Beat) 1990s · 140 BPM · acoustic guitar twang guitar, 4th-note hats, Country (Train Beat) 1990s · 137 BPM · fiddle and steel and Country Pop 1990s · 91 BPM · mandolin and fiddle
     /// were given a Sub Bass, a synth sub under the kick.
     #[test]
-    #[ignore = "needs MIDI Master's style dataset, which comes into Wavelyne after the genre fold (roadmap TASK-1340.9)"]
     fn a_traditional_country_or_bluegrass_bass_is_an_upright_or_a_pluck() {
         let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("..")
@@ -810,7 +807,6 @@ mod tests {
     /// ▶ How much of the roster this actually reaches, as a number rather than a
     /// hope: a rule that fires on a handful of models is not worth the code.
     #[test]
-    #[ignore = "needs MIDI Master's style dataset, which comes into Wavelyne after the genre fold (roadmap TASK-1340.9)"]
     fn the_playing_decides_the_bass_for_most_of_the_roster() {
         let models = shipped();
         let (mut derived, mut drawn) = (0usize, 0usize);
@@ -834,7 +830,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "needs MIDI Master's style dataset, which comes into Wavelyne after the genre fold (roadmap TASK-1340.9)"]
     fn a_model_whose_808_is_the_bass_gets_no_bass_instrument() {
         let models = shipped();
         let mut wrong = Vec::new();
@@ -855,7 +850,6 @@ mod tests {
     /// ⚠ …and the models that *do* write a bass still get one, or the rule above
     /// would be satisfied by giving nobody anything.
     #[test]
-    #[ignore = "needs MIDI Master's style dataset, which comes into Wavelyne after the genre fold (roadmap TASK-1340.9)"]
     fn a_model_that_writes_a_bass_still_gets_one() {
         let models = shipped();
         let mut without = Vec::new();
@@ -878,7 +872,6 @@ mod tests {
     /// 655, `arp` 654, `bell_echo` 294 — and until 2026-08-30 the counter of
     /// every model came from a genre shortlist that had never read it.
     #[test]
-    #[ignore = "needs MIDI Master's style dataset, which comes into Wavelyne after the genre fold (roadmap TASK-1340.9)"]
     fn a_counter_that_says_it_is_a_pad_is_not_given_a_bell() {
         let models = shipped();
         let mut pads = 0usize;
@@ -936,7 +929,6 @@ mod tests {
     /// voice makes it a second line rather than an echo — the one place in this
     /// module where one part's sound is defined by another's.
     #[test]
-    #[ignore = "needs MIDI Master's style dataset, which comes into Wavelyne after the genre fold (roadmap TASK-1340.9)"]
     fn an_octave_echo_answers_in_the_melody_s_own_family() {
         let models = shipped();
         let mut checked = 0usize;
@@ -1049,7 +1041,6 @@ mod tests {
     /// - its address survives the round trip the plugin loads it by;
     /// - it renders above the silence floor in the model's genre.
     #[test]
-    #[ignore = "needs MIDI Master's style dataset, which comes into Wavelyne after the genre fold (roadmap TASK-1340.9)"]
     fn every_researched_part_resolves_to_a_factory_instrument() {
         let models = shipped();
         let mut wrong = Vec::new();
@@ -1134,7 +1125,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "needs MIDI Master's style dataset, which comes into Wavelyne after the genre fold (roadmap TASK-1340.9)"]
     fn every_shipped_genre_reaches_the_taxonomy() {
         // ⛔⛔ THE GATE THAT STOPS THE TABLE ROTTING. A genre added to `data/`
         // without a row here would lose its sound silently — every artist under
@@ -1166,7 +1156,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "needs MIDI Master's style dataset, which comes into Wavelyne after the genre fold (roadmap TASK-1340.9)"]
     fn every_model_on_the_roster_gets_a_sound_for_every_pitched_part() {
         // ▶ Totality is the whole reason the default is a rule rather than
         // authored data: 1,565 models, and a hand-written block would have
@@ -1200,7 +1189,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "needs MIDI Master's style dataset, which comes into Wavelyne after the genre fold (roadmap TASK-1340.9)"]
     fn an_artist_always_resolves_to_the_same_patch() {
         // ⛔ A project reopened tomorrow must sound like the one saved today.
         let models = shipped();
@@ -1211,7 +1199,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "needs MIDI Master's style dataset, which comes into Wavelyne after the genre fold (roadmap TASK-1340.9)"]
     fn two_artists_in_one_genre_do_not_share_one_preset() {
         // ▶ Distinct by construction, which is what stops the roster sounding
         // like a single patch. Not a floor: two artists *may* collide on one
@@ -1227,7 +1214,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "needs MIDI Master's style dataset, which comes into Wavelyne after the genre fold (roadmap TASK-1340.9)"]
     fn a_model_naming_its_own_lead_keeps_its_derived_bass() {
         // ⛔ Per part, never all-or-nothing: one override must not cost the
         // other three.
@@ -1280,7 +1266,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "needs MIDI Master's style dataset, which comes into Wavelyne after the genre fold (roadmap TASK-1340.9)"]
     fn an_instrument_the_taxonomy_does_not_carry_falls_back_rather_than_loading_something_else() {
         // ⛔ The same refusal `parse_id` makes. A typo becoming "the first
         // instrument in the list" is a wrong sound that looks deliberate.

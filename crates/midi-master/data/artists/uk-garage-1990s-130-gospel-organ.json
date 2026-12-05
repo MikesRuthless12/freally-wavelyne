@@ -1,0 +1,143 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "uk-garage-1990s-130-gospel-organ",
+  "type": "artist",
+  "name": "UK Garage 1990s · 130 BPM · gospel organ",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "uk-garage"
+  ],
+  "era": "1993-1999",
+  "genres": [
+    "garage"
+  ],
+  "relatedGenres": [
+    "uk-garage",
+    "house",
+    "bassline"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 128,
+      "max": 132,
+      "mode": 130
+    },
+    "halfTime": false,
+    "swing": {
+      "grid": "16th",
+      "amount": 0.64
+    },
+    "scales": {
+      "values": [
+        "major",
+        "dorian",
+        "natural_minor"
+      ],
+      "weights": [
+        4,
+        3,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        4
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.15,
+      "lockTo808": 0.1
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": false,
+      "offGridMs": 0,
+      "ghost": {
+        "prob": 0.4,
+        "pos": [
+          "4a"
+        ],
+        "vel": [
+          0.3,
+          0.5
+        ]
+      }
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.5
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "slideProb": 0.02,
+      "register": [
+        28,
+        48
+      ],
+      "distortion": "none"
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      4,
+      7
+    ],
+    "register": [
+      64,
+      88
+    ],
+    "chordToneBias": 0.65,
+    "colorTones": [
+      2,
+      6,
+      7
+    ],
+    "timbreHint": "gospel_organ"
+  },
+  "countermelody": {
+    "densityRatio": 0.4
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "ii",
+          "V",
+          "I"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "vi",
+          "ii",
+          "V"
+        ],
+        "weight": 4
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.1,
+      "seventh": 0.6,
+      "ninth": 0.3
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  }
+}

@@ -1,0 +1,169 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "dancehall-2000s-98-tonewheel-organ-8th-note-hats-ii",
+  "type": "producer",
+  "name": "Dancehall 2000s · 98 BPM · tonewheel organ, 8th-note hats II",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "dancehall"
+  ],
+  "era": "2000-present",
+  "genres": [
+    "dancehall",
+    "reggae",
+    "rap"
+  ],
+  "relatedGenres": [
+    "dancehall",
+    "rnb-2000s",
+    "pop-2000s"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 68,
+      "max": 108,
+      "mode": 98
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "major",
+        "dorian",
+        "mixolydian"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        2
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.68,
+      "velocityVar": 0.3
+    }
+  },
+  "drums": {
+    "hihat": {
+      "base": "8th",
+      "fillDensity": 0.38
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "rim"
+      ],
+      "densityPerBar": [
+        3,
+        6
+      ],
+      "placement": "offbeat",
+      "gainOffsetDb": -4
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.6,
+    "rhythm": "independent_riff",
+    "register": [
+      28,
+      46
+    ],
+    "glideProb": 0.03,
+    "passingTones": [
+      "P5",
+      "m7",
+      "M3",
+      "P4"
+    ],
+    "anticipationProb": 0.28
+  },
+  "melody": {
+    "register": [
+      58,
+      79
+    ],
+    "densityPerBar": [
+      3,
+      7
+    ],
+    "phraseBars": {
+      "values": [
+        4,
+        8
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    },
+    "timbreHint": "hammond_organ"
+  },
+  "countermelody": {
+    "densityRatio": 0.55,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "sustain_pad"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "ii",
+          "V",
+          "I"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.35,
+      "seventh": 0.48,
+      "ninth": 0.17
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  }
+}

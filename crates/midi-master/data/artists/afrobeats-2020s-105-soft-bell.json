@@ -1,0 +1,147 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "afrobeats-2020s-105-soft-bell",
+  "type": "artist",
+  "name": "Afrobeats 2020s · 105 BPM · soft bell",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "afrobeats"
+  ],
+  "era": "2020-present",
+  "genres": [
+    "afrobeats",
+    "rnb",
+    "afropop"
+  ],
+  "relatedGenres": [
+    "afrobeats",
+    "trap-soul",
+    "rnb-2000s",
+    "neo-soul"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 98,
+      "max": 112,
+      "mode": 105
+    },
+    "keys": {
+      "values": [
+        "Am",
+        "Fm",
+        "Em",
+        "Cm",
+        "Bm"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ]
+    },
+    "hihat": {
+      "velocities": {
+        "main": [
+          0.3,
+          0.48
+        ],
+        "ghost": [
+          0.14,
+          0.26
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "rim",
+        "shaker",
+        "conga"
+      ],
+      "densityPerBar": [
+        2,
+        5
+      ],
+      "gainOffsetDb": -10
+    }
+  },
+  "melody": {
+    "register": [
+      58,
+      77
+    ],
+    "densityPerBar": [
+      2,
+      5
+    ],
+    "chordToneBias": 0.7,
+    "timbreHint": "soft_bell"
+  },
+  "countermelody": {
+    "densityRatio": [
+      0.3,
+      0.5
+    ],
+    "fillGapsOnly": true,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "sustain_pad"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "maxChords": 3,
+    "extensions": {
+      "triad": 0.1,
+      "seventh": 0.54,
+      "ninth": 0.36
+    },
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord",
+        "vamp"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": [
+      0.8,
+      0.95
+    ],
+    "rhythm": "mirror_kick",
+    "glideProb": 0.03,
+    "anticipationProb": 0.15
+  }
+}

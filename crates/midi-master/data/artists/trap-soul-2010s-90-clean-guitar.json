@@ -1,0 +1,364 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "trap-soul-2010s-90-clean-guitar",
+  "type": "artist",
+  "name": "Trap Soul 2010s · 90 BPM · clean guitar",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "trap-soul"
+  ],
+  "era": "2015-present",
+  "genres": [
+    "trap-soul",
+    "rnb",
+    "jazz funk"
+  ],
+  "relatedGenres": [
+    "trap-soul",
+    "neo-soul",
+    "funk",
+    "west-coast-club"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 72,
+      "max": 110,
+      "mode": 90
+    },
+    "halfTime": false,
+    "keys": {
+      "values": [
+        "Ebm",
+        "Bbm",
+        "Abm",
+        "Dbm",
+        "Fm"
+      ],
+      "weights": [
+        3,
+        3,
+        2,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "dorian",
+        "natural_minor",
+        "mixolydian"
+      ],
+      "weights": [
+        5,
+        3,
+        2
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.59
+    },
+    "humanize": {
+      "quantizeStrength": 0.58,
+      "velocityVar": 0.27,
+      "timingJitterMs": {
+        "kick": 8,
+        "snare": 10,
+        "closedHat": 9,
+        "conga": 12,
+        "shaker": 11
+      }
+    }
+  },
+  "drums": {
+    "velocityTiers": {
+      "accent": [
+        82,
+        96
+      ],
+      "main": [
+        54,
+        68
+      ],
+      "ghost": [
+        20,
+        30
+      ]
+    },
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "anchors": [
+        "1"
+      ],
+      "secondaryAnchor": "2&",
+      "syncopation": 0.4,
+      "tresilloBias": 0.06
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "ghost": {
+        "prob": 0.66,
+        "pos": [
+          "1e",
+          "1a",
+          "2a",
+          "3e",
+          "4a"
+        ],
+        "vel": [
+          0.12,
+          0.3
+        ]
+      },
+      "offGridMs": [
+        4,
+        10
+      ],
+      "rimshotLayer": true
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.42,
+      "velocities": {
+        "main": [
+          0.36,
+          0.6
+        ],
+        "ghost": [
+          0.14,
+          0.28
+        ]
+      },
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16"
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "positions": [
+          "bar_2"
+        ],
+        "freqPerBar": 0.06
+      },
+      "openHat": {
+        "prob": 0.24,
+        "pos": [
+          "2&",
+          "4&"
+        ],
+        "perBar": [
+          1,
+          2
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "conga",
+        "shaker",
+        "ride",
+        "rim",
+        "bongo"
+      ],
+      "densityPerBar": [
+        3,
+        7
+      ],
+      "placement": "any",
+      "gainOffsetDb": -6
+    },
+    "bass808": null,
+    "fills": {
+      "smallEveryBars": 8,
+      "bigEveryBars": 16
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "iv"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "ii",
+          "V",
+          "I"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "ii",
+          "V"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.05,
+      "seventh": 0.45,
+      "ninth": 0.5
+    },
+    "voicing": {
+      "style": "close",
+      "register": [
+        51,
+        83
+      ],
+      "adjacentSecondProb": 0.58
+    },
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    },
+    "chordDurationBeats": [
+      4,
+      16
+    ],
+    "susSubstitutionProb": 0.26
+  },
+  "melody": {
+    "register": [
+      55,
+      74
+    ],
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    },
+    "densityPerBar": [
+      2,
+      5
+    ],
+    "structure": "riff_loop",
+    "intervals": {
+      "step": 0.84,
+      "third": 0.13,
+      "leap": 0.03
+    },
+    "contour": {
+      "riff": 0.32,
+      "descend": 0.42,
+      "arch": 0.26
+    },
+    "chordToneBias": 0.76,
+    "halfStepDissonance": 0.06,
+    "emptyBarBias": 0.1,
+    "octaveJumpProb": 0.03,
+    "articulation": "legato",
+    "timbreHint": "clean_guitar"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.34,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "sustain_pad"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "bassline": {
+    "rhythm": "independent_riff",
+    "followRootsProb": 0.3,
+    "register": [
+      28,
+      49
+    ],
+    "glideProb": 0.07,
+    "passingTones": [
+      "P5",
+      "m7",
+      "M2",
+      "M6",
+      "M3",
+      "P4"
+    ],
+    "anticipationProb": 0.5
+  },
+  "arrangement": {
+    "sectionBars": {
+      "intro": 8,
+      "verse": 16,
+      "hook": 8,
+      "bridge": 16,
+      "outro": [
+        8,
+        16
+      ]
+    },
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "hook",
+          "verse",
+          "hook",
+          "bridge",
+          "hook",
+          "outro"
+        ],
+        "weight": 4
+      },
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "hook",
+          "bridge",
+          "outro"
+        ],
+        "weight": 3
+      }
+    ],
+    "transitions": {
+      "fillBeforeSection": true,
+      "dropOutBeats": {
+        "prob": 0.35,
+        "beats": 2
+      },
+      "switchUpProb": 0.22
+    }
+  }
+}

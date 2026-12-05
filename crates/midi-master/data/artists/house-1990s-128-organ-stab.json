@@ -1,0 +1,166 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "house-1990s-128-organ-stab",
+  "type": "artist",
+  "name": "House 1990s · 128 BPM · organ stab",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "house"
+  ],
+  "era": "1998-2010",
+  "genres": [
+    "house",
+    "dance"
+  ],
+  "relatedGenres": [
+    "house",
+    "disco",
+    "dance-pop"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 125,
+      "max": 132,
+      "mode": 128
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "major",
+        "mixolydian"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        4
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0,
+      "lockTo808": 0.1
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": true,
+      "offGridMs": 0,
+      "transient": 0.9,
+      "layerClapOffsetMs": 11
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.4,
+      "openHat": {
+        "prob": 0.8,
+        "pos": [
+          "1&",
+          "2&",
+          "3&",
+          "4&"
+        ],
+        "perBar": [
+          2,
+          4
+        ]
+      }
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "slideProb": 0.02,
+      "register": [
+        28,
+        45
+      ],
+      "distortion": "none"
+    },
+    "percs": {
+      "lanes": [
+        "tambourine",
+        "shaker",
+        "conga",
+        "timbale"
+      ],
+      "densityPerBar": [
+        5,
+        9
+      ],
+      "placement": "any",
+      "gainOffsetDb": -3
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      4,
+      7
+    ],
+    "register": [
+      68,
+      92
+    ],
+    "chordToneBias": 0.8,
+    "phraseBars": {
+      "values": [
+        1,
+        2
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "timbreHint": "organ_stab"
+  },
+  "countermelody": {
+    "densityRatio": 0.4
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "I",
+          "vi",
+          "IV",
+          "V"
+        ],
+        "weight": 4
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.3,
+      "seventh": 0.55,
+      "ninth": 0.15
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.85
+  }
+}

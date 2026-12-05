@@ -1,0 +1,129 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "neurofunk-2000s-174-supersaw-lead",
+  "type": "artist",
+  "name": "Neurofunk 2000s · 174 BPM · supersaw lead",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "neurofunk"
+  ],
+  "era": "2005-present",
+  "genres": [
+    "dnb",
+    "rock"
+  ],
+  "relatedGenres": [
+    "neurofunk",
+    "liquid-dnb",
+    "rock"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 172,
+      "max": 176,
+      "mode": 174
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "harmonic_minor"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.35,
+      "lockTo808": 0.1
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": true,
+      "offGridMs": 0
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.5
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "slideProb": 0.1,
+      "register": [
+        24,
+        45
+      ],
+      "distortion": "heavy"
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      5,
+      9
+    ],
+    "register": [
+      64,
+      92
+    ],
+    "chordToneBias": 0.7,
+    "timbreHint": "supersaw_lead"
+  },
+  "countermelody": {
+    "densityRatio": 0.55,
+    "styles": {
+      "values": [
+        "arp",
+        "octave_echo"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "VII",
+          "v"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 4,
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  }
+}

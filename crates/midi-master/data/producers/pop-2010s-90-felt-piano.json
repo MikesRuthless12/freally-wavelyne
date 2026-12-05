@@ -1,0 +1,147 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "pop-2010s-90-felt-piano",
+  "type": "producer",
+  "name": "Pop 2010s · 90 BPM · felt piano",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "pop-2020s"
+  ],
+  "era": "2016-present",
+  "genres": [
+    "pop"
+  ],
+  "relatedGenres": [
+    "pop-2020s",
+    "lofi-hiphop",
+    "neo-soul"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 60,
+      "max": 120,
+      "mode": 90
+    },
+    "halfTime": true,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian",
+        "phrygian"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        1,
+        3
+      ],
+      "syncopation": 0.35,
+      "lockTo808": 0.5
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": false
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": false,
+      "fillDensity": 0.05
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "slideProb": 0.05,
+      "register": [
+        17,
+        31
+      ],
+      "distortion": "none"
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      2,
+      4
+    ],
+    "register": [
+      64,
+      80
+    ],
+    "chordToneBias": 0.55,
+    "halfStepDissonance": 0.5,
+    "intervals": {
+      "step": 0.82,
+      "third": 0.14,
+      "leap": 0.04
+    },
+    "octaveJumpProb": 0.03,
+    "timbreHint": "felt_piano"
+  },
+  "countermelody": {
+    "densityRatio": 0.2,
+    "styles": {
+      "values": [
+        "sustain_pad"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "iv",
+          "VII"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "bII"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.25,
+      "seventh": 0.5,
+      "ninth": 0.25
+    },
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord",
+        "1_per_bar"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.9
+  }
+}

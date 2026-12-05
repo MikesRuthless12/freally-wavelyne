@@ -1,0 +1,136 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "afro-house-2000s-123-soulful-keys",
+  "type": "producer",
+  "name": "Afro House 2000s · 123 BPM · soulful keys",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "afro-house"
+  ],
+  "era": "2009–present",
+  "genres": [
+    "afro tech",
+    "afro house",
+    "house",
+    "electronic"
+  ],
+  "relatedGenres": [
+    "afro-house",
+    "house",
+    "techno"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 118,
+      "max": 125,
+      "mode": 123
+    }
+  },
+  "drums": {
+    "kick": {
+      "anchors": [
+        "1"
+      ],
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "syncopation": 0.4,
+      "offbeat8thShare": 0.3,
+      "beatSkipProb": 0.35
+    },
+    "percs": {
+      "densityPerBar": [
+        7,
+        12
+      ],
+      "gainOffsetDb": 0
+    },
+    "bass808": {
+      "distortion": "light"
+    }
+  },
+  "melody": {
+    "timbreHint": "soulful_keys"
+  },
+  "countermelody": {
+    "styles": {
+      "values": [
+        "answer_lick",
+        "arp"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "arrangement": {
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "hook",
+          "verse",
+          "hook",
+          "bridge",
+          "hook",
+          "outro"
+        ],
+        "weight": 5
+      },
+      {
+        "sections": [
+          "intro",
+          "hook",
+          "verse",
+          "hook",
+          "verse",
+          "hook",
+          "outro"
+        ],
+        "weight": 1
+      }
+    ]
+  },
+  "modes": [
+    {
+      "name": "club",
+      "weight": 5,
+      "session": {
+        "bpm": {
+          "min": 123,
+          "max": 125,
+          "mode": 123
+        }
+      },
+      "arrangement": {
+        "sectionBars": {
+          "verse": 32
+        }
+      }
+    },
+    {
+      "name": "songwriterly",
+      "weight": 2,
+      "session": {
+        "bpm": {
+          "min": 118,
+          "max": 119,
+          "mode": 118
+        }
+      },
+      "arrangement": {
+        "sectionBars": {
+          "intro": 8,
+          "verse": 16,
+          "hook": 8,
+          "outro": 8
+        }
+      }
+    }
+  ]
+}

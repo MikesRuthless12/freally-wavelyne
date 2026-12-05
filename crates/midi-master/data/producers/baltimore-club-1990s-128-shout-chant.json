@@ -1,0 +1,69 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "baltimore-club-1990s-128-shout-chant",
+  "type": "producer",
+  "name": "Baltimore Club 1990s · 128 BPM · shout chant",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "baltimore-club"
+  ],
+  "era": "1990s–2017",
+  "genres": [
+    "club",
+    "baltimore club"
+  ],
+  "relatedGenres": [
+    "baltimore-club",
+    "jersey-club",
+    "philly-club"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 125,
+      "max": 130,
+      "mode": 128
+    }
+  },
+  "drums": {
+    "snare": {
+      "stack": [
+        "clap"
+      ],
+      "ghost": {
+        "prob": 0.65
+      }
+    },
+    "fills": {
+      "lane": "clap"
+    },
+    "bass808": {
+      "sustain": "staccato",
+      "slideProb": 0
+    }
+  },
+  "melody": {
+    "structure": "call_response",
+    "timbreHint": "shout_chant"
+  },
+  "arrangement": {
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "hook",
+          "verse",
+          "hook",
+          "verse",
+          "hook",
+          "outro"
+        ],
+        "weight": 1
+      }
+    ],
+    "sectionBars": {
+      "intro": 16
+    }
+  }
+}

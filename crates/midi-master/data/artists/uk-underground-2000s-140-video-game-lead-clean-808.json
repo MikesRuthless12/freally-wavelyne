@@ -1,0 +1,230 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "uk-underground-2000s-140-video-game-lead-clean-808",
+  "type": "artist",
+  "name": "UK Underground 2000s · 140 BPM · video game lead, clean 808",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "uk-underground"
+  ],
+  "era": "2003-present",
+  "genres": [
+    "rap",
+    "grime"
+  ],
+  "relatedGenres": [
+    "uk-underground",
+    "dancehall",
+    "uk-garage"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 138,
+      "max": 142,
+      "mode": 140
+    },
+    "halfTime": false,
+    "keys": {
+      "values": [
+        "Fm",
+        "Bbm",
+        "F#m"
+      ],
+      "weights": [
+        3,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        4,
+        2,
+        2
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.5
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "anchors": [
+        "1"
+      ],
+      "secondaryAnchor": "2a",
+      "syncopation": 0.6,
+      "tresilloBias": 0.1,
+      "offbeat8thShare": 0.35
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "rimshotLayer": true,
+      "offGridMs": [
+        0,
+        3
+      ],
+      "ghost": {
+        "prob": 0.45,
+        "pos": [
+          "2a",
+          "4a"
+        ],
+        "vel": [
+          0.3,
+          0.5
+        ]
+      }
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": false,
+      "fillDensity": 0.32,
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16"
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "positions": [
+          "phrase_end"
+        ],
+        "freqPerBar": 0.1,
+        "velocityRamp": false
+      },
+      "openHat": {
+        "prob": 0.35,
+        "pos": [
+          "1&",
+          "2&",
+          "3&",
+          "4&"
+        ],
+        "perBar": [
+          1,
+          2
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "rim",
+        "shaker"
+      ],
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "placement": "offbeat",
+      "gainOffsetDb": -9
+    },
+    "bass808": {
+      "sustain": "legato",
+      "monoCutSelf": true,
+      "slideProb": 0.8,
+      "portamentoMs": [
+        45,
+        80
+      ],
+      "register": [
+        26,
+        38
+      ],
+      "distortion": "none"
+    }
+  },
+  "melody": {
+    "register": [
+      74,
+      96
+    ],
+    "densityPerBar": [
+      2,
+      4
+    ],
+    "structure": "riff_loop",
+    "intervals": {
+      "step": 0.62,
+      "third": 0.26,
+      "leap": 0.12
+    },
+    "contour": {
+      "riff": 0.58,
+      "descend": 0.26,
+      "arch": 0.16
+    },
+    "chordToneBias": 0.86,
+    "halfStepDissonance": 0.08,
+    "octaveJumpProb": 0.06,
+    "phraseBars": {
+      "values": [
+        2
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "timbreHint": "video_game_lead"
+  },
+  "countermelody": {
+    "registerOffset": -12,
+    "densityRatio": 0.3,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "bell_echo"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "extensions": {
+      "triad": 0.84,
+      "seventh": 0.16
+    },
+    "voicing": {
+      "style": "close",
+      "register": [
+        62,
+        86
+      ],
+      "topVoiceStepwise": true
+    },
+    "impliedByRiff": true
+  },
+  "bassline": {
+    "rhythm": "independent_riff",
+    "followRootsProb": 0.85,
+    "register": [
+      26,
+      38
+    ],
+    "glideProb": 0.8,
+    "passingTones": [
+      "m7",
+      "P5"
+    ],
+    "anticipationProb": 0.15
+  },
+  "kit": {
+    "preview": "club-default"
+  }
+}

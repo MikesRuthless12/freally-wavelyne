@@ -1,0 +1,354 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "reggaeton-2000s-95-treated-sample",
+  "type": "producer",
+  "name": "Reggaeton 2000s · 95 BPM · treated sample",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "reggaeton"
+  ],
+  "era": "2005-present",
+  "genres": [
+    "reggaeton",
+    "latin",
+    "urbano",
+    "trap"
+  ],
+  "relatedGenres": [
+    "reggaeton",
+    "trap",
+    "pop-2020s",
+    "house"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 88,
+      "max": 110,
+      "mode": 95
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian",
+        "phrygian",
+        "major"
+      ],
+      "weights": [
+        4,
+        3,
+        2,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "anchors": [
+        "1",
+        "3"
+      ]
+    },
+    "snare": {
+      "ghost": {
+        "prob": 0.72,
+        "pos": [
+          "1a",
+          "2&",
+          "3a",
+          "4&"
+        ],
+        "vel": [
+          0.4,
+          0.66
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "rim"
+      ],
+      "densityPerBar": [
+        0,
+        2
+      ],
+      "gainOffsetDb": -10
+    },
+    "fills": {
+      "smallEveryBars": 8,
+      "bigEveryBars": 16
+    },
+    "bass808": {
+      "sustain": "legato",
+      "slideProb": 0.08,
+      "distortion": "none",
+      "register": [
+        21,
+        38
+      ]
+    }
+  },
+  "melody": {
+    "register": [
+      59,
+      84
+    ],
+    "densityPerBar": [
+      2,
+      6
+    ],
+    "intervals": {
+      "step": 0.7,
+      "third": 0.22,
+      "leap": 0.08
+    },
+    "contour": {
+      "riff": 0.44,
+      "descend": 0.32,
+      "arch": 0.24
+    },
+    "chordToneBias": 0.6,
+    "phraseBars": {
+      "values": [
+        2,
+        4,
+        8
+      ],
+      "weights": [
+        3,
+        4,
+        2
+      ]
+    },
+    "timbreHint": "treated_sample"
+  },
+  "countermelody": {
+    "densityRatio": [
+      0.2,
+      0.45
+    ],
+    "styles": {
+      "values": [
+        "sustain_pad",
+        "bell_echo"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "iv",
+          "VII",
+          "III"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 2
+      }
+    ],
+    "extensions": {
+      "triad": 0.24,
+      "seventh": 0.46,
+      "ninth": 0.3
+    },
+    "voicing": {
+      "style": "open",
+      "register": [
+        50,
+        82
+      ]
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord",
+        "vamp"
+      ],
+      "weights": [
+        3,
+        4,
+        3
+      ]
+    },
+    "susSubstitutionProb": 0.34
+  },
+  "modes": [
+    {
+      "name": "dembow",
+      "weight": 5
+    },
+    {
+      "name": "latin-trap",
+      "weight": 2,
+      "session": {
+        "bpm": {
+          "min": 130,
+          "max": 145,
+          "mode": 138
+        },
+        "halfTime": true,
+        "swing": {
+          "grid": "16th",
+          "amount": 0.5
+        },
+        "scales": {
+          "values": [
+            "natural_minor",
+            "phrygian",
+            "harmonic_minor"
+          ],
+          "weights": [
+            4,
+            3,
+            2
+          ]
+        }
+      },
+      "drums": {
+        "kick": {
+          "densityPerBar": [
+            2,
+            3
+          ],
+          "anchors": [
+            "1"
+          ],
+          "syncopation": 0.4,
+          "tresilloBias": 0.5,
+          "lockTo808": 1
+        },
+        "snare": {
+          "placement": "halftime_3",
+          "ghost": {
+            "prob": 0.2,
+            "pos": [
+              "4&"
+            ],
+            "vel": [
+              0.3,
+              0.46
+            ]
+          }
+        },
+        "hihat": {
+          "base": "16th",
+          "fillDensity": [
+            0.6,
+            0.85
+          ],
+          "rolls": {
+            "vocab": {
+              "values": [
+                "32",
+                "16T",
+                "32T"
+              ],
+              "weights": [
+                4,
+                2,
+                2
+              ]
+            },
+            "positions": [
+              "phrase_end",
+              "pre_snare"
+            ],
+            "freqPerBar": 0.8,
+            "velocityRamp": true
+          },
+          "openHat": {
+            "prob": 0.25,
+            "pos": [
+              "3&",
+              "4a"
+            ],
+            "perBar": [
+              1,
+              1
+            ]
+          }
+        },
+        "percs": {
+          "lanes": [
+            "perc"
+          ],
+          "densityPerBar": [
+            0,
+            1
+          ],
+          "gainOffsetDb": -10
+        },
+        "bass808": {
+          "role": "bassline",
+          "sustain": "legato",
+          "slideProb": 0.7,
+          "distortion": "medium",
+          "register": [
+            21,
+            38
+          ]
+        }
+      },
+      "chords": {
+        "progressionFamilies": [
+          {
+            "roman": [
+              "i"
+            ],
+            "weight": 4
+          },
+          {
+            "roman": [
+              "i",
+              "VI",
+              "VII"
+            ],
+            "weight": 3
+          }
+        ],
+        "maxChords": 2,
+        "harmonicRhythm": {
+          "values": [
+            "vamp",
+            "2_bars_per_chord"
+          ],
+          "weights": [
+            4,
+            3
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,454 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "pop-2010s-100-processed-vocal-stack",
+  "type": "artist",
+  "name": "Pop 2010s · 100 BPM · processed vocal stack",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "pop-2000s"
+  ],
+  "era": "2012-present",
+  "genres": [
+    "pop",
+    "pop-2000s",
+    "indie pop",
+    "pop-rock",
+    "synth-pop"
+  ],
+  "relatedGenres": [
+    "pop-2000s",
+    "rock",
+    "dance-pop"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 90,
+      "max": 126,
+      "mode": 100
+    },
+    "keys": {
+      "values": [
+        "D",
+        "A",
+        "B",
+        "Ab",
+        "Db",
+        "C",
+        "E",
+        "G"
+      ],
+      "weights": [
+        9,
+        6,
+        5,
+        3,
+        3,
+        4,
+        3,
+        3
+      ]
+    },
+    "scales": {
+      "values": [
+        "major",
+        "mixolydian"
+      ],
+      "weights": [
+        41,
+        2
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.9,
+      "velocityVar": 0.14,
+      "timingJitterMs": {
+        "kick": 3,
+        "snare": 3,
+        "closedHat": 4,
+        "tambourine": 5
+      }
+    }
+  },
+  "drums": {
+    "kick": {
+      "anchors": [
+        "1"
+      ],
+      "secondaryAnchor": "3"
+    },
+    "snare": {
+      "stack": [
+        "snare"
+      ]
+    },
+    "hihat": {
+      "base": {
+        "values": [
+          "16th",
+          "8th"
+        ],
+        "weights": [
+          4,
+          1
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "tambourine",
+        "shaker"
+      ],
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "placement": "offbeat"
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "IV",
+          "V"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "IV",
+          "V",
+          "vi"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "IV",
+          "I",
+          "V",
+          "vi"
+        ],
+        "weight": 2
+      },
+      {
+        "roman": [
+          "I",
+          "IV",
+          "V"
+        ],
+        "weight": 2
+      },
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 1
+      },
+      {
+        "roman": [
+          "vi",
+          "IV",
+          "I",
+          "V"
+        ],
+        "weight": 1
+      },
+      {
+        "roman": [
+          "I",
+          "vi",
+          "IV",
+          "V"
+        ],
+        "weight": 1
+      },
+      {
+        "roman": [
+          "I",
+          "iii",
+          "vi",
+          "IV"
+        ],
+        "weight": 1
+      },
+      {
+        "roman": [
+          "ii",
+          "V",
+          "I"
+        ],
+        "weight": 1
+      }
+    ],
+    "maxChords": 5,
+    "extensions": {
+      "triad": 0.35,
+      "seventh": 0.4,
+      "ninth": 0.25
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "vamp"
+      ],
+      "weights": [
+        5,
+        1
+      ]
+    },
+    "susSubstitutionProb": 0.45,
+    "timbreHint": "analog_pad"
+  },
+  "melody": {
+    "register": [
+      55,
+      81
+    ],
+    "intervals": {
+      "step": 0.7,
+      "third": 0.22,
+      "leap": 0.08
+    },
+    "chordToneBias": 0.6,
+    "timbreHint": "processed_vocal_stack"
+  },
+  "countermelody": {
+    "styles": {
+      "values": [
+        "sustain_pad",
+        "arp"
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    },
+    "timbreHint": "gospel_choir"
+  },
+  "bassline": {
+    "followRootsProb": 0.8,
+    "register": [
+      28,
+      47
+    ],
+    "passingTones": [
+      "P5",
+      "M3",
+      "M2"
+    ],
+    "cellShapes": [
+      [
+        "1"
+      ],
+      [
+        "1",
+        "8"
+      ],
+      [
+        "1",
+        "5",
+        "8"
+      ]
+    ],
+    "timbreHint": "electric_bass"
+  },
+  "arrangement": {
+    "sectionBars": {
+      "intro": [
+        8,
+        32
+      ]
+    },
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "prechorus",
+          "chorus",
+          "verse",
+          "prechorus",
+          "chorus",
+          "bridge",
+          "chorus",
+          "outro"
+        ],
+        "weight": 4
+      },
+      {
+        "sections": [
+          "chorus",
+          "verse",
+          "prechorus",
+          "chorus",
+          "verse",
+          "prechorus",
+          "chorus",
+          "bridge",
+          "chorus",
+          "outro"
+        ],
+        "weight": 2
+      },
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "chorus",
+          "verse",
+          "chorus",
+          "bridge",
+          "chorus",
+          "outro"
+        ],
+        "weight": 2
+      }
+    ],
+    "sectionRules": {
+      "intro": {
+        "parts": [
+          "chords"
+        ],
+        "density": 0.4
+      }
+    }
+  },
+  "modes": [
+    {
+      "name": "synth-pop",
+      "weight": 8
+    },
+    {
+      "name": "house",
+      "weight": 5,
+      "session": {
+        "bpm": {
+          "min": 115,
+          "max": 121,
+          "mode": 118
+        },
+        "keys": {
+          "values": [
+            "C",
+            "Ab",
+            "B"
+          ],
+          "weights": [
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      "drums": {
+        "kick": {
+          "densityPerBar": [
+            4,
+            4
+          ],
+          "anchors": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "syncopation": 0,
+          "offbeat8thShare": 0
+        },
+        "hihat": {
+          "openHat": {
+            "prob": 0.8,
+            "pos": [
+              "1&",
+              "2&",
+              "3&",
+              "4&"
+            ],
+            "perBar": [
+              2,
+              4
+            ]
+          }
+        }
+      },
+      "chords": {
+        "progressionFamilies": [
+          {
+            "roman": [
+              "I",
+              "V",
+              "vi",
+              "IV"
+            ],
+            "weight": 1
+          },
+          {
+            "roman": [
+              "vi",
+              "IV",
+              "I",
+              "V"
+            ],
+            "weight": 1
+          },
+          {
+            "roman": [
+              "I",
+              "vi",
+              "IV",
+              "V"
+            ],
+            "weight": 1
+          },
+          {
+            "roman": [
+              "IV",
+              "I",
+              "V",
+              "vi"
+            ],
+            "weight": 1
+          },
+          {
+            "roman": [
+              "I",
+              "iii",
+              "vi",
+              "IV"
+            ],
+            "weight": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "ballad",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 75,
+          "max": 86,
+          "mode": 85
+        },
+        "keys": {
+          "values": [
+            "D",
+            "C",
+            "G"
+          ],
+          "weights": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    }
+  ]
+}

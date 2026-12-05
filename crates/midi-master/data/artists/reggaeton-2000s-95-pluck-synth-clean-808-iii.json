@@ -1,0 +1,372 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "reggaeton-2000s-95-pluck-synth-clean-808-iii",
+  "type": "artist",
+  "name": "Reggaeton 2000s · 95 BPM · pluck synth, clean 808 III",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "reggaeton"
+  ],
+  "era": "2009-present",
+  "genres": [
+    "reggaeton",
+    "latin",
+    "urbano",
+    "trap"
+  ],
+  "relatedGenres": [
+    "reggaeton",
+    "house",
+    "trap"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 90,
+      "max": 100,
+      "mode": 95
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        4
+      ],
+      "anchors": [
+        "1",
+        "3"
+      ]
+    },
+    "percs": {
+      "lanes": [
+        "rim",
+        "shaker",
+        "timbale"
+      ],
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "gainOffsetDb": -6
+    }
+  },
+  "melody": {
+    "register": [
+      60,
+      82
+    ],
+    "densityPerBar": [
+      4,
+      7
+    ],
+    "phraseBars": {
+      "values": [
+        1,
+        2
+      ],
+      "weights": [
+        3,
+        4
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VII",
+          "VI"
+        ],
+        "weight": 4
+      }
+    ]
+  },
+  "modes": [
+    {
+      "name": "dembow",
+      "weight": 4
+    },
+    {
+      "name": "latin-trap",
+      "weight": 2,
+      "session": {
+        "bpm": {
+          "min": 130,
+          "max": 145,
+          "mode": 138
+        },
+        "halfTime": true,
+        "swing": {
+          "grid": "16th",
+          "amount": 0.5
+        },
+        "scales": {
+          "values": [
+            "natural_minor",
+            "phrygian",
+            "harmonic_minor"
+          ],
+          "weights": [
+            4,
+            3,
+            2
+          ]
+        }
+      },
+      "drums": {
+        "kick": {
+          "densityPerBar": [
+            2,
+            3
+          ],
+          "anchors": [
+            "1"
+          ],
+          "syncopation": 0.4,
+          "tresilloBias": 0.5,
+          "lockTo808": 1
+        },
+        "snare": {
+          "placement": "halftime_3",
+          "ghost": {
+            "prob": 0.2,
+            "pos": [
+              "4&"
+            ],
+            "vel": [
+              0.3,
+              0.46
+            ]
+          }
+        },
+        "hihat": {
+          "base": "16th",
+          "fillDensity": [
+            0.6,
+            0.85
+          ],
+          "rolls": {
+            "vocab": {
+              "values": [
+                "32",
+                "16T",
+                "32T"
+              ],
+              "weights": [
+                4,
+                2,
+                2
+              ]
+            },
+            "positions": [
+              "phrase_end",
+              "pre_snare"
+            ],
+            "freqPerBar": 0.8,
+            "velocityRamp": true
+          },
+          "openHat": {
+            "prob": 0.25,
+            "pos": [
+              "3&",
+              "4a"
+            ],
+            "perBar": [
+              1,
+              1
+            ]
+          }
+        },
+        "percs": {
+          "lanes": [
+            "perc"
+          ],
+          "densityPerBar": [
+            0,
+            1
+          ],
+          "gainOffsetDb": -10
+        },
+        "bass808": {
+          "role": "bassline",
+          "sustain": "legato",
+          "slideProb": 0.7,
+          "distortion": "medium",
+          "register": [
+            21,
+            38
+          ]
+        }
+      },
+      "chords": {
+        "progressionFamilies": [
+          {
+            "roman": [
+              "i"
+            ],
+            "weight": 4
+          },
+          {
+            "roman": [
+              "i",
+              "VI",
+              "VII"
+            ],
+            "weight": 3
+          },
+          {
+            "roman": [
+              "i",
+              "VII"
+            ],
+            "weight": 3
+          }
+        ],
+        "maxChords": 2,
+        "harmonicRhythm": {
+          "values": [
+            "vamp",
+            "2_bars_per_chord"
+          ],
+          "weights": [
+            4,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "name": "electro-house",
+      "weight": 2,
+      "session": {
+        "bpm": {
+          "min": 125,
+          "max": 130,
+          "mode": 128
+        },
+        "halfTime": false,
+        "swing": {
+          "grid": "16th",
+          "amount": 0.5
+        }
+      },
+      "drums": {
+        "kick": {
+          "densityPerBar": [
+            4,
+            4
+          ],
+          "anchors": [
+            "1",
+            "3"
+          ],
+          "syncopation": 0,
+          "tresilloBias": 0
+        },
+        "snare": {
+          "placement": "backbeat_24",
+          "ghost": {
+            "prob": 0.1,
+            "pos": [
+              "4&"
+            ],
+            "vel": [
+              0.28,
+              0.4
+            ]
+          }
+        },
+        "hihat": {
+          "base": "16th",
+          "fillDensity": 0.4,
+          "openHat": {
+            "prob": 0.95,
+            "pos": [
+              "1&",
+              "2&",
+              "3&",
+              "4&"
+            ],
+            "perBar": [
+              4,
+              4
+            ]
+          }
+        },
+        "percs": {
+          "lanes": [
+            "riser",
+            "impact",
+            "crash",
+            "shaker"
+          ],
+          "densityPerBar": [
+            1,
+            3
+          ],
+          "gainOffsetDb": -6
+        },
+        "bass808": null
+      },
+      "bassline": {
+        "rhythm": "offbeat_8ths",
+        "followRootsProb": 0.95,
+        "register": [
+          28,
+          45
+        ],
+        "glideProb": 0.04,
+        "anticipationProb": 0.05
+      },
+      "chords": {
+        "progressionFamilies": [
+          {
+            "roman": [
+              "i"
+            ],
+            "weight": 4
+          },
+          {
+            "roman": [
+              "i",
+              "VII",
+              "VI"
+            ],
+            "weight": 3
+          }
+        ],
+        "maxChords": 3,
+        "harmonicRhythm": {
+          "values": [
+            "vamp",
+            "2_bars_per_chord"
+          ],
+          "weights": [
+            4,
+            3
+          ]
+        }
+      },
+      "melody": {
+        "timbreHint": "supersaw_lead",
+        "contour": {
+          "riff": 0.3,
+          "descend": 0.2,
+          "arch": 0.5
+        }
+      }
+    }
+  ]
+}

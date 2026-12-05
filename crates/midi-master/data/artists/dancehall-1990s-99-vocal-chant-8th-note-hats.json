@@ -1,0 +1,168 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "dancehall-1990s-99-vocal-chant-8th-note-hats",
+  "type": "artist",
+  "name": "Dancehall 1990s · 99 BPM · vocal chant, 8th-note hats",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "dancehall"
+  ],
+  "era": "1993-present",
+  "genres": [
+    "dancehall",
+    "reggae",
+    "caribbean"
+  ],
+  "relatedGenres": [
+    "dancehall",
+    "reggaeton",
+    "afroswing",
+    "pop-2000s"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 92,
+      "max": 105,
+      "mode": 99
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        3
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.6,
+      "offbeat8thShare": 0.7,
+      "tresilloBias": 0.5
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "rimshotLayer": true,
+      "ghost": {
+        "prob": 0.5,
+        "pos": [
+          "4a"
+        ],
+        "vel": [
+          0.38,
+          0.58
+        ]
+      }
+    },
+    "hihat": {
+      "base": "8th",
+      "fillDensity": 0.3
+    },
+    "percs": {
+      "lanes": [
+        "rim",
+        "snap",
+        "tambourine",
+        "shaker"
+      ],
+      "densityPerBar": [
+        3,
+        6
+      ],
+      "placement": "offbeat",
+      "gainOffsetDb": -3
+    }
+  },
+  "melody": {
+    "register": [
+      55,
+      72
+    ],
+    "densityPerBar": [
+      5,
+      11
+    ],
+    "structure": "call_response",
+    "intervals": {
+      "step": 0.66,
+      "third": 0.26,
+      "leap": 0.08
+    },
+    "contour": {
+      "riff": 0.55,
+      "descend": 0.27,
+      "arch": 0.18
+    },
+    "chordToneBias": 0.74,
+    "octaveJumpProb": 0.14,
+    "phraseBars": {
+      "values": [
+        1,
+        2,
+        4
+      ],
+      "weights": [
+        3,
+        3,
+        2
+      ]
+    },
+    "timbreHint": "vocal_chant"
+  },
+  "countermelody": {
+    "densityRatio": 0.55,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "bell_echo"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.76,
+      "seventh": 0.21,
+      "ninth": 0.03
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.5,
+    "rhythm": "independent_riff",
+    "register": [
+      28,
+      44
+    ],
+    "glideProb": 0.08,
+    "anticipationProb": 0.18
+  }
+}

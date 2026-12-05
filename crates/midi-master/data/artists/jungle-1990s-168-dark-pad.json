@@ -1,0 +1,138 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jungle-1990s-168-dark-pad",
+  "type": "artist",
+  "name": "Jungle 1990s · 168 BPM · dark pad",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "jungle"
+  ],
+  "era": "1991-1998",
+  "genres": [
+    "dnb"
+  ],
+  "relatedGenres": [
+    "jungle",
+    "neurofunk",
+    "liquid-dnb"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 158,
+      "max": 174,
+      "mode": 168
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "natural_minor"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.5,
+      "lockTo808": 0.1
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": false,
+      "offGridMs": 5,
+      "ghost": {
+        "prob": 0.25,
+        "pos": [
+          "1a",
+          "2a",
+          "3a"
+        ],
+        "vel": [
+          0.3,
+          0.55
+        ]
+      }
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.2
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "slideProb": 0.0,
+      "register": [
+        17,
+        36
+      ],
+      "distortion": "none"
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      1,
+      2
+    ],
+    "register": [
+      60,
+      84
+    ],
+    "chordToneBias": 0.94,
+    "endVariation": false,
+    "phraseBars": {
+      "values": [
+        8,
+        16
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "timbreHint": "dark_pad",
+    "loopVerbatim": true,
+    "motifPitchCount": [
+      2,
+      3
+    ]
+  },
+  "countermelody": {
+    "densityRatio": 0.1,
+    "styles": {
+      "values": [
+        "sustain_pad",
+        "answer_lick",
+        "bell_echo",
+        "octave_echo"
+      ],
+      "weights": [
+        6,
+        2,
+        2,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 5
+      }
+    ],
+    "impliedByRiff": true
+  }
+}

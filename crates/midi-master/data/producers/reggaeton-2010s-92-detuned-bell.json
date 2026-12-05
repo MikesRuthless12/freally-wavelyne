@@ -1,0 +1,272 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "reggaeton-2010s-92-detuned-bell",
+  "type": "producer",
+  "name": "Reggaeton 2010s · 92 BPM · detuned bell",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "reggaeton"
+  ],
+  "era": "2013-present",
+  "genres": [
+    "reggaeton",
+    "latin",
+    "urbano",
+    "trap"
+  ],
+  "relatedGenres": [
+    "reggaeton",
+    "trap",
+    "dark-trap"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 87,
+      "max": 105,
+      "mode": 92
+    },
+    "scales": {
+      "values": [
+        "harmonic_minor",
+        "phrygian",
+        "natural_minor"
+      ],
+      "weights": [
+        4,
+        4,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        4
+      ],
+      "anchors": [
+        "1",
+        "3"
+      ],
+      "lockTo808": 1
+    },
+    "snare": {
+      "layered": true,
+      "layerClapOffsetMs": [
+        1,
+        4
+      ],
+      "ghost": {
+        "prob": 0.96,
+        "pos": [
+          "1a",
+          "2&",
+          "3a",
+          "4&"
+        ],
+        "vel": [
+          0.68,
+          0.9
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "riser",
+        "impact",
+        "reverse"
+      ],
+      "densityPerBar": [
+        0,
+        2
+      ],
+      "gainOffsetDb": -6
+    },
+    "fills": {
+      "smallEveryBars": 8,
+      "bigEveryBars": 8
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "slideProb": 0.55,
+      "slidesPer4Bars": [
+        2,
+        4
+      ],
+      "slideIntervals": {
+        "values": [
+          "P5",
+          "m3",
+          "P4",
+          "P8"
+        ],
+        "weights": [
+          3,
+          3,
+          2,
+          2
+        ]
+      },
+      "distortion": "light",
+      "register": [
+        19,
+        40
+      ]
+    }
+  },
+  "melody": {
+    "register": [
+      58,
+      82
+    ],
+    "densityPerBar": [
+      2,
+      5
+    ],
+    "contour": {
+      "riff": 0.64,
+      "descend": 0.28,
+      "arch": 0.08
+    },
+    "halfStepDissonance": 0.1,
+    "phraseBars": {
+      "values": [
+        1,
+        2
+      ],
+      "weights": [
+        3,
+        4
+      ]
+    },
+    "timbreHint": "detuned_bell"
+  },
+  "countermelody": {
+    "densityRatio": [
+      0.15,
+      0.35
+    ],
+    "styles": {
+      "values": [
+        "bell_echo",
+        "sustain_pad"
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    }
+  },
+  "chords": {
+    "extensions": {
+      "triad": 0.8,
+      "seventh": 0.18,
+      "ninth": 0.02
+    }
+  },
+  "modes": [
+    {
+      "name": "dembow",
+      "weight": 4
+    },
+    {
+      "name": "latin-trap",
+      "weight": 4,
+      "session": {
+        "bpm": {
+          "min": 130,
+          "max": 145,
+          "mode": 138
+        },
+        "halfTime": true,
+        "swing": {
+          "grid": "16th",
+          "amount": 0.5
+        }
+      },
+      "drums": {
+        "kick": {
+          "densityPerBar": [
+            2,
+            3
+          ],
+          "anchors": [
+            "1"
+          ],
+          "syncopation": 0.4,
+          "tresilloBias": 0.5,
+          "lockTo808": 1
+        },
+        "snare": {
+          "placement": "halftime_3",
+          "ghost": {
+            "prob": 0.2,
+            "pos": [
+              "4&"
+            ],
+            "vel": [
+              0.3,
+              0.46
+            ]
+          }
+        },
+        "hihat": {
+          "base": "16th",
+          "fillDensity": [
+            0.6,
+            0.85
+          ],
+          "rolls": {
+            "vocab": {
+              "values": [
+                "32",
+                "16T",
+                "32T"
+              ],
+              "weights": [
+                4,
+                2,
+                2
+              ]
+            },
+            "positions": [
+              "phrase_end",
+              "pre_snare"
+            ],
+            "freqPerBar": 0.8,
+            "velocityRamp": true
+          },
+          "openHat": {
+            "prob": 0.25,
+            "pos": [
+              "3&",
+              "4a"
+            ],
+            "perBar": [
+              1,
+              1
+            ]
+          }
+        },
+        "percs": {
+          "lanes": [
+            "riser",
+            "impact"
+          ],
+          "densityPerBar": [
+            0,
+            1
+          ],
+          "gainOffsetDb": -8
+        },
+        "bass808": {
+          "slideProb": 0.85,
+          "distortion": "medium"
+        }
+      }
+    }
+  ]
+}

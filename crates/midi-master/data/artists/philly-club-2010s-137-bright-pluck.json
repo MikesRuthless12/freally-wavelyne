@@ -1,0 +1,117 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "philly-club-2010s-137-bright-pluck",
+  "type": "artist",
+  "name": "Philly Club 2010s · 137 BPM · bright pluck",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "philly-club"
+  ],
+  "era": "2018-present",
+  "genres": [
+    "club",
+    "rap",
+    "philly club"
+  ],
+  "relatedGenres": [
+    "philly-club",
+    "jersey-club",
+    "trap",
+    "baltimore-club"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 132,
+      "max": 142,
+      "mode": 137
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "major",
+        "major_pentatonic",
+        "natural_minor"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "hihat": {
+      "base": {
+        "values": [
+          "16th",
+          "8th"
+        ],
+        "weights": [
+          3,
+          2
+        ]
+      },
+      "continuous": true,
+      "fillDensity": 0.3
+    },
+    "percs": {
+      "lanes": [
+        "perc",
+        "perc2",
+        "snap",
+        "rim",
+        "woodblock"
+      ],
+      "densityPerBar": [
+        4,
+        7
+      ],
+      "placement": "offbeat",
+      "gainOffsetDb": -2
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "monoCutSelf": true,
+      "slideProb": 0.02
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "IV"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 2,
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    },
+    "impliedByRiff": true
+  }
+}

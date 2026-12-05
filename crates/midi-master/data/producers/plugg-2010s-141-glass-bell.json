@@ -1,0 +1,208 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "plugg-2010s-141-glass-bell",
+  "type": "producer",
+  "name": "Plugg 2010s · 141 BPM · glass bell",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "plugg"
+  ],
+  "era": "2018-present",
+  "genres": [
+    "rap",
+    "plugg",
+    "producer"
+  ],
+  "relatedGenres": [
+    "plugg",
+    "pluggnb",
+    "trap-soul"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 130,
+      "max": 150,
+      "mode": 141
+    },
+    "keys": {
+      "values": [
+        "Fm",
+        "Am",
+        "Bbm",
+        "Db",
+        "Ab"
+      ],
+      "weights": [
+        3,
+        3,
+        2,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "aeolian",
+        "dorian"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        3
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.55,
+      "tresilloBias": 0.12,
+      "beatSkipProb": 0.5,
+      "lockTo808": 1
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": false,
+      "fillDensity": 0.12,
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16"
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "positions": [
+          "phrase_end"
+        ],
+        "freqPerBar": 0.22,
+        "velocityRamp": true
+      },
+      "openHat": {
+        "prob": 0.9,
+        "pos": [
+          "1&",
+          "2&",
+          "3&",
+          "4&"
+        ],
+        "perBar": [
+          2,
+          4
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "shaker"
+      ],
+      "densityPerBar": [
+        0,
+        1
+      ]
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "monoCutSelf": true,
+      "slideProb": 0.1,
+      "slideIntervals": {
+        "values": [
+          "P5",
+          "P8"
+        ],
+        "weights": [
+          2,
+          1
+        ]
+      },
+      "slidePositions": [
+        "phrase_end"
+      ],
+      "register": [
+        22,
+        36
+      ],
+      "distortion": "light"
+    }
+  },
+  "melody": {
+    "register": [
+      78,
+      100
+    ],
+    "densityPerBar": [
+      2,
+      5
+    ],
+    "structure": "riff_loop",
+    "intervals": {
+      "step": 0.6,
+      "third": 0.28,
+      "leap": 0.12
+    },
+    "contour": {
+      "riff": 0.58,
+      "descend": 0.26,
+      "arch": 0.16
+    },
+    "chordToneBias": 0.78,
+    "octaveJumpProb": 0.14,
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "timbreHint": "glass_bell"
+  },
+  "countermelody": {
+    "registerOffset": -12,
+    "fillGapsOnly": true,
+    "styles": {
+      "values": [
+        "answer_lick"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "chords": {
+    "maxChords": 3,
+    "extensions": {
+      "triad": 0.24,
+      "seventh": 0.48,
+      "ninth": 0.28
+    },
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "2_bars_per_chord",
+        "syncopated_cell"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "kit": {
+    "preview": "plugg-default"
+  }
+}

@@ -1,0 +1,282 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "country-pop-2020s-81-acoustic-strum-loop",
+  "type": "artist",
+  "name": "Country Pop 2020s · 81 BPM · acoustic strum loop",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "country-pop"
+  ],
+  "era": "2024-2025",
+  "genres": [
+    "country-pop",
+    "country",
+    "country rap"
+  ],
+  "relatedGenres": [
+    "country-pop",
+    "trap",
+    "pop-2020s"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 79,
+      "max": 128,
+      "mode": 81
+    },
+    "keys": {
+      "values": [
+        "A",
+        "G",
+        "Ab",
+        "F",
+        "C",
+        "Am",
+        "Dm"
+      ],
+      "weights": [
+        5,
+        4,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "major",
+        "major_pentatonic",
+        "natural_minor",
+        "major_blues"
+      ],
+      "weights": [
+        5,
+        3,
+        2,
+        2
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.92,
+      "velocityVar": 0.15,
+      "timingJitterMs": {
+        "kick": 2,
+        "snap": 3,
+        "clap": 3,
+        "closedHat": 3
+      }
+    }
+  },
+  "drums": {
+    "velocityTiers": {
+      "accent": [
+        118,
+        127
+      ],
+      "main": [
+        78,
+        98
+      ],
+      "ghost": [
+        28,
+        44
+      ]
+    },
+    "kick": {
+      "densityPerBar": [
+        2,
+        3
+      ],
+      "anchors": [
+        "1"
+      ],
+      "secondaryAnchor": "3&",
+      "syncopation": 0.36,
+      "offbeat8thShare": 0.54,
+      "lockTo808": 0.85
+    },
+    "snare": {
+      "layered": true,
+      "layerClapOffsetMs": [
+        4,
+        9
+      ],
+      "ghost": {
+        "prob": 0.1,
+        "pos": [
+          "1a",
+          "3a"
+        ],
+        "vel": [
+          0.2,
+          0.36
+        ]
+      }
+    },
+    "hihat": {
+      "base": "16th",
+      "fillDensity": 0.3,
+      "openHat": {
+        "prob": 0.17,
+        "pos": [
+          "4&"
+        ],
+        "perBar": [
+          0,
+          1
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "snap",
+        "clave",
+        "tambourine",
+        "shaker"
+      ],
+      "densityPerBar": [
+        6,
+        10
+      ],
+      "gainOffsetDb": -1,
+      "tambourine": true
+    },
+    "fills": {
+      "smallEveryBars": 8,
+      "bigEveryBars": 8,
+      "fillBeforeSection": true
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "register": [
+        24,
+        38
+      ],
+      "slideProb": 0.22,
+      "slideIntervals": {
+        "values": [
+          "P5",
+          "M2"
+        ],
+        "weights": [
+          3,
+          2
+        ]
+      },
+      "slidePositions": [
+        "phrase_end"
+      ],
+      "distortion": "none"
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "I",
+          "IV",
+          "V"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "IV"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VII",
+          "VI"
+        ],
+        "weight": 2
+      }
+    ],
+    "extensions": {
+      "triad": 0.76,
+      "seventh": 0.21,
+      "ninth": 0.03
+    },
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord",
+        "vamp",
+        "1_per_bar"
+      ],
+      "weights": [
+        5,
+        3,
+        2
+      ]
+    }
+  },
+  "melody": {
+    "register": [
+      50,
+      76
+    ],
+    "densityPerBar": [
+      5,
+      13
+    ],
+    "straightEighthsProb": 0.1,
+    "intervals": {
+      "step": 0.82,
+      "third": 0.15,
+      "leap": 0.03
+    },
+    "contour": {
+      "riff": 0.48,
+      "descend": 0.3,
+      "arch": 0.22
+    },
+    "chordToneBias": 0.76,
+    "octaveJumpProb": 0.04,
+    "twoBarCellRepeat": 0.66,
+    "timbreHint": "acoustic_strum_loop"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.46,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "octave_echo"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.94,
+    "rhythm": "mirror_kick",
+    "register": [
+      24,
+      38
+    ],
+    "glideProb": 0.18,
+    "passingTones": [
+      "P5"
+    ],
+    "anticipationProb": 0.1
+  }
+}

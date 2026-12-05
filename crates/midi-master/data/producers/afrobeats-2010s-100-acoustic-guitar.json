@@ -1,0 +1,162 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "afrobeats-2010s-100-acoustic-guitar",
+  "type": "producer",
+  "name": "Afrobeats 2010s · 100 BPM · acoustic guitar",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "afrobeats"
+  ],
+  "era": "2016-present",
+  "genres": [
+    "producer",
+    "afrobeats",
+    "afro-life",
+    "rnb"
+  ],
+  "relatedGenres": [
+    "afrobeats",
+    "rnb-2000s",
+    "neo-soul"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 92,
+      "max": 110,
+      "mode": 100
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "major",
+        "mixolydian",
+        "dorian",
+        "natural_minor"
+      ],
+      "weights": [
+        5,
+        3,
+        2,
+        2
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.82,
+      "velocityVar": 0.12
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        4
+      ],
+      "anchors": [
+        "1",
+        "2a"
+      ],
+      "tresilloBias": 0.4
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "transient": "soft"
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "rim"
+      ],
+      "densityPerBar": [
+        3,
+        7
+      ],
+      "tambourine": true,
+      "gainOffsetDb": -7
+    },
+    "fills": {
+      "smallEveryBars": 8,
+      "bigEveryBars": 16,
+      "snareRollLadder": false
+    }
+  },
+  "melody": {
+    "register": [
+      60,
+      82
+    ],
+    "densityPerBar": [
+      3,
+      6
+    ],
+    "phraseBars": {
+      "values": [
+        4,
+        2
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    },
+    "intervals": {
+      "step": 0.56,
+      "third": 0.3,
+      "leap": 0.14
+    },
+    "emptyBarBias": 0.16,
+    "timbreHint": "acoustic_guitar"
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "IV",
+          "I",
+          "V",
+          "vi"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "ii",
+          "V",
+          "I"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.18,
+      "seventh": 0.54,
+      "ninth": 0.28
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.86,
+    "glideProb": 0.05,
+    "anticipationProb": 0.18
+  }
+}

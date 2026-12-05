@@ -1,0 +1,133 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jazz-1950s-176-alto-sax-swung-ii",
+  "type": "artist",
+  "name": "Jazz 1950s · 176 BPM · alto sax, swung II",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "jazz"
+  ],
+  "era": "1956–1967",
+  "genres": [
+    "jazz",
+    "cool jazz",
+    "west coast jazz"
+  ],
+  "relatedGenres": [
+    "jazz",
+    "prog-rock"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 174,
+      "max": 176,
+      "mode": 176
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "blues"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "hihat": {
+      "timekeeper": "hard_chick"
+    },
+    "percs": {
+      "lanes": [
+        "rim",
+        "tom",
+        "tomLow"
+      ],
+      "densityPerBar": [
+        4,
+        8
+      ],
+      "placement": "any"
+    },
+    "snare": {
+      "ghost": {
+        "prob": 0.62,
+        "pos": [
+          "1a",
+          "2e",
+          "2a",
+          "3a",
+          "4e",
+          "4a"
+        ],
+        "vel": [
+          0.24,
+          0.44
+        ]
+      }
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "v"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "I",
+          "IV",
+          "V"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 2,
+    "chordDurationBeats": [
+      2,
+      3
+    ]
+  },
+  "melody": {
+    "timbreHint": "alto_sax",
+    "phraseBars": {
+      "values": [
+        4
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "bassline": {
+    "rhythm": {
+      "values": [
+        "pedal_vamp",
+        "walking"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    }
+  },
+  "modes": [
+    {
+      "name": "rim-click time",
+      "weight": 1,
+      "drums": {
+        "percs": {
+          "lanes": [
+            "rim"
+          ]
+        }
+      }
+    }
+  ]
+}

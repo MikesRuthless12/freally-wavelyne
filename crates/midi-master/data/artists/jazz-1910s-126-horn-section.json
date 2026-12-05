@@ -1,0 +1,113 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jazz-1910s-126-horn-section",
+  "type": "artist",
+  "name": "Jazz 1910s · 126 BPM · horn section",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "jazz"
+  ],
+  "era": "1919–1990",
+  "genres": [
+    "jazz",
+    "hard bop",
+    "bebop"
+  ],
+  "relatedGenres": [
+    "jazz"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 125,
+      "max": 135,
+      "mode": 126
+    },
+    "keys": {
+      "values": [
+        "Fm",
+        "Dm",
+        "Gb"
+      ],
+      "weights": [
+        5,
+        3,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "snare": {
+      "placement": "backbeat_24",
+      "backbeat": true,
+      "comping": {
+        "prob": 0.45
+      }
+    },
+    "fills": {
+      "lane": "snare",
+      "bigEveryBars": 32
+    },
+    "snareRoll": {
+      "subdivisions": [
+        "32",
+        "32T"
+      ],
+      "velocityRampRange": [
+        40,
+        127
+      ]
+    }
+  },
+  "bassline": {
+    "rhythm": {
+      "values": [
+        "walking",
+        "pedal_vamp"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "melody": {
+    "structure": "call_response",
+    "timbreHint": "horn_section"
+  },
+  "modes": [
+    {
+      "name": "afro-cuban",
+      "weight": 2,
+      "drums": {
+        "hihat": {
+          "timekeeper": "quarters_all_four"
+        },
+        "percs": {
+          "lanes": [
+            "rideBell",
+            "cowbell",
+            "tomHigh",
+            "tomLow"
+          ],
+          "densityPerBar": [
+            6,
+            8
+          ]
+        }
+      },
+      "bassline": {
+        "rhythm": "pedal_vamp"
+      },
+      "chords": {
+        "maxChords": 1,
+        "harmonicRhythm": "vamp",
+        "chordDurationBeats": [
+          8,
+          32
+        ]
+      }
+    }
+  ]
+}

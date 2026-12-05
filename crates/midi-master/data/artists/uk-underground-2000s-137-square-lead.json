@@ -1,0 +1,237 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "uk-underground-2000s-137-square-lead",
+  "type": "artist",
+  "name": "UK Underground 2000s · 137 BPM · square lead",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "uk-underground"
+  ],
+  "era": "2002-2012",
+  "genres": [
+    "rap",
+    "grime"
+  ],
+  "relatedGenres": [
+    "uk-underground",
+    "uk-garage",
+    "jungle",
+    "dance-pop"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 135,
+      "max": 141,
+      "mode": 137
+    },
+    "halfTime": false,
+    "keys": {
+      "values": [
+        "Gm",
+        "Cm",
+        "Bbm"
+      ],
+      "weights": [
+        3,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "phrygian",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.5
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        3
+      ],
+      "anchors": [
+        "1"
+      ],
+      "secondaryAnchor": "2a",
+      "syncopation": 0.55,
+      "tresilloBias": 0.1,
+      "offbeat8thShare": 0.3
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "offGridMs": [
+        0,
+        3
+      ],
+      "ghost": {
+        "prob": 0.45,
+        "pos": [
+          "2a",
+          "4a"
+        ],
+        "vel": [
+          0.3,
+          0.5
+        ]
+      },
+      "clusterProb": 0.1
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": false,
+      "fillDensity": 0.35,
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16"
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "positions": [
+          "phrase_end"
+        ],
+        "freqPerBar": 0.12,
+        "velocityRamp": false
+      },
+      "openHat": {
+        "prob": 0.2,
+        "pos": [
+          "3&"
+        ],
+        "perBar": [
+          1,
+          1
+        ]
+      }
+    },
+    "bass808": {
+      "sustain": "legato",
+      "monoCutSelf": true,
+      "slideProb": 0.85,
+      "portamentoMs": [
+        40,
+        70
+      ],
+      "register": [
+        26,
+        38
+      ],
+      "distortion": "none"
+    },
+    "percs": {
+      "densityPerBar": [
+        2,
+        4
+      ]
+    }
+  },
+  "melody": {
+    "register": [
+      72,
+      96
+    ],
+    "densityPerBar": [
+      1,
+      3
+    ],
+    "structure": "riff_loop",
+    "intervals": {
+      "step": 0.56,
+      "third": 0.26,
+      "leap": 0.18
+    },
+    "contour": {
+      "riff": 0.5,
+      "descend": 0.3,
+      "arch": 0.2
+    },
+    "chordToneBias": 0.82,
+    "halfStepDissonance": 0.1,
+    "octaveJumpProb": 0.12,
+    "phraseBars": {
+      "values": [
+        2
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "timbreHint": "square_lead"
+  },
+  "countermelody": {
+    "registerOffset": -12
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 2,
+    "extensions": {
+      "triad": 0.72,
+      "seventh": 0.24,
+      "ninth": 0.04
+    },
+    "voicing": {
+      "style": "close",
+      "register": [
+        60,
+        84
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "vamp"
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "impliedByRiff": true
+  },
+  "bassline": {
+    "rhythm": "independent_riff",
+    "followRootsProb": 0.6,
+    "register": [
+      26,
+      38
+    ],
+    "glideProb": 0.85,
+    "passingTones": [
+      "m3",
+      "P5",
+      "m7"
+    ],
+    "anticipationProb": 0.25
+  },
+  "kit": {
+    "preview": "club-default"
+  }
+}

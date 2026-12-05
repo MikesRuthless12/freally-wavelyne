@@ -1,0 +1,109 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jazz-1940s-110-tenor-sax",
+  "type": "artist",
+  "name": "Jazz 1940s · 110 BPM · tenor sax",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "jazz"
+  ],
+  "era": "1948–2004",
+  "genres": [
+    "jazz",
+    "modal jazz",
+    "post-bop"
+  ],
+  "relatedGenres": [
+    "jazz"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 70,
+      "max": 180,
+      "mode": 110
+    },
+    "scales": {
+      "values": [
+        "dorian",
+        "natural_minor",
+        "blues"
+      ],
+      "weights": [
+        5,
+        3,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "hihat": {
+      "timekeeper": "absent"
+    },
+    "kick": {
+      "densityPerBar": [
+        2,
+        5
+      ],
+      "syncopation": 0.9,
+      "offbeat8thShare": 0.7
+    },
+    "snare": {
+      "ghost": {
+        "prob": 0.7
+      }
+    },
+    "percs": {
+      "densityPerBar": [
+        6,
+        10
+      ]
+    }
+  },
+  "chords": {
+    "maxChords": 2,
+    "chordDurationBeats": [
+      8,
+      64
+    ]
+  },
+  "bassline": {
+    "rhythm": {
+      "values": [
+        "figure_with_gaps",
+        "pedal_vamp",
+        "walking"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "modes": [
+    {
+      "name": "ballad",
+      "weight": 2,
+      "session": {
+        "bpm": {
+          "min": 70,
+          "max": 80,
+          "mode": 74
+        }
+      }
+    },
+    {
+      "name": "modal waltz",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 174,
+          "max": 180,
+          "mode": 179
+        }
+      }
+    }
+  ]
+}

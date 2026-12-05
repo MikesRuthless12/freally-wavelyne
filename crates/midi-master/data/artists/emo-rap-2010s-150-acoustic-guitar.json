@@ -1,0 +1,160 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "emo-rap-2010s-150-acoustic-guitar",
+  "type": "artist",
+  "name": "Emo Rap 2010s · 150 BPM · acoustic guitar",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "emo-rap"
+  ],
+  "era": "2016-2018",
+  "genres": [
+    "rap"
+  ],
+  "relatedGenres": [
+    "emo-rap",
+    "dark-trap",
+    "lofi-hiphop"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 70,
+      "max": 160,
+      "mode": 150
+    },
+    "halfTime": true,
+    "scales": {
+      "values": [
+        "natural_minor"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "syncopation": 0.4,
+      "lockTo808": 0.7
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "layered": false
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": false,
+      "fillDensity": 0.15
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "slideProb": 0.05,
+      "register": [
+        17,
+        31
+      ],
+      "distortion": "heavy"
+    }
+  },
+  "modes": [
+    {
+      "name": "rage",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 140,
+          "max": 160,
+          "mode": 150
+        },
+        "halfTime": true
+      },
+      "melody": {
+        "densityPerBar": [
+          1,
+          3
+        ],
+        "timbreHint": "distorted_saw"
+      }
+    },
+    {
+      "name": "acoustic",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 70,
+          "max": 90,
+          "mode": 80
+        },
+        "halfTime": false
+      },
+      "drums": {
+        "kick": {
+          "densityPerBar": [
+            0,
+            1
+          ]
+        },
+        "hihat": {
+          "fillDensity": 0
+        }
+      },
+      "melody": {
+        "densityPerBar": [
+          3,
+          6
+        ],
+        "timbreHint": "acoustic_guitar"
+      }
+    }
+  ],
+  "melody": {
+    "densityPerBar": [
+      2,
+      5
+    ],
+    "register": [
+      60,
+      84
+    ],
+    "chordToneBias": 0.7,
+    "timbreHint": "acoustic_guitar"
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "iv",
+          "VI",
+          "V"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 4,
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  }
+}

@@ -1,0 +1,163 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "house-1990s-127-gospel-vocal",
+  "type": "artist",
+  "name": "House 1990s · 127 BPM · gospel vocal",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "house"
+  ],
+  "era": "1997-2010",
+  "genres": [
+    "house",
+    "dance"
+  ],
+  "relatedGenres": [
+    "house",
+    "disco",
+    "dance-pop"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 124,
+      "max": 130,
+      "mode": 127
+    },
+    "halfTime": false,
+    "swing": {
+      "grid": "16th",
+      "amount": 0.56
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "major",
+        "dorian"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        4
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0,
+      "lockTo808": 0.1
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": true,
+      "offGridMs": 0,
+      "layerClapOffsetMs": 10
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.4,
+      "openHat": {
+        "prob": 0.55,
+        "pos": [
+          "2&",
+          "4&"
+        ],
+        "perBar": 1
+      }
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "slideProb": 0.02,
+      "register": [
+        28,
+        45
+      ],
+      "distortion": "none"
+    },
+    "percs": {
+      "lanes": [
+        "shaker"
+      ],
+      "densityPerBar": [
+        2,
+        5
+      ],
+      "placement": "offbeat",
+      "gainOffsetDb": -7
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      4,
+      8
+    ],
+    "register": [
+      68,
+      92
+    ],
+    "chordToneBias": 0.65,
+    "colorTones": [
+      2,
+      6,
+      7
+    ],
+    "timbreHint": "gospel_vocal"
+  },
+  "countermelody": {
+    "densityRatio": 0.4
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "iv",
+          "VII",
+          "III"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "ii",
+          "V",
+          "I"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.1,
+      "seventh": 0.55,
+      "ninth": 0.35
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  }
+}

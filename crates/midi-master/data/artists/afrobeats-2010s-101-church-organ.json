@@ -1,0 +1,172 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "afrobeats-2010s-101-church-organ",
+  "type": "artist",
+  "name": "Afrobeats 2010s · 101 BPM · church organ",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "afrobeats"
+  ],
+  "era": "2013-present",
+  "genres": [
+    "afrobeats",
+    "dancehall"
+  ],
+  "relatedGenres": [
+    "afrobeats",
+    "dancehall",
+    "reggaeton",
+    "afroswing"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 92,
+      "max": 110,
+      "mode": 101
+    },
+    "keys": {
+      "values": [
+        "Am",
+        "Em",
+        "Gm",
+        "C",
+        "G",
+        "Bm"
+      ],
+      "weights": [
+        4,
+        3,
+        2,
+        3,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "major",
+        "dorian"
+      ],
+      "weights": [
+        4,
+        4,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "anchors": [
+        "1",
+        "2a"
+      ]
+    },
+    "percs": {
+      "lanes": [
+        "rim",
+        "shaker",
+        "conga",
+        "clave"
+      ],
+      "densityPerBar": [
+        5,
+        9
+      ],
+      "tambourine": true
+    }
+  },
+  "melody": {
+    "register": [
+      55,
+      74
+    ],
+    "densityPerBar": [
+      5,
+      9
+    ],
+    "chordToneBias": 0.72,
+    "timbreHint": "church_organ"
+  },
+  "countermelody": {
+    "densityRatio": [
+      0.4,
+      0.6
+    ],
+    "styles": {
+      "values": [
+        "answer_lick"
+      ],
+      "weights": [
+        4
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 3,
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": [
+      0.4,
+      0.6
+    ],
+    "rhythm": "independent_riff",
+    "register": [
+      28,
+      48
+    ],
+    "glideProb": [
+      0.08,
+      0.2
+    ],
+    "passingTones": [
+      "P8",
+      "P5",
+      "m7",
+      "M2"
+    ],
+    "anticipationProb": 0.45
+  }
+}

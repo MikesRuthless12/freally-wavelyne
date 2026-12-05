@@ -1,0 +1,164 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jump-up-dnb-1990s-175-reese-stab-8th-note-hats",
+  "type": "artist",
+  "name": "Jump-Up DnB 1990s · 175 BPM · reese stab, 8th-note hats",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "jump-up-dnb"
+  ],
+  "era": "1992-present",
+  "genres": [
+    "dnb",
+    "jump-up-dnb",
+    "electronic"
+  ],
+  "relatedGenres": [
+    "jump-up-dnb",
+    "jungle",
+    "pop-dnb",
+    "neurofunk"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 172,
+      "max": 178,
+      "mode": 175
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "phrygian",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        4,
+        2,
+        2
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.97,
+      "velocityVar": 0.12
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "anchors": [
+        "1"
+      ],
+      "secondaryAnchor": "2&",
+      "syncopation": 0.38
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "lockedBackbeat": true,
+      "layerClapOffsetMs": 3,
+      "ghost": {
+        "prob": 0.36,
+        "pos": [
+          "1a",
+          "2a",
+          "3a",
+          "4e"
+        ],
+        "vel": [
+          0.3,
+          0.4
+        ]
+      }
+    },
+    "hihat": {
+      "base": "8th",
+      "fillDensity": 0.62
+    },
+    "percs": {
+      "lanes": [
+        "perc",
+        "rim",
+        "crash"
+      ],
+      "densityPerBar": [
+        1,
+        3
+      ],
+      "gainOffsetDb": -7
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      2,
+      5
+    ],
+    "motifPitchCount": [
+      2,
+      5
+    ],
+    "chordToneBias": 0.68,
+    "phraseBars": {
+      "values": [
+        4,
+        8
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.74,
+      "seventh": 0.22,
+      "ninth": 0.04
+    },
+    "voicing": {
+      "style": "close",
+      "register": [
+        52,
+        78
+      ],
+      "topVoiceStepwise": false
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.5,
+    "rhythm": "independent_riff",
+    "register": [
+      28,
+      43
+    ],
+    "glideProb": 0.5,
+    "passingTones": [
+      "P5",
+      "m7",
+      "P4"
+    ],
+    "anticipationProb": 0.3
+  },
+  "arrangement": {
+    "sectionBars": {
+      "intro": 16,
+      "verse": 16,
+      "hook": 16,
+      "bridge": 8,
+      "outro": 16
+    },
+    "transitions": {
+      "fillBeforeSection": true,
+      "dropOutBeats": {
+        "prob": 0.2,
+        "beats": 2
+      },
+      "switchUpProb": 0.12
+    }
+  }
+}

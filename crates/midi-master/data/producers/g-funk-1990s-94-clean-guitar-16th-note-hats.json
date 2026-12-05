@@ -1,0 +1,193 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "g-funk-1990s-94-clean-guitar-16th-note-hats",
+  "type": "producer",
+  "name": "G-Funk 1990s · 94 BPM · clean guitar, 16th-note hats",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "g-funk"
+  ],
+  "era": "1992-1996",
+  "genres": [
+    "rap",
+    "g-funk",
+    "west coast",
+    "funk",
+    "session"
+  ],
+  "relatedGenres": [
+    "g-funk",
+    "funk",
+    "neo-soul"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 88,
+      "max": 100,
+      "mode": 94
+    },
+    "scales": {
+      "values": [
+        "minor_pentatonic",
+        "blues",
+        "dorian",
+        "mixolydian"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        2
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.68,
+      "velocityVar": 0.24
+    }
+  },
+  "drums": {
+    "hihat": {
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16T",
+            "32"
+          ],
+          "weights": [
+            4,
+            1
+          ]
+        },
+        "positions": [
+          "pre_snare",
+          "bar_4"
+        ],
+        "freqPerBar": 0.26
+      }
+    },
+    "fills": {
+      "smallEveryBars": 8,
+      "bigEveryBars": 8
+    },
+    "snareRoll": {
+      "subdivisions": [
+        "16th",
+        "16t"
+      ],
+      "grouping": [
+        "even",
+        "strong_weak_weak_weak"
+      ],
+      "velocityRampRange": [
+        49,
+        107
+      ],
+      "rampJitter": 7,
+      "descendProb": 0.29,
+      "gapProb": 0.36
+    }
+  },
+  "melody": {
+    "register": [
+      64,
+      88
+    ],
+    "densityPerBar": [
+      3,
+      7
+    ],
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    },
+    "intervals": {
+      "step": 0.55,
+      "third": 0.3,
+      "leap": 0.15
+    },
+    "chordToneBias": 0.7,
+    "halfStepDissonance": 0.1,
+    "octaveJumpProb": [
+      0.08,
+      0.16
+    ],
+    "timbreHint": "clean_guitar"
+  },
+  "countermelody": {
+    "registerOffset": -12,
+    "densityRatio": 0.65,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "arp"
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    }
+  },
+  "bassline": {
+    "rhythm": "independent_riff",
+    "followRootsProb": 0.3,
+    "register": [
+      28,
+      45
+    ],
+    "glideProb": 0.7,
+    "passingTones": [
+      "M2",
+      "m3",
+      "M3",
+      "P4",
+      "P5",
+      "M6",
+      "m7"
+    ],
+    "cellShapes": [
+      [
+        "1",
+        "b3",
+        "4",
+        "5"
+      ],
+      [
+        "1",
+        "5",
+        "b7",
+        "5"
+      ],
+      [
+        "5",
+        "1",
+        "2",
+        "b3"
+      ],
+      [
+        "1",
+        "4",
+        "5",
+        "b7"
+      ]
+    ],
+    "anticipationProb": 0.45
+  },
+  "arrangement": {
+    "transitions": {
+      "fillBeforeSection": true,
+      "dropOutBeats": {
+        "prob": 0.25,
+        "beats": 2
+      },
+      "switchUpProb": 0.1
+    }
+  }
+}

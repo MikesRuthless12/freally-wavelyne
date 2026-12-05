@@ -144,7 +144,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "needs MIDI Master's style dataset, which comes into Wavelyne after the genre fold (roadmap TASK-1340.9)"]
     fn the_shipped_dataset_scans_to_models_only() {
         let scan = scan(&data_dir()).expect("data/ must be readable");
         assert!(scan.problems.is_empty(), "{:?}", scan.problems);
@@ -165,7 +164,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "needs MIDI Master's style dataset, which comes into Wavelyne after the genre fold (roadmap TASK-1340.9)"]
     fn the_kit_manifest_is_not_mistaken_for_a_model() {
         // `data/kits/trap-default/kit.json` is a `.json` file that is not a
         // style model. Scanning it would put a rejection in front of the user
@@ -187,7 +185,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "needs MIDI Master's style dataset, which comes into Wavelyne after the genre fold (roadmap TASK-1340.9)"]
     fn scanning_is_ordered() {
         let scan = scan(&data_dir()).unwrap();
         let mut sorted: Vec<PathBuf> = scan.files.iter().map(|(p, _)| p.clone()).collect();
@@ -197,7 +194,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "needs MIDI Master's style dataset, which comes into Wavelyne after the genre fold (roadmap TASK-1340.9)"]
     fn load_dir_produces_a_roster_from_the_real_dataset() {
         let loaded = load_dir("test", &data_dir()).unwrap();
         assert!(loaded.summary.problems.is_empty(), "{:?}", loaded.summary);

@@ -1,0 +1,134 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "house-1990s-120-organ-stab",
+  "type": "artist",
+  "name": "House 1990s · 120 BPM · organ stab",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "house"
+  ],
+  "era": "1990-1997",
+  "genres": [
+    "house",
+    "dance",
+    "vocal house"
+  ],
+  "relatedGenres": [
+    "house",
+    "dance-pop"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 118,
+      "max": 128,
+      "mode": 120
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.54
+    }
+  },
+  "drums": {
+    "hihat": {
+      "fillDensity": 0.14,
+      "rolls": {
+        "positions": [
+          "phrase_end"
+        ],
+        "freqPerBar": 0.05,
+        "velocityRamp": false
+      },
+      "openHat": {
+        "prob": 0.94,
+        "perBar": [
+          3,
+          4
+        ]
+      }
+    },
+    "snare": {
+      "ghost": {
+        "prob": 0.06,
+        "pos": [
+          "4a"
+        ],
+        "vel": [
+          0.18,
+          0.3
+        ]
+      }
+    },
+    "percs": null,
+    "fills": {
+      "smallEveryBars": 16,
+      "bigEveryBars": 32,
+      "snareRollLadder": false
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.98,
+    "rhythm": "mirror_kick",
+    "register": [
+      28,
+      45
+    ],
+    "glideProb": 0.02,
+    "passingTones": [
+      "P8"
+    ],
+    "anticipationProb": 0.04,
+    "loopVerbatim": true
+  },
+  "melody": {
+    "structure": "riff_loop",
+    "loopVerbatim": true,
+    "intervals": {
+      "step": 0.72,
+      "third": 0.22,
+      "leap": 0.06
+    },
+    "contour": {
+      "riff": 0.75,
+      "descend": 0.15,
+      "arch": 0.1
+    },
+    "chordToneBias": 0.88,
+    "octaveJumpProb": 0.02,
+    "timbreHint": "organ_stab",
+    "motifPitchCount": [
+      2,
+      3
+    ]
+  },
+  "countermelody": {
+    "densityRatio": 0.08
+  },
+  "chords": {
+    "extensions": {
+      "triad": 0.06,
+      "seventh": 0.7,
+      "ninth": 0.24
+    },
+    "voicing": {
+      "style": "close",
+      "register": [
+        52,
+        72
+      ],
+      "topVoiceStepwise": true
+    },
+    "susSubstitutionProb": 0.06
+  }
+}

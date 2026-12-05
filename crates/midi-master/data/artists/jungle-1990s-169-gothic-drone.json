@@ -1,0 +1,134 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jungle-1990s-169-gothic-drone",
+  "type": "artist",
+  "name": "Jungle 1990s · 169 BPM · gothic drone",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "jungle"
+  ],
+  "era": "1994-2001",
+  "genres": [
+    "jungle",
+    "dnb",
+    "breakbeat",
+    "electronic"
+  ],
+  "relatedGenres": [
+    "jungle",
+    "neurofunk",
+    "techno"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 160,
+      "max": 176,
+      "mode": 169
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "chromatic",
+        "phrygian"
+      ],
+      "weights": [
+        3,
+        2,
+        2
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.94,
+      "velocityVar": 0.16,
+      "timingJitterMs": {
+        "kick": 1,
+        "snare": 2,
+        "closedHat": 1,
+        "openHat": 1,
+        "perc": 3
+      }
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        6
+      ],
+      "syncopation": 0.9
+    },
+    "snare": {
+      "ghost": {
+        "prob": 0.6
+      }
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.5,
+      "velocities": {
+        "main": [
+          0.7,
+          0.95
+        ],
+        "ghost": [
+          0.2,
+          0.4
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "rim",
+        "ride",
+        "perc",
+        "perc2"
+      ],
+      "densityPerBar": [
+        3,
+        7
+      ],
+      "gainOffsetDb": -6
+    },
+    "fills": {
+      "smallEveryBars": 2,
+      "bigEveryBars": 8
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.95,
+    "register": [
+      24,
+      36
+    ],
+    "glideProb": 0.1,
+    "anticipationProb": 0.2,
+    "cellShapes": [
+      [
+        "1"
+      ]
+    ],
+    "loopVerbatim": true
+  },
+  "melody": {
+    "register": [
+      55,
+      76
+    ],
+    "motifPitchCount": [
+      2,
+      3
+    ],
+    "timbreHint": "gothic_drone"
+  },
+  "chords": {
+    "extensions": {
+      "triad": 0.7,
+      "seventh": 0.25,
+      "ninth": 0.05
+    },
+    "impliedByRiff": true
+  }
+}

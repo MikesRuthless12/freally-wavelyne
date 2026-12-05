@@ -1,0 +1,86 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "type": "artist",
+  "tier": "standard",
+  "id": "jazz-1960s-126-horn-section",
+  "name": "Jazz 1960s · 126 BPM · horn section",
+  "aliases": [],
+  "extends": [
+    "jazz"
+  ],
+  "era": "1963–1968",
+  "genres": [
+    "jazz",
+    "modal jazz",
+    "post-bop"
+  ],
+  "relatedGenres": [
+    "jazz",
+    "neo-soul"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 118,
+      "max": 143,
+      "mode": 126
+    },
+    "scales": {
+      "values": [
+        "dorian",
+        "mixolydian"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "hihat": {
+      "timekeeper": "quarters_all_four"
+    }
+  },
+  "chords": {
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.02,
+      "seventh": 0.73,
+      "ninth": 0.25
+    }
+  },
+  "melody": {
+    "timbreHint": "horn_section"
+  },
+  "bassline": {
+    "rhythm": {
+      "values": [
+        "pedal_vamp",
+        "figure_with_gaps",
+        "walking"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    },
+    "followRootsProb": 0.45
+  },
+  "arrangement": {
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "hook",
+          "verse",
+          "hook",
+          "verse",
+          "hook",
+          "outro"
+        ],
+        "weight": 5
+      }
+    ]
+  }
+}

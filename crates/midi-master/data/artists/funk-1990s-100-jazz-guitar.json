@@ -1,0 +1,80 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "funk-1990s-100-jazz-guitar",
+  "type": "artist",
+  "name": "Funk 1990s · 100 BPM · jazz guitar",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "funk"
+  ],
+  "era": "1999-present",
+  "genres": [
+    "funk",
+    "soul jazz",
+    "jam"
+  ],
+  "relatedGenres": [
+    "funk",
+    "neo-soul",
+    "boom-bap"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 90,
+      "max": 112,
+      "mode": 100
+    }
+  },
+  "drums": {
+    "snare": {
+      "ghost": {
+        "prob": 0.92,
+        "vel": [
+          0.14,
+          0.32
+        ]
+      }
+    },
+    "percs": null
+  },
+  "melody": {
+    "register": [
+      55,
+      81
+    ],
+    "densityPerBar": [
+      6,
+      12
+    ],
+    "phraseBars": {
+      "values": [
+        4,
+        2
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "timbreHint": "jazz_guitar"
+  },
+  "chords": {
+    "extensions": {
+      "triad": 0.12,
+      "seventh": 0.52,
+      "ninth": 0.36
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.6,
+    "rhythm": "independent_riff",
+    "register": [
+      28,
+      50
+    ],
+    "glideProb": 0,
+    "anticipationProb": 0.22
+  }
+}

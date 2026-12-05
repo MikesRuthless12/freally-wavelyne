@@ -1,0 +1,183 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "uk-drill-2010s-144-detuned-bell",
+  "type": "producer",
+  "name": "UK Drill 2010s · 144 BPM · detuned bell",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "uk-drill"
+  ],
+  "era": "2018-present",
+  "genres": [
+    "rap",
+    "drill"
+  ],
+  "relatedGenres": [
+    "uk-drill",
+    "uk-underground",
+    "uk-garage"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 140,
+      "max": 146,
+      "mode": 144
+    },
+    "halfTime": true,
+    "scales": {
+      "values": [
+        "phrygian",
+        "natural_minor"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "snare": {
+      "layered": false
+    },
+    "hihat": {
+      "fillDensity": 0.4,
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16",
+            "16T"
+          ],
+          "weights": [
+            3,
+            3
+          ]
+        },
+        "positions": [
+          "phrase_end",
+          "bar_4"
+        ],
+        "freqPerBar": 0.4,
+        "velocityRamp": true
+      },
+      "fill": {
+        "at": [
+          "last_bar"
+        ],
+        "figure": {
+          "values": [
+            "stutter",
+            "gap"
+          ],
+          "weights": [
+            3,
+            2
+          ]
+        },
+        "prob": 0.4,
+        "subdivision": {
+          "values": [
+            "16T"
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "notes": 3
+      }
+    },
+    "percs": {
+      "lanes": [
+        "rim"
+      ],
+      "densityPerBar": [
+        1,
+        2
+      ],
+      "placement": "any",
+      "gainOffsetDb": -10
+    },
+    "bass808": {
+      "portamentoMs": [
+        25,
+        40
+      ],
+      "slideProb": 0.65,
+      "slideIntervals": {
+        "values": [
+          "P5",
+          "M2"
+        ],
+        "weights": [
+          4,
+          2
+        ]
+      },
+      "register": [
+        24,
+        36
+      ]
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      2,
+      3
+    ],
+    "phraseBars": {
+      "values": [
+        2
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "halfStepDissonance": 0.25,
+    "monophonicBias": 1,
+    "timbreHint": "detuned_bell"
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "bII"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 2,
+    "harmonicRhythm": {
+      "values": [
+        "vamp"
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "impliedByRiff": true
+  },
+  "arrangement": {
+    "sectionBars": {
+      "intro": 2,
+      "verse": 16,
+      "hook": 8,
+      "outro": 4
+    },
+    "transitions": {
+      "fillBeforeSection": true,
+      "dropOutBeats": {
+        "prob": 0.6,
+        "beats": 4
+      },
+      "switchUpProb": 0.08
+    }
+  }
+}

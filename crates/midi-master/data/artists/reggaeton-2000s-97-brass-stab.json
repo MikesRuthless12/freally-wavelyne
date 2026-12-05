@@ -1,0 +1,146 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "reggaeton-2000s-97-brass-stab",
+  "type": "artist",
+  "name": "Reggaeton 2000s · 97 BPM · brass stab",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "reggaeton"
+  ],
+  "era": "2004-present",
+  "genres": [
+    "reggaeton",
+    "latin",
+    "urbano",
+    "perreo"
+  ],
+  "relatedGenres": [
+    "reggaeton",
+    "dancehall",
+    "dominican-dembow"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 92,
+      "max": 102,
+      "mode": 97
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        4
+      ],
+      "anchors": [
+        "1",
+        "3"
+      ]
+    },
+    "snare": {
+      "ghost": {
+        "prob": 0.98,
+        "pos": [
+          "1a",
+          "2&",
+          "3a",
+          "4&"
+        ],
+        "vel": [
+          0.64,
+          0.86
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "rim",
+        "clave",
+        "timbale",
+        "cowbell",
+        "impact"
+      ],
+      "densityPerBar": [
+        3,
+        6
+      ],
+      "gainOffsetDb": -2
+    },
+    "fills": {
+      "smallEveryBars": 4,
+      "bigEveryBars": 8
+    },
+    "bass808": {
+      "distortion": "light"
+    }
+  },
+  "melody": {
+    "register": [
+      57,
+      78
+    ],
+    "densityPerBar": [
+      5,
+      9
+    ],
+    "contour": {
+      "riff": 0.7,
+      "descend": 0.24,
+      "arch": 0.06
+    },
+    "phraseBars": {
+      "values": [
+        1,
+        2
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "timbreHint": "brass_stab"
+  },
+  "countermelody": {
+    "densityRatio": [
+      0.55,
+      0.85
+    ],
+    "fillGapsOnly": false,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "octave_echo"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 4
+      }
+    ],
+    "extensions": {
+      "triad": 0.8,
+      "seventh": 0.18,
+      "ninth": 0.02
+    }
+  }
+}

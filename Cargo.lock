@@ -2532,6 +2532,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "kitgen"
+version = "0.20.0"
+dependencies = [
+ "engine",
+ "freally-library",
+ "rand",
+ "rand_chacha",
+ "serde_json",
+]
+
+[[package]]
 name = "lazy_static"
 version = "1.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5937,6 +5948,15 @@ version = "0.20.0"
 dependencies = [
  "serde",
  "ts-rs",
+]
+
+[[package]]
+name = "wavelyne-tune"
+version = "0.20.0"
+dependencies = [
+ "freally-extract",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

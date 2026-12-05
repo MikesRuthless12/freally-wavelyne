@@ -1,0 +1,140 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "pop-and-soul-1960s-112-twang-guitar-twang",
+  "type": "artist",
+  "name": "Pop and Soul 1960s · 112 BPM · twang guitar twang",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "pop-60s-70s"
+  ],
+  "era": "1961–1970",
+  "genres": [
+    "soul",
+    "r&b",
+    "memphis soul"
+  ],
+  "relatedGenres": [
+    "pop-60s-70s",
+    "funk",
+    "rock"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 104,
+      "max": 137,
+      "mode": 112
+    },
+    "keys": {
+      "values": [
+        "E",
+        "D",
+        "C",
+        "F#",
+        "Am"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        2,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "percs": {
+      "lanes": [],
+      "densityPerBar": [
+        0,
+        1
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "IV",
+          "I"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "I",
+          "IV",
+          "V"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 3
+  },
+  "melody": {
+    "densityPerBar": [
+      2,
+      5
+    ],
+    "structure": "riff_loop",
+    "articulation": "staccato",
+    "timbreHint": "tele_twang",
+    "register": [
+      60,
+      88
+    ]
+  },
+  "arrangement": {
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "chorus",
+          "verse",
+          "verse",
+          "bridge",
+          "outro"
+        ],
+        "weight": 4
+      }
+    ],
+    "sectionBars": {
+      "bridge": 2
+    },
+    "transitions": {
+      "switchUpProb": 0.03
+    }
+  },
+  "modes": [
+    {
+      "name": "vocal side",
+      "weight": 4,
+      "session": {
+        "bpm": {
+          "min": 104,
+          "max": 115,
+          "mode": 112
+        }
+      }
+    },
+    {
+      "name": "instrumental",
+      "weight": 2,
+      "session": {
+        "bpm": {
+          "min": 130,
+          "max": 137,
+          "mode": 137
+        }
+      },
+      "melody": {
+        "densityPerBar": [
+          5,
+          8
+        ]
+      }
+    }
+  ]
+}

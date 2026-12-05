@@ -1,0 +1,113 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jazz-1950s-176-alto-sax-swung",
+  "type": "artist",
+  "name": "Jazz 1950s · 176 BPM · alto sax, swung",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "jazz"
+  ],
+  "era": "1951–1967",
+  "genres": [
+    "jazz",
+    "cool jazz",
+    "west coast jazz"
+  ],
+  "relatedGenres": [
+    "jazz",
+    "prog-rock"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 174,
+      "max": 176,
+      "mode": 176
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "blues"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "v"
+        ],
+        "weight": 6
+      },
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 2
+  },
+  "bassline": {
+    "rhythm": {
+      "values": [
+        "pedal_vamp",
+        "walking"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    },
+    "cellShapes": [
+      "1,5"
+    ]
+  },
+  "melody": {
+    "timbreHint": "alto_sax"
+  },
+  "arrangement": {
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "hook",
+          "hook",
+          "bridge",
+          "bridge",
+          "verse",
+          "verse",
+          "hook",
+          "outro"
+        ],
+        "weight": 4
+      },
+      {
+        "sections": [
+          "hook",
+          "verse",
+          "hook",
+          "verse",
+          "hook",
+          "outro"
+        ],
+        "weight": 2
+      }
+    ],
+    "sectionRules": {
+      "intro": {
+        "parts": [
+          "drums",
+          "bassline",
+          "chords"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jerk-2020s-155-bright-bell",
+  "type": "artist",
+  "name": "Jerk 2020s · 155 BPM · bright bell",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "jerk"
+  ],
+  "era": "2023-present",
+  "genres": [
+    "rap",
+    "trap",
+    "rage",
+    "jerk",
+    "plugg"
+  ],
+  "relatedGenres": [
+    "jerk",
+    "rage",
+    "cloud-rap",
+    "plugg",
+    "trap"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 140,
+      "max": 170,
+      "mode": 155
+    },
+    "halfTime": true,
+    "keys": {
+      "values": [
+        "C",
+        "Db",
+        "Fm",
+        "Bbm"
+      ],
+      "weights": [
+        3,
+        3,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "major",
+        "natural_minor"
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "snare": {
+      "placement": "halftime_3"
+    },
+    "hihat": {
+      "rolls": {
+        "vocab": {
+          "values": [
+            "32",
+            "32T"
+          ],
+          "weights": [
+            3,
+            2
+          ]
+        },
+        "positions": [
+          "phrase_end",
+          "pre_snare"
+        ],
+        "freqPerBar": 0.4,
+        "velocityRamp": true
+      }
+    }
+  },
+  "melody": {
+    "phraseBars": {
+      "values": [
+        1,
+        2
+      ],
+      "weights": [
+        2,
+        3
+      ]
+    },
+    "timbreHint": "bright_bell"
+  }
+}

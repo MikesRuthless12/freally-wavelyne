@@ -1,0 +1,180 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "neurofunk-2010s-175-sampled-horn",
+  "type": "artist",
+  "name": "Neurofunk 2010s · 175 BPM · sampled horn",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "neurofunk"
+  ],
+  "era": "2010-present",
+  "genres": [
+    "dnb",
+    "electronic",
+    "neurofunk"
+  ],
+  "relatedGenres": [
+    "neurofunk",
+    "liquid-dnb",
+    "jump-up-dnb"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 172,
+      "max": 178,
+      "mode": 175
+    },
+    "scales": {
+      "values": [
+        "phrygian",
+        "natural_minor",
+        "harmonic_minor"
+      ],
+      "weights": [
+        5,
+        3,
+        2
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.97,
+      "velocityVar": 0.26,
+      "timingJitterMs": {
+        "kick": 1,
+        "snare": 1,
+        "closedHat": 2,
+        "openHat": 2,
+        "perc": 3
+      }
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ]
+    },
+    "snare": {
+      "ghost": {
+        "prob": 0.5,
+        "vel": [
+          0.16,
+          0.36
+        ]
+      }
+    },
+    "hihat": {
+      "fillDensity": 0.9,
+      "rolls": {
+        "vocab": {
+          "values": [
+            "32",
+            "16",
+            "32T"
+          ],
+          "weights": [
+            3,
+            3,
+            1
+          ]
+        },
+        "positions": [
+          "phrase_end",
+          "pre_snare"
+        ],
+        "freqPerBar": 0.6,
+        "velocityRamp": true
+      }
+    },
+    "percs": {
+      "lanes": [
+        "perc",
+        "perc2",
+        "rim",
+        "shaker",
+        "reverse"
+      ],
+      "densityPerBar": [
+        5,
+        9
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.85,
+    "register": [
+      27,
+      39
+    ],
+    "glideProb": 0.18,
+    "anticipationProb": 0.35,
+    "passingTones": [
+      "P5",
+      "m3",
+      "m7"
+    ]
+  },
+  "melody": {
+    "register": [
+      55,
+      79
+    ],
+    "densityPerBar": [
+      2,
+      5
+    ],
+    "contour": {
+      "riff": 0.58,
+      "descend": 0.28,
+      "arch": 0.14
+    },
+    "timbreHint": "sampled_horn"
+  },
+  "countermelody": {
+    "densityRatio": 0.3
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "bII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VI"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 2,
+    "extensions": {
+      "triad": 0.74,
+      "seventh": 0.23,
+      "ninth": 0.03
+    },
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "impliedByRiff": true
+  }
+}

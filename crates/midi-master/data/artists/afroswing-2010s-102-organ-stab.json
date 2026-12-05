@@ -1,0 +1,191 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "afroswing-2010s-102-organ-stab",
+  "type": "artist",
+  "name": "Afroswing 2010s · 102 BPM · organ stab",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "afroswing"
+  ],
+  "era": "2016-present",
+  "genres": [
+    "afroswing",
+    "dancehall",
+    "rap"
+  ],
+  "relatedGenres": [
+    "afroswing",
+    "dancehall",
+    "afrobeats",
+    "trap"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 95,
+      "max": 112,
+      "mode": 102
+    },
+    "scales": {
+      "values": [
+        "minor_pentatonic",
+        "natural_minor",
+        "dorian"
+      ],
+      "weights": [
+        4,
+        4,
+        2
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.57
+    }
+  },
+  "drums": {
+    "kick": {
+      "anchors": [
+        "1"
+      ],
+      "secondaryAnchor": "2&",
+      "densityPerBar": [
+        2,
+        3
+      ],
+      "syncopation": 0.45,
+      "offbeat8thShare": 0.4,
+      "tresilloBias": 0.2
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "offSnare": {
+        "pos": [
+          "4a"
+        ],
+        "prob": 0.6
+      }
+    },
+    "hihat": {
+      "base": "8th",
+      "fillDensity": 0.42,
+      "openHat": {
+        "prob": 0.55,
+        "pos": [
+          "4&"
+        ],
+        "perBar": [
+          1,
+          1
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "rim",
+        "tambourine",
+        "shaker",
+        "woodblock",
+        "conga"
+      ],
+      "densityPerBar": [
+        4,
+        8
+      ],
+      "gainOffsetDb": -4
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "slideProb": 0.3,
+      "register": [
+        24,
+        42
+      ],
+      "distortion": "light"
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.45,
+    "rhythm": "independent_riff",
+    "register": [
+      28,
+      47
+    ],
+    "glideProb": 0.12,
+    "anticipationProb": 0.45,
+    "passingTones": [
+      "P8",
+      "P5",
+      "m7",
+      "m3"
+    ],
+    "cellShapes": [
+      [
+        "1",
+        "5",
+        "1",
+        "7"
+      ],
+      [
+        "1",
+        "1",
+        "5",
+        "1"
+      ],
+      [
+        "1",
+        "7",
+        "5",
+        "1"
+      ]
+    ]
+  },
+  "melody": {
+    "register": [
+      59,
+      77
+    ],
+    "densityPerBar": [
+      4,
+      8
+    ],
+    "structure": "riff_loop",
+    "motifPitchCount": [
+      3,
+      5
+    ],
+    "chordToneBias": 0.72,
+    "phraseBars": {
+      "values": [
+        2
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "timbreHint": "organ_stab"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.35,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "bell_echo"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "extensions": {
+      "triad": 0.45,
+      "seventh": 0.44,
+      "ninth": 0.11
+    }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "boom-bap-1990s-90-eastern-sample",
+  "type": "artist",
+  "name": "Boom Bap 1990s · 90 BPM · eastern sample",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "boom-bap"
+  ],
+  "era": "1999-2023",
+  "genres": [
+    "rap"
+  ],
+  "relatedGenres": [
+    "boom-bap",
+    "g-funk",
+    "lofi-hiphop"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 84,
+      "max": 98,
+      "mode": 90
+    },
+    "halfTime": false,
+    "swing": {
+      "grid": "16th",
+      "amount": 0.57
+    },
+    "scales": {
+      "values": [
+        "harmonic_minor",
+        "phrygian",
+        "natural_minor"
+      ],
+      "weights": [
+        4,
+        4,
+        3
+      ]
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      2,
+      5
+    ],
+    "register": [
+      60,
+      88
+    ],
+    "chordToneBias": 0.6,
+    "halfStepDissonance": 0.45,
+    "colorTones": [
+      2,
+      6
+    ],
+    "timbreHint": "eastern_sample"
+  },
+  "drums": {
+    "inheritsLaneKit": true
+  }
+}

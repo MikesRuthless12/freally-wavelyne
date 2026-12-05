@@ -1,0 +1,151 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "afro-house-2000s-118-tine-e-piano",
+  "type": "artist",
+  "name": "Afro House 2000s · 118 BPM · tine e-piano",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "afro-house"
+  ],
+  "era": "2005-present",
+  "genres": [
+    "house",
+    "afro house",
+    "electronic",
+    "african"
+  ],
+  "relatedGenres": [
+    "afro-house",
+    "house",
+    "amapiano",
+    "afrobeats",
+    "dancehall"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 115,
+      "max": 125,
+      "mode": 118
+    }
+  },
+  "drums": {
+    "percs": {
+      "lanes": [
+        "conga",
+        "bongo",
+        "shaker",
+        "perc",
+        "perc2",
+        "tom",
+        "clave"
+      ],
+      "densityPerBar": [
+        6,
+        11
+      ],
+      "placement": "any",
+      "gainOffsetDb": 0
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "monoCutSelf": true,
+      "slideProb": 0.03,
+      "slideIntervals": {
+        "values": [
+          "P5",
+          "P8"
+        ],
+        "weights": [
+          2,
+          1
+        ]
+      },
+      "slidePositions": [
+        "phrase_end"
+      ],
+      "register": [
+        22,
+        40
+      ],
+      "distortion": "none"
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      2,
+      5
+    ],
+    "structure": "long_arc",
+    "contour": {
+      "riff": 0.34,
+      "descend": 0.34,
+      "arch": 0.32
+    },
+    "chordToneBias": 0.74,
+    "octaveJumpProb": 0.04,
+    "phraseBars": {
+      "values": [
+        4,
+        8
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "timbreHint": "rhodes"
+  },
+  "countermelody": {
+    "densityRatio": 0.32,
+    "styles": {
+      "values": [
+        "sustain_pad",
+        "answer_lick"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 6
+      },
+      {
+        "roman": [
+          "i",
+          "VI"
+        ],
+        "weight": 4
+      }
+    ],
+    "maxChords": 2,
+    "extensions": {
+      "triad": 0.08,
+      "seventh": 0.42,
+      "ninth": 0.5
+    },
+    "harmonicRhythm": {
+      "values": [
+        "vamp"
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "chordDurationBeats": [
+      8,
+      32
+    ],
+    "susSubstitutionProb": 0.22,
+    "impliedByRiff": true
+  }
+}

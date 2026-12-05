@@ -1,0 +1,88 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "rage-2020s-155-supersaw",
+  "type": "producer",
+  "name": "Rage 2020s · 155 BPM · supersaw",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "rage"
+  ],
+  "era": "2021-present",
+  "genres": [
+    "rap",
+    "rage",
+    "producer"
+  ],
+  "relatedGenres": [
+    "rage",
+    "edm-rage",
+    "future-bass"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 140,
+      "max": 190,
+      "mode": 155
+    },
+    "halfTime": true,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "aeolian"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    }
+  },
+  "melody": {
+    "register": [
+      72,
+      96
+    ],
+    "phraseBars": {
+      "values": [
+        1,
+        2,
+        4
+      ],
+      "weights": [
+        2,
+        3,
+        2
+      ]
+    },
+    "timbreHint": "supersaw"
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "i",
+          "VI"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 2,
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  }
+}

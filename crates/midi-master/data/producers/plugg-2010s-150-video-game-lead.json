@@ -1,0 +1,173 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "plugg-2010s-150-video-game-lead",
+  "type": "producer",
+  "name": "Plugg 2010s · 150 BPM · video game lead",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "plugg"
+  ],
+  "era": "2013-present",
+  "genres": [
+    "rap",
+    "plugg",
+    "producer"
+  ],
+  "relatedGenres": [
+    "plugg",
+    "pluggnb",
+    "trap"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 142,
+      "max": 152,
+      "mode": 150
+    },
+    "keys": {
+      "values": [
+        "Fm",
+        "Bbm",
+        "Bm",
+        "F#m"
+      ],
+      "weights": [
+        3,
+        3,
+        3,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "aeolian",
+        "dorian"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.62,
+      "tresilloBias": 0.08,
+      "beatSkipProb": 0.4,
+      "lockTo808": 1
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "monoCutSelf": true,
+      "slideProb": 0.08,
+      "slideIntervals": {
+        "values": [
+          "m3",
+          "P8"
+        ],
+        "weights": [
+          2,
+          1
+        ]
+      },
+      "slidePositions": [
+        "phrase_end"
+      ],
+      "register": [
+        24,
+        38
+      ],
+      "distortion": "none"
+    }
+  },
+  "melody": {
+    "register": [
+      72,
+      96
+    ],
+    "densityPerBar": [
+      4,
+      8
+    ],
+    "structure": "riff_loop",
+    "intervals": {
+      "step": 0.56,
+      "third": 0.32,
+      "leap": 0.12
+    },
+    "contour": {
+      "riff": 0.6,
+      "descend": 0.22,
+      "arch": 0.18
+    },
+    "chordToneBias": 0.76,
+    "octaveJumpProb": 0.18,
+    "phraseBars": {
+      "values": [
+        2
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "timbreHint": "video_game_lead"
+  },
+  "countermelody": {
+    "registerOffset": -12,
+    "densityRatio": 0.45,
+    "fillGapsOnly": true,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "arp"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "maxChords": 2,
+    "extensions": {
+      "triad": 0.2,
+      "seventh": 0.5,
+      "ninth": 0.3
+    },
+    "voicing": {
+      "style": "close",
+      "register": [
+        48,
+        72
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "2_bars_per_chord",
+        "syncopated_cell"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "kit": {
+    "preview": "plugg-default"
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jazz-1960s-142-tenor-sax",
+  "type": "artist",
+  "name": "Jazz 1960s · 142 BPM · tenor sax",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "jazz"
+  ],
+  "era": "1966–2025",
+  "genres": [
+    "jazz",
+    "post-bop",
+    "jazz fusion"
+  ],
+  "relatedGenres": [
+    "jazz",
+    "funk"
+  ],
+  "confidence": "medium",
+  "session": {
+    "humanize": {
+      "quantizeStrength": 0.6
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        6
+      ],
+      "anchors": [
+        "1",
+        "2",
+        "2&",
+        "3",
+        "4"
+      ],
+      "offbeat8thShare": 0.33
+    },
+    "percs": {
+      "lanes": [
+        "ride",
+        "tom"
+      ]
+    }
+  },
+  "bassline": {
+    "rhythm": {
+      "values": [
+        "walking",
+        "pedal_vamp"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "arrangement": {
+    "sectionBars": {
+      "verse": [
+        16,
+        40
+      ]
+    }
+  },
+  "modes": [
+    {
+      "name": "flat ride",
+      "weight": 2,
+      "session": {
+        "swing": {
+          "grid": "8th",
+          "amount": 0.5
+        }
+      },
+      "melody": {
+        "straightEighthsProb": 0.8
+      }
+    },
+    {
+      "name": "electric vamp",
+      "weight": 2,
+      "bassline": {
+        "rhythm": "pedal_vamp"
+      }
+    },
+    {
+      "name": "rock backbeat",
+      "weight": 1,
+      "drums": {
+        "snare": {
+          "placement": "backbeat_24",
+          "backbeat": true
+        }
+      }
+    }
+  ]
+}

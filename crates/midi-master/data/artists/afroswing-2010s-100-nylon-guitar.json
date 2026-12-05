@@ -1,0 +1,279 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "afroswing-2010s-100-nylon-guitar",
+  "type": "artist",
+  "name": "Afroswing 2010s · 100 BPM · nylon guitar",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "afroswing"
+  ],
+  "era": "2015-present",
+  "genres": [
+    "afroswing",
+    "afrobeats",
+    "dancehall",
+    "rap"
+  ],
+  "relatedGenres": [
+    "afroswing",
+    "afrobeats",
+    "dancehall",
+    "uk-drill",
+    "uk-underground"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 90,
+      "max": 115,
+      "mode": 100
+    },
+    "keys": {
+      "values": [
+        "Bm",
+        "Fm",
+        "Bbm",
+        "Cm",
+        "A",
+        "G"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        3,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "minor_pentatonic",
+        "natural_minor",
+        "dorian",
+        "major"
+      ],
+      "weights": [
+        4,
+        3,
+        2,
+        2
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.58
+    },
+    "humanize": {
+      "quantizeStrength": 0.74,
+      "velocityVar": 0.2
+    }
+  },
+  "drums": {
+    "kick": {
+      "anchors": [
+        "1"
+      ],
+      "secondaryAnchor": "2&",
+      "densityPerBar": [
+        2,
+        3
+      ],
+      "syncopation": 0.45,
+      "offbeat8thShare": 0.4,
+      "tresilloBias": 0.2
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "offSnare": {
+        "pos": [
+          "4a"
+        ],
+        "prob": 0.5
+      }
+    },
+    "hihat": {
+      "base": {
+        "values": [
+          "8th",
+          "16th"
+        ],
+        "weights": [
+          4,
+          2
+        ]
+      },
+      "fillDensity": 0.4,
+      "rolls": {
+        "freqPerBar": 0.15
+      },
+      "openHat": {
+        "prob": 0.55,
+        "pos": [
+          "4&"
+        ],
+        "perBar": [
+          1,
+          1
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "tambourine",
+        "conga",
+        "bongo",
+        "rim",
+        "woodblock"
+      ],
+      "placement": "any",
+      "densityPerBar": [
+        4,
+        8
+      ],
+      "gainOffsetDb": -4
+    },
+    "bass808": null
+  },
+  "bassline": {
+    "followRootsProb": 0.88,
+    "rhythm": "mirror_kick",
+    "register": [
+      28,
+      45
+    ],
+    "glideProb": 0.08,
+    "anticipationProb": 0.35,
+    "passingTones": [
+      "P5",
+      "m7",
+      "P8",
+      "M2"
+    ],
+    "cellShapes": [
+      [
+        "1",
+        "1",
+        "5"
+      ],
+      [
+        "1",
+        "5",
+        "1"
+      ],
+      [
+        "1",
+        "1",
+        "7"
+      ]
+    ]
+  },
+  "melody": {
+    "register": [
+      62,
+      79
+    ],
+    "densityPerBar": [
+      4,
+      8
+    ],
+    "structure": "riff_loop",
+    "motifPitchCount": [
+      4,
+      6
+    ],
+    "intervals": {
+      "step": 0.7,
+      "third": 0.24,
+      "leap": 0.06
+    },
+    "contour": {
+      "riff": 0.4,
+      "descend": 0.45,
+      "arch": 0.15
+    },
+    "chordToneBias": 0.7,
+    "phraseBars": {
+      "values": [
+        2
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "endVariation": true,
+    "timbreHint": "nylon_guitar"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.4,
+    "fillGapsOnly": true,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "arp",
+        "bell_echo"
+      ],
+      "weights": [
+        3,
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "i",
+          "iv"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.4,
+      "seventh": 0.3,
+      "ninth": 0.3
+    },
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord",
+        "1_per_bar"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "voicing": {
+      "style": "open",
+      "register": [
+        52,
+        76
+      ],
+      "topVoiceStepwise": true
+    }
+  }
+}

@@ -1,0 +1,155 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jazz-1950s-142-tenor-sax-swung-v",
+  "type": "artist",
+  "name": "Jazz 1950s · 142 BPM · tenor sax, swung V",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "jazz"
+  ],
+  "era": "1959–2023",
+  "genres": [
+    "jazz",
+    "post-bop",
+    "hard bop"
+  ],
+  "relatedGenres": [
+    "jazz",
+    "prog-rock"
+  ],
+  "confidence": "medium",
+  "session": {
+    "keys": {
+      "values": [
+        "Cm",
+        "A",
+        "F",
+        "Db",
+        "Gm"
+      ],
+      "weights": [
+        4,
+        2,
+        2,
+        2,
+        1
+      ]
+    },
+    "scales": {
+      "values": [
+        "blues",
+        "dorian",
+        "major",
+        "natural_minor"
+      ],
+      "weights": [
+        4,
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "ii",
+          "V",
+          "i"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "ii",
+          "V",
+          "I"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "I"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.02,
+      "seventh": 0.53,
+      "ninth": 0.45
+    },
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord",
+        "1_per_bar",
+        "vamp"
+      ],
+      "weights": [
+        4,
+        3,
+        3
+      ]
+    },
+    "chordDurationBeats": [
+      4,
+      16
+    ]
+  },
+  "melody": {
+    "phraseBars": {
+      "values": [
+        7,
+        9
+      ],
+      "weights": [
+        1,
+        1
+      ]
+    }
+  },
+  "bassline": {
+    "rhythm": {
+      "values": [
+        "independent_riff",
+        "walking"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "arrangement": {
+    "structures": [
+      {
+        "sections": [
+          "hook",
+          "verse",
+          "verse",
+          "hook"
+        ],
+        "weight": 4
+      }
+    ],
+    "sectionBars": {
+      "hook": [
+        16,
+        22
+      ],
+      "verse": [
+        16,
+        22
+      ]
+    }
+  }
+}

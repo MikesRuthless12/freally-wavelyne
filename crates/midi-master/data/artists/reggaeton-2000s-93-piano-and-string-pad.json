@@ -1,0 +1,156 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "reggaeton-2000s-93-piano-and-string-pad",
+  "type": "artist",
+  "name": "Reggaeton 2000s · 93 BPM · piano and string pad",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "reggaeton"
+  ],
+  "era": "2003-2015",
+  "genres": [
+    "reggaeton",
+    "latin",
+    "urbano",
+    "dembow"
+  ],
+  "relatedGenres": [
+    "reggaeton",
+    "rnb-2000s",
+    "pop-2000s"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 88,
+      "max": 98,
+      "mode": 93
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        4
+      ],
+      "anchors": [
+        "1",
+        "3"
+      ]
+    },
+    "snare": {
+      "ghost": {
+        "prob": 0.88,
+        "pos": [
+          "1a",
+          "2&",
+          "3a",
+          "4&"
+        ],
+        "vel": [
+          0.32,
+          0.48
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "rim",
+        "shaker"
+      ],
+      "densityPerBar": [
+        1,
+        2
+      ],
+      "gainOffsetDb": -9
+    },
+    "fills": {
+      "smallEveryBars": 8,
+      "bigEveryBars": 16
+    }
+  },
+  "melody": {
+    "register": [
+      60,
+      88
+    ],
+    "densityPerBar": [
+      5,
+      10
+    ],
+    "intervals": {
+      "step": 0.78,
+      "third": 0.18,
+      "leap": 0.04
+    },
+    "contour": {
+      "riff": 0.16,
+      "descend": 0.34,
+      "arch": 0.5
+    },
+    "phraseBars": {
+      "values": [
+        4,
+        8
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    },
+    "timbreHint": "piano_and_string_pad"
+  },
+  "countermelody": {
+    "registerOffset": 4,
+    "densityRatio": [
+      0.65,
+      0.9
+    ],
+    "fillGapsOnly": false,
+    "styles": {
+      "values": [
+        "sustain_pad",
+        "answer_lick"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 6
+      },
+      {
+        "roman": [
+          "i",
+          "iv",
+          "VI",
+          "V"
+        ],
+        "weight": 3
+      }
+    ],
+    "extensions": {
+      "triad": 0.34,
+      "seventh": 0.52,
+      "ninth": 0.14
+    },
+    "voicing": {
+      "style": "open",
+      "register": [
+        50,
+        80
+      ]
+    }
+  }
+}

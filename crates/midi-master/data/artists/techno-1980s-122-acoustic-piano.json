@@ -1,0 +1,128 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "techno-1980s-122-acoustic-piano",
+  "type": "artist",
+  "name": "Techno 1980s · 122 BPM · acoustic piano",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "techno"
+  ],
+  "era": "1986-present",
+  "genres": [
+    "techno",
+    "electronic"
+  ],
+  "relatedGenres": [
+    "techno",
+    "house"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 118,
+      "max": 126,
+      "mode": 122
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        4
+      ],
+      "anchors": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "syncopation": 0.02
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "ghost": {
+        "prob": 0
+      }
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true
+    },
+    "percs": {
+      "lanes": [
+        "bongo",
+        "shaker"
+      ]
+    },
+    "bass808": null
+  },
+  "chords": {
+    "maxChords": 4,
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "voicing": {
+      "register": [
+        44,
+        79
+      ]
+    }
+  },
+  "melody": {
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        1,
+        1
+      ]
+    },
+    "endVariation": true,
+    "loopVerbatim": false,
+    "timbreHint": "acoustic_piano"
+  },
+  "countermelody": {
+    "styles": {
+      "values": [
+        "sustain_pad"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "arrangement": {
+    "sectionRules": {
+      "verse": {
+        "parts": [
+          "drums",
+          "melody",
+          "chords"
+        ]
+      },
+      "hook": {
+        "parts": [
+          "drums",
+          "melody",
+          "chords",
+          "countermelody"
+        ]
+      },
+      "bridge": {
+        "parts": [
+          "chords"
+        ]
+      }
+    }
+  }
+}

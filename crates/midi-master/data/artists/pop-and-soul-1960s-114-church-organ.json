@@ -1,0 +1,130 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "pop-and-soul-1960s-114-church-organ",
+  "type": "artist",
+  "name": "Pop and Soul 1960s · 114 BPM · church organ",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "pop-60s-70s"
+  ],
+  "era": "1967–1973",
+  "genres": [
+    "funk",
+    "soul",
+    "psychedelic soul"
+  ],
+  "relatedGenres": [
+    "pop-60s-70s",
+    "funk"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 109,
+      "max": 128,
+      "mode": 114
+    },
+    "keys": {
+      "values": [
+        "G",
+        "Dm"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "scales": {
+      "values": [
+        "major",
+        "natural_minor"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "IV"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "IV",
+          "I"
+        ],
+        "weight": 1
+      }
+    ],
+    "maxChords": 5,
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "1_per_bar"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "melody": {
+    "timbreHint": "church_organ"
+  },
+  "bassline": {
+    "followRootsProb": 0.8,
+    "rhythm": "independent_riff",
+    "cellShapes": [
+      [
+        "1",
+        "8"
+      ]
+    ]
+  },
+  "arrangement": {
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "hook",
+          "verse",
+          "hook",
+          "verse",
+          "hook",
+          "outro"
+        ],
+        "weight": 4
+      },
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "chorus",
+          "verse",
+          "chorus",
+          "outro"
+        ],
+        "weight": 2
+      }
+    ],
+    "sectionBars": {
+      "intro": 2,
+      "verse": 8,
+      "hook": 8,
+      "outro": 8
+    }
+  }
+}

@@ -1,0 +1,183 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "phonk-2020s-145-cowbell",
+  "type": "artist",
+  "name": "Phonk 2020s · 145 BPM · cowbell",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "phonk"
+  ],
+  "era": "2022-present",
+  "genres": [
+    "phonk",
+    "funk carioca",
+    "brazilian phonk"
+  ],
+  "relatedGenres": [
+    "phonk",
+    "baile-funk",
+    "memphis-rap",
+    "dark-trap"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 130,
+      "max": 160,
+      "mode": 145
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "phrygian",
+        "natural_minor",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "anchors": [
+        "1"
+      ],
+      "secondaryAnchor": "2a",
+      "syncopation": 0.9,
+      "tresilloBias": 0.2,
+      "offbeat8thShare": 0.7,
+      "lockTo808": 0.8
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "transient": "hard",
+      "offSnare": {
+        "prob": 0.45,
+        "pos": [
+          "2&",
+          "4e"
+        ]
+      },
+      "offGridMs": 0
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.35,
+      "gatingProb": 0.15
+    },
+    "percs": {
+      "lanes": [
+        "conga",
+        "timbale",
+        "woodblock",
+        "rim",
+        "shaker",
+        "cowbell"
+      ],
+      "densityPerBar": [
+        6,
+        10
+      ],
+      "gainOffsetDb": 0
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "monoCutSelf": true,
+      "portamentoMs": [
+        60,
+        90
+      ],
+      "slideProb": 0.4,
+      "slideIntervals": {
+        "values": [
+          "P8",
+          "P5"
+        ],
+        "weights": [
+          5,
+          2
+        ]
+      },
+      "register": [
+        17,
+        29
+      ],
+      "distortion": "heavy",
+      "distortionWet": [
+        0.4,
+        0.7
+      ],
+      "sidechainToKick": true
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      3,
+      7
+    ],
+    "phraseBars": {
+      "values": [
+        1,
+        2
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    },
+    "endVariation": false,
+    "timbreHint": "cowbell"
+  },
+  "countermelody": {
+    "registerOffset": -12,
+    "densityRatio": 0.5,
+    "fillGapsOnly": true,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "octave_echo"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 7
+      },
+      {
+        "roman": [
+          "i",
+          "bII"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 2,
+    "harmonicRhythm": {
+      "values": [
+        "vamp"
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "impliedByRiff": true
+  }
+}

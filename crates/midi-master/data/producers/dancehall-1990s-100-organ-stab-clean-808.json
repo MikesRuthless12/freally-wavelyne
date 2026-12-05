@@ -1,0 +1,123 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "dancehall-1990s-100-organ-stab-clean-808",
+  "type": "producer",
+  "name": "Dancehall 1990s · 100 BPM · organ stab, clean 808",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "dancehall"
+  ],
+  "era": "1996-2010",
+  "genres": [
+    "dancehall"
+  ],
+  "relatedGenres": [
+    "dancehall",
+    "reggaeton",
+    "afroswing"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 95,
+      "max": 105,
+      "mode": 100
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "natural_minor"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        3
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.6,
+      "lockTo808": 0.4
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "layered": false,
+      "offGridMs": -7
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": true,
+      "fillDensity": 0.25
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "slideProb": 0.05,
+      "register": [
+        28,
+        45
+      ],
+      "distortion": "none"
+    },
+    "percs": {
+      "lanes": [
+        "rim",
+        "tambourine"
+      ],
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "placement": "offbeat",
+      "gainOffsetDb": -5
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      2,
+      4
+    ],
+    "register": [
+      64,
+      88
+    ],
+    "chordToneBias": 0.9,
+    "phraseBars": {
+      "values": [
+        2
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "timbreHint": "organ_stab"
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 4
+      }
+    ],
+    "impliedByRiff": true
+  },
+  "bassline": {
+    "followRootsProb": 0.7
+  }
+}

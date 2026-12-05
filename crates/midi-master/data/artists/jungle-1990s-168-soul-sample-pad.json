@@ -1,0 +1,145 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jungle-1990s-168-soul-sample-pad",
+  "type": "artist",
+  "name": "Jungle 1990s · 168 BPM · soul sample pad",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "jungle"
+  ],
+  "era": "1990-present",
+  "genres": [
+    "dnb"
+  ],
+  "relatedGenres": [
+    "jungle",
+    "neurofunk",
+    "jump-up-dnb"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 158,
+      "max": 174,
+      "mode": 168
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "natural_minor"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.5,
+      "lockTo808": 0.1,
+      "velocityRange": [
+        0.82,
+        0.85
+      ]
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": false,
+      "offGridMs": 5,
+      "ghost": {
+        "prob": 0.4,
+        "pos": [
+          "1a",
+          "2a",
+          "3a"
+        ],
+        "vel": [
+          0.3,
+          0.55
+        ]
+      },
+      "transient": 0.55,
+      "reverb": 0.58
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.6
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "slideProb": 0.15,
+      "register": [
+        17,
+        36
+      ],
+      "distortion": "saturated"
+    },
+    "fills": {
+      "smallEveryBars": 8,
+      "bigEveryBars": 8
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      1,
+      3
+    ],
+    "register": [
+      60,
+      84
+    ],
+    "chordToneBias": 0.9,
+    "colorTones": [
+      2,
+      6,
+      7
+    ],
+    "timbreHint": "soul_sample_pad"
+  },
+  "countermelody": {
+    "densityRatio": 0.15,
+    "styles": {
+      "values": [
+        "sustain_pad",
+        "answer_lick",
+        "bell_echo",
+        "octave_echo"
+      ],
+      "weights": [
+        6,
+        2,
+        2,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 5
+      }
+    ],
+    "extensions": {
+      "triad": 0.2,
+      "seventh": 0.55,
+      "ninth": 0.25
+    },
+    "impliedByRiff": true
+  },
+  "bassline": {
+    "anticipationProb": 0.5
+  }
+}

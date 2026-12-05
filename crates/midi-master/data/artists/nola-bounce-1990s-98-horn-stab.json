@@ -1,0 +1,383 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "nola-bounce-1990s-98-horn-stab",
+  "type": "artist",
+  "name": "NOLA Bounce 1990s · 98 BPM · horn stab",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "nola-bounce"
+  ],
+  "era": "1995–2002",
+  "genres": [
+    "rap",
+    "southern rap",
+    "funk",
+    "bounce"
+  ],
+  "relatedGenres": [
+    "nola-bounce",
+    "funk",
+    "g-funk",
+    "crunk"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 92,
+      "max": 104,
+      "mode": 98
+    },
+    "keys": {
+      "values": [
+        "Gm",
+        "Dm",
+        "Cm",
+        "Am",
+        "Em",
+        "Fm"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        3,
+        2,
+        1
+      ]
+    },
+    "scales": {
+      "values": [
+        "dorian",
+        "natural_minor",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        5,
+        3,
+        3
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.8,
+      "velocityVar": 0.2
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "syncopation": 0.5,
+      "tresilloBias": 0.18,
+      "offbeat8thShare": 0.26
+    },
+    "snare": {
+      "offSnare": {
+        "prob": 0.36,
+        "pos": [
+          "2&"
+        ]
+      },
+      "ghost": {
+        "prob": 0.5,
+        "pos": [
+          "1a",
+          "2e",
+          "3e",
+          "3a",
+          "4e"
+        ],
+        "vel": [
+          0.24,
+          0.46
+        ]
+      }
+    },
+    "hihat": {
+      "base": {
+        "values": [
+          "16th",
+          "8th",
+          "8T"
+        ],
+        "weights": [
+          5,
+          2,
+          2
+        ]
+      },
+      "continuous": false,
+      "fillDensity": [
+        0.62,
+        0.9
+      ],
+      "velocities": {
+        "main": [
+          0.74,
+          1
+        ],
+        "ghost": [
+          0.36,
+          0.6
+        ]
+      },
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16"
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "positions": [
+          "phrase_end"
+        ],
+        "freqPerBar": 0.19,
+        "velocityRamp": true
+      },
+      "openHat": {
+        "prob": 0.36,
+        "pos": [
+          "2&",
+          "3&",
+          "4&"
+        ],
+        "perBar": [
+          1,
+          1
+        ]
+      }
+    },
+    "percs": {
+      "tambourine": true,
+      "lanes": [
+        "conga",
+        "cowbell",
+        "rim"
+      ],
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "gainOffsetDb": -2
+    },
+    "fills": {
+      "smallEveryBars": 2,
+      "bigEveryBars": 8
+    },
+    "snareRoll": {
+      "subdivisions": [
+        "16th"
+      ],
+      "grouping": [
+        "even"
+      ],
+      "velocityRampRange": [
+        48,
+        94
+      ],
+      "rampJitter": 22,
+      "descendProb": 0.19,
+      "gapProb": 0.29
+    },
+    "bass808": {
+      "role": "counter_riff",
+      "slideProb": 0.03,
+      "register": [
+        21,
+        33
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 6
+      },
+      {
+        "roman": [
+          "i",
+          "IV"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 2
+      }
+    ],
+    "impliedByRiff": true,
+    "maxChords": 2,
+    "extensions": {
+      "triad": 0.36,
+      "seventh": 0.56,
+      "ninth": 0.08
+    },
+    "voicing": {
+      "style": "open",
+      "register": [
+        45,
+        78
+      ],
+      "topVoiceStepwise": false
+    },
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "2_bars_per_chord",
+        "1_per_bar"
+      ],
+      "weights": [
+        5,
+        3,
+        1
+      ]
+    },
+    "chordDurationBeats": [
+      4,
+      16
+    ]
+  },
+  "melody": {
+    "register": [
+      58,
+      84
+    ],
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "densityPerBar": [
+      2,
+      6
+    ],
+    "structure": "call_response",
+    "motifPitchCount": [
+      2,
+      5
+    ],
+    "intervals": {
+      "step": 0.48,
+      "third": 0.3,
+      "leap": 0.22
+    },
+    "contour": {
+      "riff": 0.68,
+      "descend": 0.2,
+      "arch": 0.12
+    },
+    "chordToneBias": 0.68,
+    "halfStepDissonance": 0.06,
+    "emptyBarBias": 0.2,
+    "octaveJumpProb": 0.16,
+    "timbreHint": "horn_stab"
+  },
+  "countermelody": {
+    "registerOffset": -12,
+    "densityRatio": [
+      0.35,
+      0.58
+    ],
+    "styles": {
+      "values": [
+        "answer_lick",
+        "octave_echo",
+        "arp"
+      ],
+      "weights": [
+        5,
+        2,
+        2
+      ]
+    }
+  },
+  "bassline": {
+    "rhythm": "independent_riff",
+    "followRootsProb": 0.4,
+    "register": [
+      28,
+      44
+    ],
+    "glideProb": 0.06,
+    "passingTones": [
+      "P5",
+      "m7",
+      "m3",
+      "P4",
+      "M6"
+    ],
+    "cellShapes": [
+      [
+        "1",
+        "b7",
+        "5",
+        "1"
+      ],
+      [
+        "1",
+        "b3",
+        "4",
+        "5"
+      ],
+      [
+        "1",
+        "5",
+        "b7",
+        "4"
+      ]
+    ],
+    "anticipationProb": 0.36
+  },
+  "arrangement": {
+    "sectionBars": {
+      "intro": 4,
+      "verse": 16,
+      "hook": 8,
+      "bridge": [
+        4,
+        8
+      ],
+      "outro": {
+        "values": [
+          4,
+          8
+        ],
+        "weights": [
+          2,
+          2
+        ]
+      }
+    },
+    "sectionRules": {
+      "bridge": {
+        "parts": [
+          "drums"
+        ],
+        "density": 0.35
+      }
+    },
+    "transitions": {
+      "fillBeforeSection": true,
+      "dropOutBeats": {
+        "prob": 0.88,
+        "beats": 2
+      },
+      "switchUpProb": 0.3
+    }
+  }
+}

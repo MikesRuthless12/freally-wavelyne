@@ -1,0 +1,87 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jersey-club-2010s-130-chopped-vocal",
+  "type": "producer",
+  "name": "Jersey Club 2010s · 130 BPM · chopped vocal",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "jersey-club"
+  ],
+  "era": "2014-present",
+  "genres": [
+    "club",
+    "dance",
+    "jersey club"
+  ],
+  "relatedGenres": [
+    "jersey-club",
+    "baile-funk",
+    "pop-2020s"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 129,
+      "max": 131,
+      "mode": 130
+    }
+  },
+  "drums": {
+    "kick": {
+      "lockTo808": 1
+    },
+    "snare": {
+      "reverb": "large"
+    },
+    "percs": {
+      "lanes": [
+        "rim",
+        "timbale",
+        "perc",
+        "perc2"
+      ],
+      "densityPerBar": [
+        3,
+        5
+      ]
+    },
+    "bass808": {
+      "sustain": "legato",
+      "slideProb": 0
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      4,
+      8
+    ],
+    "twoBarCellRepeat": 0.6,
+    "chordToneBias": 0.7
+  },
+  "chords": {
+    "maxChords": 1
+  },
+  "arrangement": {
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "hook",
+          "verse",
+          "hook",
+          "verse",
+          "hook",
+          "outro"
+        ],
+        "weight": 4
+      }
+    ],
+    "sectionBars": {
+      "intro": 4,
+      "verse": 8,
+      "hook": 16,
+      "outro": 4
+    }
+  }
+}

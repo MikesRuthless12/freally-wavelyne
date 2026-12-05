@@ -1,0 +1,179 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "neurofunk-1990s-178-treated-sample-rolling-hats-ii",
+  "type": "producer",
+  "name": "Neurofunk 1990s · 178 BPM · treated sample, rolling hats II",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "neurofunk"
+  ],
+  "era": "1998-present",
+  "genres": [
+    "dnb",
+    "electronic",
+    "neurofunk",
+    "producer"
+  ],
+  "relatedGenres": [
+    "neurofunk",
+    "techno",
+    "jungle"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 174,
+      "max": 184,
+      "mode": 178
+    },
+    "scales": {
+      "values": [
+        "chromatic",
+        "locrian",
+        "phrygian"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 1,
+      "velocityVar": 0.32,
+      "timingJitterMs": {
+        "kick": 0,
+        "snare": 0,
+        "closedHat": 1,
+        "openHat": 1,
+        "perc": 1
+      }
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        4
+      ],
+      "syncopation": 0.66
+    },
+    "snare": {
+      "ghost": {
+        "prob": 0.55,
+        "vel": [
+          0.12,
+          0.34
+        ]
+      }
+    },
+    "hihat": {
+      "fillDensity": 1,
+      "rolls": {
+        "vocab": {
+          "values": [
+            "32",
+            "32T",
+            "16"
+          ],
+          "weights": [
+            5,
+            3,
+            1
+          ]
+        },
+        "positions": [
+          "phrase_end",
+          "pre_snare",
+          "bar_4"
+        ],
+        "freqPerBar": 0.85,
+        "velocityRamp": true
+      }
+    },
+    "percs": {
+      "lanes": [
+        "perc2",
+        "reverse",
+        "rim"
+      ],
+      "gainOffsetDb": -7
+    },
+    "snareRoll": {
+      "subdivisions": [
+        "32nd",
+        "64th",
+        "32t"
+      ],
+      "velocityRampRange": [
+        32,
+        124
+      ],
+      "rampJitter": 20,
+      "descendProb": 0.4,
+      "gapProb": 0.5,
+      "grouping": [
+        "even"
+      ],
+      "pitchWalk": 9
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.94,
+    "register": [
+      27,
+      39
+    ],
+    "glideProb": 0.4,
+    "anticipationProb": 0.12,
+    "passingTones": [
+      "TT",
+      "m3",
+      "P5"
+    ]
+  },
+  "melody": {
+    "contour": {
+      "riff": 0.72,
+      "descend": 0.22,
+      "arch": 0.06
+    },
+    "halfStepDissonance": 0.35,
+    "chordToneBias": 0.3,
+    "timbreHint": "treated_sample",
+    "motifPitchCount": [
+      2,
+      3
+    ],
+    "loopVerbatim": true
+  },
+  "countermelody": {
+    "densityRatio": 0.15
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 5
+      }
+    ],
+    "maxChords": 1,
+    "extensions": {
+      "triad": 0.92,
+      "seventh": 0.07,
+      "ninth": 0.01
+    },
+    "harmonicRhythm": {
+      "values": [
+        "vamp"
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "impliedByRiff": true
+  }
+}

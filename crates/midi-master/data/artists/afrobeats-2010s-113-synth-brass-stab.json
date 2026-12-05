@@ -1,0 +1,270 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "afrobeats-2010s-113-synth-brass-stab",
+  "type": "artist",
+  "name": "Afrobeats 2010s · 113 BPM · synth brass stab",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "afrobeats"
+  ],
+  "era": "2011-present",
+  "genres": [
+    "afrobeats",
+    "afropop"
+  ],
+  "relatedGenres": [
+    "afrobeats",
+    "amapiano",
+    "dancehall",
+    "pop-2020s"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 104,
+      "max": 125,
+      "mode": 113
+    },
+    "keys": {
+      "values": [
+        "A",
+        "Bb",
+        "B",
+        "D",
+        "F",
+        "G",
+        "Dbm",
+        "Bbm"
+      ],
+      "weights": [
+        3,
+        3,
+        3,
+        3,
+        2,
+        3,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "major",
+        "mixolydian",
+        "natural_minor",
+        "major_pentatonic"
+      ],
+      "weights": [
+        5,
+        3,
+        2,
+        2
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.52
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        5
+      ]
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "conga",
+        "bongo",
+        "rim",
+        "clave"
+      ],
+      "densityPerBar": [
+        5,
+        9
+      ],
+      "gainOffsetDb": -4,
+      "tambourine": true,
+      "tambourineMirrorsClap": true
+    }
+  },
+  "melody": {
+    "register": [
+      60,
+      81
+    ],
+    "densityPerBar": [
+      5,
+      9
+    ],
+    "chordToneBias": 0.76,
+    "timbreHint": "synth_brass_stab"
+  },
+  "countermelody": {
+    "densityRatio": [
+      0.55,
+      0.8
+    ],
+    "styles": {
+      "values": [
+        "answer_lick",
+        "arp",
+        "octave_echo"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "I",
+          "IV",
+          "V",
+          "IV"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "vi",
+          "IV",
+          "I",
+          "V"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 2
+      }
+    ],
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": [
+      0.6,
+      0.8
+    ],
+    "glideProb": [
+      0.08,
+      0.18
+    ],
+    "anticipationProb": 0.38
+  },
+  "modes": [
+    {
+      "name": "party",
+      "weight": 5,
+      "session": {
+        "bpm": {
+          "min": 104,
+          "max": 118,
+          "mode": 112
+        }
+      },
+      "drums": {
+        "percs": {
+          "densityPerBar": [
+            6,
+            10
+          ],
+          "gainOffsetDb": -3
+        }
+      }
+    },
+    {
+      "name": "amapiano",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 112,
+          "max": 120,
+          "mode": 115
+        },
+        "swing": {
+          "grid": "16th",
+          "amount": 0.58
+        }
+      },
+      "drums": {
+        "kick": {
+          "densityPerBar": [
+            4,
+            4
+          ],
+          "anchors": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "syncopation": 0.3
+        },
+        "bass808": {
+          "role": "bassline",
+          "sustain": "legato",
+          "slideProb": 0.8,
+          "slidesPer4Bars": [
+            4,
+            6
+          ],
+          "slideIntervals": {
+            "values": [
+              "P5",
+              "m3",
+              "P8"
+            ],
+            "weights": [
+              3,
+              3,
+              2
+            ]
+          },
+          "register": [
+            28,
+            44
+          ],
+          "distortion": "none"
+        }
+      },
+      "chords": {
+        "extensions": {
+          "triad": 0.1,
+          "seventh": 0.54,
+          "ninth": 0.36
+        }
+      }
+    }
+  ]
+}

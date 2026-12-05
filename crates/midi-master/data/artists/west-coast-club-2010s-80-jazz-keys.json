@@ -1,0 +1,209 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "west-coast-club-2010s-80-jazz-keys",
+  "type": "artist",
+  "name": "West Coast Club 2010s · 80 BPM · jazz keys",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "west-coast-club"
+  ],
+  "era": "2017-present",
+  "genres": [
+    "rap"
+  ],
+  "relatedGenres": [
+    "west-coast-club",
+    "neo-soul",
+    "funk"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 79,
+      "max": 150,
+      "mode": 80
+    },
+    "halfTime": false,
+    "swing": {
+      "grid": "16th",
+      "amount": 0.6
+    },
+    "scales": {
+      "values": [
+        "major",
+        "lydian",
+        "natural_minor"
+      ],
+      "weights": [
+        7,
+        2,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        5
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.6,
+      "lockTo808": 0.3
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": false,
+      "offGridMs": 12
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.35
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "slideProb": 0.1,
+      "register": [
+        24,
+        45
+      ],
+      "distortion": "light"
+    }
+  },
+  "modes": [
+    {
+      "name": "eighty",
+      "weight": 5,
+      "session": {
+        "bpm": {
+          "min": 79,
+          "max": 92,
+          "mode": 80
+        },
+        "halfTime": false
+      }
+    },
+    {
+      "name": "one-thirty",
+      "weight": 2,
+      "session": {
+        "bpm": {
+          "min": 126,
+          "max": 134,
+          "mode": 130
+        },
+        "halfTime": true
+      }
+    },
+    {
+      "name": "one-forty",
+      "weight": 2,
+      "session": {
+        "bpm": {
+          "min": 136,
+          "max": 150,
+          "mode": 140
+        },
+        "halfTime": true
+      }
+    }
+  ],
+  "melody": {
+    "densityPerBar": [
+      4,
+      8
+    ],
+    "register": [
+      64,
+      92
+    ],
+    "chordToneBias": 0.5,
+    "colorTones": [
+      2,
+      4,
+      6,
+      7
+    ],
+    "halfStepDissonance": 0.4,
+    "timbreHint": "jazz_keys"
+  },
+  "countermelody": {
+    "densityRatio": 0.6,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "arp"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "vi",
+          "ii",
+          "V"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "iii",
+          "IV"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "ii",
+          "V",
+          "I"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "iv",
+          "VII"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.05,
+      "seventh": 0.45,
+      "ninth": 0.5
+    },
+    "voicing": {
+      "style": "open",
+      "register": [
+        48,
+        76
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "1_per_bar"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  }
+}

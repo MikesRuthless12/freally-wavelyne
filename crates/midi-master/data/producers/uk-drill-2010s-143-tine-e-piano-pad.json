@@ -1,0 +1,138 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "uk-drill-2010s-143-tine-e-piano-pad",
+  "type": "producer",
+  "name": "UK Drill 2010s · 143 BPM · tine e-piano pad",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "uk-drill"
+  ],
+  "era": "2019-present",
+  "genres": [
+    "rap",
+    "drill"
+  ],
+  "relatedGenres": [
+    "uk-drill",
+    "uk-underground",
+    "uk-garage"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 140,
+      "max": 146,
+      "mode": 143
+    },
+    "halfTime": true,
+    "scales": {
+      "values": [
+        "natural_minor"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "drums": {
+    "snare": {
+      "layered": true,
+      "layerClapOffsetMs": [
+        2,
+        7
+      ],
+      "offSnare": {
+        "pos": [
+          "2",
+          "4"
+        ],
+        "prob": 0.4
+      }
+    },
+    "hihat": {
+      "fillDensity": 0.5
+    },
+    "bass808": {
+      "portamentoMs": [
+        30,
+        50
+      ],
+      "slideProb": 0.6
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      2,
+      4
+    ],
+    "phraseBars": {
+      "values": [
+        4
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "timbreHint": "rhodes_pad"
+  },
+  "countermelody": {
+    "densityRatio": 0.4,
+    "styles": {
+      "values": [
+        "sustain_pad"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 2,
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "impliedByRiff": true
+  },
+  "bassline": {
+    "followRootsProb": 0.7,
+    "glideProb": 0.5
+  },
+  "arrangement": {
+    "sectionBars": {
+      "intro": 4,
+      "verse": 16,
+      "hook": 8,
+      "outro": 4
+    },
+    "transitions": {
+      "fillBeforeSection": true,
+      "dropOutBeats": {
+        "prob": 0.5,
+        "beats": 2
+      },
+      "switchUpProb": 0.1
+    }
+  }
+}

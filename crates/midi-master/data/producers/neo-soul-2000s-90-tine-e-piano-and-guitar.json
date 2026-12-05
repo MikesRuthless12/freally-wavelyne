@@ -1,0 +1,272 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "neo-soul-2000s-90-tine-e-piano-and-guitar",
+  "type": "producer",
+  "name": "Neo-Soul 2000s · 90 BPM · tine e-piano and guitar",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "neo-soul"
+  ],
+  "era": "2000-2010",
+  "genres": [
+    "producer",
+    "soul",
+    "neo-soul"
+  ],
+  "relatedGenres": [
+    "neo-soul",
+    "rnb-2000s",
+    "boom-bap"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 71,
+      "max": 110,
+      "mode": 90
+    },
+    "keys": {
+      "values": [
+        "F#m",
+        "Dbm",
+        "Bbm",
+        "C"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian",
+        "major"
+      ],
+      "weights": [
+        4,
+        3,
+        3
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.6
+    },
+    "humanize": {
+      "quantizeStrength": 0.72,
+      "velocityVar": 0.2,
+      "timingJitterMs": {
+        "kick": 3,
+        "snare": 6,
+        "conga": 11,
+        "shaker": 9,
+        "closedHat": 8
+      }
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "syncopation": 0.46,
+      "tresilloBias": 0.12
+    },
+    "snare": {
+      "offGridMs": [
+        2,
+        8
+      ],
+      "ghost": {
+        "prob": 0.36,
+        "pos": [
+          "1a",
+          "2a",
+          "3a",
+          "4e"
+        ],
+        "vel": [
+          0.16,
+          0.38
+        ]
+      }
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.54,
+      "velocities": {
+        "main": [
+          0.42,
+          0.7
+        ],
+        "ghost": [
+          0.14,
+          0.32
+        ]
+      },
+      "openHat": {
+        "prob": 0.12,
+        "pos": [
+          "2&",
+          "4&"
+        ],
+        "perBar": [
+          0,
+          1
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "conga",
+        "shaker",
+        "ride",
+        "tambourine",
+        "rim"
+      ],
+      "densityPerBar": [
+        4,
+        7
+      ],
+      "gainOffsetDb": -5
+    }
+  },
+  "chords": {
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.1,
+      "seventh": 0.52,
+      "ninth": 0.38
+    },
+    "voicing": {
+      "style": "open",
+      "register": [
+        47,
+        80
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    },
+    "susOrDimProb": 0.2
+  },
+  "melody": {
+    "register": [
+      56,
+      80
+    ],
+    "densityPerBar": [
+      4,
+      8
+    ],
+    "structure": "question_answer",
+    "intervals": {
+      "step": 0.72,
+      "third": 0.22,
+      "leap": 0.06
+    },
+    "contour": {
+      "riff": 0.28,
+      "descend": 0.36,
+      "arch": 0.36
+    },
+    "chordToneBias": 0.58,
+    "octaveJumpProb": 0.1,
+    "phraseBars": {
+      "values": [
+        4,
+        8
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "timbreHint": "rhodes_and_guitar"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.5,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "arp"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.44,
+    "rhythm": "independent_riff",
+    "register": [
+      28,
+      46
+    ],
+    "glideProb": 0.05,
+    "passingTones": [
+      "P5",
+      "m7",
+      "M2",
+      "m3"
+    ],
+    "anticipationProb": 0.44
+  },
+  "arrangement": {
+    "sectionBars": {
+      "intro": 4,
+      "verse": 8,
+      "chorus": 8,
+      "bridge": 8,
+      "outro": [
+        4,
+        12
+      ]
+    },
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "chorus",
+          "verse",
+          "chorus",
+          "bridge",
+          "chorus",
+          "outro"
+        ],
+        "weight": 4
+      },
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "chorus",
+          "bridge",
+          "outro"
+        ],
+        "weight": 2
+      }
+    ],
+    "transitions": {
+      "fillBeforeSection": true,
+      "switchUpProb": 0.22
+    }
+  }
+}

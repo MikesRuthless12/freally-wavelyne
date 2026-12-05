@@ -1,0 +1,214 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "reggaeton-1990s-94-synth-brass",
+  "type": "artist",
+  "name": "Reggaeton 1990s · 94 BPM · synth brass",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "reggaeton"
+  ],
+  "era": "1996-present",
+  "genres": [
+    "reggaeton",
+    "latin",
+    "urbano",
+    "dembow"
+  ],
+  "relatedGenres": [
+    "reggaeton",
+    "dancehall",
+    "dance-pop"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 88,
+      "max": 100,
+      "mode": 94
+    }
+  },
+  "drums": {
+    "snare": {
+      "ghost": {
+        "prob": 0.96,
+        "pos": [
+          "1a",
+          "2&",
+          "3a",
+          "4&"
+        ],
+        "vel": [
+          0.58,
+          0.78
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "rim",
+        "timbale",
+        "conga",
+        "clave"
+      ],
+      "densityPerBar": [
+        2,
+        5
+      ],
+      "gainOffsetDb": -3
+    }
+  },
+  "melody": {
+    "register": [
+      55,
+      76
+    ],
+    "densityPerBar": [
+      4,
+      8
+    ],
+    "intervals": {
+      "step": 0.68,
+      "third": 0.24,
+      "leap": 0.08
+    },
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "timbreHint": "synth_brass"
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "i",
+          "iv",
+          "VI",
+          "V"
+        ],
+        "weight": 4
+      }
+    ]
+  },
+  "modes": [
+    {
+      "name": "dembow",
+      "weight": 5
+    },
+    {
+      "name": "tropical-ballad",
+      "weight": 2,
+      "session": {
+        "bpm": {
+          "min": 120,
+          "max": 135,
+          "mode": 128
+        },
+        "humanize": {
+          "quantizeStrength": 0.76,
+          "velocityVar": 0.22
+        }
+      },
+      "drums": {
+        "kick": {
+          "densityPerBar": [
+            2,
+            3
+          ],
+          "anchors": [
+            "1",
+            "3"
+          ],
+          "tresilloBias": 0
+        },
+        "snare": {
+          "ghost": {
+            "prob": 0.2,
+            "pos": [
+              "4&"
+            ],
+            "vel": [
+              0.28,
+              0.42
+            ]
+          }
+        },
+        "hihat": {
+          "base": "8th",
+          "fillDensity": 0.2
+        },
+        "percs": {
+          "lanes": [
+            "shaker",
+            "bongo",
+            "conga"
+          ],
+          "densityPerBar": [
+            4,
+            8
+          ],
+          "gainOffsetDb": -4
+        }
+      },
+      "chords": {
+        "progressionFamilies": [
+          {
+            "roman": [
+              "i",
+              "iv",
+              "V"
+            ],
+            "weight": 4
+          },
+          {
+            "roman": [
+              "i",
+              "VI",
+              "ii",
+              "V"
+            ],
+            "weight": 3
+          }
+        ],
+        "extensions": {
+          "triad": 0.34,
+          "seventh": 0.54,
+          "ninth": 0.12
+        },
+        "voicing": {
+          "style": "open",
+          "register": [
+            50,
+            80
+          ]
+        }
+      },
+      "bassline": {
+        "rhythm": "independent_riff",
+        "followRootsProb": 0.72,
+        "anticipationProb": 0.45,
+        "passingTones": [
+          "P5",
+          "M3",
+          "m7"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,276 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "uk-garage-1990s-135-electric-piano",
+  "type": "producer",
+  "name": "UK Garage 1990s · 135 BPM · electric piano",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "uk-garage"
+  ],
+  "era": "1997-2003",
+  "genres": [
+    "garage",
+    "rnb"
+  ],
+  "relatedGenres": [
+    "uk-garage",
+    "neo-soul",
+    "rnb-2000s",
+    "house"
+  ],
+  "confidence": "medium",
+  "session": {
+    "keys": {
+      "values": [
+        "Fm",
+        "Cm",
+        "Gm",
+        "Bbm",
+        "Dm"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "dorian",
+        "natural_minor",
+        "major",
+        "melodic_minor"
+      ],
+      "weights": [
+        4,
+        3,
+        2,
+        2
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.78,
+      "velocityVar": 0.26,
+      "timingJitterMs": {
+        "kick": 1,
+        "snare": 3,
+        "clap": 3,
+        "closedHat": 7,
+        "openHat": 7,
+        "perc": 11
+      }
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        3
+      ],
+      "anchors": [
+        "1"
+      ],
+      "secondaryAnchor": "3&",
+      "syncopation": 0.85,
+      "offbeat8thShare": 0.7
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": true,
+      "layerClapOffsetMs": [
+        2,
+        7
+      ],
+      "ghost": {
+        "prob": 0.5,
+        "pos": [
+          "1a",
+          "2e",
+          "3a",
+          "4a"
+        ],
+        "vel": [
+          0.2,
+          0.4
+        ]
+      },
+      "offGridMs": [
+        0,
+        5
+      ]
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.85,
+      "velocities": {
+        "main": [
+          0.5,
+          0.8
+        ],
+        "ghost": [
+          0.18,
+          0.44
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "conga",
+        "shaker",
+        "rim",
+        "bongo"
+      ],
+      "placement": "offbeat",
+      "densityPerBar": [
+        5,
+        7
+      ],
+      "gainOffsetDb": -4
+    }
+  },
+  "melody": {
+    "register": [
+      64,
+      86
+    ],
+    "densityPerBar": [
+      4,
+      8
+    ],
+    "structure": "call_response",
+    "intervals": {
+      "step": 0.7,
+      "third": 0.24,
+      "leap": 0.06
+    },
+    "contour": {
+      "riff": 0.22,
+      "descend": 0.3,
+      "arch": 0.48
+    },
+    "chordToneBias": 0.78,
+    "halfStepDissonance": 0.05,
+    "octaveJumpProb": 0.05,
+    "phraseBars": {
+      "values": [
+        4,
+        8
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    },
+    "timbreHint": "electric_piano"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.55,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "sustain_pad",
+        "arp"
+      ],
+      "weights": [
+        3,
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "ii",
+          "v",
+          "i"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "i",
+          "iv",
+          "VII",
+          "III"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "ii",
+          "v"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "I",
+          "vi",
+          "ii",
+          "V"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.04,
+      "seventh": 0.4,
+      "ninth": 0.56
+    },
+    "susSubstitutionProb": 0.24,
+    "voicing": {
+      "style": "open",
+      "register": [
+        50,
+        82
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.35,
+    "rhythm": "independent_riff",
+    "register": [
+      28,
+      45
+    ],
+    "glideProb": 0.35,
+    "passingTones": [
+      "m7",
+      "P5",
+      "M2",
+      "P4",
+      "M6"
+    ],
+    "anticipationProb": 0.32
+  },
+  "arrangement": {
+    "sectionBars": {
+      "intro": 16,
+      "verse": 16,
+      "hook": 16,
+      "bridge": 16,
+      "outro": 16
+    }
+  }
+}

@@ -1,0 +1,172 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "lo-fi-hip-hop-2010s-78-close-whisper-vocal",
+  "type": "artist",
+  "name": "Lo-Fi Hip Hop 2010s · 78 BPM · close whisper vocal",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "lofi-hiphop"
+  ],
+  "era": "2013-2017",
+  "genres": [
+    "lofi hip hop",
+    "bedroom pop",
+    "alternative rnb"
+  ],
+  "relatedGenres": [
+    "lofi-hiphop",
+    "emo-rap",
+    "trap-soul",
+    "cloud-rap"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 68,
+      "max": 90,
+      "mode": 78
+    },
+    "halfTime": false
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        1,
+        2
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.18
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "transient": "medium",
+      "offGridMs": [
+        3,
+        9
+      ]
+    },
+    "hihat": {
+      "base": {
+        "values": [
+          "8th",
+          "16th"
+        ],
+        "weights": [
+          5,
+          2
+        ]
+      },
+      "continuous": true,
+      "fillDensity": 0.2,
+      "velocities": {
+        "main": [
+          0.34,
+          0.56
+        ],
+        "ghost": [
+          0.08,
+          0.22
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "ride",
+        "rim",
+        "shaker",
+        "perc"
+      ],
+      "densityPerBar": [
+        0,
+        2
+      ],
+      "placement": "any",
+      "gainOffsetDb": -12
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.85,
+    "rhythm": "independent_riff",
+    "register": [
+      26,
+      45
+    ],
+    "glideProb": 0.02,
+    "passingTones": [
+      "M2",
+      "P5",
+      "m7"
+    ],
+    "anticipationProb": 0.15
+  },
+  "melody": {
+    "register": [
+      50,
+      69
+    ],
+    "densityPerBar": [
+      2,
+      4
+    ],
+    "intervals": {
+      "step": 0.78,
+      "third": 0.18,
+      "leap": 0.04
+    },
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    },
+    "articulation": "legato",
+    "octaveJumpProb": 0.01,
+    "timbreHint": "close_whisper_vocal"
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "iv",
+          "VI"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "iv"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord",
+        "1_per_bar"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  }
+}

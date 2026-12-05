@@ -1,0 +1,295 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "trap-2010s-136-banjo-riff",
+  "type": "artist",
+  "name": "Trap 2010s · 136 BPM · banjo riff",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "trap"
+  ],
+  "era": "2018-present",
+  "genres": [
+    "rap",
+    "trap",
+    "country-rap",
+    "pop-rap"
+  ],
+  "relatedGenres": [
+    "trap",
+    "pop-2020s",
+    "country-pop"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 136,
+      "max": 154,
+      "mode": 136
+    },
+    "keys": {
+      "values": [
+        "G#m",
+        "Fm",
+        "D#m",
+        "A"
+      ],
+      "weights": [
+        3,
+        2,
+        2,
+        1
+      ]
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "harmonic_minor",
+        "phrygian",
+        "minor_pentatonic",
+        "major"
+      ],
+      "weights": [
+        4,
+        3,
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        1,
+        3
+      ]
+    },
+    "hihat": {
+      "rolls": {
+        "vocab": {
+          "values": [
+            "32",
+            "32T"
+          ],
+          "weights": [
+            1,
+            1
+          ]
+        },
+        "freqPerBar": 0.3
+      }
+    },
+    "bass808": {
+      "slideProb": 0.25
+    }
+  },
+  "chords": {
+    "maxChords": 5,
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "susSubstitutionProb": 0.25,
+    "timbreHint": "banjo",
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 1
+      },
+      {
+        "roman": [
+          "i",
+          "III",
+          "VI"
+        ],
+        "weight": 1
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "V"
+        ],
+        "weight": 1
+      }
+    ]
+  },
+  "melody": {
+    "register": [
+      54,
+      72
+    ],
+    "densityPerBar": [
+      4,
+      12
+    ],
+    "intervals": {
+      "step": 0.7,
+      "third": 0.22,
+      "leap": 0.08
+    },
+    "contour": {
+      "riff": 0.5,
+      "descend": 0.4,
+      "arch": 0.1
+    },
+    "chordToneBias": 0.6,
+    "octaveJumpProb": 0.1,
+    "timbreHint": "banjo_riff"
+  },
+  "countermelody": {
+    "timbreHint": "marching_brass"
+  },
+  "bassline": {
+    "timbreHint": "808_bass"
+  },
+  "arrangement": {
+    "sectionBars": {
+      "intro": 8,
+      "verse": 8,
+      "prechorus": 8,
+      "hook": 8,
+      "outro": 8
+    },
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "hook",
+          "verse",
+          "prechorus",
+          "verse",
+          "prechorus",
+          "hook",
+          "outro"
+        ],
+        "weight": 3
+      },
+      {
+        "sections": [
+          "intro",
+          "hook",
+          "verse",
+          "prechorus",
+          "verse",
+          "prechorus",
+          "hook",
+          "verse",
+          "hook",
+          "outro"
+        ],
+        "weight": 2
+      }
+    ]
+  },
+  "modes": [
+    {
+      "name": "country trap",
+      "weight": 4
+    },
+    {
+      "name": "pop",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 87,
+          "max": 90,
+          "mode": 88
+        },
+        "halfTime": false,
+        "keys": {
+          "values": [
+            "G#m",
+            "C#m",
+            "A"
+          ],
+          "weights": [
+            1,
+            1,
+            1
+          ]
+        },
+        "scales": {
+          "values": [
+            "harmonic_minor",
+            "natural_minor",
+            "major"
+          ],
+          "weights": [
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      "drums": {
+        "kick": {
+          "tresilloBias": 0.5
+        },
+        "snare": {
+          "placement": "backbeat_24",
+          "stack": [
+            "clap"
+          ]
+        },
+        "hihat": {
+          "base": "8th"
+        }
+      },
+      "chords": {
+        "progressionFamilies": [
+          {
+            "roman": [
+              "IV",
+              "I",
+              "V",
+              "vi"
+            ],
+            "weight": 1
+          },
+          {
+            "roman": [
+              "i",
+              "VI",
+              "III",
+              "VII"
+            ],
+            "weight": 1
+          },
+          {
+            "roman": [
+              "i",
+              "III",
+              "VI"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "melody": {
+        "register": [
+          52,
+          72
+        ],
+        "densityPerBar": [
+          3,
+          6
+        ],
+        "chordToneBias": 0.63,
+        "timbreHint": "acoustic_guitar"
+      }
+    }
+  ]
+}

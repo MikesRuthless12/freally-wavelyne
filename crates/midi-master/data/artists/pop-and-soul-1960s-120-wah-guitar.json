@@ -1,0 +1,133 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "pop-and-soul-1960s-120-wah-guitar",
+  "type": "artist",
+  "name": "Pop and Soul 1960s · 120 BPM · wah guitar",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "pop-60s-70s"
+  ],
+  "era": "1968–1972",
+  "genres": [
+    "psychedelic soul",
+    "funk",
+    "soul"
+  ],
+  "relatedGenres": [
+    "pop-60s-70s",
+    "funk"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 92,
+      "max": 121,
+      "mode": 120
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "major"
+      ],
+      "weights": [
+        5,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "hihat": {
+      "base": "8th",
+      "continuous": true,
+      "fillDensity": 0.02
+    },
+    "snare": {
+      "stack": [
+        "snare",
+        "clap"
+      ]
+    },
+    "percs": {
+      "lanes": [
+        "conga",
+        "tambourine"
+      ],
+      "placement": "any",
+      "densityPerBar": [
+        4,
+        8
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "i",
+          "iv",
+          "bVI"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 3
+  },
+  "melody": {
+    "timbreHint": "wah_guitar"
+  },
+  "bassline": {
+    "followRootsProb": 0.3,
+    "rhythm": "independent_riff",
+    "passingTones": [
+      "m2",
+      "M2",
+      "P5"
+    ]
+  },
+  "arrangement": {
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "hook",
+          "verse",
+          "hook",
+          "hook",
+          "outro"
+        ],
+        "weight": 5
+      }
+    ],
+    "sectionBars": {
+      "intro": 32,
+      "verse": 16,
+      "hook": 16,
+      "outro": 32
+    },
+    "sectionRules": {
+      "intro": {
+        "parts": [
+          "drums",
+          "bassline"
+        ],
+        "density": 0.3
+      }
+    },
+    "transitions": {
+      "fillBeforeSection": false,
+      "dropOutBeats": {
+        "prob": 0.02,
+        "beats": 1
+      },
+      "switchUpProb": 0.02
+    }
+  }
+}

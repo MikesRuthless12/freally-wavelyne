@@ -1,0 +1,188 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jungle-1990s-164-tine-e-piano-16th-note-hats-ii",
+  "type": "producer",
+  "name": "Jungle 1990s · 164 BPM · tine e-piano, 16th-note hats II",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "jungle"
+  ],
+  "era": "1991-2002",
+  "genres": [
+    "jungle",
+    "dnb",
+    "breakbeat",
+    "jazz"
+  ],
+  "relatedGenres": [
+    "jungle",
+    "liquid-dnb",
+    "techno"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 158,
+      "max": 172,
+      "mode": 164
+    },
+    "scales": {
+      "values": [
+        "dorian",
+        "lydian",
+        "major",
+        "natural_minor"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        4
+      ],
+      "syncopation": 0.5
+    },
+    "snare": {
+      "ghost": {
+        "prob": 0.34,
+        "vel": [
+          0.14,
+          0.32
+        ]
+      }
+    },
+    "hihat": {
+      "fillDensity": 0.36
+    },
+    "percs": {
+      "lanes": [
+        "ride",
+        "shaker",
+        "perc"
+      ],
+      "densityPerBar": [
+        1,
+        4
+      ],
+      "gainOffsetDb": -10
+    },
+    "fills": {
+      "smallEveryBars": 8,
+      "bigEveryBars": 16
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.8,
+    "register": [
+      26,
+      42
+    ],
+    "glideProb": 0.45,
+    "anticipationProb": 0.3,
+    "passingTones": [
+      "P5",
+      "M2",
+      "m7",
+      "M6"
+    ],
+    "cellShapes": [
+      [
+        "1",
+        "5"
+      ],
+      [
+        "1",
+        "7",
+        "5"
+      ],
+      [
+        "1",
+        "3",
+        "5"
+      ]
+    ]
+  },
+  "melody": {
+    "register": [
+      64,
+      88
+    ],
+    "densityPerBar": [
+      1,
+      4
+    ],
+    "structure": "long_arc",
+    "articulation": "legato",
+    "chordToneBias": 0.8,
+    "phraseBars": {
+      "values": [
+        8
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "timbreHint": "rhodes"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "fillGapsOnly": true
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "IV"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "II"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 2,
+    "extensions": {
+      "triad": 0.06,
+      "seventh": 0.48,
+      "ninth": 0.46
+    },
+    "voicing": {
+      "style": "open",
+      "register": [
+        50,
+        86
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord",
+        "vamp"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    }
+  }
+}

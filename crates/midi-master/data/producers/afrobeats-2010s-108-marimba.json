@@ -1,0 +1,148 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "afrobeats-2010s-108-marimba",
+  "type": "producer",
+  "name": "Afrobeats 2010s · 108 BPM · marimba",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "afrobeats"
+  ],
+  "era": "2016-present",
+  "genres": [
+    "afrobeats"
+  ],
+  "relatedGenres": [
+    "afrobeats",
+    "afroswing",
+    "amapiano"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 100,
+      "max": 118,
+      "mode": 108
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "major",
+        "natural_minor"
+      ],
+      "weights": [
+        4,
+        4
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.7,
+      "lockTo808": 0.3,
+      "tresilloBias": 0.6
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "layered": true,
+      "offGridMs": 0
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.6
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "slideProb": 0.0,
+      "register": [
+        24,
+        43
+      ],
+      "distortion": "none"
+    },
+    "percs": {
+      "lanes": [
+        "rim",
+        "shaker",
+        "tambourine",
+        "conga"
+      ],
+      "densityPerBar": [
+        5,
+        8
+      ],
+      "placement": "offbeat",
+      "gainOffsetDb": -3
+    },
+    "fills": {
+      "smallEveryBars": 4,
+      "bigEveryBars": 8
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      4,
+      7
+    ],
+    "register": [
+      68,
+      92
+    ],
+    "chordToneBias": 0.8,
+    "phraseBars": {
+      "values": [
+        2
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "timbreHint": "marimba"
+  },
+  "countermelody": {
+    "densityRatio": 0.35
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 4
+      }
+    ],
+    "maxChords": 4,
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.85
+  }
+}

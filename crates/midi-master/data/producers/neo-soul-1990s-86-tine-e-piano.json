@@ -1,0 +1,214 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "neo-soul-1990s-86-tine-e-piano",
+  "type": "producer",
+  "name": "Neo-Soul 1990s · 86 BPM · tine e-piano",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "neo-soul"
+  ],
+  "era": "1995-present",
+  "genres": [
+    "producer",
+    "soul",
+    "neo-soul"
+  ],
+  "relatedGenres": [
+    "neo-soul",
+    "funk",
+    "boom-bap"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 64,
+      "max": 113,
+      "mode": 86
+    },
+    "scales": {
+      "values": [
+        "dorian",
+        "natural_minor",
+        "major",
+        "blues"
+      ],
+      "weights": [
+        4,
+        3,
+        2,
+        2
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.4,
+      "velocityVar": 0.34,
+      "timingJitterMs": {
+        "kick": 8,
+        "snare": 15,
+        "closedHat": 10,
+        "conga": 12,
+        "tambourine": 11
+      }
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "syncopation": 0.42,
+      "tresilloBias": 0.08
+    },
+    "snare": {
+      "layered": false,
+      "offGridMs": [
+        6,
+        16
+      ],
+      "ghost": {
+        "prob": 0.44,
+        "pos": [
+          "1a",
+          "2e",
+          "3a",
+          "4e"
+        ],
+        "vel": [
+          0.16,
+          0.4
+        ]
+      }
+    },
+    "hihat": {
+      "base": "16th",
+      "fillDensity": 0.38,
+      "velocities": {
+        "main": [
+          0.36,
+          0.62
+        ],
+        "ghost": [
+          0.12,
+          0.3
+        ]
+      },
+      "openHat": {
+        "prob": 0.1,
+        "pos": [
+          "3&"
+        ],
+        "perBar": [
+          0,
+          1
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "rim",
+        "conga",
+        "tambourine"
+      ],
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "gainOffsetDb": -5
+    },
+    "fills": {
+      "smallEveryBars": 8,
+      "bigEveryBars": 16
+    }
+  },
+  "chords": {
+    "extensions": {
+      "triad": 0.1,
+      "seventh": 0.5,
+      "ninth": 0.4
+    },
+    "voicing": {
+      "style": "open",
+      "register": [
+        46,
+        80
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord",
+        "vamp"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "chordDurationBeats": [
+      8,
+      16
+    ]
+  },
+  "bassline": {
+    "followRootsProb": 0.6,
+    "rhythm": "mirror_kick",
+    "register": [
+      28,
+      45
+    ],
+    "glideProb": 0.03,
+    "passingTones": [
+      "P5",
+      "m7",
+      "M2"
+    ],
+    "anticipationProb": 0.35
+  },
+  "arrangement": {
+    "sectionBars": {
+      "intro": [
+        8,
+        16
+      ],
+      "verse": [
+        16,
+        24
+      ],
+      "chorus": [
+        8,
+        16
+      ],
+      "outro": [
+        8,
+        32
+      ]
+    },
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "chorus",
+          "verse",
+          "outro"
+        ],
+        "weight": 5
+      },
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "chorus",
+          "outro"
+        ],
+        "weight": 2
+      }
+    ],
+    "transitions": {
+      "fillBeforeSection": false,
+      "switchUpProb": 0.08
+    }
+  }
+}

@@ -1,0 +1,139 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "philly-club-2020s-165-vocal-chant",
+  "type": "producer",
+  "name": "Philly Club 2020s · 165 BPM · vocal chant",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "philly-club"
+  ],
+  "era": "2021-present",
+  "genres": [
+    "club",
+    "rap",
+    "philly club"
+  ],
+  "relatedGenres": [
+    "philly-club",
+    "jersey-club",
+    "baltimore-club"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 155,
+      "max": 168,
+      "mode": 165
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "minor_pentatonic",
+        "dorian"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        5,
+        6
+      ],
+      "syncopation": 0.85,
+      "lockTo808": 1
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": true
+    },
+    "hihat": {
+      "base": "4th",
+      "continuous": false,
+      "fillDensity": 0.1,
+      "openHat": {
+        "prob": 0.08
+      }
+    },
+    "percs": {
+      "lanes": [
+        "perc",
+        "perc2",
+        "snap"
+      ]
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "slideProb": 0.12,
+      "slideIntervals": {
+        "values": [
+          "P5"
+        ],
+        "weights": [
+          1
+        ]
+      }
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 6
+      }
+    ],
+    "maxChords": 1,
+    "impliedByRiff": true
+  },
+  "melody": {
+    "structure": "call_response",
+    "densityPerBar": [
+      2,
+      5
+    ],
+    "phraseBars": {
+      "values": [
+        1
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "emptyBarBias": 0.2,
+    "timbreHint": "vocal_chant",
+    "loopVerbatim": true
+  },
+  "arrangement": {
+    "structures": [
+      {
+        "sections": [
+          "hook",
+          "verse",
+          "hook",
+          "verse",
+          "hook",
+          "outro"
+        ],
+        "weight": 5
+      }
+    ],
+    "sectionBars": {
+      "verse": 16,
+      "hook": 8
+    },
+    "transitions": {
+      "dropOutBeats": {
+        "prob": 0.8
+      }
+    }
+  }
+}

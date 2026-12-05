@@ -1,0 +1,168 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "house-1990s-126-chopped-soul-16th-note-hats",
+  "type": "artist",
+  "name": "House 1990s · 126 BPM · chopped soul, 16th-note hats",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "house"
+  ],
+  "era": "1996-2010",
+  "genres": [
+    "house",
+    "dance",
+    "electronic"
+  ],
+  "relatedGenres": [
+    "house",
+    "funk",
+    "dance-pop"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 120,
+      "max": 133,
+      "mode": 126
+    },
+    "scales": {
+      "values": [
+        "dorian",
+        "mixolydian",
+        "natural_minor",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        2
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.55
+    }
+  },
+  "drums": {
+    "hihat": {
+      "base": {
+        "values": [
+          "16th",
+          "8th"
+        ],
+        "weights": [
+          4,
+          2
+        ]
+      },
+      "fillDensity": 0.55,
+      "rolls": {
+        "positions": [
+          "phrase_end",
+          "bar_4"
+        ],
+        "freqPerBar": 0.4,
+        "velocityRamp": true
+      },
+      "openHat": {
+        "prob": 0.9,
+        "perBar": [
+          2,
+          4
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "perc",
+        "tambourine",
+        "rim"
+      ],
+      "densityPerBar": [
+        4,
+        8
+      ],
+      "gainOffsetDb": -4
+    },
+    "fills": {
+      "smallEveryBars": 4,
+      "bigEveryBars": 8,
+      "snareRollLadder": true
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.8,
+    "register": [
+      31,
+      50
+    ],
+    "glideProb": 0.08,
+    "passingTones": [
+      "P8",
+      "P5",
+      "m3",
+      "m7"
+    ],
+    "anticipationProb": 0.16
+  },
+  "melody": {
+    "densityPerBar": [
+      3,
+      8
+    ],
+    "contour": {
+      "riff": 0.65,
+      "descend": 0.2,
+      "arch": 0.15
+    },
+    "chordToneBias": 0.7,
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    },
+    "timbreHint": "chopped_soul"
+  },
+  "countermelody": {
+    "densityRatio": [
+      0.25,
+      0.5
+    ],
+    "styles": {
+      "values": [
+        "answer_lick",
+        "octave_echo"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "maxChords": 2,
+    "extensions": {
+      "triad": 0.16,
+      "seventh": 0.56,
+      "ninth": 0.28
+    },
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  }
+}

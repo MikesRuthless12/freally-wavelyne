@@ -1,0 +1,129 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "uk-underground-2000s-140-portamento-lead",
+  "type": "artist",
+  "name": "UK Underground 2000s · 140 BPM · portamento lead",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "uk-underground"
+  ],
+  "era": "2007-present",
+  "genres": [
+    "dubstep"
+  ],
+  "relatedGenres": [
+    "uk-underground",
+    "g-funk",
+    "future-bass"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 138,
+      "max": 142,
+      "mode": 140
+    },
+    "halfTime": true,
+    "scales": {
+      "values": [
+        "major",
+        "mixolydian",
+        "natural_minor"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.6,
+      "lockTo808": 0.4
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "layered": false,
+      "offGridMs": 0
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.3
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "slideProb": 0.3,
+      "register": [
+        17,
+        36
+      ],
+      "distortion": "medium"
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      3,
+      6
+    ],
+    "register": [
+      64,
+      92
+    ],
+    "chordToneBias": 0.65,
+    "colorTones": [
+      2,
+      6,
+      7
+    ],
+    "timbreHint": "portamento_lead"
+  },
+  "countermelody": {
+    "densityRatio": 0.4
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "bVII",
+          "IV"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.3,
+      "seventh": 0.5,
+      "ninth": 0.2
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  }
+}

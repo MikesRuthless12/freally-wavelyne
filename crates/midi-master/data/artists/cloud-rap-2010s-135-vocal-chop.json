@@ -1,0 +1,239 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "cloud-rap-2010s-135-vocal-chop",
+  "type": "artist",
+  "name": "Cloud Rap 2010s · 135 BPM · vocal chop",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "cloud-rap"
+  ],
+  "era": "2015-2022",
+  "genres": [
+    "rap",
+    "cloud rap",
+    "hyperpop"
+  ],
+  "relatedGenres": [
+    "cloud-rap",
+    "digicore",
+    "trap"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 120,
+      "max": 150,
+      "mode": 135
+    },
+    "halfTime": true,
+    "keys": {
+      "values": [
+        "E",
+        "Fm",
+        "B",
+        "G"
+      ],
+      "weights": [
+        4,
+        3,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "major",
+        "natural_minor"
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        1,
+        2
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.12,
+      "tresilloBias": 0.1,
+      "lockTo808": 1
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "layered": false,
+      "ghost": {
+        "prob": 0,
+        "pos": [
+          "4&"
+        ],
+        "vel": [
+          0.2,
+          0.32
+        ]
+      },
+      "offGridMs": 10
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": false,
+      "fillDensity": 0.04,
+      "velocities": {
+        "main": [
+          0.48,
+          0.58
+        ],
+        "ghost": [
+          0.24,
+          0.36
+        ]
+      },
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16"
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "positions": [
+          "phrase_end"
+        ],
+        "freqPerBar": 0,
+        "velocityRamp": false,
+        "burstOnly": true
+      },
+      "openHat": {
+        "prob": 0.14,
+        "pos": [
+          "4&"
+        ],
+        "perBar": [
+          1,
+          1
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "reverse"
+      ],
+      "densityPerBar": [
+        0,
+        1
+      ],
+      "placement": "downbeat",
+      "gainOffsetDb": -8
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "monoCutSelf": true,
+      "slideProb": 0.2,
+      "slidesPer4Bars": [
+        0,
+        1
+      ],
+      "slidePositions": [
+        "phrase_end"
+      ],
+      "distortion": "none"
+    },
+    "fills": {
+      "smallEveryBars": 16,
+      "bigEveryBars": 32
+    }
+  },
+  "melody": {
+    "register": [
+      69,
+      86
+    ],
+    "densityPerBar": [
+      2,
+      5
+    ],
+    "intervals": {
+      "step": 0.86,
+      "third": 0.12,
+      "leap": 0.02
+    },
+    "octaveJumpProb": 0.02,
+    "phraseBars": {
+      "values": [
+        4
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "timbreHint": "vocal_chop"
+  },
+  "countermelody": {
+    "registerOffset": -12,
+    "densityRatio": 0.4,
+    "styles": {
+      "values": [
+        "sustain_pad",
+        "bell_echo"
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "VI"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 2,
+    "voicing": {
+      "style": "open",
+      "register": [
+        55,
+        84
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "susOrDimProb": 0.5
+  },
+  "kit": {
+    "preview": "trap-default"
+  }
+}

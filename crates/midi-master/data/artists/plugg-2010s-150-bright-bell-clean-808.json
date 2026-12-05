@@ -1,0 +1,92 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "plugg-2010s-150-bright-bell-clean-808",
+  "type": "artist",
+  "name": "Plugg 2010s · 150 BPM · bright bell, clean 808",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "plugg"
+  ],
+  "era": "2015-2017",
+  "genres": [
+    "rap",
+    "plugg",
+    "trap"
+  ],
+  "relatedGenres": [
+    "plugg",
+    "trap",
+    "dark-trap"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 130,
+      "max": 180,
+      "mode": 150
+    },
+    "keys": {
+      "values": [
+        "Fm",
+        "Bbm",
+        "Bm"
+      ],
+      "weights": [
+        3,
+        3,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    }
+  },
+  "melody": {
+    "register": [
+      76,
+      88
+    ],
+    "densityPerBar": [
+      5,
+      9
+    ],
+    "structure": "riff_loop",
+    "intervals": {
+      "step": 0.7,
+      "third": 0.24,
+      "leap": 0.06
+    },
+    "contour": {
+      "riff": 0.66,
+      "descend": 0.22,
+      "arch": 0.12
+    },
+    "chordToneBias": 0.72,
+    "octaveJumpProb": 0.04,
+    "phraseBars": {
+      "values": [
+        1,
+        2
+      ],
+      "weights": [
+        2,
+        3
+      ]
+    },
+    "timbreHint": "bright_bell"
+  },
+  "chords": {
+    "maxChords": 3
+  },
+  "kit": {
+    "preview": "plugg-default"
+  }
+}

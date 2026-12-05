@@ -1,0 +1,126 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "baile-funk-2010s-140-piercing-lead",
+  "type": "producer",
+  "name": "Baile Funk 2010s · 140 BPM · piercing lead",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "baile-funk"
+  ],
+  "era": "2018-present",
+  "genres": [
+    "funk bruxaria",
+    "funk mandelao",
+    "baile funk"
+  ],
+  "relatedGenres": [
+    "baile-funk",
+    "phonk",
+    "memphis-rap",
+    "dark-trap"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 130,
+      "max": 150,
+      "mode": 140
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "phrygian",
+        "natural_minor",
+        "chromatic"
+      ],
+      "weights": [
+        4,
+        3,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        6
+      ],
+      "syncopation": 0.92
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.55,
+      "velocities": {
+        "main": [
+          0.7,
+          0.96
+        ],
+        "ghost": [
+          0.35,
+          0.55
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "conga",
+        "timbale",
+        "woodblock",
+        "shaker",
+        "perc",
+        "rim"
+      ],
+      "densityPerBar": [
+        8,
+        12
+      ],
+      "placement": "any",
+      "gainOffsetDb": 0
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.98,
+    "rhythm": "mirror_kick",
+    "register": [
+      22,
+      40
+    ],
+    "glideProb": 0.01,
+    "passingTones": [
+      "P8"
+    ],
+    "anticipationProb": 0.04
+  },
+  "melody": {
+    "register": [
+      64,
+      96
+    ],
+    "chordToneBias": 0.25,
+    "halfStepDissonance": 0.3,
+    "timbreHint": "piercing_lead"
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 8
+      }
+    ],
+    "maxChords": 1,
+    "harmonicRhythm": {
+      "values": [
+        "vamp"
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "impliedByRiff": true
+  }
+}

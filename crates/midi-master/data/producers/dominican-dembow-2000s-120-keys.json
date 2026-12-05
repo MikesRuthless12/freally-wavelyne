@@ -1,0 +1,67 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "dominican-dembow-2000s-120-keys",
+  "type": "producer",
+  "name": "Dominican Dembow 2000s · 120 BPM · keys",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "dominican-dembow"
+  ],
+  "era": "2008–present",
+  "genres": [
+    "dembow",
+    "trap bow",
+    "latin",
+    "urbano"
+  ],
+  "relatedGenres": [
+    "dominican-dembow",
+    "trap",
+    "reggaeton",
+    "dancehall"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 113,
+      "max": 125,
+      "mode": 120
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      4,
+      8
+    ],
+    "emptyBarBias": 0.08,
+    "timbreHint": "keys"
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 8
+      }
+    ],
+    "maxChords": 1
+  },
+  "arrangement": {
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "hook",
+          "verse",
+          "hook",
+          "verse",
+          "hook",
+          "outro"
+        ],
+        "weight": 5
+      }
+    ]
+  }
+}

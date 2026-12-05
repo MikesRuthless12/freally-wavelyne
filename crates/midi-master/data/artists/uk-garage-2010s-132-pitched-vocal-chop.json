@@ -1,0 +1,252 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "uk-garage-2010s-132-pitched-vocal-chop",
+  "type": "artist",
+  "name": "UK Garage 2010s · 132 BPM · pitched vocal chop",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "uk-garage"
+  ],
+  "era": "2018-present",
+  "genres": [
+    "garage",
+    "house",
+    "bassline"
+  ],
+  "relatedGenres": [
+    "uk-garage",
+    "bassline",
+    "house",
+    "uk-underground"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 126,
+      "max": 140,
+      "mode": 132
+    },
+    "keys": {
+      "values": [
+        "Bbm",
+        "F#m",
+        "Bm",
+        "Cm",
+        "F"
+      ],
+      "weights": [
+        4,
+        4,
+        3,
+        3,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        5,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "velocityTiers": {
+      "accent": [
+        110,
+        127
+      ],
+      "main": [
+        84,
+        104
+      ],
+      "ghost": [
+        30,
+        50
+      ]
+    },
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "anchors": [
+        "1"
+      ],
+      "secondaryAnchor": "3&",
+      "syncopation": 0.7,
+      "offbeat8thShare": 0.55,
+      "tresilloBias": 0.25
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": true,
+      "layerClapOffsetMs": [
+        2,
+        7
+      ],
+      "offSnare": {
+        "pos": [
+          "2a",
+          "3e",
+          "4e"
+        ],
+        "prob": 0.45
+      },
+      "ghost": {
+        "prob": 0.5,
+        "pos": [
+          "4a"
+        ],
+        "vel": [
+          0.24,
+          0.46
+        ]
+      }
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.88,
+      "velocities": {
+        "main": [
+          0.66,
+          0.92
+        ],
+        "ghost": [
+          0.24,
+          0.5
+        ]
+      },
+      "openHat": {
+        "prob": 0.65,
+        "pos": [
+          "2&",
+          "4&"
+        ],
+        "perBar": [
+          1,
+          2
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "tambourine",
+        "woodblock",
+        "rim"
+      ],
+      "placement": "offbeat",
+      "densityPerBar": [
+        5,
+        7
+      ],
+      "gainOffsetDb": -3
+    }
+  },
+  "melody": {
+    "register": [
+      64,
+      88
+    ],
+    "densityPerBar": [
+      3,
+      7
+    ],
+    "structure": "riff_loop",
+    "intervals": {
+      "step": 0.52,
+      "third": 0.32,
+      "leap": 0.16
+    },
+    "contour": {
+      "riff": 0.55,
+      "descend": 0.25,
+      "arch": 0.2
+    },
+    "chordToneBias": 0.82,
+    "octaveJumpProb": 0.14,
+    "phraseBars": {
+      "values": [
+        1,
+        2
+      ],
+      "weights": [
+        2,
+        3
+      ]
+    }
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.35,
+    "styles": {
+      "values": [
+        "bell_echo",
+        "answer_lick"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "maxChords": 2,
+    "extensions": {
+      "triad": 0.2,
+      "seventh": 0.44,
+      "ninth": 0.36
+    },
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.65,
+    "rhythm": "independent_riff",
+    "register": [
+      28,
+      48
+    ],
+    "glideProb": 0.4,
+    "passingTones": [
+      "P5",
+      "m7",
+      "P8",
+      "m3"
+    ],
+    "anticipationProb": 0.4
+  },
+  "arrangement": {
+    "sectionBars": {
+      "intro": 16,
+      "verse": 16,
+      "hook": 8,
+      "bridge": 8,
+      "outro": 16
+    },
+    "transitions": {
+      "fillBeforeSection": true,
+      "dropOutBeats": {
+        "prob": 0.85,
+        "beats": 4
+      },
+      "switchUpProb": 0.2
+    }
+  }
+}

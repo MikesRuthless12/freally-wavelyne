@@ -1,0 +1,124 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "edm-rage-2020s-135-stacked-vocal-pad",
+  "type": "artist",
+  "name": "EDM Rage 2020s · 135 BPM · stacked vocal pad",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "edm-rage"
+  ],
+  "era": "2023-present",
+  "genres": [
+    "rap",
+    "rnb",
+    "dance",
+    "club"
+  ],
+  "relatedGenres": [
+    "edm-rage",
+    "jersey-club",
+    "trap-soul",
+    "dance-pop"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 130,
+      "max": 160,
+      "mode": 135
+    },
+    "scales": {
+      "values": [
+        "major",
+        "natural_minor"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        6
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.45,
+      "tresilloBias": 0.85,
+      "offbeat8thShare": 0.2
+    }
+  },
+  "melody": {
+    "timbreHint": "stacked_vocal_pad"
+  },
+  "countermelody": {
+    "densityRatio": 0.5,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "octave_echo"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "echoOffset": "8th"
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "vi",
+          "IV",
+          "I",
+          "V"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "ii",
+          "V",
+          "I"
+        ],
+        "weight": 2
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.34,
+      "seventh": 0.44,
+      "ninth": 0.22
+    }
+  },
+  "bassline": {
+    "register": [
+      28,
+      40
+    ]
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "afrobeats-2010s-110-marimba-pluck-sparse-hats-ii",
+  "type": "producer",
+  "name": "Afrobeats 2010s · 110 BPM · marimba pluck, sparse hats II",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "afrobeats"
+  ],
+  "era": "2015-present",
+  "genres": [
+    "producer",
+    "afrobeats",
+    "afro-house",
+    "azonto"
+  ],
+  "relatedGenres": [
+    "afrobeats",
+    "afro-house",
+    "house",
+    "amapiano"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 100,
+      "max": 124,
+      "mode": 110
+    },
+    "scales": {
+      "values": [
+        "major",
+        "natural_minor",
+        "mixolydian",
+        "dorian"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "anchors": [
+        "1",
+        "2a"
+      ],
+      "syncopation": 0.5,
+      "tresilloBias": 0.24
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "fullTimeVariantProb": 0.4,
+      "transient": "medium"
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "conga",
+        "cowbell",
+        "bongo",
+        "woodblock"
+      ],
+      "densityPerBar": [
+        7,
+        12
+      ],
+      "gainOffsetDb": -2
+    }
+  },
+  "melody": {
+    "register": [
+      64,
+      86
+    ],
+    "densityPerBar": [
+      6,
+      10
+    ],
+    "timbreHint": "marimba_pluck"
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VII",
+          "VI"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "I",
+          "IV",
+          "V",
+          "IV"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord",
+        "1_per_bar",
+        "vamp"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.6,
+    "anticipationProb": 0.48
+  }
+}

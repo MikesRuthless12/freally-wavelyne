@@ -1,0 +1,100 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "boom-bap-2000s-90-soul-loop",
+  "type": "artist",
+  "name": "Boom Bap 2000s · 90 BPM · soul loop",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "boom-bap"
+  ],
+  "era": "2009-present",
+  "genres": [
+    "rap"
+  ],
+  "relatedGenres": [
+    "boom-bap",
+    "trap",
+    "ringtone-club-rap"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 84,
+      "max": 100,
+      "mode": 90
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "modes": [
+    {
+      "name": "boom-bap",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 84,
+          "max": 100,
+          "mode": 90
+        },
+        "halfTime": false
+      }
+    },
+    {
+      "name": "club",
+      "weight": 2,
+      "session": {
+        "bpm": {
+          "min": 130,
+          "max": 145,
+          "mode": 138
+        },
+        "halfTime": true
+      },
+      "drums": {
+        "bass808": {
+          "role": "bassline",
+          "sustain": "legato",
+          "slideProb": 0.25,
+          "register": [
+            19,
+            33
+          ],
+          "distortion": "medium"
+        }
+      }
+    }
+  ],
+  "melody": {
+    "densityPerBar": [
+      3,
+      6
+    ],
+    "register": [
+      64,
+      88
+    ],
+    "chordToneBias": 0.65,
+    "colorTones": [
+      2,
+      6,
+      7
+    ],
+    "timbreHint": "soul_loop"
+  },
+  "countermelody": {
+    "densityRatio": 0.35
+  },
+  "drums": {
+    "inheritsLaneKit": true
+  }
+}

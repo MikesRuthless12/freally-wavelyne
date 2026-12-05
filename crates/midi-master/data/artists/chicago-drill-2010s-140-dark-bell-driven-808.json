@@ -1,0 +1,49 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "chicago-drill-2010s-140-dark-bell-driven-808",
+  "type": "artist",
+  "name": "Chicago Drill 2010s · 140 BPM · dark bell, driven 808",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "chicago-drill"
+  ],
+  "era": "2011-2020",
+  "genres": [
+    "rap",
+    "drill"
+  ],
+  "relatedGenres": [
+    "chicago-drill",
+    "trap",
+    "dark-trap"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 130,
+      "max": 148,
+      "mode": 140
+    },
+    "halfTime": true,
+    "scales": {
+      "values": [
+        "natural_minor"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      3,
+      6
+    ],
+    "register": [
+      64,
+      88
+    ],
+    "timbreHint": "dark_bell"
+  }
+}

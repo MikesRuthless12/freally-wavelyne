@@ -1,0 +1,136 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "michigan-off-grid-2010s-138-low-piano-driven-808",
+  "type": "artist",
+  "name": "Michigan Off-Grid 2010s · 138 BPM · low piano, driven 808",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "michigan-offgrid"
+  ],
+  "era": "2012-present",
+  "genres": [
+    "rap"
+  ],
+  "relatedGenres": [
+    "michigan-offgrid",
+    "detroit-bounce",
+    "trap"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 130,
+      "max": 145,
+      "mode": 138
+    },
+    "halfTime": true,
+    "scales": {
+      "values": [
+        "natural_minor"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        6
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.55,
+      "lockTo808": 0.3,
+      "offbeat8thShare": 0.5
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "layered": false,
+      "offGridMs": 0,
+      "transient": 0.92
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.15
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "slideProb": 0,
+      "register": [
+        19,
+        36
+      ],
+      "distortion": "medium"
+    },
+    "percs": {
+      "lanes": [
+        "rim",
+        "woodblock",
+        "cowbell"
+      ],
+      "densityPerBar": [
+        1,
+        3
+      ],
+      "placement": "any",
+      "gainOffsetDb": -4
+    },
+    "fills": {
+      "smallEveryBars": 32,
+      "bigEveryBars": 32
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      2,
+      5
+    ],
+    "register": [
+      48,
+      76
+    ],
+    "chordToneBias": 0.9,
+    "timbreHint": "low_piano"
+  },
+  "countermelody": {
+    "densityRatio": 0.25,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "sustain_pad"
+      ],
+      "weights": [
+        6,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VI"
+        ],
+        "weight": 3
+      }
+    ],
+    "impliedByRiff": true
+  },
+  "bassline": {
+    "glideProb": 0,
+    "followRootsProb": 0.8
+  }
+}

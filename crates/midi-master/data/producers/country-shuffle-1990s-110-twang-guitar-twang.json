@@ -1,0 +1,24 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "country-shuffle-1990s-110-twang-guitar-twang",
+  "type": "producer",
+  "name": "Country Shuffle 1990s · 110 BPM · twang guitar twang",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "country-shuffle"
+  ],
+  "era": "1990-1999",
+  "genres": [
+    "country"
+  ],
+  "relatedGenres": [
+    "country-shuffle",
+    "country-pop",
+    "rock"
+  ],
+  "confidence": "medium",
+  "drums": {
+    "inheritsLaneKit": true
+  }
+}

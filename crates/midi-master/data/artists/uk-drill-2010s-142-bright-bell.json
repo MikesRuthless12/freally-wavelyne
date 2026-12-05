@@ -1,0 +1,159 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "uk-drill-2010s-142-bright-bell",
+  "type": "artist",
+  "name": "UK Drill 2010s · 142 BPM · bright bell",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "uk-drill"
+  ],
+  "era": "2018-present",
+  "genres": [
+    "rap",
+    "drill"
+  ],
+  "relatedGenres": [
+    "uk-drill",
+    "uk-underground"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 140,
+      "max": 147,
+      "mode": 142
+    },
+    "keys": {
+      "values": [
+        "Bm",
+        "Bbm"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        3
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.45
+    },
+    "snare": {
+      "placement": "drill_3_4",
+      "layered": true,
+      "layerClapOffsetMs": [
+        0,
+        3
+      ]
+    },
+    "hihat": {
+      "fillDensity": 0.45,
+      "openHat": {
+        "prob": 0.55,
+        "pos": [
+          "4a"
+        ],
+        "perBar": [
+          1,
+          1
+        ]
+      }
+    },
+    "bass808": {
+      "sustain": "legato",
+      "slideProb": 0.6,
+      "slidesPer4Bars": [
+        3,
+        4
+      ],
+      "portamentoMs": [
+        12,
+        25
+      ]
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      3,
+      5
+    ],
+    "phraseBars": {
+      "values": [
+        2
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "monophonicBias": 1,
+    "timbreHint": "bright_bell"
+  },
+  "countermelody": {
+    "densityRatio": 0.15,
+    "styles": {
+      "values": [
+        "sustain_pad"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "v"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "VI"
+        ],
+        "weight": 1
+      }
+    ],
+    "maxChords": 2,
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    },
+    "impliedByRiff": true
+  },
+  "kit": {
+    "preview": "drill-default"
+  }
+}

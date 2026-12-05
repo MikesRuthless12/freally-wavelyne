@@ -1,0 +1,29 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "dark-plugg-2020s-140-detuned-bell",
+  "type": "artist",
+  "name": "Dark Plugg 2020s · 140 BPM · detuned bell",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "dark-plugg"
+  ],
+  "era": "2021-present",
+  "genres": [
+    "rap"
+  ],
+  "relatedGenres": [
+    "dark-plugg",
+    "plugg",
+    "trap"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 130,
+      "max": 150,
+      "mode": 140
+    },
+    "halfTime": true
+  }
+}

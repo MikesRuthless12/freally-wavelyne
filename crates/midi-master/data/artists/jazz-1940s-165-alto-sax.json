@@ -1,0 +1,172 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jazz-1940s-165-alto-sax",
+  "type": "artist",
+  "name": "Jazz 1940s · 165 BPM · alto sax",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "jazz"
+  ],
+  "era": "1940–1955",
+  "genres": [
+    "jazz",
+    "bebop",
+    "bop"
+  ],
+  "relatedGenres": [
+    "jazz",
+    "boom-bap"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 158,
+      "max": 172,
+      "mode": 165
+    },
+    "keys": {
+      "values": [
+        "Bb",
+        "F"
+      ],
+      "weights": [
+        2,
+        1
+      ]
+    },
+    "scales": {
+      "values": [
+        "blues",
+        "major",
+        "mixolydian"
+      ],
+      "weights": [
+        4,
+        3,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "anchors": [],
+      "densityPerBar": [
+        1,
+        2
+      ],
+      "syncopation": 0.7,
+      "offbeat8thShare": 0.7
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "ii",
+          "V",
+          "I"
+        ],
+        "weight": 6
+      },
+      {
+        "roman": [
+          "I",
+          "IV",
+          "V"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "ii",
+          "V",
+          "i"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.02,
+      "seventh": 0.75,
+      "ninth": 0.23
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        6,
+        2
+      ]
+    },
+    "chordDurationBeats": [
+      2,
+      4
+    ]
+  },
+  "melody": {
+    "timbreHint": "alto_sax"
+  },
+  "bassline": {
+    "rhythm": "walking"
+  },
+  "arrangement": {
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "hook",
+          "verse",
+          "verse",
+          "verse",
+          "hook",
+          "outro"
+        ],
+        "weight": 4
+      },
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "verse",
+          "outro"
+        ],
+        "weight": 2
+      }
+    ],
+    "sectionBars": {
+      "intro": [
+        4,
+        32
+      ],
+      "hook": [
+        12,
+        32
+      ],
+      "verse": [
+        12,
+        32
+      ],
+      "outro": [
+        4,
+        28
+      ]
+    }
+  },
+  "modes": [
+    {
+      "name": "slow blues",
+      "weight": 2,
+      "session": {
+        "bpm": {
+          "min": 70,
+          "max": 85,
+          "mode": 77
+        }
+      }
+    }
+  ]
+}

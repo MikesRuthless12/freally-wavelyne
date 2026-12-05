@@ -1,0 +1,197 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "afroswing-2010s-100-clean-guitar",
+  "type": "artist",
+  "name": "Afroswing 2010s · 100 BPM · clean guitar",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "afroswing"
+  ],
+  "era": "2016-present",
+  "genres": [
+    "afroswing",
+    "afrobeats",
+    "dancehall",
+    "rap"
+  ],
+  "relatedGenres": [
+    "afroswing",
+    "afrobeats",
+    "dancehall",
+    "uk-drill"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 95,
+      "max": 112,
+      "mode": 100
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "minor_pentatonic",
+        "dorian"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.58
+    }
+  },
+  "drums": {
+    "velocityTiers": {
+      "accent": [
+        100,
+        120
+      ],
+      "main": [
+        76,
+        92
+      ],
+      "ghost": [
+        30,
+        46
+      ]
+    },
+    "kick": {
+      "anchors": [
+        "1"
+      ],
+      "secondaryAnchor": "2&",
+      "densityPerBar": [
+        2,
+        3
+      ],
+      "syncopation": 0.45,
+      "offbeat8thShare": 0.4,
+      "tresilloBias": 0.2
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "offSnare": {
+        "pos": [
+          "4a"
+        ],
+        "prob": 0.4
+      }
+    },
+    "hihat": {
+      "base": "8th",
+      "fillDensity": 0.42,
+      "openHat": {
+        "prob": 0.5,
+        "pos": [
+          "4&"
+        ],
+        "perBar": [
+          1,
+          1
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "tambourine",
+        "rim",
+        "conga"
+      ],
+      "densityPerBar": [
+        3,
+        7
+      ],
+      "gainOffsetDb": -4
+    },
+    "bass808": null
+  },
+  "bassline": {
+    "followRootsProb": 0.85,
+    "rhythm": "mirror_kick",
+    "register": [
+      28,
+      46
+    ],
+    "anticipationProb": 0.35
+  },
+  "melody": {
+    "register": [
+      60,
+      80
+    ],
+    "densityPerBar": [
+      5,
+      9
+    ],
+    "structure": "call_response",
+    "phraseBars": {
+      "values": [
+        1,
+        2
+      ],
+      "weights": [
+        2,
+        3
+      ]
+    },
+    "endVariation": true,
+    "timbreHint": "clean_guitar"
+  },
+  "countermelody": {
+    "registerOffset": -5,
+    "densityRatio": 0.7,
+    "fillGapsOnly": true,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "arp"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "iv"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.3,
+      "seventh": 0.48,
+      "ninth": 0.22
+    },
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord",
+        "1_per_bar"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  }
+}

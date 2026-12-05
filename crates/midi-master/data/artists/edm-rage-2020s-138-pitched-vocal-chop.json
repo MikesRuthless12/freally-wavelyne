@@ -1,0 +1,105 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "edm-rage-2020s-138-pitched-vocal-chop",
+  "type": "artist",
+  "name": "EDM Rage 2020s · 138 BPM · pitched vocal chop",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "edm-rage"
+  ],
+  "era": "2023-present",
+  "genres": [
+    "rap",
+    "edm",
+    "dance"
+  ],
+  "relatedGenres": [
+    "edm-rage",
+    "rage",
+    "digicore",
+    "plugg"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 128,
+      "max": 165,
+      "mode": 138
+    },
+    "scales": {
+      "values": [
+        "major",
+        "natural_minor"
+      ],
+      "weights": [
+        5,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "tresilloBias": 0.3
+    },
+    "bass808": {
+      "distortion": "heavy"
+    },
+    "snareRoll": {
+      "velocityRampRange": [
+        72,
+        127
+      ]
+    }
+  },
+  "melody": {
+    "register": [
+      72,
+      96
+    ],
+    "timbreHint": "pitched_vocal_chop"
+  },
+  "countermelody": {
+    "styles": {
+      "values": [
+        "sustain_pad",
+        "arp",
+        "bell_echo"
+      ],
+      "weights": [
+        3,
+        2,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "vi",
+          "IV",
+          "I",
+          "V"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 4
+  }
+}

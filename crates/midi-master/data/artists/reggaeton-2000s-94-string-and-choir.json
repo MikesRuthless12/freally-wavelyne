@@ -1,0 +1,224 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "reggaeton-2000s-94-string-and-choir",
+  "type": "artist",
+  "name": "Reggaeton 2000s · 94 BPM · string and choir",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "reggaeton"
+  ],
+  "era": "2003-present",
+  "genres": [
+    "reggaeton",
+    "latin",
+    "urbano",
+    "dembow"
+  ],
+  "relatedGenres": [
+    "reggaeton",
+    "dance-pop",
+    "dancehall"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 88,
+      "max": 100,
+      "mode": 94
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "harmonic_minor",
+        "dorian"
+      ],
+      "weights": [
+        5,
+        3,
+        1
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        4
+      ],
+      "anchors": [
+        "1",
+        "3"
+      ]
+    },
+    "snare": {
+      "ghost": {
+        "prob": 0.98,
+        "pos": [
+          "1a",
+          "2&",
+          "3a",
+          "4&"
+        ],
+        "vel": [
+          0.6,
+          0.82
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "timbale",
+        "rim",
+        "conga",
+        "cowbell"
+      ],
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "gainOffsetDb": -4
+    }
+  },
+  "melody": {
+    "register": [
+      62,
+      86
+    ],
+    "densityPerBar": [
+      4,
+      8
+    ],
+    "intervals": {
+      "step": 0.6,
+      "third": 0.28,
+      "leap": 0.12
+    },
+    "contour": {
+      "riff": 0.28,
+      "descend": 0.32,
+      "arch": 0.4
+    },
+    "timbreHint": "string_and_choir"
+  },
+  "countermelody": {
+    "densityRatio": [
+      0.4,
+      0.65
+    ],
+    "styles": {
+      "values": [
+        "sustain_pad",
+        "answer_lick"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "i",
+          "iv",
+          "VI",
+          "V"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VII",
+          "VI",
+          "VII"
+        ],
+        "weight": 3
+      }
+    ],
+    "extensions": {
+      "triad": 0.5,
+      "seventh": 0.4,
+      "ninth": 0.1
+    },
+    "voicing": {
+      "style": "open",
+      "register": [
+        50,
+        80
+      ]
+    }
+  },
+  "modes": [
+    {
+      "name": "dembow",
+      "weight": 5
+    },
+    {
+      "name": "electro-merengue",
+      "weight": 2,
+      "session": {
+        "bpm": {
+          "min": 128,
+          "max": 132,
+          "mode": 130
+        },
+        "halfTime": false
+      },
+      "drums": {
+        "kick": {
+          "densityPerBar": [
+            4,
+            4
+          ],
+          "anchors": [
+            "1",
+            "3"
+          ],
+          "syncopation": 0.1,
+          "tresilloBias": 0
+        },
+        "snare": {
+          "ghost": {
+            "prob": 0.2,
+            "pos": [
+              "4&"
+            ],
+            "vel": [
+              0.3,
+              0.45
+            ]
+          }
+        },
+        "percs": {
+          "lanes": [
+            "shaker",
+            "timbale",
+            "cowbell"
+          ],
+          "densityPerBar": [
+            4,
+            8
+          ],
+          "gainOffsetDb": -4
+        }
+      },
+      "bassline": {
+        "rhythm": "offbeat_8ths",
+        "followRootsProb": 0.92,
+        "anticipationProb": 0.1
+      }
+    }
+  ]
+}

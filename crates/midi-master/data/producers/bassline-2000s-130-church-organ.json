@@ -1,0 +1,110 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "bassline-2000s-130-church-organ",
+  "type": "producer",
+  "name": "Bassline 2000s · 130 BPM · church organ",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "bassline"
+  ],
+  "era": "2009–present",
+  "genres": [
+    "bassline",
+    "garage",
+    "house"
+  ],
+  "relatedGenres": [
+    "bassline",
+    "uk-garage",
+    "house",
+    "uk-underground"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 128,
+      "max": 140,
+      "mode": 130
+    },
+    "humanize": {
+      "quantizeStrength": 0.96,
+      "velocityVar": 0.12
+    }
+  },
+  "bassline": {
+    "rhythm": "independent_riff",
+    "glideProb": 0.42
+  },
+  "melody": {
+    "structure": "call_response",
+    "phraseBars": {
+      "values": [
+        4,
+        8
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "maxChords": 2
+  },
+  "arrangement": {
+    "sectionBars": {
+      "intro": 8,
+      "verse": 16,
+      "hook": 8,
+      "outro": 8
+    },
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "hook",
+          "verse",
+          "hook",
+          "outro"
+        ],
+        "weight": 4
+      },
+      {
+        "sections": [
+          "intro",
+          "hook",
+          "verse",
+          "hook",
+          "outro"
+        ],
+        "weight": 3
+      }
+    ]
+  },
+  "modes": [
+    {
+      "name": "revival",
+      "weight": 4,
+      "session": {
+        "bpm": {
+          "min": 128,
+          "max": 133,
+          "mode": 130
+        }
+      }
+    },
+    {
+      "name": "classic",
+      "weight": 2,
+      "session": {
+        "bpm": {
+          "min": 139,
+          "max": 141,
+          "mode": 140
+        }
+      }
+    }
+  ]
+}

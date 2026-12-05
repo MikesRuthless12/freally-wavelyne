@@ -1,0 +1,75 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jerk-2020s-111-bright-bell",
+  "type": "producer",
+  "name": "Jerk 2020s · 111 BPM · bright bell",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "jerk"
+  ],
+  "era": "2022-present",
+  "genres": [
+    "rap",
+    "jerk",
+    "club"
+  ],
+  "relatedGenres": [
+    "jerk",
+    "lowend",
+    "plugg",
+    "digicore",
+    "cloud-rap"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 98,
+      "max": 165,
+      "mode": 111
+    },
+    "halfTime": true,
+    "keys": {
+      "values": [
+        "Db"
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "scales": {
+      "values": [
+        "major",
+        "natural_minor"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "snare": {
+      "placement": "halftime_3",
+      "clusterProb": 0.45,
+      "offGridMs": [
+        4,
+        12
+      ]
+    }
+  },
+  "melody": {
+    "phraseBars": {
+      "values": [
+        1,
+        2
+      ],
+      "weights": [
+        2,
+        3
+      ]
+    },
+    "halfStepDissonance": 0.16,
+    "timbreHint": "bright_bell"
+  }
+}

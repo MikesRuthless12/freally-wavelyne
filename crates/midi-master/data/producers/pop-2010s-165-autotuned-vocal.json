@@ -1,0 +1,392 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "pop-2010s-165-autotuned-vocal",
+  "type": "producer",
+  "name": "Pop 2010s · 165 BPM · autotuned vocal",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "pop-2020s"
+  ],
+  "era": "2019-present",
+  "genres": [
+    "pop",
+    "pop-2020s",
+    "producer",
+    "hyperpop"
+  ],
+  "relatedGenres": [
+    "pop-2020s",
+    "edm-trap",
+    "dance-pop",
+    "phonk"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 90,
+      "max": 200,
+      "mode": 165
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "major",
+        "phrygian",
+        "chromatic"
+      ],
+      "weights": [
+        5,
+        3,
+        2,
+        1
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.99,
+      "velocityVar": 0.05
+    }
+  },
+  "drums": {
+    "velocityTiers": {
+      "accent": [
+        124,
+        127
+      ],
+      "main": [
+        100,
+        118
+      ],
+      "ghost": [
+        40,
+        58
+      ]
+    },
+    "kick": {
+      "densityPerBar": [
+        2,
+        8
+      ],
+      "anchors": [
+        "1",
+        "3"
+      ],
+      "secondaryAnchor": "3&",
+      "syncopation": 0.34,
+      "tresilloBias": 0.08,
+      "offbeat8thShare": 0.36
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "stack": [
+        "snare",
+        "clap"
+      ],
+      "transient": "hard",
+      "reverb": "short",
+      "layerClapOffsetMs": [
+        0,
+        2
+      ],
+      "ghost": {
+        "prob": 0.34,
+        "pos": [
+          "1a",
+          "2e",
+          "3a",
+          "4e"
+        ],
+        "vel": [
+          0.24,
+          0.5
+        ]
+      }
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.66,
+      "velocities": {
+        "main": [
+          0.7,
+          0.98
+        ],
+        "ghost": [
+          0.32,
+          0.58
+        ]
+      },
+      "rolls": {
+        "vocab": {
+          "values": [
+            "32",
+            "64",
+            "16T"
+          ],
+          "weights": [
+            3,
+            3,
+            2
+          ]
+        },
+        "positions": [
+          "pre_snare",
+          "pre_downbeat",
+          "phrase_end"
+        ],
+        "freqPerBar": 0.46,
+        "velocityRamp": true
+      },
+      "openHat": {
+        "prob": 0.36,
+        "pos": [
+          "1&",
+          "3&"
+        ],
+        "perBar": [
+          1,
+          2
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "crash",
+        "impact",
+        "riser",
+        "tomLow",
+        "reverse"
+      ],
+      "densityPerBar": [
+        3,
+        8
+      ],
+      "placement": "any",
+      "gainOffsetDb": 0
+    },
+    "fills": {
+      "smallEveryBars": 2,
+      "bigEveryBars": 4,
+      "fillBeforeSection": false,
+      "snareRollLadder": true
+    },
+    "bass808": {
+      "role": "counter_riff",
+      "sustain": "staccato",
+      "slideProb": 0.3,
+      "slideIntervals": [
+        "P5",
+        "P8",
+        "m3"
+      ],
+      "register": [
+        24,
+        42
+      ],
+      "distortion": "saturated",
+      "distortionWet": 0.8
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "i",
+          "VII",
+          "VI"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "bII"
+        ],
+        "weight": 2
+      }
+    ],
+    "extensions": {
+      "triad": 0.8,
+      "seventh": 0.16,
+      "ninth": 0.04
+    },
+    "voicing": {
+      "style": "open",
+      "register": [
+        52,
+        84
+      ]
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "vamp"
+      ],
+      "weights": [
+        5,
+        3
+      ]
+    },
+    "chordDurationBeats": [
+      2,
+      8
+    ],
+    "susOrDimProb": 0.26
+  },
+  "melody": {
+    "register": [
+      60,
+      96
+    ],
+    "densityPerBar": [
+      5,
+      16
+    ],
+    "structure": "riff_loop",
+    "intervals": {
+      "step": 0.62,
+      "third": 0.22,
+      "leap": 0.16
+    },
+    "contour": {
+      "riff": 0.56,
+      "descend": 0.24,
+      "arch": 0.2
+    },
+    "chordToneBias": 0.58,
+    "halfStepDissonance": 0.22,
+    "octaveJumpProb": [
+      0.18,
+      0.34
+    ],
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        3,
+        4
+      ]
+    },
+    "articulation": "staccato",
+    "endVariation": true,
+    "timbreHint": "autotuned_vocal"
+  },
+  "countermelody": {
+    "registerOffset": -12,
+    "densityRatio": [
+      0.6,
+      0.9
+    ],
+    "styles": {
+      "values": [
+        "arp",
+        "bell_echo",
+        "answer_lick"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.88,
+    "rhythm": "independent_riff",
+    "register": [
+      28,
+      50
+    ],
+    "glideProb": 0.16,
+    "passingTones": [
+      "P5",
+      "m3",
+      "P8",
+      "m7"
+    ],
+    "anticipationProb": 0.5,
+    "cellShapes": [
+      [
+        "1",
+        "1",
+        "1",
+        "1"
+      ],
+      [
+        "1",
+        "5",
+        "8"
+      ],
+      [
+        "1",
+        "b3",
+        "1"
+      ]
+    ]
+  },
+  "arrangement": {
+    "sectionBars": {
+      "intro": 2,
+      "verse": [
+        4,
+        8
+      ],
+      "chorus": 8,
+      "bridge": 4,
+      "outro": 2
+    },
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "chorus",
+          "bridge",
+          "verse",
+          "chorus",
+          "outro"
+        ],
+        "weight": 5
+      },
+      {
+        "sections": [
+          "verse",
+          "chorus",
+          "bridge",
+          "chorus",
+          "outro"
+        ],
+        "weight": 3
+      }
+    ],
+    "transitions": {
+      "fillBeforeSection": false,
+      "dropOutBeats": {
+        "prob": 0.3,
+        "beats": 2
+      },
+      "switchUpProb": 0.5
+    }
+  }
+}

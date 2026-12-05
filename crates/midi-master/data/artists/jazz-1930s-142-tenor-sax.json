@@ -1,0 +1,108 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jazz-1930s-142-tenor-sax",
+  "type": "artist",
+  "name": "Jazz 1930s · 142 BPM · tenor sax",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "jazz"
+  ],
+  "era": "1937–1987",
+  "genres": [
+    "jazz",
+    "swing",
+    "big band"
+  ],
+  "relatedGenres": [
+    "jazz"
+  ],
+  "confidence": "low",
+  "session": {
+    "keys": {
+      "values": [
+        "Dm",
+        "Db"
+      ],
+      "weights": [
+        2,
+        2
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.92,
+      "timingJitterMs": {
+        "kick": 2,
+        "snare": 2,
+        "closedHat": 2,
+        "openHat": 2,
+        "ride": 2,
+        "perc": 3
+      }
+    }
+  },
+  "drums": {
+    "snare": {
+      "offGridMs": 0
+    },
+    "hihat": {
+      "timekeeper": "absent"
+    },
+    "fills": {
+      "fillBeforeSection": true,
+      "smallEveryBars": 2,
+      "bigEveryBars": 8
+    }
+  },
+  "bassline": {
+    "rhythm": "walking"
+  },
+  "arrangement": {
+    "sectionRules": {
+      "verse": {
+        "parts": [
+          "drums",
+          "bassline",
+          "chords",
+          "melody"
+        ],
+        "density": 0.6
+      },
+      "hook": {
+        "parts": "all",
+        "density": 1
+      }
+    },
+    "transitions": {
+      "fillBeforeSection": true
+    }
+  },
+  "modes": [
+    {
+      "name": "1970s big band",
+      "weight": 3,
+      "drums": {
+        "hihat": {
+          "timekeeper": "absent"
+        }
+      }
+    },
+    {
+      "name": "Latin solo section",
+      "weight": 1,
+      "drums": {
+        "kick": {
+          "densityPerBar": [
+            3,
+            3
+          ],
+          "anchors": [
+            "1",
+            "2&",
+            "4"
+          ]
+        }
+      }
+    }
+  ]
+}

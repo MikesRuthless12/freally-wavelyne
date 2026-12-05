@@ -1,0 +1,123 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "edm-rage-2020s-132-supersaw",
+  "type": "artist",
+  "name": "EDM Rage 2020s · 132 BPM · supersaw",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "edm-rage"
+  ],
+  "era": "2023-present",
+  "genres": [
+    "rap",
+    "edm",
+    "dance",
+    "pop"
+  ],
+  "relatedGenres": [
+    "edm-rage",
+    "rage",
+    "digicore",
+    "dance-pop"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 128,
+      "max": 162,
+      "mode": 132
+    },
+    "scales": {
+      "values": [
+        "major",
+        "natural_minor"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "percs": {
+      "lanes": [
+        "crash",
+        "tom",
+        "riser",
+        "impact"
+      ]
+    },
+    "fills": {
+      "lane": "tom",
+      "snareRollLadder": false
+    },
+    "bass808": {
+      "distortion": "heavy"
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      4,
+      8
+    ],
+    "intervals": {
+      "step": 0.6,
+      "third": 0.28,
+      "leap": 0.12
+    },
+    "contour": {
+      "riff": 0.62,
+      "descend": 0.2,
+      "arch": 0.18
+    },
+    "chordToneBias": 0.82,
+    "octaveJumpProb": 0.12,
+    "straightEighthsProb": 0.5,
+    "timbreHint": "supersaw"
+  },
+  "countermelody": {
+    "styles": {
+      "values": [
+        "sustain_pad",
+        "arp"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "vi",
+          "IV",
+          "I",
+          "V"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4
+  }
+}

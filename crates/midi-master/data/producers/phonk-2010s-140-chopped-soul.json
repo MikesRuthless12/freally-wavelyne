@@ -1,0 +1,171 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "phonk-2010s-140-chopped-soul",
+  "type": "producer",
+  "name": "Phonk 2010s · 140 BPM · chopped soul",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "phonk"
+  ],
+  "era": "2015-2020",
+  "genres": [
+    "phonk",
+    "rare phonk",
+    "instrumental hip hop"
+  ],
+  "relatedGenres": [
+    "phonk",
+    "memphis-rap",
+    "boom-bap",
+    "dark-trap"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 130,
+      "max": 150,
+      "mode": 140
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "phrygian",
+        "natural_minor",
+        "dorian",
+        "harmonic_minor"
+      ],
+      "weights": [
+        4,
+        3,
+        2,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "syncopation": 0.45,
+      "tresilloBias": 0.5,
+      "offbeat8thShare": 0.2,
+      "lockTo808": 1
+    },
+    "hihat": {
+      "base": {
+        "values": [
+          "16th",
+          "16T",
+          "8th"
+        ],
+        "weights": [
+          4,
+          3,
+          2
+        ]
+      },
+      "continuous": true,
+      "fillDensity": 0.55,
+      "gatingProb": 0.05,
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16",
+            "16T",
+            "32"
+          ],
+          "weights": [
+            3,
+            3,
+            3
+          ]
+        },
+        "positions": [
+          "phrase_end",
+          "bar_4"
+        ],
+        "freqPerBar": 0.5,
+        "velocityRamp": true
+      }
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "monoCutSelf": true,
+      "portamentoMs": [
+        60,
+        90
+      ],
+      "slideProb": 0.3,
+      "register": [
+        17,
+        31
+      ],
+      "distortion": "light",
+      "distortionWet": [
+        0.1,
+        0.3
+      ],
+      "sidechainToKick": true
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      2,
+      6
+    ],
+    "halfStepDissonance": 0.12,
+    "timbreHint": "chopped_soul"
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "bII"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "VI"
+        ],
+        "weight": 2
+      },
+      {
+        "roman": [
+          "ii",
+          "v",
+          "i"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 3,
+    "extensions": {
+      "triad": 0.3,
+      "seventh": 0.5,
+      "ninth": 0.2
+    },
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "bassline-2000s-139-tonewheel-organ",
+  "type": "artist",
+  "name": "Bassline 2000s · 139 BPM · tonewheel organ",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "bassline"
+  ],
+  "era": "2007-2008",
+  "genres": [
+    "bassline",
+    "garage",
+    "house"
+  ],
+  "relatedGenres": [
+    "bassline",
+    "uk-garage",
+    "house",
+    "uk-underground"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 138,
+      "max": 140,
+      "mode": 139
+    }
+  },
+  "melody": {
+    "register": [
+      64,
+      86
+    ],
+    "densityPerBar": [
+      3,
+      7
+    ],
+    "structure": "call_response",
+    "intervals": {
+      "step": 0.68,
+      "third": 0.24,
+      "leap": 0.08
+    },
+    "contour": {
+      "riff": 0.3,
+      "descend": 0.28,
+      "arch": 0.42
+    },
+    "chordToneBias": 0.76,
+    "octaveJumpProb": 0.06,
+    "phraseBars": {
+      "values": [
+        4,
+        8
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    },
+    "timbreHint": "hammond_organ"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.4,
+    "styles": {
+      "values": [
+        "bell_echo",
+        "answer_lick"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "arrangement": {
+    "sectionBars": {
+      "intro": 8,
+      "verse": 16,
+      "hook": 16,
+      "bridge": 8,
+      "outro": 8
+    }
+  },
+  "drums": {
+    "percs": {
+      "lanes": [
+        "tambourine",
+        "shaker"
+      ],
+      "densityPerBar": [
+        6,
+        10
+      ]
+    }
+  },
+  "bassline": {
+    "anticipationProb": 0.46
+  }
+}

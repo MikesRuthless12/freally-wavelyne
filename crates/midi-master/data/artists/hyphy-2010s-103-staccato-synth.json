@@ -1,0 +1,114 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "hyphy-2010s-103-staccato-synth",
+  "type": "artist",
+  "name": "Hyphy 2010s · 103 BPM · staccato synth",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "hyphy"
+  ],
+  "era": "2014-present",
+  "genres": [
+    "hyphy",
+    "rap"
+  ],
+  "relatedGenres": [
+    "hyphy",
+    "west-coast-club",
+    "trap"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 98,
+      "max": 110,
+      "mode": 103
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "minor_pentatonic",
+        "natural_minor"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.55,
+      "lockTo808": 0.5
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": true,
+      "offGridMs": 0
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": true,
+      "fillDensity": 0.3
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "slideProb": 0.15,
+      "register": [
+        19,
+        36
+      ],
+      "distortion": "light"
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      3,
+      6
+    ],
+    "register": [
+      68,
+      92
+    ],
+    "chordToneBias": 0.85,
+    "phraseBars": {
+      "values": [
+        2
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "timbreHint": "staccato_synth"
+  },
+  "countermelody": {
+    "densityRatio": 0.25
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 4
+      }
+    ],
+    "impliedByRiff": true
+  }
+}

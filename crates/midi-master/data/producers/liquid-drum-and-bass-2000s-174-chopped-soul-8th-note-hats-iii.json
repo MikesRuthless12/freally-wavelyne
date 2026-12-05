@@ -1,0 +1,191 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "liquid-drum-and-bass-2000s-174-chopped-soul-8th-note-hats-iii",
+  "type": "producer",
+  "name": "Liquid Drum & Bass 2000s · 174 BPM · chopped soul, 8th-note hats III",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "liquid-dnb"
+  ],
+  "era": "2003-present",
+  "genres": [
+    "dnb",
+    "liquid-dnb",
+    "electronic",
+    "label"
+  ],
+  "relatedGenres": [
+    "liquid-dnb",
+    "jungle",
+    "house",
+    "neurofunk"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 168,
+      "max": 175,
+      "mode": 174
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian",
+        "major"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.9,
+      "velocityVar": 0.13
+    }
+  },
+  "drums": {
+    "hihat": {
+      "base": {
+        "values": [
+          "8th",
+          "16th"
+        ],
+        "weights": [
+          3,
+          2
+        ]
+      },
+      "fillDensity": 0.88
+    },
+    "snare": {
+      "ghost": {
+        "prob": 0.55,
+        "pos": [
+          "2a",
+          "3e"
+        ],
+        "vel": [
+          0.25,
+          0.48
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "perc",
+        "ride"
+      ],
+      "densityPerBar": [
+        2,
+        5
+      ],
+      "gainOffsetDb": -9
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      1,
+      4
+    ],
+    "contour": {
+      "riff": 0.24,
+      "descend": 0.32,
+      "arch": 0.44
+    },
+    "chordToneBias": 0.82,
+    "phraseBars": {
+      "values": [
+        4,
+        8
+      ],
+      "weights": [
+        2,
+        3
+      ]
+    },
+    "timbreHint": "chopped_soul"
+  },
+  "countermelody": {
+    "densityRatio": 0.35,
+    "styles": {
+      "values": [
+        "sustain_pad",
+        "answer_lick"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VII",
+          "VI",
+          "VII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "III",
+          "VII"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "iv",
+          "VII",
+          "III"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.16,
+      "seventh": 0.5,
+      "ninth": 0.34
+    },
+    "voicing": {
+      "style": "open",
+      "register": [
+        48,
+        82
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.9,
+    "rhythm": "mirror_kick",
+    "register": [
+      27,
+      39
+    ],
+    "glideProb": 0.6,
+    "passingTones": [
+      "P5",
+      "m7"
+    ],
+    "anticipationProb": 0.18
+  }
+}

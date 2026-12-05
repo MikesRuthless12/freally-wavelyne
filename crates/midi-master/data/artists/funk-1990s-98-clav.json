@@ -1,0 +1,113 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "funk-1990s-98-clav",
+  "type": "artist",
+  "name": "Funk 1990s · 98 BPM · clav",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "funk"
+  ],
+  "era": "1991-present",
+  "genres": [
+    "funk",
+    "jazz",
+    "avant-garde"
+  ],
+  "relatedGenres": [
+    "funk",
+    "neo-soul",
+    "prog-rock"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 84,
+      "max": 116,
+      "mode": 98
+    },
+    "scales": {
+      "values": [
+        "dorian",
+        "mixolydian",
+        "blues",
+        "chromatic"
+      ],
+      "weights": [
+        4,
+        3,
+        2,
+        2
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.6,
+      "velocityVar": 0.3
+    }
+  },
+  "drums": {
+    "percs": {
+      "lanes": [
+        "conga",
+        "bongo",
+        "shaker",
+        "tambourine",
+        "woodblock"
+      ],
+      "densityPerBar": [
+        2,
+        5
+      ]
+    }
+  },
+  "melody": {
+    "register": [
+      55,
+      79
+    ],
+    "densityPerBar": [
+      5,
+      11
+    ],
+    "phraseBars": {
+      "values": [
+        1,
+        2,
+        4
+      ],
+      "weights": [
+        3,
+        3,
+        2
+      ]
+    },
+    "timbreHint": "clavinet"
+  },
+  "chords": {
+    "maxChords": 2,
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    },
+    "chordDurationBeats": [
+      4,
+      16
+    ]
+  },
+  "bassline": {
+    "followRootsProb": 0.5,
+    "rhythm": "independent_riff",
+    "register": [
+      28,
+      52
+    ],
+    "glideProb": 0.08,
+    "anticipationProb": 0.3
+  }
+}

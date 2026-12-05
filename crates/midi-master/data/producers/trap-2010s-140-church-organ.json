@@ -1,0 +1,193 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "trap-2010s-140-church-organ",
+  "type": "producer",
+  "name": "Trap 2010s · 140 BPM · church organ",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "trap"
+  ],
+  "era": "2012-present",
+  "genres": [
+    "rap",
+    "trap",
+    "rnb"
+  ],
+  "relatedGenres": [
+    "trap",
+    "trap-soul",
+    "atl-swag-rap"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 128,
+      "max": 150,
+      "mode": 140
+    },
+    "halfTime": true,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian",
+        "major"
+      ],
+      "weights": [
+        4,
+        2,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "syncopation": 0.55,
+      "lockTo808": 0.6
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "layered": true,
+      "layerClapOffsetMs": [
+        2,
+        5
+      ]
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.5,
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16",
+            "16T"
+          ],
+          "weights": [
+            3,
+            2
+          ]
+        },
+        "freqPerBar": 0.6
+      }
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "slideProb": 0.25,
+      "register": [
+        19,
+        33
+      ],
+      "distortion": "light"
+    }
+  },
+  "modes": [
+    {
+      "name": "trap",
+      "weight": 4,
+      "session": {
+        "bpm": {
+          "min": 128,
+          "max": 150,
+          "mode": 140
+        },
+        "halfTime": true
+      }
+    },
+    {
+      "name": "rnb",
+      "weight": 2,
+      "session": {
+        "bpm": {
+          "min": 60,
+          "max": 80,
+          "mode": 70
+        },
+        "halfTime": false
+      },
+      "chords": {
+        "extensions": [
+          "7",
+          "9"
+        ],
+        "harmonicRhythm": "1_per_bar"
+      }
+    }
+  ],
+  "melody": {
+    "densityPerBar": [
+      4,
+      7
+    ],
+    "register": [
+      64,
+      92
+    ],
+    "chordToneBias": 0.65,
+    "colorTones": [
+      2,
+      6,
+      7
+    ],
+    "timbreHint": "church_organ"
+  },
+  "countermelody": {
+    "densityRatio": 0.5,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "sustain_pad"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "iv",
+          "VII",
+          "VI"
+        ],
+        "weight": 4
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.35,
+      "seventh": 0.45,
+      "ninth": 0.2
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "1_per_bar"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.55
+  }
+}

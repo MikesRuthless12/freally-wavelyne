@@ -1,0 +1,133 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "afrobeats-2020s-126-organ-stab",
+  "type": "producer",
+  "name": "Afrobeats 2020s · 126 BPM · organ stab",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "afrobeats"
+  ],
+  "era": "2020-present",
+  "genres": [
+    "afrobeats"
+  ],
+  "relatedGenres": [
+    "afrobeats",
+    "afroswing",
+    "amapiano"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 105,
+      "max": 132,
+      "mode": 126
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "major"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        6
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.7,
+      "lockTo808": 0.3
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "layered": true,
+      "offGridMs": 0
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.7,
+      "openHat": {
+        "prob": 0.6,
+        "pos": [
+          "1&",
+          "2&",
+          "3&",
+          "4&"
+        ],
+        "perBar": [
+          2,
+          4
+        ]
+      }
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "slideProb": 0.05,
+      "register": [
+        28,
+        45
+      ],
+      "distortion": "none"
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      4,
+      8
+    ],
+    "register": [
+      68,
+      92
+    ],
+    "chordToneBias": 0.8,
+    "phraseBars": {
+      "values": [
+        2
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "timbreHint": "organ_stab"
+  },
+  "countermelody": {
+    "densityRatio": 0.4
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 5
+      }
+    ],
+    "maxChords": 4,
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.8
+  }
+}

@@ -1,0 +1,184 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "afrobeats-2000s-112-synth-brass",
+  "type": "producer",
+  "name": "Afrobeats 2000s · 112 BPM · synth brass",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "afrobeats"
+  ],
+  "era": "2005-present",
+  "genres": [
+    "producer",
+    "afrobeats",
+    "afropop",
+    "funk"
+  ],
+  "relatedGenres": [
+    "afrobeats",
+    "funk",
+    "pop-2000s",
+    "rnb-2000s"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 100,
+      "max": 125,
+      "mode": 112
+    },
+    "scales": {
+      "values": [
+        "major",
+        "mixolydian",
+        "major_pentatonic",
+        "dorian"
+      ],
+      "weights": [
+        5,
+        3,
+        2,
+        2
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.52
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "anchors": [
+        "1",
+        "2a"
+      ],
+      "syncopation": 0.5,
+      "tresilloBias": 0.34
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "fullTimeVariantProb": 0.45,
+      "transient": "hard"
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "conga",
+        "tom",
+        "tomLow",
+        "rim"
+      ],
+      "densityPerBar": [
+        5,
+        9
+      ],
+      "gainOffsetDb": -4
+    },
+    "fills": {
+      "smallEveryBars": 4,
+      "bigEveryBars": 8
+    }
+  },
+  "melody": {
+    "register": [
+      62,
+      84
+    ],
+    "densityPerBar": [
+      5,
+      9
+    ],
+    "phraseBars": {
+      "values": [
+        4,
+        2
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    },
+    "timbreHint": "synth_brass"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": [
+      0.6,
+      0.85
+    ],
+    "styles": {
+      "values": [
+        "answer_lick",
+        "arp",
+        "octave_echo"
+      ],
+      "weights": [
+        4,
+        4,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "I",
+          "vi",
+          "IV",
+          "V"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "ii",
+          "V",
+          "I"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.24,
+      "seventh": 0.56,
+      "ninth": 0.2
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.5,
+    "rhythm": "independent_riff",
+    "passingTones": [
+      "P5",
+      "P8",
+      "M6",
+      "M2"
+    ],
+    "anticipationProb": 0.46
+  }
+}

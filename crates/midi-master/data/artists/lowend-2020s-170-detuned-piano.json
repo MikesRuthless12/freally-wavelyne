@@ -1,0 +1,77 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "lowend-2020s-170-detuned-piano",
+  "type": "artist",
+  "name": "Lowend 2020s · 170 BPM · detuned piano",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "lowend"
+  ],
+  "era": "2020-present",
+  "genres": [
+    "rap",
+    "midwest",
+    "club"
+  ],
+  "relatedGenres": [
+    "lowend",
+    "michigan-offgrid",
+    "detroit-bounce",
+    "jerk"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 166,
+      "max": 182,
+      "mode": 170
+    },
+    "keys": {
+      "values": [
+        "G",
+        "D",
+        "Bb",
+        "Db",
+        "Ab"
+      ],
+      "weights": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "humanize": {
+      "timingJitterMs": {
+        "kick": 10,
+        "snare": 12,
+        "clap": 1,
+        "closedHat": 1,
+        "openHat": 1,
+        "bass808": 1
+      }
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        5,
+        8
+      ],
+      "syncopation": 0.6
+    },
+    "snare": {
+      "clusterProb": 0.45,
+      "clusterHits": [
+        2,
+        4
+      ],
+      "offGridMs": [
+        0,
+        18
+      ]
+    }
+  }
+}

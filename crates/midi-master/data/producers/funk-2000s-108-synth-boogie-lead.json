@@ -1,0 +1,140 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "funk-2000s-108-synth-boogie-lead",
+  "type": "producer",
+  "name": "Funk 2000s · 108 BPM · synth boogie lead",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "funk"
+  ],
+  "era": "2007-present",
+  "genres": [
+    "funk"
+  ],
+  "relatedGenres": [
+    "funk",
+    "g-funk",
+    "disco"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 98,
+      "max": 118,
+      "mode": 108
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "dorian",
+        "natural_minor",
+        "mixolydian"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.5,
+      "lockTo808": 0.2
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": true,
+      "offGridMs": 0
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.6
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "slideProb": 0.25,
+      "register": [
+        28,
+        48
+      ],
+      "distortion": "none"
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      4,
+      8
+    ],
+    "register": [
+      64,
+      92
+    ],
+    "chordToneBias": 0.6,
+    "colorTones": [
+      2,
+      6,
+      7
+    ],
+    "timbreHint": "synth_boogie_lead"
+  },
+  "countermelody": {
+    "densityRatio": 0.5,
+    "styles": {
+      "values": [
+        "arp"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "IV"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 2,
+    "extensions": {
+      "triad": 0.05,
+      "seventh": 0.5,
+      "ninth": 0.45
+    },
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord",
+        "vamp"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "bassline": {
+    "glideProb": 0.35,
+    "passingTones": 0.5
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "rage-2020s-160-distorted-saw",
+  "type": "artist",
+  "name": "Rage 2020s · 160 BPM · distorted saw",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "rage"
+  ],
+  "era": "2021-present",
+  "genres": [
+    "rap",
+    "rage"
+  ],
+  "relatedGenres": [
+    "rage",
+    "edm-rage",
+    "dark-trap"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 150,
+      "max": 170,
+      "mode": 160
+    },
+    "halfTime": true,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "phrygian"
+      ],
+      "weights": [
+        5,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "syncopation": 0.5,
+      "lockTo808": 0.9
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "layered": false
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": false,
+      "fillDensity": 0.4,
+      "rolls": {
+        "vocab": {
+          "values": [
+            "32",
+            "16"
+          ],
+          "weights": [
+            3,
+            2
+          ]
+        },
+        "freqPerBar": 0.5
+      }
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "slideProb": 0.45,
+      "register": [
+        17,
+        31
+      ],
+      "distortion": "heavy"
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      1,
+      3
+    ],
+    "register": [
+      60,
+      84
+    ],
+    "chordToneBias": 0.9,
+    "phraseBars": {
+      "values": [
+        1,
+        2
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "timbreHint": "distorted_saw"
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 5
+      }
+    ],
+    "maxChords": 2,
+    "harmonicRhythm": {
+      "values": [
+        "vamp"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  }
+}

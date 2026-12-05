@@ -1,0 +1,121 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "reggaeton-1990s-93-sampled-horn",
+  "type": "artist",
+  "name": "Reggaeton 1990s · 93 BPM · sampled horn",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "reggaeton"
+  ],
+  "era": "1996-present",
+  "genres": [
+    "reggaeton",
+    "latin",
+    "urbano",
+    "rap"
+  ],
+  "relatedGenres": [
+    "reggaeton",
+    "dancehall",
+    "boom-bap"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 88,
+      "max": 98,
+      "mode": 93
+    },
+    "humanize": {
+      "quantizeStrength": 0.78,
+      "velocityVar": 0.2,
+      "timingJitterMs": {
+        "kick": 2,
+        "snare": 3,
+        "perc": 12
+      }
+    }
+  },
+  "drums": {
+    "percs": {
+      "lanes": [
+        "conga",
+        "bongo",
+        "cowbell",
+        "timbale",
+        "rim"
+      ],
+      "densityPerBar": [
+        3,
+        6
+      ],
+      "gainOffsetDb": -2
+    }
+  },
+  "melody": {
+    "register": [
+      55,
+      72
+    ],
+    "densityPerBar": [
+      4,
+      7
+    ],
+    "contour": {
+      "riff": 0.5,
+      "descend": 0.36,
+      "arch": 0.14
+    },
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        3,
+        4
+      ]
+    },
+    "timbreHint": "sampled_horn"
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 3,
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "2_bars_per_chord",
+        "1_per_bar"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  }
+}

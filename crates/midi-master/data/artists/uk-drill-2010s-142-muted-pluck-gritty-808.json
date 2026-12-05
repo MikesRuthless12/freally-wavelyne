@@ -1,0 +1,147 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "uk-drill-2010s-142-muted-pluck-gritty-808",
+  "type": "artist",
+  "name": "UK Drill 2010s · 142 BPM · muted pluck, gritty 808",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "uk-drill"
+  ],
+  "era": "2016-present",
+  "genres": [
+    "rap",
+    "drill"
+  ],
+  "relatedGenres": [
+    "uk-drill",
+    "uk-underground"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 140,
+      "max": 147,
+      "mode": 142
+    },
+    "keys": {
+      "values": [
+        "Bbm",
+        "Fm",
+        "Em"
+      ],
+      "weights": [
+        3,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "blues",
+        "phrygian"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.72
+    },
+    "snare": {
+      "placement": "drill_3_4",
+      "layered": true,
+      "layerClapOffsetMs": [
+        1,
+        4
+      ]
+    },
+    "percs": {
+      "lanes": [
+        "rim"
+      ],
+      "densityPerBar": [
+        1,
+        2
+      ],
+      "placement": "offbeat",
+      "gainOffsetDb": -10
+    },
+    "bass808": {
+      "sustain": "legato",
+      "slideProb": 0.8,
+      "slidesPer4Bars": [
+        4,
+        6
+      ],
+      "portamentoMs": [
+        25,
+        50
+      ]
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      2,
+      4
+    ],
+    "phraseBars": {
+      "values": [
+        2
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "halfStepDissonance": 0.24,
+    "chordToneBias": 0.45,
+    "contour": {
+      "riff": 0.65,
+      "descend": 0.25,
+      "arch": 0.1
+    },
+    "timbreHint": "muted_pluck"
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "i",
+          "bII"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 2,
+    "harmonicRhythm": {
+      "values": [
+        "vamp"
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "impliedByRiff": true
+  },
+  "kit": {
+    "preview": "drill-default"
+  }
+}

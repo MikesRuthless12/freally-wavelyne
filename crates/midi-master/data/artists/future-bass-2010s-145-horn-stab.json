@@ -1,0 +1,234 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "future-bass-2010s-145-horn-stab",
+  "type": "artist",
+  "name": "Future Bass 2010s · 145 BPM · horn stab",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "future-bass"
+  ],
+  "era": "2016-present",
+  "genres": [
+    "future-bass",
+    "electronic"
+  ],
+  "relatedGenres": [
+    "future-bass",
+    "edm-trap",
+    "trap",
+    "dance-pop"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 140,
+      "max": 155,
+      "mode": 145
+    },
+    "keys": {
+      "values": [
+        "Am",
+        "Em",
+        "Cm",
+        "Fm",
+        "Gm"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "phrygian",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "velocityTiers": {
+      "accent": [
+        114,
+        127
+      ],
+      "main": [
+        90,
+        110
+      ],
+      "ghost": [
+        30,
+        52
+      ]
+    },
+    "kick": {
+      "densityPerBar": [
+        2,
+        3
+      ],
+      "syncopation": 0.5
+    },
+    "snare": {
+      "layered": true,
+      "layerClapOffsetMs": [
+        3,
+        9
+      ],
+      "ghost": {
+        "prob": 0.25,
+        "pos": [
+          "4e",
+          "4a"
+        ],
+        "vel": [
+          0.26,
+          0.48
+        ]
+      }
+    },
+    "hihat": {
+      "base": {
+        "values": [
+          "16th",
+          "16T"
+        ],
+        "weights": [
+          3,
+          3
+        ]
+      },
+      "continuous": true,
+      "fillDensity": 0.8,
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16T",
+            "32"
+          ],
+          "weights": [
+            4,
+            2
+          ]
+        },
+        "positions": [
+          "phrase_end",
+          "pre_snare",
+          "bar_4"
+        ],
+        "freqPerBar": 0.6,
+        "velocityRamp": true
+      }
+    },
+    "percs": {
+      "lanes": [
+        "perc",
+        "perc2",
+        "cowbell",
+        "tom",
+        "impact",
+        "crash"
+      ],
+      "densityPerBar": [
+        3,
+        6
+      ],
+      "placement": "any",
+      "gainOffsetDb": -4
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "monoCutSelf": true,
+      "slideProb": 0.5,
+      "slidesPer4Bars": [
+        2,
+        3
+      ],
+      "slideIntervals": {
+        "values": [
+          "P5",
+          "m3",
+          "P8"
+        ],
+        "weights": [
+          3,
+          2,
+          2
+        ]
+      },
+      "slidePositions": [
+        "phrase_end",
+        "bar_4"
+      ],
+      "register": [
+        24,
+        40
+      ],
+      "distortion": "saturated"
+    }
+  },
+  "melody": {
+    "register": [
+      64,
+      88
+    ],
+    "densityPerBar": [
+      2,
+      5
+    ],
+    "structure": "riff_loop",
+    "intervals": {
+      "step": 0.5,
+      "third": 0.2,
+      "leap": 0.3
+    },
+    "contour": {
+      "riff": 0.55,
+      "descend": 0.28,
+      "arch": 0.17
+    },
+    "octaveJumpProb": [
+      0.06,
+      0.16
+    ],
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    },
+    "timbreHint": "horn_stab"
+  },
+  "countermelody": {
+    "registerOffset": -12
+  },
+  "chords": {
+    "extensions": {
+      "triad": 0.7,
+      "seventh": 0.24,
+      "ninth": 0.06
+    },
+    "voicing": {
+      "style": "close",
+      "topVoiceStepwise": false,
+      "register": [
+        49,
+        88
+      ]
+    },
+    "susSubstitutionProb": 0.1
+  }
+}

@@ -1,0 +1,153 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "chicago-drill-2010s-136-ribbon-strings",
+  "type": "producer",
+  "name": "Chicago Drill 2010s · 136 BPM · ribbon strings",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "chicago-drill"
+  ],
+  "era": "2013-present",
+  "genres": [
+    "rap",
+    "drill"
+  ],
+  "relatedGenres": [
+    "chicago-drill",
+    "dark-trap",
+    "trap"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 128,
+      "max": 145,
+      "mode": 136
+    },
+    "halfTime": true
+  },
+  "drums": {
+    "hihat": {
+      "fillDensity": 0.4,
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16",
+            "32"
+          ],
+          "weights": [
+            3,
+            2
+          ]
+        },
+        "positions": [
+          "phrase_end"
+        ],
+        "freqPerBar": 0.24,
+        "velocityRamp": true
+      }
+    },
+    "fills": {
+      "smallEveryBars": 8,
+      "bigEveryBars": 8,
+      "snareRollLadder": true
+    },
+    "percs": {
+      "densityPerBar": [
+        1,
+        3
+      ]
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      1,
+      3
+    ],
+    "intervals": {
+      "step": 0.82,
+      "third": 0.14,
+      "leap": 0.04
+    },
+    "phraseBars": {
+      "values": [
+        4,
+        8
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "timbreHint": "ribbon_strings"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "styles": {
+      "values": [
+        "bell_echo",
+        "sustain_pad"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "iv",
+          "VII"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.5,
+      "seventh": 0.34,
+      "ninth": 0.16
+    },
+    "voicing": {
+      "style": "open",
+      "register": [
+        48,
+        79
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord",
+        "1_per_bar"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "susSubstitutionProb": 0.3
+  },
+  "kit": {
+    "preview": "drill-default"
+  }
+}

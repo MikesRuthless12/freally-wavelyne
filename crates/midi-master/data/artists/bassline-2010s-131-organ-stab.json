@@ -1,0 +1,129 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "bassline-2010s-131-organ-stab",
+  "type": "artist",
+  "name": "Bassline 2010s · 131 BPM · organ stab",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "bassline"
+  ],
+  "era": "2015–present",
+  "genres": [
+    "bassline",
+    "garage",
+    "house"
+  ],
+  "relatedGenres": [
+    "bassline",
+    "uk-garage",
+    "house",
+    "uk-underground"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 126,
+      "max": 135,
+      "mode": 131
+    },
+    "keys": {
+      "values": [
+        "Bm",
+        "C#m",
+        "Am",
+        "Dm"
+      ],
+      "weights": [
+        4,
+        3,
+        2,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        4
+      ],
+      "anchors": [
+        "1",
+        "3"
+      ],
+      "syncopation": 0.4,
+      "offbeat8thShare": 0.25,
+      "fourOnFloorInChorus": true
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "rim"
+      ],
+      "densityPerBar": [
+        6,
+        10
+      ]
+    }
+  },
+  "bassline": {
+    "rhythm": "independent_riff",
+    "followRootsProb": 0.85,
+    "glideProb": 0.08
+  },
+  "melody": {
+    "timbreHint": "organ_stab"
+  },
+  "chords": {
+    "maxChords": 4,
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    },
+    "extensions": {
+      "triad": 0.56,
+      "seventh": 0.36,
+      "ninth": 0.08
+    }
+  },
+  "arrangement": {
+    "sectionBars": {
+      "intro": 8,
+      "verse": 16,
+      "hook": 8,
+      "bridge": 8,
+      "outro": 8
+    }
+  },
+  "modes": [
+    {
+      "name": "night",
+      "weight": 2,
+      "session": {
+        "bpm": {
+          "min": 126,
+          "max": 130,
+          "mode": 126
+        }
+      }
+    },
+    {
+      "name": "day",
+      "weight": 2,
+      "session": {
+        "bpm": {
+          "min": 131,
+          "max": 135,
+          "mode": 135
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "disco-1970s-125-analog-synth",
+  "type": "producer",
+  "name": "Disco 1970s · 125 BPM · analog synth",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "disco"
+  ],
+  "era": "1977-1982",
+  "genres": [
+    "disco",
+    "hi-nrg",
+    "electronic"
+  ],
+  "relatedGenres": [
+    "disco",
+    "house",
+    "techno"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 124,
+      "max": 127,
+      "mode": 125
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "mixolydian"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.99,
+      "velocityVar": 0.05,
+      "timingJitterMs": {
+        "kick": 0,
+        "snare": 0,
+        "closedHat": 0,
+        "openHat": 0
+      }
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        4
+      ],
+      "anchors": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "syncopation": 0.02,
+      "offbeat8thShare": 0
+    },
+    "hihat": {
+      "openHat": {
+        "prob": 0.9,
+        "pos": [
+          "1&",
+          "2&",
+          "3&",
+          "4&"
+        ]
+      }
+    },
+    "snare": {
+      "ghost": {
+        "prob": 0.0,
+        "pos": [
+          "2e"
+        ],
+        "vel": [
+          0.2,
+          0.3
+        ]
+      },
+      "offGridMs": 0
+    },
+    "fills": {
+      "smallEveryBars": 32,
+      "bigEveryBars": 32
+    }
+  },
+  "melody": {
+    "structure": "long_arc",
+    "timbreHint": "analog_synth",
+    "phraseBars": {
+      "values": [
+        8,
+        16
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "maxChords": 2
+  },
+  "arrangement": {
+    "sectionBars": {
+      "intro": 16,
+      "verse": 32,
+      "hook": 32,
+      "outro": 32
+    }
+  }
+}

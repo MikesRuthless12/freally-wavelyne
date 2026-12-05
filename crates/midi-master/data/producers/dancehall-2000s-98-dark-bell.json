@@ -1,0 +1,132 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "dancehall-2000s-98-dark-bell",
+  "type": "producer",
+  "name": "Dancehall 2000s · 98 BPM · dark bell",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "dancehall"
+  ],
+  "era": "2007-present",
+  "genres": [
+    "dancehall",
+    "reggae"
+  ],
+  "relatedGenres": [
+    "dancehall",
+    "trap"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 88,
+      "max": 108,
+      "mode": 98
+    },
+    "humanize": {
+      "quantizeStrength": 0.9,
+      "velocityVar": 0.12
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        3
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.5,
+      "offbeat8thShare": 0.6,
+      "tresilloBias": 0.75
+    },
+    "snare": {
+      "ghost": {
+        "prob": 0.5,
+        "pos": [
+          "4a"
+        ],
+        "vel": [
+          0.38,
+          0.6
+        ]
+      }
+    },
+    "hihat": {
+      "base": "8th",
+      "fillDensity": 0.3
+    },
+    "percs": {
+      "lanes": [
+        "rim",
+        "tom"
+      ],
+      "densityPerBar": [
+        1,
+        2
+      ],
+      "placement": "offbeat",
+      "gainOffsetDb": -8
+    },
+    "bass808": {
+      "role": "bassline",
+      "slideProb": 0.3,
+      "slidesPer4Bars": [
+        1,
+        2
+      ],
+      "slideIntervals": {
+        "values": [
+          "m3",
+          "P5"
+        ],
+        "weights": [
+          3,
+          2
+        ]
+      },
+      "slidePositions": [
+        "phrase_end"
+      ],
+      "register": [
+        24,
+        40
+      ],
+      "distortion": "none"
+    }
+  },
+  "melody": {
+    "register": [
+      55,
+      76
+    ],
+    "densityPerBar": [
+      1,
+      4
+    ],
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    },
+    "timbreHint": "dark_bell"
+  },
+  "countermelody": {
+    "densityRatio": 0.2,
+    "styles": {
+      "values": [
+        "sustain_pad"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  }
+}

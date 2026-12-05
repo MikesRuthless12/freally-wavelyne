@@ -1,0 +1,199 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "reggaeton-1990s-92-piano-and-strings",
+  "type": "producer",
+  "name": "Reggaeton 1990s · 92 BPM · piano and strings",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "reggaeton"
+  ],
+  "era": "1998-2008",
+  "genres": [
+    "reggaeton",
+    "latin",
+    "urbano",
+    "dembow"
+  ],
+  "relatedGenres": [
+    "reggaeton",
+    "rnb-2000s",
+    "pop-2000s"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 86,
+      "max": 98,
+      "mode": 92
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "harmonic_minor",
+        "dorian"
+      ],
+      "weights": [
+        5,
+        3,
+        2
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.76,
+      "velocityVar": 0.22,
+      "timingJitterMs": {
+        "kick": 1,
+        "snare": 2,
+        "perc": 14
+      }
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        4
+      ],
+      "anchors": [
+        "1",
+        "3"
+      ]
+    },
+    "percs": {
+      "lanes": [
+        "conga",
+        "bongo",
+        "timbale",
+        "cowbell"
+      ],
+      "densityPerBar": [
+        4,
+        8
+      ],
+      "gainOffsetDb": -3
+    },
+    "fills": {
+      "smallEveryBars": 4,
+      "bigEveryBars": 8,
+      "fillBeforeSection": true
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.62,
+    "rhythm": "independent_riff",
+    "register": [
+      28,
+      48
+    ],
+    "glideProb": 0.1,
+    "anticipationProb": 0.4,
+    "passingTones": [
+      "P5",
+      "M3",
+      "m7",
+      "M2"
+    ]
+  },
+  "melody": {
+    "register": [
+      60,
+      86
+    ],
+    "densityPerBar": [
+      4,
+      9
+    ],
+    "intervals": {
+      "step": 0.74,
+      "third": 0.22,
+      "leap": 0.04
+    },
+    "contour": {
+      "riff": 0.2,
+      "descend": 0.34,
+      "arch": 0.46
+    },
+    "phraseBars": {
+      "values": [
+        4,
+        8
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "timbreHint": "piano_and_strings"
+  },
+  "countermelody": {
+    "densityRatio": [
+      0.5,
+      0.8
+    ],
+    "fillGapsOnly": false,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "sustain_pad"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "i",
+          "iv",
+          "V"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "iv",
+          "VI",
+          "V"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 5,
+    "extensions": {
+      "triad": 0.32,
+      "seventh": 0.54,
+      "ninth": 0.14
+    },
+    "voicing": {
+      "style": "open",
+      "register": [
+        50,
+        80
+      ]
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        5,
+        3
+      ]
+    }
+  }
+}

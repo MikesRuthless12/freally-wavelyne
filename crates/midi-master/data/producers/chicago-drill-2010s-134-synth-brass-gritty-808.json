@@ -1,0 +1,116 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "chicago-drill-2010s-134-synth-brass-gritty-808",
+  "type": "producer",
+  "name": "Chicago Drill 2010s · 134 BPM · synth brass, gritty 808",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "chicago-drill"
+  ],
+  "era": "2012-present",
+  "genres": [
+    "rap",
+    "drill"
+  ],
+  "relatedGenres": [
+    "chicago-drill",
+    "trap",
+    "ny-drill"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 130,
+      "max": 140,
+      "mode": 134
+    },
+    "halfTime": true,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "harmonic_minor"
+      ],
+      "weights": [
+        5,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.45,
+      "lockTo808": 1
+    },
+    "hihat": {
+      "base": "16th",
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16",
+            "32",
+            "16T"
+          ],
+          "weights": [
+            2,
+            3,
+            2
+          ]
+        },
+        "positions": [
+          "phrase_end",
+          "bar_4"
+        ],
+        "freqPerBar": 0.4,
+        "velocityRamp": true
+      }
+    },
+    "percs": {
+      "lanes": [
+        "perc",
+        "rim"
+      ],
+      "densityPerBar": [
+        1,
+        3
+      ],
+      "placement": "offbeat"
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "monoCutSelf": true,
+      "slideProb": 0.12,
+      "distortion": "heavy"
+    }
+  },
+  "melody": {
+    "register": [
+      60,
+      84
+    ],
+    "densityPerBar": [
+      2,
+      4
+    ],
+    "phraseBars": {
+      "values": [
+        2
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "timbreHint": "synth_brass"
+  },
+  "kit": {
+    "preview": "drill-default"
+  }
+}

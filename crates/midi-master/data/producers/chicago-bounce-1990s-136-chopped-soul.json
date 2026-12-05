@@ -1,0 +1,157 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "chicago-bounce-1990s-136-chopped-soul",
+  "type": "producer",
+  "name": "Chicago Bounce 1990s · 136 BPM · chopped soul",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "chicago-bounce"
+  ],
+  "era": "1995-1998",
+  "genres": [
+    "rap",
+    "midwest",
+    "chicago",
+    "producer"
+  ],
+  "relatedGenres": [
+    "chicago-bounce",
+    "boom-bap",
+    "crunk",
+    "chicago-drill"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 129,
+      "max": 142,
+      "mode": 136
+    },
+    "keys": {
+      "values": [
+        "Am",
+        "Fm",
+        "C",
+        "G",
+        "G#m"
+      ],
+      "weights": [
+        4,
+        4,
+        3,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "major"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.94
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        6
+      ],
+      "syncopation": 0.7
+    },
+    "hihat": {
+      "base": {
+        "values": [
+          "16th",
+          "16T"
+        ],
+        "weights": [
+          3,
+          2
+        ]
+      },
+      "continuous": true,
+      "fillDensity": 0.8,
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16T"
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "freqPerBar": 0.4
+      }
+    },
+    "percs": {
+      "densityPerBar": [
+        4,
+        7
+      ]
+    },
+    "fills": {
+      "smallEveryBars": 2
+    },
+    "bass808": {
+      "sustain": "legato"
+    }
+  },
+  "chords": {
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord",
+        "vamp"
+      ],
+      "weights": [
+        3,
+        3,
+        3
+      ]
+    },
+    "chordDurationBeats": [
+      4,
+      16
+    ]
+  },
+  "melody": {
+    "timbreHint": "chopped_soul"
+  },
+  "bassline": {
+    "rhythm": "independent_riff",
+    "followRootsProb": 0.88,
+    "glideProb": 0.02
+  },
+  "arrangement": {
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "hook",
+          "verse",
+          "hook",
+          "verse",
+          "hook",
+          "verse",
+          "hook",
+          "outro"
+        ],
+        "weight": 5
+      }
+    ],
+    "sectionBars": {
+      "intro": 8,
+      "verse": 16,
+      "hook": 8,
+      "outro": 4
+    }
+  }
+}

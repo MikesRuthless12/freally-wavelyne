@@ -1,0 +1,123 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jungle-1990s-166-horn-stab",
+  "type": "artist",
+  "name": "Jungle 1990s · 166 BPM · horn stab",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "jungle"
+  ],
+  "era": "1992-present",
+  "genres": [
+    "jungle",
+    "dnb",
+    "breakbeat",
+    "dancehall"
+  ],
+  "relatedGenres": [
+    "jungle",
+    "dancehall",
+    "jump-up-dnb",
+    "uk-garage"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 158,
+      "max": 174,
+      "mode": 166
+    },
+    "scales": {
+      "values": [
+        "minor_pentatonic",
+        "natural_minor",
+        "blues"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        4
+      ],
+      "syncopation": 0.65
+    },
+    "snare": {
+      "ghost": {
+        "prob": 0.5
+      }
+    },
+    "percs": {
+      "lanes": [
+        "ride",
+        "shaker",
+        "conga",
+        "rim",
+        "woodblock",
+        "perc"
+      ],
+      "densityPerBar": [
+        4,
+        8
+      ]
+    },
+    "fills": {
+      "smallEveryBars": 4,
+      "bigEveryBars": 8
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.75,
+    "register": [
+      24,
+      38
+    ],
+    "glideProb": 0.45,
+    "anticipationProb": 0.5,
+    "cellShapes": [
+      [
+        "1",
+        "1",
+        "7"
+      ],
+      [
+        "1",
+        "5"
+      ],
+      [
+        "1",
+        "7"
+      ]
+    ]
+  },
+  "melody": {
+    "register": [
+      58,
+      80
+    ],
+    "articulation": "staccato",
+    "motifPitchCount": [
+      2,
+      4
+    ],
+    "timbreHint": "horn_stab"
+  },
+  "countermelody": {
+    "fillGapsOnly": true
+  },
+  "chords": {
+    "extensions": {
+      "triad": 0.5,
+      "seventh": 0.4,
+      "ninth": 0.1
+    },
+    "impliedByRiff": true
+  }
+}

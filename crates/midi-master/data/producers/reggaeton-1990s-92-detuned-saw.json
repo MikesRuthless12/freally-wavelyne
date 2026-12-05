@@ -1,0 +1,131 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "reggaeton-1990s-92-detuned-saw",
+  "type": "producer",
+  "name": "Reggaeton 1990s · 92 BPM · detuned saw",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "reggaeton"
+  ],
+  "era": "1994-present",
+  "genres": [
+    "reggaeton",
+    "latin",
+    "urbano",
+    "dembow"
+  ],
+  "relatedGenres": [
+    "reggaeton",
+    "dancehall",
+    "house"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 82,
+      "max": 97,
+      "mode": 92
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        4
+      ],
+      "anchors": [
+        "1",
+        "3"
+      ]
+    },
+    "snare": {
+      "ghost": {
+        "prob": 0.98,
+        "pos": [
+          "1a",
+          "2&",
+          "3a",
+          "4&"
+        ],
+        "vel": [
+          0.66,
+          0.88
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "timbale",
+        "rim",
+        "clave",
+        "cowbell"
+      ],
+      "densityPerBar": [
+        3,
+        6
+      ],
+      "gainOffsetDb": -2
+    },
+    "fills": {
+      "smallEveryBars": 4,
+      "bigEveryBars": 8,
+      "fillBeforeSection": true
+    },
+    "bass808": {
+      "sustain": "staccato",
+      "slideProb": 0,
+      "distortion": "light"
+    }
+  },
+  "melody": {
+    "register": [
+      62,
+      84
+    ],
+    "densityPerBar": [
+      4,
+      8
+    ],
+    "contour": {
+      "riff": 0.66,
+      "descend": 0.26,
+      "arch": 0.08
+    },
+    "timbreHint": "detuned_saw"
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "VII"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.76,
+      "seventh": 0.22,
+      "ninth": 0.02
+    }
+  }
+}

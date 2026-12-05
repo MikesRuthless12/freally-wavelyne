@@ -1,0 +1,387 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "dance-pop-2000s-119-bright-saw-lead",
+  "type": "artist",
+  "name": "Dance Pop 2000s · 119 BPM · bright saw lead",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "dance-pop"
+  ],
+  "era": "2008-present",
+  "genres": [
+    "pop",
+    "dance-pop",
+    "electropop",
+    "house"
+  ],
+  "relatedGenres": [
+    "dance-pop",
+    "house",
+    "pop-2000s"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 99,
+      "max": 140,
+      "mode": 119
+    },
+    "keys": {
+      "values": [
+        "C#m",
+        "Cm",
+        "Bm",
+        "Fm",
+        "G#m",
+        "Am",
+        "Gm",
+        "F#",
+        "Bb"
+      ],
+      "weights": [
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "harmonic_minor",
+        "dorian",
+        "mixolydian",
+        "phrygian_dominant"
+      ],
+      "weights": [
+        6,
+        2,
+        2,
+        2,
+        1
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        4
+      ],
+      "syncopation": 0.05,
+      "offbeat8thShare": 0
+    },
+    "snare": {
+      "stack": [
+        "snare",
+        "clap"
+      ],
+      "ghost": {
+        "prob": 0.45,
+        "pos": [
+          "2&",
+          "4&"
+        ],
+        "vel": [
+          0.22,
+          0.4
+        ]
+      }
+    },
+    "hihat": {
+      "base": "4th"
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "VII"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 2
+      },
+      {
+        "roman": [
+          "VI",
+          "VII",
+          "i",
+          "III"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "III",
+          "VI"
+        ],
+        "weight": 2
+      },
+      {
+        "roman": [
+          "VI",
+          "III",
+          "VII",
+          "i"
+        ],
+        "weight": 2
+      },
+      {
+        "roman": [
+          "I",
+          "VII",
+          "IV"
+        ],
+        "weight": 2
+      },
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 1
+      },
+      {
+        "roman": [
+          "vi",
+          "IV",
+          "I",
+          "V"
+        ],
+        "weight": 1
+      },
+      {
+        "roman": [
+          "I",
+          "IV",
+          "vi",
+          "V"
+        ],
+        "weight": 1
+      },
+      {
+        "roman": [
+          "vi",
+          "V",
+          "IV",
+          "V"
+        ],
+        "weight": 1
+      },
+      {
+        "roman": [
+          "I",
+          "V",
+          "IV",
+          "V"
+        ],
+        "weight": 1
+      },
+      {
+        "roman": [
+          "IV",
+          "V",
+          "vi"
+        ],
+        "weight": 1
+      }
+    ],
+    "extensions": {
+      "triad": 0.75,
+      "seventh": 0.18,
+      "ninth": 0.07
+    },
+    "timbreHint": "saw_pad"
+  },
+  "melody": {
+    "register": [
+      52,
+      77
+    ],
+    "densityPerBar": [
+      4,
+      7
+    ],
+    "intervals": {
+      "step": 0.68,
+      "third": 0.22,
+      "leap": 0.1
+    },
+    "chordToneBias": 0.64,
+    "timbreHint": "bright_saw_lead"
+  },
+  "bassline": {
+    "glideProb": 0.1,
+    "passingTones": [
+      "P8",
+      "P5"
+    ],
+    "cellShapes": [
+      [
+        "1"
+      ],
+      [
+        "1",
+        "8"
+      ]
+    ],
+    "timbreHint": "synth_bass"
+  },
+  "countermelody": {
+    "timbreHint": "backing_vocal_stack"
+  },
+  "arrangement": {
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "prechorus",
+          "chorus",
+          "hook",
+          "verse",
+          "prechorus",
+          "chorus",
+          "hook",
+          "bridge",
+          "chorus",
+          "outro"
+        ],
+        "weight": 4
+      },
+      {
+        "sections": [
+          "chorus",
+          "hook",
+          "verse",
+          "prechorus",
+          "chorus",
+          "verse",
+          "prechorus",
+          "chorus",
+          "bridge",
+          "chorus",
+          "outro"
+        ],
+        "weight": 2
+      }
+    ],
+    "sectionRules": {
+      "bridge": {
+        "parts": [
+          "drums",
+          "bass",
+          "melody",
+          "countermelody"
+        ],
+        "density": 0.6
+      }
+    }
+  },
+  "modes": [
+    {
+      "name": "electropop",
+      "weight": 3
+    },
+    {
+      "name": "house",
+      "weight": 1,
+      "session": {
+        "bpm": {
+          "min": 116,
+          "max": 124,
+          "mode": 123
+        },
+        "keys": {
+          "values": [
+            "C#m",
+            "Bb"
+          ],
+          "weights": [
+            1,
+            1
+          ]
+        },
+        "scales": {
+          "values": [
+            "natural_minor",
+            "mixolydian"
+          ],
+          "weights": [
+            1,
+            1
+          ]
+        }
+      },
+      "drums": {
+        "hihat": {
+          "base": "8th"
+        }
+      },
+      "chords": {
+        "progressionFamilies": [
+          {
+            "roman": [
+              "i",
+              "VI"
+            ],
+            "weight": 1
+          },
+          {
+            "roman": [
+              "I",
+              "VII",
+              "IV"
+            ],
+            "weight": 2
+          },
+          {
+            "roman": [
+              "I",
+              "V",
+              "vi",
+              "IV"
+            ],
+            "weight": 1
+          }
+        ],
+        "extensions": {
+          "triad": 0.4,
+          "seventh": 0.4,
+          "ninth": 0.2
+        }
+      },
+      "melody": {
+        "register": [
+          49,
+          76
+        ],
+        "densityPerBar": [
+          4,
+          6
+        ],
+        "chordToneBias": 0.52,
+        "timbreHint": "pitched_vocal_loop"
+      }
+    }
+  ]
+}

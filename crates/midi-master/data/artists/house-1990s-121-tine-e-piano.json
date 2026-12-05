@@ -1,0 +1,263 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "house-1990s-121-tine-e-piano",
+  "type": "artist",
+  "name": "House 1990s · 121 BPM · tine e-piano",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "house"
+  ],
+  "era": "1990-present",
+  "genres": [
+    "house",
+    "deep house",
+    "electronic"
+  ],
+  "relatedGenres": [
+    "house",
+    "afro-house",
+    "neo-soul",
+    "funk"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 115,
+      "max": 128,
+      "mode": 121
+    },
+    "keys": {
+      "values": [
+        "Db",
+        "Bm",
+        "Abm",
+        "D"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "dorian",
+        "natural_minor",
+        "major"
+      ],
+      "weights": [
+        4,
+        4,
+        3
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.6
+    },
+    "humanize": {
+      "quantizeStrength": 0.86,
+      "velocityVar": 0.24,
+      "timingJitterMs": {
+        "kick": 1,
+        "snare": 3,
+        "clap": 4,
+        "closedHat": 4,
+        "openHat": 4,
+        "shaker": 7,
+        "conga": 8,
+        "bongo": 8,
+        "perc": 7
+      }
+    }
+  },
+  "drums": {
+    "snare": {
+      "rimshotLayer": true,
+      "ghost": {
+        "prob": 0.2,
+        "pos": [
+          "2a",
+          "4a"
+        ],
+        "vel": [
+          0.18,
+          0.34
+        ]
+      }
+    },
+    "hihat": {
+      "base": "16th",
+      "fillDensity": 0.42,
+      "velocities": {
+        "main": [
+          0.58,
+          0.8
+        ],
+        "ghost": [
+          0.28,
+          0.48
+        ]
+      },
+      "openHat": {
+        "prob": 0.88,
+        "perBar": [
+          2,
+          3
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "conga",
+        "shaker",
+        "bongo",
+        "rim",
+        "perc"
+      ],
+      "densityPerBar": [
+        4,
+        8
+      ],
+      "placement": "any",
+      "gainOffsetDb": -2
+    }
+  },
+  "melody": {
+    "register": [
+      57,
+      81
+    ],
+    "densityPerBar": [
+      2,
+      6
+    ],
+    "structure": "long_arc",
+    "intervals": {
+      "step": 0.66,
+      "third": 0.26,
+      "leap": 0.08
+    },
+    "contour": {
+      "riff": 0.28,
+      "descend": 0.38,
+      "arch": 0.34
+    },
+    "chordToneBias": 0.7,
+    "halfStepDissonance": 0.06,
+    "endVariation": true,
+    "octaveJumpProb": 0.04,
+    "phraseBars": {
+      "values": [
+        4,
+        8
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "timbreHint": "rhodes"
+  },
+  "countermelody": {
+    "registerOffset": -12,
+    "densityRatio": 0.3,
+    "styles": {
+      "values": [
+        "sustain_pad",
+        "answer_lick"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "ii",
+          "V",
+          "i"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "iv"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "iii",
+          "vi",
+          "ii"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "ii",
+          "V",
+          "I"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.08,
+      "seventh": 0.46,
+      "ninth": 0.46
+    },
+    "voicing": {
+      "style": "open",
+      "register": [
+        48,
+        80
+      ],
+      "topVoiceStepwise": true,
+      "adjacentSecondProb": 0.22
+    },
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord",
+        "1_per_bar",
+        "vamp"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    },
+    "susSubstitutionProb": 0.24
+  },
+  "bassline": {
+    "followRootsProb": 0.94,
+    "register": [
+      28,
+      45
+    ],
+    "glideProb": 0.06,
+    "passingTones": [
+      "P8",
+      "P5",
+      "M2"
+    ],
+    "anticipationProb": 0.1,
+    "loopVerbatim": true
+  }
+}

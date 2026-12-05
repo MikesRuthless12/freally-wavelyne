@@ -1,0 +1,120 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jungle-1990s-164-vocal-chant",
+  "type": "artist",
+  "name": "Jungle 1990s · 164 BPM · vocal chant",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "jungle"
+  ],
+  "era": "1991-2013",
+  "genres": [
+    "jungle",
+    "dnb",
+    "breakbeat",
+    "reggae"
+  ],
+  "relatedGenres": [
+    "jungle",
+    "dancehall",
+    "jump-up-dnb"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 155,
+      "max": 172,
+      "mode": 164
+    },
+    "scales": {
+      "values": [
+        "minor_pentatonic",
+        "natural_minor",
+        "blues"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        4
+      ],
+      "syncopation": 0.6
+    },
+    "snare": {
+      "ghost": {
+        "prob": 0.48
+      }
+    },
+    "percs": {
+      "lanes": [
+        "ride",
+        "shaker",
+        "conga",
+        "rim",
+        "woodblock",
+        "perc"
+      ],
+      "densityPerBar": [
+        4,
+        8
+      ]
+    },
+    "fills": {
+      "smallEveryBars": 4,
+      "bigEveryBars": 8
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.85,
+    "register": [
+      24,
+      36
+    ],
+    "glideProb": 0.3,
+    "anticipationProb": 0.55,
+    "cellShapes": [
+      [
+        "1",
+        "1",
+        "7",
+        "1"
+      ],
+      [
+        "1",
+        "5",
+        "7"
+      ],
+      [
+        "1",
+        "1"
+      ]
+    ]
+  },
+  "melody": {
+    "register": [
+      57,
+      77
+    ],
+    "motifPitchCount": [
+      2,
+      4
+    ],
+    "timbreHint": "vocal_chant"
+  },
+  "chords": {
+    "extensions": {
+      "triad": 0.55,
+      "seventh": 0.37,
+      "ninth": 0.08
+    },
+    "impliedByRiff": true
+  }
+}

@@ -1,0 +1,174 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "rage-2020s-150-detuned-saw",
+  "type": "artist",
+  "name": "Rage 2020s · 150 BPM · detuned saw",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "rage"
+  ],
+  "era": "2020-present",
+  "genres": [
+    "rap",
+    "rage"
+  ],
+  "relatedGenres": [
+    "rage",
+    "plugg",
+    "edm-rage"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 111,
+      "max": 168,
+      "mode": 150
+    },
+    "halfTime": true,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "major"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    }
+  },
+  "modes": [
+    {
+      "name": "fast",
+      "weight": 4,
+      "session": {
+        "bpm": {
+          "min": 145,
+          "max": 168,
+          "mode": 155
+        },
+        "scales": {
+          "values": [
+            "natural_minor"
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "drums": {
+        "hihat": {
+          "continuous": false,
+          "fillDensity": 0.3
+        },
+        "bass808": {
+          "sustain": "staccato",
+          "distortion": "heavy",
+          "clipping": true
+        }
+      }
+    },
+    {
+      "name": "slow",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 111,
+          "max": 140,
+          "mode": 122
+        }
+      },
+      "drums": {
+        "snare": {
+          "layered": false
+        },
+        "hihat": {
+          "base": "8th",
+          "continuous": false,
+          "fillDensity": 0.08
+        },
+        "bass808": {
+          "sustain": "legato",
+          "distortion": "none",
+          "clipping": false
+        }
+      }
+    }
+  ],
+  "drums": {
+    "bass808": {
+      "role": "bassline",
+      "slideProb": 0.5,
+      "slidesPer4Bars": [
+        0,
+        1
+      ],
+      "slidePositions": [
+        "phrase_end"
+      ]
+    },
+    "percs": {
+      "densityPerBar": [
+        1,
+        2
+      ]
+    },
+    "hihat": {
+      "fillDensity": 0.25
+    }
+  },
+  "melody": {
+    "register": [
+      60,
+      96
+    ],
+    "phraseBars": {
+      "values": [
+        1,
+        2
+      ],
+      "weights": [
+        2,
+        3
+      ]
+    },
+    "octaveJumpProb": 0.5,
+    "timbreHint": "detuned_saw"
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "VII"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 3
+  },
+  "arrangement": {
+    "sectionBars": {
+      "intro": [
+        2,
+        4
+      ],
+      "verse": 8,
+      "hook": 8
+    },
+    "transitions": {
+      "dropOutBeats": {
+        "prob": 0.8,
+        "beats": 2
+      },
+      "switchUpProb": 0.4
+    }
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "phonk-2010s-140-memphis-chop-gritty-808-ii",
+  "type": "artist",
+  "name": "Phonk 2010s · 140 BPM · memphis chop, gritty 808 II",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "phonk"
+  ],
+  "era": "2019-present",
+  "genres": [
+    "phonk"
+  ],
+  "relatedGenres": [
+    "phonk",
+    "memphis-rap",
+    "trap"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 130,
+      "max": 150,
+      "mode": 140
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "phrygian",
+        "natural_minor"
+      ],
+      "weights": [
+        5,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        7
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.4,
+      "lockTo808": 1
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": true,
+      "offGridMs": 0
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": true,
+      "fillDensity": 0.4
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "monoCutSelf": true,
+      "slideProb": 0.8,
+      "slideIntervals": {
+        "values": [
+          "P8",
+          "P5"
+        ],
+        "weights": [
+          4,
+          2
+        ]
+      },
+      "register": [
+        17,
+        33
+      ],
+      "distortion": "heavy"
+    },
+    "inheritsLaneKit": true
+  },
+  "melody": {
+    "densityPerBar": [
+      3,
+      6
+    ],
+    "register": [
+      60,
+      92
+    ],
+    "chordToneBias": 0.9,
+    "endVariation": false,
+    "timbreHint": "memphis_chop"
+  }
+}

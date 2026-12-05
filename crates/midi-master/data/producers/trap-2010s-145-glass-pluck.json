@@ -1,0 +1,162 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "trap-2010s-145-glass-pluck",
+  "type": "producer",
+  "name": "Trap 2010s · 145 BPM · glass pluck",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "trap"
+  ],
+  "era": "2010-present",
+  "genres": [
+    "rap",
+    "trap"
+  ],
+  "relatedGenres": [
+    "trap",
+    "emo-rap",
+    "dark-trap"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 130,
+      "max": 155,
+      "mode": 145
+    },
+    "halfTime": true,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "syncopation": 0.6,
+      "lockTo808": 0.7
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "layered": false
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.6,
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16T",
+            "16",
+            "32"
+          ],
+          "weights": [
+            4,
+            3,
+            2
+          ]
+        },
+        "positions": [
+          "phrase_end",
+          "bar_4"
+        ],
+        "freqPerBar": 0.7
+      }
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "monoCutSelf": true,
+      "slideProb": 0.65,
+      "slideIntervals": {
+        "values": [
+          "P5",
+          "M2",
+          "P4"
+        ],
+        "weights": [
+          3,
+          3,
+          2
+        ]
+      },
+      "register": [
+        17,
+        31
+      ],
+      "distortion": "light"
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      3,
+      5
+    ],
+    "register": [
+      72,
+      96
+    ],
+    "chordToneBias": 0.7,
+    "phraseBars": {
+      "values": [
+        4
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "timbreHint": "glass_pluck"
+  },
+  "countermelody": {
+    "densityRatio": 0.3,
+    "styles": {
+      "values": [
+        "sustain_pad"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "VII"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 4,
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  }
+}

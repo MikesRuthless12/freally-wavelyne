@@ -1,0 +1,195 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jungle-1990s-160-string-section",
+  "type": "artist",
+  "name": "Jungle 1990s · 160 BPM · string section",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "jungle"
+  ],
+  "era": "1990-2001",
+  "genres": [
+    "jungle",
+    "dnb",
+    "breakbeat",
+    "jazz"
+  ],
+  "relatedGenres": [
+    "jungle",
+    "liquid-dnb",
+    "neo-soul",
+    "funk"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 150,
+      "max": 170,
+      "mode": 160
+    },
+    "scales": {
+      "values": [
+        "dorian",
+        "natural_minor",
+        "major"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.74,
+      "velocityVar": 0.26
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        5
+      ],
+      "syncopation": 0.85
+    },
+    "snare": {
+      "ghost": {
+        "prob": 0.6
+      }
+    },
+    "percs": {
+      "lanes": [
+        "ride",
+        "conga",
+        "shaker",
+        "rim",
+        "perc",
+        "tom"
+      ],
+      "densityPerBar": [
+        5,
+        9
+      ]
+    },
+    "fills": {
+      "smallEveryBars": 2,
+      "bigEveryBars": 8
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.7,
+    "register": [
+      26,
+      48
+    ],
+    "glideProb": 0.1,
+    "anticipationProb": 0.3,
+    "passingTones": [
+      "P5",
+      "M2",
+      "M3",
+      "m7",
+      "P4"
+    ],
+    "cellShapes": [
+      [
+        "1",
+        "5",
+        "7",
+        "1"
+      ],
+      [
+        "1",
+        "1"
+      ],
+      [
+        "1",
+        "3",
+        "5"
+      ]
+    ]
+  },
+  "melody": {
+    "register": [
+      60,
+      86
+    ],
+    "densityPerBar": [
+      1,
+      4
+    ],
+    "structure": "long_arc",
+    "articulation": "legato",
+    "chordToneBias": 0.76,
+    "timbreHint": "string_section"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.65,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "sustain_pad"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "ii",
+          "V",
+          "i"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "iv",
+          "VII",
+          "III"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "ii",
+          "V"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.08,
+      "seventh": 0.44,
+      "ninth": 0.48
+    },
+    "voicing": {
+      "style": "open",
+      "register": [
+        48,
+        84
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    }
+  }
+}

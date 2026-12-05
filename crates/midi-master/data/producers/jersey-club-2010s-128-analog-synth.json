@@ -1,0 +1,145 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jersey-club-2010s-128-analog-synth",
+  "type": "producer",
+  "name": "Jersey Club 2010s · 128 BPM · analog synth",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "jersey-club"
+  ],
+  "era": "2013-present",
+  "genres": [
+    "club",
+    "rap",
+    "jersey club"
+  ],
+  "relatedGenres": [
+    "jersey-club",
+    "lofi-hiphop",
+    "boom-bap",
+    "house"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 125,
+      "max": 144,
+      "mode": 128
+    },
+    "keys": {
+      "values": [
+        "Db",
+        "Dbm",
+        "B",
+        "Bm",
+        "A",
+        "D",
+        "E"
+      ],
+      "weights": [
+        4,
+        4,
+        2,
+        2,
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "beatSkipProb": 0.35,
+      "lockTo808": 0.35
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "slideProb": 0.5,
+      "distortion": "none"
+    }
+  },
+  "bassline": {
+    "rhythm": "independent_riff",
+    "followRootsProb": 0.55,
+    "glideProb": 0.45,
+    "register": [
+      26,
+      50
+    ]
+  },
+  "melody": {
+    "timbreHint": "analog_synth",
+    "structure": "long_arc",
+    "densityPerBar": [
+      3,
+      8
+    ],
+    "phraseBars": {
+      "values": [
+        4,
+        8
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "maxChords": 4,
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    },
+    "chordDurationBeats": [
+      4,
+      8
+    ]
+  },
+  "arrangement": {
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "hook",
+          "verse",
+          "bridge",
+          "hook",
+          "outro"
+        ],
+        "weight": 3
+      }
+    ],
+    "sectionBars": {
+      "intro": [
+        4,
+        8
+      ],
+      "verse": [
+        16,
+        32
+      ],
+      "hook": [
+        16,
+        32
+      ],
+      "bridge": [
+        8,
+        16
+      ],
+      "outro": [
+        4,
+        8
+      ]
+    }
+  }
+}

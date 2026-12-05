@@ -1,0 +1,158 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "dancehall-2000s-102-bright-bell",
+  "type": "producer",
+  "name": "Dancehall 2000s · 102 BPM · bright bell",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "dancehall"
+  ],
+  "era": "2000-present",
+  "genres": [
+    "dancehall",
+    "afrobeats",
+    "electronic"
+  ],
+  "relatedGenres": [
+    "dancehall",
+    "afrobeats",
+    "dance-pop"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 92,
+      "max": 115,
+      "mode": 102
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "major",
+        "mixolydian"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.55,
+      "offbeat8thShare": 0.62,
+      "tresilloBias": 0.8
+    },
+    "hihat": {
+      "base": "8th",
+      "fillDensity": 0.42
+    },
+    "percs": {
+      "lanes": [
+        "rim",
+        "tambourine",
+        "shaker",
+        "conga",
+        "tom",
+        "cowbell"
+      ],
+      "densityPerBar": [
+        3,
+        6
+      ],
+      "placement": "offbeat",
+      "tambourine": true,
+      "gainOffsetDb": -3
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.65,
+    "rhythm": "independent_riff",
+    "register": [
+      26,
+      44
+    ],
+    "glideProb": 0.04,
+    "anticipationProb": 0.22
+  },
+  "melody": {
+    "register": [
+      58,
+      79
+    ],
+    "densityPerBar": [
+      3,
+      6
+    ],
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    },
+    "timbreHint": "bright_bell"
+  },
+  "countermelody": {
+    "densityRatio": 0.45,
+    "styles": {
+      "values": [
+        "bell_echo",
+        "answer_lick"
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 4,
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "1_per_bar"
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    }
+  }
+}

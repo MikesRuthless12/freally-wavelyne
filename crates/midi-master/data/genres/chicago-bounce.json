@@ -1,0 +1,626 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "chicago-bounce",
+  "type": "genre",
+  "name": "Chicago Bounce",
+  "aliases": [
+    "ride music",
+    "chicago ride",
+    "west side chicago",
+    "rodeo rap",
+    "chi bounce"
+  ],
+  "tier": "standard",
+  "extends": [
+    "_defaults"
+  ],
+  "era": "1996–2001",
+  "genres": [
+    "rap",
+    "midwest",
+    "club"
+  ],
+  "relatedGenres": [
+    "chicago-drill",
+    "boom-bap",
+    "g-funk",
+    "funk",
+    "hyphy",
+    "detroit-bounce",
+    "crunk"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 129,
+      "max": 145,
+      "mode": 140
+    },
+    "halfTime": false,
+    "keys": {
+      "values": [
+        "Bm",
+        "F#m",
+        "Em",
+        "Am",
+        "Dm"
+      ],
+      "weights": [
+        4,
+        4,
+        3,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        4,
+        4,
+        3
+      ]
+    },
+    "swing": {
+      "grid": "8th",
+      "amount": 0.62
+    },
+    "humanize": {
+      "quantizeStrength": 0.82,
+      "velocityVar": 0.18,
+      "timingJitterMs": {
+        "kick": 4,
+        "snare": 3,
+        "clap": 4,
+        "closedHat": 5,
+        "openHat": 5,
+        "ride": 6,
+        "perc": 5,
+        "bass808": 3
+      }
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.55,
+      "tresilloBias": 0.22,
+      "offbeat8thShare": 0.38,
+      "lockTo808": 0.2
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": true,
+      "transient": "medium",
+      "layerClapOffsetMs": [
+        4,
+        9
+      ],
+      "ghost": {
+        "prob": 0.35,
+        "pos": [
+          "1&",
+          "2a",
+          "3&",
+          "4a"
+        ],
+        "vel": [
+          0.35,
+          0.58
+        ]
+      },
+      "offSnare": {
+        "prob": 0.22,
+        "pos": [
+          "3&",
+          "4&"
+        ]
+      },
+      "offGridMs": 0
+    },
+    "hihat": {
+      "base": {
+        "values": [
+          "8T",
+          "8th"
+        ],
+        "weights": [
+          4,
+          2
+        ]
+      },
+      "continuous": false,
+      "fillDensity": 0.72,
+      "velocities": {
+        "main": [
+          0.8,
+          1
+        ],
+        "ghost": [
+          0.35,
+          0.6
+        ]
+      },
+      "rolls": {
+        "vocab": {
+          "values": [
+            "8t",
+            "16"
+          ],
+          "weights": [
+            3,
+            2
+          ]
+        },
+        "positions": [
+          "phrase_end",
+          "bar_4"
+        ],
+        "freqPerBar": 0.35,
+        "velocityRamp": true
+      },
+      "openHat": {
+        "prob": 0.55,
+        "pos": [
+          "1&",
+          "2&",
+          "3&",
+          "4&"
+        ],
+        "perBar": [
+          1,
+          2
+        ]
+      },
+      "pitchBendProb": 0
+    },
+    "percs": {
+      "lanes": [
+        "ride",
+        "tambourine",
+        "cowbell",
+        "conga",
+        "crash"
+      ],
+      "densityPerBar": [
+        3,
+        6
+      ],
+      "placement": "offbeat",
+      "gainOffsetDb": -3
+    },
+    "fills": {
+      "smallEveryBars": 4,
+      "bigEveryBars": 8,
+      "snareRollLadder": false,
+      "lane": "snare"
+    },
+    "snareRoll": {
+      "subdivisions": [
+        "8t",
+        "16th",
+        "16t"
+      ],
+      "velocityRampRange": [
+        58,
+        118
+      ],
+      "grouping": [
+        "strong_weak_weak_weak",
+        "even",
+        "strong_weak_weak_weak"
+      ],
+      "buildAndStopProb": 0.3,
+      "rampJitter": 12,
+      "descendProb": 0.24,
+      "gapProb": 0.34,
+      "pitchWalk": 3
+    },
+    "bass808": {
+      "role": "counter_riff",
+      "sustain": "staccato",
+      "monoCutSelf": true,
+      "slideProb": 0.02,
+      "slideIntervals": {
+        "values": [
+          "P8"
+        ],
+        "weights": [
+          1
+        ]
+      },
+      "slidePositions": [
+        "phrase_end"
+      ],
+      "register": [
+        28,
+        40
+      ],
+      "distortion": "none"
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "i",
+          "IV"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "VII",
+          "IV"
+        ],
+        "weight": 2
+      },
+      {
+        "roman": [
+          "i",
+          "III",
+          "VII"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 3,
+    "extensions": {
+      "triad": 0.58,
+      "seventh": 0.34,
+      "ninth": 0.08
+    },
+    "voicing": {
+      "style": "close",
+      "register": [
+        55,
+        79
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord",
+        "vamp",
+        "1_per_bar",
+        "syncopated_cell"
+      ],
+      "weights": [
+        4,
+        4,
+        2,
+        2
+      ]
+    },
+    "chordDurationBeats": [
+      2,
+      8
+    ],
+    "susSubstitutionProb": 0.08
+  },
+  "melody": {
+    "register": [
+      62,
+      86
+    ],
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "densityPerBar": [
+      3,
+      7
+    ],
+    "structure": "riff_loop",
+    "motifPitchCount": [
+      3,
+      5
+    ],
+    "intervals": {
+      "step": 0.54,
+      "third": 0.3,
+      "leap": 0.16
+    },
+    "contour": {
+      "riff": 0.6,
+      "descend": 0.25,
+      "arch": 0.15
+    },
+    "chordToneBias": 0.68,
+    "halfStepDissonance": 0.04,
+    "endVariation": true,
+    "octaveJumpProb": 0.12,
+    "straightEighthsProb": 0.2,
+    "emptyBarBias": 0.08,
+    "timbreHint": "clean_guitar"
+  },
+  "countermelody": {
+    "registerOffset": -12,
+    "densityRatio": 0.5,
+    "fillGapsOnly": true,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "arp",
+        "octave_echo"
+      ],
+      "weights": [
+        4,
+        2,
+        2
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.74,
+    "rhythm": "independent_riff",
+    "register": [
+      31,
+      50
+    ],
+    "glideProb": 0.06,
+    "passingTones": [
+      "P5",
+      "M2",
+      "m7"
+    ],
+    "anticipationProb": 0.3
+  },
+  "kit": {
+    "preview": "boom-bap-default"
+  },
+  "modes": [
+    {
+      "name": "ride",
+      "weight": 4,
+      "session": {
+        "swing": {
+          "grid": "8th",
+          "amount": 0.64
+        }
+      },
+      "drums": {
+        "hihat": {
+          "base": "8T",
+          "fillDensity": 0.8,
+          "openHat": {
+            "prob": 0.62,
+            "perBar": [
+              1,
+              2
+            ]
+          }
+        },
+        "percs": {
+          "densityPerBar": [
+            4,
+            7
+          ],
+          "gainOffsetDb": -2
+        }
+      },
+      "melody": {
+        "densityPerBar": [
+          3,
+          6
+        ],
+        "contour": {
+          "riff": 0.7,
+          "descend": 0.2,
+          "arch": 0.1
+        }
+      },
+      "chords": {
+        "harmonicRhythm": {
+          "values": [
+            "vamp",
+            "2_bars_per_chord"
+          ],
+          "weights": [
+            4,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "name": "hook",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 133,
+          "max": 145,
+          "mode": 140
+        }
+      },
+      "drums": {
+        "kick": {
+          "densityPerBar": [
+            4,
+            6
+          ],
+          "syncopation": 0.62
+        },
+        "snare": {
+          "ghost": {
+            "prob": 0.24
+          },
+          "offSnare": {
+            "prob": 0.3
+          }
+        }
+      },
+      "chords": {
+        "extensions": {
+          "triad": 0.44,
+          "seventh": 0.44,
+          "ninth": 0.12
+        },
+        "harmonicRhythm": {
+          "values": [
+            "1_per_bar",
+            "syncopated_cell",
+            "2_bars_per_chord"
+          ],
+          "weights": [
+            3,
+            3,
+            2
+          ]
+        }
+      },
+      "melody": {
+        "densityPerBar": [
+          5,
+          9
+        ],
+        "octaveJumpProb": 0.2,
+        "emptyBarBias": 0.04
+      },
+      "countermelody": {
+        "densityRatio": 0.62,
+        "styles": {
+          "values": [
+            "answer_lick",
+            "octave_echo"
+          ],
+          "weights": [
+            3,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "name": "westside",
+      "weight": 2,
+      "session": {
+        "bpm": {
+          "min": 129,
+          "max": 142,
+          "mode": 136
+        },
+        "scales": {
+          "values": [
+            "natural_minor",
+            "minor_pentatonic"
+          ],
+          "weights": [
+            4,
+            3
+          ]
+        },
+        "humanize": {
+          "quantizeStrength": 0.78,
+          "velocityVar": 0.22
+        }
+      },
+      "drums": {
+        "hihat": {
+          "base": {
+            "values": [
+              "8T",
+              "8th"
+            ],
+            "weights": [
+              3,
+              3
+            ]
+          },
+          "fillDensity": 0.6
+        },
+        "percs": {
+          "lanes": [
+            "ride",
+            "conga",
+            "tambourine"
+          ],
+          "densityPerBar": [
+            2,
+            4
+          ]
+        }
+      },
+      "chords": {
+        "progressionFamilies": [
+          {
+            "roman": [
+              "i"
+            ],
+            "weight": 5
+          },
+          {
+            "roman": [
+              "i",
+              "VII"
+            ],
+            "weight": 4
+          },
+          {
+            "roman": [
+              "i",
+              "VI",
+              "VII"
+            ],
+            "weight": 2
+          }
+        ],
+        "extensions": {
+          "triad": 0.7,
+          "seventh": 0.26,
+          "ninth": 0.04
+        }
+      },
+      "melody": {
+        "register": [
+          60,
+          82
+        ],
+        "densityPerBar": [
+          2,
+          5
+        ],
+        "contour": {
+          "riff": 0.5,
+          "descend": 0.36,
+          "arch": 0.14
+        },
+        "chordToneBias": 0.6
+      },
+      "bassline": {
+        "followRootsProb": 0.8,
+        "anticipationProb": 0.22
+      }
+    }
+  ]
+}

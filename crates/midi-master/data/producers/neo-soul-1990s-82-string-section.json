@@ -1,0 +1,65 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "neo-soul-1990s-82-string-section",
+  "type": "producer",
+  "name": "Neo-Soul 1990s · 82 BPM · string section",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "neo-soul"
+  ],
+  "era": "1990-present",
+  "genres": [
+    "rnb",
+    "rap"
+  ],
+  "relatedGenres": [
+    "neo-soul",
+    "boom-bap",
+    "rnb-2000s"
+  ],
+  "confidence": "medium",
+  "melody": {
+    "densityPerBar": [
+      4,
+      9
+    ],
+    "register": [
+      55,
+      92
+    ],
+    "chordToneBias": 0.35,
+    "halfStepDissonance": 0.45,
+    "colorTones": [
+      2,
+      4,
+      6,
+      7
+    ],
+    "timbreHint": "string_section"
+  },
+  "countermelody": {
+    "densityRatio": 0.8,
+    "styles": {
+      "values": [
+        "answer_lick"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "chords": {
+    "extensions": {
+      "triad": 0.02,
+      "seventh": 0.3,
+      "ninth": 0.7
+    },
+    "borrowed": {
+      "V": 0.45
+    }
+  },
+  "drums": {
+    "inheritsLaneKit": true
+  }
+}

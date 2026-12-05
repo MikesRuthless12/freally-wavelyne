@@ -1,0 +1,62 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "type": "artist",
+  "tier": "standard",
+  "id": "jazz-1950s-93-acoustic-piano",
+  "name": "Jazz 1950s · 93 BPM · acoustic piano",
+  "aliases": [],
+  "extends": [
+    "jazz"
+  ],
+  "era": "1958–1962",
+  "genres": [
+    "jazz",
+    "swing",
+    "small-group jazz"
+  ],
+  "relatedGenres": [
+    "jazz",
+    "lofi-hiphop"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 93,
+      "max": 100,
+      "mode": 93
+    },
+    "halfTime": true
+  },
+  "drums": {
+    "ride": {
+      "swing": false
+    },
+    "percs": {
+      "lanes": [
+        "tomLow",
+        "rim",
+        "ride"
+      ]
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      1,
+      4
+    ],
+    "emptyBarBias": 0.3,
+    "timbreHint": "acoustic_piano"
+  },
+  "bassline": {
+    "rhythm": {
+      "values": [
+        "pedal_vamp",
+        "walking"
+      ],
+      "weights": [
+        5,
+        3
+      ]
+    }
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "detroit-bounce-2010s-92-piano",
+  "type": "artist",
+  "name": "Detroit Bounce 2010s · 92 BPM · piano",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "detroit-bounce"
+  ],
+  "era": "2013-present",
+  "genres": [
+    "rap",
+    "michigan rap",
+    "detroit"
+  ],
+  "relatedGenres": [
+    "detroit-bounce",
+    "michigan-offgrid",
+    "trap"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 86,
+      "max": 96,
+      "mode": 92
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "phrygian",
+        "minor_pentatonic",
+        "harmonic_minor"
+      ],
+      "weights": [
+        4,
+        3,
+        2,
+        2
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.65,
+      "velocityVar": 0.26
+    }
+  },
+  "drums": {
+    "velocityTiers": {
+      "accent": [
+        116,
+        127
+      ],
+      "main": [
+        98,
+        115
+      ],
+      "ghost": [
+        26,
+        46
+      ]
+    },
+    "snare": {
+      "layered": true,
+      "ghost": {
+        "prob": 0.2,
+        "pos": [
+          "3e",
+          "4a"
+        ],
+        "vel": [
+          0.2,
+          0.4
+        ]
+      }
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": false,
+      "fillDensity": 0.2,
+      "rolls": {
+        "freqPerBar": 0
+      }
+    },
+    "bass808": {
+      "role": "counter_riff",
+      "sustain": "staccato",
+      "slideProb": 0,
+      "distortion": "heavy"
+    },
+    "fills": {
+      "smallEveryBars": 16,
+      "bigEveryBars": 32,
+      "snareRollLadder": false
+    }
+  },
+  "melody": {
+    "register": [
+      36,
+      60
+    ],
+    "densityPerBar": [
+      6,
+      12
+    ],
+    "articulation": "staccato",
+    "chordToneBias": 0.3,
+    "halfStepDissonance": 0.55,
+    "timbreHint": "piano"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.35,
+    "styles": {
+      "values": [
+        "sustain_pad"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VI"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 2,
+    "extensions": {
+      "triad": 0.82,
+      "seventh": 0.16,
+      "ninth": 0.02
+    },
+    "voicing": {
+      "style": "open",
+      "topVoiceStepwise": false,
+      "register": [
+        53,
+        79
+      ]
+    },
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "impliedByRiff": true
+  }
+}

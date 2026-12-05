@@ -260,7 +260,13 @@ fn child_over(
 /// generate, and that is the owner's call and his ears. They are written up in
 /// the roadmap under TASK-172 with their counts. **This table is the mechanism;
 /// the rows are a product decision.**
-const COMPANIONS: &[(&str, &str, &[&str])] = &[("/drums/kick", "anchors", &["secondaryAnchor"])];
+const COMPANIONS: &[(&str, &str, &[&str])] = &[
+    ("/drums/kick", "anchors", &["secondaryAnchor"]),
+    // ⛔ A level written for the parent's percussion lanes (2026-12-05): a child that names
+    // its own lanes has not answered it. `rnb-2000s`'s −6 dB had turned a swapped model's own
+    // snap and tambourine under the variety gate (`base_swap.rs`), 55 beats of 200.
+    ("/drums/percs", "lanes", &["gainOffsetDb"]),
+];
 
 /// Drop companions the child orphaned by replacing their array.
 ///
@@ -918,6 +924,39 @@ mod companions {
             kick(&resolved).get("secondaryAnchor").is_none(),
             "the parent's secondary anchor must not survive the child's own list: {:?}",
             kick(&resolved)
+        );
+    }
+
+    #[test]
+    fn a_child_that_names_its_own_percussion_does_not_inherit_its_parents_level() {
+        // ⛔ Found when MIDI Master's base-swap gate came into Wavelyne red
+        // (2026-12-05): `rnb-2000s` turns its own seven percussion lanes down
+        // 6 dB (`gainOffsetDb`), and a model that names its own two lanes over
+        // it had them turned down too — under the variety gate's velocity, so a
+        // varied beat counted 55 of 200. The level was written for the parent's
+        // lanes; a child that replaces the lanes has not answered it.
+        let registry = BTreeMap::from([
+            (
+                "parent".to_owned(),
+                json!({
+                    "id": "parent", "type": "genre", "name": "Parent",
+                    "drums": { "percs": { "lanes": ["rim", "shaker"], "gainOffsetDb": -6 } }
+                }),
+            ),
+            (
+                "child".to_owned(),
+                json!({
+                    "id": "child", "type": "artist", "name": "Child", "extends": ["parent"],
+                    "drums": { "percs": { "lanes": ["snap", "tambourine"] } }
+                }),
+            ),
+        ]);
+        let resolved = resolve("child", &registry).expect("it resolves");
+        let percs = &resolved["drums"]["percs"];
+        assert_eq!(percs["lanes"], json!(["snap", "tambourine"]));
+        assert!(
+            percs.get("gainOffsetDb").is_none(),
+            "the parent's level must not survive the child's own lanes: {percs:?}"
         );
     }
 

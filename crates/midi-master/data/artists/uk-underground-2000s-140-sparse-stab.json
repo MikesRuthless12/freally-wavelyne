@@ -1,0 +1,86 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "uk-underground-2000s-140-sparse-stab",
+  "type": "artist",
+  "name": "UK Underground 2000s · 140 BPM · sparse stab",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "uk-underground"
+  ],
+  "era": "2004-present",
+  "genres": [
+    "dubstep",
+    "electronic"
+  ],
+  "relatedGenres": [
+    "uk-underground",
+    "uk-garage",
+    "techno"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 138,
+      "max": 142,
+      "mode": 140
+    },
+    "halfTime": true,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "phrygian"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        3
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.6,
+      "lockTo808": 0.4
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "layered": false,
+      "offGridMs": 0
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": false,
+      "fillDensity": 0.2
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "slideProb": 0.25,
+      "register": [
+        17,
+        33
+      ],
+      "distortion": "medium"
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      1,
+      3
+    ],
+    "register": [
+      60,
+      84
+    ],
+    "chordToneBias": 0.9,
+    "endVariation": false,
+    "timbreHint": "sparse_stab"
+  }
+}

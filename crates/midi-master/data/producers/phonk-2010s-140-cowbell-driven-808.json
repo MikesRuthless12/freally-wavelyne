@@ -1,0 +1,146 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "phonk-2010s-140-cowbell-driven-808",
+  "type": "producer",
+  "name": "Phonk 2010s · 140 BPM · cowbell, driven 808",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "phonk"
+  ],
+  "era": "2013-present",
+  "genres": [
+    "phonk",
+    "rare phonk",
+    "memphis phonk"
+  ],
+  "relatedGenres": [
+    "phonk",
+    "memphis-rap",
+    "dark-trap",
+    "boom-bap"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 130,
+      "max": 150,
+      "mode": 140
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "phrygian",
+        "natural_minor",
+        "dorian",
+        "harmonic_minor"
+      ],
+      "weights": [
+        4,
+        3,
+        2,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "syncopation": 0.45,
+      "tresilloBias": 0.5,
+      "offbeat8thShare": 0.2,
+      "lockTo808": 1
+    },
+    "hihat": {
+      "base": {
+        "values": [
+          "16th",
+          "16T",
+          "8th"
+        ],
+        "weights": [
+          4,
+          3,
+          2
+        ]
+      },
+      "continuous": true,
+      "fillDensity": 0.55,
+      "gatingProb": 0.05,
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16",
+            "16T",
+            "32"
+          ],
+          "weights": [
+            3,
+            3,
+            3
+          ]
+        },
+        "positions": [
+          "phrase_end",
+          "bar_4"
+        ],
+        "freqPerBar": 0.5,
+        "velocityRamp": true
+      }
+    },
+    "percs": {
+      "lanes": [
+        "cowbell",
+        "clave",
+        "rim",
+        "tom"
+      ],
+      "densityPerBar": [
+        1,
+        3
+      ],
+      "gainOffsetDb": -5
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "monoCutSelf": true,
+      "portamentoMs": [
+        60,
+        90
+      ],
+      "slideProb": 0.35,
+      "register": [
+        17,
+        31
+      ],
+      "distortion": "medium",
+      "distortionWet": [
+        0.15,
+        0.35
+      ],
+      "sidechainToKick": true
+    }
+  },
+  "chords": {
+    "maxChords": 3,
+    "extensions": {
+      "triad": 0.35,
+      "seventh": 0.45,
+      "ninth": 0.2
+    },
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  }
+}

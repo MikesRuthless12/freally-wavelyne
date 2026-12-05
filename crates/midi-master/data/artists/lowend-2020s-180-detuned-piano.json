@@ -1,0 +1,86 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "lowend-2020s-180-detuned-piano",
+  "type": "artist",
+  "name": "Lowend 2020s · 180 BPM · detuned piano",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "lowend"
+  ],
+  "era": "2022-present",
+  "genres": [
+    "rap",
+    "midwest",
+    "club"
+  ],
+  "relatedGenres": [
+    "lowend",
+    "nola-bounce",
+    "hyphy",
+    "emo-rap",
+    "disco"
+  ],
+  "confidence": "low",
+  "session": {
+    "scales": {
+      "values": [
+        "major",
+        "natural_minor"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "percs": {
+      "densityPerBar": [
+        0,
+        0
+      ]
+    },
+    "snare": {
+      "ghost": {
+        "prob": 0.06
+      }
+    },
+    "hihat": {
+      "openHat": {
+        "prob": 0.06
+      }
+    }
+  },
+  "arrangement": {
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "hook",
+          "verse",
+          "hook",
+          "verse",
+          "hook",
+          "outro"
+        ],
+        "weight": 1
+      }
+    ],
+    "sectionBars": {
+      "intro": [
+        0,
+        2
+      ],
+      "verse": [
+        8,
+        16
+      ],
+      "hook": 8,
+      "outro": [
+        2,
+        4
+      ]
+    }
+  }
+}

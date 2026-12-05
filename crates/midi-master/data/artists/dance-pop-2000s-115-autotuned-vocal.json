@@ -1,0 +1,420 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "dance-pop-2000s-115-autotuned-vocal",
+  "type": "artist",
+  "name": "Dance Pop 2000s · 115 BPM · autotuned vocal",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "dance-pop"
+  ],
+  "era": "2004-present",
+  "genres": [
+    "rap",
+    "uk rap",
+    "grime",
+    "dance-pop",
+    "electropop"
+  ],
+  "relatedGenres": [
+    "dance-pop",
+    "pop-2000s",
+    "house"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 110,
+      "max": 130,
+      "mode": 115
+    },
+    "keys": {
+      "values": [
+        "Gm",
+        "Cm",
+        "G#m",
+        "C#m"
+      ],
+      "weights": [
+        2,
+        1,
+        1,
+        1
+      ]
+    },
+    "scales": {
+      "values": [
+        "natural_minor"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "subLayerVelocity": [
+        0.6,
+        0.8
+      ]
+    },
+    "hihat": {
+      "base": "8th"
+    },
+    "percs": {
+      "lanes": [
+        "crash"
+      ],
+      "densityPerBar": [
+        0,
+        1
+      ],
+      "placement": "downbeat"
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 1
+      }
+    ],
+    "extensions": {
+      "triad": 0.9,
+      "seventh": 0.08,
+      "ninth": 0.02
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar"
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "timbreHint": "analog_pad"
+  },
+  "melody": {
+    "register": [
+      55,
+      75
+    ],
+    "timbreHint": "autotuned_vocal"
+  },
+  "countermelody": {
+    "styles": {
+      "values": [
+        "sustain_pad"
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "timbreHint": "soaring_strings"
+  },
+  "bassline": {
+    "timbreHint": "analog_synth_bass"
+  },
+  "arrangement": {
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "chorus",
+          "verse",
+          "chorus",
+          "bridge",
+          "chorus"
+        ],
+        "weight": 1
+      }
+    ],
+    "sectionRules": {
+      "bridge": {
+        "parts": [
+          "chords"
+        ],
+        "density": 0.4
+      }
+    }
+  },
+  "modes": [
+    {
+      "name": "dance-pop",
+      "weight": 5
+    },
+    {
+      "name": "guest hook",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 125,
+          "max": 130,
+          "mode": 128
+        },
+        "keys": {
+          "values": [
+            "B",
+            "Bb",
+            "A"
+          ],
+          "weights": [
+            1,
+            1,
+            1
+          ]
+        },
+        "scales": {
+          "values": [
+            "major"
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "chords": {
+        "progressionFamilies": [
+          {
+            "roman": [
+              "I",
+              "V",
+              "vi",
+              "IV"
+            ],
+            "weight": 5
+          },
+          {
+            "roman": [
+              "vi",
+              "IV",
+              "I",
+              "V"
+            ],
+            "weight": 4
+          },
+          {
+            "roman": [
+              "I",
+              "IV",
+              "vi",
+              "V"
+            ],
+            "weight": 3
+          },
+          {
+            "roman": [
+              "vi",
+              "V",
+              "IV",
+              "V"
+            ],
+            "weight": 3
+          },
+          {
+            "roman": [
+              "IV",
+              "V",
+              "vi"
+            ],
+            "weight": 2
+          },
+          {
+            "roman": [
+              "I",
+              "vi",
+              "IV",
+              "V"
+            ],
+            "weight": 2
+          },
+          {
+            "roman": [
+              "I",
+              "V",
+              "IV",
+              "V"
+            ],
+            "weight": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "grime",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 140,
+          "max": 142,
+          "mode": 140
+        },
+        "keys": {
+          "values": [
+            "C",
+            "Ab"
+          ],
+          "weights": [
+            2,
+            1
+          ]
+        },
+        "scales": {
+          "values": [
+            "major"
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "drums": {
+        "fills": {
+          "lane": "tom"
+        }
+      },
+      "chords": {
+        "progressionFamilies": [
+          {
+            "roman": [
+              "I",
+              "V",
+              "vi",
+              "IV"
+            ],
+            "weight": 5
+          },
+          {
+            "roman": [
+              "vi",
+              "IV",
+              "I",
+              "V"
+            ],
+            "weight": 4
+          },
+          {
+            "roman": [
+              "I",
+              "IV",
+              "vi",
+              "V"
+            ],
+            "weight": 3
+          },
+          {
+            "roman": [
+              "vi",
+              "V",
+              "IV",
+              "V"
+            ],
+            "weight": 3
+          },
+          {
+            "roman": [
+              "IV",
+              "V",
+              "vi"
+            ],
+            "weight": 2
+          },
+          {
+            "roman": [
+              "I",
+              "vi",
+              "IV",
+              "V"
+            ],
+            "weight": 2
+          },
+          {
+            "roman": [
+              "I",
+              "V",
+              "IV",
+              "V"
+            ],
+            "weight": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "slow",
+      "weight": 2,
+      "session": {
+        "bpm": {
+          "min": 78,
+          "max": 95,
+          "mode": 78
+        },
+        "keys": {
+          "values": [
+            "C",
+            "Ebm"
+          ],
+          "weights": [
+            1,
+            1
+          ]
+        },
+        "scales": {
+          "values": [
+            "major",
+            "natural_minor"
+          ],
+          "weights": [
+            1,
+            1
+          ]
+        }
+      },
+      "drums": {
+        "kick": {
+          "densityPerBar": [
+            2,
+            4
+          ],
+          "anchors": [
+            "1"
+          ],
+          "secondaryAnchor": "2&",
+          "syncopation": 0.35,
+          "fourOnFloorInChorus": false
+        },
+        "hihat": {
+          "base": "16th"
+        }
+      },
+      "chords": {
+        "progressionFamilies": [
+          {
+            "roman": [
+              "i",
+              "VI",
+              "III",
+              "VII"
+            ],
+            "weight": 1
+          },
+          {
+            "roman": [
+              "vi",
+              "IV",
+              "I",
+              "V"
+            ],
+            "weight": 1
+          }
+        ]
+      }
+    }
+  ]
+}

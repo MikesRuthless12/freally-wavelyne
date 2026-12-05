@@ -1,0 +1,268 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "emo-rap-2010s-130-piano-and-strings",
+  "type": "artist",
+  "name": "Emo Rap 2010s · 130 BPM · piano and strings",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "emo-rap"
+  ],
+  "era": "2010-present",
+  "genres": [
+    "rap",
+    "hip-hop",
+    "emo-rap",
+    "cinematic rap"
+  ],
+  "relatedGenres": [
+    "emo-rap",
+    "trap",
+    "boom-bap"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 120,
+      "max": 160,
+      "mode": 130
+    },
+    "keys": {
+      "values": [
+        "Fm",
+        "Ebm",
+        "Am",
+        "Cm",
+        "Dm",
+        "Em",
+        "Bbm"
+      ],
+      "weights": [
+        3,
+        3,
+        2,
+        2,
+        2,
+        1,
+        1
+      ]
+    },
+    "scales": {
+      "values": [
+        "natural_minor"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "drums": {
+    "snare": {
+      "transient": "hard"
+    },
+    "percs": {
+      "lanes": [
+        "impact",
+        "crash"
+      ],
+      "densityPerBar": [
+        0,
+        1
+      ],
+      "placement": "downbeat"
+    }
+  },
+  "melody": {
+    "register": [
+      63,
+      81
+    ],
+    "chordToneBias": 0.57,
+    "articulation": "staccato",
+    "timbreHint": "piano_and_strings"
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "III",
+          "VII",
+          "VI"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "VI",
+          "VII",
+          "i"
+        ],
+        "weight": 2
+      },
+      {
+        "roman": [
+          "i",
+          "iv",
+          "VII",
+          "III"
+        ],
+        "weight": 2
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "VII",
+          "V"
+        ],
+        "weight": 1
+      },
+      {
+        "roman": [
+          "i",
+          "III",
+          "VI"
+        ],
+        "weight": 1
+      }
+    ],
+    "maxChords": 5,
+    "extensions": {
+      "triad": 0.85,
+      "seventh": 0.12,
+      "ninth": 0.03
+    },
+    "voicing": {
+      "style": "close"
+    },
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord",
+        "1_per_bar"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "susSubstitutionProb": 0.05,
+    "timbreHint": "piano"
+  },
+  "countermelody": {
+    "styles": {
+      "values": [
+        "sustain_pad",
+        "answer_lick"
+      ],
+      "weights": [
+        3,
+        1
+      ]
+    },
+    "timbreHint": "cinematic_choir"
+  },
+  "bassline": {
+    "timbreHint": "808_bass"
+  },
+  "arrangement": {
+    "dropByBar": 9,
+    "sectionBars": {
+      "verse": [
+        16,
+        32
+      ],
+      "hook": 16
+    },
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "hook",
+          "verse",
+          "hook",
+          "verse",
+          "hook",
+          "outro"
+        ],
+        "weight": 4
+      },
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "verse",
+          "verse",
+          "verse",
+          "outro"
+        ],
+        "weight": 2
+      },
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "hook",
+          "verse",
+          "hook",
+          "bridge",
+          "hook",
+          "outro"
+        ],
+        "weight": 2
+      }
+    ],
+    "sectionRules": {
+      "intro": {
+        "parts": [
+          "chords",
+          "melody"
+        ],
+        "density": 0.5
+      }
+    }
+  },
+  "modes": [
+    {
+      "name": "cinematic",
+      "weight": 6
+    },
+    {
+      "name": "mid-tempo",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 95,
+          "max": 106,
+          "mode": 98
+        },
+        "halfTime": false,
+        "keys": {
+          "values": [
+            "Cm",
+            "Em"
+          ],
+          "weights": [
+            1,
+            1
+          ]
+        }
+      },
+      "drums": {
+        "snare": {
+          "placement": "backbeat_24"
+        }
+      }
+    }
+  ]
+}

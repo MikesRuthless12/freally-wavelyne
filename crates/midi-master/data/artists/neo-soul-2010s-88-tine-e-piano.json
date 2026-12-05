@@ -1,0 +1,244 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "neo-soul-2010s-88-tine-e-piano",
+  "type": "artist",
+  "name": "Neo-Soul 2010s · 88 BPM · tine e-piano",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "neo-soul"
+  ],
+  "era": "2012-present",
+  "genres": [
+    "rap",
+    "jazz rap",
+    "soul"
+  ],
+  "relatedGenres": [
+    "neo-soul",
+    "boom-bap",
+    "lofi-hiphop",
+    "rnb-2000s"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 78,
+      "max": 100,
+      "mode": 88
+    },
+    "scales": {
+      "values": [
+        "dorian",
+        "natural_minor",
+        "major",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        4,
+        4,
+        2,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "syncopation": 0.4,
+      "tresilloBias": 0.06
+    },
+    "snare": {
+      "rimshotLayer": true,
+      "transient": "soft",
+      "ghost": {
+        "prob": 0.66,
+        "pos": [
+          "1e",
+          "1a",
+          "2e",
+          "2a",
+          "3e",
+          "3a",
+          "4e",
+          "4a"
+        ],
+        "vel": [
+          0.14,
+          0.4
+        ]
+      },
+      "offGridMs": [
+        4,
+        10
+      ]
+    },
+    "hihat": {
+      "base": {
+        "values": [
+          "8th",
+          "16th"
+        ],
+        "weights": [
+          3,
+          2
+        ]
+      },
+      "fillDensity": 0.4,
+      "rolls": {
+        "freqPerBar": 0.1
+      }
+    },
+    "percs": {
+      "lanes": [
+        "ride",
+        "rideBell",
+        "rim",
+        "shaker",
+        "tambourine"
+      ],
+      "densityPerBar": [
+        2,
+        5
+      ],
+      "gainOffsetDb": -5
+    }
+  },
+  "melody": {
+    "register": [
+      57,
+      80
+    ],
+    "densityPerBar": [
+      3,
+      7
+    ],
+    "structure": "long_arc",
+    "chordToneBias": 0.44,
+    "colorTones": [
+      2,
+      4,
+      6
+    ],
+    "endVariation": true,
+    "phraseBars": {
+      "values": [
+        4,
+        8
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    }
+  },
+  "countermelody": {
+    "registerOffset": -5,
+    "densityRatio": 0.62,
+    "fillGapsOnly": false,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "sustain_pad",
+        "bell_echo"
+      ],
+      "weights": [
+        5,
+        2,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "iv",
+          "VII",
+          "III"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "ii",
+          "v",
+          "i"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "ii",
+          "V",
+          "I"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "ii",
+          "V"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "III",
+          "VI",
+          "ii",
+          "V"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.03,
+      "seventh": 0.42,
+      "ninth": 0.55
+    },
+    "voicing": {
+      "style": "open",
+      "topVoiceStepwise": true,
+      "register": [
+        46,
+        77
+      ]
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord",
+        "syncopated_cell"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.55,
+    "register": [
+      28,
+      45
+    ],
+    "passingTones": [
+      "M2",
+      "m3",
+      "P4",
+      "P5",
+      "M6",
+      "m7"
+    ],
+    "anticipationProb": 0.5
+  }
+}

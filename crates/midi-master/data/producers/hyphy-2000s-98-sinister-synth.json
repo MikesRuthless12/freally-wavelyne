@@ -1,0 +1,128 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "hyphy-2000s-98-sinister-synth",
+  "type": "producer",
+  "name": "Hyphy 2000s · 98 BPM · sinister synth",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "hyphy"
+  ],
+  "era": "2008-present",
+  "genres": [
+    "hyphy",
+    "rap"
+  ],
+  "relatedGenres": [
+    "hyphy",
+    "west-coast-club",
+    "trap"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 92,
+      "max": 100,
+      "mode": 98
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "minor_pentatonic",
+        "natural_minor"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.55,
+      "lockTo808": 0.5
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": true,
+      "offGridMs": 0,
+      "layerClapOffsetMs": 6
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.7,
+      "rolls": {
+        "freqPerBar": 0.0
+      }
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "slideProb": 0.25,
+      "register": [
+        19,
+        36
+      ],
+      "distortion": "light"
+    },
+    "percs": {
+      "lanes": [
+        "triangle",
+        "cowbell",
+        "clave",
+        "shaker",
+        "perc",
+        "timbale"
+      ]
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      3,
+      6
+    ],
+    "register": [
+      72,
+      96
+    ],
+    "chordToneBias": 0.85,
+    "phraseBars": {
+      "values": [
+        2
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "timbreHint": "sinister_synth"
+  },
+  "countermelody": {
+    "densityRatio": 0.25
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 4
+      }
+    ],
+    "impliedByRiff": true
+  }
+}

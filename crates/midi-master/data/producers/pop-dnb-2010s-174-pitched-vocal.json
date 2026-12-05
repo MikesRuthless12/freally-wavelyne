@@ -1,0 +1,242 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "pop-dnb-2010s-174-pitched-vocal",
+  "type": "producer",
+  "name": "Pop DnB 2010s · 174 BPM · pitched vocal",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "pop-dnb"
+  ],
+  "era": "2010-present",
+  "genres": [
+    "dnb",
+    "pop",
+    "electronic",
+    "producer"
+  ],
+  "relatedGenres": [
+    "pop-dnb",
+    "liquid-dnb",
+    "dance-pop",
+    "jump-up-dnb"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 172,
+      "max": 176,
+      "mode": 174
+    },
+    "keys": {
+      "values": [
+        "C",
+        "G",
+        "D",
+        "F",
+        "Am",
+        "Em"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        2,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "major",
+        "natural_minor",
+        "mixolydian"
+      ],
+      "weights": [
+        5,
+        3,
+        1
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.85,
+      "velocityVar": 0.2,
+      "timingJitterMs": {
+        "kick": 2,
+        "snare": 3,
+        "closedHat": 6,
+        "openHat": 6,
+        "perc": 5
+      }
+    }
+  },
+  "drums": {
+    "velocityTiers": {
+      "accent": [
+        108,
+        124
+      ],
+      "main": [
+        84,
+        104
+      ],
+      "ghost": [
+        28,
+        48
+      ]
+    },
+    "snare": {
+      "ghost": {
+        "prob": 0.42,
+        "pos": [
+          "2a",
+          "3e"
+        ],
+        "vel": [
+          0.2,
+          0.36
+        ]
+      }
+    },
+    "hihat": {
+      "base": {
+        "values": [
+          "8th",
+          "16th"
+        ],
+        "weights": [
+          4,
+          3
+        ]
+      },
+      "fillDensity": 0.5
+    },
+    "percs": {
+      "lanes": [
+        "ride",
+        "rim",
+        "crash",
+        "impact"
+      ],
+      "densityPerBar": [
+        1,
+        3
+      ],
+      "placement": "any",
+      "gainOffsetDb": -7
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.85,
+    "register": [
+      26,
+      42
+    ],
+    "glideProb": 0.2,
+    "anticipationProb": 0.3,
+    "passingTones": [
+      "P5",
+      "M2",
+      "M3"
+    ]
+  },
+  "melody": {
+    "register": [
+      64,
+      91
+    ],
+    "densityPerBar": [
+      4,
+      9
+    ],
+    "intervals": {
+      "step": 0.6,
+      "third": 0.26,
+      "leap": 0.14
+    },
+    "contour": {
+      "riff": 0.24,
+      "descend": 0.28,
+      "arch": 0.48
+    },
+    "octaveJumpProb": 0.12,
+    "phraseBars": {
+      "values": [
+        4,
+        8
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "timbreHint": "pitched_vocal"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.4,
+    "styles": {
+      "values": [
+        "bell_echo",
+        "octave_echo"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "vi",
+          "IV",
+          "I",
+          "V"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "IV",
+          "I",
+          "V",
+          "vi"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.3,
+      "seventh": 0.42,
+      "ninth": 0.28
+    },
+    "voicing": {
+      "style": "open",
+      "register": [
+        52,
+        86
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  }
+}

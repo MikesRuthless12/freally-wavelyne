@@ -1,0 +1,23 @@
+[package]
+name = "wavelyne-tune"
+description = "Wavelyne's Tune: pitch detection, correction, shifting and key, classic DSP over the shared pitch tracker. Freally Takelight's tuner, remade in Wavelyne (TASK-1340.8); none of Takelight's chains come with it."
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+freally-extract = { path = "../midi-master/extract" }
+
+[dev-dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[[bench]]
+name = "tune"
+harness = false

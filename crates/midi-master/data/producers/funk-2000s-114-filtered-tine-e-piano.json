@@ -1,0 +1,197 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "funk-2000s-114-filtered-tine-e-piano",
+  "type": "producer",
+  "name": "Funk 2000s · 114 BPM · filtered tine e-piano",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "funk"
+  ],
+  "era": "2009-present",
+  "genres": [
+    "nu-disco",
+    "french touch",
+    "funk"
+  ],
+  "relatedGenres": [
+    "funk",
+    "house",
+    "dance-pop"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 105,
+      "max": 122,
+      "mode": 114
+    },
+    "scales": {
+      "values": [
+        "major",
+        "dorian",
+        "aeolian"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.95,
+      "velocityVar": 0.12
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        5
+      ],
+      "anchors": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "syncopation": 0.15,
+      "offbeat8thShare": 0.05
+    },
+    "snare": {
+      "layered": true,
+      "ghost": {
+        "prob": 0.3,
+        "vel": [
+          0.16,
+          0.32
+        ]
+      }
+    },
+    "hihat": {
+      "openHat": {
+        "prob": 0.7,
+        "pos": [
+          "1&",
+          "2&",
+          "3&",
+          "4&"
+        ],
+        "perBar": [
+          2,
+          4
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "tambourine",
+        "shaker"
+      ],
+      "densityPerBar": [
+        3,
+        5
+      ]
+    },
+    "fills": {
+      "smallEveryBars": 16,
+      "bigEveryBars": 32,
+      "snareRollLadder": false
+    }
+  },
+  "melody": {
+    "register": [
+      60,
+      84
+    ],
+    "densityPerBar": [
+      4,
+      9
+    ],
+    "timbreHint": "filtered_rhodes"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.55,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "sustain_pad"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "vi",
+          "ii",
+          "V"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "VII",
+          "VI"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "IV"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.1,
+      "seventh": 0.5,
+      "ninth": 0.4
+    },
+    "voicing": {
+      "style": "close",
+      "register": [
+        52,
+        79
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "chordDurationBeats": [
+      2,
+      4
+    ]
+  },
+  "bassline": {
+    "followRootsProb": 0.75,
+    "rhythm": "mirror_kick",
+    "register": [
+      28,
+      50
+    ],
+    "glideProb": 0.1,
+    "anticipationProb": 0.25,
+    "passingTones": [
+      "P8",
+      "P5"
+    ]
+  }
+}

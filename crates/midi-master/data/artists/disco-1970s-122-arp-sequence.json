@@ -1,0 +1,129 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "disco-1970s-122-arp-sequence",
+  "type": "artist",
+  "name": "Disco 1970s · 122 BPM · arp sequence",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "disco"
+  ],
+  "era": "1976-1982",
+  "genres": [
+    "disco",
+    "eurodisco"
+  ],
+  "relatedGenres": [
+    "disco",
+    "house",
+    "dance-pop"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 120,
+      "max": 128,
+      "mode": 122
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.98,
+      "velocityVar": 0.05,
+      "timingJitterMs": {
+        "kick": 0,
+        "snare": 1,
+        "closedHat": 1,
+        "openHat": 1
+      }
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        4
+      ],
+      "anchors": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "syncopation": 0,
+      "offbeat8thShare": 0,
+      "velocityRange": [
+        0.78,
+        0.85
+      ]
+    },
+    "fills": {
+      "smallEveryBars": 16,
+      "bigEveryBars": 32,
+      "fillBeforeSection": false
+    }
+  },
+  "melody": {
+    "structure": "riff_loop",
+    "articulation": "staccato",
+    "timbreHint": "arp_sequence"
+  },
+  "chords": {
+    "maxChords": 2
+  },
+  "arrangement": {
+    "sectionBars": {
+      "intro": 16,
+      "verse": 32,
+      "hook": 32,
+      "outro": 16
+    }
+  },
+  "modes": [
+    {
+      "name": "orchestral",
+      "weight": 3,
+      "melody": {
+        "timbreHint": "string_section",
+        "densityPerBar": [
+          2,
+          5
+        ]
+      },
+      "countermelody": {
+        "styles": {
+          "values": [
+            "sustain_pad",
+            "answer_lick"
+          ],
+          "weights": [
+            3,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "name": "machine",
+      "weight": 4,
+      "melody": {
+        "timbreHint": "arp_sequence",
+        "articulation": "staccato",
+        "densityPerBar": [
+          5,
+          8
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,352 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "nola-bounce-1990s-95-square-lead",
+  "type": "artist",
+  "name": "NOLA Bounce 1990s · 95 BPM · square lead",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "nola-bounce"
+  ],
+  "era": "1997–2003",
+  "genres": [
+    "rap",
+    "bounce",
+    "southern rap"
+  ],
+  "relatedGenres": [
+    "nola-bounce",
+    "crunk",
+    "funk"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 90,
+      "max": 100,
+      "mode": 95
+    },
+    "keys": {
+      "values": [
+        "Gm",
+        "Cm",
+        "Fm",
+        "Dm",
+        "Am",
+        "Bm"
+      ],
+      "weights": [
+        4,
+        4,
+        3,
+        2,
+        2,
+        1
+      ]
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        5,
+        2,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "syncopation": 0.46,
+      "tresilloBias": 0.3,
+      "offbeat8thShare": 0.2
+    },
+    "snare": {
+      "offSnare": {
+        "prob": 0.88,
+        "pos": [
+          "2&"
+        ]
+      },
+      "ghost": {
+        "prob": 0.2,
+        "pos": [
+          "1a",
+          "4a"
+        ],
+        "vel": [
+          0.28,
+          0.46
+        ]
+      }
+    },
+    "hihat": {
+      "base": {
+        "values": [
+          "8T",
+          "16th",
+          "8th"
+        ],
+        "weights": [
+          5,
+          3,
+          2
+        ]
+      },
+      "continuous": false,
+      "fillDensity": [
+        0.72,
+        0.94
+      ],
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16"
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "positions": [
+          "phrase_end"
+        ],
+        "freqPerBar": 0.16,
+        "velocityRamp": true
+      },
+      "openHat": {
+        "prob": 0.32,
+        "pos": [
+          "2&",
+          "4&"
+        ],
+        "perBar": [
+          1,
+          1
+        ]
+      }
+    },
+    "percs": {
+      "tambourine": true,
+      "lanes": [
+        "tom",
+        "cowbell",
+        "rim"
+      ],
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "gainOffsetDb": -4
+    },
+    "fills": {
+      "smallEveryBars": 2,
+      "bigEveryBars": 8
+    },
+    "snareRoll": {
+      "subdivisions": [
+        "16th"
+      ],
+      "grouping": [
+        "even"
+      ],
+      "velocityRampRange": [
+        50,
+        94
+      ],
+      "rampJitter": 11,
+      "descendProb": 0.55,
+      "gapProb": 0.09
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "slideProb": 0.08,
+      "register": [
+        21,
+        35
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VI"
+        ],
+        "weight": 2
+      },
+      {
+        "roman": [
+          "i",
+          "VII",
+          "VI"
+        ],
+        "weight": 2
+      },
+      {
+        "roman": [
+          "i",
+          "iv"
+        ],
+        "weight": 2
+      }
+    ],
+    "extensions": {
+      "triad": 0.78,
+      "seventh": 0.2,
+      "ninth": 0.02
+    },
+    "voicing": {
+      "style": "close",
+      "register": [
+        49,
+        77
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord",
+        "vamp",
+        "1_per_bar"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    },
+    "chordDurationBeats": [
+      4,
+      12
+    ],
+    "impliedByRiff": true,
+    "maxChords": 2
+  },
+  "melody": {
+    "register": [
+      66,
+      90
+    ],
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    },
+    "densityPerBar": [
+      4,
+      8
+    ],
+    "structure": "riff_loop",
+    "motifPitchCount": [
+      3,
+      5
+    ],
+    "intervals": {
+      "step": 0.46,
+      "third": 0.28,
+      "leap": 0.26
+    },
+    "contour": {
+      "riff": 0.66,
+      "descend": 0.2,
+      "arch": 0.14
+    },
+    "chordToneBias": 0.66,
+    "halfStepDissonance": 0.05,
+    "emptyBarBias": 0.08,
+    "octaveJumpProb": 0.26,
+    "timbreHint": "square_lead"
+  },
+  "countermelody": {
+    "registerOffset": -12,
+    "densityRatio": [
+      0.38,
+      0.6
+    ],
+    "styles": {
+      "values": [
+        "answer_lick",
+        "octave_echo"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "arrangement": {
+    "sectionBars": {
+      "intro": 4,
+      "verse": {
+        "values": [
+          8,
+          12,
+          16
+        ],
+        "weights": [
+          3,
+          2,
+          3
+        ]
+      },
+      "hook": 8,
+      "bridge": [
+        4,
+        8
+      ],
+      "outro": {
+        "values": [
+          4,
+          8
+        ],
+        "weights": [
+          2,
+          1
+        ]
+      }
+    },
+    "sectionRules": {
+      "bridge": {
+        "parts": [
+          "chords",
+          "melody"
+        ],
+        "density": 0.4
+      }
+    },
+    "transitions": {
+      "fillBeforeSection": true,
+      "dropOutBeats": {
+        "prob": 0.68,
+        "beats": 4
+      },
+      "switchUpProb": 0.18
+    }
+  }
+}

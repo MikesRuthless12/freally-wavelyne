@@ -1,0 +1,179 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "hyphy-2000s-106-bright-pluck",
+  "type": "artist",
+  "name": "Hyphy 2000s · 106 BPM · bright pluck",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "hyphy"
+  ],
+  "era": "2008-present",
+  "genres": [
+    "rap",
+    "bay area",
+    "club"
+  ],
+  "relatedGenres": [
+    "hyphy",
+    "west-coast-club",
+    "bouncy-trap"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 92,
+      "max": 112,
+      "mode": 106
+    },
+    "scales": {
+      "values": [
+        "dorian",
+        "natural_minor",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        4,
+        3,
+        3
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.52
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        3
+      ],
+      "anchors": [
+        "1"
+      ],
+      "offbeat8thShare": 0.5,
+      "grammarVariants": [
+        [
+          [
+            "1",
+            "3&"
+          ],
+          [
+            "1",
+            "3&",
+            "3a"
+          ]
+        ],
+        [
+          [
+            "1",
+            "2&",
+            "3&"
+          ],
+          [
+            "1",
+            "3&"
+          ]
+        ],
+        [
+          [
+            "1",
+            "3&"
+          ],
+          [
+            "1",
+            "2&",
+            "3&",
+            "3a"
+          ]
+        ],
+        [
+          [
+            "1",
+            "3&",
+            "3a"
+          ],
+          [
+            "1",
+            "3&"
+          ]
+        ]
+      ]
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": true,
+      "layerClapOffsetMs": [
+        3,
+        8
+      ],
+      "offSnare": {
+        "prob": 0.06,
+        "pos": [
+          "4&"
+        ]
+      }
+    },
+    "hihat": {
+      "base": {
+        "values": [
+          "8th",
+          "16th"
+        ],
+        "weights": [
+          3,
+          3
+        ]
+      },
+      "continuous": false,
+      "fillDensity": 0.45
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "slideProb": 0,
+      "distortion": "none"
+    },
+    "percs": {
+      "densityPerBar": [
+        1,
+        3
+      ]
+    }
+  },
+  "melody": {
+    "register": [
+      72,
+      96
+    ],
+    "densityPerBar": [
+      4,
+      8
+    ],
+    "articulation": "staccato",
+    "halfStepDissonance": 0.01,
+    "phraseBars": {
+      "values": [
+        2
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "timbreHint": "bright_pluck"
+  },
+  "chords": {
+    "impliedByRiff": true
+  },
+  "bassline": {
+    "followRootsProb": 0.7,
+    "rhythm": "independent_riff",
+    "register": [
+      28,
+      40
+    ],
+    "glideProb": 0,
+    "anticipationProb": 0.28
+  }
+}

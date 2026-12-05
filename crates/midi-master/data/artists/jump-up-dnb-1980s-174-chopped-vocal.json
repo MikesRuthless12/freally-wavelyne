@@ -1,0 +1,173 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jump-up-dnb-1980s-174-chopped-vocal",
+  "type": "artist",
+  "name": "Jump-Up DnB 1980s · 174 BPM · chopped vocal",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "jump-up-dnb"
+  ],
+  "era": "1989-present",
+  "genres": [
+    "dnb",
+    "jump-up-dnb",
+    "jungle",
+    "electronic"
+  ],
+  "relatedGenres": [
+    "jump-up-dnb",
+    "jungle",
+    "neurofunk",
+    "liquid-dnb"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 170,
+      "max": 178,
+      "mode": 174
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "phrygian"
+      ],
+      "weights": [
+        4,
+        4
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "anchors": [
+        "1"
+      ],
+      "secondaryAnchor": "2&",
+      "syncopation": 0.4
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "lockedBackbeat": true,
+      "ghost": {
+        "prob": 0.4,
+        "pos": [
+          "1a",
+          "2a",
+          "3a",
+          "4e"
+        ],
+        "vel": [
+          0.3,
+          0.4
+        ]
+      }
+    },
+    "hihat": {
+      "base": "8th",
+      "fillDensity": 0.6
+    },
+    "percs": {
+      "lanes": [
+        "reverse",
+        "perc",
+        "rim"
+      ],
+      "densityPerBar": [
+        1,
+        4
+      ],
+      "gainOffsetDb": -6
+    },
+    "fills": {
+      "smallEveryBars": 2,
+      "bigEveryBars": 8
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      1,
+      4
+    ],
+    "motifPitchCount": [
+      2,
+      4
+    ],
+    "chordToneBias": 0.7,
+    "phraseBars": {
+      "values": [
+        4,
+        8
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "timbreHint": "chopped_vocal"
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "bII"
+        ],
+        "weight": 4
+      }
+    ],
+    "maxChords": 2,
+    "extensions": {
+      "triad": 0.82,
+      "seventh": 0.16,
+      "ninth": 0.02
+    },
+    "voicing": {
+      "style": "close",
+      "register": [
+        52,
+        76
+      ],
+      "topVoiceStepwise": false
+    },
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    },
+    "impliedByRiff": true
+  },
+  "bassline": {
+    "followRootsProb": 0.5,
+    "rhythm": "independent_riff",
+    "register": [
+      28,
+      43
+    ],
+    "glideProb": 0.6,
+    "passingTones": [
+      "P5",
+      "m7",
+      "P4",
+      "m3"
+    ],
+    "anticipationProb": 0.35
+  }
+}

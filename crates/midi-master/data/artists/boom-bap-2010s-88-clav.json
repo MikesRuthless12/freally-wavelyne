@@ -1,0 +1,322 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "boom-bap-2010s-88-clav",
+  "type": "artist",
+  "name": "Boom Bap 2010s · 88 BPM · clav",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "boom-bap"
+  ],
+  "era": "2012-present",
+  "genres": [
+    "rap",
+    "jazz rap",
+    "acid jazz"
+  ],
+  "relatedGenres": [
+    "boom-bap",
+    "neo-soul",
+    "lofi-hiphop"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 82,
+      "max": 96,
+      "mode": 88
+    },
+    "scales": {
+      "values": [
+        "dorian",
+        "natural_minor",
+        "minor_pentatonic",
+        "blues"
+      ],
+      "weights": [
+        4,
+        4,
+        2,
+        2
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.62
+    },
+    "humanize": {
+      "quantizeStrength": 0.7,
+      "velocityVar": 0.24
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "syncopation": 0.5,
+      "tresilloBias": 0.12
+    },
+    "snare": {
+      "rimshotLayer": true,
+      "ghost": {
+        "prob": 0.5,
+        "pos": [
+          "1a",
+          "2e",
+          "2a",
+          "3a",
+          "4e",
+          "4a"
+        ],
+        "vel": [
+          0.18,
+          0.42
+        ]
+      }
+    },
+    "hihat": {
+      "base": "16th",
+      "fillDensity": 0.62
+    },
+    "percs": {
+      "lanes": [
+        "ride",
+        "rideBell",
+        "rim",
+        "conga",
+        "shaker"
+      ],
+      "densityPerBar": [
+        1,
+        4
+      ],
+      "gainOffsetDb": -6
+    }
+  },
+  "melody": {
+    "register": [
+      62,
+      86
+    ],
+    "densityPerBar": [
+      4,
+      9
+    ],
+    "chordToneBias": 0.58,
+    "colorTones": [
+      2,
+      6
+    ],
+    "endVariation": true,
+    "phraseBars": {
+      "values": [
+        4,
+        8
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "timbreHint": "clavinet"
+  },
+  "countermelody": {
+    "registerOffset": 4,
+    "densityRatio": 0.55,
+    "fillGapsOnly": true,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "arp"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "iv"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VII",
+          "VI",
+          "V"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 2
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "VII"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.14,
+      "seventh": 0.54,
+      "ninth": 0.32
+    },
+    "voicing": {
+      "style": "open",
+      "topVoiceStepwise": true,
+      "register": [
+        46,
+        70
+      ]
+    },
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord",
+        "1_per_bar"
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.65,
+    "rhythm": "independent_riff",
+    "register": [
+      28,
+      45
+    ],
+    "passingTones": [
+      "M2",
+      "m3",
+      "P4",
+      "P5",
+      "m7"
+    ],
+    "anticipationProb": 0.4
+  },
+  "modes": [
+    {
+      "name": "live trio",
+      "weight": 3,
+      "session": {
+        "swing": {
+          "grid": "16th",
+          "amount": 0.6
+        },
+        "humanize": {
+          "quantizeStrength": 0.62,
+          "velocityVar": 0.28
+        }
+      },
+      "drums": {
+        "kick": {
+          "densityPerBar": [
+            2,
+            4
+          ],
+          "syncopation": 0.42
+        },
+        "snare": {
+          "ghost": {
+            "prob": 0.6
+          },
+          "offGridMs": [
+            6,
+            13
+          ]
+        },
+        "hihat": {
+          "base": "8th",
+          "fillDensity": 0.4
+        },
+        "percs": {
+          "lanes": [
+            "ride",
+            "rideBell",
+            "rim"
+          ],
+          "densityPerBar": [
+            2,
+            5
+          ]
+        }
+      },
+      "melody": {
+        "densityPerBar": [
+          3,
+          7
+        ],
+        "timbreHint": "muted_trumpet"
+      }
+    },
+    {
+      "name": "House shuffle",
+      "weight": 3,
+      "session": {
+        "swing": {
+          "grid": "16th",
+          "amount": 0.64
+        },
+        "humanize": {
+          "quantizeStrength": 0.9,
+          "velocityVar": 0.16
+        }
+      },
+      "drums": {
+        "kick": {
+          "densityPerBar": [
+            3,
+            5
+          ],
+          "syncopation": 0.6
+        },
+        "snare": {
+          "ghost": {
+            "prob": 0.42
+          },
+          "offGridMs": 0
+        },
+        "hihat": {
+          "base": "16th",
+          "fillDensity": 0.72
+        },
+        "percs": {
+          "lanes": [
+            "rim",
+            "shaker",
+            "conga"
+          ],
+          "densityPerBar": [
+            1,
+            3
+          ]
+        }
+      },
+      "melody": {
+        "densityPerBar": [
+          4,
+          9
+        ],
+        "timbreHint": "wah_guitar"
+      }
+    }
+  ]
+}

@@ -1,0 +1,256 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "neo-soul-2010s-92-reed-e-piano",
+  "type": "artist",
+  "name": "Neo-Soul 2010s · 92 BPM · reed e-piano",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "neo-soul"
+  ],
+  "era": "2010-present",
+  "genres": [
+    "rap",
+    "jazz rap",
+    "soul"
+  ],
+  "relatedGenres": [
+    "neo-soul",
+    "boom-bap",
+    "lofi-hiphop",
+    "rnb-2000s"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 80,
+      "max": 105,
+      "mode": 92
+    },
+    "scales": {
+      "values": [
+        "major",
+        "dorian",
+        "natural_minor",
+        "mixolydian"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        2
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.56,
+      "velocityVar": 0.32
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "syncopation": 0.42,
+      "tresilloBias": 0.05
+    },
+    "snare": {
+      "rimshotLayer": true,
+      "transient": "soft",
+      "ghost": {
+        "prob": 0.6,
+        "pos": [
+          "1e",
+          "1a",
+          "2e",
+          "2a",
+          "3a",
+          "4e",
+          "4a"
+        ],
+        "vel": [
+          0.14,
+          0.38
+        ]
+      },
+      "offGridMs": [
+        4,
+        11
+      ]
+    },
+    "hihat": {
+      "base": {
+        "values": [
+          "8th",
+          "16th"
+        ],
+        "weights": [
+          3,
+          2
+        ]
+      },
+      "fillDensity": 0.38,
+      "rolls": {
+        "freqPerBar": 0.08
+      }
+    },
+    "percs": {
+      "lanes": [
+        "ride",
+        "rideBell",
+        "rim",
+        "shaker",
+        "triangle"
+      ],
+      "densityPerBar": [
+        2,
+        5
+      ],
+      "gainOffsetDb": -6
+    }
+  },
+  "melody": {
+    "register": [
+      58,
+      82
+    ],
+    "densityPerBar": [
+      3,
+      7
+    ],
+    "structure": "long_arc",
+    "chordToneBias": 0.46,
+    "colorTones": [
+      2,
+      4,
+      6
+    ],
+    "endVariation": true,
+    "phraseBars": {
+      "values": [
+        4,
+        8
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    },
+    "timbreHint": "wurlitzer"
+  },
+  "countermelody": {
+    "registerOffset": 7,
+    "densityRatio": 0.75,
+    "fillGapsOnly": false,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "arp",
+        "sustain_pad"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "ii",
+          "V",
+          "I"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "I",
+          "vi",
+          "ii",
+          "V"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "ii",
+          "v",
+          "i"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "iii",
+          "vi",
+          "ii",
+          "V"
+        ],
+        "weight": 2
+      },
+      {
+        "roman": [
+          "IV",
+          "V",
+          "I"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.04,
+      "seventh": 0.44,
+      "ninth": 0.52
+    },
+    "voicing": {
+      "style": "open",
+      "topVoiceStepwise": true,
+      "register": [
+        47,
+        77
+      ]
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.45,
+    "register": [
+      28,
+      46
+    ],
+    "glideProb": 0.2,
+    "passingTones": [
+      "m2",
+      "M2",
+      "m3",
+      "P4",
+      "P5",
+      "M6",
+      "m7"
+    ],
+    "anticipationProb": 0.5
+  },
+  "arrangement": {
+    "transitions": {
+      "fillBeforeSection": true,
+      "dropOutBeats": {
+        "prob": 0.6,
+        "beats": 4
+      }
+    }
+  }
+}

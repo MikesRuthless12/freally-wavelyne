@@ -1,0 +1,216 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jump-up-dnb-2010s-175-vocal-chant-8th-note-hats-ii",
+  "type": "producer",
+  "name": "Jump-Up DnB 2010s · 175 BPM · vocal chant, 8th-note hats II",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "jump-up-dnb"
+  ],
+  "era": "2016-present",
+  "genres": [
+    "dnb",
+    "jump-up-dnb",
+    "electronic",
+    "label"
+  ],
+  "relatedGenres": [
+    "jump-up-dnb",
+    "pop-dnb",
+    "uk-underground",
+    "jungle"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 172,
+      "max": 178,
+      "mode": 175
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "phrygian"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.96,
+      "velocityVar": 0.14
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "anchors": [
+        "1"
+      ],
+      "secondaryAnchor": "2&",
+      "syncopation": 0.4
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "lockedBackbeat": true,
+      "layerClapOffsetMs": 2,
+      "ghost": {
+        "prob": 0.4,
+        "pos": [
+          "1a",
+          "2a",
+          "3a",
+          "4e"
+        ],
+        "vel": [
+          0.3,
+          0.4
+        ]
+      }
+    },
+    "hihat": {
+      "base": "8th",
+      "fillDensity": 0.55
+    },
+    "percs": {
+      "lanes": [
+        "perc",
+        "rim"
+      ],
+      "densityPerBar": [
+        1,
+        3
+      ],
+      "gainOffsetDb": -8
+    },
+    "fills": {
+      "smallEveryBars": 8,
+      "bigEveryBars": 16,
+      "snareRollLadder": false
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      2,
+      5
+    ],
+    "motifPitchCount": [
+      2,
+      4
+    ],
+    "chordToneBias": 0.7,
+    "phraseBars": {
+      "values": [
+        4,
+        8
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "timbreHint": "vocal_chant"
+  },
+  "chords": {
+    "extensions": {
+      "triad": 0.84,
+      "seventh": 0.14,
+      "ninth": 0.02
+    },
+    "voicing": {
+      "style": "close",
+      "register": [
+        52,
+        76
+      ],
+      "topVoiceStepwise": false
+    },
+    "impliedByRiff": true
+  },
+  "bassline": {
+    "followRootsProb": 0.5,
+    "rhythm": "independent_riff",
+    "register": [
+      28,
+      43
+    ],
+    "glideProb": 0.65,
+    "passingTones": [
+      "P5",
+      "m7",
+      "P4"
+    ],
+    "anticipationProb": 0.3
+  },
+  "modes": [
+    {
+      "name": "mc verse",
+      "weight": 3,
+      "melody": {
+        "densityPerBar": [
+          8,
+          14
+        ],
+        "register": [
+          55,
+          72
+        ],
+        "emptyBarBias": 0.1,
+        "intervals": {
+          "step": 0.8,
+          "third": 0.16,
+          "leap": 0.04
+        },
+        "contour": {
+          "riff": 0.6,
+          "descend": 0.28,
+          "arch": 0.12
+        },
+        "phraseBars": {
+          "values": [
+            2,
+            4
+          ],
+          "weights": [
+            3,
+            2
+          ]
+        }
+      },
+      "countermelody": {
+        "densityRatio": 0.2
+      }
+    },
+    {
+      "name": "chant hook",
+      "weight": 3,
+      "melody": {
+        "densityPerBar": [
+          2,
+          4
+        ],
+        "emptyBarBias": 0.5,
+        "motifPitchCount": [
+          2,
+          3
+        ],
+        "phraseBars": {
+          "values": [
+            2,
+            4
+          ],
+          "weights": [
+            2,
+            3
+          ]
+        }
+      }
+    }
+  ]
+}

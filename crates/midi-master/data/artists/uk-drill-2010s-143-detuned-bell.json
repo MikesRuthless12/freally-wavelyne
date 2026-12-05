@@ -1,0 +1,135 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "uk-drill-2010s-143-detuned-bell",
+  "type": "artist",
+  "name": "UK Drill 2010s · 143 BPM · detuned bell",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "uk-drill"
+  ],
+  "era": "2018-present",
+  "genres": [
+    "rap",
+    "drill"
+  ],
+  "relatedGenres": [
+    "uk-drill",
+    "uk-underground"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 139,
+      "max": 151,
+      "mode": 143
+    },
+    "keys": {
+      "values": [
+        "Bbm",
+        "Fm"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "phrygian",
+        "natural_minor",
+        "chromatic"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.72
+    },
+    "snare": {
+      "placement": "drill_3_4",
+      "layered": true,
+      "layerClapOffsetMs": [
+        0,
+        2
+      ]
+    },
+    "hihat": {
+      "fillDensity": 0.75,
+      "velocities": {
+        "main": [
+          0.95,
+          1
+        ],
+        "ghost": [
+          0.5,
+          0.7
+        ]
+      }
+    },
+    "bass808": {
+      "sustain": "staccato",
+      "slideProb": 0.5,
+      "portamentoMs": [
+        8,
+        15
+      ],
+      "distortion": "heavy"
+    }
+  },
+  "melody": {
+    "register": [
+      55,
+      79
+    ],
+    "monophonicBias": 1,
+    "halfStepDissonance": 0.34,
+    "chordToneBias": 0.4,
+    "timbreHint": "detuned_bell"
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 6
+      },
+      {
+        "roman": [
+          "i",
+          "bII"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 2,
+    "harmonicRhythm": {
+      "values": [
+        "vamp"
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "impliedByRiff": true
+  },
+  "kit": {
+    "preview": "drill-default"
+  },
+  "countermelody": {
+    "fillGapsOnly": false
+  }
+}

@@ -1,0 +1,228 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "afrobeats-2010s-103-horn-section",
+  "type": "artist",
+  "name": "Afrobeats 2010s · 103 BPM · horn section",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "afrobeats"
+  ],
+  "era": "2012-present",
+  "genres": [
+    "afrobeats",
+    "afropop",
+    "dancehall"
+  ],
+  "relatedGenres": [
+    "afrobeats",
+    "dancehall",
+    "amapiano",
+    "reggaeton",
+    "rnb-2000s"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 88,
+      "max": 117,
+      "mode": 103
+    },
+    "keys": {
+      "values": [
+        "Am",
+        "Fm",
+        "Ebm",
+        "Dbm",
+        "D",
+        "E",
+        "G"
+      ],
+      "weights": [
+        5,
+        4,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian",
+        "major",
+        "mixolydian"
+      ],
+      "weights": [
+        5,
+        3,
+        2,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "percs": {
+      "lanes": [
+        "shaker",
+        "conga",
+        "bongo",
+        "tomLow",
+        "rim",
+        "clave"
+      ],
+      "densityPerBar": [
+        5,
+        10
+      ],
+      "gainOffsetDb": -3
+    }
+  },
+  "melody": {
+    "register": [
+      55,
+      76
+    ],
+    "densityPerBar": [
+      4,
+      8
+    ],
+    "chordToneBias": 0.7,
+    "timbreHint": "horn_section"
+  },
+  "countermelody": {
+    "densityRatio": [
+      0.5,
+      0.75
+    ],
+    "styles": {
+      "values": [
+        "answer_lick",
+        "sustain_pad",
+        "arp"
+      ],
+      "weights": [
+        5,
+        2,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "i",
+          "iv"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "ii",
+          "V",
+          "I"
+        ],
+        "weight": 2
+      },
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 2
+      }
+    ]
+  },
+  "bassline": {
+    "register": [
+      31,
+      50
+    ],
+    "glideProb": [
+      0.08,
+      0.2
+    ],
+    "anticipationProb": 0.4,
+    "passingTones": [
+      "P8",
+      "P5",
+      "m7",
+      "M2"
+    ]
+  },
+  "modes": [
+    {
+      "name": "afro-fusion",
+      "weight": 5,
+      "session": {
+        "bpm": {
+          "min": 100,
+          "max": 112,
+          "mode": 103
+        }
+      }
+    },
+    {
+      "name": "dancehall",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 88,
+          "max": 97,
+          "mode": 93
+        },
+        "halfTime": true
+      },
+      "drums": {
+        "kick": {
+          "densityPerBar": [
+            2,
+            3
+          ],
+          "anchors": [
+            "1",
+            "2a"
+          ]
+        },
+        "hihat": {
+          "base": {
+            "values": [
+              "8th",
+              "16th"
+            ],
+            "weights": [
+              3,
+              3
+            ]
+          },
+          "continuous": true
+        }
+      },
+      "bassline": {
+        "followRootsProb": [
+          0.4,
+          0.6
+        ],
+        "glideProb": [
+          0.12,
+          0.28
+        ],
+        "anticipationProb": 0.5
+      }
+    }
+  ]
+}

@@ -1,0 +1,349 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "type": "artist",
+  "tier": "standard",
+  "id": "progressive-rock-1970s-131-overdriven-guitar",
+  "name": "Progressive Rock 1970s · 131 BPM · overdriven guitar",
+  "aliases": [],
+  "extends": [
+    "prog-rock"
+  ],
+  "era": "1974-2018",
+  "genres": [
+    "prog-rock"
+  ],
+  "relatedGenres": [
+    "prog-rock",
+    "rock",
+    "metal"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 65,
+      "max": 137,
+      "mode": 131
+    },
+    "halfTime": false,
+    "keys": {
+      "values": [
+        "D",
+        "C",
+        "A",
+        "Ab",
+        "E",
+        "Bm"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        3,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "mixolydian",
+        "major",
+        "dorian",
+        "natural_minor",
+        "lydian"
+      ],
+      "weights": [
+        4,
+        4,
+        3,
+        3,
+        2
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.52
+    },
+    "humanize": {
+      "quantizeStrength": 0.86,
+      "velocityVar": 0.24,
+      "timingJitterMs": {
+        "kick": 5,
+        "snare": 6,
+        "closedHat": 7,
+        "openHat": 7,
+        "rim": 7,
+        "perc": 8
+      }
+    }
+  },
+  "drums": {
+    "velocityTiers": {
+      "accent": [
+        110,
+        127
+      ],
+      "main": [
+        84,
+        106
+      ],
+      "ghost": [
+        30,
+        50
+      ]
+    },
+    "kick": {
+      "densityPerBar": [
+        3,
+        7
+      ],
+      "anchors": [
+        "1",
+        "3"
+      ],
+      "syncopation": 0.44,
+      "offbeat8thShare": 0.22
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "ghost": {
+        "prob": 0.34,
+        "pos": [
+          "1a",
+          "2e",
+          "3a",
+          "4e"
+        ],
+        "vel": [
+          0.2,
+          0.4
+        ]
+      },
+      "offGridMs": [
+        0,
+        2
+      ]
+    },
+    "hihat": {
+      "base": {
+        "values": [
+          "8th",
+          "16th"
+        ],
+        "weights": [
+          3,
+          3
+        ]
+      },
+      "continuous": true,
+      "fillDensity": 0.38,
+      "velocities": {
+        "main": [
+          0.66,
+          0.94
+        ],
+        "ghost": [
+          0.3,
+          0.5
+        ]
+      },
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16T",
+            "32",
+            "16"
+          ],
+          "weights": [
+            3,
+            3,
+            2
+          ]
+        },
+        "positions": [
+          "phrase_end",
+          "bar_4",
+          "pre_downbeat",
+          "two_beat_phrase_end"
+        ],
+        "freqPerBar": 0.3,
+        "velocityRamp": true
+      },
+      "openHat": {
+        "prob": 0.38,
+        "pos": [
+          "2&",
+          "4&"
+        ],
+        "perBar": [
+          1,
+          2
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "ride",
+        "rideBell",
+        "tomHigh",
+        "tomLow",
+        "cowbell",
+        "triangle",
+        "woodblock"
+      ],
+      "densityPerBar": [
+        2,
+        5
+      ],
+      "gainOffsetDb": -3
+    },
+    "fills": {
+      "smallEveryBars": 2,
+      "bigEveryBars": 8,
+      "fillBeforeSection": true,
+      "snareRollLadder": false
+    },
+    "bass808": null
+  },
+  "bassline": {
+    "followRootsProb": 0.3,
+    "rhythm": "independent_riff",
+    "register": [
+      33,
+      62
+    ],
+    "glideProb": 0.06,
+    "anticipationProb": 0.34,
+    "passingTones": [
+      "P5",
+      "M3",
+      "M6",
+      "M2",
+      "P8"
+    ]
+  },
+  "melody": {
+    "register": [
+      60,
+      88
+    ],
+    "densityPerBar": [
+      4,
+      8
+    ],
+    "intervals": {
+      "step": 0.54,
+      "third": 0.26,
+      "leap": 0.2
+    },
+    "contour": {
+      "riff": 0.44,
+      "arch": 0.34,
+      "descend": 0.22
+    },
+    "chordToneBias": 0.72,
+    "halfStepDissonance": 0.05,
+    "octaveJumpProb": 0.16,
+    "phraseBars": {
+      "values": [
+        4,
+        8
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "timbreHint": "overdriven_guitar"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.36,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "sustain_pad",
+        "octave_echo"
+      ],
+      "weights": [
+        3,
+        2,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "bVII",
+          "IV"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "bVII",
+          "bVI",
+          "bVII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "V",
+          "IV"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "ii",
+          "IV",
+          "I"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "iv",
+          "bIII"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.62,
+      "seventh": 0.3,
+      "ninth": 0.08
+    },
+    "voicing": {
+      "style": "open",
+      "register": [
+        63,
+        87
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "syncopated_cell",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    },
+    "susSubstitutionProb": 0.18
+  },
+  "kit": {
+    "preview": "pop-default"
+  }
+}

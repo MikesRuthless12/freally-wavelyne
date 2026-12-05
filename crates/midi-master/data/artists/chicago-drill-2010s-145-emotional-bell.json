@@ -1,0 +1,141 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "chicago-drill-2010s-145-emotional-bell",
+  "type": "artist",
+  "name": "Chicago Drill 2010s · 145 BPM · emotional bell",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "chicago-drill"
+  ],
+  "era": "2015-present",
+  "genres": [
+    "rap",
+    "drill",
+    "trap"
+  ],
+  "relatedGenres": [
+    "chicago-drill",
+    "trap",
+    "emo-rap"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 130,
+      "max": 160,
+      "mode": 145
+    },
+    "halfTime": true,
+    "scales": {
+      "values": [
+        "natural_minor"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "drums": {
+    "snare": {
+      "placement": "halftime_3",
+      "layered": true
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.6,
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16",
+            "16T"
+          ],
+          "weights": [
+            3,
+            2
+          ]
+        },
+        "freqPerBar": 0.7
+      }
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "slideProb": 0.45,
+      "register": [
+        19,
+        31
+      ]
+    }
+  },
+  "modes": [
+    {
+      "name": "drill",
+      "weight": 3,
+      "drums": {
+        "bass808": {
+          "slideProb": 0.6,
+          "distortion": "medium",
+          "slidesPer4Bars": [
+            3,
+            5
+          ],
+          "slideIntervals": [
+            "m3",
+            "P5"
+          ]
+        }
+      },
+      "melody": {
+        "densityPerBar": [
+          3,
+          5
+        ],
+        "register": [
+          64,
+          86
+        ]
+      }
+    },
+    {
+      "name": "melodic",
+      "weight": 3,
+      "drums": {
+        "bass808": {
+          "slideProb": 0.25,
+          "distortion": "none",
+          "slidesPer4Bars": [
+            0,
+            2
+          ],
+          "slideIntervals": [
+            "M2",
+            "P4"
+          ]
+        }
+      },
+      "melody": {
+        "densityPerBar": [
+          6,
+          9
+        ],
+        "register": [
+          70,
+          94
+        ]
+      }
+    }
+  ],
+  "melody": {
+    "densityPerBar": [
+      4,
+      7
+    ],
+    "register": [
+      68,
+      92
+    ],
+    "timbreHint": "emotional_bell"
+  }
+}

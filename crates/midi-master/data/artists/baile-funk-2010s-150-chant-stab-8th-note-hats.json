@@ -1,0 +1,107 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "baile-funk-2010s-150-chant-stab-8th-note-hats",
+  "type": "artist",
+  "name": "Baile Funk 2010s · 150 BPM · chant stab, 8th-note hats",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "baile-funk"
+  ],
+  "era": "2016-present",
+  "genres": [
+    "funk carioca",
+    "funk 150 bpm",
+    "baile funk"
+  ],
+  "relatedGenres": [
+    "baile-funk",
+    "reggaeton",
+    "dominican-dembow",
+    "dance-pop"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 146,
+      "max": 152,
+      "mode": 150
+    },
+    "halfTime": false
+  },
+  "drums": {
+    "percs": {
+      "lanes": [
+        "conga",
+        "timbale",
+        "woodblock",
+        "shaker",
+        "perc",
+        "rim"
+      ],
+      "placement": "any",
+      "gainOffsetDb": -1,
+      "densityPerBar": [
+        2,
+        4
+      ]
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": true,
+      "fillDensity": 0.14,
+      "velocities": {
+        "main": [
+          0.55,
+          0.78
+        ],
+        "ghost": [
+          0.28,
+          0.46
+        ]
+      }
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "transient": "hard",
+      "offGridMs": 0
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.98,
+    "rhythm": "mirror_kick",
+    "glideProb": 0.02,
+    "passingTones": [
+      "P8"
+    ],
+    "anticipationProb": 0.08
+  },
+  "melody": {
+    "timbreHint": "chant_stab"
+  },
+  "countermelody": {
+    "registerOffset": -12,
+    "densityRatio": 0.75,
+    "fillGapsOnly": true
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 7
+      }
+    ],
+    "maxChords": 1,
+    "harmonicRhythm": {
+      "values": [
+        "vamp"
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "impliedByRiff": true
+  }
+}

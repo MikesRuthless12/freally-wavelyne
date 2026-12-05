@@ -1,0 +1,116 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jazz-1950s-142-tenor-sax-swung",
+  "type": "artist",
+  "name": "Jazz 1950s · 142 BPM · tenor sax, swung",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "jazz"
+  ],
+  "era": "1957–2001",
+  "genres": [
+    "jazz",
+    "hard bop",
+    "free jazz",
+    "soul jazz"
+  ],
+  "relatedGenres": [
+    "jazz",
+    "funk"
+  ],
+  "confidence": "high",
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        1,
+        2
+      ]
+    },
+    "percs": {
+      "lanes": [
+        "ride"
+      ],
+      "densityPerBar": [
+        6,
+        6
+      ]
+    }
+  },
+  "session": {
+    "scales": {
+      "values": [
+        "blues",
+        "natural_minor",
+        "major"
+      ],
+      "weights": [
+        4,
+        3,
+        3
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "ii",
+          "V",
+          "I"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "IV",
+          "V"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 3
+      }
+    ]
+  },
+  "bassline": {
+    "rhythm": {
+      "values": [
+        "pedal_vamp",
+        "independent_riff",
+        "walking"
+      ],
+      "weights": [
+        3,
+        3,
+        2
+      ]
+    }
+  },
+  "modes": [
+    {
+      "name": "medium boogaloo",
+      "weight": 3,
+      "session": {
+        "swing": {
+          "grid": "8th",
+          "amount": 0.56
+        }
+      },
+      "drums": {
+        "snare": {
+          "ghost": {
+            "prob": 0.08
+          }
+        }
+      },
+      "bassline": {
+        "rhythm": "independent_riff"
+      }
+    }
+  ]
+}

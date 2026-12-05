@@ -1,0 +1,134 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "baile-funk-2000s-132-distorted-guitar",
+  "type": "artist",
+  "name": "Baile Funk 2000s · 132 BPM · distorted guitar",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "baile-funk"
+  ],
+  "era": "2005-2015",
+  "genres": [
+    "funk carioca",
+    "rock",
+    "baile funk"
+  ],
+  "relatedGenres": [
+    "baile-funk",
+    "rock",
+    "dance-pop",
+    "metal"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 128,
+      "max": 140,
+      "mode": 132
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "minor_pentatonic",
+        "mixolydian",
+        "major"
+      ],
+      "weights": [
+        4,
+        3,
+        2,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "percs": {
+      "lanes": [
+        "conga",
+        "timbale",
+        "shaker",
+        "perc",
+        "rim"
+      ],
+      "placement": "any",
+      "gainOffsetDb": -3
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.98,
+    "rhythm": "mirror_kick",
+    "glideProb": 0.02,
+    "passingTones": [
+      "P8"
+    ],
+    "anticipationProb": 0.08
+  },
+  "melody": {
+    "structure": "riff_loop",
+    "contour": {
+      "riff": 0.72,
+      "descend": 0.18,
+      "arch": 0.1
+    },
+    "phraseBars": {
+      "values": [
+        1,
+        2
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    },
+    "octaveJumpProb": 0.08,
+    "endVariation": false,
+    "timbreHint": "distorted_guitar",
+    "motifPitchCount": [
+      2,
+      3
+    ],
+    "loopVerbatim": true
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "fillGapsOnly": true
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "IV"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 2,
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "impliedByRiff": true
+  }
+}

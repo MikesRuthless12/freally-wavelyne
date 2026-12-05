@@ -1,0 +1,86 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jersey-club-2010s-139-chopped-vocal",
+  "type": "artist",
+  "name": "Jersey Club 2010s · 139 BPM · chopped vocal",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "jersey-club"
+  ],
+  "era": "2011-present",
+  "genres": [
+    "club",
+    "rnb",
+    "jersey club"
+  ],
+  "relatedGenres": [
+    "jersey-club",
+    "philly-club",
+    "baltimore-club",
+    "rnb-2000s"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 134,
+      "max": 142,
+      "mode": 139
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "major",
+        "major_pentatonic",
+        "natural_minor"
+      ],
+      "weights": [
+        4,
+        3,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "percs": {
+      "lanes": [
+        "perc2",
+        "snap",
+        "shaker"
+      ],
+      "densityPerBar": [
+        4,
+        8
+      ],
+      "placement": "any",
+      "gainOffsetDb": -2
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "monoCutSelf": true,
+      "slideProb": 0.02
+    }
+  },
+  "melody": {
+    "phraseBars": {
+      "values": [
+        1,
+        2
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    },
+    "endVariation": false,
+    "octaveJumpProb": 0.28,
+    "timbreHint": "chopped_vocal"
+  },
+  "chords": {
+    "impliedByRiff": true
+  },
+  "countermelody": {
+    "fillGapsOnly": false
+  }
+}

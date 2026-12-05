@@ -1,0 +1,199 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "afroswing-2010s-106-organ-stab-clean-808",
+  "type": "artist",
+  "name": "Afroswing 2010s · 106 BPM · organ stab, clean 808",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "afroswing"
+  ],
+  "era": "2015-present",
+  "genres": [
+    "afroswing",
+    "uk funky",
+    "house",
+    "rap"
+  ],
+  "relatedGenres": [
+    "afroswing",
+    "house",
+    "afro-house",
+    "uk-garage"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 98,
+      "max": 130,
+      "mode": 106
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.56
+    }
+  },
+  "drums": {
+    "kick": {
+      "anchors": [
+        "1"
+      ],
+      "secondaryAnchor": "2&",
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "syncopation": 0.5,
+      "offbeat8thShare": 0.35,
+      "tresilloBias": 0.25
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "offSnare": {
+        "pos": [
+          "2",
+          "4"
+        ],
+        "prob": 0.45
+      }
+    },
+    "hihat": {
+      "base": "8th",
+      "fillDensity": 0.45,
+      "openHat": {
+        "prob": 0.6,
+        "pos": [
+          "1&",
+          "2&",
+          "3&",
+          "4&"
+        ],
+        "perBar": [
+          2,
+          4
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "conga",
+        "bongo",
+        "tom",
+        "tomLow",
+        "shaker",
+        "cowbell"
+      ],
+      "placement": "any",
+      "densityPerBar": [
+        6,
+        11
+      ],
+      "gainOffsetDb": -3
+    },
+    "bass808": null
+  },
+  "bassline": {
+    "followRootsProb": 0.78,
+    "rhythm": "mirror_kick",
+    "register": [
+      28,
+      47
+    ],
+    "glideProb": 0.12,
+    "anticipationProb": 0.35,
+    "cellShapes": [
+      [
+        "1",
+        "1",
+        "5"
+      ],
+      [
+        "1",
+        "5",
+        "1",
+        "5"
+      ],
+      [
+        "1",
+        "1"
+      ]
+    ]
+  },
+  "melody": {
+    "register": [
+      60,
+      82
+    ],
+    "densityPerBar": [
+      5,
+      9
+    ],
+    "structure": "call_response",
+    "chordToneBias": 0.74,
+    "timbreHint": "organ_stab"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.5,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "bell_echo",
+        "arp"
+      ],
+      "weights": [
+        3,
+        2,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.3,
+      "seventh": 0.48,
+      "ninth": 0.22
+    },
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord",
+        "1_per_bar"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    }
+  }
+}

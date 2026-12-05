@@ -1,0 +1,144 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "amapiano-2010s-114-piano-stab-16th-note-hats-iv",
+  "type": "producer",
+  "name": "Amapiano 2010s · 114 BPM · piano stab, 16th-note hats IV",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "amapiano"
+  ],
+  "era": "2019-present",
+  "genres": [
+    "amapiano",
+    "african",
+    "dance"
+  ],
+  "relatedGenres": [
+    "amapiano",
+    "afro-house",
+    "house",
+    "afrobeats"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 112,
+      "max": 116,
+      "mode": 114
+    },
+    "halfTime": false
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        4
+      ],
+      "anchors": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "syncopation": 0.06,
+      "tresilloBias": 0.05,
+      "offbeat8thShare": 0.04
+    },
+    "snare": {
+      "rimshotLayer": true,
+      "lockedBackbeat": false,
+      "offSnare": {
+        "prob": 0.72,
+        "pos": [
+          "2&",
+          "4&"
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "rim",
+        "woodblock",
+        "perc",
+        "snap",
+        "pedalHat"
+      ],
+      "densityPerBar": [
+        6,
+        9
+      ],
+      "placement": "any",
+      "gainOffsetDb": -7
+    },
+    "bass808": null
+  },
+  "bassline": {
+    "rhythm": "independent_riff",
+    "followRootsProb": 0.45,
+    "register": [
+      26,
+      42
+    ],
+    "glideProb": 0.68,
+    "anticipationProb": 0.34,
+    "cellShapes": [
+      [
+        "1",
+        "1",
+        "5",
+        "1"
+      ],
+      [
+        "1",
+        "b7",
+        "1",
+        "5"
+      ],
+      [
+        "1",
+        "5",
+        "1",
+        "b7"
+      ],
+      [
+        "1",
+        "4",
+        "5",
+        "1"
+      ]
+    ]
+  },
+  "melody": {
+    "register": [
+      55,
+      77
+    ],
+    "densityPerBar": [
+      1,
+      4
+    ],
+    "structure": "riff_loop",
+    "contour": {
+      "riff": 0.68,
+      "descend": 0.2,
+      "arch": 0.12
+    },
+    "chordToneBias": 0.8,
+    "timbreHint": "piano_stab"
+  },
+  "chords": {
+    "maxChords": 4,
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord",
+        "vamp"
+      ],
+      "weights": [
+        4,
+        4
+      ]
+    }
+  }
+}

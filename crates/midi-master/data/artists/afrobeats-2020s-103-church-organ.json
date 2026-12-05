@@ -1,0 +1,133 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "afrobeats-2020s-103-church-organ",
+  "type": "artist",
+  "name": "Afrobeats 2020s · 103 BPM · church organ",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "afrobeats"
+  ],
+  "era": "2021-present",
+  "genres": [
+    "afrobeats",
+    "dancehall",
+    "afropop"
+  ],
+  "relatedGenres": [
+    "afrobeats",
+    "dancehall",
+    "afroswing",
+    "reggaeton"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 95,
+      "max": 110,
+      "mode": 103
+    },
+    "keys": {
+      "values": [
+        "Am",
+        "Bm",
+        "Fm",
+        "Em",
+        "Gm"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        5,
+        2,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "anchors": [
+        "1",
+        "2a"
+      ]
+    },
+    "percs": {
+      "lanes": [
+        "rim",
+        "shaker",
+        "conga"
+      ],
+      "densityPerBar": [
+        5,
+        9
+      ],
+      "gainOffsetDb": -4,
+      "tambourine": true
+    }
+  },
+  "melody": {
+    "register": [
+      57,
+      76
+    ],
+    "densityPerBar": [
+      5,
+      9
+    ],
+    "chordToneBias": 0.7,
+    "timbreHint": "church_organ"
+  },
+  "countermelody": {
+    "densityRatio": [
+      0.4,
+      0.6
+    ],
+    "styles": {
+      "values": [
+        "answer_lick"
+      ],
+      "weights": [
+        4
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": [
+      0.4,
+      0.6
+    ],
+    "rhythm": "independent_riff",
+    "register": [
+      28,
+      48
+    ],
+    "glideProb": [
+      0.1,
+      0.24
+    ],
+    "passingTones": [
+      "P8",
+      "P5",
+      "m7",
+      "M2",
+      "M3"
+    ],
+    "anticipationProb": 0.45
+  }
+}

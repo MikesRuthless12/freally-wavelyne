@@ -1,0 +1,29 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jump-up-dnb-1990s-174-reese-stab",
+  "type": "producer",
+  "name": "Jump-Up DnB 1990s · 174 BPM · reese stab",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "jump-up-dnb"
+  ],
+  "era": "1990-present",
+  "genres": [
+    "dnb"
+  ],
+  "relatedGenres": [
+    "jump-up-dnb",
+    "jungle",
+    "neurofunk"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 170,
+      "max": 178,
+      "mode": 174
+    },
+    "halfTime": false
+  }
+}

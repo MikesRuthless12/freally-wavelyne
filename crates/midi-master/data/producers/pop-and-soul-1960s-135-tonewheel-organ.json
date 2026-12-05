@@ -1,0 +1,141 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "pop-and-soul-1960s-135-tonewheel-organ",
+  "type": "producer",
+  "name": "Pop and Soul 1960s · 135 BPM · tonewheel organ",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "pop-60s-70s"
+  ],
+  "era": "1962–1971",
+  "genres": [
+    "soul",
+    "r&b",
+    "instrumental soul"
+  ],
+  "relatedGenres": [
+    "pop-60s-70s",
+    "funk",
+    "rock"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 81,
+      "max": 145,
+      "mode": 135
+    },
+    "keys": {
+      "values": [
+        "E",
+        "Am",
+        "D",
+        "F#",
+        "G",
+        "F",
+        "Dm"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        2,
+        2,
+        2,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "percs": {
+      "lanes": [],
+      "densityPerBar": [
+        0,
+        1
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "IV",
+          "I"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "IV",
+          "V"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "I"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 3
+  },
+  "melody": {
+    "structure": "riff_loop",
+    "timbreHint": "hammond_organ"
+  },
+  "bassline": {
+    "followRootsProb": 0.85,
+    "rhythm": "independent_riff"
+  },
+  "arrangement": {
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "hook",
+          "verse",
+          "verse",
+          "hook",
+          "outro"
+        ],
+        "weight": 4
+      }
+    ],
+    "transitions": {
+      "switchUpProb": 0.03
+    }
+  },
+  "modes": [
+    {
+      "name": "vocal backing",
+      "weight": 4,
+      "session": {
+        "bpm": {
+          "min": 104,
+          "max": 115,
+          "mode": 112
+        }
+      }
+    },
+    {
+      "name": "instrumental",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 81,
+          "max": 145,
+          "mode": 136
+        }
+      },
+      "melody": {
+        "densityPerBar": [
+          5,
+          8
+        ]
+      }
+    }
+  ]
+}

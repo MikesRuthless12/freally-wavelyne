@@ -1,0 +1,53 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "country-train-beat-1990s-112-guitar",
+  "type": "producer",
+  "name": "Country (Train Beat) 1990s · 112 BPM · guitar",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "country-train"
+  ],
+  "era": "1990-present",
+  "genres": [
+    "country",
+    "folk"
+  ],
+  "relatedGenres": [
+    "country-train",
+    "country-shuffle",
+    "country-pop"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 90,
+      "max": 140,
+      "mode": 112
+    },
+    "halfTime": false
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        0,
+        1
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.1,
+      "lockTo808": 0
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": false,
+      "offGridMs": 16
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": false,
+      "fillDensity": 0.05
+    }
+  }
+}

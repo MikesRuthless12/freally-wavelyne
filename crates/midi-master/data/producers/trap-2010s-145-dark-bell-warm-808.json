@@ -1,0 +1,194 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "trap-2010s-145-dark-bell-warm-808",
+  "type": "producer",
+  "name": "Trap 2010s · 145 BPM · dark bell, warm 808",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "trap"
+  ],
+  "era": "2011-present",
+  "genres": [
+    "rap",
+    "trap",
+    "pop"
+  ],
+  "relatedGenres": [
+    "trap",
+    "bouncy-trap",
+    "pop-2020s"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 130,
+      "max": 160,
+      "mode": 145
+    },
+    "halfTime": true,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "syncopation": 0.45,
+      "lockTo808": 0.8
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "layered": true,
+      "layerClapOffsetMs": [
+        3,
+        7
+      ]
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": true,
+      "fillDensity": 0.35,
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16",
+            "16T"
+          ],
+          "weights": [
+            3,
+            2
+          ]
+        },
+        "positions": [
+          "phrase_end",
+          "bar_4"
+        ],
+        "freqPerBar": 0.4
+      }
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "slideProb": 0.2,
+      "register": [
+        17,
+        29
+      ],
+      "distortion": "light"
+    }
+  },
+  "modes": [
+    {
+      "name": "rap",
+      "weight": 4,
+      "session": {
+        "bpm": {
+          "min": 130,
+          "max": 160,
+          "mode": 145
+        },
+        "halfTime": true
+      }
+    },
+    {
+      "name": "pop",
+      "weight": 2,
+      "session": {
+        "bpm": {
+          "min": 75,
+          "max": 100,
+          "mode": 88
+        },
+        "halfTime": false
+      },
+      "chords": {
+        "harmonicRhythm": "1_per_bar",
+        "extensions": [
+          "7",
+          "9"
+        ]
+      }
+    }
+  ],
+  "melody": {
+    "densityPerBar": [
+      2,
+      3
+    ],
+    "register": [
+      72,
+      96
+    ],
+    "chordToneBias": 0.8,
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "timbreHint": "dark_bell"
+  },
+  "countermelody": {
+    "densityRatio": 0.2,
+    "styles": {
+      "values": [
+        "sustain_pad"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "VII"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "VI"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 3,
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    },
+    "impliedByRiff": true
+  }
+}

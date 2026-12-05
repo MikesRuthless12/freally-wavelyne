@@ -1,0 +1,130 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "bassline-2010s-135-church-organ",
+  "type": "producer",
+  "name": "Bassline 2010s · 135 BPM · church organ",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "bassline"
+  ],
+  "era": "2014–present",
+  "genres": [
+    "bassline",
+    "garage",
+    "house"
+  ],
+  "relatedGenres": [
+    "bassline",
+    "uk-garage",
+    "house",
+    "uk-underground"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 128,
+      "max": 142,
+      "mode": 135
+    },
+    "keys": {
+      "values": [
+        "Bbm",
+        "Am",
+        "C#m"
+      ],
+      "weights": [
+        4,
+        2,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "snare": {
+      "ghost": {
+        "prob": 0.42,
+        "pos": [
+          "2e",
+          "2a",
+          "4e",
+          "4a"
+        ],
+        "vel": [
+          0.28,
+          0.5
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "rim",
+        "snap",
+        "shaker"
+      ],
+      "densityPerBar": [
+        4,
+        7
+      ]
+    },
+    "fills": {
+      "smallEveryBars": 4,
+      "bigEveryBars": 8,
+      "lane": "snare"
+    }
+  },
+  "bassline": {
+    "rhythm": "independent_riff",
+    "glideProb": 0.3
+  },
+  "arrangement": {
+    "sectionBars": {
+      "intro": 8,
+      "verse": 16,
+      "hook": 16,
+      "bridge": 8,
+      "outro": 8
+    },
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "hook",
+          "verse",
+          "hook",
+          "bridge",
+          "hook",
+          "outro"
+        ],
+        "weight": 4
+      }
+    ],
+    "transitions": {
+      "switchUpProb": 0.35
+    }
+  },
+  "modes": [
+    {
+      "name": "house_tempo",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 128,
+          "max": 132,
+          "mode": 130
+        }
+      }
+    },
+    {
+      "name": "classic",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 137,
+          "max": 142,
+          "mode": 140
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "lo-fi-hip-hop-2000s-82-warm-keys",
+  "type": "artist",
+  "name": "Lo-Fi Hip Hop 2000s · 82 BPM · warm keys",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "lofi-hiphop"
+  ],
+  "era": "2001-2007",
+  "genres": [
+    "lofi hip hop",
+    "instrumental hip hop",
+    "abstract hip hop"
+  ],
+  "relatedGenres": [
+    "lofi-hiphop",
+    "boom-bap",
+    "neo-soul",
+    "trap-soul"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 72,
+      "max": 92,
+      "mode": 82
+    },
+    "halfTime": false,
+    "swing": {
+      "grid": "16th",
+      "amount": 0.58
+    },
+    "humanize": {
+      "quantizeStrength": 0.78,
+      "velocityVar": 0.22,
+      "timingJitterMs": {
+        "kick": 5,
+        "snare": 6,
+        "closedHat": 7,
+        "openHat": 7,
+        "rim": 7,
+        "ride": 6,
+        "perc": 9
+      }
+    }
+  },
+  "drums": {
+    "snare": {
+      "placement": "backbeat_24",
+      "rimshotLayer": true,
+      "transient": "hard",
+      "offGridMs": [
+        0,
+        3
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.55,
+    "rhythm": "independent_riff",
+    "register": [
+      30,
+      50
+    ],
+    "glideProb": 0.04,
+    "passingTones": [
+      "m2",
+      "M2",
+      "m3",
+      "P5",
+      "m7"
+    ],
+    "anticipationProb": 0.35
+  },
+  "melody": {
+    "densityPerBar": [
+      2,
+      5
+    ],
+    "emptyBarBias": 0.2,
+    "timbreHint": "warm_keys"
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "iv"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "IV"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "ii",
+          "v",
+          "i"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 2,
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord",
+        "vamp"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    }
+  }
+}

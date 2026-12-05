@@ -1,0 +1,142 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "philly-club-2000s-132-chopped-vocal",
+  "type": "producer",
+  "name": "Philly Club 2000s · 132 BPM · chopped vocal",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "philly-club"
+  ],
+  "era": "2004-present",
+  "genres": [
+    "club",
+    "philly club",
+    "breakbeat"
+  ],
+  "relatedGenres": [
+    "philly-club",
+    "baltimore-club",
+    "jersey-club"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 130,
+      "max": 133,
+      "mode": 132
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "major",
+        "major_pentatonic"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.78,
+      "velocityVar": 0.22
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        5,
+        6
+      ],
+      "lockTo808": 1
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": true,
+      "clusterProb": 0.3,
+      "clusterHits": [
+        2,
+        3
+      ]
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": false,
+      "fillDensity": 0.16
+    },
+    "percs": {
+      "lanes": [
+        "perc",
+        "perc2",
+        "rim",
+        "crash"
+      ],
+      "placement": "any"
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "monoCutSelf": true,
+      "slideProb": 0
+    }
+  },
+  "bassline": {
+    "rhythm": "mirror_kick",
+    "glideProb": 0,
+    "followRootsProb": 0.95
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I"
+        ],
+        "weight": 6
+      }
+    ],
+    "maxChords": 2,
+    "impliedByRiff": true
+  },
+  "melody": {
+    "structure": "riff_loop",
+    "phraseBars": {
+      "values": [
+        1,
+        2
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    },
+    "endVariation": false,
+    "timbreHint": "chopped_vocal"
+  },
+  "arrangement": {
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "hook",
+          "verse",
+          "hook",
+          "verse",
+          "hook",
+          "outro"
+        ],
+        "weight": 5
+      }
+    ],
+    "sectionBars": {
+      "intro": [
+        8,
+        16
+      ]
+    },
+    "transitions": {
+      "dropOutBeats": {
+        "prob": 0.72
+      }
+    }
+  }
+}

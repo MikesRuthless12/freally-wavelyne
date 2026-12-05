@@ -1,0 +1,136 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "lo-fi-hip-hop-1990s-80-tine-e-piano",
+  "type": "artist",
+  "name": "Lo-Fi Hip Hop 1990s · 80 BPM · tine e-piano",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "lofi-hiphop"
+  ],
+  "era": "1998-2010",
+  "genres": [
+    "lofi hip hop",
+    "jazz rap",
+    "instrumental hip hop"
+  ],
+  "relatedGenres": [
+    "lofi-hiphop",
+    "boom-bap",
+    "neo-soul",
+    "trap-soul"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 70,
+      "max": 92,
+      "mode": 80
+    },
+    "halfTime": false,
+    "humanize": {
+      "quantizeStrength": 0.6,
+      "velocityVar": 0.28,
+      "timingJitterMs": {
+        "kick": 8,
+        "snare": 13,
+        "closedHat": 10,
+        "openHat": 10,
+        "rim": 11,
+        "ride": 9,
+        "perc": 13
+      }
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        1,
+        3
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.24
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "rimshotLayer": true,
+      "offGridMs": [
+        4,
+        11
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.8,
+    "rhythm": "independent_riff",
+    "register": [
+      28,
+      48
+    ],
+    "glideProb": 0.02,
+    "passingTones": [
+      "M2",
+      "P5",
+      "m7"
+    ],
+    "anticipationProb": 0.2
+  },
+  "melody": {
+    "phraseBars": {
+      "values": [
+        4,
+        8
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "IV"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "iv"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "ii",
+          "v",
+          "i"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 2,
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord",
+        "vamp"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  }
+}

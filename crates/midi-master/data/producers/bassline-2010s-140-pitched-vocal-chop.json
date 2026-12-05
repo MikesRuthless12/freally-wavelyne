@@ -1,0 +1,102 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "bassline-2010s-140-pitched-vocal-chop",
+  "type": "producer",
+  "name": "Bassline 2010s · 140 BPM · pitched vocal chop",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "bassline"
+  ],
+  "era": "2010–present",
+  "genres": [
+    "bassline",
+    "garage",
+    "house"
+  ],
+  "relatedGenres": [
+    "bassline",
+    "uk-garage",
+    "house",
+    "uk-underground"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 137,
+      "max": 142,
+      "mode": 140
+    },
+    "keys": {
+      "values": [
+        "Bm",
+        "Bbm",
+        "Cm",
+        "Dm",
+        "Am",
+        "Abm"
+      ],
+      "weights": [
+        4,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "velocityTiers": {
+      "accent": [
+        112,
+        127
+      ],
+      "main": [
+        96,
+        111
+      ],
+      "ghost": [
+        40,
+        56
+      ]
+    }
+  },
+  "bassline": {
+    "rhythm": "independent_riff",
+    "glideProb": 0.42
+  },
+  "melody": {
+    "timbreHint": "pitched_vocal_chop",
+    "structure": "riff_loop"
+  },
+  "chords": {
+    "maxChords": 2,
+    "chordDurationBeats": [
+      16,
+      32
+    ]
+  },
+  "arrangement": {
+    "sectionBars": {
+      "intro": 8,
+      "verse": 16,
+      "hook": 16,
+      "outro": 8
+    },
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "hook",
+          "verse",
+          "hook",
+          "bridge",
+          "hook",
+          "outro"
+        ],
+        "weight": 4
+      }
+    ]
+  }
+}

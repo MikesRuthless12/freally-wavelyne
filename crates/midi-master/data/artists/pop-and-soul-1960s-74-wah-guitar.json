@@ -1,0 +1,107 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "pop-and-soul-1960s-74-wah-guitar",
+  "type": "artist",
+  "name": "Pop and Soul 1960s · 74 BPM · wah guitar",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "pop-60s-70s"
+  ],
+  "era": "1969–1975",
+  "genres": [
+    "soul",
+    "funk",
+    "cinematic soul"
+  ],
+  "relatedGenres": [
+    "pop-60s-70s",
+    "funk"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 74,
+      "max": 121,
+      "mode": 74
+    },
+    "scales": {
+      "values": [
+        "major"
+      ],
+      "weights": [
+        5
+      ]
+    }
+  },
+  "drums": {
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.02,
+      "openHat": {
+        "prob": 0,
+        "pos": [
+          "4&"
+        ],
+        "perBar": [
+          1,
+          1
+        ]
+      }
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I"
+        ],
+        "weight": 5
+      }
+    ],
+    "maxChords": 2,
+    "chordDurationBeats": [
+      32,
+      64
+    ]
+  },
+  "melody": {
+    "timbreHint": "wah_guitar"
+  },
+  "bassline": {
+    "rhythm": "independent_riff"
+  },
+  "arrangement": {
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "hook",
+          "hook",
+          "outro"
+        ],
+        "weight": 5
+      }
+    ],
+    "sectionBars": {
+      "intro": 32,
+      "verse": 16,
+      "hook": 32,
+      "outro": 32
+    },
+    "sectionRules": {
+      "intro": {
+        "parts": [
+          "drums"
+        ],
+        "density": 0.4
+      }
+    },
+    "transitions": {
+      "fillBeforeSection": false,
+      "switchUpProb": 0.02
+    }
+  }
+}

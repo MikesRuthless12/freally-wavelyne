@@ -1,0 +1,85 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "baile-funk-2010s-133-chant-stab",
+  "type": "artist",
+  "name": "Baile Funk 2010s · 133 BPM · chant stab",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "baile-funk"
+  ],
+  "era": "2015-present",
+  "genres": [
+    "funk carioca",
+    "funk mandelao",
+    "baile funk"
+  ],
+  "relatedGenres": [
+    "baile-funk",
+    "phonk",
+    "reggaeton",
+    "dominican-dembow"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 128,
+      "max": 140,
+      "mode": 133
+    },
+    "halfTime": false
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        6
+      ],
+      "syncopation": 0.92
+    },
+    "percs": {
+      "lanes": [
+        "conga",
+        "timbale",
+        "woodblock",
+        "shaker",
+        "perc",
+        "rim"
+      ],
+      "densityPerBar": [
+        7,
+        11
+      ],
+      "placement": "any",
+      "gainOffsetDb": 0
+    }
+  },
+  "melody": {
+    "timbreHint": "chant_stab"
+  },
+  "countermelody": {
+    "registerOffset": -12,
+    "densityRatio": 0.75,
+    "fillGapsOnly": true
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 7
+      }
+    ],
+    "maxChords": 1,
+    "harmonicRhythm": {
+      "values": [
+        "vamp"
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "impliedByRiff": true
+  }
+}

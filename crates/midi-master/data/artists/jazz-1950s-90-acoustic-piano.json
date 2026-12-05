@@ -1,0 +1,80 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "type": "artist",
+  "tier": "standard",
+  "id": "jazz-1950s-90-acoustic-piano",
+  "name": "Jazz 1950s · 90 BPM · acoustic piano",
+  "aliases": [],
+  "extends": [
+    "jazz"
+  ],
+  "era": "1953–1965",
+  "genres": [
+    "jazz",
+    "swing",
+    "straight-ahead"
+  ],
+  "relatedGenres": [
+    "jazz",
+    "funk"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 71,
+      "max": 123,
+      "mode": 90
+    },
+    "scales": {
+      "values": [
+        "major",
+        "blues"
+      ],
+      "weights": [
+        5,
+        4
+      ]
+    }
+  },
+  "chords": {
+    "voicing": {
+      "style": "close"
+    }
+  },
+  "melody": {
+    "timbreHint": "acoustic_piano"
+  },
+  "bassline": {
+    "rhythm": "walking"
+  },
+  "modes": [
+    {
+      "name": "drummerless trio 1953-58",
+      "weight": 3,
+      "arrangement": {
+        "sectionRules": {
+          "verse": {
+            "parts": [
+              "bassline",
+              "chords",
+              "melody"
+            ],
+            "density": 0.75
+          }
+        }
+      }
+    },
+    {
+      "name": "piano trio 1959-65",
+      "weight": 4,
+      "drums": {
+        "percs": {
+          "densityPerBar": [
+            2,
+            4
+          ]
+        }
+      }
+    }
+  ]
+}

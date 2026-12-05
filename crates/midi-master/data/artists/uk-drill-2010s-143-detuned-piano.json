@@ -1,0 +1,144 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "uk-drill-2010s-143-detuned-piano",
+  "type": "artist",
+  "name": "UK Drill 2010s · 143 BPM · detuned piano",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "uk-drill"
+  ],
+  "era": "2016-present",
+  "genres": [
+    "rap",
+    "drill"
+  ],
+  "relatedGenres": [
+    "uk-drill",
+    "uk-underground"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 140,
+      "max": 150,
+      "mode": 143
+    },
+    "keys": {
+      "values": [
+        "Fm",
+        "Bbm",
+        "Am"
+      ],
+      "weights": [
+        3,
+        3,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "minor_pentatonic",
+        "natural_minor"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        3
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.45
+    },
+    "snare": {
+      "placement": "drill_3_4",
+      "layered": false
+    },
+    "hihat": {
+      "fillDensity": 0.12,
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16T"
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "positions": [
+          "phrase_end"
+        ],
+        "freqPerBar": 0.06,
+        "velocityRamp": false
+      }
+    },
+    "percs": null,
+    "fills": {
+      "smallEveryBars": 8,
+      "bigEveryBars": 16
+    },
+    "bass808": {
+      "sustain": "legato",
+      "slideProb": 0.6,
+      "slidesPer4Bars": [
+        2,
+        3
+      ],
+      "portamentoMs": [
+        30,
+        55
+      ],
+      "slideIntervals": {
+        "values": [
+          "P5",
+          "P4"
+        ],
+        "weights": [
+          3,
+          3
+        ]
+      },
+      "upwardWhoopProb": 0.55,
+      "longDownGlideProb": 0.2
+    }
+  },
+  "melody": {
+    "monophonicBias": 1,
+    "contour": {
+      "riff": 0.75,
+      "descend": 0.18,
+      "arch": 0.07
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 6
+      }
+    ],
+    "maxChords": 2,
+    "harmonicRhythm": {
+      "values": [
+        "vamp"
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "impliedByRiff": true
+  },
+  "kit": {
+    "preview": "drill-default"
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "baltimore-club-2010s-130-treated-sample",
+  "type": "producer",
+  "name": "Baltimore Club 2010s · 130 BPM · treated sample",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "baltimore-club"
+  ],
+  "era": "2010s–present",
+  "genres": [
+    "club",
+    "baltimore club"
+  ],
+  "relatedGenres": [
+    "baltimore-club",
+    "jersey-club",
+    "philly-club"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 130,
+      "max": 137,
+      "mode": 130
+    }
+  },
+  "drums": {
+    "snare": {
+      "ghost": {
+        "prob": 0.74,
+        "pos": [
+          "1e",
+          "1a",
+          "2e",
+          "2a",
+          "3e",
+          "3a",
+          "4e",
+          "4a"
+        ],
+        "vel": [
+          0.32,
+          0.58
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "rim",
+        "perc"
+      ],
+      "densityPerBar": [
+        1,
+        3
+      ]
+    },
+    "fills": {
+      "smallEveryBars": 2,
+      "snareRollLadder": true
+    },
+    "bass808": {
+      "sustain": "staccato",
+      "slideProb": 0,
+      "distortion": "heavy"
+    }
+  },
+  "melody": {
+    "timbreHint": "treated_sample"
+  },
+  "modes": [
+    {
+      "name": "straight-club",
+      "weight": 2,
+      "session": {
+        "bpm": {
+          "min": 130,
+          "max": 130,
+          "mode": 130
+        }
+      }
+    },
+    {
+      "name": "aggressive",
+      "weight": 2,
+      "session": {
+        "bpm": {
+          "min": 136,
+          "max": 137,
+          "mode": 136
+        }
+      }
+    },
+    {
+      "name": "marching-band",
+      "weight": 1,
+      "drums": {
+        "snare": {
+          "ghost": {
+            "prob": 0.85,
+            "pos": [
+              "1e",
+              "1&",
+              "1a",
+              "2e",
+              "2&",
+              "2a",
+              "3e",
+              "3&",
+              "3a",
+              "4e",
+              "4&",
+              "4a"
+            ]
+          }
+        },
+        "percs": {
+          "densityPerBar": [
+            0,
+            2
+          ]
+        },
+        "fills": {
+          "smallEveryBars": 2,
+          "bigEveryBars": 4,
+          "lane": "snare",
+          "snareRollLadder": true
+        },
+        "snareRoll": {
+          "subdivisions": [
+            "16th",
+            "32"
+          ],
+          "gapProb": 0.12,
+          "buildAndStopProb": 0.18
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,134 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "hyphy-2010s-106-soul-vocal-chop",
+  "type": "producer",
+  "name": "Hyphy 2010s · 106 BPM · soul vocal chop",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "hyphy"
+  ],
+  "era": "2011-present",
+  "genres": [
+    "hyphy",
+    "rap"
+  ],
+  "relatedGenres": [
+    "hyphy",
+    "west-coast-club",
+    "trap"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 100,
+      "max": 112,
+      "mode": 106
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "minor_pentatonic",
+        "natural_minor"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.2,
+      "lockTo808": 0.5,
+      "velocityRange": [
+        0.8,
+        0.85
+      ]
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": true,
+      "offGridMs": 0
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.5
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "slideProb": 0.0,
+      "register": [
+        28,
+        45
+      ],
+      "distortion": "light"
+    },
+    "percs": {
+      "lanes": [
+        "snap",
+        "shaker",
+        "tambourine",
+        "perc"
+      ],
+      "densityPerBar": [
+        4,
+        8
+      ],
+      "placement": "offbeat",
+      "gainOffsetDb": -4
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      2,
+      4
+    ],
+    "register": [
+      60,
+      81
+    ],
+    "chordToneBias": 0.85,
+    "phraseBars": {
+      "values": [
+        4,
+        2
+      ],
+      "weights": [
+        3,
+        1
+      ]
+    },
+    "timbreHint": "soul_vocal_chop"
+  },
+  "countermelody": {
+    "densityRatio": 0.25
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 4
+      }
+    ],
+    "impliedByRiff": true
+  }
+}

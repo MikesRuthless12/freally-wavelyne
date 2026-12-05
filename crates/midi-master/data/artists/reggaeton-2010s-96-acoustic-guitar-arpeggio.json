@@ -1,0 +1,240 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "reggaeton-2010s-96-acoustic-guitar-arpeggio",
+  "type": "artist",
+  "name": "Reggaeton 2010s · 96 BPM · acoustic guitar arpeggio",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "reggaeton"
+  ],
+  "era": "2012-present",
+  "genres": [
+    "reggaeton",
+    "latin",
+    "urbano",
+    "pop"
+  ],
+  "relatedGenres": [
+    "reggaeton",
+    "pop-2020s",
+    "dance-pop"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 90,
+      "max": 105,
+      "mode": 96
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        4
+      ],
+      "anchors": [
+        "1",
+        "3"
+      ]
+    },
+    "percs": {
+      "lanes": [
+        "rim",
+        "shaker",
+        "conga"
+      ],
+      "densityPerBar": [
+        1,
+        3
+      ],
+      "gainOffsetDb": -7
+    }
+  },
+  "melody": {
+    "register": [
+      59,
+      86
+    ],
+    "densityPerBar": [
+      5,
+      10
+    ],
+    "intervals": {
+      "step": 0.76,
+      "third": 0.2,
+      "leap": 0.04
+    },
+    "contour": {
+      "riff": 0.22,
+      "descend": 0.34,
+      "arch": 0.44
+    },
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        3,
+        4
+      ]
+    },
+    "timbreHint": "acoustic_guitar_arpeggio"
+  },
+  "countermelody": {
+    "registerOffset": 4,
+    "densityRatio": [
+      0.6,
+      0.9
+    ],
+    "fillGapsOnly": false,
+    "styles": {
+      "values": [
+        "sustain_pad",
+        "answer_lick"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "i",
+          "iv",
+          "VI",
+          "V"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 2
+      }
+    ]
+  },
+  "modes": [
+    {
+      "name": "dembow",
+      "weight": 5
+    },
+    {
+      "name": "tropical",
+      "weight": 2,
+      "session": {
+        "bpm": {
+          "min": 120,
+          "max": 135,
+          "mode": 128
+        },
+        "humanize": {
+          "quantizeStrength": 0.76,
+          "velocityVar": 0.22
+        }
+      },
+      "drums": {
+        "kick": {
+          "densityPerBar": [
+            2,
+            3
+          ],
+          "anchors": [
+            "1",
+            "3"
+          ],
+          "tresilloBias": 0
+        },
+        "snare": {
+          "ghost": {
+            "prob": 0.2,
+            "pos": [
+              "4&"
+            ],
+            "vel": [
+              0.28,
+              0.42
+            ]
+          }
+        },
+        "hihat": {
+          "base": "8th",
+          "fillDensity": 0.2
+        },
+        "percs": {
+          "lanes": [
+            "shaker",
+            "bongo",
+            "conga"
+          ],
+          "densityPerBar": [
+            4,
+            8
+          ],
+          "gainOffsetDb": -4
+        }
+      },
+      "chords": {
+        "progressionFamilies": [
+          {
+            "roman": [
+              "i",
+              "iv",
+              "V"
+            ],
+            "weight": 4
+          },
+          {
+            "roman": [
+              "I",
+              "vi",
+              "ii",
+              "V"
+            ],
+            "weight": 3
+          }
+        ],
+        "extensions": {
+          "triad": 0.34,
+          "seventh": 0.54,
+          "ninth": 0.12
+        },
+        "voicing": {
+          "style": "open",
+          "register": [
+            50,
+            80
+          ]
+        }
+      },
+      "bassline": {
+        "rhythm": "independent_riff",
+        "followRootsProb": 0.7,
+        "anticipationProb": 0.45,
+        "passingTones": [
+          "P5",
+          "M3",
+          "m7"
+        ]
+      }
+    }
+  ]
+}

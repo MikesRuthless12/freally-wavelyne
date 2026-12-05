@@ -1,0 +1,147 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jazz-1950s-142-tenor-sax-swung-iii",
+  "type": "artist",
+  "name": "Jazz 1950s · 142 BPM · tenor sax, swung III",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "jazz"
+  ],
+  "era": "1955–1969",
+  "genres": [
+    "jazz",
+    "hard bop",
+    "modal jazz"
+  ],
+  "relatedGenres": [
+    "jazz"
+  ],
+  "confidence": "medium",
+  "session": {
+    "keys": {
+      "values": [
+        "Dm",
+        "Ebm"
+      ],
+      "weights": [
+        6,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "dorian",
+        "blues",
+        "major"
+      ],
+      "weights": [
+        5,
+        4,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "snare": {
+      "offGridMs": 12
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "ii",
+          "V",
+          "I"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "IV",
+          "V"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "ii",
+          "V",
+          "i"
+        ],
+        "weight": 3
+      }
+    ],
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "vamp",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        4,
+        4,
+        3
+      ]
+    },
+    "chordDurationBeats": [
+      2,
+      64
+    ]
+  },
+  "bassline": {
+    "rhythm": "walking",
+    "followRootsProb": 0.68
+  },
+  "arrangement": {
+    "structures": [
+      {
+        "sections": [
+          "hook",
+          "verse",
+          "verse",
+          "verse",
+          "bridge",
+          "hook"
+        ],
+        "weight": 3
+      }
+    ],
+    "sectionBars": {
+      "bridge": [
+        12,
+        32
+      ]
+    },
+    "sectionRules": {
+      "bridge": {
+        "parts": [
+          "bassline",
+          "drums"
+        ]
+      }
+    }
+  },
+  "modes": [
+    {
+      "name": "behind the piano solo",
+      "weight": 2,
+      "drums": {
+        "snare": {
+          "placement": "quarters_1234",
+          "ghost": {
+            "prob": 0.15
+          }
+        }
+      }
+    }
+  ]
+}

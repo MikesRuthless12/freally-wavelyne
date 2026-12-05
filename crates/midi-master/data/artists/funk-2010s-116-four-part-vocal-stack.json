@@ -1,0 +1,184 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "funk-2010s-116-four-part-vocal-stack",
+  "type": "artist",
+  "name": "Funk 2010s · 116 BPM · four part vocal stack",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "funk"
+  ],
+  "era": "2014-present",
+  "genres": [
+    "disco",
+    "funk",
+    "electropop"
+  ],
+  "relatedGenres": [
+    "funk",
+    "dance-pop",
+    "house",
+    "pop-2020s"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 108,
+      "max": 124,
+      "mode": 116
+    },
+    "scales": {
+      "values": [
+        "major",
+        "dorian",
+        "mixolydian",
+        "lydian"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        2
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.92,
+      "velocityVar": 0.14
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        5
+      ],
+      "anchors": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "syncopation": 0.15,
+      "offbeat8thShare": 0.05
+    },
+    "snare": {
+      "layered": true,
+      "ghost": {
+        "prob": 0.5,
+        "vel": [
+          0.16,
+          0.32
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "tambourine",
+        "shaker"
+      ],
+      "placement": "offbeat",
+      "densityPerBar": [
+        2,
+        4
+      ]
+    }
+  },
+  "melody": {
+    "register": [
+      62,
+      86
+    ],
+    "densityPerBar": [
+      4,
+      9
+    ],
+    "articulation": "legato",
+    "timbreHint": "four_part_vocal_stack"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.55,
+    "styles": {
+      "values": [
+        "arp",
+        "answer_lick"
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "ii",
+          "V",
+          "I"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "vi",
+          "ii",
+          "V"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "I",
+          "III",
+          "vi",
+          "II"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 6,
+    "extensions": {
+      "triad": 0.08,
+      "seventh": 0.5,
+      "ninth": 0.42
+    },
+    "voicing": {
+      "style": "open",
+      "topVoiceStepwise": true,
+      "register": [
+        53,
+        79
+      ]
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    },
+    "chordDurationBeats": [
+      2,
+      4
+    ]
+  },
+  "bassline": {
+    "followRootsProb": 0.72,
+    "rhythm": "mirror_kick",
+    "register": [
+      28,
+      52
+    ],
+    "glideProb": 0.04,
+    "anticipationProb": 0.25,
+    "passingTones": [
+      "P8",
+      "P5"
+    ]
+  }
+}

@@ -1,0 +1,161 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "cloud-rap-2010s-130-hazy-pad",
+  "type": "artist",
+  "name": "Cloud Rap 2010s · 130 BPM · hazy pad",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "cloud-rap"
+  ],
+  "era": "2010-2013",
+  "genres": [
+    "rap",
+    "cloud rap",
+    "trap"
+  ],
+  "relatedGenres": [
+    "cloud-rap",
+    "trap"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 115,
+      "max": 145,
+      "mode": 130
+    },
+    "halfTime": true
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        1,
+        2
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.12,
+      "tresilloBias": 0.1,
+      "lockTo808": 1
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "layered": false,
+      "ghost": {
+        "prob": 0.04,
+        "pos": [
+          "4&"
+        ],
+        "vel": [
+          0.22,
+          0.34
+        ]
+      },
+      "offGridMs": 8
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": false,
+      "fillDensity": 0.04,
+      "velocities": {
+        "main": [
+          0.5,
+          0.58
+        ],
+        "ghost": [
+          0.3,
+          0.38
+        ]
+      },
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16"
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "positions": [
+          "phrase_end"
+        ],
+        "freqPerBar": 0.02,
+        "velocityRamp": false,
+        "burstOnly": true
+      },
+      "openHat": {
+        "prob": 0.14,
+        "pos": [
+          "4&"
+        ],
+        "perBar": [
+          1,
+          1
+        ]
+      },
+      "pitchBendProb": 0
+    },
+    "fills": {
+      "smallEveryBars": 16,
+      "bigEveryBars": 32
+    }
+  },
+  "melody": {
+    "structure": "riff_loop",
+    "endVariation": false,
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "timbreHint": "hazy_pad",
+    "motifPitchCount": [
+      2,
+      3
+    ],
+    "loopVerbatim": true
+  },
+  "countermelody": {
+    "registerOffset": -12
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "i",
+          "VI"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 2,
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    },
+    "susOrDimProb": 0.55,
+    "impliedByRiff": true
+  },
+  "kit": {
+    "preview": "trap-default"
+  }
+}

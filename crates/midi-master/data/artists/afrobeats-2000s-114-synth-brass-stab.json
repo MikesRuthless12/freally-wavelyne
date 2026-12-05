@@ -1,0 +1,149 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "afrobeats-2000s-114-synth-brass-stab",
+  "type": "artist",
+  "name": "Afrobeats 2000s · 114 BPM · synth brass stab",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "afrobeats"
+  ],
+  "era": "2005-2016",
+  "genres": [
+    "afrobeats",
+    "afropop"
+  ],
+  "relatedGenres": [
+    "afrobeats",
+    "rnb-2000s",
+    "pop-2000s",
+    "dance-pop"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 105,
+      "max": 125,
+      "mode": 114
+    },
+    "keys": {
+      "values": [
+        "C",
+        "G",
+        "F",
+        "D",
+        "Bb",
+        "A"
+      ],
+      "weights": [
+        4,
+        4,
+        3,
+        2,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "major",
+        "mixolydian",
+        "major_pentatonic"
+      ],
+      "weights": [
+        5,
+        2,
+        2
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.53
+    }
+  },
+  "drums": {
+    "percs": {
+      "lanes": [
+        "shaker",
+        "cowbell",
+        "conga",
+        "rim"
+      ],
+      "densityPerBar": [
+        5,
+        9
+      ]
+    }
+  },
+  "melody": {
+    "register": [
+      58,
+      79
+    ],
+    "densityPerBar": [
+      6,
+      10
+    ],
+    "chordToneBias": 0.74,
+    "timbreHint": "synth_brass_stab"
+  },
+  "countermelody": {
+    "registerOffset": 4,
+    "densityRatio": [
+      0.6,
+      0.85
+    ],
+    "styles": {
+      "values": [
+        "octave_echo",
+        "answer_lick"
+      ],
+      "weights": [
+        5,
+        3
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "I",
+          "IV",
+          "vi",
+          "V"
+        ],
+        "weight": 4
+      }
+    ],
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar"
+      ],
+      "weights": [
+        5
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": [
+      0.6,
+      0.8
+    ],
+    "passingTones": [
+      "P5",
+      "P8",
+      "M3"
+    ],
+    "anticipationProb": 0.35
+  }
+}

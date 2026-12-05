@@ -1,0 +1,209 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "detroit-bounce-2010s-96-soft-keys",
+  "type": "artist",
+  "name": "Detroit Bounce 2010s · 96 BPM · soft keys",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "detroit-bounce"
+  ],
+  "era": "2014-present",
+  "genres": [
+    "rap",
+    "michigan rap",
+    "detroit"
+  ],
+  "relatedGenres": [
+    "detroit-bounce",
+    "michigan-offgrid",
+    "trap"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 92,
+      "max": 100,
+      "mode": 96
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "minor_pentatonic",
+        "dorian"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.72,
+      "velocityVar": 0.2
+    }
+  },
+  "drums": {
+    "kick": {
+      "anchors": [
+        "1"
+      ],
+      "grammarVariants": [
+        [
+          [
+            "1",
+            "3"
+          ],
+          [
+            "1",
+            "2a"
+          ]
+        ],
+        [
+          [
+            "1",
+            "3&"
+          ],
+          [
+            "1",
+            "3"
+          ]
+        ],
+        [
+          [
+            "1",
+            "2a",
+            "3"
+          ],
+          [
+            "1",
+            "3&"
+          ]
+        ],
+        [
+          [
+            "1",
+            "3"
+          ],
+          [
+            "1",
+            "2&",
+            "3a"
+          ]
+        ]
+      ]
+    },
+    "snare": {
+      "layered": false,
+      "ghost": {
+        "prob": 0.15,
+        "pos": [
+          "4a"
+        ],
+        "vel": [
+          0.18,
+          0.3
+        ]
+      }
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": false,
+      "fillDensity": 0.12,
+      "rolls": {
+        "freqPerBar": 0
+      },
+      "openHat": {
+        "prob": 0.2,
+        "pos": [
+          "3&"
+        ],
+        "perBar": [
+          1,
+          1
+        ]
+      }
+    },
+    "bass808": {
+      "role": "counter_riff",
+      "sustain": "staccato",
+      "slideProb": 0,
+      "distortion": "light"
+    },
+    "fills": {
+      "smallEveryBars": 16,
+      "bigEveryBars": 32,
+      "snareRollLadder": false
+    }
+  },
+  "melody": {
+    "register": [
+      40,
+      64
+    ],
+    "densityPerBar": [
+      5,
+      9
+    ],
+    "articulation": "staccato",
+    "chordToneBias": 0.5,
+    "halfStepDissonance": 0.3,
+    "timbreHint": "soft_keys"
+  },
+  "countermelody": {
+    "registerOffset": 24,
+    "densityRatio": 0.35,
+    "styles": {
+      "values": [
+        "bell_echo",
+        "sustain_pad"
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 2,
+    "extensions": {
+      "triad": 0.7,
+      "seventh": 0.26,
+      "ninth": 0.04
+    },
+    "voicing": {
+      "style": "open",
+      "topVoiceStepwise": false,
+      "register": [
+        53,
+        79
+      ]
+    },
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "impliedByRiff": true
+  }
+}

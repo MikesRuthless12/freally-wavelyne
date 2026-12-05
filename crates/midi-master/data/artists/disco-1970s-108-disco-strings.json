@@ -1,0 +1,160 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "disco-1970s-108-disco-strings",
+  "type": "artist",
+  "name": "Disco 1970s · 108 BPM · disco strings",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "disco"
+  ],
+  "era": "1975-1979",
+  "genres": [
+    "disco",
+    "pop"
+  ],
+  "relatedGenres": [
+    "disco",
+    "dance-pop",
+    "funk"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 104,
+      "max": 123,
+      "mode": 108
+    },
+    "keys": {
+      "values": [
+        "Fm",
+        "C#m",
+        "Gm",
+        "Bbm",
+        "C",
+        "D"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        2,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "dorian",
+        "natural_minor",
+        "major"
+      ],
+      "weights": [
+        5,
+        3,
+        2
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 1,
+      "velocityVar": 0.03,
+      "timingJitterMs": {
+        "kick": 0,
+        "snare": 0,
+        "closedHat": 0,
+        "openHat": 0
+      }
+    }
+  },
+  "drums": {
+    "snare": {
+      "placement": "backbeat_24",
+      "ghost": {
+        "prob": 0.04
+      },
+      "offGridMs": 0
+    },
+    "fills": {
+      "smallEveryBars": 32,
+      "bigEveryBars": 32,
+      "fillBeforeSection": false
+    },
+    "percs": {
+      "lanes": [
+        "tom",
+        "crash"
+      ],
+      "densityPerBar": [
+        0,
+        2
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.92,
+    "rhythm": "mirror_kick",
+    "glideProb": 0,
+    "passingTones": [
+      "P5"
+    ]
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "i",
+          "iv",
+          "bVII",
+          "bIII"
+        ],
+        "weight": 1
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.3,
+      "seventh": 0.6,
+      "ninth": 0.1
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "susSubstitutionProb": 0.25
+  },
+  "arrangement": {
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "hook",
+          "verse",
+          "hook",
+          "verse",
+          "hook",
+          "outro"
+        ],
+        "weight": 5
+      }
+    ],
+    "sectionBars": {
+      "intro": 4,
+      "verse": 16,
+      "hook": 8,
+      "outro": 4
+    }
+  }
+}

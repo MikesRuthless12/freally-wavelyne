@@ -1,0 +1,63 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "boom-bap-2000s-88-soul-loop",
+  "type": "artist",
+  "name": "Boom Bap 2000s · 88 BPM · soul loop",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "boom-bap"
+  ],
+  "era": "2002-present",
+  "genres": [
+    "rap"
+  ],
+  "relatedGenres": [
+    "boom-bap",
+    "uk-underground",
+    "crunk"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 82,
+      "max": 96,
+      "mode": 88
+    },
+    "halfTime": false,
+    "swing": {
+      "grid": "16th",
+      "amount": 0.57
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      2,
+      5
+    ],
+    "register": [
+      60,
+      84
+    ],
+    "chordToneBias": 0.6,
+    "colorTones": [
+      2,
+      6,
+      7
+    ],
+    "timbreHint": "soul_loop"
+  },
+  "drums": {
+    "inheritsLaneKit": true
+  }
+}

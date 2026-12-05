@@ -23,6 +23,8 @@ members = [
   "crates/wavelyne-studio",
   "crates/wavelyne-score",
   "crates/wavelyne-wavetable",
+  # ⛔ Freally Takelight's tuner, remade in Wavelyne (TASK-1340.8): only its pitch correction comes.
+  "crates/wavelyne-tune",
   "tools/drumsynth",
   "tools/listensynth",
   # ⛔⛔ **FREALLY MIDI MASTER, BUILT HERE** (the owner, 2026-12-04: MIDI Master is
@@ -39,6 +41,7 @@ members = [
   "crates/midi-master/match",
   "crates/midi-master/drag",
   "crates/midi-master/picture",
+  "crates/midi-master/kitgen",
 ]
 # ⛔⛔ **THE ONE PLACE A GENERATOR RUNS, AND IT IS NOT IN THIS WORKSPACE**
 # (TASK-401A). `tools/bake-starts` runs MIDI Master's engine once, at the shared

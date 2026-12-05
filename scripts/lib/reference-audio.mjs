@@ -13,7 +13,7 @@
  * refused too, should a CC0 sound ever be measured.
  *
  * Audio in the tree is the project's own: the default kits (`src-tauri/assets/kits/<style>-
- * default/`) and the interface sounds (`public/ui/sfx/ui/`). Anything else that is audio, and
+ * default/`, and MIDI Master's in `crates/midi-master/data/kits/`) and the interface sounds (`public/ui/sfx/ui/`). Anything else that is audio, and
  * anything named like one of the libraries' files, is a stray.
  */
 
@@ -21,7 +21,12 @@
 const AUDIO = /\.(wav|flac|ogg|oga|aif|aiff|mp3|m4a|aac|opus|wv|sfz)$/i;
 
 /** Where the project's own audio lives. */
-const OWN_AUDIO = [/^src-tauri\/assets\/kits\/[a-z0-9-]+-default\//, /^public\/ui\/sfx\/ui\//];
+const OWN_AUDIO = [
+  /^src-tauri\/assets\/kits\/[a-z0-9-]+-default\//,
+  // MIDI Master's own default kits, rendered by its kit generator (its dataset, TASK-1340.4).
+  /^crates\/midi-master\/data\/kits\/[a-z0-9-]+-default\//,
+  /^public\/ui\/sfx\/ui\//,
+];
 
 /**
  * How the reference libraries (and the dropped Salamander piano) name their files and

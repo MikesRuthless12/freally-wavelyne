@@ -1,0 +1,49 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "atl-swag-rap-2020s-150-spacey-keys",
+  "type": "artist",
+  "name": "ATL Swag Rap 2020s · 150 BPM · spacey keys",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "atl-swag-rap"
+  ],
+  "era": "2023-present",
+  "genres": [
+    "rap",
+    "trap"
+  ],
+  "relatedGenres": [
+    "atl-swag-rap",
+    "trap",
+    "plugg"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 140,
+      "max": 160,
+      "mode": 150
+    },
+    "halfTime": true
+  },
+  "drums": {
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.78,
+      "rolls": {
+        "freqPerBar": 0.6
+      }
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "register": [
+        19,
+        33
+      ],
+      "distortion": "medium"
+    }
+  }
+}

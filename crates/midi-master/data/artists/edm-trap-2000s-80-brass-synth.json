@@ -1,0 +1,142 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "edm-trap-2000s-80-brass-synth",
+  "type": "artist",
+  "name": "EDM Trap 2000s · 80 BPM · brass synth",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "edm-trap"
+  ],
+  "era": "2006-present",
+  "genres": [
+    "rap",
+    "electronic"
+  ],
+  "relatedGenres": [
+    "edm-trap",
+    "trap",
+    "future-bass"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 76,
+      "max": 88,
+      "mode": 80
+    },
+    "halfTime": true,
+    "scales": {
+      "values": [
+        "major",
+        "natural_minor"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.7,
+      "lockTo808": 0.5
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "layered": true,
+      "offGridMs": 0
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.8,
+      "rolls": {
+        "vocab": {
+          "values": [
+            "32",
+            "16"
+          ],
+          "weights": [
+            3,
+            2
+          ]
+        },
+        "freqPerBar": 0.8
+      }
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "slideProb": 0.2,
+      "register": [
+        19,
+        36
+      ],
+      "distortion": "medium"
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      4,
+      8
+    ],
+    "register": [
+      64,
+      92
+    ],
+    "chordToneBias": 0.6,
+    "colorTones": [
+      2,
+      6,
+      7
+    ],
+    "timbreHint": "brass_synth"
+  },
+  "countermelody": {
+    "densityRatio": 0.5
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.25,
+      "seventh": 0.5,
+      "ninth": 0.25
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  }
+}

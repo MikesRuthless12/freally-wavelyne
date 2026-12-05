@@ -1,0 +1,182 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "pop-and-soul-1960s-130-orchestra-bells",
+  "type": "producer",
+  "name": "Pop and Soul 1960s · 130 BPM · orchestra bells",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "pop-60s-70s"
+  ],
+  "era": "1962–1966",
+  "genres": [
+    "pop",
+    "rock",
+    "r&b"
+  ],
+  "relatedGenres": [
+    "pop-60s-70s",
+    "rock"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 128,
+      "max": 150,
+      "mode": 130
+    },
+    "keys": {
+      "values": [
+        "E",
+        "Eb",
+        "C",
+        "D",
+        "G",
+        "A",
+        "Bb",
+        "F"
+      ],
+      "weights": [
+        4,
+        4,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "major"
+      ],
+      "weights": [
+        5
+      ]
+    }
+  },
+  "drums": {
+    "snare": {
+      "placement": "backbeat_24",
+      "stack": [
+        "snare",
+        "clap"
+      ]
+    },
+    "percs": {
+      "lanes": [
+        "woodblock",
+        "tambourine",
+        "tom"
+      ],
+      "placement": "any",
+      "densityPerBar": [
+        3,
+        6
+      ],
+      "gainOffsetDb": -3
+    },
+    "fills": {
+      "smallEveryBars": 32,
+      "bigEveryBars": 32
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "vi",
+          "IV",
+          "V"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "I",
+          "ii",
+          "V"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "IV"
+        ],
+        "weight": 1
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.85,
+      "seventh": 0.15,
+      "ninth": 0
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    }
+  },
+  "melody": {
+    "timbreHint": "orchestra_bells"
+  },
+  "bassline": {
+    "followRootsProb": 0.28,
+    "rhythm": "reese_sustain",
+    "anticipationProb": 0.02,
+    "passingTones": [
+      "P5",
+      "M2",
+      "M3"
+    ]
+  },
+  "arrangement": {
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "chorus",
+          "verse",
+          "chorus",
+          "bridge",
+          "chorus",
+          "outro"
+        ],
+        "weight": 5
+      }
+    ],
+    "sectionBars": {
+      "intro": 2,
+      "verse": 8,
+      "chorus": 8,
+      "bridge": 4,
+      "outro": 8
+    },
+    "sectionRules": {
+      "intro": {
+        "parts": [
+          "drums"
+        ],
+        "density": 0.5
+      }
+    },
+    "transitions": {
+      "fillBeforeSection": false,
+      "dropOutBeats": {
+        "prob": 0,
+        "beats": 1
+      },
+      "switchUpProb": 0.02
+    }
+  }
+}

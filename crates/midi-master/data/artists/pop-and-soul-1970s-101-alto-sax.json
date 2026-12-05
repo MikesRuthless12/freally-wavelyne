@@ -1,0 +1,164 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "pop-and-soul-1970s-101-alto-sax",
+  "type": "artist",
+  "name": "Pop and Soul 1970s · 101 BPM · alto sax",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "pop-60s-70s"
+  ],
+  "era": "1970–1971",
+  "genres": [
+    "soul",
+    "latin soul",
+    "r&b"
+  ],
+  "relatedGenres": [
+    "pop-60s-70s",
+    "neo-soul"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 91,
+      "max": 114,
+      "mode": 101
+    },
+    "keys": {
+      "values": [
+        "E",
+        "Eb",
+        "Ebm",
+        "Cm"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "major",
+        "dorian",
+        "harmonic_minor",
+        "natural_minor"
+      ],
+      "weights": [
+        4,
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "percs": {
+      "lanes": [
+        "bongo",
+        "conga",
+        "tambourine"
+      ],
+      "placement": "any",
+      "densityPerBar": [
+        6,
+        12
+      ]
+    },
+    "fills": {
+      "smallEveryBars": 32,
+      "bigEveryBars": 32
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "vi"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "vi",
+          "ii",
+          "V"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 2
+      },
+      {
+        "roman": [
+          "I",
+          "IV"
+        ],
+        "weight": 1
+      },
+      {
+        "roman": [
+          "IV",
+          "I"
+        ],
+        "weight": 1
+      },
+      {
+        "roman": [
+          "I"
+        ],
+        "weight": 1
+      }
+    ],
+    "maxChords": 5,
+    "extensions": {
+      "triad": 0.1,
+      "seventh": 0.5,
+      "ninth": 0.4
+    },
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "1_per_bar"
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    }
+  },
+  "melody": {
+    "timbreHint": "alto_sax"
+  },
+  "bassline": {
+    "followRootsProb": 0.3,
+    "rhythm": "independent_riff",
+    "passingTones": [
+      "m2",
+      "M2",
+      "m3",
+      "P5"
+    ]
+  },
+  "arrangement": {
+    "sectionBars": {
+      "outro": 16
+    },
+    "sectionRules": {
+      "intro": {
+        "parts": [
+          "chords",
+          "melody"
+        ],
+        "density": 0.3
+      }
+    }
+  }
+}

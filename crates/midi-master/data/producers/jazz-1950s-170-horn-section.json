@@ -1,0 +1,139 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jazz-1950s-170-horn-section",
+  "type": "producer",
+  "name": "Jazz 1950s · 170 BPM · horn section",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "jazz"
+  ],
+  "era": "1955–1965",
+  "genres": [
+    "jazz",
+    "hard bop",
+    "post-bop",
+    "gospel jazz"
+  ],
+  "relatedGenres": [
+    "jazz",
+    "funk"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 61,
+      "max": 180,
+      "mode": 170
+    },
+    "keys": {
+      "values": [
+        "F",
+        "Gm"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "blues",
+        "major",
+        "mixolydian",
+        "natural_minor"
+      ],
+      "weights": [
+        6,
+        4,
+        3,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "percs": {
+      "lanes": [
+        "ride",
+        "tom"
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "IV",
+          "V"
+        ],
+        "weight": 6
+      },
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 3
+      }
+    ]
+  },
+  "melody": {
+    "structure": "call_response",
+    "timbreHint": "horn_section",
+    "halfStepDissonance": 0.4
+  },
+  "bassline": {
+    "rhythm": {
+      "values": [
+        "independent_riff",
+        "pedal_vamp",
+        "walking"
+      ],
+      "weights": [
+        4,
+        4,
+        3
+      ]
+    },
+    "followRootsProb": 0.5
+  },
+  "arrangement": {
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "hook",
+          "verse",
+          "hook",
+          "bridge",
+          "verse",
+          "hook",
+          "outro"
+        ],
+        "weight": 4
+      }
+    ],
+    "sectionRules": {
+      "verse": {
+        "parts": [
+          "drums",
+          "bassline",
+          "chords",
+          "melody"
+        ],
+        "density": 0.6
+      },
+      "hook": {
+        "parts": "all",
+        "density": 1
+      },
+      "bridge": {
+        "parts": [
+          "bassline",
+          "drums"
+        ]
+      }
+    }
+  }
+}

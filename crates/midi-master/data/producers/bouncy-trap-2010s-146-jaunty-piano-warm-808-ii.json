@@ -1,0 +1,244 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "bouncy-trap-2010s-146-jaunty-piano-warm-808-ii",
+  "type": "producer",
+  "name": "Bouncy Trap 2010s · 146 BPM · jaunty piano, warm 808 II",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "bouncy-trap"
+  ],
+  "era": "2016-2019",
+  "genres": [
+    "rap",
+    "trap",
+    "producer"
+  ],
+  "relatedGenres": [
+    "bouncy-trap",
+    "trap",
+    "plugg"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 140,
+      "max": 150,
+      "mode": 146
+    },
+    "halfTime": true,
+    "keys": {
+      "values": [
+        "Ab",
+        "Db"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "scales": {
+      "values": [
+        "major",
+        "major_pentatonic"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.76,
+      "velocityVar": 0.2,
+      "timingJitterMs": {
+        "closedHat": 10,
+        "clap": 5,
+        "kick": 3
+      }
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        6
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.78,
+      "tresilloBias": 0.45,
+      "lockTo808": 1
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "layered": false,
+      "ghost": {
+        "prob": 0.22,
+        "pos": [
+          "4a"
+        ],
+        "vel": [
+          0.38,
+          0.52
+        ]
+      },
+      "offGridMs": 0
+    },
+    "hihat": {
+      "base": {
+        "values": [
+          "16th",
+          "16T"
+        ],
+        "weights": [
+          4,
+          2
+        ]
+      },
+      "continuous": true,
+      "fillDensity": 0.35,
+      "velocities": {
+        "main": [
+          0.58,
+          0.78
+        ],
+        "ghost": [
+          0.4,
+          0.56
+        ]
+      },
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16"
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "positions": [
+          "bar_4"
+        ],
+        "freqPerBar": 0.35,
+        "velocityRamp": true
+      },
+      "openHat": {
+        "prob": 0.3,
+        "pos": [
+          "2&",
+          "4&"
+        ],
+        "perBar": [
+          1,
+          1
+        ]
+      }
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "monoCutSelf": true,
+      "slideProb": 0.18,
+      "slidesPer4Bars": [
+        1,
+        1
+      ],
+      "slideIntervals": {
+        "values": [
+          "P5",
+          "P8"
+        ],
+        "weights": [
+          3,
+          2
+        ]
+      },
+      "slidePositions": [
+        "phrase_end"
+      ],
+      "register": [
+        28,
+        40
+      ],
+      "distortion": "light"
+    }
+  },
+  "melody": {
+    "register": [
+      72,
+      86
+    ],
+    "densityPerBar": [
+      4,
+      8
+    ],
+    "phraseBars": {
+      "values": [
+        4
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "chordToneBias": 0.82,
+    "timbreHint": "jaunty_piano"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.5,
+    "fillGapsOnly": true,
+    "styles": {
+      "values": [
+        "answer_lick"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "vi",
+          "IV",
+          "V"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.65,
+      "seventh": 0.3,
+      "ninth": 0.05
+    },
+    "voicing": {
+      "style": "close",
+      "register": [
+        60,
+        84
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "kit": {
+    "preview": "trap-default"
+  }
+}

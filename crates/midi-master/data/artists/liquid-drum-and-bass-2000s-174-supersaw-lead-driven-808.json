@@ -1,0 +1,162 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "liquid-drum-and-bass-2000s-174-supersaw-lead-driven-808",
+  "type": "artist",
+  "name": "Liquid Drum & Bass 2000s · 174 BPM · supersaw lead, driven 808",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "liquid-dnb"
+  ],
+  "era": "2009-present",
+  "genres": [
+    "dnb"
+  ],
+  "relatedGenres": [
+    "liquid-dnb",
+    "neurofunk",
+    "dance-pop"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 172,
+      "max": 176,
+      "mode": 174
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.3,
+      "lockTo808": 0.1
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": true,
+      "offGridMs": 0
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.5
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "slideProb": 0.1,
+      "register": [
+        17,
+        43
+      ],
+      "distortion": "medium"
+    }
+  },
+  "modes": [
+    {
+      "name": "dnb",
+      "weight": 4,
+      "session": {
+        "bpm": {
+          "min": 172,
+          "max": 176,
+          "mode": 174
+        }
+      }
+    },
+    {
+      "name": "electro-house",
+      "weight": 2,
+      "session": {
+        "bpm": {
+          "min": 126,
+          "max": 130,
+          "mode": 128
+        }
+      },
+      "drums": {
+        "kick": {
+          "densityPerBar": [
+            4,
+            4
+          ],
+          "syncopation": 0
+        }
+      }
+    }
+  ],
+  "melody": {
+    "densityPerBar": [
+      5,
+      9
+    ],
+    "register": [
+      68,
+      96
+    ],
+    "chordToneBias": 0.75,
+    "timbreHint": "supersaw_lead"
+  },
+  "countermelody": {
+    "densityRatio": 0.6,
+    "styles": {
+      "values": [
+        "arp"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "VI",
+          "VII",
+          "i"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 4,
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "bassline": {
+    "passingTones": 0.6,
+    "followRootsProb": 0.6
+  }
+}

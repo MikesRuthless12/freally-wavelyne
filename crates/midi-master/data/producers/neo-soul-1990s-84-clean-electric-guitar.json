@@ -1,0 +1,111 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "neo-soul-1990s-84-clean-electric-guitar",
+  "type": "producer",
+  "name": "Neo-Soul 1990s · 84 BPM · clean electric guitar",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "neo-soul"
+  ],
+  "era": "1994-2013",
+  "genres": [
+    "rnb"
+  ],
+  "relatedGenres": [
+    "neo-soul",
+    "funk",
+    "jazz"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 62,
+      "max": 102,
+      "mode": 84
+    },
+    "halfTime": false,
+    "swing": {
+      "grid": "16th",
+      "amount": 0.56
+    },
+    "scales": {
+      "values": [
+        "dorian",
+        "natural_minor",
+        "major"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      3,
+      7
+    ],
+    "register": [
+      64,
+      88
+    ],
+    "chordToneBias": 0.5,
+    "colorTones": [
+      2,
+      6,
+      7
+    ],
+    "timbreHint": "clean_electric_guitar"
+  },
+  "countermelody": {
+    "densityRatio": 0.5
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "ii",
+          "V",
+          "i"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "iv",
+          "VII",
+          "III"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.02,
+      "seventh": 0.4,
+      "ninth": 0.6
+    },
+    "voicing": {
+      "style": "open",
+      "register": [
+        55,
+        84
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "drums": {
+    "inheritsLaneKit": true
+  }
+}

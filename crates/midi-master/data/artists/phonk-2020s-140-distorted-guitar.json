@@ -1,0 +1,126 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "phonk-2020s-140-distorted-guitar",
+  "type": "artist",
+  "name": "Phonk 2020s · 140 BPM · distorted guitar",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "phonk"
+  ],
+  "era": "2021-2023",
+  "genres": [
+    "phonk",
+    "trap metal",
+    "horrorcore"
+  ],
+  "relatedGenres": [
+    "phonk",
+    "dark-trap",
+    "edm-rage",
+    "metal"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 130,
+      "max": 150,
+      "mode": 140
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "phrygian",
+        "natural_minor",
+        "harmonic_minor"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "monoCutSelf": true,
+      "portamentoMs": [
+        90,
+        110
+      ],
+      "slideProb": 0.5,
+      "register": [
+        17,
+        29
+      ],
+      "distortion": "saturated",
+      "distortionWet": [
+        0.55,
+        0.8
+      ],
+      "sidechainToKick": true
+    },
+    "velocityTiers": {
+      "accent": [
+        118,
+        127
+      ]
+    },
+    "percs": {
+      "lanes": [
+        "crash",
+        "impact",
+        "reverse"
+      ],
+      "densityPerBar": [
+        2,
+        5
+      ]
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      4,
+      8
+    ],
+    "motifPitchCount": [
+      3,
+      4
+    ],
+    "endVariation": false,
+    "timbreHint": "distorted_guitar"
+  },
+  "countermelody": {
+    "registerOffset": -12,
+    "densityRatio": 0.45,
+    "fillGapsOnly": true,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "octave_echo"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "extensions": {
+      "triad": 0.9,
+      "seventh": 0.08,
+      "ninth": 0.02
+    },
+    "voicing": {
+      "style": "open",
+      "register": [
+        30,
+        54
+      ],
+      "topVoiceStepwise": false
+    },
+    "impliedByRiff": true
+  }
+}

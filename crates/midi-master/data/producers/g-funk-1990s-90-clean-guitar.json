@@ -1,0 +1,320 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "g-funk-1990s-90-clean-guitar",
+  "type": "producer",
+  "name": "G-Funk 1990s · 90 BPM · clean guitar",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "g-funk"
+  ],
+  "era": "1992-1996",
+  "genres": [
+    "rap",
+    "g-funk",
+    "mobb music",
+    "bay area",
+    "funk",
+    "session"
+  ],
+  "relatedGenres": [
+    "g-funk",
+    "funk",
+    "hyphy"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 84,
+      "max": 96,
+      "mode": 90
+    },
+    "scales": {
+      "values": [
+        "minor_pentatonic",
+        "blues",
+        "mixolydian",
+        "dorian"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        2
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.62
+    },
+    "humanize": {
+      "quantizeStrength": 0.66,
+      "velocityVar": 0.26
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "syncopation": 0.5,
+      "tresilloBias": 0.26
+    },
+    "snare": {
+      "rimshotLayer": true,
+      "ghost": {
+        "prob": 0.36,
+        "pos": [
+          "1a",
+          "2e",
+          "3a",
+          "4e"
+        ],
+        "vel": [
+          0.22,
+          0.46
+        ]
+      }
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.48,
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16T",
+            "32"
+          ],
+          "weights": [
+            1,
+            2
+          ]
+        },
+        "positions": [
+          "pre_snare",
+          "bar_4"
+        ],
+        "freqPerBar": 0.34
+      },
+      "openHat": {
+        "prob": 0.42,
+        "pos": [
+          "2&",
+          "4&"
+        ],
+        "perBar": [
+          1,
+          2
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "conga",
+        "tambourine",
+        "shaker",
+        "ride"
+      ],
+      "densityPerBar": [
+        2,
+        3
+      ]
+    },
+    "fills": {
+      "smallEveryBars": 8,
+      "bigEveryBars": 8,
+      "fillBeforeSection": true
+    },
+    "snareRoll": {
+      "subdivisions": [
+        "16th",
+        "16t"
+      ],
+      "grouping": [
+        "even",
+        "strong_weak_weak_weak"
+      ],
+      "velocityRampRange": [
+        48,
+        110
+      ],
+      "rampJitter": 21,
+      "descendProb": 0.46,
+      "gapProb": 0.14
+    }
+  },
+  "melody": {
+    "register": [
+      64,
+      88
+    ],
+    "densityPerBar": [
+      3,
+      7
+    ],
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    },
+    "intervals": {
+      "step": 0.5,
+      "third": 0.32,
+      "leap": 0.18
+    },
+    "chordToneBias": 0.64,
+    "halfStepDissonance": 0.1,
+    "timbreHint": "clean_guitar"
+  },
+  "countermelody": {
+    "registerOffset": -12,
+    "densityRatio": 0.7,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "arp"
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    }
+  },
+  "bassline": {
+    "rhythm": "independent_riff",
+    "followRootsProb": 0.25,
+    "register": [
+      28,
+      46
+    ],
+    "glideProb": 0.72,
+    "passingTones": [
+      "M2",
+      "m3",
+      "M3",
+      "P4",
+      "P5",
+      "M6",
+      "m7",
+      "P8"
+    ],
+    "cellShapes": [
+      [
+        "1",
+        "b3",
+        "4",
+        "5"
+      ],
+      [
+        "1",
+        "5",
+        "8",
+        "5"
+      ],
+      [
+        "5",
+        "b7",
+        "1",
+        "b3"
+      ],
+      [
+        "1",
+        "4",
+        "b3",
+        "1"
+      ]
+    ],
+    "anticipationProb": 0.5
+  },
+  "arrangement": {
+    "transitions": {
+      "fillBeforeSection": true,
+      "dropOutBeats": {
+        "prob": 0.2,
+        "beats": 2
+      },
+      "switchUpProb": 0.28
+    }
+  },
+  "modes": [
+    {
+      "name": "live funk",
+      "weight": 4,
+      "session": {
+        "bpm": {
+          "min": 86,
+          "max": 96,
+          "mode": 91
+        }
+      },
+      "drums": {
+        "percs": {
+          "densityPerBar": [
+            2,
+            4
+          ]
+        },
+        "snare": {
+          "ghost": {
+            "prob": 0.42
+          }
+        }
+      },
+      "melody": {
+        "densityPerBar": [
+          4,
+          8
+        ]
+      },
+      "countermelody": {
+        "densityRatio": 0.75
+      }
+    },
+    {
+      "name": "slow trunk",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 84,
+          "max": 90,
+          "mode": 86
+        },
+        "swing": {
+          "grid": "16th",
+          "amount": 0.58
+        }
+      },
+      "drums": {
+        "kick": {
+          "densityPerBar": [
+            2,
+            4
+          ],
+          "syncopation": 0.36
+        },
+        "hihat": {
+          "fillDensity": 0.38
+        }
+      },
+      "melody": {
+        "densityPerBar": [
+          2,
+          5
+        ],
+        "chordToneBias": 0.74
+      },
+      "bassline": {
+        "followRootsProb": 0.42,
+        "glideProb": 0.56,
+        "anticipationProb": 0.3
+      }
+    }
+  ]
+}

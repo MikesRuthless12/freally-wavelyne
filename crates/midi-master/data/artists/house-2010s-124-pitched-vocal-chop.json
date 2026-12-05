@@ -1,0 +1,236 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "house-2010s-124-pitched-vocal-chop",
+  "type": "artist",
+  "name": "House 2010s · 124 BPM · pitched vocal chop",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "house"
+  ],
+  "era": "2013-present",
+  "genres": [
+    "house",
+    "deep house",
+    "electronic"
+  ],
+  "relatedGenres": [
+    "house",
+    "uk-garage",
+    "dance-pop",
+    "uk-underground"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 120,
+      "max": 137,
+      "mode": 124
+    },
+    "keys": {
+      "values": [
+        "Db",
+        "Cm",
+        "Ab",
+        "Bm"
+      ],
+      "weights": [
+        3,
+        4,
+        3,
+        3
+      ]
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian",
+        "major"
+      ],
+      "weights": [
+        4,
+        3,
+        3
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.56
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        6
+      ],
+      "anchors": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "syncopation": 0.18,
+      "offbeat8thShare": 0.12
+    },
+    "snare": {
+      "rimshotLayer": true,
+      "ghost": {
+        "prob": 0.3,
+        "pos": [
+          "2e",
+          "2a",
+          "4a"
+        ],
+        "vel": [
+          0.22,
+          0.4
+        ]
+      }
+    },
+    "hihat": {
+      "base": "16th",
+      "fillDensity": 0.5,
+      "openHat": {
+        "prob": 0.9,
+        "perBar": [
+          2,
+          3
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "rim",
+        "perc"
+      ],
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "gainOffsetDb": -4
+    }
+  },
+  "melody": {
+    "register": [
+      60,
+      82
+    ],
+    "densityPerBar": [
+      2,
+      6
+    ],
+    "structure": "riff_loop",
+    "contour": {
+      "riff": 0.5,
+      "descend": 0.24,
+      "arch": 0.26
+    },
+    "chordToneBias": 0.78,
+    "endVariation": true,
+    "octaveJumpProb": 0.12,
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "timbreHint": "pitched_vocal_chop"
+  },
+  "countermelody": {
+    "densityRatio": 0.35,
+    "styles": {
+      "values": [
+        "bell_echo",
+        "arp",
+        "sustain_pad"
+      ],
+      "weights": [
+        3,
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "iv"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.14,
+      "seventh": 0.52,
+      "ninth": 0.34
+    },
+    "voicing": {
+      "style": "close",
+      "register": [
+        50,
+        77
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord",
+        "1_per_bar",
+        "vamp"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    },
+    "susSubstitutionProb": 0.16
+  },
+  "bassline": {
+    "followRootsProb": 0.92,
+    "register": [
+      26,
+      43
+    ],
+    "glideProb": 0.14,
+    "passingTones": [
+      "P8",
+      "P5"
+    ],
+    "anticipationProb": 0.12
+  }
+}

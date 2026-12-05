@@ -1,0 +1,138 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "dancehall-2000s-100-vocal-chant-8th-note-hats",
+  "type": "artist",
+  "name": "Dancehall 2000s · 100 BPM · vocal chant, 8th-note hats",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "dancehall"
+  ],
+  "era": "2005-present",
+  "genres": [
+    "dancehall",
+    "reggae",
+    "caribbean"
+  ],
+  "relatedGenres": [
+    "dancehall",
+    "reggaeton",
+    "afroswing"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 92,
+      "max": 110,
+      "mode": 100
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.62,
+      "offbeat8thShare": 0.72,
+      "tresilloBias": 0.5
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "rimshotLayer": true,
+      "ghost": {
+        "prob": 0.5,
+        "pos": [
+          "4a"
+        ],
+        "vel": [
+          0.38,
+          0.58
+        ]
+      }
+    },
+    "hihat": {
+      "base": "8th",
+      "fillDensity": 0.3
+    },
+    "percs": {
+      "lanes": [
+        "rim",
+        "tom",
+        "timbale",
+        "tambourine"
+      ],
+      "densityPerBar": [
+        3,
+        6
+      ],
+      "placement": "offbeat",
+      "gainOffsetDb": -3
+    },
+    "fills": {
+      "smallEveryBars": 2,
+      "bigEveryBars": 4,
+      "snareRollLadder": false
+    },
+    "snareRoll": {
+      "subdivisions": [
+        "16t",
+        "8t"
+      ],
+      "velocityRampRange": [
+        48,
+        108
+      ],
+      "rampJitter": 16,
+      "descendProb": 0.4,
+      "gapProb": 0.4,
+      "grouping": [
+        "strong_weak_weak_weak"
+      ],
+      "pitchWalk": 4
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      12,
+      18
+    ],
+    "structure": "riff_loop",
+    "intervals": {
+      "step": 0.88,
+      "third": 0.1,
+      "leap": 0.02
+    },
+    "contour": {
+      "riff": 0.86,
+      "descend": 0.1,
+      "arch": 0.04
+    },
+    "chordToneBias": 0.86,
+    "octaveJumpProb": 0.01,
+    "timbreHint": "vocal_chant"
+  },
+  "chords": {
+    "extensions": {
+      "triad": 0.84,
+      "seventh": 0.15,
+      "ninth": 0.01
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.45,
+    "rhythm": "independent_riff",
+    "register": [
+      26,
+      41
+    ],
+    "glideProb": 0.05,
+    "anticipationProb": 0.12
+  },
+  "countermelody": {
+    "fillGapsOnly": false
+  }
+}

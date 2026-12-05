@@ -1,0 +1,172 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "funk-2010s-92-spring-reverb-guitar",
+  "type": "artist",
+  "name": "Funk 2010s · 92 BPM · spring reverb guitar",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "funk"
+  ],
+  "era": "2015-present",
+  "genres": [
+    "funk",
+    "psychedelic",
+    "dub",
+    "surf"
+  ],
+  "relatedGenres": [
+    "funk",
+    "lofi-hiphop",
+    "neo-soul"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 78,
+      "max": 106,
+      "mode": 92
+    },
+    "scales": {
+      "values": [
+        "dorian",
+        "aeolian",
+        "minor_pentatonic",
+        "phrygian"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        3
+      ],
+      "syncopation": 0.4
+    },
+    "snare": {
+      "ghost": {
+        "prob": 0.15,
+        "vel": [
+          0.18,
+          0.3
+        ]
+      }
+    },
+    "hihat": {
+      "base": {
+        "values": [
+          "8th",
+          "16th"
+        ],
+        "weights": [
+          4,
+          2
+        ]
+      },
+      "continuous": false,
+      "fillDensity": 0.25,
+      "openHat": {
+        "prob": 0.25,
+        "pos": [
+          "4&"
+        ],
+        "perBar": [
+          1,
+          1
+        ]
+      }
+    },
+    "percs": null,
+    "fills": {
+      "smallEveryBars": 16,
+      "bigEveryBars": 32,
+      "snareRollLadder": false
+    }
+  },
+  "melody": {
+    "register": [
+      57,
+      81
+    ],
+    "densityPerBar": [
+      3,
+      7
+    ],
+    "articulation": "legato",
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    },
+    "endVariation": false,
+    "timbreHint": "spring_reverb_guitar"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.25,
+    "styles": {
+      "values": [
+        "sustain_pad"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "chords": {
+    "maxChords": 2,
+    "extensions": {
+      "triad": 0.34,
+      "seventh": 0.5,
+      "ninth": 0.16
+    },
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        5,
+        3
+      ]
+    },
+    "chordDurationBeats": [
+      8,
+      16
+    ],
+    "voicing": {
+      "register": [
+        58,
+        82
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.3,
+    "rhythm": "independent_riff",
+    "register": [
+      33,
+      57
+    ],
+    "glideProb": 0.1,
+    "anticipationProb": 0.2,
+    "passingTones": [
+      "P5",
+      "m3",
+      "M2",
+      "P8"
+    ]
+  }
+}

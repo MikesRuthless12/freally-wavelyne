@@ -1,0 +1,143 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "edm-trap-2010s-140-brass-stab",
+  "type": "producer",
+  "name": "EDM Trap 2010s · 140 BPM · brass stab",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "edm-trap"
+  ],
+  "era": "2012–present",
+  "genres": [
+    "edm-trap",
+    "trap",
+    "electronic"
+  ],
+  "relatedGenres": [
+    "edm-trap",
+    "trap",
+    "future-bass"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 136,
+      "max": 161,
+      "mode": 140
+    }
+  },
+  "drums": {
+    "kick": {
+      "lockTo808": 0.95
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "layered": true,
+      "stack": [
+        "clap"
+      ],
+      "clusterProb": 0.4,
+      "clusterHits": [
+        2,
+        4
+      ]
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": false,
+      "fillDensity": 0.34,
+      "rolls": {
+        "freqPerBar": 0.62
+      }
+    },
+    "fills": {
+      "lane": "snare"
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "slideProb": 0.1
+    }
+  },
+  "chords": {
+    "maxChords": 2,
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 6
+      },
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 3
+      }
+    ],
+    "extensions": {
+      "triad": 0.9,
+      "seventh": 0.1,
+      "ninth": 0
+    }
+  },
+  "melody": {
+    "phraseBars": {
+      "values": [
+        1,
+        2
+      ],
+      "weights": [
+        2,
+        3
+      ]
+    },
+    "timbreHint": "brass_stab"
+  },
+  "countermelody": {
+    "densityRatio": 0.9,
+    "fillGapsOnly": false,
+    "styles": {
+      "values": [
+        "octave_echo"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "arrangement": {
+    "transitions": {
+      "dropOutBeats": {
+        "prob": 0.8,
+        "beats": 2
+      }
+    }
+  },
+  "modes": [
+    {
+      "name": "ep",
+      "weight": 4,
+      "session": {
+        "bpm": {
+          "min": 136,
+          "max": 143,
+          "mode": 140
+        }
+      }
+    },
+    {
+      "name": "70s clavinet funk",
+      "weight": 1,
+      "session": {
+        "bpm": {
+          "min": 155,
+          "max": 161,
+          "mode": 160
+        }
+      }
+    }
+  ]
+}

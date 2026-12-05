@@ -1,0 +1,109 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "afrobeats-2000s-108-church-organ",
+  "type": "producer",
+  "name": "Afrobeats 2000s · 108 BPM · church organ",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "afrobeats"
+  ],
+  "era": "2005-present",
+  "genres": [
+    "producer",
+    "afrobeats",
+    "street-pop",
+    "fuji"
+  ],
+  "relatedGenres": [
+    "afrobeats",
+    "afroswing",
+    "dancehall"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 100,
+      "max": 118,
+      "mode": 108
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian",
+        "minor_pentatonic",
+        "phrygian"
+      ],
+      "weights": [
+        5,
+        3,
+        3,
+        2
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.74,
+      "velocityVar": 0.24
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "anchors": [
+        "1",
+        "2a"
+      ],
+      "syncopation": 0.58,
+      "tresilloBias": 0.42
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "transient": "hard"
+    },
+    "percs": {
+      "lanes": [
+        "tomLow",
+        "cowbell",
+        "shaker",
+        "conga",
+        "rim"
+      ],
+      "densityPerBar": [
+        7,
+        11
+      ],
+      "gainOffsetDb": -2
+    }
+  },
+  "melody": {
+    "register": [
+      58,
+      78
+    ],
+    "densityPerBar": [
+      4,
+      7
+    ],
+    "structure": "call_response",
+    "motifPitchCount": [
+      3,
+      6
+    ],
+    "loopVerbatim": true,
+    "timbreHint": "church_organ"
+  },
+  "chords": {
+    "extensions": {
+      "triad": 0.4,
+      "seventh": 0.48,
+      "ninth": 0.12
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.7,
+    "anticipationProb": 0.34
+  }
+}

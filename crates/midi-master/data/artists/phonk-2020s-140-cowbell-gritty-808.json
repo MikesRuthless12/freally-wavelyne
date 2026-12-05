@@ -1,0 +1,154 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "phonk-2020s-140-cowbell-gritty-808",
+  "type": "artist",
+  "name": "Phonk 2020s · 140 BPM · cowbell, gritty 808",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "phonk"
+  ],
+  "era": "2021-present",
+  "genres": [
+    "phonk",
+    "drift phonk",
+    "electronic"
+  ],
+  "relatedGenres": [
+    "phonk",
+    "memphis-rap",
+    "dark-trap",
+    "edm-rage"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 130,
+      "max": 150,
+      "mode": 140
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "phrygian",
+        "natural_minor",
+        "phrygian_dominant"
+      ],
+      "weights": [
+        4,
+        3,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        5,
+        6
+      ],
+      "syncopation": 0.55,
+      "offbeat8thShare": 0.35,
+      "lockTo808": 1
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": true,
+      "transient": "hard",
+      "reverb": "large",
+      "layerClapOffsetMs": [
+        2,
+        6
+      ],
+      "offGridMs": 0
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": true,
+      "fillDensity": 0.5,
+      "gatingProb": 0.45,
+      "velocities": {
+        "main": [
+          0.82,
+          1
+        ],
+        "ghost": [
+          0.42,
+          0.62
+        ]
+      }
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "monoCutSelf": true,
+      "portamentoMs": [
+        90,
+        110
+      ],
+      "slideProb": 0.55,
+      "slideIntervals": {
+        "values": [
+          "P8",
+          "P5",
+          "m2"
+        ],
+        "weights": [
+          5,
+          2,
+          1
+        ]
+      },
+      "register": [
+        17,
+        29
+      ],
+      "distortion": "heavy",
+      "distortionWet": [
+        0.5,
+        0.75
+      ],
+      "sidechainToKick": true
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      4,
+      8
+    ],
+    "motifPitchCount": [
+      3,
+      4
+    ],
+    "halfStepDissonance": 0.28,
+    "endVariation": false,
+    "timbreHint": "cowbell"
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 6
+      },
+      {
+        "roman": [
+          "i",
+          "bII"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 2,
+    "harmonicRhythm": {
+      "values": [
+        "vamp"
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "impliedByRiff": true
+  }
+}

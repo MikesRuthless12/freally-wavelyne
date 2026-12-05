@@ -1,0 +1,104 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jazz-1940s-165-tenor-sax",
+  "type": "artist",
+  "name": "Jazz 1940s · 165 BPM · tenor sax",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "jazz"
+  ],
+  "era": "1943–2007",
+  "genres": [
+    "jazz",
+    "bebop",
+    "hard bop"
+  ],
+  "relatedGenres": [
+    "jazz"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 150,
+      "max": 180,
+      "mode": 165
+    },
+    "keys": {
+      "values": [
+        "Eb"
+      ],
+      "weights": [
+        4
+      ]
+    }
+  },
+  "drums": {
+    "percs": {
+      "densityPerBar": [
+        6,
+        8
+      ]
+    }
+  },
+  "bassline": {
+    "rhythm": "walking"
+  },
+  "arrangement": {
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "hook",
+          "verse",
+          "verse",
+          "bridge",
+          "hook",
+          "outro"
+        ],
+        "weight": 4
+      },
+      {
+        "sections": [
+          "hook",
+          "verse",
+          "bridge",
+          "hook"
+        ],
+        "weight": 2
+      }
+    ],
+    "sectionBars": {
+      "bridge": [
+        12,
+        32
+      ]
+    },
+    "sectionRules": {
+      "bridge": {
+        "parts": [
+          "drums"
+        ],
+        "density": 0.9
+      }
+    }
+  },
+  "modes": [
+    {
+      "name": "latin section",
+      "weight": 2,
+      "drums": {
+        "percs": {
+          "lanes": [
+            "tomHigh",
+            "tomLow"
+          ],
+          "densityPerBar": [
+            6,
+            8
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jump-up-dnb-1980s-172-organ-stab",
+  "type": "artist",
+  "name": "Jump-Up DnB 1980s · 172 BPM · organ stab",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "jump-up-dnb"
+  ],
+  "era": "1988-present",
+  "genres": [
+    "dnb",
+    "jump-up-dnb",
+    "jungle",
+    "electronic"
+  ],
+  "relatedGenres": [
+    "jump-up-dnb",
+    "jungle",
+    "dancehall",
+    "liquid-dnb"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 165,
+      "max": 176,
+      "mode": 172
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "minor_pentatonic",
+        "phrygian"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.99,
+      "velocityVar": 0.08,
+      "timingJitterMs": {
+        "kick": 0,
+        "snare": 0,
+        "closedHat": 1,
+        "openHat": 1,
+        "perc": 1
+      }
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        4
+      ],
+      "anchors": [
+        "1"
+      ],
+      "secondaryAnchor": "2&",
+      "syncopation": 0.34
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "lockedBackbeat": true,
+      "ghost": {
+        "prob": 0.38,
+        "pos": [
+          "1a",
+          "2a",
+          "3a",
+          "4e"
+        ],
+        "vel": [
+          0.3,
+          0.4
+        ]
+      }
+    },
+    "hihat": {
+      "base": "8th",
+      "fillDensity": 0.58
+    },
+    "percs": {
+      "lanes": [
+        "perc",
+        "rim",
+        "shaker"
+      ],
+      "densityPerBar": [
+        1,
+        3
+      ],
+      "gainOffsetDb": -7
+    },
+    "fills": {
+      "smallEveryBars": 8,
+      "bigEveryBars": 16,
+      "snareRollLadder": false
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      2,
+      5
+    ],
+    "motifPitchCount": [
+      2,
+      4
+    ],
+    "chordToneBias": 0.72,
+    "phraseBars": {
+      "values": [
+        4,
+        8
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "timbreHint": "organ_stab"
+  },
+  "chords": {
+    "extensions": {
+      "triad": 0.8,
+      "seventh": 0.18,
+      "ninth": 0.02
+    },
+    "voicing": {
+      "style": "close",
+      "register": [
+        52,
+        76
+      ],
+      "topVoiceStepwise": false
+    },
+    "impliedByRiff": true
+  },
+  "bassline": {
+    "followRootsProb": 0.55,
+    "rhythm": "independent_riff",
+    "register": [
+      28,
+      43
+    ],
+    "glideProb": 0.5,
+    "passingTones": [
+      "m7",
+      "P5",
+      "P4"
+    ],
+    "anticipationProb": 0.3
+  }
+}

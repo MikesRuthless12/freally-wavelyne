@@ -1,0 +1,198 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "future-bass-2010s-148-chopped-vocal",
+  "type": "producer",
+  "name": "Future Bass 2010s · 148 BPM · chopped vocal",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "future-bass"
+  ],
+  "era": "2012-present",
+  "genres": [
+    "future-bass",
+    "electronic",
+    "pop",
+    "producer"
+  ],
+  "relatedGenres": [
+    "future-bass",
+    "dance-pop",
+    "pop-2020s",
+    "house"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 140,
+      "max": 155,
+      "mode": 148
+    },
+    "scales": {
+      "values": [
+        "major",
+        "major_pentatonic",
+        "lydian"
+      ],
+      "weights": [
+        7,
+        3,
+        1
+      ]
+    }
+  },
+  "drums": {
+    "snare": {
+      "layered": true,
+      "layerClapOffsetMs": [
+        3,
+        8
+      ],
+      "ghost": {
+        "prob": 0.22,
+        "pos": [
+          "4e",
+          "4a"
+        ],
+        "vel": [
+          0.25,
+          0.45
+        ]
+      }
+    },
+    "hihat": {
+      "fillDensity": 0.5,
+      "velocities": {
+        "main": [
+          0.5,
+          0.72
+        ],
+        "ghost": [
+          0.22,
+          0.44
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "snap",
+        "reverse",
+        "riser",
+        "impact"
+      ],
+      "densityPerBar": [
+        1,
+        3
+      ],
+      "placement": "downbeat",
+      "gainOffsetDb": -4
+    },
+    "fills": {
+      "smallEveryBars": 8,
+      "bigEveryBars": 8,
+      "fillBeforeSection": true,
+      "snareRollLadder": false
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.94,
+    "rhythm": "mirror_kick",
+    "register": [
+      26,
+      44
+    ],
+    "glideProb": 0.03,
+    "anticipationProb": 0.22,
+    "passingTones": [
+      "P5",
+      "M2"
+    ]
+  },
+  "melody": {
+    "register": [
+      72,
+      93
+    ],
+    "densityPerBar": [
+      4,
+      9
+    ],
+    "intervals": {
+      "step": 0.48,
+      "third": 0.24,
+      "leap": 0.28
+    },
+    "contour": {
+      "riff": 0.26,
+      "descend": 0.24,
+      "arch": 0.5
+    },
+    "chordToneBias": 0.88,
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "timbreHint": "chopped_vocal"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.5,
+    "styles": {
+      "values": [
+        "bell_echo",
+        "arp"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "vi",
+          "IV",
+          "I",
+          "V"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "IV",
+          "I",
+          "V",
+          "vi"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 4,
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar"
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "susSubstitutionProb": 0.3
+  }
+}

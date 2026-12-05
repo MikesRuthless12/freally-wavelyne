@@ -942,7 +942,7 @@ fn modelled_defaults(p: &mut Patch, inst: Instrument, voice: PianoVoice) {
     //
     // ▶ Two figures fix it, and both are the *player's* side rather than the
     // instrument's physics, which is why they are set here and not in `piano.rs`'
-    // spec. `prompt_decay` sharpens the unison knee toward Weinreich's measured
+    // spec. `prompt_decay` sharpens the unison knee toward the published measurements'
     // five-to-ten-fold ratio; `hammer_noise` puts the felt-on-wire knock in front
     // of the tone instead of a tenth of the way under it.
     if matches!(p.engine, EngineKind::Piano) {
@@ -1024,7 +1024,7 @@ fn modelled_defaults(p: &mut Patch, inst: Instrument, voice: PianoVoice) {
         p.model.piano.damp = damp;
         p.model.piano.decay = decay;
         // ⛔ **1.0, and the sweep is why.** A first attempt at the same complaint
-        // set this to 0.35 to sharpen the unison knee toward Weinreich's measured
+        // set this to 0.35 to sharpen the unison knee toward the published measurements'
         // ratio between the in-phase and out-of-phase decays. Measured, that put
         // the first 25 ms at **1.42x** the level a tenth of a second later, where
         // VCSL's four pianos sit between **0.78 and 1.22** (each one's median

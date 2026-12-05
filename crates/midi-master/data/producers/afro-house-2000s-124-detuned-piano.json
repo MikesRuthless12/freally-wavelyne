@@ -1,0 +1,125 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "afro-house-2000s-124-detuned-piano",
+  "type": "producer",
+  "name": "Afro House 2000s · 124 BPM · detuned piano",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "afro-house"
+  ],
+  "era": "2009–present",
+  "genres": [
+    "afro house",
+    "house",
+    "melodic house",
+    "electronic"
+  ],
+  "relatedGenres": [
+    "afro-house",
+    "house",
+    "techno"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 121,
+      "max": 125,
+      "mode": 124
+    }
+  },
+  "drums": {
+    "percs": {
+      "lanes": [
+        "shaker",
+        "conga",
+        "perc"
+      ],
+      "densityPerBar": [
+        5,
+        7
+      ]
+    }
+  },
+  "melody": {
+    "phraseBars": {
+      "values": [
+        4,
+        8
+      ],
+      "weights": [
+        3,
+        5
+      ]
+    },
+    "timbreHint": "detuned_piano"
+  },
+  "countermelody": {
+    "densityRatio": 0.3,
+    "styles": {
+      "values": [
+        "sustain_pad",
+        "answer_lick"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "maxChords": 1,
+    "chordDurationBeats": [
+      8,
+      32
+    ]
+  },
+  "arrangement": {
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "hook",
+          "verse",
+          "hook",
+          "bridge",
+          "hook",
+          "outro"
+        ],
+        "weight": 5
+      },
+      {
+        "sections": [
+          "intro",
+          "hook",
+          "verse",
+          "hook",
+          "verse",
+          "hook",
+          "outro"
+        ],
+        "weight": 1
+      }
+    ],
+    "sectionBars": {
+      "verse": 32
+    },
+    "sectionRules": {
+      "bridge": {
+        "parts": [
+          "drums",
+          "chords",
+          "bass808",
+          "melody"
+        ],
+        "density": 0.6
+      }
+    },
+    "transitions": {
+      "dropOutBeats": {
+        "prob": 0.08
+      }
+    }
+  }
+}

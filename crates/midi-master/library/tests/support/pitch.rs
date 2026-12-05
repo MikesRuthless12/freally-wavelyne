@@ -143,7 +143,7 @@ fn band_power(x: &[f32], sr: f32, hz: f32) -> f64 {
     strongest
 }
 
-/// The fundamental a buffer sounds, by YIN (de Cheveigné and Kawahara, 2002):
+/// The fundamental a buffer sounds, by YIN (a 2002 pitch-estimation paper):
 /// the first dip of the cumulative-mean-normalised difference under 0.15,
 /// searched between `lo_hz` and `hi_hz`, then interpolated. Also answers how
 /// aperiodic it was there, so two readings can be compared.

@@ -1,0 +1,104 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "hyphy-2010s-107-sinister-synth",
+  "type": "artist",
+  "name": "Hyphy 2010s · 107 BPM · sinister synth",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "hyphy"
+  ],
+  "era": "2016-2019",
+  "genres": [
+    "hyphy",
+    "rap"
+  ],
+  "relatedGenres": [
+    "hyphy",
+    "west-coast-club",
+    "trap"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 100,
+      "max": 115,
+      "mode": 107
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "phrygian"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.55,
+      "lockTo808": 0.5
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": true,
+      "offGridMs": 0
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.55
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "slideProb": 0.3,
+      "register": [
+        19,
+        36
+      ],
+      "distortion": "light"
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      2,
+      5
+    ],
+    "register": [
+      64,
+      88
+    ],
+    "chordToneBias": 0.9,
+    "halfStepDissonance": 0.35,
+    "timbreHint": "sinister_synth"
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 3
+      }
+    ],
+    "impliedByRiff": true
+  }
+}

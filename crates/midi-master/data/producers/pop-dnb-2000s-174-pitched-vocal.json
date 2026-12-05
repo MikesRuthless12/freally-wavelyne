@@ -1,0 +1,203 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "pop-dnb-2000s-174-pitched-vocal",
+  "type": "producer",
+  "name": "Pop DnB 2000s · 174 BPM · pitched vocal",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "pop-dnb"
+  ],
+  "era": "2003-2013",
+  "genres": [
+    "dnb",
+    "pop",
+    "electronic",
+    "producer"
+  ],
+  "relatedGenres": [
+    "pop-dnb",
+    "neurofunk",
+    "jungle",
+    "dance-pop"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 160,
+      "max": 176,
+      "mode": 174
+    },
+    "keys": {
+      "values": [
+        "Am",
+        "Em",
+        "C",
+        "G",
+        "Dm",
+        "D"
+      ],
+      "weights": [
+        3,
+        3,
+        3,
+        2,
+        2,
+        2
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.92,
+      "velocityVar": 0.2,
+      "timingJitterMs": {
+        "kick": 2,
+        "snare": 2,
+        "closedHat": 4,
+        "openHat": 4,
+        "perc": 5
+      }
+    }
+  },
+  "drums": {
+    "velocityTiers": {
+      "accent": [
+        98,
+        116
+      ],
+      "main": [
+        78,
+        96
+      ],
+      "ghost": [
+        28,
+        48
+      ]
+    },
+    "snare": {
+      "ghost": {
+        "prob": 0.4,
+        "pos": [
+          "2a",
+          "3e"
+        ],
+        "vel": [
+          0.22,
+          0.42
+        ]
+      }
+    },
+    "hihat": {
+      "base": {
+        "values": [
+          "8th",
+          "16th"
+        ],
+        "weights": [
+          4,
+          3
+        ]
+      },
+      "fillDensity": 0.5
+    },
+    "percs": {
+      "lanes": [
+        "ride",
+        "crash",
+        "perc"
+      ],
+      "densityPerBar": [
+        2,
+        6
+      ],
+      "placement": "any",
+      "gainOffsetDb": -7
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.7,
+    "register": [
+      26,
+      43
+    ],
+    "glideProb": 0.3,
+    "anticipationProb": 0.32,
+    "passingTones": [
+      "P5",
+      "m7",
+      "m3",
+      "M2"
+    ]
+  },
+  "melody": {
+    "register": [
+      64,
+      91
+    ],
+    "densityPerBar": [
+      4,
+      10
+    ],
+    "intervals": {
+      "step": 0.6,
+      "third": 0.26,
+      "leap": 0.14
+    },
+    "contour": {
+      "riff": 0.3,
+      "descend": 0.28,
+      "arch": 0.42
+    },
+    "octaveJumpProb": 0.12,
+    "phraseBars": {
+      "values": [
+        4,
+        8
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "timbreHint": "pitched_vocal"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.4,
+    "styles": {
+      "values": [
+        "bell_echo",
+        "octave_echo"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.4,
+      "seventh": 0.38,
+      "ninth": 0.22
+    },
+    "voicing": {
+      "style": "open",
+      "register": [
+        50,
+        86
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "vamp"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  }
+}

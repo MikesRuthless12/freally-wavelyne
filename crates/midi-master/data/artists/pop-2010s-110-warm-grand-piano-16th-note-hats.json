@@ -1,0 +1,437 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "pop-2010s-110-warm-grand-piano-16th-note-hats",
+  "type": "artist",
+  "name": "Pop 2010s · 110 BPM · warm grand piano, 16th-note hats",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "pop-2020s"
+  ],
+  "era": "2017-present",
+  "genres": [
+    "pop",
+    "pop-2020s",
+    "pop ballad",
+    "soul"
+  ],
+  "relatedGenres": [
+    "pop-2020s",
+    "pop-2000s"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 99,
+      "max": 116,
+      "mode": 110
+    },
+    "keys": {
+      "values": [
+        "E",
+        "Db",
+        "Eb",
+        "B",
+        "F#",
+        "D",
+        "G",
+        "C#m"
+      ],
+      "weights": [
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "scales": {
+      "values": [
+        "major",
+        "natural_minor"
+      ],
+      "weights": [
+        10,
+        1
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        1,
+        1
+      ],
+      "syncopation": 0.2,
+      "tresilloBias": 0.05,
+      "offbeat8thShare": 0.1,
+      "fourOnFloorInChorus": false
+    },
+    "snare": {
+      "ghost": {
+        "prob": 0.08
+      },
+      "offSnare": {
+        "prob": 0.05
+      }
+    },
+    "hihat": {
+      "timekeeper": "absent"
+    },
+    "percs": {
+      "lanes": [
+        "perc"
+      ],
+      "densityPerBar": [
+        0,
+        1
+      ],
+      "placement": "downbeat",
+      "gainOffsetDb": -10
+    },
+    "fills": {
+      "smallEveryBars": 8,
+      "bigEveryBars": 8,
+      "snareRollLadder": false
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "I",
+          "vi",
+          "IV",
+          "V"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "vi",
+          "IV"
+        ],
+        "weight": 2
+      },
+      {
+        "roman": [
+          "vi",
+          "IV",
+          "I",
+          "V"
+        ],
+        "weight": 2
+      },
+      {
+        "roman": [
+          "vi",
+          "IV",
+          "I"
+        ],
+        "weight": 2
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "iv",
+          "VII"
+        ],
+        "weight": 1
+      },
+      {
+        "roman": [
+          "vi",
+          "V",
+          "IV",
+          "V"
+        ],
+        "weight": 1
+      },
+      {
+        "roman": [
+          "i",
+          "v",
+          "iv",
+          "VII"
+        ],
+        "weight": 1
+      },
+      {
+        "roman": [
+          "I",
+          "IV",
+          "vi",
+          "V"
+        ],
+        "weight": 1
+      },
+      {
+        "roman": [
+          "VI",
+          "VII",
+          "i"
+        ],
+        "weight": 1
+      },
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "iii"
+        ],
+        "weight": 1
+      }
+    ],
+    "maxChords": 5,
+    "extensions": {
+      "triad": 0.7,
+      "seventh": 0.24,
+      "ninth": 0.06
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar"
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "susSubstitutionProb": 0.4,
+    "timbreHint": "grand_piano"
+  },
+  "melody": {
+    "register": [
+      44,
+      73
+    ],
+    "structure": "long_arc",
+    "chordToneBias": 0.55,
+    "octaveJumpProb": [
+      0.2,
+      0.35
+    ],
+    "timbreHint": "warm_grand_piano"
+  },
+  "countermelody": {
+    "densityRatio": [
+      0.2,
+      0.4
+    ],
+    "styles": {
+      "values": [
+        "sustain_pad"
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "timbreHint": "gospel_choir"
+  },
+  "bassline": {
+    "rhythm": "reese_sustain",
+    "followRootsProb": 0.95,
+    "register": [
+      28,
+      45
+    ],
+    "glideProb": 0.02,
+    "anticipationProb": 0.1,
+    "passingTones": [
+      "P5"
+    ],
+    "cellShapes": [
+      [
+        "1"
+      ],
+      [
+        "1",
+        "5"
+      ]
+    ],
+    "loopVerbatim": true,
+    "timbreHint": "sub_bass"
+  },
+  "arrangement": {
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "prechorus",
+          "chorus",
+          "verse",
+          "prechorus",
+          "chorus",
+          "bridge",
+          "chorus"
+        ],
+        "weight": 3
+      },
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "chorus",
+          "verse",
+          "chorus",
+          "bridge",
+          "chorus",
+          "chorus"
+        ],
+        "weight": 2
+      },
+      {
+        "sections": [
+          "verse",
+          "prechorus",
+          "chorus",
+          "verse",
+          "prechorus",
+          "chorus",
+          "bridge",
+          "chorus",
+          "outro"
+        ],
+        "weight": 1
+      }
+    ],
+    "sectionBars": {
+      "intro": 4
+    },
+    "sectionRules": {
+      "intro": {
+        "parts": [
+          "chords"
+        ]
+      },
+      "verse": {
+        "parts": [
+          "chords",
+          "melody",
+          "bassline"
+        ]
+      },
+      "prechorus": {
+        "parts": [
+          "chords",
+          "melody",
+          "bass"
+        ]
+      },
+      "bridge": {
+        "parts": [
+          "chords",
+          "melody",
+          "countermelody"
+        ],
+        "addLayers": [
+          "countermelody"
+        ]
+      },
+      "outro": {
+        "parts": [
+          "chords",
+          "melody"
+        ]
+      }
+    }
+  },
+  "modes": [
+    {
+      "name": "ballad",
+      "weight": 3
+    },
+    {
+      "name": "band",
+      "weight": 2,
+      "drums": {
+        "kick": {
+          "densityPerBar": [
+            1,
+            3
+          ]
+        },
+        "hihat": {
+          "timekeeper": null,
+          "base": "8th",
+          "continuous": false,
+          "fillDensity": 0.1,
+          "velocities": {
+            "main": [
+              0.45,
+              0.7
+            ],
+            "ghost": [
+              0.2,
+              0.35
+            ]
+          },
+          "rolls": {
+            "freqPerBar": 0
+          },
+          "openHat": {
+            "prob": 0.05,
+            "perBar": [
+              0,
+              1
+            ]
+          }
+        },
+        "percs": {
+          "lanes": [
+            "crash",
+            "tom"
+          ],
+          "densityPerBar": [
+            0,
+            1
+          ],
+          "placement": "downbeat",
+          "gainOffsetDb": -4
+        }
+      },
+      "arrangement": {
+        "sectionRules": {
+          "verse": {
+            "parts": [
+              "drums",
+              "melody",
+              "bass",
+              "chords"
+            ]
+          },
+          "prechorus": {
+            "parts": [
+              "drums",
+              "melody",
+              "bass",
+              "chords"
+            ]
+          },
+          "outro": {
+            "parts": [
+              "chords",
+              "melody",
+              "drums"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

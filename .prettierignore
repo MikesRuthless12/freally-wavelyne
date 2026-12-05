@@ -42,6 +42,8 @@ src/components/devices/echoreverb/controls.fixture.json
 # Formatting them would make `check-bindings.mjs` report drift on a tree nobody
 # changed, every time — the gate would cry wolf until somebody turned it off.
 src/bindings
+# ⛔ The same for MIDI Master's engine (TASK-1340.9): its ts-rs types for the panel.
+src/midi-master/ipc-types.ts
 
 # ⛔ Hand-authored prose and legal text. Prettier rewrites Markdown tables,
 # list markers and emphasis, and a formatter silently restyling a licence, an

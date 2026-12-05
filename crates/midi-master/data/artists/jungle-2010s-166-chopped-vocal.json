@@ -1,0 +1,144 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jungle-2010s-166-chopped-vocal",
+  "type": "artist",
+  "name": "Jungle 2010s · 166 BPM · chopped vocal",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "jungle"
+  ],
+  "era": "2017-present",
+  "genres": [
+    "jungle",
+    "dnb",
+    "breakbeat",
+    "electronic"
+  ],
+  "relatedGenres": [
+    "jungle",
+    "jump-up-dnb",
+    "neurofunk"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 160,
+      "max": 174,
+      "mode": 166
+    },
+    "scales": {
+      "values": [
+        "minor_pentatonic",
+        "natural_minor",
+        "dorian",
+        "blues"
+      ],
+      "weights": [
+        4,
+        3,
+        2,
+        2
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.76,
+      "velocityVar": 0.24
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        6
+      ],
+      "syncopation": 0.85
+    },
+    "snare": {
+      "ghost": {
+        "prob": 0.66
+      }
+    },
+    "percs": {
+      "densityPerBar": [
+        6,
+        11
+      ]
+    },
+    "fills": {
+      "smallEveryBars": 2,
+      "bigEveryBars": 8
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.85,
+    "register": [
+      24,
+      37
+    ],
+    "glideProb": 0.3,
+    "anticipationProb": 0.5,
+    "cellShapes": [
+      [
+        "1",
+        "1",
+        "7"
+      ],
+      [
+        "1",
+        "7"
+      ],
+      [
+        "1",
+        "5",
+        "7"
+      ]
+    ]
+  },
+  "melody": {
+    "register": [
+      58,
+      80
+    ],
+    "articulation": "staccato",
+    "motifPitchCount": [
+      2,
+      4
+    ],
+    "timbreHint": "chopped_vocal"
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 2,
+    "extensions": {
+      "triad": 0.3,
+      "seventh": 0.45,
+      "ninth": 0.25
+    },
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    },
+    "impliedByRiff": true
+  }
+}

@@ -1,0 +1,393 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "atlanta-organic-funk-rap-1990s-88-spacey-keys",
+  "type": "producer",
+  "name": "Atlanta Organic Funk Rap 1990s · 88 BPM · spacey keys",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "atlanta-organic-funk-rap"
+  ],
+  "era": "1996–2006",
+  "genres": [
+    "rap",
+    "southern rap",
+    "soul",
+    "funk",
+    "psychedelic"
+  ],
+  "relatedGenres": [
+    "atlanta-organic-funk-rap",
+    "funk",
+    "neo-soul",
+    "pop-2000s",
+    "g-funk"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 68,
+      "max": 160,
+      "mode": 88
+    },
+    "keys": {
+      "values": [
+        "G",
+        "C",
+        "Fm",
+        "Cm",
+        "Gm",
+        "Dm",
+        "F"
+      ],
+      "weights": [
+        5,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "major",
+        "dorian",
+        "mixolydian",
+        "natural_minor",
+        "lydian"
+      ],
+      "weights": [
+        4,
+        4,
+        3,
+        3,
+        1
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.78,
+      "velocityVar": 0.2,
+      "timingJitterMs": {
+        "kick": 4,
+        "snare": 14,
+        "clap": 10,
+        "closedHat": 6,
+        "openHat": 6,
+        "rim": 8,
+        "perc": 9,
+        "bass808": 3
+      }
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "anchors": [
+        "1"
+      ],
+      "secondaryAnchor": "2a",
+      "syncopation": 0.48,
+      "offbeat8thShare": 0.3,
+      "lockTo808": 0.47
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "offGridMs": [
+        8,
+        18
+      ],
+      "ghost": {
+        "prob": 0.36,
+        "pos": [
+          "1a",
+          "2e",
+          "3a",
+          "4e"
+        ],
+        "vel": [
+          0.18,
+          0.4
+        ]
+      }
+    },
+    "hihat": {
+      "base": {
+        "values": [
+          "16th",
+          "8th"
+        ],
+        "weights": [
+          5,
+          2
+        ]
+      },
+      "continuous": true,
+      "fillDensity": 0.46,
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16",
+            "16T"
+          ],
+          "weights": [
+            2,
+            2
+          ]
+        },
+        "positions": [
+          "phrase_end",
+          "pre_snare"
+        ],
+        "freqPerBar": 0.54,
+        "velocityRamp": true
+      },
+      "openHat": {
+        "prob": 0.46,
+        "pos": [
+          "2&",
+          "3a",
+          "4&"
+        ],
+        "perBar": [
+          1,
+          2
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "rim",
+        "tambourine",
+        "crash",
+        "reverse"
+      ],
+      "densityPerBar": [
+        2,
+        5
+      ],
+      "gainOffsetDb": -4
+    },
+    "fills": {
+      "smallEveryBars": 2,
+      "bigEveryBars": 4
+    },
+    "snareRoll": {
+      "subdivisions": [
+        "16th",
+        "32nd"
+      ],
+      "grouping": [
+        "strong_weak_weak_weak"
+      ],
+      "velocityRampRange": [
+        64,
+        116
+      ],
+      "gapProb": 0.16,
+      "descendProb": 0.65,
+      "rampJitter": 17
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "IV",
+          "V",
+          "VI"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "i",
+          "iv",
+          "VII",
+          "III"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "ii",
+          "v",
+          "i"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "I",
+          "vi",
+          "IV",
+          "V"
+        ],
+        "weight": 2
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "VII"
+        ],
+        "weight": 2
+      },
+      {
+        "roman": [
+          "IV",
+          "I"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "impliedByRiff": false,
+    "extensions": {
+      "triad": 0.26,
+      "seventh": 0.44,
+      "ninth": 0.3
+    },
+    "borrowed": {
+      "V": 0.34
+    },
+    "voicing": {
+      "style": "open",
+      "register": [
+        51,
+        87
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord",
+        "syncopated_cell"
+      ],
+      "weights": [
+        5,
+        3,
+        2
+      ]
+    },
+    "chordDurationBeats": [
+      2,
+      8
+    ]
+  },
+  "melody": {
+    "register": [
+      58,
+      88
+    ],
+    "densityPerBar": [
+      4,
+      9
+    ],
+    "phraseBars": {
+      "values": [
+        6,
+        8,
+        4,
+        2
+      ],
+      "weights": [
+        5,
+        3,
+        3,
+        2
+      ]
+    },
+    "contour": {
+      "riff": 0.24,
+      "descend": 0.26,
+      "arch": 0.5
+    },
+    "chordToneBias": 0.58,
+    "octaveJumpProb": [
+      0.08,
+      0.28
+    ],
+    "timbreHint": "spacey_keys"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.8,
+    "fillGapsOnly": true,
+    "styles": {
+      "values": [
+        "octave_echo",
+        "arp",
+        "answer_lick"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "bassline": {
+    "rhythm": "independent_riff",
+    "followRootsProb": 0.5,
+    "register": [
+      26,
+      50
+    ],
+    "glideProb": 0.12,
+    "passingTones": [
+      "P5",
+      "m7",
+      "M2",
+      "M3"
+    ],
+    "anticipationProb": 0.4
+  },
+  "arrangement": {
+    "sectionBars": {
+      "intro": [
+        4,
+        12
+      ],
+      "verse": 16,
+      "hook": 8,
+      "bridge": [
+        4,
+        8
+      ],
+      "outro": [
+        12,
+        16
+      ]
+    },
+    "sectionRules": {
+      "outro": {
+        "parts": [
+          "drums",
+          "chords",
+          "melody",
+          "bassline"
+        ],
+        "density": 0.65,
+        "decay": true,
+        "addLayers": [
+          "countermelody"
+        ]
+      }
+    },
+    "transitions": {
+      "dropOutBeats": {
+        "prob": 0.4,
+        "beats": 2
+      },
+      "switchUpProb": 0.55
+    }
+  }
+}

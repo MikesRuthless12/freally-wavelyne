@@ -1,0 +1,88 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "baile-funk-1980s-129-chant-stab",
+  "type": "producer",
+  "name": "Baile Funk 1980s · 129 BPM · chant stab",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "baile-funk"
+  ],
+  "era": "1989-present",
+  "genres": [
+    "funk carioca",
+    "miami bass",
+    "baile funk"
+  ],
+  "relatedGenres": [
+    "baile-funk",
+    "dancehall",
+    "reggaeton",
+    "afrobeats"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 125,
+      "max": 132,
+      "mode": 129
+    },
+    "halfTime": false
+  },
+  "drums": {
+    "percs": {
+      "lanes": [
+        "conga",
+        "shaker",
+        "tambourine",
+        "cowbell",
+        "perc",
+        "rim"
+      ],
+      "placement": "any",
+      "gainOffsetDb": -2
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.98,
+    "rhythm": "mirror_kick",
+    "register": [
+      22,
+      41
+    ],
+    "glideProb": 0.02,
+    "passingTones": [
+      "P8"
+    ],
+    "anticipationProb": 0.05
+  },
+  "melody": {
+    "endVariation": false,
+    "timbreHint": "chant_stab"
+  },
+  "countermelody": {
+    "registerOffset": -12,
+    "densityRatio": 0.7,
+    "fillGapsOnly": true
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 7
+      }
+    ],
+    "maxChords": 1,
+    "harmonicRhythm": {
+      "values": [
+        "vamp"
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "impliedByRiff": true
+  }
+}

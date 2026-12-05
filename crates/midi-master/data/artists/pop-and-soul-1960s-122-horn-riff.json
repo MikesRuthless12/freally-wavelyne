@@ -1,0 +1,209 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "pop-and-soul-1960s-122-horn-riff",
+  "type": "artist",
+  "name": "Pop and Soul 1960s · 122 BPM · horn riff",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "pop-60s-70s"
+  ],
+  "era": "1961–present",
+  "genres": [
+    "soul",
+    "funk",
+    "pop",
+    "jazz"
+  ],
+  "relatedGenres": [
+    "pop-60s-70s",
+    "funk",
+    "jazz",
+    "rock"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 105,
+      "max": 128,
+      "mode": 122
+    },
+    "keys": {
+      "values": [
+        "Gm",
+        "Bb",
+        "C",
+        "G"
+      ],
+      "weights": [
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    "scales": {
+      "values": [
+        "major",
+        "natural_minor"
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    },
+    "swing": {
+      "grid": "8th",
+      "amount": 0.67
+    }
+  },
+  "drums": {
+    "snare": {
+      "placement": "halftime_3",
+      "ghost": {
+        "prob": 0.55,
+        "pos": [
+          "2e",
+          "2a",
+          "4e",
+          "4a"
+        ],
+        "vel": [
+          0.16,
+          0.32
+        ]
+      }
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": true
+    }
+  },
+  "modes": [
+    {
+      "name": "70s yacht jazz-rock",
+      "weight": 4,
+      "session": {
+        "bpm": {
+          "min": 116,
+          "max": 128,
+          "mode": 122
+        },
+        "keys": {
+          "values": [
+            "Gm",
+            "Bb",
+            "C"
+          ],
+          "weights": [
+            4,
+            3,
+            3
+          ]
+        }
+      },
+      "chords": {
+        "maxChords": 6,
+        "extensions": {
+          "triad": 0.15,
+          "seventh": 0.55,
+          "ninth": 0.3
+        },
+        "harmonicRhythm": {
+          "values": [
+            "1_per_bar",
+            "2_bars_per_chord"
+          ],
+          "weights": [
+            4,
+            3
+          ]
+        }
+      },
+      "melody": {
+        "timbreHint": "rhodes_and_guitar"
+      },
+      "arrangement": {
+        "structures": [
+          {
+            "sections": [
+              "intro",
+              "verse",
+              "chorus",
+              "verse",
+              "chorus",
+              "bridge",
+              "chorus",
+              "outro"
+            ],
+            "weight": 4
+          }
+        ],
+        "sectionBars": {
+          "intro": 4,
+          "verse": 16,
+          "chorus": 16,
+          "bridge": 8,
+          "outro": 16
+        }
+      }
+    },
+    {
+      "name": "rock steady",
+      "weight": 2,
+      "session": {
+        "bpm": {
+          "min": 105,
+          "max": 105,
+          "mode": 105
+        },
+        "keys": {
+          "values": [
+            "G"
+          ],
+          "weights": [
+            4
+          ]
+        },
+        "scales": {
+          "values": [
+            "major"
+          ],
+          "weights": [
+            5
+          ]
+        }
+      },
+      "chords": {
+        "maxChords": 2,
+        "harmonicRhythm": {
+          "values": [
+            "vamp"
+          ],
+          "weights": [
+            5
+          ]
+        }
+      },
+      "arrangement": {
+        "structures": [
+          {
+            "sections": [
+              "intro",
+              "hook",
+              "hook",
+              "hook",
+              "outro"
+            ],
+            "weight": 4
+          }
+        ],
+        "sectionBars": {
+          "intro": 2,
+          "hook": 8,
+          "outro": 8
+        }
+      }
+    }
+  ]
+}

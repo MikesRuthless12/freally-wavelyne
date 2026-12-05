@@ -1,0 +1,125 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "ny-drill-2020s-140-pop-sample-flip",
+  "type": "artist",
+  "name": "NY Drill 2020s · 140 BPM · pop sample flip",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "ny-drill"
+  ],
+  "era": "2022-present",
+  "genres": [
+    "rap",
+    "drill"
+  ],
+  "relatedGenres": [
+    "ny-drill",
+    "jersey-club",
+    "sexy-drill"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 135,
+      "max": 145,
+      "mode": 140
+    },
+    "halfTime": true,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "syncopation": 0.65,
+      "lockTo808": 0.5
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "layered": false
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": true,
+      "fillDensity": 0.3,
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16T"
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "freqPerBar": 0.35
+      }
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "slideProb": 0.5,
+      "register": [
+        19,
+        31
+      ],
+      "distortion": "none"
+    }
+  },
+  "modes": [
+    {
+      "name": "drill",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 138,
+          "max": 145,
+          "mode": 141
+        }
+      }
+    },
+    {
+      "name": "jersey",
+      "weight": 2,
+      "session": {
+        "bpm": {
+          "min": 135,
+          "max": 140,
+          "mode": 137
+        }
+      },
+      "drums": {
+        "kick": {
+          "densityPerBar": [
+            5,
+            8
+          ],
+          "syncopation": 0.8
+        }
+      }
+    }
+  ],
+  "melody": {
+    "densityPerBar": [
+      2,
+      4
+    ],
+    "register": [
+      72,
+      96
+    ],
+    "chordToneBias": 0.75,
+    "timbreHint": "pop_sample_flip"
+  }
+}

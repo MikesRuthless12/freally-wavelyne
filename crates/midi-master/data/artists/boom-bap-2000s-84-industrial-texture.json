@@ -1,0 +1,85 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "boom-bap-2000s-84-industrial-texture",
+  "type": "artist",
+  "name": "Boom Bap 2000s · 84 BPM · industrial texture",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "boom-bap"
+  ],
+  "era": "2002-present",
+  "genres": [
+    "rap"
+  ],
+  "relatedGenres": [
+    "boom-bap",
+    "lofi-hiphop",
+    "metal"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 70,
+      "max": 96,
+      "mode": 84
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "phrygian",
+        "natural_minor"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        1,
+        4
+      ],
+      "syncopation": 0.7,
+      "lockTo808": 0.05
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": false,
+      "offGridMs": 22
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": false,
+      "fillDensity": 0.1
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      1,
+      4
+    ],
+    "register": [
+      55,
+      84
+    ],
+    "chordToneBias": 0.35,
+    "halfStepDissonance": 0.55,
+    "endVariation": true,
+    "phraseBars": {
+      "values": [
+        3,
+        4,
+        2
+      ],
+      "weights": [
+        2,
+        2,
+        1
+      ]
+    },
+    "timbreHint": "industrial_texture"
+  }
+}

@@ -1,0 +1,236 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "afroswing-2010s-108-marimba-pluck",
+  "type": "artist",
+  "name": "Afroswing 2010s · 108 BPM · marimba pluck",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "afroswing"
+  ],
+  "era": "2015-present",
+  "genres": [
+    "afroswing",
+    "afrobeats",
+    "dancehall"
+  ],
+  "relatedGenres": [
+    "afroswing",
+    "afrobeats",
+    "afro-house",
+    "dancehall"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 100,
+      "max": 118,
+      "mode": 108
+    },
+    "keys": {
+      "values": [
+        "C",
+        "G",
+        "D",
+        "F",
+        "A"
+      ],
+      "weights": [
+        3,
+        3,
+        2,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "major",
+        "major_pentatonic",
+        "dorian",
+        "natural_minor"
+      ],
+      "weights": [
+        4,
+        3,
+        2,
+        2
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.57
+    }
+  },
+  "drums": {
+    "kick": {
+      "anchors": [
+        "1"
+      ],
+      "secondaryAnchor": "2a",
+      "densityPerBar": [
+        3,
+        4
+      ],
+      "syncopation": 0.6,
+      "offbeat8thShare": 0.35,
+      "tresilloBias": 0.7
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "layered": true,
+      "offSnare": {
+        "pos": [
+          "2",
+          "4"
+        ],
+        "prob": 0.55
+      }
+    },
+    "hihat": {
+      "base": "8th",
+      "fillDensity": 0.45,
+      "openHat": {
+        "prob": 0.6,
+        "pos": [
+          "2&",
+          "4&"
+        ],
+        "perBar": [
+          1,
+          2
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "conga",
+        "bongo",
+        "cowbell",
+        "tambourine",
+        "woodblock"
+      ],
+      "placement": "offbeat",
+      "densityPerBar": [
+        6,
+        11
+      ],
+      "gainOffsetDb": -3
+    },
+    "bass808": null
+  },
+  "bassline": {
+    "followRootsProb": 0.75,
+    "rhythm": "mirror_kick",
+    "register": [
+      30,
+      50
+    ],
+    "anticipationProb": 0.4,
+    "passingTones": [
+      "P5",
+      "P8",
+      "M2",
+      "M6"
+    ],
+    "cellShapes": [
+      [
+        "1",
+        "5",
+        "1"
+      ],
+      [
+        "1",
+        "1",
+        "5",
+        "1"
+      ],
+      [
+        "1",
+        "5",
+        "6",
+        "5"
+      ]
+    ]
+  },
+  "melody": {
+    "register": [
+      62,
+      82
+    ],
+    "densityPerBar": [
+      4,
+      7
+    ],
+    "structure": "call_response",
+    "motifPitchCount": [
+      3,
+      5
+    ],
+    "chordToneBias": 0.78,
+    "timbreHint": "marimba_pluck"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.55,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "bell_echo",
+        "arp"
+      ],
+      "weights": [
+        3,
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "vi",
+          "IV",
+          "I",
+          "V"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "I",
+          "IV",
+          "V"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.35,
+      "seventh": 0.45,
+      "ninth": 0.2
+    },
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord",
+        "1_per_bar"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  }
+}

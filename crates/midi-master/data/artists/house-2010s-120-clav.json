@@ -1,0 +1,221 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "house-2010s-120-clav",
+  "type": "artist",
+  "name": "House 2010s · 120 BPM · clav",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "house"
+  ],
+  "era": "2013-present",
+  "genres": [
+    "house",
+    "nu-disco",
+    "dance"
+  ],
+  "relatedGenres": [
+    "house",
+    "funk",
+    "dance-pop"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 108,
+      "max": 126,
+      "mode": 120
+    },
+    "scales": {
+      "values": [
+        "major",
+        "dorian",
+        "natural_minor",
+        "mixolydian"
+      ],
+      "weights": [
+        4,
+        4,
+        3,
+        2
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.58
+    },
+    "humanize": {
+      "quantizeStrength": 0.84,
+      "velocityVar": 0.2,
+      "timingJitterMs": {
+        "kick": 2,
+        "snare": 4,
+        "clap": 5,
+        "closedHat": 5,
+        "openHat": 5,
+        "perc": 7
+      }
+    }
+  },
+  "drums": {
+    "snare": {
+      "layered": true,
+      "layerClapOffsetMs": [
+        3,
+        8
+      ]
+    },
+    "hihat": {
+      "fillDensity": 0.4,
+      "openHat": {
+        "prob": 0.92,
+        "perBar": [
+          3,
+          4
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "tambourine",
+        "conga",
+        "shaker",
+        "tomHigh",
+        "tomLow"
+      ],
+      "densityPerBar": [
+        4,
+        8
+      ],
+      "gainOffsetDb": -3,
+      "tambourine": true
+    },
+    "fills": {
+      "smallEveryBars": 8,
+      "bigEveryBars": 16,
+      "fillBeforeSection": true,
+      "snareRollLadder": false
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.6,
+    "rhythm": "independent_riff",
+    "register": [
+      31,
+      52
+    ],
+    "glideProb": 0.22,
+    "passingTones": [
+      "P8",
+      "P5",
+      "M6",
+      "M2",
+      "m7"
+    ],
+    "anticipationProb": 0.28
+  },
+  "melody": {
+    "densityPerBar": [
+      3,
+      8
+    ],
+    "contour": {
+      "riff": 0.4,
+      "descend": 0.2,
+      "arch": 0.4
+    },
+    "chordToneBias": 0.74,
+    "phraseBars": {
+      "values": [
+        4,
+        8
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "timbreHint": "clavinet"
+  },
+  "countermelody": {
+    "densityRatio": [
+      0.45,
+      0.75
+    ],
+    "styles": {
+      "values": [
+        "answer_lick",
+        "arp",
+        "sustain_pad"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "ii",
+          "V",
+          "I"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "I",
+          "vi",
+          "ii",
+          "V"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "IV",
+          "V",
+          "iii",
+          "vi"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.06,
+      "seventh": 0.46,
+      "ninth": 0.48
+    },
+    "voicing": {
+      "style": "open",
+      "register": [
+        53,
+        82
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    }
+  }
+}

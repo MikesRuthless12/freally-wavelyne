@@ -1,0 +1,133 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jungle-1990s-166-chopped-vocal",
+  "type": "artist",
+  "name": "Jungle 1990s · 166 BPM · chopped vocal",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "jungle"
+  ],
+  "era": "1993-2002",
+  "genres": [
+    "jungle",
+    "dnb",
+    "breakbeat",
+    "electronic"
+  ],
+  "relatedGenres": [
+    "jungle",
+    "jump-up-dnb",
+    "boom-bap",
+    "uk-garage"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 158,
+      "max": 174,
+      "mode": 166
+    },
+    "scales": {
+      "values": [
+        "minor_pentatonic",
+        "natural_minor",
+        "blues"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.58
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "syncopation": 0.55
+    },
+    "snare": {
+      "lockedBackbeat": true,
+      "ghost": {
+        "prob": 0.42
+      }
+    },
+    "percs": {
+      "lanes": [
+        "ride",
+        "shaker",
+        "rim",
+        "perc"
+      ],
+      "densityPerBar": [
+        2,
+        5
+      ]
+    },
+    "fills": {
+      "smallEveryBars": 4,
+      "bigEveryBars": 8
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.55,
+    "rhythm": "independent_riff",
+    "register": [
+      31,
+      50
+    ],
+    "glideProb": 0.12,
+    "anticipationProb": 0.45,
+    "cellShapes": [
+      [
+        "1",
+        "1",
+        "5",
+        "7"
+      ],
+      [
+        "1",
+        "7",
+        "5",
+        "1"
+      ],
+      [
+        "1",
+        "5"
+      ]
+    ]
+  },
+  "melody": {
+    "register": [
+      58,
+      80
+    ],
+    "articulation": "staccato",
+    "motifPitchCount": [
+      2,
+      4
+    ],
+    "timbreHint": "chopped_vocal"
+  },
+  "chords": {
+    "extensions": {
+      "triad": 0.6,
+      "seventh": 0.34,
+      "ninth": 0.06
+    },
+    "impliedByRiff": true,
+    "voicing": {
+      "register": [
+        51,
+        76
+      ]
+    }
+  }
+}

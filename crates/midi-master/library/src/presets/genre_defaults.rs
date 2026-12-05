@@ -126,7 +126,6 @@ mod tests {
     /// preset it was rendered from (`tools/kitgen`), and that preset is its
     /// genre's approved default for the part.
     #[test]
-    #[ignore = "needs MIDI Master's style dataset, which comes into Wavelyne after the genre fold (roadmap TASK-1340.9)"]
     fn every_default_kit_plays_its_genre_defaults() {
         let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../data/kits");
         let mut kits = 0usize;
@@ -176,7 +175,6 @@ mod tests {
     /// ⚠ One row per genre, and every genre the roster reaches has one, or a
     /// style in it would keep the dice the owner asked to be rid of.
     #[test]
-    #[ignore = "needs MIDI Master's style dataset, which comes into Wavelyne after the genre fold (roadmap TASK-1340.9)"]
     fn every_genre_the_roster_reaches_has_one_row() {
         let mut seen = std::collections::BTreeSet::new();
         for (genre, _) in TABLE {

@@ -1,0 +1,281 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "afrobeats-2010s-110-acoustic-guitar",
+  "type": "artist",
+  "name": "Afrobeats 2010s · 110 BPM · acoustic guitar",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "afrobeats"
+  ],
+  "era": "2015-present",
+  "genres": [
+    "afrobeats",
+    "afropop",
+    "highlife"
+  ],
+  "relatedGenres": [
+    "afrobeats",
+    "funk",
+    "pop-2020s",
+    "dance-pop"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 100,
+      "max": 122,
+      "mode": 110
+    },
+    "keys": {
+      "values": [
+        "C",
+        "G",
+        "F",
+        "Bb",
+        "D",
+        "Am"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        2,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "major",
+        "mixolydian",
+        "major_pentatonic",
+        "natural_minor"
+      ],
+      "weights": [
+        5,
+        3,
+        2,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "percs": {
+      "lanes": [
+        "shaker",
+        "conga",
+        "rim",
+        "cowbell"
+      ],
+      "densityPerBar": [
+        4,
+        9
+      ]
+    }
+  },
+  "melody": {
+    "register": [
+      55,
+      77
+    ],
+    "densityPerBar": [
+      5,
+      9
+    ],
+    "chordToneBias": 0.7,
+    "intervals": {
+      "step": 0.64,
+      "third": 0.28,
+      "leap": 0.08
+    },
+    "phraseBars": {
+      "values": [
+        4,
+        8
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "timbreHint": "acoustic_guitar"
+  },
+  "countermelody": {
+    "densityRatio": [
+      0.5,
+      0.75
+    ],
+    "styles": {
+      "values": [
+        "arp",
+        "answer_lick",
+        "sustain_pad"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "ii",
+          "V",
+          "I"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "I",
+          "vi",
+          "ii",
+          "V"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 4
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.2,
+      "seventh": 0.6,
+      "ninth": 0.2
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": [
+      0.5,
+      0.7
+    ],
+    "register": [
+      31,
+      52
+    ],
+    "passingTones": [
+      "P5",
+      "M6",
+      "M3",
+      "M2",
+      "P8"
+    ],
+    "anticipationProb": 0.4
+  },
+  "modes": [
+    {
+      "name": "urban-highlife",
+      "weight": 4,
+      "session": {
+        "bpm": {
+          "min": 100,
+          "max": 112,
+          "mode": 106
+        },
+        "humanize": {
+          "quantizeStrength": 0.68,
+          "velocityVar": 0.28
+        }
+      },
+      "drums": {
+        "kick": {
+          "densityPerBar": [
+            2,
+            4
+          ],
+          "anchors": [
+            "1",
+            "2a"
+          ],
+          "syncopation": 0.45
+        },
+        "percs": {
+          "lanes": [
+            "conga",
+            "shaker",
+            "bongo",
+            "rim"
+          ],
+          "densityPerBar": [
+            6,
+            10
+          ],
+          "gainOffsetDb": -3
+        }
+      }
+    },
+    {
+      "name": "disco-funk",
+      "weight": 4,
+      "session": {
+        "bpm": {
+          "min": 108,
+          "max": 122,
+          "mode": 115
+        }
+      },
+      "drums": {
+        "kick": {
+          "densityPerBar": [
+            4,
+            4
+          ],
+          "anchors": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "syncopation": 0.3
+        },
+        "hihat": {
+          "base": "8th",
+          "continuous": true,
+          "openHat": {
+            "prob": 0.6,
+            "pos": [
+              "2&",
+              "4&"
+            ],
+            "perBar": [
+              1,
+              2
+            ]
+          }
+        }
+      },
+      "melody": {
+        "timbreHint": "disco_strings"
+      },
+      "bassline": {
+        "followRootsProb": [
+          0.4,
+          0.6
+        ],
+        "rhythm": "independent_riff",
+        "anticipationProb": 0.5
+      }
+    }
+  ]
+}

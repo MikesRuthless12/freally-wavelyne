@@ -1,0 +1,121 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "pop-and-soul-1950s-120-horn-riff",
+  "type": "artist",
+  "name": "Pop and Soul 1950s · 120 BPM · horn riff",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "pop-60s-70s"
+  ],
+  "era": "1959–1972",
+  "genres": [
+    "soul",
+    "pop",
+    "r&b"
+  ],
+  "relatedGenres": [
+    "pop-60s-70s",
+    "funk",
+    "neo-soul"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 92,
+      "max": 137,
+      "mode": 120
+    },
+    "keys": {
+      "values": [
+        "C",
+        "Ebm",
+        "F",
+        "Bb",
+        "Eb"
+      ],
+      "weights": [
+        5,
+        3,
+        2,
+        2,
+        2
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.3,
+    "rhythm": "independent_riff",
+    "register": [
+      28,
+      55
+    ],
+    "passingTones": [
+      "m2",
+      "M2",
+      "M3",
+      "P5"
+    ]
+  },
+  "melody": {
+    "phraseBars": {
+      "values": [
+        2
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "arrangement": {
+    "sectionRules": {
+      "intro": {
+        "parts": [
+          "bassline"
+        ],
+        "density": 0.3
+      }
+    }
+  },
+  "modes": [
+    {
+      "name": "uptempo single",
+      "weight": 4,
+      "session": {
+        "bpm": {
+          "min": 120,
+          "max": 137,
+          "mode": 127
+        }
+      },
+      "drums": {
+        "percs": {
+          "densityPerBar": [
+            4,
+            4
+          ],
+          "placement": "downbeat"
+        }
+      }
+    },
+    {
+      "name": "ballad",
+      "weight": 2,
+      "session": {
+        "bpm": {
+          "min": 92,
+          "max": 105,
+          "mode": 105
+        }
+      }
+    }
+  ],
+  "chords": {
+    "voicing": {
+      "register": [
+        56,
+        80
+      ]
+    }
+  }
+}

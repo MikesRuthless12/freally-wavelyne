@@ -1,0 +1,86 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jazz-1930s-180-horn-section",
+  "type": "artist",
+  "name": "Jazz 1930s · 180 BPM · horn section",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "jazz"
+  ],
+  "era": "1931–1985",
+  "genres": [
+    "jazz",
+    "swing",
+    "big band"
+  ],
+  "relatedGenres": [
+    "jazz"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 150,
+      "max": 200,
+      "mode": 180
+    },
+    "keys": {
+      "values": [
+        "Db",
+        "F",
+        "Bb"
+      ],
+      "weights": [
+        4,
+        4,
+        3
+      ]
+    },
+    "scales": {
+      "values": [
+        "major",
+        "mixolydian",
+        "blues"
+      ],
+      "weights": [
+        4,
+        4,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "hihat": {
+      "timekeeper": "open_legato",
+      "openHat": {
+        "prob": 0.9,
+        "perBar": 1,
+        "pos": [
+          "4"
+        ]
+      }
+    },
+    "snare": {
+      "ghost": {
+        "prob": 0.3
+      }
+    },
+    "percs": {
+      "lanes": [
+        "ride"
+      ],
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "gainOffsetDb": -3
+    }
+  },
+  "bassline": {
+    "rhythm": "walking"
+  },
+  "melody": {
+    "structure": "call_response",
+    "timbreHint": "horn_section"
+  }
+}

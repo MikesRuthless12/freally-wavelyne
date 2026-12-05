@@ -1,0 +1,192 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "pop-2010s-95-piano-riff",
+  "type": "artist",
+  "name": "Pop 2010s · 95 BPM · piano riff",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "pop-2020s"
+  ],
+  "era": "2019-present",
+  "genres": [
+    "pop",
+    "pop-2020s",
+    "electropop",
+    "indie pop"
+  ],
+  "relatedGenres": [
+    "pop-2020s",
+    "dance-pop"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 92,
+      "max": 98,
+      "mode": 95
+    },
+    "halfTime": false,
+    "keys": {
+      "values": [
+        "F#m",
+        "E"
+      ],
+      "weights": [
+        2,
+        1
+      ]
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "major"
+      ],
+      "weights": [
+        2,
+        1
+      ]
+    }
+  },
+  "drums": {
+    "snare": {
+      "placement": "backbeat_24"
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": false,
+      "fillDensity": 0.15,
+      "rolls": {
+        "freqPerBar": 0.05
+      }
+    }
+  },
+  "chords": {
+    "extensions": {
+      "triad": 0.8,
+      "seventh": 0.15,
+      "ninth": 0.05
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    },
+    "timbreHint": "upright_piano",
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 1
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "iv",
+          "VII"
+        ],
+        "weight": 1
+      }
+    ]
+  },
+  "melody": {
+    "register": [
+      64,
+      74
+    ],
+    "chordToneBias": 0.49,
+    "timbreHint": "piano_riff"
+  },
+  "countermelody": {
+    "styles": {
+      "values": [
+        "sustain_pad",
+        "answer_lick",
+        "octave_echo"
+      ],
+      "weights": [
+        3,
+        2,
+        2
+      ]
+    },
+    "timbreHint": "retro_pad"
+  },
+  "bassline": {
+    "followRootsProb": 0.7,
+    "rhythm": "independent_riff",
+    "timbreHint": "moog_bass"
+  },
+  "modes": [
+    {
+      "name": "electropop",
+      "weight": 3
+    },
+    {
+      "name": "uptempo pop",
+      "weight": 2,
+      "session": {
+        "bpm": {
+          "min": 116,
+          "max": 125,
+          "mode": 118
+        },
+        "keys": {
+          "values": [
+            "F#m",
+            "E",
+            "B"
+          ],
+          "weights": [
+            1,
+            1,
+            1
+          ]
+        },
+        "scales": {
+          "values": [
+            "major",
+            "natural_minor"
+          ],
+          "weights": [
+            2,
+            1
+          ]
+        }
+      },
+      "melody": {
+        "register": [
+          56,
+          73
+        ],
+        "chordToneBias": 0.55
+      },
+      "bassline": {
+        "rhythm": "pedal_vamp"
+      },
+      "chords": {
+        "progressionFamilies": [
+          {
+            "roman": [
+              "I",
+              "V",
+              "vi",
+              "IV"
+            ],
+            "weight": 1
+          }
+        ]
+      }
+    }
+  ]
+}

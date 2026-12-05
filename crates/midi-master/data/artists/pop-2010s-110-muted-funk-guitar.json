@@ -1,0 +1,196 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "pop-2010s-110-muted-funk-guitar",
+  "type": "artist",
+  "name": "Pop 2010s · 110 BPM · muted funk guitar",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "pop-2020s"
+  ],
+  "era": "2018-present",
+  "genres": [
+    "pop",
+    "rap",
+    "rnb"
+  ],
+  "relatedGenres": [
+    "pop-2020s",
+    "funk",
+    "trap-soul"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 88,
+      "max": 120,
+      "mode": 110
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "syncopation": 0.5,
+      "lockTo808": 0.3
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": true,
+      "offGridMs": 0
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.35
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "slideProb": 0.1,
+      "register": [
+        28,
+        45
+      ],
+      "distortion": "none"
+    }
+  },
+  "modes": [
+    {
+      "name": "funk-disco",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 110,
+          "max": 120,
+          "mode": 114
+        }
+      },
+      "melody": {
+        "timbreHint": "muted_funk_guitar",
+        "densityPerBar": [
+          5,
+          9
+        ]
+      },
+      "chords": {
+        "extensions": [
+          "7",
+          "9"
+        ],
+        "harmonicRhythm": "1_per_bar"
+      }
+    },
+    {
+      "name": "early-2020s pop-rap",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 90,
+          "max": 110,
+          "mode": 100
+        }
+      },
+      "melody": {
+        "timbreHint": "airy_pad",
+        "densityPerBar": [
+          3,
+          6
+        ]
+      }
+    },
+    {
+      "name": "early-2020s dark pop-rap",
+      "weight": 2,
+      "session": {
+        "bpm": {
+          "min": 88,
+          "max": 100,
+          "mode": 94
+        }
+      },
+      "melody": {
+        "timbreHint": "dusty_loop",
+        "densityPerBar": [
+          2,
+          5
+        ]
+      }
+    }
+  ],
+  "melody": {
+    "densityPerBar": [
+      4,
+      8
+    ],
+    "register": [
+      68,
+      92
+    ],
+    "chordToneBias": 0.6,
+    "structure": "question_answer",
+    "timbreHint": "muted_funk_guitar"
+  },
+  "countermelody": {
+    "densityRatio": 0.4
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "iv",
+          "VII"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "I",
+          "vi",
+          "IV",
+          "V"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.35,
+      "seventh": 0.45,
+      "ninth": 0.2
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  }
+}

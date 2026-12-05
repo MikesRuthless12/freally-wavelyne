@@ -1,0 +1,82 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jazz-1970s-156-synth-brass",
+  "type": "artist",
+  "name": "Jazz 1970s · 156 BPM · synth brass",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "jazz"
+  ],
+  "era": "1976–1982",
+  "genres": [
+    "jazz",
+    "jazz fusion",
+    "jazz-funk"
+  ],
+  "relatedGenres": [
+    "jazz",
+    "funk",
+    "prog-rock"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 150,
+      "max": 165,
+      "mode": 156
+    },
+    "scales": {
+      "values": [
+        "major"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "chords": {
+    "maxChords": 2,
+    "voicing": {
+      "register": [
+        63,
+        87
+      ]
+    }
+  },
+  "melody": {
+    "timbreHint": "synth_brass"
+  },
+  "bassline": {
+    "rhythm": "independent_riff",
+    "followRootsProb": 0.2,
+    "register": [
+      28,
+      62
+    ]
+  },
+  "arrangement": {
+    "structures": [
+      {
+        "sections": [
+          "hook",
+          "bridge",
+          "verse",
+          "chorus",
+          "outro"
+        ],
+        "weight": 4
+      }
+    ],
+    "sectionRules": {
+      "verse": {
+        "parts": "all",
+        "density": 0.6
+      },
+      "chorus": {
+        "parts": "all",
+        "density": 1
+      }
+    }
+  }
+}

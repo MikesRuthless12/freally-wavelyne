@@ -1,0 +1,125 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "pop-2010s-128-brass-stab",
+  "type": "artist",
+  "name": "Pop 2010s · 128 BPM · brass stab",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "pop-2000s"
+  ],
+  "era": "2010-present",
+  "genres": [
+    "rap",
+    "pop"
+  ],
+  "relatedGenres": [
+    "pop-2000s",
+    "pop-2020s",
+    "trap"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 115,
+      "max": 150,
+      "mode": 128
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "major"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "modes": [
+    {
+      "name": "pop",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 115,
+          "max": 130,
+          "mode": 124
+        },
+        "halfTime": false
+      },
+      "melody": {
+        "timbreHint": "supersaw_lead",
+        "densityPerBar": [
+          5,
+          9
+        ]
+      },
+      "chords": {
+        "harmonicRhythm": "1_per_bar"
+      }
+    },
+    {
+      "name": "rap",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 130,
+          "max": 150,
+          "mode": 140
+        },
+        "halfTime": true
+      },
+      "melody": {
+        "timbreHint": "brass_stab",
+        "densityPerBar": [
+          2,
+          5
+        ]
+      }
+    }
+  ],
+  "melody": {
+    "densityPerBar": [
+      4,
+      8
+    ],
+    "register": [
+      68,
+      96
+    ],
+    "timbreHint": "brass_stab"
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 4,
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  }
+}

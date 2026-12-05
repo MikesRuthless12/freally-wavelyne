@@ -1,0 +1,100 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "chicago-drill-2010s-132-gothic-drone",
+  "type": "producer",
+  "name": "Chicago Drill 2010s · 132 BPM · gothic drone",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "chicago-drill"
+  ],
+  "era": "2013-2016",
+  "genres": [
+    "rap",
+    "drill"
+  ],
+  "relatedGenres": [
+    "chicago-drill",
+    "dark-trap"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 126,
+      "max": 140,
+      "mode": 132
+    },
+    "halfTime": true,
+    "scales": {
+      "values": [
+        "aeolian",
+        "phrygian"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "monoCutSelf": true,
+      "slideProb": 0.05,
+      "slidePositions": [
+        "phrase_end"
+      ]
+    }
+  },
+  "melody": {
+    "register": [
+      52,
+      84
+    ],
+    "densityPerBar": [
+      1,
+      2
+    ],
+    "intervals": {
+      "step": 0.86,
+      "third": 0.12,
+      "leap": 0.02
+    },
+    "phraseBars": {
+      "values": [
+        4,
+        8
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "timbreHint": "gothic_drone"
+  },
+  "countermelody": {
+    "styles": {
+      "values": [
+        "sustain_pad"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "chords": {
+    "voicing": {
+      "style": "open",
+      "register": [
+        48,
+        84
+      ],
+      "topVoiceStepwise": true
+    },
+    "impliedByRiff": true
+  },
+  "kit": {
+    "preview": "drill-default"
+  }
+}

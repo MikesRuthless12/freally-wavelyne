@@ -1,0 +1,60 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jazz-1940s-142-tenor-sax-swung",
+  "type": "artist",
+  "name": "Jazz 1940s · 142 BPM · tenor sax, swung",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "jazz"
+  ],
+  "era": "1945–2024",
+  "genres": [
+    "jazz",
+    "bebop",
+    "post-bop"
+  ],
+  "relatedGenres": [
+    "jazz"
+  ],
+  "confidence": "medium",
+  "session": {
+    "humanize": {
+      "quantizeStrength": 0.45,
+      "timingJitterMs": {
+        "kick": 18
+      }
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        0,
+        4
+      ]
+    },
+    "snare": {
+      "transient": "hard"
+    },
+    "percs": {
+      "lanes": [
+        "ride",
+        "rideBell",
+        "crash",
+        "tom"
+      ],
+      "gainOffsetDb": -4
+    }
+  },
+  "bassline": {
+    "rhythm": "walking"
+  },
+  "arrangement": {
+    "sectionBars": {
+      "intro": [
+        8,
+        16
+      ]
+    }
+  }
+}

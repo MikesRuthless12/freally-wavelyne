@@ -1,0 +1,115 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "rage-2010s-160-distorted-saw",
+  "type": "artist",
+  "name": "Rage 2010s · 160 BPM · distorted saw",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "rage"
+  ],
+  "era": "2019-present",
+  "genres": [
+    "rap",
+    "rage",
+    "trap-metal"
+  ],
+  "relatedGenres": [
+    "rage",
+    "dark-trap",
+    "edm-rage"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 136,
+      "max": 175,
+      "mode": 160
+    },
+    "halfTime": true,
+    "scales": {
+      "values": [
+        "major",
+        "natural_minor"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "snare": {
+      "placement": "halftime_3",
+      "layered": true,
+      "fullTimeAtHighTempoProb": 0.3
+    },
+    "percs": {
+      "lanes": [
+        "riser",
+        "impact",
+        "crash"
+      ],
+      "densityPerBar": [
+        1,
+        2
+      ]
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "distortion": "heavy",
+      "clipping": true,
+      "slideProb": 0.08,
+      "slidesPer4Bars": [
+        0,
+        1
+      ]
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      2,
+      4
+    ],
+    "phraseBars": {
+      "values": [
+        1
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "timbreHint": "distorted_saw"
+  },
+  "chords": {
+    "maxChords": 2
+  },
+  "arrangement": {
+    "sectionBars": {
+      "intro": 2,
+      "verse": 8,
+      "hook": 8,
+      "outro": 2
+    },
+    "transitions": {
+      "fillBeforeSection": true,
+      "dropOutBeats": {
+        "prob": 0.8,
+        "beats": 2
+      }
+    }
+  },
+  "modes": [
+    {
+      "name": "sparse",
+      "weight": 2,
+      "melody": {
+        "densityPerBar": [
+          2,
+          3
+        ]
+      }
+    }
+  ]
+}

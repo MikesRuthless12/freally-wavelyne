@@ -1,0 +1,60 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "funk-2010s-108-wah-funk-electric",
+  "type": "artist",
+  "name": "Funk 2010s · 108 BPM · wah funk electric",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "funk"
+  ],
+  "era": "2017-present",
+  "genres": [
+    "funk",
+    "instrumental"
+  ],
+  "relatedGenres": [
+    "funk",
+    "neo-soul"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 96,
+      "max": 124,
+      "mode": 108
+    },
+    "humanize": {
+      "quantizeStrength": 0.92,
+      "velocityVar": 0.15
+    }
+  },
+  "melody": {
+    "register": [
+      52,
+      76
+    ],
+    "intervals": {
+      "step": 0.66,
+      "third": 0.24,
+      "leap": 0.1
+    },
+    "contour": {
+      "riff": 0.85,
+      "descend": 0.1,
+      "arch": 0.05
+    },
+    "articulation": "staccato",
+    "timbreHint": "wah_funk_electric"
+  },
+  "bassline": {
+    "followRootsProb": 0.8,
+    "rhythm": "mirror_kick",
+    "register": [
+      28,
+      48
+    ],
+    "glideProb": 0.05,
+    "anticipationProb": 0.22
+  }
+}

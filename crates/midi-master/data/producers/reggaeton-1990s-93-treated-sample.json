@@ -1,0 +1,128 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "reggaeton-1990s-93-treated-sample",
+  "type": "producer",
+  "name": "Reggaeton 1990s · 93 BPM · treated sample",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "reggaeton"
+  ],
+  "era": "1994-2002",
+  "genres": [
+    "reggaeton",
+    "latin",
+    "urbano",
+    "underground"
+  ],
+  "relatedGenres": [
+    "reggaeton",
+    "dancehall",
+    "boom-bap"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 88,
+      "max": 98,
+      "mode": 93
+    },
+    "humanize": {
+      "quantizeStrength": 0.98,
+      "velocityVar": 0.05,
+      "timingJitterMs": {
+        "kick": 0,
+        "snare": 0,
+        "perc": 2
+      }
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        4
+      ],
+      "anchors": [
+        "1",
+        "3"
+      ]
+    },
+    "snare": {
+      "ghost": {
+        "prob": 1,
+        "pos": [
+          "1a",
+          "2&",
+          "3a",
+          "4&"
+        ],
+        "vel": [
+          0.62,
+          0.78
+        ]
+      }
+    },
+    "hihat": {
+      "base": "8th",
+      "fillDensity": 0.1,
+      "rolls": {
+        "freqPerBar": 0
+      },
+      "openHat": {
+        "prob": 0.15,
+        "pos": [
+          "4&"
+        ],
+        "perBar": [
+          0,
+          1
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "impact",
+        "reverse",
+        "riser",
+        "rim"
+      ],
+      "densityPerBar": [
+        1,
+        3
+      ],
+      "gainOffsetDb": -3
+    },
+    "fills": {
+      "smallEveryBars": 16,
+      "bigEveryBars": 16,
+      "fillBeforeSection": false,
+      "snareRollLadder": false
+    }
+  },
+  "melody": {
+    "register": [
+      55,
+      74
+    ],
+    "contour": {
+      "riff": 0.8,
+      "descend": 0.14,
+      "arch": 0.06
+    },
+    "timbreHint": "treated_sample"
+  },
+  "countermelody": {
+    "densityRatio": [
+      0.05,
+      0.2
+    ]
+  },
+  "chords": {
+    "extensions": {
+      "triad": 0.94,
+      "seventh": 0.06
+    },
+    "susSubstitutionProb": 0
+  }
+}

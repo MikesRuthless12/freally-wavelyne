@@ -1,0 +1,111 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "uk-drill-2010s-143-dark-bell-gritty-808",
+  "type": "artist",
+  "name": "UK Drill 2010s · 143 BPM · dark bell, gritty 808",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "uk-drill"
+  ],
+  "era": "2017-present",
+  "genres": [
+    "rap",
+    "drill"
+  ],
+  "relatedGenres": [
+    "uk-drill",
+    "uk-underground",
+    "uk-garage"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 141,
+      "max": 146,
+      "mode": 143
+    },
+    "halfTime": true,
+    "scales": {
+      "values": [
+        "minor_pentatonic",
+        "natural_minor"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "snare": {
+      "layered": false
+    },
+    "hihat": {
+      "fillDensity": 0.25,
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16",
+            "16T"
+          ],
+          "weights": [
+            3,
+            2
+          ]
+        },
+        "positions": [
+          "phrase_end"
+        ],
+        "freqPerBar": 0.2,
+        "velocityRamp": true
+      },
+      "fill": {
+        "at": [
+          "last_bar"
+        ],
+        "prob": 0.2,
+        "notes": 3
+      }
+    },
+    "fills": {
+      "smallEveryBars": 8,
+      "bigEveryBars": 16
+    },
+    "bass808": {
+      "portamentoMs": [
+        25,
+        40
+      ],
+      "slideProb": 0.6,
+      "slidesPer4Bars": [
+        2,
+        3
+      ]
+    }
+  },
+  "melody": {
+    "monophonicBias": 1,
+    "timbreHint": "dark_bell"
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 1
+      }
+    ],
+    "maxChords": 1,
+    "harmonicRhythm": {
+      "values": [
+        "vamp"
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "impliedByRiff": true
+  }
+}

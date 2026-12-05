@@ -1,0 +1,114 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "pop-and-soul-1940s-129-horn-riff",
+  "type": "artist",
+  "name": "Pop and Soul 1940s · 129 BPM · horn riff",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "pop-60s-70s"
+  ],
+  "era": "1949–2019",
+  "genres": [
+    "pop",
+    "soul",
+    "rock"
+  ],
+  "relatedGenres": [
+    "pop-60s-70s",
+    "rock",
+    "disco"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 126,
+      "max": 143,
+      "mode": 129
+    }
+  },
+  "drums": {
+    "kick": {
+      "anchors": [
+        "1"
+      ],
+      "secondaryAnchor": "3",
+      "densityPerBar": [
+        2,
+        4
+      ]
+    },
+    "snare": {
+      "stack": [
+        "snare",
+        "clap",
+        "snap"
+      ]
+    },
+    "hihat": {
+      "openHat": {
+        "prob": 0.5,
+        "pos": [
+          "1&",
+          "2&",
+          "3&",
+          "4&"
+        ],
+        "perBar": [
+          2,
+          4
+        ]
+      }
+    },
+    "fills": {
+      "lane": "tom"
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.2
+  },
+  "arrangement": {
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "verse",
+          "bridge",
+          "chorus",
+          "chorus",
+          "outro"
+        ],
+        "weight": 4
+      }
+    ],
+    "sectionRules": {
+      "intro": {
+        "parts": [
+          "drums"
+        ],
+        "density": 0.4
+      }
+    },
+    "transitions": {
+      "dropOutBeats": {
+        "prob": 0.02,
+        "beats": 1
+      },
+      "switchUpProb": 0.02
+    }
+  },
+  "modes": [
+    {
+      "name": "la session",
+      "weight": 1,
+      "session": {
+        "bpm": {
+          "min": 126,
+          "max": 143,
+          "mode": 129
+        }
+      }
+    }
+  ]
+}

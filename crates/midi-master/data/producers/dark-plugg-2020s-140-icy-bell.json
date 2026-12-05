@@ -1,0 +1,222 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "dark-plugg-2020s-140-icy-bell",
+  "type": "producer",
+  "name": "Dark Plugg 2020s · 140 BPM · icy bell",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "dark-plugg"
+  ],
+  "era": "2022-present",
+  "genres": [
+    "rap",
+    "plugg",
+    "producer"
+  ],
+  "relatedGenres": [
+    "dark-plugg",
+    "rage",
+    "plugg",
+    "jerk"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 138,
+      "max": 152,
+      "mode": 140
+    },
+    "keys": {
+      "values": [
+        "Bbm",
+        "Bm",
+        "F#m",
+        "Abm"
+      ],
+      "weights": [
+        3,
+        3,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "aeolian",
+        "phrygian"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.94,
+      "velocityVar": 0.06
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.55,
+      "tresilloBias": 0.3,
+      "beatSkipProb": 0.42,
+      "lockTo808": 1
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": false,
+      "fillDensity": 0.24,
+      "velocities": {
+        "main": [
+          0.62,
+          0.78
+        ],
+        "ghost": [
+          0.3,
+          0.44
+        ]
+      },
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16T",
+            "32T"
+          ],
+          "weights": [
+            3,
+            2
+          ]
+        },
+        "positions": [
+          "phrase_end",
+          "bar_4"
+        ],
+        "freqPerBar": 0.2,
+        "velocityRamp": true
+      },
+      "openHat": {
+        "prob": 0.3,
+        "pos": [
+          "3&",
+          "4&"
+        ],
+        "perBar": [
+          1,
+          2
+        ]
+      }
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "monoCutSelf": true,
+      "slideProb": 0.8,
+      "slideIntervals": {
+        "values": [
+          "m3",
+          "P5",
+          "m7",
+          "P8"
+        ],
+        "weights": [
+          4,
+          3,
+          2,
+          2
+        ]
+      },
+      "slidePositions": [
+        "phrase_end",
+        "bar_4"
+      ],
+      "longDownGlideProb": 0.35,
+      "register": [
+        21,
+        38
+      ],
+      "distortion": "medium"
+    }
+  },
+  "melody": {
+    "register": [
+      66,
+      92
+    ],
+    "densityPerBar": [
+      2,
+      7
+    ],
+    "structure": "riff_loop",
+    "motifPitchCount": [
+      2,
+      4
+    ],
+    "chordToneBias": 0.66,
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "timbreHint": "icy_bell"
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "VII"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 3,
+    "extensions": {
+      "triad": 0.68,
+      "seventh": 0.28,
+      "ninth": 0.04
+    },
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord",
+        "1_per_bar",
+        "vamp"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "kit": {
+    "preview": "plugg-default"
+  }
+}

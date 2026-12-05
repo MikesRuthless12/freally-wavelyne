@@ -1,0 +1,140 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "r-and-b-1990s-100-exotic-lead",
+  "type": "producer",
+  "name": "R&B 1990s · 100 BPM · exotic lead",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "rnb-2000s"
+  ],
+  "era": "1996-2008",
+  "genres": [
+    "rnb",
+    "rap",
+    "pop"
+  ],
+  "relatedGenres": [
+    "rnb-2000s",
+    "pop-2000s",
+    "uk-garage"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 90,
+      "max": 130,
+      "mode": 100
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "harmonic_minor",
+        "phrygian_dominant",
+        "natural_minor"
+      ],
+      "weights": [
+        4,
+        4,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        8
+      ],
+      "syncopation": 0.8,
+      "lockTo808": 0.15
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": false,
+      "offGridMs": 8,
+      "ghost": {
+        "prob": 0.4,
+        "pos": [
+          "2e",
+          "4e"
+        ],
+        "vel": [
+          0.3,
+          0.5
+        ]
+      }
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": false,
+      "fillDensity": 0.3
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "slideProb": 0.02,
+      "register": [
+        24,
+        40
+      ],
+      "distortion": "none"
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      3,
+      6
+    ],
+    "register": [
+      72,
+      96
+    ],
+    "chordToneBias": 0.5,
+    "halfStepDissonance": 0.45,
+    "colorTones": [
+      2,
+      6
+    ],
+    "phraseBars": {
+      "values": [
+        4,
+        8
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "timbreHint": "exotic_lead"
+  },
+  "countermelody": {
+    "densityRatio": 0.4,
+    "styles": {
+      "values": [
+        "answer_lick"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "i",
+          "bII"
+        ],
+        "weight": 3
+      }
+    ],
+    "impliedByRiff": true
+  }
+}

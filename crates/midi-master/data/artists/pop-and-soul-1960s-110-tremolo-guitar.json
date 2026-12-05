@@ -1,0 +1,96 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "pop-and-soul-1960s-110-tremolo-guitar",
+  "type": "artist",
+  "name": "Pop and Soul 1960s · 110 BPM · tremolo guitar",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "pop-60s-70s"
+  ],
+  "era": "1960s–1979",
+  "genres": [
+    "soul",
+    "r&b",
+    "pop"
+  ],
+  "relatedGenres": [
+    "pop-60s-70s",
+    "funk",
+    "rock"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 85,
+      "max": 140,
+      "mode": 110
+    },
+    "scales": {
+      "values": [
+        "major"
+      ],
+      "weights": [
+        5
+      ]
+    }
+  },
+  "drums": {
+    "velocityTiers": {
+      "accent": [
+        112,
+        127
+      ]
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "transient": "hard",
+      "ghost": {
+        "prob": 0.03
+      }
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "IV"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "I"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 2
+  },
+  "melody": {
+    "densityPerBar": [
+      2,
+      6
+    ],
+    "structure": "call_response",
+    "timbreHint": "tremolo_guitar"
+  },
+  "arrangement": {
+    "sectionBars": {
+      "intro": 4,
+      "verse": 8,
+      "chorus": 16,
+      "outro": 16
+    },
+    "sectionRules": {
+      "intro": {
+        "parts": [
+          "drums",
+          "melody"
+        ],
+        "density": 0.5
+      }
+    }
+  }
+}

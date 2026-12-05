@@ -1,0 +1,193 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "hyphy-2000s-103-toy-keyboard",
+  "type": "producer",
+  "name": "Hyphy 2000s · 103 BPM · toy keyboard",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "hyphy"
+  ],
+  "era": "2002-2021",
+  "genres": [
+    "rap",
+    "bay area",
+    "club"
+  ],
+  "relatedGenres": [
+    "hyphy",
+    "west-coast-club",
+    "g-funk"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 100,
+      "max": 108,
+      "mode": 103
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.52
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        3
+      ],
+      "anchors": [
+        "1"
+      ],
+      "offbeat8thShare": 0.5,
+      "grammarVariants": [
+        [
+          [
+            "1",
+            "3&"
+          ],
+          [
+            "1",
+            "3&",
+            "3a"
+          ]
+        ],
+        [
+          [
+            "1",
+            "2&",
+            "3&"
+          ],
+          [
+            "1",
+            "3&"
+          ]
+        ],
+        [
+          [
+            "1",
+            "3&"
+          ],
+          [
+            "1",
+            "2&",
+            "3&",
+            "3a"
+          ]
+        ],
+        [
+          [
+            "1",
+            "3&",
+            "3a"
+          ],
+          [
+            "1",
+            "3&"
+          ]
+        ]
+      ]
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": true,
+      "layerClapOffsetMs": [
+        3,
+        8
+      ],
+      "ghost": {
+        "prob": 0.3,
+        "pos": [
+          "3a",
+          "4a"
+        ],
+        "vel": [
+          0.3,
+          0.5
+        ]
+      },
+      "offSnare": {
+        "prob": 0.06,
+        "pos": [
+          "4&"
+        ]
+      }
+    },
+    "hihat": {
+      "base": {
+        "values": [
+          "8th",
+          "16th"
+        ],
+        "weights": [
+          4,
+          2
+        ]
+      },
+      "continuous": false,
+      "fillDensity": 0.4,
+      "rolls": {
+        "freqPerBar": 0.05
+      }
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "slideProb": 0,
+      "distortion": "none"
+    }
+  },
+  "melody": {
+    "articulation": "staccato",
+    "contour": {
+      "riff": 0.8,
+      "descend": 0.12,
+      "arch": 0.08
+    },
+    "phraseBars": {
+      "values": [
+        2,
+        1
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "timbreHint": "toy_keyboard"
+  },
+  "countermelody": {
+    "registerOffset": -12,
+    "fillGapsOnly": false
+  },
+  "chords": {
+    "impliedByRiff": true
+  },
+  "bassline": {
+    "followRootsProb": 0.55,
+    "rhythm": "independent_riff",
+    "register": [
+      28,
+      40
+    ],
+    "glideProb": 0,
+    "anticipationProb": 0.35,
+    "passingTones": [
+      "m3",
+      "P4",
+      "P5",
+      "m7"
+    ]
+  }
+}

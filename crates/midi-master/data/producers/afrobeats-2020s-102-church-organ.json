@@ -1,0 +1,102 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "afrobeats-2020s-102-church-organ",
+  "type": "producer",
+  "name": "Afrobeats 2020s · 102 BPM · church organ",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "afrobeats"
+  ],
+  "era": "2020-present",
+  "genres": [
+    "producer",
+    "afrobeats",
+    "afro-dancehall"
+  ],
+  "relatedGenres": [
+    "afrobeats",
+    "dancehall",
+    "afroswing"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 95,
+      "max": 110,
+      "mode": 102
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "anchors": [
+        "1",
+        "2&"
+      ],
+      "syncopation": 0.48,
+      "tresilloBias": 0.15
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "transient": "medium",
+      "ghost": {
+        "prob": 0.42,
+        "pos": [
+          "3&",
+          "4a"
+        ],
+        "vel": [
+          0.28,
+          0.48
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "rim",
+        "shaker",
+        "conga"
+      ],
+      "densityPerBar": [
+        5,
+        9
+      ],
+      "tambourine": true,
+      "gainOffsetDb": -4
+    }
+  },
+  "melody": {
+    "register": [
+      60,
+      80
+    ],
+    "densityPerBar": [
+      2,
+      5
+    ],
+    "timbreHint": "church_organ"
+  },
+  "chords": {
+    "extensions": {
+      "triad": 0.36,
+      "seventh": 0.5,
+      "ninth": 0.14
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.4,
+    "rhythm": "independent_riff",
+    "passingTones": [
+      "P8",
+      "P5",
+      "m7",
+      "m3"
+    ],
+    "glideProb": 0.15,
+    "anticipationProb": 0.5
+  }
+}

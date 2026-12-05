@@ -1,0 +1,165 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "house-1990s-123-wah-guitar",
+  "type": "artist",
+  "name": "House 1990s · 123 BPM · wah guitar",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "house"
+  ],
+  "era": "1997-2007",
+  "genres": [
+    "house",
+    "dance",
+    "funky house"
+  ],
+  "relatedGenres": [
+    "house",
+    "funk",
+    "dance-pop"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 118,
+      "max": 132,
+      "mode": 123
+    },
+    "scales": {
+      "values": [
+        "dorian",
+        "mixolydian",
+        "minor_pentatonic",
+        "blues"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        2
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.58
+    },
+    "humanize": {
+      "quantizeStrength": 0.82,
+      "velocityVar": 0.22,
+      "timingJitterMs": {
+        "kick": 3,
+        "snare": 4,
+        "clap": 5,
+        "closedHat": 6,
+        "openHat": 6,
+        "perc": 8
+      }
+    }
+  },
+  "drums": {
+    "hihat": {
+      "fillDensity": 0.4,
+      "openHat": {
+        "prob": 0.9,
+        "perBar": [
+          2,
+          4
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "tambourine",
+        "shaker",
+        "conga",
+        "perc"
+      ],
+      "densityPerBar": [
+        4,
+        8
+      ],
+      "gainOffsetDb": -3
+    },
+    "fills": {
+      "smallEveryBars": 8,
+      "bigEveryBars": 16,
+      "snareRollLadder": false
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.45,
+    "rhythm": "independent_riff",
+    "register": [
+      31,
+      52
+    ],
+    "glideProb": 0.14,
+    "passingTones": [
+      "m3",
+      "M2",
+      "P4",
+      "P5",
+      "m7"
+    ],
+    "anticipationProb": 0.3
+  },
+  "melody": {
+    "densityPerBar": [
+      3,
+      7
+    ],
+    "structure": "riff_loop",
+    "contour": {
+      "riff": 0.72,
+      "descend": 0.16,
+      "arch": 0.12
+    },
+    "chordToneBias": 0.7,
+    "phraseBars": {
+      "values": [
+        1,
+        2
+      ],
+      "weights": [
+        2,
+        4
+      ]
+    },
+    "timbreHint": "wah_guitar"
+  },
+  "countermelody": {
+    "densityRatio": [
+      0.25,
+      0.5
+    ],
+    "styles": {
+      "values": [
+        "answer_lick",
+        "octave_echo"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "maxChords": 2,
+    "extensions": {
+      "triad": 0.16,
+      "seventh": 0.58,
+      "ninth": 0.26
+    },
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    }
+  }
+}

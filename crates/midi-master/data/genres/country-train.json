@@ -1,0 +1,617 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "country-train",
+  "type": "genre",
+  "name": "Country (Train Beat)",
+  "aliases": [
+    "train beat",
+    "country",
+    "nashville"
+  ],
+  "tier": "standard",
+  "extends": [
+    "_defaults"
+  ],
+  "era": "1950s–present",
+  "genres": [
+    "country"
+  ],
+  "confidence": "high",
+  "arrangement": {
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "chorus",
+          "verse",
+          "chorus",
+          "bridge",
+          "chorus",
+          "chorus"
+        ],
+        "weight": 3
+      },
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "prechorus",
+          "chorus",
+          "verse",
+          "prechorus",
+          "chorus",
+          "outro"
+        ],
+        "weight": 2
+      }
+    ],
+    "sectionBars": {
+      "intro": 4,
+      "verse": 16,
+      "prechorus": 8,
+      "chorus": 8,
+      "bridge": 8,
+      "outro": 8
+    },
+    "sectionRules": {
+      "intro": {
+        "parts": [
+          "chords",
+          "melody"
+        ],
+        "density": 0.6
+      },
+      "verse": {
+        "parts": "all",
+        "density": 0.7
+      },
+      "prechorus": {
+        "parts": "all",
+        "density": 0.9
+      },
+      "chorus": {
+        "parts": "all",
+        "density": 1,
+        "addLayers": [
+          "countermelody"
+        ]
+      },
+      "bridge": {
+        "parts": [
+          "chords",
+          "melody"
+        ],
+        "density": 0.5
+      },
+      "outro": {
+        "parts": "all",
+        "density": 0.8
+      }
+    },
+    "transitions": {
+      "fillBeforeSection": true,
+      "dropOutBeats": {
+        "prob": 0.2,
+        "beats": 1
+      },
+      "switchUpProb": 0.1
+    }
+  },
+  "session": {
+    "bpm": {
+      "min": 90,
+      "max": 125,
+      "mode": 105
+    },
+    "halfTime": false,
+    "keys": {
+      "values": [
+        "G",
+        "D",
+        "A",
+        "E",
+        "C"
+      ],
+      "weights": [
+        3,
+        3,
+        2,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "major",
+        "mixolydian",
+        "major_pentatonic"
+      ],
+      "weights": [
+        5,
+        2,
+        2
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.52
+    },
+    "humanize": {
+      "quantizeStrength": 0.82,
+      "velocityVar": 0.16,
+      "timingJitterMs": {
+        "kick": 4,
+        "snare": 4,
+        "closedHat": 4,
+        "openHat": 4,
+        "perc": 5
+      }
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": 4,
+      "anchors": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "syncopation": 0,
+      "tresilloBias": 0,
+      "offbeat8thShare": 0
+    },
+    "snare": {
+      "placement": "train_16ths",
+      "crossStickVerses": true,
+      "ghost": {
+        "prob": 0,
+        "pos": [],
+        "vel": [
+          0.2,
+          0.35
+        ]
+      },
+      "offGridMs": 0
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": true,
+      "fillDensity": 0.2,
+      "velocities": {
+        "main": [
+          0.6,
+          0.8
+        ],
+        "ghost": [
+          0.3,
+          0.5
+        ]
+      },
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16",
+            "32"
+          ],
+          "weights": [
+            4,
+            1
+          ]
+        },
+        "positions": [
+          "phrase_end",
+          "bar_4"
+        ],
+        "freqPerBar": 0.3,
+        "velocityRamp": true
+      },
+      "openHat": {
+        "prob": 0.35,
+        "pos": [
+          "2&",
+          "4&"
+        ],
+        "perBar": [
+          0,
+          1
+        ]
+      },
+      "pitchBendProb": 0
+    },
+    "percs": {
+      "lanes": [
+        "perc",
+        "ride",
+        "shaker",
+        "tomHigh",
+        "tomLow"
+      ],
+      "densityPerBar": [
+        1,
+        2
+      ],
+      "gainOffsetDb": -6,
+      "tambourine": true
+    },
+    "fills": {
+      "smallEveryBars": 8,
+      "bigEveryBars": 8,
+      "snareRollLadder": false
+    },
+    "bass808": null,
+    "snareRoll": {
+      "subdivisions": [
+        "16th",
+        "8th"
+      ],
+      "velocityRampRange": [
+        64,
+        110
+      ],
+      "rampJitter": 10,
+      "descendProb": 0.2,
+      "gapProb": 0.26,
+      "grouping": [
+        "even"
+      ],
+      "pitchWalk": 0
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "IV",
+          "V",
+          "IV"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "IV",
+          "I",
+          "V"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "I",
+          "vi",
+          "IV",
+          "V"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "I",
+          "V",
+          "IV"
+        ],
+        "weight": 2
+      },
+      {
+        "roman": [
+          "vi",
+          "IV",
+          "I",
+          "V"
+        ],
+        "weight": 2
+      },
+      {
+        "roman": [
+          "I",
+          "bVII",
+          "IV"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.88,
+      "seventh": 0.11,
+      "ninth": 0.01
+    },
+    "voicing": {
+      "style": "open",
+      "register": [
+        45,
+        74
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    },
+    "susSubstitutionProb": 0.22
+  },
+  "melody": {
+    "register": [
+      60,
+      84
+    ],
+    "densityPerBar": [
+      3,
+      7
+    ],
+    "intervals": {
+      "step": 0.78,
+      "third": 0.18,
+      "leap": 0.04
+    },
+    "contour": {
+      "riff": 0.2,
+      "descend": 0.4,
+      "arch": 0.4
+    },
+    "chordToneBias": 0.84,
+    "octaveJumpProb": 0.04,
+    "phraseBars": {
+      "values": [
+        4
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "timbreHint": "guitar"
+  },
+  "countermelody": {
+    "registerOffset": -12,
+    "densityRatio": 0.4,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "arp"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.95,
+    "rhythm": "boom_chick",
+    "register": [
+      28,
+      45
+    ],
+    "glideProb": 0,
+    "passingTones": [
+      "P5",
+      "m7",
+      "M2"
+    ],
+    "anticipationProb": 0.05
+  },
+  "kit": {
+    "preview": "country-default"
+  },
+  "modes": [
+    {
+      "name": "shuffle",
+      "weight": 4,
+      "session": {
+        "swing": {
+          "amount": 0.62
+        }
+      },
+      "melody": {
+        "densityPerBar": [
+          3,
+          8
+        ],
+        "intervals": {
+          "step": 0.72,
+          "third": 0.22,
+          "leap": 0.06
+        },
+        "contour": {
+          "riff": 0.3,
+          "descend": 0.35,
+          "arch": 0.35
+        }
+      },
+      "chords": {
+        "progressionFamilies": [
+          {
+            "roman": [
+              "I",
+              "IV",
+              "V",
+              "IV"
+            ],
+            "weight": 4
+          },
+          {
+            "roman": [
+              "I",
+              "IV",
+              "I",
+              "V"
+            ],
+            "weight": 4
+          },
+          {
+            "roman": [
+              "I",
+              "V",
+              "IV"
+            ],
+            "weight": 3
+          },
+          {
+            "roman": [
+              "I",
+              "bVII",
+              "IV"
+            ],
+            "weight": 2
+          }
+        ]
+      },
+      "countermelody": {
+        "densityRatio": 0.5,
+        "styles": {
+          "values": [
+            "answer_lick"
+          ],
+          "weights": [
+            1
+          ]
+        }
+      }
+    },
+    {
+      "name": "ballad",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 68,
+          "max": 88,
+          "mode": 78
+        },
+        "scales": {
+          "values": [
+            "major",
+            "major_pentatonic"
+          ],
+          "weights": [
+            4,
+            2
+          ]
+        }
+      },
+      "melody": {
+        "register": [
+          62,
+          86
+        ],
+        "densityPerBar": [
+          3,
+          6
+        ],
+        "contour": {
+          "riff": 0.15,
+          "descend": 0.4,
+          "arch": 0.45
+        },
+        "chordToneBias": 0.88
+      },
+      "chords": {
+        "extensions": {
+          "triad": 0.62,
+          "seventh": 0.33,
+          "ninth": 0.05
+        },
+        "harmonicRhythm": {
+          "values": [
+            "2_bars_per_chord",
+            "1_per_bar"
+          ],
+          "weights": [
+            4,
+            3
+          ]
+        },
+        "susSubstitutionProb": 0.3
+      },
+      "drums": {
+        "kick": {
+          "densityPerBar": [
+            2,
+            3
+          ],
+          "anchors": [
+            "1",
+            "3"
+          ]
+        },
+        "snare": {
+          "placement": "backbeat_24"
+        },
+        "hihat": {
+          "fillDensity": 0.12
+        }
+      }
+    },
+    {
+      "name": "barnburner",
+      "weight": 2,
+      "session": {
+        "bpm": {
+          "min": 125,
+          "max": 150,
+          "mode": 138
+        },
+        "scales": {
+          "values": [
+            "major",
+            "mixolydian"
+          ],
+          "weights": [
+            4,
+            3
+          ]
+        }
+      },
+      "melody": {
+        "densityPerBar": [
+          5,
+          10
+        ],
+        "intervals": {
+          "step": 0.7,
+          "third": 0.24,
+          "leap": 0.06
+        },
+        "contour": {
+          "riff": 0.4,
+          "descend": 0.3,
+          "arch": 0.3
+        },
+        "octaveJumpProb": 0.08
+      },
+      "chords": {
+        "harmonicRhythm": {
+          "values": [
+            "1_per_bar"
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "drums": {
+        "hihat": {
+          "fillDensity": 0.35
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "memphis-rap-1990s-84-memphis-bell",
+  "type": "artist",
+  "name": "Memphis Rap 1990s · 84 BPM · memphis bell",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "memphis-rap"
+  ],
+  "era": "1995-present",
+  "genres": [
+    "rap"
+  ],
+  "relatedGenres": [
+    "memphis-rap",
+    "phonk",
+    "crunk"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 74,
+      "max": 96,
+      "mode": 84
+    },
+    "halfTime": true,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "phrygian"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      2,
+      5
+    ],
+    "register": [
+      55,
+      80
+    ],
+    "chordToneBias": 0.85,
+    "timbreHint": "memphis_bell"
+  }
+}

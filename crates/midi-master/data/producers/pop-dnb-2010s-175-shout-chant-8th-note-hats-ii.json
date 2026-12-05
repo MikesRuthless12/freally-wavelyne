@@ -1,0 +1,198 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "pop-dnb-2010s-175-shout-chant-8th-note-hats-ii",
+  "type": "producer",
+  "name": "Pop DnB 2010s · 175 BPM · shout chant, 8th-note hats II",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "pop-dnb"
+  ],
+  "era": "2019-present",
+  "genres": [
+    "dnb",
+    "pop",
+    "electronic",
+    "producer"
+  ],
+  "relatedGenres": [
+    "pop-dnb",
+    "jump-up-dnb",
+    "uk-underground",
+    "bassline"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 160,
+      "max": 178,
+      "mode": 175
+    },
+    "humanize": {
+      "quantizeStrength": 0.92,
+      "velocityVar": 0.22,
+      "timingJitterMs": {
+        "kick": 2,
+        "snare": 2,
+        "closedHat": 4,
+        "openHat": 4,
+        "perc": 5
+      }
+    }
+  },
+  "drums": {
+    "velocityTiers": {
+      "accent": [
+        112,
+        127
+      ],
+      "main": [
+        86,
+        106
+      ],
+      "ghost": [
+        30,
+        50
+      ]
+    },
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "secondaryAnchor": "2&",
+      "syncopation": 0.45
+    },
+    "snare": {
+      "ghost": {
+        "prob": 0.4,
+        "pos": [
+          "2a",
+          "3e",
+          "4e"
+        ],
+        "vel": [
+          0.3,
+          0.4
+        ]
+      },
+      "offGridMs": 0
+    },
+    "hihat": {
+      "base": {
+        "values": [
+          "8th",
+          "16th"
+        ],
+        "weights": [
+          4,
+          2
+        ]
+      },
+      "fillDensity": 0.45,
+      "velocities": {
+        "main": [
+          0.6,
+          0.85
+        ],
+        "ghost": [
+          0.24,
+          0.46
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "perc",
+        "snap",
+        "impact"
+      ],
+      "densityPerBar": [
+        2,
+        6
+      ],
+      "placement": "any",
+      "gainOffsetDb": -8
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.45,
+    "rhythm": "independent_riff",
+    "register": [
+      26,
+      44
+    ],
+    "glideProb": 0.4,
+    "anticipationProb": 0.3,
+    "passingTones": [
+      "P5",
+      "m7",
+      "m3",
+      "P4"
+    ]
+  },
+  "melody": {
+    "register": [
+      62,
+      84
+    ],
+    "densityPerBar": [
+      2,
+      10
+    ],
+    "structure": "riff_loop",
+    "intervals": {
+      "step": 0.76,
+      "third": 0.19,
+      "leap": 0.05
+    },
+    "contour": {
+      "riff": 0.52,
+      "descend": 0.3,
+      "arch": 0.18
+    },
+    "octaveJumpProb": 0.03,
+    "phraseBars": {
+      "values": [
+        4,
+        8,
+        2
+      ],
+      "weights": [
+        4,
+        2,
+        2
+      ]
+    },
+    "timbreHint": "shout_chant"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.3,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "octave_echo"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "extensions": {
+      "triad": 0.62,
+      "seventh": 0.3,
+      "ninth": 0.08
+    },
+    "voicing": {
+      "style": "close",
+      "register": [
+        46,
+        76
+      ],
+      "topVoiceStepwise": false
+    }
+  }
+}

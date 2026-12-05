@@ -1,0 +1,148 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jersey-club-2000s-140-chopped-vocal",
+  "type": "producer",
+  "name": "Jersey Club 2000s · 140 BPM · chopped vocal",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "jersey-club"
+  ],
+  "era": "2008-present",
+  "genres": [
+    "club",
+    "dance",
+    "jersey club"
+  ],
+  "relatedGenres": [
+    "jersey-club",
+    "pop-2020s",
+    "baltimore-club",
+    "philly-club"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 138,
+      "max": 142,
+      "mode": 140
+    },
+    "keys": {
+      "values": [
+        "Db",
+        "Dbm",
+        "Ab",
+        "Abm",
+        "Bb",
+        "Bbm",
+        "D",
+        "G",
+        "F"
+      ],
+      "weights": [
+        3,
+        3,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "scales": {
+      "values": [
+        "major",
+        "natural_minor"
+      ],
+      "weights": [
+        1,
+        1
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "lockTo808": 1
+    },
+    "fills": {
+      "smallEveryBars": 32,
+      "bigEveryBars": 32
+    },
+    "bass808": {
+      "sustain": "staccato",
+      "slideProb": 0,
+      "distortion": "saturated"
+    }
+  },
+  "melody": {
+    "structure": "riff_loop",
+    "articulation": "staccato",
+    "timbreHint": "chopped_vocal"
+  },
+  "chords": {
+    "maxChords": 1,
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        4,
+        1
+      ]
+    },
+    "impliedByRiff": true
+  },
+  "arrangement": {
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "hook",
+          "verse",
+          "hook",
+          "bridge",
+          "hook",
+          "outro"
+        ],
+        "weight": 4
+      },
+      {
+        "sections": [
+          "intro",
+          "hook",
+          "verse",
+          "hook",
+          "hook",
+          "outro"
+        ],
+        "weight": 3
+      }
+    ],
+    "sectionBars": {
+      "intro": 8,
+      "verse": 8,
+      "hook": 8,
+      "bridge": 8,
+      "outro": 8
+    },
+    "sectionRules": {
+      "bridge": {
+        "parts": [
+          "melody"
+        ],
+        "density": 0.3
+      }
+    },
+    "transitions": {
+      "fillBeforeSection": false,
+      "dropOutBeats": {
+        "prob": 0.9,
+        "beats": 2
+      },
+      "switchUpProb": 0.1
+    }
+  }
+}

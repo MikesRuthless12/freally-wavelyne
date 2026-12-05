@@ -1,0 +1,102 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "dominican-dembow-2010s-115-horn-stab",
+  "type": "producer",
+  "name": "Dominican Dembow 2010s · 115 BPM · horn stab",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "dominican-dembow"
+  ],
+  "era": "2018–present",
+  "genres": [
+    "dembow",
+    "underground dembow",
+    "latin",
+    "urbano"
+  ],
+  "relatedGenres": [
+    "dominican-dembow",
+    "baile-funk",
+    "boom-bap",
+    "reggaeton"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 96,
+      "max": 126,
+      "mode": 115
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "phrygian"
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "hihat": {
+      "base": "8th",
+      "fillDensity": 0.25,
+      "rolls": {
+        "freqPerBar": 0.1
+      },
+      "openHat": {
+        "prob": 0.12
+      }
+    },
+    "snare": {
+      "reverb": "short"
+    },
+    "percs": {
+      "densityPerBar": [
+        1,
+        3
+      ],
+      "gainOffsetDb": -6
+    },
+    "fills": {
+      "smallEveryBars": 4,
+      "bigEveryBars": 16
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      2,
+      4
+    ],
+    "emptyBarBias": 0.35
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 8
+      }
+    ],
+    "maxChords": 1
+  },
+  "arrangement": {
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "hook",
+          "verse",
+          "hook",
+          "verse",
+          "outro"
+        ],
+        "weight": 5
+      }
+    ]
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "baile-funk-2010s-131-chant-stab-8th-note-hats-ii",
+  "type": "artist",
+  "name": "Baile Funk 2010s · 131 BPM · chant stab, 8th-note hats II",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "baile-funk"
+  ],
+  "era": "2014-present",
+  "genres": [
+    "funk carioca",
+    "funk ostentacao",
+    "baile funk"
+  ],
+  "relatedGenres": [
+    "baile-funk",
+    "reggaeton",
+    "dance-pop",
+    "dominican-dembow"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 128,
+      "max": 134,
+      "mode": 131
+    },
+    "halfTime": false
+  },
+  "drums": {
+    "percs": {
+      "lanes": [
+        "conga",
+        "timbale",
+        "woodblock",
+        "shaker",
+        "perc",
+        "rim"
+      ],
+      "densityPerBar": [
+        8,
+        10
+      ],
+      "placement": "any",
+      "gainOffsetDb": 0
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      3,
+      5
+    ],
+    "phraseBars": {
+      "values": [
+        1,
+        2
+      ],
+      "weights": [
+        5,
+        1
+      ]
+    },
+    "motifPitchCount": [
+      2,
+      4
+    ],
+    "endVariation": false,
+    "loopVerbatim": true,
+    "emptyBarBias": 0.02,
+    "timbreHint": "chant_stab"
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 7
+      }
+    ],
+    "maxChords": 1,
+    "harmonicRhythm": {
+      "values": [
+        "vamp"
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "impliedByRiff": true
+  }
+}

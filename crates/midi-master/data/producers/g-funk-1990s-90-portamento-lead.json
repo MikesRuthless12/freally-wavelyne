@@ -1,0 +1,187 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "g-funk-1990s-90-portamento-lead",
+  "type": "producer",
+  "name": "G-Funk 1990s · 90 BPM · portamento lead",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "g-funk"
+  ],
+  "era": "1992-2006",
+  "genres": [
+    "rap"
+  ],
+  "relatedGenres": [
+    "g-funk",
+    "west-coast-club",
+    "boom-bap"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 82,
+      "max": 96,
+      "mode": 90
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "phrygian",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        4,
+        4,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.3,
+      "lockTo808": 0.1
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": true,
+      "layerClapOffsetMs": [
+        1,
+        4
+      ],
+      "offGridMs": 0
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": false,
+      "fillDensity": 0.1
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "slideProb": 0,
+      "register": [
+        28,
+        48
+      ],
+      "distortion": "none"
+    }
+  },
+  "modes": [
+    {
+      "name": "g-funk",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 88,
+          "max": 96,
+          "mode": 92
+        }
+      },
+      "melody": {
+        "timbreHint": "portamento_lead",
+        "densityPerBar": [
+          4,
+          7
+        ]
+      }
+    },
+    {
+      "name": "late-90s west coast piano",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 82,
+          "max": 92,
+          "mode": 86
+        }
+      },
+      "melody": {
+        "timbreHint": "dark_piano",
+        "densityPerBar": [
+          2,
+          4
+        ]
+      },
+      "chords": {
+        "harmonicRhythm": "2_bars_per_chord"
+      }
+    }
+  ],
+  "melody": {
+    "densityPerBar": [
+      3,
+      6
+    ],
+    "register": [
+      60,
+      92
+    ],
+    "chordToneBias": 0.7,
+    "halfStepDissonance": 0.4,
+    "timbreHint": "portamento_lead"
+  },
+  "countermelody": {
+    "registerOffset": -12,
+    "densityRatio": 0.6,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "arp"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "bII"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "VII"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "iv"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.35,
+    "passingTones": 0.55
+  }
+}

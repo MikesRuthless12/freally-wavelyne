@@ -1,0 +1,90 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "bassline-2010s-130-treated-sample",
+  "type": "producer",
+  "name": "Bassline 2010s · 130 BPM · treated sample",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "bassline"
+  ],
+  "era": "2014–present",
+  "genres": [
+    "bassline",
+    "garage",
+    "house"
+  ],
+  "relatedGenres": [
+    "bassline",
+    "uk-garage",
+    "house",
+    "uk-underground"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 130,
+      "max": 135,
+      "mode": 130
+    },
+    "scales": {
+      "values": [
+        "major",
+        "natural_minor",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        3,
+        3,
+        2
+      ]
+    },
+    "humanize": {
+      "velocityVar": 0.2
+    }
+  },
+  "drums": {
+    "velocityTiers": {
+      "accent": [
+        100,
+        116
+      ],
+      "main": [
+        80,
+        96
+      ],
+      "ghost": [
+        36,
+        52
+      ]
+    }
+  },
+  "melody": {
+    "timbreHint": "treated_sample"
+  },
+  "chords": {
+    "maxChords": 2
+  },
+  "arrangement": {
+    "sectionBars": {
+      "intro": 8,
+      "verse": 16,
+      "hook": 16,
+      "outro": 8
+    },
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "hook",
+          "verse",
+          "hook",
+          "bridge",
+          "hook",
+          "outro"
+        ],
+        "weight": 4
+      }
+    ]
+  }
+}

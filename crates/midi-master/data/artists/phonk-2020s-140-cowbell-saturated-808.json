@@ -1,0 +1,130 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "phonk-2020s-140-cowbell-saturated-808",
+  "type": "artist",
+  "name": "Phonk 2020s · 140 BPM · cowbell, saturated 808",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "phonk"
+  ],
+  "era": "2020-present",
+  "genres": [
+    "phonk",
+    "drift phonk",
+    "electronic"
+  ],
+  "relatedGenres": [
+    "phonk",
+    "memphis-rap",
+    "dark-trap",
+    "edm-rage"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 130,
+      "max": 145,
+      "mode": 140
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "phrygian",
+        "natural_minor",
+        "phrygian_dominant"
+      ],
+      "weights": [
+        4,
+        3,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "monoCutSelf": true,
+      "portamentoMs": [
+        90,
+        110
+      ],
+      "slideProb": 0.55,
+      "slideIntervals": {
+        "values": [
+          "P8",
+          "P5",
+          "m2"
+        ],
+        "weights": [
+          6,
+          2,
+          1
+        ]
+      },
+      "register": [
+        17,
+        29
+      ],
+      "distortion": "saturated",
+      "distortionWet": [
+        0.65,
+        0.9
+      ],
+      "sidechainToKick": true
+    },
+    "fills": {
+      "smallEveryBars": 2,
+      "fillBeforeSection": true
+    },
+    "kick": {
+      "densityPerBar": [
+        5,
+        8
+      ]
+    }
+  },
+  "countermelody": {
+    "registerOffset": -12,
+    "densityRatio": 0.4,
+    "fillGapsOnly": false,
+    "styles": {
+      "values": [
+        "octave_echo",
+        "answer_lick"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 6
+      },
+      {
+        "roman": [
+          "i",
+          "bII"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 2,
+    "harmonicRhythm": {
+      "values": [
+        "vamp"
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "impliedByRiff": true
+  }
+}

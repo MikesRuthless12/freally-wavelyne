@@ -1,0 +1,93 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "rage-2010s-155-supersaw-stab",
+  "type": "producer",
+  "name": "Rage 2010s · 155 BPM · supersaw stab",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "rage"
+  ],
+  "era": "2018-2022",
+  "genres": [
+    "rap",
+    "trap",
+    "producer"
+  ],
+  "relatedGenres": [
+    "rage",
+    "trap",
+    "dark-trap"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 150,
+      "max": 160,
+      "mode": 155
+    },
+    "halfTime": true,
+    "scales": {
+      "values": [
+        "major"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "drums": {
+    "hihat": {
+      "base": {
+        "values": [
+          "8th",
+          "16th"
+        ],
+        "weights": [
+          3,
+          2
+        ]
+      },
+      "continuous": true,
+      "fillDensity": 0.4
+    },
+    "percs": {
+      "densityPerBar": [
+        2,
+        4
+      ]
+    }
+  },
+  "melody": {
+    "phraseBars": {
+      "values": [
+        2
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "countermelody": {
+    "densityRatio": 0.12
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I"
+        ],
+        "weight": 5
+      }
+    ],
+    "maxChords": 1,
+    "harmonicRhythm": {
+      "values": [
+        "vamp"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "disco-1970s-125-horn-section",
+  "type": "artist",
+  "name": "Disco 1970s · 125 BPM · horn section",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "disco"
+  ],
+  "era": "1971-present",
+  "genres": [
+    "disco",
+    "funk",
+    "soul"
+  ],
+  "relatedGenres": [
+    "disco",
+    "funk",
+    "neo-soul"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 92,
+      "max": 132,
+      "mode": 125
+    },
+    "keys": {
+      "values": [
+        "A",
+        "Dm",
+        "C",
+        "Bm",
+        "Em"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "major",
+        "natural_minor"
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "kick": {},
+    "snare": {
+      "placement": "backbeat_24",
+      "offGridMs": 0
+    },
+    "percs": {
+      "densityPerBar": [
+        5,
+        9
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.55,
+    "rhythm": "independent_riff",
+    "register": [
+      28,
+      55
+    ],
+    "passingTones": [
+      "P5",
+      "P8",
+      "M2",
+      "M3",
+      "m3",
+      "M6",
+      "m7",
+      "m2"
+    ]
+  },
+  "melody": {
+    "timbreHint": "horn_section"
+  },
+  "countermelody": {
+    "densityRatio": 0.12
+  },
+  "modes": [
+    {
+      "name": "dance-floor",
+      "weight": 4,
+      "session": {
+        "bpm": {
+          "min": 122,
+          "max": 132,
+          "mode": 125
+        }
+      }
+    },
+    {
+      "name": "funk-side",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 92,
+          "max": 112,
+          "mode": 103
+        }
+      },
+      "melody": {
+        "densityPerBar": [
+          1,
+          3
+        ]
+      }
+    }
+  ],
+  "chords": {
+    "voicing": {
+      "register": [
+        56,
+        80
+      ]
+    }
+  }
+}

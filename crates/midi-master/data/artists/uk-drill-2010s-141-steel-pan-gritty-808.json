@@ -1,0 +1,138 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "uk-drill-2010s-141-steel-pan-gritty-808",
+  "type": "artist",
+  "name": "UK Drill 2010s · 141 BPM · steel pan, gritty 808",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "uk-drill"
+  ],
+  "era": "2016-present",
+  "genres": [
+    "rap",
+    "drill"
+  ],
+  "relatedGenres": [
+    "uk-drill",
+    "uk-underground",
+    "uk-garage",
+    "afroswing"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 135,
+      "max": 145,
+      "mode": 141
+    },
+    "keys": {
+      "values": [
+        "Bm",
+        "Bbm"
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "snare": {
+      "placement": "drill_3_4",
+      "layered": true,
+      "layerClapOffsetMs": [
+        2,
+        8
+      ]
+    },
+    "hihat": {
+      "fillDensity": 0.85,
+      "rolls": {
+        "vocab": {
+          "values": [
+            "32",
+            "16T"
+          ],
+          "weights": [
+            4,
+            2
+          ]
+        },
+        "positions": [
+          "phrase_end",
+          "bar_2"
+        ],
+        "freqPerBar": 0.9,
+        "velocityRamp": true
+      }
+    },
+    "bass808": {
+      "sustain": "staccato",
+      "slideProb": 0.7,
+      "portamentoMs": [
+        10,
+        22
+      ],
+      "upwardWhoopProb": 0.7,
+      "longDownGlideProb": 0.12
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      3,
+      4
+    ],
+    "phraseBars": {
+      "values": [
+        2
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "timbreHint": "steel_pan"
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 2,
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    },
+    "impliedByRiff": true
+  },
+  "kit": {
+    "preview": "drill-default"
+  }
+}

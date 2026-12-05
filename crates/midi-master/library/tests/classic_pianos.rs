@@ -107,7 +107,12 @@ fn renders_fingerprint(render: impl Fn(PresetId, &[NoteEvent]) -> Vec<f32>) -> u
 }
 
 /// `shared-v14`'s fingerprints — the classic voice, before the measured one.
-const CLASSIC_PATCHES: u64 = 0x9c56_27ee_ce5d_2ea5;
+///
+/// ⚠ **The patches' moved once, on purpose (2026-12-05):** they cover every preset, and the
+/// marimba's and glockenspiel's mallets were measured again on VCSL (`synth::modal`'s
+/// `for_kind`, the legal register's tuning-constants flag). The renders below are the hammered
+/// pianos' classic voice alone, which nothing that night touched. It was `0x9c56_27ee_ce5d_2ea5`.
+const CLASSIC_PATCHES: u64 = 0xc95f_7666_69b2_a1c0;
 const CLASSIC_RENDERS: u64 = 0xe8cc_7a45_fcb6_ae24;
 
 fn rendered(
