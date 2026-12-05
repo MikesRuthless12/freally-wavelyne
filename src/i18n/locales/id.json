@@ -8667,9 +8667,7 @@
     "guard": "Pelindung",
     "peak": "Puncak",
     "pad": "Peredaman",
-    "onset": "Awal serangan",
     "over": "Melebihi skala penuh sebesar {{amount}}",
-    "detectorBand": "Pita detektor di atas suara",
     "map": "Band dan crossover-nya di atas suara: {{bands}}",
     "detail": "Detail shaper",
     "groups": {
@@ -8677,8 +8675,7 @@
       "detector": "Detektor"
     },
     "tabs": {
-      "envelope": "Selubung",
-      "spectral": "Spektral"
+      "envelope": "Selubung"
     }
   },
   "flagship": {

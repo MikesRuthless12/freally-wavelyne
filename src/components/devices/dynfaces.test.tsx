@@ -186,7 +186,7 @@ describe('⛔ every control drawn, so the panel’s grid stands aside', () => {
       expect(screen.getByTestId(`de-esser-${group}`)).toBeTruthy();
   });
 
-  it('Wavelyne Transient Shaper: all 45, its envelope, bands, spectral mode and stereo behind tabs', () => {
+  it('Wavelyne Transient Shaper: all 35 in use, its envelope, bands and stereo behind tabs', () => {
     render(
       <TransientShaperFace
         device={DEVICE}
@@ -196,9 +196,13 @@ describe('⛔ every control drawn, so the panel’s grid stands aside', () => {
     );
     const found = new Set<string>();
     everyTab('transient-tabs', () => seen('transient-param', found));
-    expect(fixture.transient_shaper.map((spec) => spec.id).filter((id) => !found.has(id))).toEqual(
-      [],
-    );
+    // ⛔ The retired ten (no live patent, 2026-12-05) are drawn nowhere; every other one is.
+    const inUse = fixture.transient_shaper.filter((spec) => !('retired' in spec && spec.retired));
+    expect(inUse).toHaveLength(35);
+    expect(inUse.map((spec) => spec.id).filter((id) => !found.has(id))).toEqual([]);
+    for (const spec of fixture.transient_shaper.filter((each) => !inUse.includes(each))) {
+      expect(found.has(spec.id), spec.id).toBe(false);
+    }
   });
 
   it('a band out of use is not drawn: the crossovers and bands follow the count', () => {

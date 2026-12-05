@@ -8689,9 +8689,7 @@
     "guard": "Schutz",
     "peak": "Spitze",
     "pad": "Absenkung",
-    "onset": "Einsatz",
     "over": "Über Vollaussteuerung um {{amount}}",
-    "detectorBand": "Das Band des Detektors über dem Signal",
     "map": "Die Bänder und ihre Trennfrequenzen über dem Signal: {{bands}}",
     "detail": "Shaper-Details",
     "groups": {
@@ -8699,8 +8697,7 @@
       "detector": "Detektor"
     },
     "tabs": {
-      "envelope": "Hüllkurve",
-      "spectral": "Spektral"
+      "envelope": "Hüllkurve"
     }
   },
   "flagship": {

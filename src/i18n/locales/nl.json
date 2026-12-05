@@ -8689,9 +8689,7 @@
     "guard": "Beveiliging",
     "peak": "Piek",
     "pad": "Verzwakking",
-    "onset": "Inzet",
     "over": "Boven volle schaal met {{amount}}",
-    "detectorBand": "De band van de detector over het geluid",
     "map": "De banden en hun crossovers over het geluid: {{bands}}",
     "detail": "Shaperdetails",
     "groups": {
@@ -8699,8 +8697,7 @@
       "detector": "Detectie"
     },
     "tabs": {
-      "envelope": "Omhullende",
-      "spectral": "Spectraal"
+      "envelope": "Omhullende"
     }
   },
   "flagship": {

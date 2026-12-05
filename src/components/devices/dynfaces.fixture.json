@@ -820,7 +820,8 @@
       "default": 0,
       "taper": "stepped",
       "decimals": 0,
-      "choices": ["Envelope", "Spectral"]
+      "choices": ["Envelope", "Spectral"],
+      "retired": true
     },
     {
       "id": "attack_shape",
@@ -856,7 +857,8 @@
       "default": 0,
       "taper": "stepped",
       "decimals": 0,
-      "choices": ["Follow", "Linear", "Curve", "Soft"]
+      "choices": ["Follow", "Linear", "Curve", "Soft"],
+      "retired": true
     },
     {
       "id": "sustain_time",
@@ -868,7 +870,8 @@
       "default": 200,
       "taper": "logarithmic",
       "decimals": 0,
-      "choices": []
+      "choices": [],
+      "retired": true
     },
     {
       "id": "attack_sensitivity",
@@ -1120,7 +1123,8 @@
       "default": 50,
       "taper": "linear",
       "decimals": 0,
-      "choices": []
+      "choices": [],
+      "retired": true
     },
     {
       "id": "recovery_tilt",
@@ -1132,7 +1136,8 @@
       "default": 0,
       "taper": "linear",
       "decimals": 0,
-      "choices": []
+      "choices": [],
+      "retired": true
     },
     {
       "id": "window_size",
@@ -1144,7 +1149,8 @@
       "default": 1,
       "taper": "stepped",
       "decimals": 0,
-      "choices": ["Short", "Medium", "Long"]
+      "choices": ["Short", "Medium", "Long"],
+      "retired": true
     },
     {
       "id": "update_rate",
@@ -1156,7 +1162,8 @@
       "default": 0,
       "taper": "stepped",
       "decimals": 0,
-      "choices": ["Normal", "Fine", "Finest"]
+      "choices": ["Normal", "Fine", "Finest"],
+      "retired": true
     },
     {
       "id": "detect_low_cut",
@@ -1168,7 +1175,8 @@
       "default": 20,
       "taper": "logarithmic",
       "decimals": 0,
-      "choices": []
+      "choices": [],
+      "retired": true
     },
     {
       "id": "detect_high_cut",
@@ -1180,7 +1188,8 @@
       "default": 20000,
       "taper": "logarithmic",
       "decimals": 0,
-      "choices": []
+      "choices": [],
+      "retired": true
     },
     {
       "id": "detector_tilt",
@@ -1192,7 +1201,8 @@
       "default": 0,
       "taper": "linear",
       "decimals": 1,
-      "choices": []
+      "choices": [],
+      "retired": true
     },
     {
       "id": "channel_mode",

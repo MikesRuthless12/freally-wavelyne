@@ -375,14 +375,11 @@ impl Shaper {
 
     /// ⛔ **The piece's events**: its notes (restarts, the bank), the detector's hits, and the bank
     /// changes whose grid line falls inside it — in frame order.
-    #[allow(clippy::too_many_arguments)]
     fn gather_events(
         &mut self,
         notes: &[crate::device::TimedNote],
         at: usize,
         frames: usize,
-        left: &[f64],
-        right: &[f64],
         key: Option<[&[f64]; CHANNELS]>,
         base: u64,
     ) {
@@ -513,20 +510,20 @@ impl Shaper {
             }
         }
         self.pending_count = kept;
-        // The detector, on the input or the side-chain, whether or not a shaper listens: it keeps
-        // hearing, so a shaper switched to it later is not deaf for its first hit. ⚠ The louder
-        // channel's own sample, its sign kept, from either — so its band filters a waveform and
-        // Listen plays one.
-        let from_key = self.params.index_at(controls::DETECTOR_SOURCE) == 1;
+        // The detector, on the side-chain, whether or not a shaper listens: it keeps hearing, so a
+        // shaper switched to it later is not deaf for its first hit. ⚠ The louder channel's own
+        // sample, its sign kept — so its band filters a waveform and Listen plays one.
+        // ⛔ **The side-chain only, never this track's own input** (2026-12-05, the owner: no live
+        // patent): a hit marked in the input and the curve restarted on it is what Dolby's 2006
+        // family claims (`docs/legal-review.md`). With no side-chain it hears nothing.
         let louder = |l: f64, r: f64| if l.abs() >= r.abs() { l } else { r };
         for i in 0..frames {
-            let sample = match (from_key, key) {
-                (true, Some([kl, kr])) => louder(
+            let sample = match key {
+                Some([kl, kr]) => louder(
                     kl.get(i).copied().unwrap_or(0.0),
                     kr.get(i).copied().unwrap_or(0.0),
                 ),
-                (true, None) => 0.0,
-                (false, _) => louder(left[i], right[i]),
+                None => 0.0,
             };
             let hit = self.detector.tick(sample);
             if let Some(heard) = self.heard.get_mut(i) {
@@ -616,7 +613,7 @@ impl Shaper {
         for (frame, beat) in (base..).zip(self.beats.iter_mut().take(frames)) {
             *beat = clock.beats_at(frame);
         }
-        self.gather_events(notes, at, frames, left, right, key, base);
+        self.gather_events(notes, at, frames, key, base);
         let listen = self.params.index_at(specific::LISTEN);
         if listen != 0 {
             self.play_heard(listen, left, right, key);

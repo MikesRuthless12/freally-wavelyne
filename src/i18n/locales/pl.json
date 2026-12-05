@@ -8733,9 +8733,7 @@
     "guard": "Ochrona",
     "peak": "Szczyt",
     "pad": "Tłumienie",
-    "onset": "Początek",
     "over": "Ponad pełną skalę o {{amount}}",
-    "detectorBand": "Pasmo detektora na tle dźwięku",
     "map": "Pasma i ich zwrotnice na tle dźwięku: {{bands}}",
     "detail": "Szczegóły shapera",
     "groups": {
@@ -8743,8 +8741,7 @@
       "detector": "Detektor"
     },
     "tabs": {
-      "envelope": "Obwiednia",
-      "spectral": "Widmowy"
+      "envelope": "Obwiednia"
     }
   },
   "flagship": {

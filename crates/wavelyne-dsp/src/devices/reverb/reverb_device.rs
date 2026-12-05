@@ -109,11 +109,16 @@ pub(super) const DUCK_RELEASE: usize = 36;
 pub(super) const COMPRESSION: usize = 37;
 /// How hard the input's sibilance is held back from the tank.
 pub(super) const DE_ESS: usize = 38;
-/// Cut the tail after a hit.
+/// ⛔ Retired 2026-12-05 (the owner: no live patent): the Auto Gate marked a hit's end where the
+/// input fell 24 dB from its own recent peak and cut the tail on it — an auditory event and the gain
+/// moved on it, which Dolby's 2006 family claims (`docs/legal-review.md`). Its place is kept.
+#[cfg_attr(not(test), allow(dead_code))]
 pub(super) const AUTO_GATE: usize = 39;
-/// How long the gate holds open.
+/// The retired Auto Gate's hold.
+#[cfg_attr(not(test), allow(dead_code))]
 pub(super) const GATE_HOLD: usize = 40;
-/// The hold, free or synced.
+/// The retired Auto Gate's hold, synced.
+#[cfg_attr(not(test), allow(dead_code))]
 pub(super) const GATE_SYNC: usize = 41;
 /// The shaped tail: reverse, gated, natural.
 pub(super) const TAIL_SHAPE: usize = 42;
@@ -197,66 +202,6 @@ fn level_or_off(db: f64) -> f64 {
     }
 }
 
-/// ⛔ **The auto gate** — the tail cut after a hit.
-///
-/// ▶ **Threshold and timing are automatic**, tuned for single drum hits: the
-/// gate opens while the input is within 24 dB of its own recent peak, holds
-/// for the Gate Hold after it falls below, then closes in an eighth of the
-/// hold (10–80 ms). A gated reverb with nothing to tune but how long.
-#[derive(Clone, Copy, Debug)]
-struct AutoGate {
-    /// The input's level.
-    level: Follower,
-    /// Its recent peak, falling slowly.
-    peak: f64,
-    /// How much of the peak is kept per sample.
-    peak_fall: f64,
-    /// Samples of hold left.
-    hold_left: usize,
-    /// The gain on the tail.
-    gain: f64,
-}
-
-impl AutoGate {
-    /// Closed.
-    fn new(sample_rate: f64) -> Self {
-        Self {
-            level: Follower::new(Detection::Peak, 0.0005, 0.03, sample_rate),
-            peak: 0.0,
-            peak_fall: (-1.0 / sample_rate.max(1.0)).exp(),
-            hold_left: 0,
-            gain: 0.0,
-        }
-    }
-
-    /// Closed again.
-    fn reset(&mut self) {
-        self.level.reset();
-        self.peak = 0.0;
-        self.hold_left = 0;
-        self.gain = 0.0;
-    }
-
-    /// One sample: `input` heard, the tail's gain out.
-    fn process(&mut self, input: f64, hold: usize, sample_rate: f64) -> f64 {
-        let level = self.level.process(input);
-        self.peak = level.max(self.peak * self.peak_fall);
-        let open = level > 1e-5 && level > self.peak * 0.063;
-        if open {
-            self.hold_left = hold;
-        } else {
-            self.hold_left = self.hold_left.saturating_sub(1);
-        }
-        let target = if open || self.hold_left > 0 { 1.0 } else { 0.0 };
-        #[allow(clippy::cast_precision_loss)]
-        let release_s = (hold as f64 / sample_rate / 8.0).clamp(0.01, 0.08);
-        let seconds = if target > self.gain { 0.001 } else { release_s };
-        let pole = crate::filter::time_coefficient(seconds, sample_rate);
-        self.gain = crate::filter::flush_denormal(pole * (self.gain - target) + target);
-        self.gain
-    }
-}
-
 /// `Wavelyne Reverb` — the algorithmic room and hall.
 pub(crate) struct Reverb {
     /// Its controls.
@@ -324,8 +269,6 @@ pub(crate) struct Reverb {
     ducker: Follower,
     /// The compressor's ear on the tail.
     squeeze: Follower,
-    /// The auto gate.
-    gate: AutoGate,
     /// The sweep filter, per channel.
     sweep: [Svf; CHANNELS],
     /// The sweep's envelope.
@@ -396,7 +339,6 @@ impl Reverb {
             sibilance_level: Follower::new(Detection::Peak, 0.001, 0.06, rate),
             ducker: Follower::new(Detection::Peak, 0.002, 0.15, rate),
             squeeze: Follower::new(Detection::Rms, 0.01, 0.15, rate),
-            gate: AutoGate::new(rate),
             sweep: [Svf::default(); CHANNELS],
             sweep_level: Follower::new(Detection::Peak, 0.005, 0.2, rate),
             sweep_phase: 0.0,
@@ -556,7 +498,6 @@ impl StockDevice for Reverb {
         self.sibilance_level = Follower::new(Detection::Peak, 0.001, 0.06, sample_rate);
         self.ducker = Follower::new(Detection::Peak, 0.002, 0.15, sample_rate);
         self.squeeze = Follower::new(Detection::Rms, 0.01, 0.15, sample_rate);
-        self.gate = AutoGate::new(sample_rate);
         self.sweep_level = Follower::new(Detection::Peak, 0.005, 0.2, sample_rate);
         self.settle();
         self.reset();
@@ -642,7 +583,6 @@ impl StockDevice for Reverb {
         self.sibilance_level.reset();
         self.ducker.reset();
         self.squeeze.reset();
-        self.gate.reset();
         self.sweep_level.reset();
         self.sweep_phase = 0.0;
         self.sweep_countdown = 0;
@@ -852,15 +792,6 @@ impl StockDevice for Reverb {
         self.ducker
             .set_times(0.002, self.params.get(DUCK_RELEASE) / 1_000.0, rate);
         let compression = (thick_drive * 0.4 + (self.params.get(COMPRESSION) / 100.0)).min(1.0);
-        let gated = self.params.on(AUTO_GATE);
-        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let gate_hold = Self::synced(
-            self.params.index_at(GATE_SYNC),
-            block.context.tempo_bpm,
-            rate,
-        )
-        .unwrap_or(self.params.get(GATE_HOLD) / 1_000.0 * rate)
-        .max(1.0) as usize;
         let sweep_mode = self.params.index_at(SWEEP);
         let sweep_hz = self.params.get(SWEEP_FREQUENCY);
         let sweep_q = 0.7 + self.params.get(RESONANCE) / 100.0 * 11.3;
@@ -1162,11 +1093,6 @@ impl StockDevice for Reverb {
                 );
                 gain *= level::from_db(cut);
             }
-            if gated {
-                let loudest = dry[0].abs().max(dry[1].abs());
-                let loudest = if loudest.is_finite() { loudest } else { 0.0 };
-                gain *= self.gate.process(loudest, gate_hold, rate);
-            }
             if gain != 1.0 {
                 reduction_db = reduction_db.min(level::to_db(gain.max(1e-9)));
                 toned = [toned[0] * gain, toned[1] * gain];
@@ -1261,7 +1187,8 @@ impl StockDevice for Reverb {
                 self.tank.rt60() as f32,
                 self.early_gain.now() as f32,
                 reduction_db as f32,
-                self.gate.gain as f32,
+                // ⛔ The retired Auto Gate's slot: what it read while off.
+                0.0,
                 in_peak as f32,
                 out_peak as f32,
                 self.params.index_at(MODE) as f32,
@@ -1786,7 +1713,9 @@ mod tests {
     }
 
     #[test]
-    fn the_auto_gate_cuts_the_tail_after_the_hold() {
+    fn the_retired_auto_gate_cuts_no_tail() {
+        // ⛔ A hit, then silence: the tail rings on whatever the Auto Gate says — it no longer marks
+        // the hit's end in the input and cuts on it (2026-12-05, the owner: no live patent).
         let tail = |gated: bool| -> f64 {
             let mut device = wet(&[
                 (reverb_device::DECAY, 4.0),
@@ -1804,7 +1733,12 @@ mod tests {
         };
         let open = tail(false);
         let gated = tail(true);
-        assert!(gated < open * 1e-4, "the gate left {gated:e} of {open:e}");
+        assert!(open > 0.0, "the tail rang");
+        assert_eq!(
+            gated.to_bits(),
+            open.to_bits(),
+            "the gate left {gated:e} of {open:e}"
+        );
     }
 
     #[test]
@@ -1999,7 +1933,6 @@ mod tests {
                     (DUCK, 12.0),
                     (COMPRESSION, 50.0),
                     (DE_ESS, 50.0),
-                    (AUTO_GATE, 1.0),
                     (INPUT_ECHOES, 5.0),
                     (OUTPUT_ECHOES, 50.0),
                     (OUTPUT_CHORUS, 50.0),
@@ -2080,7 +2013,6 @@ mod tests {
                     (ERA, 2.0),
                     (SWEEP, 2.0),
                     (OUTPUT_ECHOES, 50.0),
-                    (AUTO_GATE, 1.0),
                     (INPUT_ECHOES, 3.0),
                 ],
             ),
@@ -2152,8 +2084,6 @@ mod tests {
             EARLY_TONE,
             PREDELAY_OFFSET,
             DUCK_RELEASE,
-            GATE_HOLD,
-            GATE_SYNC,
             TAIL_SHAPE,
             BREAK_TIME,
             BREAK_LEVEL,

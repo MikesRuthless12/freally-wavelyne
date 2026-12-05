@@ -8667,9 +8667,7 @@
     "guard": "가드",
     "peak": "피크",
     "pad": "패드",
-    "onset": "온셋",
     "over": "풀 스케일을 {{amount}} 초과",
-    "detectorBand": "소리 위에 겹친 검출 대역",
     "map": "소리 위에 겹친 밴드와 크로스오버: {{bands}}",
     "detail": "셰이퍼 세부 설정",
     "groups": {
@@ -8677,8 +8675,7 @@
       "detector": "검출"
     },
     "tabs": {
-      "envelope": "엔벨로프",
-      "spectral": "스펙트럴"
+      "envelope": "엔벨로프"
     }
   },
   "flagship": {

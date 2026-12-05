@@ -126,7 +126,10 @@ pub mod spectral {
     pub const SYNC: usize = 2;
     /// What the scan does at the end ([`LOOPS`]).
     pub const LOOP: usize = 3;
-    /// How hard a transient frame lands, 0 to 200 % (0: no phase reset, the attack smeared).
+    /// ⛔ How hard a transient frame landed, 0 to 200 % — **retired** 2026-12-05 (the owner: no
+    /// live patent): a gain moved on transient frames found in the sample is what Dolby's 2006
+    /// family claims (`docs/legal-review.md`). The phases still reset at the sample's own transient
+    /// frames, with no gain: the attack comes back as the sample had it.
     pub const TRANSIENTS: usize = 4;
     /// Whether each partial's neighbours keep its phase (on: no smearing).
     pub const PHASE_LOCK: usize = 5;
@@ -189,13 +192,15 @@ pub mod spectral {
                     LOOPS,
                     1.0,
                 ),
+                // ⛔ Retired 2026-12-05 (no live patent): its place kept.
                 ParamDef::percent(
                     concat!("osc", $n, "_spectral_transients"),
                     concat!("Osc ", $n, " Spectral Transients"),
                     0.0,
                     200.0,
                     100.0,
-                ),
+                )
+                .retired(),
                 ParamDef::switch(
                     concat!("osc", $n, "_spectral_phase_lock"),
                     concat!("Osc ", $n, " Spectral Phase Lock"),

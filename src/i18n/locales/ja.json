@@ -8667,9 +8667,7 @@
     "guard": "ガード",
     "peak": "ピーク",
     "pad": "パッド",
-    "onset": "オンセット",
     "over": "フルスケールを {{amount}} 超過",
-    "detectorBand": "音に重ねた検出帯域",
     "map": "音に重ねた各バンドとそのクロスオーバー: {{bands}}",
     "detail": "シェイパーの詳細",
     "groups": {
@@ -8677,8 +8675,7 @@
       "detector": "検出"
     },
     "tabs": {
-      "envelope": "エンベロープ",
-      "spectral": "スペクトラル"
+      "envelope": "エンベロープ"
     }
   },
   "flagship": {

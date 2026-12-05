@@ -8667,9 +8667,7 @@
     "guard": "保护",
     "peak": "峰值",
     "pad": "衰减",
-    "onset": "起始",
     "over": "超出满刻度 {{amount}}",
-    "detectorBand": "叠加在声音上的检测频段",
     "map": "叠加在声音上的各频段及其分频点：{{bands}}",
     "detail": "塑形器详情",
     "groups": {
@@ -8677,8 +8675,7 @@
       "detector": "检测"
     },
     "tabs": {
-      "envelope": "包络",
-      "spectral": "频谱"
+      "envelope": "包络"
     }
   },
   "flagship": {

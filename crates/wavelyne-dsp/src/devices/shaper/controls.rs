@@ -80,7 +80,9 @@ pub const VELOCITY_WIDTH: usize = 4;
 pub const NOTE_TRANSPOSE: usize = 5;
 /// The transient detector's law: drums, general or dense.
 pub const DETECTOR: usize = 6;
-/// What the detector listens to: this track, or the side-chain.
+/// ⛔ What the detector listened to — retired 2026-12-05 (the owner: no live patent): a hit marked
+/// in the shaper's own input and its curve restarted on it is what Dolby's 2006 family claims
+/// (US 9,450,551 B2 …, `docs/legal-review.md`). The detector hears the side-chain only.
 pub const DETECTOR_SOURCE: usize = 7;
 /// How loud a hit must be to restart a curve, dB.
 pub const DETECTOR_THRESHOLD: usize = 8;
@@ -658,7 +660,11 @@ const GLOBAL_PARAMS: [ParamSpec; GLOBALS] = [
         0,
     ),
     ParamSpec::choice("detector", "Detector", DETECTORS, 1.0),
-    ParamSpec::choice("detector_source", "Detector Source", SOURCES, 0.0),
+    // ⛔⛔ **Retired** (the owner, 2026-12-05: no live patent in any app): *Input* marked hits in
+    // the shaper's own input and restarted its curves on them — Dolby's 2006 family (US 9,450,551
+    // B2 …, `docs/legal-review.md`). The detector hears the side-chain only; its place is kept
+    // (`ParamSpec::retired`).
+    ParamSpec::choice("detector_source", "Detector Source", SOURCES, 0.0).retired(),
     ParamSpec::new(
         "detector_threshold",
         "Detector Threshold",

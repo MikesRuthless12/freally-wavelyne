@@ -31,7 +31,10 @@ import {
   type Block,
 } from './layout';
 
-const ROSTER = (fixture as readonly { readonly id: string }[]).map((param) => param.id);
+// ⛔ A retired control (no live patent, 2026-12-05) has no place: every other one has.
+const ROSTER = (fixture as readonly { readonly id: string; readonly retired?: boolean }[])
+  .filter((param) => param.retired !== true)
+  .map((param) => param.id);
 
 describe("Wavelyne Wavetable's layout", () => {
   it('is drawn by its own face, not the panel grid', () => {

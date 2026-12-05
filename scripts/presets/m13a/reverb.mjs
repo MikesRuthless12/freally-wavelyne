@@ -337,11 +337,13 @@ export default {
       mix: 26,
     }),
     // ── Special ─────────────────────────────────────────────────────────────────────────
+    // ⚠ Re-voiced 2026-12-05: the Auto Gate is retired (no live patent — it marked a hit's end in the
+    // input). Gated by the Shaped Tail's flat shape instead: a drawn burst that stops, heard on every
+    // hit alike, nothing listened for.
     row('Gated Drum Burst', ['special', 'drums'], 'eighties', 'gated', [...CORE, OUT], {
-      mode: 3,
-      decay: 2.5,
-      auto_gate: 1,
-      gate_hold: 220,
+      mode: 14,
+      decay: 0.25,
+      tail_shape: 0,
       mix: 30,
     }),
     row('Reverse Swell', ['special', 'vocal'], 'electronic', 'reversed', CORE, {

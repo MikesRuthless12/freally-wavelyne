@@ -57,7 +57,7 @@ const fn spec(definition: &engine::ParamDef) -> ParamSpec {
         taper: taper(definition.taper),
         decimals: definition.decimals,
         choices: definition.choices,
-        retired: false,
+        retired: definition.retired,
     }
 }
 

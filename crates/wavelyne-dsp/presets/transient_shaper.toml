@@ -46,9 +46,9 @@ provenance = "code:wavelyne-authored"
 [preset.set]
 attack = -2.0
 sustain = 8.0
-sustain_shape = 2.0
-sustain_time = 400.0
-output = -6.8
+slow_time = 200.0
+sustain_sensitivity = 70.0
+output = 3.4
 
 [[preset]]
 name = "Toms Tight And Dry"
@@ -92,8 +92,7 @@ provenance = "code:wavelyne-authored"
 attack = -4.0
 sustain = 10.0
 slow_time = 300.0
-sustain_shape = 3.0
-output = -2.9
+output = 2.5
 
 [[preset]]
 name = "Room Tightened"
@@ -185,39 +184,46 @@ band4_attack = 4.0
 output = -2.2
 
 [[preset]]
-name = "Spectral Click Lift"
-tags = { type = ["spectral"], genre = ["edm"], character = ["clicky"] }
-macros = [{ label = "Attack", param = "attack" }, { label = "Sensitivity", param = "attack_sensitivity" }]
+name = "Click Lift Up Top"
+tags = { type = ["drum loop"], genre = ["edm"], character = ["clicky"] }
+macros = [{ label = "High Attack", param = "band2_attack" }, { label = "Sensitivity", param = "attack_sensitivity" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
-mode = 1.0
-attack = 8.0
-sustain = 0.0
-precision = 70.0
-output = -3.5
+bands = 2.0
+attack_sensitivity = 70.0
+crossover_1 = 1000.0
+band1_attack = 0.0
+band2_attack = 8.0
+output = -0.6
 
 [[preset]]
-name = "Spectral Smear Softener"
-tags = { type = ["spectral"], genre = ["ambient"], character = ["smooth"] }
+name = "Smear Softener"
+tags = { type = ["synth"], genre = ["ambient"], character = ["smooth"] }
 macros = [{ label = "Attack", param = "attack" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
-mode = 1.0
-attack = -9.0
+bands = 3.0
 sustain = 3.0
-window_size = 2.0
-output = 2.2
+attack_shape = 3.0
+attack_time = 120.0
+crossover_1 = 400.0
+crossover_2 = 4000.0
+band1_attack = -3.0
+band2_attack = -8.0
+band3_attack = -12.0
+output = 2.8
 
 [[preset]]
-name = "Spectral Tail Cutter"
-tags = { type = ["spectral"], genre = ["pop"], character = ["tight"] }
+name = "Mid Tails Cut, Sides Kept"
+tags = { type = ["drum bus"], genre = ["pop"], character = ["tight"] }
 macros = [{ label = "Sustain", param = "sustain" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
-mode = 1.0
 attack = 0.0
 sustain = -10.0
-recovery_tilt = 40.0
+slow_time = 70.0
+channel_mode = 1.0
+output = -6.1
 
 [[preset]]
 name = "Bass Pluck Definition"

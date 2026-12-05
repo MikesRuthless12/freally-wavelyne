@@ -2,7 +2,11 @@
  * ⛔ **Wavelyne Transient Shaper's factory library** — 25 presets, its primary reference's count
  * (⚠ provisional in the register). Composed by what is being shaped — a kick, a snare, toms, the
  * kit, the room, a loop, bass, guitar, piano, a vocal — and how: attack brought out or softened,
- * sustain lengthened or cut, in up to four bands, or spectrally (each frequency's own transient).
+ * sustain lengthened or cut, in up to four bands.
+ *
+ * ⛔ No spectral mode and no sustain shape (retired 2026-12-05, the owner: no live patent — they
+ * marked auditory events in the input, which Dolby's 2006 family claims). The five presets that
+ * used them were re-voiced the same day on the law that stays.
  *
  * ⚠ The output is the level match's; the clip guard stays on (its default), so a sharpened
  * attack never clips.
@@ -11,7 +15,6 @@
 import { knob, row } from './row.mjs';
 
 const ATTACK_SHAPE = { sharp: 1, ramp: 2, soft: 3 };
-const SUSTAIN_SHAPE = { linear: 1, curve: 2, soft: 3 };
 
 const ATTACK = knob('Attack', 'attack');
 const SUSTAIN = knob('Sustain', 'sustain');
@@ -53,8 +56,8 @@ const presets = [
   t('Snare Body Ring Longer', 'snare', 'indie', 'roomy', [SUSTAIN], {
     attack: -2,
     sustain: 8,
-    sustain_shape: SUSTAIN_SHAPE.curve,
-    sustain_time: 400,
+    slow_time: 200,
+    sustain_sensitivity: 70,
   }),
   t('Toms Tight And Dry', 'toms', 'funk', 'dry', [SUSTAIN], {
     attack: 3,
@@ -75,7 +78,6 @@ const presets = [
     attack: -4,
     sustain: 10,
     slow_time: 300,
-    sustain_shape: SUSTAIN_SHAPE.soft,
   }),
   t('Room Tightened', 'room', 'pop', 'tight', [SUSTAIN], {
     attack: 0,
@@ -112,23 +114,31 @@ const presets = [
     [LOW, HIGH],
     banded([100, 800, 5_000], [4, 3, 3, 4]),
   ),
-  t('Spectral Click Lift', 'spectral', 'edm', 'clicky', [ATTACK, SENSITIVITY], {
-    mode: 1,
-    attack: 8,
-    sustain: 0,
-    precision: 70,
-  }),
-  t('Spectral Smear Softener', 'spectral', 'ambient', 'smooth', [ATTACK], {
-    mode: 1,
-    attack: -9,
-    sustain: 3,
-    window_size: 2,
-  }),
-  t('Spectral Tail Cutter', 'spectral', 'pop', 'tight', [SUSTAIN], {
-    mode: 1,
+  t(
+    'Click Lift Up Top',
+    'drum loop',
+    'edm',
+    'clicky',
+    [HIGH, SENSITIVITY],
+    banded([1_000], [0, 8], { attack_sensitivity: 70 }),
+  ),
+  t(
+    'Smear Softener',
+    'synth',
+    'ambient',
+    'smooth',
+    [ATTACK],
+    banded([400, 4_000], [-3, -8, -12], {
+      sustain: 3,
+      attack_shape: ATTACK_SHAPE.soft,
+      attack_time: 120,
+    }),
+  ),
+  t('Mid Tails Cut, Sides Kept', 'drum bus', 'pop', 'tight', [SUSTAIN], {
     attack: 0,
     sustain: -10,
-    recovery_tilt: 40,
+    slow_time: 70,
+    channel_mode: 1,
   }),
   t('Bass Pluck Definition', 'bass', 'funk', 'defined', [ATTACK], {
     attack: 7,

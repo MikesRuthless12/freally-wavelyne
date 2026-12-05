@@ -288,8 +288,14 @@ describe("Wavelyne Wavetable's face", () => {
         }
         view.unmount();
       }
-      const missing = PARAMS.map((param) => param.id).filter((id) => !seen.has(id));
+      // ⛔ A retired control (no live patent, 2026-12-05) is drawn nowhere; every other one is.
+      const missing = PARAMS.filter((param) => param.retired !== true)
+        .map((param) => param.id)
+        .filter((id) => !seen.has(id));
       expect(missing).toEqual([]);
+      for (const param of PARAMS.filter((each) => each.retired === true)) {
+        expect(seen.has(param.id), param.id).toBe(false);
+      }
     },
   );
 

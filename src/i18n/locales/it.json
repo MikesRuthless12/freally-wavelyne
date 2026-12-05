@@ -8711,9 +8711,7 @@
     "guard": "Protezione",
     "peak": "Picco",
     "pad": "Attenuazione",
-    "onset": "Attacco rilevato",
     "over": "Oltre il fondo scala di {{amount}}",
-    "detectorBand": "La banda del rilevatore sul suono",
     "map": "Le bande e i loro crossover sul suono: {{bands}}",
     "detail": "Dettagli dello shaper",
     "groups": {
@@ -8721,8 +8719,7 @@
       "detector": "Rilevatore"
     },
     "tabs": {
-      "envelope": "Inviluppo",
-      "spectral": "Spettrale"
+      "envelope": "Inviluppo"
     }
   },
   "flagship": {

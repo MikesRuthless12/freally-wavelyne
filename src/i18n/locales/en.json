@@ -8689,9 +8689,7 @@
     "guard": "Guard",
     "peak": "Peak",
     "pad": "Pad",
-    "onset": "Onset",
     "over": "Over full scale by {{amount}}",
-    "detectorBand": "The detector's band over the sound",
     "map": "The bands and their crossovers over the sound: {{bands}}",
     "detail": "Shaper detail",
     "groups": {
@@ -8699,8 +8697,7 @@
       "detector": "Detector"
     },
     "tabs": {
-      "envelope": "Envelope",
-      "spectral": "Spectral"
+      "envelope": "Envelope"
     }
   },
   "flagship": {

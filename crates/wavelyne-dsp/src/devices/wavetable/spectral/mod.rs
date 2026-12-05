@@ -29,9 +29,11 @@
 //!
 //! Found frame by frame by one broadband onset function at analysis ([`analysis`]); when a
 //! voice's scan reaches a transient frame its phases are re-initialised from the analysis (phase
-//! reset) and the frame takes the transient's gain (*Transients*, a real gain on its bins, D3).
-//! At 0 % nothing is reset and the attack smears. ⛔ No peak is ever classed tonal or transient,
-//! and there is one stream.
+//! reset), so the attack comes back as the sample had it. ⛔ No peak is ever classed tonal or
+//! transient, and there is one stream. ⛔ **No gain is moved on a transient frame** (2026-12-05,
+//! the owner: no live patent): the *Transients* control, which did, is retired — Dolby's 2006
+//! family claims a gain moved on events found in the audio (`docs/legal-review.md`). The reset
+//! changes nothing of the sound but the smear it takes away.
 //!
 //! ## The warps, the filter, the band
 //!
@@ -188,8 +190,6 @@ struct Settings {
     sync: usize,
     /// [`fields::LOOPS`].
     looping: usize,
-    /// The transients' gain, `0 ..= 2`.
-    transients: f64,
     /// Phase lock.
     lock: bool,
     /// The band's lower edge, hertz.
@@ -232,7 +232,6 @@ impl Settings {
             scan: value(fields::SCAN) / 100.0,
             sync: shape::index(value(fields::SYNC)),
             looping: shape::index(value(fields::LOOP)),
-            transients: (value(fields::TRANSIENTS) / 100.0).clamp(0.0, 2.0),
             lock: value(fields::PHASE_LOCK) >= 0.5,
             low_cut: value(fields::LOW_CUT),
             high_cut: value(fields::HIGH_CUT),
@@ -406,8 +405,6 @@ struct Voice {
     met: Option<usize>,
     /// Frames still to restart their phases for it.
     resets_left: u8,
-    /// Its strength.
-    strength: f32,
     /// ⛔ Each copy's phase of each partial, 16-bit turns: `MAX_UNISON × PARTIALS`.
     phases: Vec<u16>,
     /// Smear's levels, one a partial.
@@ -453,7 +450,6 @@ impl Voice {
             head: None,
             met: None,
             resets_left: 0,
-            strength: 0.0,
             phases: vec![0; MAX_UNISON * PARTIALS],
             smear: vec![0.0; PARTIALS],
             listening: [vec![0.0; size], vec![0.0; size]],
@@ -786,7 +782,6 @@ impl SpectralKind {
 
         // ── The source, and its root ─────────────────────────────────────────────────────
         let mut reset_frame = reset;
-        let mut transient_gain = 1.0;
         let root = match source {
             Source::Sample => sample.as_ref().map_or(REFERENCE_HZ, |a| a.root_hz()),
             _ => REFERENCE_HZ,
@@ -843,13 +838,8 @@ impl SpectralKind {
                             let head = analysis.first() + point * span;
                             if first_build {
                                 // ⛔ D10: a transient frame coming up in the scan, whole frames.
-                                let (resets, strength) = transient(analysis, state, head, reset);
-                                if resets {
-                                    transient_gain = 1.0
-                                        + 0.75 * (settings.transients - 1.0) * f64::from(strength);
-                                    if settings.transients > 0.0 {
-                                        reset_frame = true;
-                                    }
+                                if transient(analysis, state, head, reset) {
+                                    reset_frame = true;
                                 }
                             }
                             read_sample(analysis, head, settings.amount(Warp::TimeSkew), scratch);
@@ -862,7 +852,6 @@ impl SpectralKind {
                             hop,
                             rate,
                             root,
-                            transient_gain,
                             wants_envelope,
                             enhance,
                             scratch,
@@ -998,8 +987,7 @@ impl SpectralKind {
     }
 }
 
-/// ⛔⛔ **D10 at playback: whether this frame restarts its phases for a transient**, and the
-/// transient's strength.
+/// ⛔⛔ **D10 at playback: whether this frame restarts its phases for a transient.**
 ///
 /// A transient frame of the analysis is met when the scan, moving, comes within the frames whose
 /// windows hold it — two frames ahead in the scan's direction, one behind. From then the next
@@ -1008,7 +996,7 @@ impl SpectralKind {
 /// as it was. ⚠ Each transient once a pass (a frozen or a slow scan does not restart it hop after
 /// hop); a scan that has moved four frames away may meet it again. ⛔ The whole frame, every bin
 /// alike: no peak is ever told tonal or transient.
-fn transient(analysis: &Analysis, state: &mut Voice, head: f64, start: bool) -> (bool, f32) {
+fn transient(analysis: &Analysis, state: &mut Voice, head: f64, start: bool) -> bool {
     let previous = state.head.replace(head);
     if start {
         state.met = None;
@@ -1042,19 +1030,18 @@ fn transient(analysis: &Analysis, state: &mut Voice, head: f64, start: bool) -> 
                 Some(best) if best.1 >= now.1 => Some(best),
                 _ => Some(now),
             });
-        if let Some((frame, strength)) = coming {
+        if let Some((frame, _)) = coming {
             if state.met != Some(frame) {
                 state.met = Some(frame);
                 state.resets_left = 4;
-                state.strength = strength;
             }
         }
     }
     if state.resets_left > 0 {
         state.resets_left -= 1;
-        (true, state.strength)
+        true
     } else {
-        (false, 0.0)
+        false
     }
 }
 
@@ -1111,7 +1098,6 @@ fn shape_bins(
     hop: usize,
     rate: f64,
     root: f64,
-    transient_gain: f64,
     wants_envelope: bool,
     enhance: Option<f64>,
     scratch: &mut Scratch,
@@ -1242,14 +1228,13 @@ fn shape_bins(
             }
         }
     }
-    // Each peak's shared gain: the transient, and the level warps by harmonic.
+    // Each peak's shared gain: the level warps by harmonic.
     let seed = state.seed;
     for peak in peaks.iter_mut() {
         let p = usize::from(peak.bin);
         let source = scratch.frequency[p];
         let h = if root > 0.0 { source / root } else { 1.0 };
-        let mut gain = transient_gain;
-        gain *= level_warps(settings, h, seed);
+        let mut gain = level_warps(settings, h, seed);
         if let Some(amount) = enhance {
             let level = log2(magnitude[p] * to_amplitude);
             gain *= shape::enhance(level, scratch.envelope.log2_at(source), amount);

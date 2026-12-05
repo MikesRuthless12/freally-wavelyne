@@ -53,7 +53,8 @@ export const DEVICE_GROUPS = {
     'trigger_divide',
     'trigger_steps',
     'detector',
-    'detector_source',
+    // ⛔ No `detector_source`: retired 2026-12-05 (the owner: no live patent); the detector hears
+    // the side-chain only, never the track's own input.
     'detector_threshold',
     'detector_low_cut',
     'detector_high_cut',

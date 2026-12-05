@@ -5,14 +5,15 @@
  *
  * - **Now** (its own readings, `device_readings`): the gain it is shaping by, the guard's hold
  *   on the peaks (or, the guard off, how far over full scale it went — a warning word beside its
- *   LED), the highest peak out, the automatic pad, and in the spectral mode its onset.
- * - **The shape** (the mode; attack and sustain large; output and mix) and **the guard**.
- * - Behind tabs: the **envelope** (the shapes, times and sensitivities, the detector), the
- *   **bands** (their split over the live spectrum and each band's attack, sensitivity and
- *   switch), the **spectral** mode (its detector's band over the live spectrum, precision,
- *   recovery, window and rate) and the **stereo**.
+ *   LED), the highest peak out and the automatic pad.
+ * - **The shape** (attack and sustain large; output and mix) and **the guard**.
+ * - Behind tabs: the **envelope** (the attack's shape, time and sensitivity, the sustain's
+ *   sensitivity, the detector), the **bands** (their split over the live spectrum and each band's
+ *   attack, sensitivity and switch) and the **stereo**.
  *
- * ⛔ Every control is drawn here, so the panel's grid stands aside (`OWN_CONTROLS`).
+ * ⛔ Every control is drawn here, so the panel's grid stands aside (`OWN_CONTROLS`). ⛔ No spectral
+ * mode and no sustain shape (retired 2026-12-05, the owner: no live patent): they marked auditory
+ * events in the input, which Dolby's 2006 family claims (`docs/legal-review.md`).
  */
 
 import { useState } from 'react';
@@ -28,7 +29,6 @@ import { shaperBands } from './bandLayout';
 import { useFaceControls } from './faceControls';
 import { BandMap } from './faceParts';
 import { dbText, readingAt, useDeviceReadings } from './faceReadings';
-import { BandSpectrum } from './LiveFace';
 
 import './dynfaces.css';
 
@@ -38,7 +38,6 @@ const GUARD_DB = 1;
 const OVER_DB = 2;
 const HELD_PEAK_DB = 3;
 const PAD_DB = 5;
-const ONSET_DB = 6;
 
 interface Props {
   readonly device: string;
@@ -48,13 +47,12 @@ interface Props {
   readonly onParam: (index: number, value: number) => void;
 }
 
-type ShaperTab = 'envelope' | 'bands' | 'spectral' | 'stereo';
+type ShaperTab = 'envelope' | 'bands' | 'stereo';
 
 /** ⛔ Each tab's name: the catalogue's own word where it has one. */
 const TABS: Readonly<Record<ShaperTab, string>> = {
   envelope: 'transientFace.tabs.envelope',
   bands: 'controlLabels.bands',
-  spectral: 'transientFace.tabs.spectral',
   stereo: 'controlLabels.stereo',
 };
 
@@ -65,15 +63,12 @@ function ShaperNow({
   device,
   guard,
   pad,
-  spectral,
 }: {
   readonly device: string;
   /** Whether the clip guard is on. */
   readonly guard: boolean;
   /** Whether the automatic pad is on. */
   readonly pad: boolean;
-  /** Whether it works spectrally. */
-  readonly spectral: boolean;
 }) {
   const { t } = useTranslation();
   const readings = useDeviceReadings(device);
@@ -84,7 +79,6 @@ function ShaperNow({
     { label: t('transientFace.guard'), slot: GUARD_DB, signed: true, id: 'guard', when: guard },
     { label: t('transientFace.peak'), slot: HELD_PEAK_DB, signed: false, id: 'peak', when: true },
     { label: t('transientFace.pad'), slot: PAD_DB, signed: true, id: 'pad', when: pad },
-    { label: t('transientFace.onset'), slot: ONSET_DB, signed: true, id: 'onset', when: spectral },
   ];
   const figures = shown.flatMap(({ label, slot, signed, id, when }) => {
     const value = when ? dbText(readingAt(readings, slot), signed) : null;
@@ -110,17 +104,15 @@ function ShaperNow({
 }
 
 /**
- * ⛔ **The live spectrum under a picture of bands** — the split bands, or the spectral detector's
- * band. ⚠ The bands are the CONTROLS; nothing is drawn of the sound until it is measured.
+ * ⛔ **The live spectrum under a picture of the split bands.** ⚠ The bands are the CONTROLS;
+ * nothing is drawn of the sound until it is measured.
  */
 function ShaperPicture({
   device,
   value,
-  spectral,
 }: {
   readonly device: string;
   readonly value: (id: string, fallback: number) => number;
-  readonly spectral: boolean;
 }) {
   const { t } = useTranslation();
   const live = useLiveFace(device, NEED_SPECTRUM);
@@ -128,18 +120,6 @@ function ShaperPicture({
     live !== undefined && live.bandsIn !== null && live.bandsOut !== null
       ? { in: live.bandsIn, out: live.bandsOut }
       : null;
-  if (spectral) {
-    if (spectrum === null) return null;
-    return (
-      <div className="wavelyne-dynface-key" data-testid="transient-detector-band">
-        <BandSpectrum
-          spectrum={spectrum}
-          band={{ low: value('detect_low_cut', 20), high: value('detect_high_cut', 20_000) }}
-          label={t('transientFace.detectorBand')}
-        />
-      </div>
-    );
-  }
   const bands = shaperBands(value, (band) => t('faceParts.bandN', { n: band + 1 }));
   return (
     <BandMap
@@ -156,8 +136,7 @@ function ShaperPicture({
 export function TransientShaperFace({ device, params, onParam }: Props) {
   const { t } = useTranslation();
   const { value, control } = useFaceControls(params, onParam, 'transient-param');
-  const spectral = Math.round(value('mode', 0)) === 1;
-  const [tab, setTab] = useState<ShaperTab>(spectral ? 'spectral' : 'envelope');
+  const [tab, setTab] = useState<ShaperTab>('envelope');
   const count = Math.min(4, Math.max(1, Math.round(value('bands', 1))));
   const panelId = `transient-detail-${device}`;
   return (
@@ -166,12 +145,10 @@ export function TransientShaperFace({ device, params, onParam }: Props) {
         device={device}
         guard={value('clip_guard', 1) >= 1}
         pad={value('auto_pad', 0) >= 1}
-        spectral={spectral}
       />
       <div className="wavelyne-dynface-row">
         <Group label={t('controlLabels.shape')} testId="transient-shape">
           <div className="wavelyne-dynface-controls">
-            {control('mode')}
             {control('attack', { size: 'lg' })}
             {control('sustain', { size: 'lg' })}
             {control('output')}
@@ -192,7 +169,7 @@ export function TransientShaperFace({ device, params, onParam }: Props) {
         value={tab}
         onChange={setTab}
         testId="transient-tabs"
-        tabs={(['envelope', 'bands', 'spectral', 'stereo'] as const).map((each) => ({
+        tabs={(['envelope', 'bands', 'stereo'] as const).map((each) => ({
           value: each,
           label: t(TABS[each]),
           panelId,
@@ -216,11 +193,7 @@ export function TransientShaperFace({ device, params, onParam }: Props) {
               </div>
             </Group>
             <Group label={t('controlLabels.sustain')} testId="transient-sustain">
-              <div className="wavelyne-dynface-controls">
-                {control('sustain_shape')}
-                {control('sustain_time')}
-                {control('sustain_sensitivity')}
-              </div>
+              <div className="wavelyne-dynface-controls">{control('sustain_sensitivity')}</div>
             </Group>
             <Group label={t('transientFace.groups.detector')} testId="transient-detector">
               <div className="wavelyne-dynface-controls">
@@ -234,7 +207,7 @@ export function TransientShaperFace({ device, params, onParam }: Props) {
         )}
         {tab === 'bands' && (
           <div className="wavelyne-dynface-stack">
-            {!spectral && <ShaperPicture device={device} value={value} spectral={false} />}
+            <ShaperPicture device={device} value={value} />
             <div className="wavelyne-dynface-controls">
               {control('bands', { as: 'segmented' })}
               {Array.from({ length: count - 1 }, (_, at) => control(`crossover_${String(at + 1)}`))}
@@ -257,20 +230,6 @@ export function TransientShaperFace({ device, params, onParam }: Props) {
                   </Group>
                 );
               })}
-            </div>
-          </div>
-        )}
-        {tab === 'spectral' && (
-          <div className="wavelyne-dynface-stack">
-            {spectral && <ShaperPicture device={device} value={value} spectral />}
-            <div className="wavelyne-dynface-controls">
-              {control('precision')}
-              {control('recovery_tilt')}
-              {control('window_size')}
-              {control('update_rate')}
-              {control('detect_low_cut')}
-              {control('detect_high_cut')}
-              {control('detector_tilt')}
             </div>
           </div>
         )}

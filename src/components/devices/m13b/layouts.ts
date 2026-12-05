@@ -144,9 +144,7 @@ export const REVERB: Layout = {
         'duck_release',
         'compression',
         'de_ess',
-        'auto_gate',
-        'gate_hold',
-        'gate_sync',
+        // ⛔ No Auto Gate: retired 2026-12-05 (the owner: no live patent).
         'tail_shape',
         'break_time',
         'break_level',

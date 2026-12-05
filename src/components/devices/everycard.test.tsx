@@ -85,7 +85,7 @@ const OWN_WALKS: Readonly<Record<string, readonly [file: string, title: string]>
   ],
   transient_shaper: [
     'dynfaces.test.tsx',
-    'Wavelyne Transient Shaper: all 45, its envelope, bands, spectral mode and stereo behind tabs',
+    'Wavelyne Transient Shaper: all 35 in use, its envelope, bands and stereo behind tabs',
   ],
   grain_layers: [
     'grainlayers/grainlayers.test.tsx',

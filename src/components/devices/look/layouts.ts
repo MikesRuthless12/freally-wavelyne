@@ -140,7 +140,7 @@ export const REVERB: Look = {
       clusters: [
         { key: 'duck', ids: ['duck', 'duck_release'] },
         { key: 'squeeze', ids: ['compression', 'de_ess'] },
-        { key: 'gate', ids: ['auto_gate', 'gate_hold', 'gate_sync'] },
+        // ⛔ No Auto Gate: retired 2026-12-05 (the owner: no live patent).
         { key: 'tailShape', ids: ['tail_shape', 'break_time', 'break_level'] },
       ],
     },

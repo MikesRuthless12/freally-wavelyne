@@ -2525,7 +2525,10 @@ const TRANSIENT_SHAPER_PARAMS: &[ParamSpec] = &[
     ),
     // ⛔⛔ TASK-630 from here, APPENDED. ⚠ Each list is the device's own
     // (`transient_shaper::ATTACK_SHAPES` …), held to these by its index test.
-    ParamSpec::choice("mode", "Mode", &["Envelope", "Spectral"], 0.0),
+    // ⛔⛔ **Retired** (the owner, 2026-12-05: no live patent in any app): it marked auditory events in the input
+    // (a transient frame, or an armed onset) and moved the gain on them — Dolby's 2006 family (US 8,428,270 B2,
+    // US 12,218,642 B2 …, `docs/legal-review.md`). Its place is kept (`ParamSpec::retired`).
+    ParamSpec::choice("mode", "Mode", &["Envelope", "Spectral"], 0.0).retired(),
     ParamSpec::choice(
         "attack_shape",
         "Attack Shape",
@@ -2542,12 +2545,19 @@ const TRANSIENT_SHAPER_PARAMS: &[ParamSpec] = &[
         Taper::Logarithmic,
         1,
     ),
+    // ⛔⛔ **Retired** (the owner, 2026-12-05: no live patent in any app): it marked auditory events in the input
+    // (a transient frame, or an armed onset) and moved the gain on them — Dolby's 2006 family (US 8,428,270 B2,
+    // US 12,218,642 B2 …, `docs/legal-review.md`). Its place is kept (`ParamSpec::retired`).
     ParamSpec::choice(
         "sustain_shape",
         "Sustain Shape",
         &["Follow", "Linear", "Curve", "Soft"],
         0.0,
-    ),
+    )
+    .retired(),
+    // ⛔⛔ **Retired** (the owner, 2026-12-05: no live patent in any app): it marked auditory events in the input
+    // (a transient frame, or an armed onset) and moved the gain on them — Dolby's 2006 family (US 8,428,270 B2,
+    // US 12,218,642 B2 …, `docs/legal-review.md`). Its place is kept (`ParamSpec::retired`).
     ParamSpec::new(
         "sustain_time",
         "Sustain Time",
@@ -2557,7 +2567,8 @@ const TRANSIENT_SHAPER_PARAMS: &[ParamSpec] = &[
         200.0,
         Taper::Logarithmic,
         0,
-    ),
+    )
+    .retired(),
     ParamSpec::new(
         "attack_sensitivity",
         "Attack Sensitivity",
@@ -2709,6 +2720,9 @@ const TRANSIENT_SHAPER_PARAMS: &[ParamSpec] = &[
     ParamSpec::choice("band2_active", "Band 2 Active", &["Off", "On"], 1.0),
     ParamSpec::choice("band3_active", "Band 3 Active", &["Off", "On"], 1.0),
     ParamSpec::choice("band4_active", "Band 4 Active", &["Off", "On"], 1.0),
+    // ⛔⛔ **Retired** (the owner, 2026-12-05: no live patent in any app): it marked auditory events in the input
+    // (a transient frame, or an armed onset) and moved the gain on them — Dolby's 2006 family (US 8,428,270 B2,
+    // US 12,218,642 B2 …, `docs/legal-review.md`). Its place is kept (`ParamSpec::retired`).
     ParamSpec::new(
         "precision",
         "Precision",
@@ -2718,7 +2732,11 @@ const TRANSIENT_SHAPER_PARAMS: &[ParamSpec] = &[
         50.0,
         Taper::Linear,
         0,
-    ),
+    )
+    .retired(),
+    // ⛔⛔ **Retired** (the owner, 2026-12-05: no live patent in any app): it marked auditory events in the input
+    // (a transient frame, or an armed onset) and moved the gain on them — Dolby's 2006 family (US 8,428,270 B2,
+    // US 12,218,642 B2 …, `docs/legal-review.md`). Its place is kept (`ParamSpec::retired`).
     ParamSpec::new(
         "recovery_tilt",
         "Recovery Tilt",
@@ -2728,19 +2746,31 @@ const TRANSIENT_SHAPER_PARAMS: &[ParamSpec] = &[
         0.0,
         Taper::Linear,
         0,
-    ),
+    )
+    .retired(),
+    // ⛔⛔ **Retired** (the owner, 2026-12-05: no live patent in any app): it marked auditory events in the input
+    // (a transient frame, or an armed onset) and moved the gain on them — Dolby's 2006 family (US 8,428,270 B2,
+    // US 12,218,642 B2 …, `docs/legal-review.md`). Its place is kept (`ParamSpec::retired`).
     ParamSpec::choice(
         "window_size",
         "Window Size",
         &["Short", "Medium", "Long"],
         1.0,
-    ),
+    )
+    .retired(),
+    // ⛔⛔ **Retired** (the owner, 2026-12-05: no live patent in any app): it marked auditory events in the input
+    // (a transient frame, or an armed onset) and moved the gain on them — Dolby's 2006 family (US 8,428,270 B2,
+    // US 12,218,642 B2 …, `docs/legal-review.md`). Its place is kept (`ParamSpec::retired`).
     ParamSpec::choice(
         "update_rate",
         "Update Rate",
         &["Normal", "Fine", "Finest"],
         0.0,
-    ),
+    )
+    .retired(),
+    // ⛔⛔ **Retired** (the owner, 2026-12-05: no live patent in any app): it marked auditory events in the input
+    // (a transient frame, or an armed onset) and moved the gain on them — Dolby's 2006 family (US 8,428,270 B2,
+    // US 12,218,642 B2 …, `docs/legal-review.md`). Its place is kept (`ParamSpec::retired`).
     ParamSpec::new(
         "detect_low_cut",
         "Detect Low Cut",
@@ -2750,7 +2780,11 @@ const TRANSIENT_SHAPER_PARAMS: &[ParamSpec] = &[
         20.0,
         Taper::Logarithmic,
         0,
-    ),
+    )
+    .retired(),
+    // ⛔⛔ **Retired** (the owner, 2026-12-05: no live patent in any app): it marked auditory events in the input
+    // (a transient frame, or an armed onset) and moved the gain on them — Dolby's 2006 family (US 8,428,270 B2,
+    // US 12,218,642 B2 …, `docs/legal-review.md`). Its place is kept (`ParamSpec::retired`).
     ParamSpec::new(
         "detect_high_cut",
         "Detect High Cut",
@@ -2760,7 +2794,11 @@ const TRANSIENT_SHAPER_PARAMS: &[ParamSpec] = &[
         20_000.0,
         Taper::Logarithmic,
         0,
-    ),
+    )
+    .retired(),
+    // ⛔⛔ **Retired** (the owner, 2026-12-05: no live patent in any app): it marked auditory events in the input
+    // (a transient frame, or an armed onset) and moved the gain on them — Dolby's 2006 family (US 8,428,270 B2,
+    // US 12,218,642 B2 …, `docs/legal-review.md`). Its place is kept (`ParamSpec::retired`).
     ParamSpec::new(
         "detector_tilt",
         "Detector Tilt",
@@ -2770,7 +2808,8 @@ const TRANSIENT_SHAPER_PARAMS: &[ParamSpec] = &[
         0.0,
         Taper::Linear,
         1,
-    ),
+    )
+    .retired(),
     ParamSpec::choice("channel_mode", "Channels", &["Left/Right", "Mid/Side"], 0.0),
     ParamSpec::new(
         "stereo_link",
@@ -15335,7 +15374,13 @@ const REVERB_PARAMS: &[ParamSpec] = &[
         Taper::Linear,
         0,
     ),
-    ParamSpec::choice("auto_gate", "Auto Gate", &["Off", "On"], 0.0),
+    // ⛔⛔ **Retired** (the owner, 2026-12-05: no live patent in any app): the Auto Gate marked a hit's end where the
+    // input fell from its own recent peak and cut the tail on it — Dolby's 2006 family (US 8,428,270 B2 …,
+    // `docs/legal-review.md`). Its place is kept (`ParamSpec::retired`).
+    ParamSpec::choice("auto_gate", "Auto Gate", &["Off", "On"], 0.0).retired(),
+    // ⛔⛔ **Retired** (the owner, 2026-12-05: no live patent in any app): the Auto Gate marked a hit's end where the
+    // input fell from its own recent peak and cut the tail on it — Dolby's 2006 family (US 8,428,270 B2 …,
+    // `docs/legal-review.md`). Its place is kept (`ParamSpec::retired`).
     ParamSpec::new(
         "gate_hold",
         "Gate Hold",
@@ -15345,8 +15390,12 @@ const REVERB_PARAMS: &[ParamSpec] = &[
         250.0,
         Taper::Logarithmic,
         0,
-    ),
-    ParamSpec::choice("gate_sync", "Gate Sync", SYNC_DIVISIONS, 0.0),
+    )
+    .retired(),
+    // ⛔⛔ **Retired** (the owner, 2026-12-05: no live patent in any app): the Auto Gate marked a hit's end where the
+    // input fell from its own recent peak and cut the tail on it — Dolby's 2006 family (US 8,428,270 B2 …,
+    // `docs/legal-review.md`). Its place is kept (`ParamSpec::retired`).
+    ParamSpec::choice("gate_sync", "Gate Sync", SYNC_DIVISIONS, 0.0).retired(),
     ParamSpec::new(
         "tail_shape",
         "Tail Shape",

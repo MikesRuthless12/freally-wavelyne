@@ -8667,9 +8667,7 @@
     "guard": "Bảo vệ",
     "peak": "Đỉnh",
     "pad": "Giảm mức",
-    "onset": "Khởi phát",
     "over": "Vượt toàn thang {{amount}}",
-    "detectorBand": "Dải của bộ phát hiện trên âm thanh",
     "map": "Các dải và điểm cắt của chúng trên âm thanh: {{bands}}",
     "detail": "Chi tiết shaper",
     "groups": {
@@ -8677,8 +8675,7 @@
       "detector": "Bộ phát hiện"
     },
     "tabs": {
-      "envelope": "Đường bao",
-      "spectral": "Phổ"
+      "envelope": "Đường bao"
     }
   },
   "flagship": {

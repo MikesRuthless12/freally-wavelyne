@@ -8689,9 +8689,7 @@
     "guard": "Koruma",
     "peak": "Tepe",
     "pad": "Zayıflatma",
-    "onset": "Başlangıç",
     "over": "Tam ölçeğin {{amount}} üzerinde",
-    "detectorBand": "Algılayıcının bandı sesin üzerinde",
     "map": "Bantlar ve geçiş frekansları sesin üzerinde: {{bands}}",
     "detail": "Shaper ayrıntıları",
     "groups": {
@@ -8699,8 +8697,7 @@
       "detector": "Algılayıcı"
     },
     "tabs": {
-      "envelope": "Zarf",
-      "spectral": "Spektral"
+      "envelope": "Zarf"
     }
   },
   "flagship": {

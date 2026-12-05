@@ -413,15 +413,20 @@ fn transients_are_whole_frames_found_by_one_broadband_onset() {
             )
     };
     let (at, sharp) = crest(&mut kind, 100.0);
-    let (_, smeared) = crest(&mut kind, 0.0);
     assert!(
         at.abs_diff(hit) < 200,
         "the hit came back at {at}, not {hit}"
     );
-    assert!(
-        sharp > 1.25 * smeared,
-        "reset {sharp:.3} against smeared {smeared:.3}"
-    );
+    // ⛔ The retired *Transients* (2026-12-05, no live patent) moves nothing: at either end the
+    // phases still reset at the hit and no gain is put on it.
+    for transients in [0.0, 200.0] {
+        let (moved_at, moved) = crest(&mut kind, transients);
+        assert_eq!(
+            (moved_at, moved.to_bits()),
+            (at, sharp.to_bits()),
+            "Transients at {transients} changed the hit"
+        );
+    }
 }
 
 #[test]

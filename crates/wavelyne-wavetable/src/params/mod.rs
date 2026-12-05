@@ -107,6 +107,10 @@ pub struct ParamDef {
     pub choices: &'static [&'static str],
     /// ⛔ Whether the modulation matrix may move it.
     pub modulatable: bool,
+    /// ⛔ **Retired** (the owner, 2026-12-05: no live patent in any app): kept in its place so a
+    /// saved project's later controls stay theirs, read as its default, on no panel
+    /// (`wavelyne_dsp::device::ParamSpec::retired`, which this becomes).
+    pub retired: bool,
 }
 
 impl ParamDef {
@@ -134,6 +138,7 @@ impl ParamDef {
             decimals,
             choices: &[],
             modulatable: !matches!(taper, Taper::Stepped),
+            retired: false,
         }
     }
 
@@ -172,6 +177,7 @@ impl ParamDef {
             decimals: 0,
             choices,
             modulatable: false,
+            retired: false,
         }
     }
 
@@ -179,6 +185,13 @@ impl ParamDef {
     #[must_use]
     pub const fn switch(id: &'static str, name: &'static str, on: bool) -> Self {
         Self::choice(id, name, SWITCH, if on { 1.0 } else { 0.0 })
+    }
+
+    /// ⛔ The same control, **retired**: kept in its place, read as its default, on no panel.
+    #[must_use]
+    pub const fn retired(mut self) -> Self {
+        self.retired = true;
+        self
     }
 
     /// ⛔ The same control, **not** a modulation destination.

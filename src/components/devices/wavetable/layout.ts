@@ -162,7 +162,8 @@ export const kindBlocks = (n: number, kind: OscKind): readonly Block[] => {
         {
           key: 'resynthesis',
           main: true,
-          ids: of(['spectral_source', 'spectral_scan', 'spectral_transients', 'spectral_mix']),
+          // ⛔ No `spectral_transients`: retired 2026-12-05 (the owner: no live patent).
+          ids: of(['spectral_source', 'spectral_scan', 'spectral_mix']),
         },
         {
           key: 'time',

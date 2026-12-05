@@ -523,10 +523,9 @@ tags = { type = ["special", "drums"], genre = ["eighties"], character = ["gated"
 macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Damping", param = "damping" }, { label = "Mix", param = "mix" }, { label = "Output", param = "output" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
-mode = 3.0
-decay = 2.5
-auto_gate = 1.0
-gate_hold = 220.0
+mode = 14.0
+decay = 0.25
+tail_shape = 0.0
 mix = 16.5
 output = 6.7
 

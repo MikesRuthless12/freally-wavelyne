@@ -853,8 +853,10 @@ fn the_note_gate_plays_the_curve_while_a_note_is_held_and_holds_its_end_after() 
 }
 
 #[test]
-fn an_audio_hit_restarts_its_shaper_and_the_side_chain_can_be_the_one_heard() {
-    // A quiet tone with hits; a ramp down restarted by them.
+fn a_side_chain_hit_restarts_its_shaper_and_its_own_input_never_does() {
+    // ⛔ A quiet tone with hits; a ramp down restarted by them — from the side-chain only. A hit in
+    // the shaper's own input restarts nothing (2026-12-05, the owner: no live patent; Dolby's 2006
+    // family claims a hit marked in the input and the sound changed on it).
     let quarter = BAR / 4;
     let hits = [5_000, 21_000];
     let mut input = sine(110.0, 0.01, quarter * 2, RATE);
@@ -863,41 +865,31 @@ fn an_audio_hit_restarts_its_shaper_and_the_side_chain_can_be_the_one_heard() {
             input[hit + n] += 0.8 * (-(n as f64) / 40.0).exp();
         }
     }
-    let controls_for = |source: f64| {
-        vec![
-            ("volume_on", 1.0),
-            ("volume_sync", controls::SYNC_QUARTER),
-            ("volume_trigger", 2.0),
-            ("volume_smoothing", 0.0),
-            ("detector_source", source),
-        ]
-    };
-    // From the input.
-    let mut device = shaper(&controls_for(0.0));
-    load(device.as_mut(), &drawn(kind::VOLUME, shapes::ramp_down()));
+    let controls = [
+        ("volume_on", 1.0),
+        ("volume_sync", controls::SYNC_QUARTER),
+        ("volume_trigger", 2.0),
+        ("volume_smoothing", 0.0),
+    ];
     let flat = dc(1.0, input.len());
-    let (out, _) = render(
-        device.as_mut(),
-        &flat,
-        &flat,
-        300,
-        &[],
-        Some((&input, &input)),
-    );
-    // ⚠ Listening to the input (a flat line): no hits, so the curve runs from the start.
-    assert!(out[hits[0] + 10] < 0.9, "nothing should restart it");
-    let mut device = shaper(&controls_for(0.0));
-    load(device.as_mut(), &drawn(kind::VOLUME, shapes::ramp_down()));
-    let (heard, _) = render(device.as_mut(), &input, &input, 300, &[], None);
-    for hit in hits {
-        let gain = heard[hit + 3] / input[hit + 3];
-        assert!(
-            gain > 0.99,
-            "the hit at {hit} did not restart the curve: {gain}"
-        );
+    // ⛔ The hits in its own input, no side-chain: the curve runs from the start, never restarted,
+    // and the retired source at *Input* changes nothing.
+    for source in [0.0, 1.0] {
+        let mut set = controls.to_vec();
+        set.push(("detector_source", source));
+        let mut device = shaper(&set);
+        load(device.as_mut(), &drawn(kind::VOLUME, shapes::ramp_down()));
+        let (heard, _) = render(device.as_mut(), &input, &input, 300, &[], None);
+        for hit in hits {
+            let gain = heard[hit + 3] / input[hit + 3];
+            assert!(
+                gain < 0.9,
+                "source {source}: its own hit at {hit} restarted the curve ({gain})"
+            );
+        }
     }
     // From the side-chain, onto a flat input.
-    let mut device = shaper(&controls_for(1.0));
+    let mut device = shaper(&controls);
     load(device.as_mut(), &drawn(kind::VOLUME, shapes::ramp_down()));
     let (keyed, _) = render(
         device.as_mut(),
@@ -1746,16 +1738,26 @@ fn listen_plays_what_the_detector_or_the_followers_hear() {
     let peak = |s: &[f64]| s[4_800..].iter().fold(0.0_f64, |m, v| m.max(v.abs()));
     let low = sine(100.0, 0.5, 9_600, RATE);
     let high = sine(5_000.0, 0.5, 9_600, RATE);
-    // The detector's band, over 1 kHz: the low tone gone, the high one heard.
+    // The detector's band, over 1 kHz: the low tone gone, the high one heard — on the side-chain,
+    // the only thing it hears.
     let detector = |signal: &[f64]| {
         let mut device = shaper(&[("listen", 1.0), ("detector_low_cut", 1_000.0)]);
-        render(device.as_mut(), signal, signal, 512, &[], None).0
+        let flat = vec![0.0; signal.len()];
+        render(
+            device.as_mut(),
+            &flat,
+            &flat,
+            512,
+            &[],
+            Some((signal, signal)),
+        )
+        .0
     };
     assert!(peak(&detector(&low)) < 0.02, "{}", peak(&detector(&low)));
     assert!(peak(&detector(&high)) > 0.4, "{}", peak(&detector(&high)));
     // The detector on the side-chain hears its waveform, its sign kept — not its magnitude.
     let key = sine(300.0, 0.7, 9_600, RATE);
-    let mut device = shaper(&[("listen", 1.0), ("detector_source", 1.0)]);
+    let mut device = shaper(&[("listen", 1.0)]);
     let (heard, _) = render(device.as_mut(), &low, &low, 512, &[], Some((&key, &key)));
     assert!(heard.iter().any(|s| *s < -0.5), "a magnitude, not a wave");
     // The followers on the side-chain: the side-chain itself; on the input: the input.

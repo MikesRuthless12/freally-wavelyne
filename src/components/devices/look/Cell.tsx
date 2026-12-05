@@ -34,7 +34,6 @@ const GLYPHS: Readonly<Record<string, GlyphName>> = {
   link: 'link',
   mirror: 'mirror',
   auto_gain: 'loudness',
-  auto_gate: 'silence',
   oscillation_mute: 'silence',
   analog: 'bolt',
   bypass: 'stop',

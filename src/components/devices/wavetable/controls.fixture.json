@@ -16433,7 +16433,8 @@
     "travel": 0.5,
     "readout": "100 %",
     "readoutFine": "100.0 %",
-    "detent": 100.0
+    "detent": 100.0,
+    "retired": true
   },
   {
     "id": "osc1_spectral_phase_lock",
@@ -16863,7 +16864,8 @@
     "travel": 0.5,
     "readout": "100 %",
     "readoutFine": "100.0 %",
-    "detent": 100.0
+    "detent": 100.0,
+    "retired": true
   },
   {
     "id": "osc2_spectral_phase_lock",
@@ -17293,7 +17295,8 @@
     "travel": 0.5,
     "readout": "100 %",
     "readoutFine": "100.0 %",
-    "detent": 100.0
+    "detent": 100.0,
+    "retired": true
   },
   {
     "id": "osc3_spectral_phase_lock",
