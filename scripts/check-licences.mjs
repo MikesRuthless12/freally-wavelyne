@@ -48,6 +48,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 
 import { ROOT, cargoGraph, npmLockPackages } from './lib/files.mjs';
+import { repositoryOnlySection, uncredited, vanished } from './lib/repository-only.mjs';
 const CREDITS_JSON = join(ROOT, 'src', 'assets', 'credits.generated.json');
 const NOTICES_MD = join(ROOT, 'THIRD-PARTY-NOTICES.md');
 
@@ -830,6 +831,18 @@ for (const key of PLUGIN === undefined ? RELABELLED.keys() : []) {
   }
 }
 
+// ⛔ Other people's files in the repository that no lockfile names (`.claude/`'s guidance and
+// skills): each credited, or the notices are not written (owner, 2026-12-05: *Licensed and credited*).
+for (const file of PLUGIN === undefined ? uncredited(ROOT) : []) {
+  fail(
+    `${file} is someone else's file in the repository and no entry of scripts/lib/repository-only.mjs ` +
+      'credits it. Find its source and licence and add it there, or keep it out of the repository.',
+  );
+}
+for (const path of PLUGIN === undefined ? vanished(ROOT) : []) {
+  fail(`${path} is credited in scripts/lib/repository-only.mjs but is no longer there.`);
+}
+
 for (const { id } of PLUGIN === undefined ? CREDIT_KINDS : []) {
   if (!credits.some((entry) => entry.kind === id)) {
     fail(
@@ -964,7 +977,7 @@ ${groups
     ].join('\n');
   })
   .filter((section) => section !== '')
-  .join('\n')}`;
+  .join('\n')}${PLUGIN === undefined ? `\n${repositoryOnlySection()}` : ''}`;
 
 // ── Report ──────────────────────────────────────────────────────────────────
 
