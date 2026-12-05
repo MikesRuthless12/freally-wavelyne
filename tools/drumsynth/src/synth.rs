@@ -293,24 +293,33 @@ fn passes(hit: &Hit, p: &Part, out: &mut [f64]) {
     }
 }
 
-/// PolyBLEP's correction near a step, for phase `t` and increment `dt`.
-fn blep(t: f64, dt: f64) -> f64 {
-    if t < dt {
-        let x = t / dt;
-        x + x - x * x - 1.0
-    } else if t > 1.0 - dt {
-        let x = (t - 1.0) / dt;
-        x * x + x + x + 1.0
-    } else {
-        0.0
-    }
+/// The periodic Bernoulli polynomial `B₃` of a phase: `∬ 2·B₁`, the saw's second antiderivative.
+fn b3(x: f64) -> f64 {
+    let x = x.rem_euclid(1.0);
+    x * x * x - 1.5 * x * x + 0.5 * x
 }
 
-/// A band-limited square at phase `t` (0 to 1).
+/// ⛔ **A band-limited waveform by its differentiated polynomial (DPW), never by a correction
+/// pulse** (the legal register's patents row, 2026-12-05: the PolyBLEP that stood here is claimed
+/// by a live patent, Korg's US 7,589,272 B2, to 2028). The second difference of the shape's second
+/// antiderivative across `t`, `t − dt`, `t − 2dt`, over `dt²`: the naive shape averaged by two
+/// one-sample boxes, the response the PolyBLEP had, one sample later. `anti` is that
+/// antiderivative; `naive` the shape itself, for a step too small to difference.
+fn dpw(anti: impl Fn(f64) -> f64, naive: impl Fn(f64) -> f64, t: f64, dt: f64) -> f64 {
+    if dt < 1.0e-5 {
+        return naive(t);
+    }
+    (anti(t) - 2.0 * anti(t - dt) + anti(t - 2.0 * dt)) / (dt * dt)
+}
+
+/// A band-limited square at phase `t` (0 to 1): `2·B₁(t + ½) − 2·B₁(t)`.
 fn square(t: f64, dt: f64) -> f64 {
-    let naive = if t < 0.5 { 1.0 } else { -1.0 };
-    let half = if t < 0.5 { t + 0.5 } else { t - 0.5 };
-    naive + blep(t, dt) - blep(half, dt)
+    dpw(
+        |x| (b3(x + 0.5) - b3(x)) / 3.0,
+        |x| if x.rem_euclid(1.0) < 0.5 { 1.0 } else { -1.0 },
+        t,
+        dt,
+    )
 }
 
 fn wave(w: Wave, t: f64, dt: f64) -> f64 {
@@ -326,10 +335,8 @@ fn wave(w: Wave, t: f64, dt: f64) -> f64 {
             }
         }
         Wave::Square => square(t, dt),
-        Wave::Saw => {
-            let s = if t < 0.5 { t + 0.5 } else { t - 0.5 };
-            2.0 * s - 1.0 - blep(s, dt)
-        }
+        // The saw starts half a cycle in, as it always did: `2·B₁(t + ½)`.
+        Wave::Saw => dpw(|x| b3(x + 0.5) / 3.0, |x| 2.0 * (x + 0.5).rem_euclid(1.0) - 1.0, t, dt),
     }
 }
 

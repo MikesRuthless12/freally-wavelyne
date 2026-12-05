@@ -737,23 +737,6 @@ fn fast_sin(p: f32) -> f32 {
     0.225 * (y * y.abs() - y) + y
 }
 
-/// PolyBLEP correction for a discontinuity at phase 0 / 1.
-#[inline]
-fn poly_blep(t: f32, dt: f32) -> f32 {
-    if dt <= 1e-9 {
-        return 0.0;
-    }
-    if t < dt {
-        let x = t / dt;
-        x + x - x * x - 1.0
-    } else if t > 1.0 - dt {
-        let x = (t - 1.0) / dt;
-        x * x + x + x + 1.0
-    } else {
-        0.0
-    }
-}
-
 /// Soft clip, unity at |x| = 1 and bounded by (1+k)/k everywhere.
 #[inline]
 fn soft_clip(x: f32, k: f32) -> f32 {
@@ -1517,14 +1500,9 @@ impl ReedVoice {
             }
             self.reed_phase[i] = ph;
 
-            let saw = 2.0 * ph - 1.0 - poly_blep(ph, dt);
-            let mut pul = if ph < w { 1.0 } else { -1.0 };
-            pul += poly_blep(ph, dt);
-            let mut t2 = ph - w;
-            if t2 < 0.0 {
-                t2 += 1.0;
-            }
-            pul -= poly_blep(t2, dt);
+            // ⛔ DPW, not PolyBLEP (`crate::antialias`; the register's patents row).
+            let saw = crate::antialias::saw(ph, dt);
+            let pul = crate::antialias::pulse(ph, dt, w);
             sum += (saw * saw_mix + pul * (1.0 - saw_mix)) * self.reed_amp[i];
         }
         let mut x = sum / self.n_reed.max(1) as f32;

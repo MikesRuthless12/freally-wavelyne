@@ -32,7 +32,7 @@
 //!   sawtooth voices in a very low register (root + fifth + octave, ~50-90 Hz),
 //!   driven hard into saturation, with a lowpass opening slowly from a few
 //!   hundred Hz to several kHz and a slight *upward* pitch swell as the players
-//!   lean into the note. The saws are PolyBLEP-corrected so the cluster does not
+//!   lean into the note. The saws are band-limited by DPW (`crate::antialias`) so the cluster does not
 //!   alias into a fizz.
 //! * **Taiko.** A real 800 mm nagado-daiko head is an ideal membrane: partials
 //!   at the Bessel ratios 1.000, 1.593, 2.135, 2.295, 2.653 relative to the
@@ -215,24 +215,6 @@ fn t60_k(t60: f32, sr: f32) -> f32 {
 #[inline]
 fn tau_k(tau: f32, sr: f32, step: f32) -> f32 {
     1.0 - (-step / (tau.max(1.0e-4) * sr.max(1.0))).exp()
-}
-
-/// PolyBLEP residual for a naive sawtooth — removes the worst of the aliasing
-/// from the braam cluster, which lives low enough that a raw saw would fizz.
-#[inline]
-fn poly_blep(t: f32, dt: f32) -> f32 {
-    if dt <= 0.0 || dt >= 0.5 {
-        return 0.0;
-    }
-    if t < dt {
-        let x = t / dt;
-        x + x - x * x - 1.0
-    } else if t > 1.0 - dt {
-        let x = (t - 1.0) / dt;
-        x * x + x + x + 1.0
-    } else {
-        0.0
-    }
 }
 
 /// Cubic soft-clipper. `g` is the pre-gain, `mk` the makeup; both are derived
@@ -1821,7 +1803,8 @@ impl ImpactVoice {
                 ph -= 1.0;
             }
             self.br_ph[i] = ph;
-            s += (2.0 * ph - 1.0 - poly_blep(ph, inc)) * self.br_w[i];
+            // ⛔ DPW, not PolyBLEP (`crate::antialias`; the register's patents row).
+            s += crate::antialias::saw(ph, inc) * self.br_w[i];
         }
         self.br_atk += (1.0 - self.br_atk) * self.br_atk_k;
         self.br_dec *= self.br_dec_k;
@@ -1843,7 +1826,7 @@ impl ImpactVoice {
                 self.sw_ph -= 1.0;
             }
             let inc = self.sw_inc;
-            s += (2.0 * self.sw_ph - 1.0 - poly_blep(self.sw_ph, inc)) * self.sw_tone;
+            s += crate::antialias::saw(self.sw_ph, inc) * self.sw_tone;
         }
         s * self.sw_cur
     }

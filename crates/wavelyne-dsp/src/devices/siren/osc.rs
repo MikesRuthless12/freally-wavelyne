@@ -1,18 +1,24 @@
 //! ⛔⛔ **WAVELYNE SIREN'S BAND-LIMITED OSCILLATOR** — TASK-461: sine, triangle, square and saw,
-//! their corners and steps rounded by polynomial residuals so the harmonics past Nyquist do not
-//! fold back.
+//! band-limited so the harmonics past Nyquist do not fold back.
 //!
-//! ▶ **The steps by a four-point B-spline BLEP; the corners by a two-point BLAMP.** A square or a
-//! saw jumps, and its harmonics fall at 6 dB an octave: the two-point PolyBLEP (a triangle kernel)
-//! left them 70 dB down at a 4 kHz fundamental even at 4× — measured, short of the −80 dB the plan
-//! asks. The cubic B-spline's integral (support four samples) is 20 dB better at the same rate, so
-//! the steps take it. A triangle only bends, its harmonics fall at 12 dB an octave, and the
-//! two-point BLAMP (the triangle kernel integrated twice) already puts it past −100 dB at 4×.
+//! ⛔⛔ **By differentiated polynomial waveforms (DPW), never by a correction pulse** (the legal
+//! register's patents row, 2026-12-05). It used to lay a four-point B-spline BLEP onto each step and
+//! a two-point BLAMP onto each corner: a pulse placed by the discontinuity's fractional phase and
+//! summed onto the samples around it, which a live patent claims (Korg's US 7,589,272 B2, active
+//! until 2028-07-04). The owner's rule for a live patent is to replace the technique.
 //!
-//! ⚠ **Two samples late, every shape.** The four-point residual reaches two samples BEFORE a step,
-//! so the output is the oscillator two samples ago with its corrections laid in; the sine and the
-//! triangle ride the same two-sample line, so changing the shape never moves the note in time.
-//! At 4× that is half a base sample, and [`LATENCY_HIGH_RATE`] says so.
+//! ▶ **Every shape is a sum of periodic Bernoulli polynomials** (a saw is `2·B₁(p)`, a square
+//! `2·B₁(p + ½) − 2·B₁(p)`, a triangle `4·(B₂(p + ½) − B₂(p))`), so its fourth antiderivative over
+//! the phase is exact and smooth. Its fourth difference across five successive samples, over the
+//! phase step to the fourth, is the naive waveform averaged by four one-sample boxes: the cubic
+//! B-spline the BLEP was built on, for steps and corners alike, and two samples late, as before
+//! ([`LATENCY_HIGH_RATE`]). Nothing here looks for a discontinuity or adds anything to the
+//! waveform; it differentiates a polynomial of the whole phase (DPW: the audio signal-processing
+//! literature, 2005–2010; the 2026-12-05 search found nothing claiming it).
+//!
+//! ⚠ **A low note takes the second difference** (two boxes: a triangle over ±1 sample, centred on
+//! the same two samples back): a fourth difference of a step under [`FOURTH_FROM`] is mostly
+//! rounding even in `f64`, and a note that low has nothing near Nyquist to fold.
 
 /// ⛔ How late the oscillator's output is, in samples at the rate it runs at.
 pub(crate) const LATENCY_HIGH_RATE: usize = 2;
@@ -46,54 +52,83 @@ impl Wave {
     }
 }
 
-/// ⛔ **A unit step's residual** — the cubic B-spline's integral less the step — at `x` samples
-/// after the step, `-2 ..= 2`.
+/// ⛔ The phase step from which the fourth difference is taken (below it, the second).
+const FOURTH_FROM: f64 = 2.0e-3;
+
+/// The periodic Bernoulli polynomials `B₃`, `B₅` and `B₆` of a phase.
 #[inline]
-pub(crate) fn step_residual(x: f64) -> f64 {
-    if x <= -2.0 || x >= 2.0 {
-        0.0
-    } else if x < -1.0 {
-        let u = 2.0 + x;
-        u * u * u * u / 24.0
-    } else if x < 0.0 {
-        let x2 = x * x;
-        0.5 + x * (2.0 / 3.0) - x2 * x / 3.0 - x2 * x2 / 8.0
-    } else if x < 1.0 {
-        let x2 = x * x;
-        x * (2.0 / 3.0) - x2 * x / 3.0 + x2 * x2 / 8.0 - 0.5
-    } else {
-        let u = 2.0 - x;
-        -(u * u * u * u) / 24.0
+fn bernoulli(x: f64) -> (f64, f64, f64) {
+    let x = x.rem_euclid(1.0);
+    let x2 = x * x;
+    let x3 = x2 * x;
+    let x4 = x2 * x2;
+    let b3 = x3 - 1.5 * x2 + 0.5 * x;
+    let b5 = x4 * x - 2.5 * x4 + (5.0 / 3.0) * x3 - x / 6.0;
+    let b6 = x4 * x2 - 3.0 * x4 * x + 2.5 * x4 - 0.5 * x2 + 1.0 / 42.0;
+    (b3, b5, b6)
+}
+
+/// The shape's second antiderivative over the phase (`order == 2`) or its fourth (`order == 4`).
+#[inline]
+fn antiderivative(wave: Wave, x: f64, order: u8) -> f64 {
+    let (b3, b5, b6) = bernoulli(x);
+    let (h3, h5, h6) = bernoulli(x + 0.5);
+    match (wave, order) {
+        // ∬ 2·B₁ = B₃ / 3;  ∫⁴ 2·B₁ = B₅ / 60.
+        (Wave::Saw, 2) => b3 / 3.0,
+        (Wave::Saw, _) => b5 / 60.0,
+        (Wave::Square, 2) => (h3 - b3) / 3.0,
+        (Wave::Square, _) => (h5 - b5) / 60.0,
+        // ∫⁴ 4·B₂ = 4·B₆ / 360. (A low triangle is drawn naive: it has corners, not steps.)
+        (Wave::Triangle, _) => 4.0 * (h6 - b6) / 360.0,
+        (Wave::Sine, _) => 0.0,
     }
 }
 
-/// ⛔ **One oscillator** — its phase and the two-sample line its corrections are laid into.
+/// The naive shape at a phase.
+#[inline]
+fn naive(wave: Wave, x: f64) -> f64 {
+    let x = x.rem_euclid(1.0);
+    match wave {
+        Wave::Sine => (core::f64::consts::TAU * x).sin(),
+        Wave::Triangle => {
+            if x < 0.5 {
+                x * 4.0 - 1.0
+            } else {
+                3.0 - x * 4.0
+            }
+        }
+        Wave::Square => {
+            if x < 0.5 {
+                1.0
+            } else {
+                -1.0
+            }
+        }
+        Wave::Saw => x * 2.0 - 1.0,
+    }
+}
+
+/// ⛔ **One oscillator** — only its phase: every sample is a function of it and its step.
 #[derive(Clone, Copy, Debug, Default)]
 pub(crate) struct Oscillator {
     /// Where it is in its cycle, `0.0 .. 1.0`.
     phase: f64,
-    /// The two samples not yet out: the oldest first.
-    line: [f64; 2],
-    /// A correction for the sample after this one.
-    ahead: f64,
 }
 
 impl Oscillator {
-    /// At the top of its cycle, nothing in its line.
+    /// At the top of its cycle.
     pub(crate) const fn new() -> Self {
-        Self {
-            phase: 0.0,
-            line: [0.0; 2],
-            ahead: 0.0,
-        }
+        Self { phase: 0.0 }
     }
 
-    /// Back to the top of its cycle, nothing in its line.
+    /// Back to the top of its cycle.
     pub(crate) fn reset(&mut self) {
         *self = Self::new();
     }
 
-    /// ⛔ **One sample**, the phase moved by `step` cycles (clamped to a quarter turn).
+    /// ⛔ **One sample**, the phase moved by `step` cycles (clamped to a quarter turn): the shape
+    /// [`LATENCY_HIGH_RATE`] samples ago, band-limited.
     ///
     /// ⚠ The audio thread: arithmetic only — and plain multiplies and adds, never `mul_add`,
     /// which without the FMA instructions is a library call, at four times the rate, per voice.
@@ -104,83 +139,29 @@ impl Oscillator {
         } else {
             0.0
         };
-        let before = self.phase;
-        let mut phase = before + step;
-        let wrapped = phase >= 1.0;
-        if wrapped {
+        let mut phase = self.phase + step;
+        if phase >= 1.0 {
             phase -= 1.0;
         }
         self.phase = phase;
-        let mut now = self.ahead;
-        self.ahead = 0.0;
-        match wave {
-            Wave::Sine => now += (core::f64::consts::TAU * phase).sin(),
-            Wave::Saw => {
-                now += phase * 2.0 - 1.0;
-                if wrapped && step > 0.0 {
-                    self.lay(-2.0, phase / step, &mut now);
-                }
-            }
-            Wave::Square => {
-                now += if phase < 0.5 { 1.0 } else { -1.0 };
-                if wrapped && step > 0.0 {
-                    self.lay(2.0, phase / step, &mut now);
-                }
-                let crossed = if wrapped {
-                    phase >= 0.5
-                } else {
-                    before < 0.5 && phase >= 0.5
-                };
-                if crossed && step > 0.0 {
-                    self.lay(-2.0, (phase - 0.5) / step, &mut now);
-                }
-            }
-            Wave::Triangle => {
-                now += if phase < 0.5 {
-                    phase * 4.0 - 1.0
-                } else {
-                    3.0 - phase * 4.0
-                };
-                // ⚠ The slope turns by eight steps a cycle at each corner: up at the top of the
-                // cycle, down half-way.
-                if wrapped && step > 0.0 {
-                    self.bend(8.0 * step, phase / step, &mut now);
-                }
-                let crossed = if wrapped {
-                    phase >= 0.5
-                } else {
-                    before < 0.5 && phase >= 0.5
-                };
-                if crossed && step > 0.0 {
-                    self.bend(-8.0 * step, (phase - 0.5) / step, &mut now);
-                }
-            }
+        // ⚠ Two samples late, every shape and every order, so changing either never moves the
+        // note in time.
+        let centre = phase - 2.0 * step;
+        if matches!(wave, Wave::Sine) || step <= 0.0 {
+            return naive(wave, centre);
         }
-        let out = self.line[0];
-        self.line[0] = self.line[1];
-        self.line[1] = now;
-        out
-    }
-
-    /// ⛔ A step of `height`, `after` samples before this one (`0 ..= 1`), laid across the four
-    /// samples around it.
-    #[inline]
-    fn lay(&mut self, height: f64, after: f64, now: &mut f64) {
-        let after = after.clamp(0.0, 1.0);
-        self.line[0] += height * step_residual(after - 2.0);
-        self.line[1] += height * step_residual(after - 1.0);
-        *now += height * step_residual(after);
-        self.ahead += height * step_residual(after + 1.0);
-    }
-
-    /// ⛔ A corner where the slope turns by `turn` a sample, `after` samples before this one —
-    /// the two-point BLAMP: `(1 − x)³ / 6` after it, `x³ / 6` the sample before.
-    #[inline]
-    fn bend(&mut self, turn: f64, after: f64, now: &mut f64) {
-        let after = after.clamp(0.0, 1.0);
-        let left = 1.0 - after;
-        *now += turn * left * left * left / 6.0;
-        self.line[1] += turn * after * after * after / 6.0;
+        if step >= FOURTH_FROM {
+            let f = |k: f64| antiderivative(wave, phase - k * step, 4);
+            let s2 = step * step;
+            (f(0.0) - 4.0 * f(1.0) + 6.0 * f(2.0) - 4.0 * f(3.0) + f(4.0)) / (s2 * s2)
+        } else if matches!(wave, Wave::Triangle) {
+            // A low triangle has corners, not steps: nothing near Nyquist to fold.
+            naive(wave, centre)
+        } else {
+            // The second difference centred on the same sample: phases one sample either side.
+            let f = |k: f64| antiderivative(wave, phase - k * step, 2);
+            (f(1.0) - 2.0 * f(2.0) + f(3.0)) / (step * step)
+        }
     }
 }
 
@@ -287,7 +268,7 @@ pub(crate) mod tests {
     }
 
     /// ⛔ **And the rounding is what does it**: at 1× the square's aliasing is far louder, so the
-    /// figure above is the BLEP's and the oversampler's, not a measurement that cannot see any.
+    /// figure above is the DPW's and the oversampler's, not a measurement that cannot see any.
     #[test]
     fn the_same_square_unrounded_or_unoversampled_aliases_far_more() {
         let hz = 4_013.7;
@@ -311,20 +292,28 @@ pub(crate) mod tests {
         }
     }
 
-    /// ⛔ The step's residual is the integral of the cubic B-spline less the step: continuous,
-    /// zero at both ends, and minus a half at the step.
+    /// ⛔ The antiderivatives are the shapes': their fourth difference over a tiny step is the
+    /// naive shape, at every phase away from its edges.
     #[test]
-    fn the_step_residual_is_the_spline_less_the_step() {
-        assert!(step_residual(-2.0).abs() < 1e-15 && step_residual(2.0).abs() < 1e-15);
-        for x in [-1.0, 0.0, 1.0] {
-            let below = step_residual(x - 1e-9);
-            let above = step_residual(x + 1e-9);
-            let jump = if x == 0.0 { 1.0 } else { 0.0 };
-            assert!(
-                (below - above - jump).abs() < 1e-6,
-                "at {x}: {below} then {above}"
-            );
+    fn each_antiderivative_differentiates_back_to_its_shape() {
+        let h = 1.0e-3;
+        for wave in [Wave::Saw, Wave::Square, Wave::Triangle] {
+            for i in 1..40 {
+                let x = f64::from(i) / 40.0 + 0.013;
+                let f = |k: f64| antiderivative(wave, x - k * h, 4);
+                let fourth =
+                    (f(0.0) - 4.0 * f(1.0) + 6.0 * f(2.0) - 4.0 * f(3.0) + f(4.0)) / h.powi(4);
+                let near_edge = [0.0, 0.5, 1.0]
+                    .iter()
+                    .any(|e| (x - 2.0 * h - e).abs() < 3.0 * h);
+                if !near_edge {
+                    let expected = naive(wave, x - 2.0 * h);
+                    assert!(
+                        (fourth - expected).abs() < 5e-3,
+                        "{wave:?} at {x}: {fourth} against {expected}"
+                    );
+                }
+            }
         }
-        assert!((step_residual(0.0) + 0.5).abs() < 1e-12);
     }
 }

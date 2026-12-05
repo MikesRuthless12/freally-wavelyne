@@ -756,27 +756,13 @@ impl Quad {
     }
 }
 
-/// PolyBLEP correction for a unit-amplitude sawtooth discontinuity.
-#[inline]
-fn poly_blep(t: f32, dt: f32) -> f32 {
-    if dt <= 0.0 {
-        return 0.0;
-    }
-    if t < dt {
-        let x = t / dt;
-        x + x - x * x - 1.0
-    } else if t > 1.0 - dt {
-        let x = (t - 1.0) / dt;
-        x * x + x + x + 1.0
-    } else {
-        0.0
-    }
-}
-
 /// Band-limited sawtooth in [-1, 1] from normalised phase `t` and increment `dt`.
+/// ⛔ Band-limited by a differentiated polynomial waveform (`crate::antialias`), never by a correction pulse at the
+/// jump: the PolyBLEP that stood here is claimed by a live patent (the legal register's
+/// patents row, 2026-12-05).
 #[inline]
 fn saw(t: f32, dt: f32) -> f32 {
-    2.0 * t - 1.0 - poly_blep(t, dt)
+    crate::antialias::saw(t, dt)
 }
 
 /// Rational tanh approximation; monotone and bounded near +/-1 for |x| <= 4.

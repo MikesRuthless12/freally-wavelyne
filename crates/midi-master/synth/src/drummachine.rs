@@ -337,34 +337,14 @@ impl Decay {
     }
 }
 
-/// PolyBLEP correction for a step discontinuity at phase `t` with increment
-/// `dt`. Without this the six-oscillator metal banks alias into mush.
-#[inline]
-fn poly_blep(t: f32, dt: f32) -> f32 {
-    if t < dt {
-        let x = t / dt;
-        x + x - x * x - 1.0
-    } else if t > 1.0 - dt {
-        let x = (t - 1.0) / dt;
-        x * x + x + x + 1.0
-    } else {
-        0.0
-    }
-}
-
 /// Band-limited square. Keeps the hard edges that give the 808 metals their
 /// bite while removing the worst of the foldover.
+/// ⛔ Band-limited by a differentiated polynomial waveform (`crate::antialias`), never by a correction pulse at the
+/// jump: the PolyBLEP that stood here is claimed by a live patent (the legal register's
+/// patents row, 2026-12-05).
 #[inline]
 fn square(phase: f32, dt: f32) -> f32 {
-    let mut v = if phase < 0.5 { 1.0 } else { -1.0 };
-    v += poly_blep(phase, dt);
-    let t2 = if phase < 0.5 {
-        phase + 0.5
-    } else {
-        phase - 0.5
-    };
-    v -= poly_blep(t2, dt);
-    v
+    crate::antialias::square(phase, dt)
 }
 
 /// Sample-rate reduction plus word-length reduction — the 909's 6-bit / 25 kHz
@@ -2070,30 +2050,30 @@ mod tests {
         }
     }
 
-    /// PolyBLEP has to actually be doing something: a square wave has no
+    /// The band-limiting has to actually be doing something: a square wave has no
     /// harmonics *below* its fundamental, so anything down there is foldover.
     #[test]
-    fn polyblep_suppresses_square_foldover() {
+    fn the_band_limited_square_suppresses_foldover() {
         let sr = 44100.0f32;
         const N: usize = 8192;
         let f = 2371.0f32;
         let dt = f / sr;
         let mut ph = 0.0f32;
-        let mut blep = vec![0.0f32; N];
+        let mut smooth = vec![0.0f32; N];
         let mut naive = vec![0.0f32; N];
         for i in 0..N {
             ph += dt;
             if ph >= 1.0 {
                 ph -= 1.0;
             }
-            blep[i] = square(ph, dt);
+            smooth[i] = square(ph, dt);
             naive[i] = if ph < 0.5 { 1.0 } else { -1.0 };
         }
-        let a = band_energy(&blep, sr, 40.0, f * 0.9);
+        let a = band_energy(&smooth, sr, 40.0, f * 0.9);
         let n = band_energy(&naive, sr, 40.0, f * 0.9);
         assert!(
             a < n * 0.5,
-            "polyBLEP is not reducing foldover: {:.6} vs naive {:.6}",
+            "the square is not reducing foldover: {:.6} vs naive {:.6}",
             a,
             n
         );

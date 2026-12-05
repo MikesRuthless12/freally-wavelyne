@@ -117,6 +117,20 @@
 //!   the hats' RMS by −7 % to +33 % (their tails longer), peaks within 1 % but
 //!   the 606 closed hat's (+5 %). Every other render is the same to the bit.
 //!   Blessed with the owner away, on his queue's word.
+//! - **2026-12-05, the band-limited edges rebuilt without the patented method** (the legal
+//!   register's *Patents* flag; the owner's answer that night: *patents: replace and record*). The
+//!   bowed, reed and impact voices' saws and pulses and the drum machines' metallic squares
+//!   were drawn with a polynomial correction at each edge (PolyBLEP), a method a live patent
+//!   claims (US 7,589,272 B2, to 2028-07-04). They are now differentiated polynomial waveforms
+//!   (`synth::antialias`: a periodic integral of the shape, differenced back), a published
+//!   method in the public domain. 103 renders moved, 35 subjects: the strings, reeds and
+//!   bellows (`strings`, `violin`, `viola`, `cello`, `doublebass`, `erhu`, `fiddle`,
+//!   `solostrings`, `stringpad`, `darkstrings`, `accordion`, `bandoneon`, `harmonica`,
+//!   `harmonium`, `melodica`) by under 0.01 % RMS; the impacts (`braam`, `cinematicstab`,
+//!   `doomsdayhit`, `glasswake`, `impactstack`, `riserimpact`) by as little; and the machines'
+//!   metal (the 606, 707, 808 and 909 hats, cymbals, rides and cowbells) by up to 1.08 %
+//!   (`hat909`), the aliasing their squares folded down now gone. Blessed with the owner
+//!   away, on his answer.
 
 use std::fmt::Write as _;
 

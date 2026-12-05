@@ -75,6 +75,7 @@
 
 pub mod bowed;
 
+pub mod antialias;
 pub mod character_fx;
 pub mod drummachine;
 pub mod engine;
