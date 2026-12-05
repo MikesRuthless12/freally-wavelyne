@@ -11,9 +11,43 @@ a fix's commit says what broke, why, and how it was fixed.
 With the fixes of Freally MIDI Master, Freally Takelight, Freally Handscore, Freally Unloop and Freally Flipcopy, part of Freally Wavelyne: each is marked with its
 name, from its own history.
 
-356 fixes, the newest on 2026-12-05.
+358 fixes, the newest on 2026-12-05.
 
 ## 2026-12
+
+### Fix: the no-plain-grid probe asked for the Spring's retired Tension on its face (a red on the release app) — it now asks for every control in use, and that no retired one is shown
+
+`b3ad0636`, 2026-12-05
+
+missing). The morning's room-size work retired the Spring's Tension
+(ParamSpec::retired: on no face), and the probe still asked for every
+control the engine lists. It now skips retired controls and checks that
+none of them is drawn. Re-run: 85 of 85; the four device probes 224 of 224.
+
+### Fix: the four red gates of 2026-12-05's full ci:local (TypeScript, Prettier, cargo test, the docs site), each left by earlier work
+
+`0db6b307`, 2026-12-05
+
+- TypeScript: the morning's retired-control filters read `spec.retired`
+  on fixture entries whose inferred type does not always carry it
+  (vitest does not type-check, so only tsc saw it). Narrowed with
+  `'retired' in spec` in look.test.tsx and m13b.test.tsx.
+- Prettier: e2e/smoke.spec.ts kept a line the night's title-bar fix left
+  too long; written as Prettier writes it.
+- cargo test, two left by the night:
+  - wavelyne-score's lesson starts looked for `engine`'s git tag in the
+    root manifest, but the fold made it the workspace's own copy
+    (`path = "crates/midi-master/engine"`). Now it holds the manifest
+    to that copy and reads the tag it was taken at, shared-v35, as
+    smf_import's LIBRARY_TAG already does.
+  - the macOS splash test still timed the old 1.95 s logo. The scanner
+    intro's GIF is one 2 s sweep (25 frames of 80 ms, measured), and
+    PLAY_MS is two of them, as the owner asked.
+- The docs site: the commit-id map was a .txt under docs/, which the
+  site would serve. It is Markdown now, which publish.py never serves.
+
+The --only re-run of the four: TypeScript, Prettier and cargo test
+green; the docs site green by its own check after the move.
 
 ### Fix the red tests and gate the night's DPW, re-measure and fold left behind (Siren's release golden, the bowed brightness line, the library tag test, the bindings scan, the 909 open hat's one-shot)
 

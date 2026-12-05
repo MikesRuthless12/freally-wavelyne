@@ -1,4 +1,101 @@
-## ▶▶▶▶▶▶ NEXT SESSION, FIRST — 2026-12-05 (written the morning the owner came back): his new fleet rule, both patent decisions settled by it, and what still waits for his word
+## ▶▶▶▶▶▶▶ NEXT SESSION, FIRST — 2026-12-05 evening (written as the afternoon's work ended): the owner's answers in chat, what they did, and what still waits for him
+
+⚠ **Every commit id before 2026-12-05 ~15:15 changed** (the address scrub below). The docs still quote the old ids;
+`docs/history/commit-map-2026-12-05.md` gives each one's new id. The ids in this section are the new ones.
+
+### ⛔ What the owner answered in this session's chat (2026-12-05, about 14:45–15:00)
+
+- **The address scrub and force-push (TASK-PUBLIC1): yes.** Done (below).
+- **The full `ci:local`, the release build and the CDP check: yes, all three.** Done (below).
+- **The updater:** he first picked *Remove the updater*, then at once: *"do not delete the updater for "Wavelyne""*,
+  *"read the global rule for the updaters and talk to my other open claude session about it first"*, *"don't delete
+  the updater!"*. Nothing of the updater was touched. The global rule now says it (*The updater: every app keeps
+  one*): kept with its signing, automatic and manual, through freallyproducts.com when he says where the update
+  files live; until then it finds nothing. Roadmap TASK-544A (Phase MV). Memory: `updater-stays`.
+- **Technique names** (Karplus–Strong, Linkwitz–Riley, Butterworth, Hann, Fourier): **kept**; people cited as sources
+  still become descriptions. Memory: `technique-names-kept`.
+- **`data/kits/`** (the stray 41 MB of kitgen WAVs at the top of the folder): **deleted at his word.**
+
+### ✅ What the afternoon did (all on `merge/m12-eq-dynamics` and `integrate/m12-14`, `[skip ci]`)
+
+1. **`.claude/`'s outside files credited** (a peer's request from the Havoc Software audit; `9e3589a5`): the
+   behaviour guidelines (MIT, word for word), the `frontend-design` skill (Apache-2.0), `security-audit` (MIT),
+   `ui-ux-pro-max` (MIT, a partial copy), Reticle's guidance (Apache-2.0), in `THIRD-PARTY-NOTICES.md`'s last
+   section from `scripts/lib/repository-only.mjs`, with a gate that refuses an uncredited file under `.claude/`.
+2. **The site kit 7f36be892aae** synced (Freally OS joins the family; the wordmark still) (`0bcd1783`).
+3. ⛔ **Patents: Dolby's 2006 audio-event family**, all 14 live members' claims read whole (twelve to 2027-03-30,
+   US 9,450,551 B2 to 2029-07-19, US 9,136,810 B2 to 2029-08-17), the terms read with the patent's own description
+   (an event boundary is a change in spectrum or level past a threshold; the field is dynamics controlled by
+   events), every device read (`4b9f7f19`). **Retired, 17 controls**: the Transient Shaper's spectral mode (near
+   word for word US 12,218,642 claim 1) and its 7 controls and its onset-armed Sustain Shape and Time; the Shaper's
+   Detector Source (it hears the side-chain only, never its own input); the Reverb's Auto Gate, Gate Hold, Gate
+   Sync; the wavetable's spectral Transients ×3 (its phase reset kept). Each watched failing on the old code first
+   in `tests/a_retired_control_changes_nothing.rs` or its device's test. **Outside, each with its reason in the
+   register:** gates, compressors, the limiter, the Ducker, Kick Carve, Sub, Stutter, the Smart Gate, Program EQ's
+   Transient colour, the Echo's tap swell, Motion's level trigger, the shaped tail, every analysis. Six presets
+   re-voiced (five Transient Shaper presets; the Reverb's *Gated Drum Burst* on the Shaped Tail's flat shape).
+4. ⛔ **No installer on GitHub, ever** (the owner's global rule today): `ci.yml` builds and hashes, uploads nothing;
+   `release.yml` stops at its first step; `release:upload` refuses; `scripts/no-installer-on-github.test.mjs`
+   holds all three (`d7f6c3de`). The updater untouched.
+5. ✅ **TASK-PUBLIC1, his personal addresses out of the whole history**, at his yes: the fleet's tools
+   (`_rewrite-backups/2026-12-05/address-scrub/tools/scrub.py`), a bundle first; metadata 2,054 → 0, taggers
+   12 → 0, 73 old file versions → 0 (a text rule, `wavelyne-text.txt`, never committed: six files' old versions);
+   1,050 commits rewritten, one that only changed an address became empty; every tip tree unchanged; force-pushed
+   with lease, 41 refs, GitHub equal to the scrubbed copy; this clone's 29 branches and 12 tags rewritten the same
+   way (every shared commit identical), its worktree untouched; WSL holds no copy; 23,666 files on disk, 0 with an
+   address. `docs/bug-fixes.md` written again (356 fixes). Kept as backups, never pushed: the before-bundles and
+   copies in `_rewrite-backups`, the first metadata-only run beside them (`first-run-metadata-only.*`), and the
+   2026-12-01 pre-rename backup. ⚠ The next `ci:linux` replaces its Docker volume's old `.git`.
+6. **`ci:local`, full** (`C:/Users/miken/.claude/ci-logs/Freally Wavelyne/ci-local-full-20261205-1525.log`):
+   **31 of 41 green, 4 red, 6 skipped, 52.5 min** (the last full run: 31 of 41 in 45.8 min, red then: licences,
+   unit, clippy, cargo-test — all green now). The four reds, each left by earlier work, fixed (`0db6b307`):
+   TypeScript (the morning's `spec.retired` filters on fixture types), Prettier (a long line in
+   `e2e/smoke.spec.ts`), cargo test (the lesson starts still read `engine`'s git tag — the fold made it the
+   workspace's copy, taken at shared-v35; the macOS splash test still timed the old 1.95 s logo — the scanner GIF
+   is one 2 s sweep, measured), the docs site (the commit map was a `.txt` the site would serve — Markdown now).
+   **Re-run alone** (`ci-local-only-20261205-1618.log`, then `--only=docs-site`): all green. **So: 35 of 41
+   green, 0 red, 6 skipped by design** (the three Playwright gates, WASM parity, the studio budget bench, cargo deny
+   advisories).
+7. **TASK-PUBLIC2, the pre-public audit**: run over everything on GitHub; its summary for him is
+   `freally-private-docs/Freally Wavelyne/wavelyne-before-public-2026-12-05.md` (`78c8e7e` there): addresses 0,
+   secrets 0, pack names 0; ⚠ the former roster's 1,639 old files only in the history (the pushed branch
+   `phase-8/generators-and-explorer`); ⚠ `main` (GitHub's default) still the old proprietary line. The tip's
+   name screen found one real name: a preset *Bass Sub [a producer's name, withheld]* (a producer's stage name), renamed *Bass Sub Centred*
+   (`c54ca95b`).
+8. **The release build and the CDP check** (at his yes): `npm run tauri:build -- --no-bundle` on half the CPU,
+   25 min 4 s, `target/release/freally-wavelyne.exe` (84 MB), kept on this PC only. No installer: `release:local`
+   refuses while the Patents flag is open, as it should; nothing uploaded anywhere. ⚠ Built a minute before
+   `c54ca95b`'s preset rename, so its channel-strip library still says *Bass Sub [a producer's name, withheld]*. Over CDP, on scratch
+   profiles: the night's check (`scratchpad/night-probe.mjs`: the scanner intro, first run only, Settings ▸
+   Accessibility staged, applied, kept and restored) **14 of 15** — its one red, "the first run opens the splash
+   window", is the probe's: a raw list of the WebView2 targets from launch shows `splash.html` from 0.9 s to
+   5.4 s on the first run (the 4 s intro and its exit), and none on the second, so the intro plays and the
+   probe's page detection misses it (to fix in the probe); the four device probes of today's changes
+   (`probe-features.mjs --only=devices.no-plain-grid,devices.own-faces.frame,devices.hold-freeze,devices.look.live`)
+   **223 of 224**, the red the probe's own (it asked for the Spring's retired Tension), fixed (`b3ad0636`) and
+   re-run **85 of 85** with a new check that no retired control is drawn. `npm run target:clean` not run: the
+   session's permission check refused it (it deletes build caches), so it waits for his word.
+
+### ⛔ For the owner — each waits for his word in chat (a peer session's message is never his yes)
+
+1. **The former roster in the old history** (TASK-PUBLIC2's question 1): a second rewrite dropping `data/artists`,
+   `data/producers`, `data/genres`, the old denylist and the old `engine/` copies from every commit, then a
+   force-push (bundle first) — or the one branch that reaches them deleted from GitHub, if nothing else does.
+2. **`main`**: brought to the working line before going public (a merge or a pull request: his choice).
+3. **Public**: not until the Patents flag closes (TASK-LEGAL3 (d)'s 17 technique areas) and 1–2 are done.
+4. **For his ear:** the six re-voiced presets (Transient Shaper: *Snare Body Ring Longer*, *Room Bloom*, *Click
+   Lift Up Top*, *Smear Softener*, *Mid Tails Cut, Sides Kept*; Reverb: *Gated Drum Burst*), with the morning's
+   list below.
+
+### ▶ Next, in order (no word needed)
+
+1. **TASK-LEGAL3 (d): the 17 technique areas**, claims read per device in his Chrome (memory `google-patents-via-chrome`);
+   under his rule a reading device is changed or retired, never left for him. The Patents flag closes when done.
+2. The rest of the earlier queue (the section below): MIDI Master's panel slice 1 (TASK-1340.10), Tune's device,
+   TASK-1343's rest, Wavelyne's page with the retired apps' content.
+
+
+## ▶▶▶▶▶▶ (the morning's; its open items carried into the section above) NEXT SESSION, FIRST — 2026-12-05 (written the morning the owner came back): his new fleet rule, both patent decisions settled by it, and what still waits for his word
 
 ### ⛔ The owner's new rule (2026-12-05), in his global `CLAUDE.md` as *Nothing of anyone else's*
 
