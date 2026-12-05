@@ -4176,6 +4176,11 @@
       "slideWhy": "Tidak membunyikan apa pun, dan membelokkan not di bawahnya ke nadanya",
       "portamento": "Luncur masuk (portamento)",
       "portamentoWhy": "Meluncur masuk dari not sebelumnya"
+    },
+    "said": {
+      "none": "Tidak ada not yang dipilih",
+      "one": "{{note}}, birama {{bar}} ketukan {{beat}}, kekuatan tekan {{velocity}}",
+      "many_other": "{{count}} not dipilih"
     }
   },
   "eula": {

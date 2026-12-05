@@ -4176,6 +4176,11 @@
       "slideWhy": "Không đánh nốt nào, mà uốn nốt bên dưới tới cao độ của nó",
       "portamento": "Lướt vào (portamento)",
       "portamentoWhy": "Lướt vào từ nốt trước nó"
+    },
+    "said": {
+      "none": "Chưa chọn nốt nào",
+      "one": "{{note}}, ô nhịp {{bar}} phách {{beat}}, lực nhấn {{velocity}}",
+      "many_other": "Đã chọn {{count}} nốt"
     }
   },
   "eula": {

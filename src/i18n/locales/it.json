@@ -4192,6 +4192,13 @@
       "slideWhy": "Non suona nulla e piega la nota sotto fino alla propria altezza",
       "portamento": "Entrata scivolata (portamento)",
       "portamentoWhy": "Entra scivolando dalla nota precedente"
+    },
+    "said": {
+      "none": "Nessuna nota selezionata",
+      "one": "{{note}}, battuta {{bar}} movimento {{beat}}, dinamica {{velocity}}",
+      "many_one": "{{count}} nota selezionata",
+      "many_many": "{{count}} note selezionate",
+      "many_other": "{{count}} note selezionate"
     }
   },
   "eula": {

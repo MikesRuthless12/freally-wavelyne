@@ -4200,6 +4200,14 @@
       "slideWhy": "Nic nie uderza, tylko wygina nutę pod spodem do swojej wysokości",
       "portamento": "Płynne wejście (portamento)",
       "portamentoWhy": "Wjeżdża płynnie od nuty przed nią"
+    },
+    "said": {
+      "none": "Nie zaznaczono nuty",
+      "one": "{{note}}, takt {{bar}} miara {{beat}}, dynamika {{velocity}}",
+      "many_one": "{{count}} nuta zaznaczona",
+      "many_few": "{{count}} nuty zaznaczone",
+      "many_many": "{{count}} nut zaznaczonych",
+      "many_other": "{{count}} nuty zaznaczone"
     }
   },
   "eula": {

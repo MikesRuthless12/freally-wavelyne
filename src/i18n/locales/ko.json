@@ -4176,6 +4176,11 @@
       "slideWhy": "소리를 내지 않고 아래 음표를 자기 음높이까지 휘게 합니다",
       "portamento": "미끄러져 들어오기 (포르타멘토)",
       "portamentoWhy": "앞 음표에서 미끄러져 들어옵니다"
+    },
+    "said": {
+      "none": "선택된 노트 없음",
+      "one": "{{note}}, {{bar}}마디 {{beat}}박, 세기 {{velocity}}",
+      "many_other": "노트 {{count}}개 선택됨"
     }
   },
   "eula": {

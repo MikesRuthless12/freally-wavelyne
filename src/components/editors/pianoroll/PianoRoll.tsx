@@ -77,6 +77,7 @@ import {
 import { SUBTICKS_PER_TICK, useArrangement, useFollowPlayhead } from '../../../state/arrangement';
 import { pressOf } from './press';
 import { clearRollPreview, previewNotes, setRollPreview, type RollPreview } from './preview';
+import { NotesSaid } from './NotesSaid';
 import {
   GUTTER_WIDTH,
   hitTest,
@@ -930,6 +931,8 @@ export function PianoRoll() {
       }}
     >
       <canvas ref={canvas} className="wavelyne-roll-surface" />
+      {/* ⛔ TASK-1343: the selected note, said to a screen reader as it changes. */}
+      <NotesSaid />
     </div>
   );
 }

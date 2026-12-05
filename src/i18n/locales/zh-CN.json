@@ -4176,6 +4176,11 @@
       "slideWhy": "不发声，把其下正在发声的音符弯到自己的音高",
       "portamento": "滑入（滑音连奏）",
       "portamentoWhy": "从前一个音符滑入"
+    },
+    "said": {
+      "none": "未选择音符",
+      "one": "{{note}}，第 {{bar}} 小节第 {{beat}} 拍，力度 {{velocity}}",
+      "many_other": "已选择 {{count}} 个音符"
     }
   },
   "eula": {

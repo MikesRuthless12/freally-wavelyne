@@ -4184,6 +4184,12 @@
       "slideWhy": "Strikes nothing, and bends the note under it to its own pitch",
       "portamento": "Glide in (portamento)",
       "portamentoWhy": "Glides in from the note before it"
+    },
+    "said": {
+      "none": "No note selected",
+      "one": "{{note}}, bar {{bar}} beat {{beat}}, velocity {{velocity}}",
+      "many_one": "{{count}} note selected",
+      "many_other": "{{count}} notes selected"
     }
   },
   "eula": {

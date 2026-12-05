@@ -4192,6 +4192,13 @@
       "slideWhy": "Ne joue rien, et infléchit la note en dessous jusqu'à sa propre hauteur",
       "portamento": "Glissé d'entrée (portamento)",
       "portamentoWhy": "Glisse depuis la note qui la précède"
+    },
+    "said": {
+      "none": "Aucune note sélectionnée",
+      "one": "{{note}}, mesure {{bar}} temps {{beat}}, vélocité {{velocity}}",
+      "many_one": "{{count}} note sélectionnée",
+      "many_many": "{{count}} notes sélectionnées",
+      "many_other": "{{count}} notes sélectionnées"
     }
   },
   "eula": {

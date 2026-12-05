@@ -4192,6 +4192,13 @@
       "slideWhy": "No toca nada y dobla la nota de debajo hasta su propia altura",
       "portamento": "Entrada deslizada (portamento)",
       "portamentoWhy": "Entra deslizándose desde la nota anterior"
+    },
+    "said": {
+      "none": "Ninguna nota seleccionada",
+      "one": "{{note}}, compás {{bar}} tiempo {{beat}}, velocidad {{velocity}}",
+      "many_one": "{{count}} nota seleccionada",
+      "many_many": "{{count}} notas seleccionadas",
+      "many_other": "{{count}} notas seleccionadas"
     }
   },
   "eula": {

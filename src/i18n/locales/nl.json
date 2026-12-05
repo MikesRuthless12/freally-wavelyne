@@ -4184,6 +4184,12 @@
       "slideWhy": "Slaat niets aan en buigt de noot eronder naar zijn eigen toonhoogte",
       "portamento": "Inglijden (portamento)",
       "portamentoWhy": "Glijdt in vanaf de noot ervoor"
+    },
+    "said": {
+      "none": "Geen noot geselecteerd",
+      "one": "{{note}}, maat {{bar}} tel {{beat}}, aanslagsterkte {{velocity}}",
+      "many_one": "{{count}} noot geselecteerd",
+      "many_other": "{{count}} noten geselecteerd"
     }
   },
   "eula": {

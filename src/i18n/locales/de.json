@@ -4184,6 +4184,12 @@
       "slideWhy": "Schlägt nichts an und zieht die Note darunter auf ihre eigene Tonhöhe",
       "portamento": "Hineingleiten (Portamento)",
       "portamentoWhy": "Gleitet von der Note davor hinein"
+    },
+    "said": {
+      "none": "Keine Note ausgewählt",
+      "one": "{{note}}, Takt {{bar}} Schlag {{beat}}, Anschlagstärke {{velocity}}",
+      "many_one": "{{count}} Note ausgewählt",
+      "many_other": "{{count}} Noten ausgewählt"
     }
   },
   "eula": {
