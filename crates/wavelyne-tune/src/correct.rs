@@ -1,10 +1,17 @@
 //! Correction (PRD FR-041; roadmap TASK-046): from the pitch sung to the pitch
 //! wanted, one reading at a time.
 //!
-//! - **The target** is the key's note nearest the voice, held with
-//!   hysteresis: a voice drifting toward the midpoint between two notes stays
-//!   on the one it was on until it is clearly nearer the other, so a wide
-//!   vibrato never flips between them.
+//! - **The target** is the key's note nearest the voice, the boundaries
+//!   between notes always the fixed midpoints. A voice that crosses one is
+//!   taken to the new note once it has **stayed** past it for 80 ms, so a wide
+//!   vibrato's swing past a midpoint (under 60 ms at 5–6 Hz) never flips it,
+//!   and at once when it is a semitone or more from the note it was on (a new
+//!   note, sung a little off).
+//!   ⛔ **D14 (the patents check, 2026-12-05):** no boundary ever moves because
+//!   of the notes sung before — a granted European claim covers moving a note's
+//!   boundaries in response to earlier input notes (EP 2,747,074 B1); this
+//!   replaced the 20-cent hold on the current note that Takelight's tuner had.
+//!   Time, not pitch, decides how long a crossing must last.
 //! - **Retune speed** (0–400 ms) is the time constant of the correction's
 //!   glide toward the target: 0 lands every reading on the note (the hard,
 //!   stepped sound), 400 lets most of the singer's own movement through.
@@ -19,9 +26,11 @@
 
 use crate::scale::Key;
 
-/// How much nearer another note the voice must be before the target moves to
-/// it, in semitones.
-const HYSTERESIS: f32 = 0.2;
+/// How long the voice must stay past a midpoint before the target moves (D14),
+/// in seconds: longer than a 5–6 Hz vibrato's swing past one (under 60 ms).
+const CROSS_FOR: f32 = 0.08;
+/// A voice this far from its note (semitones) is on another note: taken at once.
+const LEAP: f32 = 1.0;
 /// Humanize's most extra glide, in seconds, and the hold after which it
 /// begins and the time over which it grows.
 const HUMANIZE_MAX: f32 = 0.25;
@@ -57,6 +66,8 @@ impl Default for Settings {
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct Corrector {
     target: Option<i32>,
+    /// The note the voice has crossed to and how long it has stayed (D14).
+    crossing: Option<(i32, f32)>,
     /// Seconds on the current target.
     held: f32,
     /// The correction applied, in semitones.
@@ -81,19 +92,34 @@ impl Corrector {
             self.reset();
             return 0.0;
         };
+        // ⛔ D14: the nearest note by the fixed midpoints; a crossing counts once it has lasted.
         let nearest = key.nearest(midi);
         let target = match self.target {
-            Some(t)
-                if key.contains(t)
-                    && (midi - t as f32).abs() <= (midi - nearest as f32).abs() + HYSTERESIS =>
-            {
+            Some(t) if t == nearest => {
+                self.crossing = None;
                 t
             }
+            Some(t) if key.contains(t) && (midi - t as f32).abs() < LEAP => {
+                let stayed = match self.crossing {
+                    Some((to, for_s)) if to == nearest => for_s + dt.max(0.0),
+                    _ => dt.max(0.0),
+                };
+                if stayed >= CROSS_FOR {
+                    self.crossing = None;
+                    nearest
+                } else {
+                    self.crossing = Some((nearest, stayed));
+                    t
+                }
+            }
             _ => {
-                self.held = 0.0;
+                self.crossing = None;
                 nearest
             }
         };
+        if self.target != Some(target) {
+            self.held = 0.0;
+        }
         self.target = Some(target);
 
         let deviation = target as f32 - midi;
@@ -159,18 +185,65 @@ mod tests {
         assert!((shift / wanted - 0.632).abs() < 0.01, "{shift}");
     }
 
-    /// Hysteresis: a voice drifting past the midpoint stays on its note
-    /// until it is 0.2 semitones nearer the next.
+    /// A wide vibrato swinging past the midpoint does not flip the note: each
+    /// swing past it is too short. (The 20-cent hold it replaced flipped on
+    /// this one: at 60.7 the voice is 0.7 from C and 0.3 from C#.)
     #[test]
-    fn the_target_holds_until_the_voice_is_clearly_nearer_another() {
+    fn a_wide_vibrato_near_the_midpoint_keeps_its_note() {
         let mut c = Corrector::default();
         let s = settings(0.0, 0.0, 0.0);
-        c.next(Some(60.2), &CHROMATIC, &s, DT);
-        assert_eq!(c.target(), Some(60));
-        c.next(Some(60.55), &CHROMATIC, &s, DT);
-        assert_eq!(c.target(), Some(60), "just past the midpoint: held");
-        c.next(Some(60.65), &CHROMATIC, &s, DT);
-        assert_eq!(c.target(), Some(61), "clearly nearer 61");
+        for i in 0..170 {
+            // ±0.45 semitones at 5.5 Hz around 60.25: every swing reaches 60.7
+            let at = i as f32 * DT;
+            let midi = 60.25 + 0.45 * (std::f32::consts::TAU * 5.5 * at).sin();
+            c.next(Some(midi), &CHROMATIC, &s, DT);
+            assert_eq!(c.target(), Some(60), "flipped at {at:.3} s ({midi:.2})");
+        }
+    }
+
+    /// ⛔ D14: the boundary is the midpoint, whatever was sung before: a voice
+    /// settling just past it lands on the next note, coming from either side
+    /// (a hold on the previous note would keep it), once it has stayed there.
+    #[test]
+    fn the_boundary_is_the_midpoint_whatever_came_before() {
+        let s = settings(0.0, 0.0, 0.0);
+        let settle = |from: f32, to: f32| {
+            let mut c = Corrector::default();
+            for _ in 0..80 {
+                c.next(Some(from), &CHROMATIC, &s, DT);
+            }
+            for _ in 0..170 {
+                c.next(Some(to), &CHROMATIC, &s, DT);
+            }
+            c.target()
+        };
+        assert_eq!(
+            settle(60.0, 60.55),
+            Some(61),
+            "from below, past the midpoint"
+        );
+        assert_eq!(
+            settle(61.0, 60.45),
+            Some(60),
+            "from above, past the midpoint"
+        );
+        assert_eq!(settle(60.0, 60.45), Some(60));
+        assert_eq!(settle(61.0, 60.55), Some(61));
+    }
+
+    /// A leap of a semitone or more is taken on the next reading, never walked
+    /// through the notes between.
+    #[test]
+    fn a_leap_is_taken_at_once() {
+        let mut c = Corrector::default();
+        let s = settings(0.0, 0.0, 0.0);
+        for _ in 0..50 {
+            c.next(Some(60.0), &CHROMATIC, &s, DT);
+        }
+        c.next(Some(67.0), &CHROMATIC, &s, DT);
+        assert_eq!(c.target(), Some(67));
+        c.next(Some(66.0), &CHROMATIC, &s, DT);
+        assert_eq!(c.target(), Some(66), "a semitone down is a new note too");
     }
 
     /// Humanize slows a held note's correction and leaves a short one's.
