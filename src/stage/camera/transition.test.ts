@@ -71,7 +71,7 @@ describe('a path from a close-up', () => {
 
 describe('the move', () => {
   it('lasts 1,400 ms, 700 at Quick, and is a cut at Reduce', () => {
-    expect(VIEW_MS).toEqual({ normal: 1400, quick: 700, reduce: 0 });
+    expect(VIEW_MS).toEqual({ normal: 1400, reduce: 0 });
     const path = new ViewPath(POSES.front, POSES.top, CASE);
     for (const ms of Object.values(VIEW_MS)) {
       const move = new ViewMove(path, 1000, ms);

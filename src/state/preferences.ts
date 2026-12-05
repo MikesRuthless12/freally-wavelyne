@@ -789,22 +789,17 @@ export type MeterStyle = (typeof METER_STYLES)[number];
  */
 export const VU_REFERENCE_DB = { min: -24, max: -8, rest: -18 } as const;
 
-export type MotionSpeed = 'normal' | 'quick';
-
 /** Whether to reduce motion: as the system says, or always. */
 export type MotionReduce = 'followSystem' | 'reduce';
 
 /**
- * Speed and reduced motion, kept per machine — Freally Flipcopy's
- * `MotionPrefs`, the same two fields and the same values.
+ * Reduced motion, kept per machine — Freally Flipcopy's `MotionPrefs`, less its
+ * *Speed*: ⛔ that choice is gone (TASK-1344, the owner 2026-12-04: *"get rid of the
+ * speed settings"*). An older file's `speed` is read past and never written back.
  */
 export interface MotionPrefs {
-  readonly speed: MotionSpeed;
   readonly reduce: MotionReduce;
 }
-
-/** Every speed, in the order Settings lists them. */
-export const MOTION_SPEEDS: readonly MotionSpeed[] = ['normal', 'quick'];
 
 /** ⛔ TASK-679D: how often what moves is drawn — about sixty a second, or the display's own rate. */
 export const FRAME_RATES = ['sixty', 'display'] as const;
@@ -1114,7 +1109,7 @@ export const DEFAULTS: Preferences = {
   // them off.
   interfaceSounds: true,
   // ⚠ **Normal, and the system decides**, as Freally Flipcopy ships it.
-  motion: { speed: 'normal', reduce: 'followSystem' },
+  motion: { reduce: 'followSystem' },
   // ⛔ TASK-679D: sixty a second on any display — the owner's answer.
   frameRate: 'sixty',
   // ⚠ **The shipped STUN list, no relay, no handle.** An empty handle is drawn
@@ -1454,16 +1449,12 @@ function readFretWire(source: unknown): StagePrefs['fretWire'] {
   return out;
 }
 
-/** Speed and reduced motion from a stored document, shape-checked. */
+/** Reduced motion from a stored document, shape-checked. */
 function readMotion(source: unknown): MotionPrefs {
-  // ⚠ **Each field against its list**, so a hand-edited `"speed": "warp"`
-  // turns at the family's pace rather than at a speed nobody designed, and an
-  // unknown `reduce` leaves the system in charge — never the other way round.
+  // ⚠ An unknown `reduce` leaves the system in charge — never the other way round.
+  // ⛔ An older file's `speed` is read past (TASK-1344): not kept, so never written back.
   if (!isRecord(source)) return DEFAULTS.motion;
-  return {
-    speed: source.speed === 'quick' ? 'quick' : 'normal',
-    reduce: source.reduce === 'reduce' ? 'reduce' : 'followSystem',
-  };
+  return { reduce: source.reduce === 'reduce' ? 'reduce' : 'followSystem' };
 }
 
 /**

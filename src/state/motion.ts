@@ -1,24 +1,17 @@
 /**
- * Speed and reduced motion on the page — the Freally family's pair, ported
- * from Freally Flipcopy (`src/lib/motion.ts` and `lib/prefs.ts`; roadmap
- * TASK-F01 and TASK-F02).
+ * Reduced motion on the page — the Freally family's *Reduce*, ported from Freally
+ * Flipcopy (`src/lib/motion.ts` and `lib/prefs.ts`; roadmap TASK-F02).
  *
- * ▶ Owner, 2026-10-06, for every Freally app: *"when you click the 'Reduce'
- * button … it actually straightens the titlebar label so that it is flat,
- * instead of kind of tilted"*, and *"when you press the 'Quick' button … it
- * actually goes quicker instead of the same pace as normal does for the
- * rotations"*.
+ * ⛔ **Its pair, *Speed*, is gone** (TASK-1344, the owner 2026-12-04: *"ensure you get
+ * rid of the speed settings for the text spinning and stuff"*). The title is plain
+ * text (TASK-1341), and the stage's camera and a score's page turn keep one pace.
  *
- * ## ⛔ Two attributes, written only when they say something
+ * ## ⛔ One attribute, written only when it says something
  *
  * - `html[data-motion='reduce']` — the producer's *Reduce*. The stylesheets
  *   carry the same rules for it as for the system's `prefers-reduced-motion`
  *   (`motion.reduced.test.ts` holds the two blocks equal), so either one stops
  *   every animation.
- * - `html[data-speed='quick']` — *Quick*. No stylesheet reads it since the
- *   titlebar's turn stood still (TASK-679O, 2026-11-22); what Quick speeds is
- *   said in script (the stage's camera, the sheets' page turn), and only
- *   outside reduced motion: ⛔ reduce wins over both speeds.
  *
  * ⚠ *Follow the system* writes nothing: the system's query is honoured by the
  * stylesheets themselves, and by `useReducedMotion` in script.
@@ -118,14 +111,12 @@ export function reducedMotion(): boolean {
   return usePreferences.getState().motion.reduce === 'reduce' || systemReducesMotion();
 }
 
-/** Writes the pair onto `<html>`. */
+/** Writes the choice onto `<html>`. */
 export function applyMotion(motion: MotionPrefs): void {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
   if (motion.reduce === 'reduce') root.dataset.motion = 'reduce';
   else delete root.dataset.motion;
-  if (motion.speed === 'quick') root.dataset.speed = 'quick';
-  else delete root.dataset.speed;
 }
 
 /**
@@ -144,9 +135,7 @@ export function applyFrameRate(rate: FrameRate): void {
  */
 whenPreferencesArrive((next, before) => {
   // ⚠ By field: a re-read document is a fresh object every time.
-  if (next.motion.speed !== before.motion.speed || next.motion.reduce !== before.motion.reduce) {
-    applyMotion(next.motion);
-  }
+  if (next.motion.reduce !== before.motion.reduce) applyMotion(next.motion);
   if (next.frameRate !== before.frameRate) applyFrameRate(next.frameRate);
 });
 

@@ -16,7 +16,7 @@ import { progressAt, smootherstep } from './focus';
 import type { CameraPose } from './shots';
 
 /** `--duration-view`: the move's length at each motion setting (Settings → Motion). */
-export const VIEW_MS = { normal: 1400, quick: 700, reduce: 0 } as const;
+export const VIEW_MS = { normal: 1400, reduce: 0 } as const;
 export type Motion = keyof typeof VIEW_MS;
 
 /** How far the path's middle rises above the straight line between the shots (PRD FR-030). */

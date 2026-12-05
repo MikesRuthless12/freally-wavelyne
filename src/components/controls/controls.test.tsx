@@ -631,7 +631,7 @@ describe('Meter', () => {
     // over held for 1.5 s was marked by nothing — the one moment the marker is
     // for. ⚠ Under the producer's Reduce, `settle` steps to each level with no
     // clock to run, so the peak is held exactly where the over put it.
-    usePreferences.setState({ motion: { speed: 'normal', reduce: 'reduce' } });
+    usePreferences.setState({ motion: { reduce: 'reduce' } });
     try {
       const { rerender } = render(<Meter label="Master" level={3} testId="meter" />);
       rerender(<Meter label="Master" level={-20} testId="meter" />);

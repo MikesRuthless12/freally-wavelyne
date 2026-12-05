@@ -92,7 +92,7 @@ describe("the splash's one field, held to the preferences", () => {
     for (const stored of [
       {},
       { motion: { reduce: 'reduce' } },
-      { motion: { speed: 'quick', reduce: 'reduce' } },
+      { motion: { reduce: 'reduce' } },
       { motion: { reduce: 'followSystem' } },
       { motion: { reduce: 'always' } },
       { motion: 'reduce' },

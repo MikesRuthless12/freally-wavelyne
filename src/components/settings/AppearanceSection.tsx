@@ -18,13 +18,11 @@ import {
   DEFAULTS,
   FRAME_RATES,
   MOTION_REDUCES,
-  MOTION_SPEEDS,
   PERF_FIGURES,
   usePreferences,
   type FrameRate,
   type MotionPrefs,
   type MotionReduce,
-  type MotionSpeed,
 } from '../../state/preferences';
 import {
   stagePreference,
@@ -105,26 +103,9 @@ export function AppearanceSection() {
         onChange={stageTheme}
       />
 
-      {/* ⛔⛔ **SPEED AND REDUCED MOTION** — the Freally family's pair, as Freally
-          Flipcopy has it (owner, 2026-10-06; TASK-F01 and TASK-F02). *Quick*
-          moves the stage's camera and turns a score's pages in half the time
-          (the title stands still since TASK-679O); *Reduce* stops every
-          animation, and wins over both speeds. *Follow the system* leaves the
-          operating system's setting in charge. */}
-      <Selector<MotionSpeed>
-        label={t('settings.speed')}
-        description={t('settings.speedDescription')}
-        value={motion.speed}
-        testId="settings-speed"
-        options={MOTION_SPEEDS.map((speed) => ({
-          value: speed,
-          label: speed === 'quick' ? t('settings.speedQuick') : t('settings.speedNormal'),
-        }))}
-        onChange={(speed) => {
-          stageMotion({ ...motion, speed });
-        }}
-      />
-
+      {/* ⛔⛔ **REDUCED MOTION** — the Freally family's *Reduce* (TASK-F02): it stops
+          every animation; *Follow the system* leaves the operating system's setting in
+          charge. ⛔ Its pair, *Speed*, is gone (TASK-1344, the owner 2026-12-04). */}
       <Selector<MotionReduce>
         label={t('settings.reduce')}
         description={t('settings.reduceDescription')}

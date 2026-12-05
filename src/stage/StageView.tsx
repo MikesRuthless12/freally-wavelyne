@@ -99,7 +99,6 @@ import { stagePlays } from './plays';
 import { formatChord, useChords } from '../lib/shortcuts';
 import { padsGuide, useLessonGuides } from '../state/lessonGuides';
 import { useReducedMotion } from '../state/motion';
-import { usePreferences } from '../state/preferences';
 import { useWornTheme } from '../state/theme';
 import { scoreClock } from '../score/state/transport';
 import { useDeskSheets, watchDeskSheet } from '../sheets/data';
@@ -273,8 +272,8 @@ export function StageView({
     stand,
     useStageShot((state) => state.view),
   );
-  const speed = usePreferences((state) => state.motion.speed);
-  const motion: ViewMotion = reduced ? 'reduce' : speed === 'quick' ? 'quick' : 'normal';
+  // ⛔ One pace (TASK-1344: Settings ▸ Speed is gone); reduced motion cuts.
+  const motion: ViewMotion = reduced ? 'reduce' : 'normal';
   // The view the stage was last sent: `null` before its first, which is cut to.
   const sent = useRef<Shot | null>(null);
   // ⛔ Auto lowered the quality (PRD § 12): its word, up for a while.

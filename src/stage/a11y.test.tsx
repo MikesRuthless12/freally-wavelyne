@@ -470,7 +470,7 @@ describe('⛔ a live region only where something really changes', () => {
 
 describe('⛔ reduced motion honoured: no glide, the hands still playing', () => {
   it('cuts the camera, and never stands the stage still for it', async () => {
-    act(() => usePreferences.getState().update({ motion: { speed: 'normal', reduce: 'reduce' } }));
+    act(() => usePreferences.getState().update({ motion: { reduce: 'reduce' } }));
     await standing(STANDS.piano);
     act(() => setView('top'));
     expect(calls('setView').at(-1)).toEqual(['top', 'reduce']);

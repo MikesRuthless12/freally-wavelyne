@@ -706,11 +706,6 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   // "Compressor" is the word in Dutch and in Brazilian Portuguese.
   'editor.parameters.compressorOn': ['nl', 'pt-BR'],
   'editor.parameters.echo': ['de', 'nl', 'pl'],
-  // ── Speed: Normal ────────────────────────────────────────────────────────
-  //
-  // ⛔ Freally Flipcopy's translations again (TASK-F02, the family's Speed):
-  // *Normal* is the German, Spanish, Indonesian, Portuguese and Turkish word.
-  'settings.speedNormal': ['de', 'es', 'id', 'pt-BR', 'tr'],
   // ── The menu titles that keep their English word ─────────────────────────
   //
   // ⛔ Same decision as the control labels below, applied to the menu bar added

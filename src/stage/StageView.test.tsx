@@ -234,13 +234,11 @@ describe('⛔ the cameras, the quality and the skin (TASK-377)', () => {
     await waitFor(() => expect(views()).toEqual([['front', 'reduce']]));
     act(() => setView('top'));
     expect(views().at(-1)).toEqual(['top', 'normal']);
-    act(() =>
-      usePreferences.getState().update({ motion: { speed: 'quick', reduce: 'followSystem' } }),
-    );
+    // ⛔ One pace since TASK-1344 (Settings ▸ Speed is gone): an older file's Quick moves nothing.
     act(() => setView('leftHand'));
-    expect(views().at(-1)).toEqual(['leftHand', 'quick']);
+    expect(views().at(-1)).toEqual(['leftHand', 'normal']);
     // ⛔ Reduced motion: the camera cuts; the hands play on (nothing else is told).
-    act(() => usePreferences.getState().update({ motion: { speed: 'normal', reduce: 'reduce' } }));
+    act(() => usePreferences.getState().update({ motion: { reduce: 'reduce' } }));
     act(() => setView('side'));
     expect(views().at(-1)).toEqual(['side', 'reduce']);
   });
