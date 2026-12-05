@@ -5264,7 +5264,7 @@
     "crashReports": "Informes de fallos",
     "crashPrivacy": "Los informes de fallos se guardan solo en este equipo. No contienen rutas de archivos, ni nombres de proyectos, ni nada sobre otras personas, y solo salen de tu ordenador si decides enviar uno.",
     "speed": "Velocidad",
-    "speedDescription": "Lo rápido que gira el título. «Rápida» tarda la mitad.",
+    "speedDescription": "Lo rápido que la cámara del escenario pasa de una vista a otra y pasan las páginas de una partitura. «Rápida» tarda la mitad.",
     "speedNormal": "Normal",
     "speedQuick": "Rápida",
     "theme": "Tema",

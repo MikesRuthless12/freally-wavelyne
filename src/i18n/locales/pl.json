@@ -5281,7 +5281,7 @@
     "crashReports": "Raporty awarii",
     "crashPrivacy": "Raporty awarii są zapisywane tylko na tym komputerze. Nie zawierają ścieżek plików, nazw projektów ani niczego o innych osobach i opuszczają komputer wyłącznie wtedy, gdy zdecydujesz się któryś wysłać.",
     "speed": "Szybkość",
-    "speedDescription": "Jak szybko obraca się tytuł. „Szybka” trwa o połowę krócej.",
+    "speedDescription": "Jak szybko kamera sceny przechodzi między widokami i przewracają się strony partytury. „Szybka” trwa o połowę krócej.",
     "speedNormal": "Normalna",
     "speedQuick": "Szybka",
     "theme": "Motyw",

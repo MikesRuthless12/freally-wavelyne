@@ -107,9 +107,10 @@ export function AppearanceSection() {
 
       {/* ⛔⛔ **SPEED AND REDUCED MOTION** — the Freally family's pair, as Freally
           Flipcopy has it (owner, 2026-10-06; TASK-F01 and TASK-F02). *Quick*
-          turns the title in half the time; *Reduce* stops every animation and
-          lays the title flat, and wins over both speeds. *Follow the system*
-          leaves the operating system's setting in charge. */}
+          moves the stage's camera and turns a score's pages in half the time
+          (the title stands still since TASK-679O); *Reduce* stops every
+          animation, and wins over both speeds. *Follow the system* leaves the
+          operating system's setting in charge. */}
       <Selector<MotionSpeed>
         label={t('settings.speed')}
         description={t('settings.speedDescription')}

@@ -5247,7 +5247,7 @@
     "crashReports": "Çökme raporları",
     "crashPrivacy": "Çökme raporları yalnızca bu bilgisayara yazılır. İçlerinde dosya yolu, proje adı ya da başkalarına dair hiçbir şey yoktur ve bilgisayarınızdan yalnızca birini göndermeyi seçerseniz çıkarlar.",
     "speed": "Hız",
-    "speedDescription": "Başlığın ne kadar hızlı döndüğü. “Hızlı” yarı sürede döner.",
+    "speedDescription": "Sahne kamerasının görünümler arasında ne kadar hızlı geçtiği ve bir notanın sayfalarının ne kadar hızlı çevrildiği. “Hızlı” yarı sürede yapar.",
     "speedNormal": "Normal",
     "speedQuick": "Hızlı",
     "theme": "Tema",

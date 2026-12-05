@@ -5230,7 +5230,7 @@
     "crashReports": "Báo cáo sự cố",
     "crashPrivacy": "Báo cáo sự cố chỉ được ghi trên máy này. Chúng không chứa đường dẫn tệp, tên dự án hay bất cứ điều gì về người khác, và chỉ rời khỏi máy bạn nếu bạn chọn gửi đi.",
     "speed": "Tốc độ",
-    "speedDescription": "Tốc độ xoay của tiêu đề. “Nhanh” chỉ mất một nửa thời gian.",
+    "speedDescription": "Tốc độ máy quay sân khấu chuyển giữa các góc nhìn và các trang bản nhạc được lật. “Nhanh” chỉ mất một nửa thời gian.",
     "speedNormal": "Bình thường",
     "speedQuick": "Nhanh",
     "theme": "Chủ đề",

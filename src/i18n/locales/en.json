@@ -5247,7 +5247,7 @@
     "crashReports": "Crash reports",
     "crashPrivacy": "Crash reports are written to this machine only. They contain no file paths, no project names and nothing about anyone else, and leave your computer only if you choose to send one.",
     "speed": "Speed",
-    "speedDescription": "How fast the title turns. Quick takes half the time.",
+    "speedDescription": "How fast the stage's camera moves between views and a score's pages turn. Quick takes half the time.",
     "speedNormal": "Normal",
     "speedQuick": "Quick",
     "theme": "Theme",

@@ -5247,7 +5247,7 @@
     "crashReports": "Absturzberichte",
     "crashPrivacy": "Absturzberichte werden nur auf diesem Rechner gespeichert. Sie enthalten keine Dateipfade, keine Projektnamen und nichts über andere Personen und verlassen Ihren Computer nur, wenn Sie einen davon senden.",
     "speed": "Geschwindigkeit",
-    "speedDescription": "Wie schnell sich der Titel dreht. „Schnell“ braucht die halbe Zeit.",
+    "speedDescription": "Wie schnell die Kamera der Bühne zwischen Ansichten wechselt und die Seiten einer Partitur umblättern. „Schnell“ braucht die halbe Zeit.",
     "speedNormal": "Normal",
     "speedQuick": "Schnell",
     "theme": "Farbschema",
