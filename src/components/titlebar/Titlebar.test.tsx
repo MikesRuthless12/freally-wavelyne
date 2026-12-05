@@ -138,34 +138,25 @@ describe('the titlebar', () => {
     expect(commands()).toEqual([]);
   });
 
-  it('names the product AND the build, on the turning mark', () => {
+  it('names the product AND the build, as plain text (TASK-1341)', () => {
     render(<Titlebar />);
     // ⛔ **The version is part of the identity**, and the assertion is a shape
     // rather than a literal: hard-coding a number here makes the release that
     // bumps the version fail a titlebar test, and the obvious fix is to edit
     // the number — which teaches nobody anything and finds nothing.
-    //
-    // ▶ Read off the mark's `aria-label`, because the visible text is eleven
-    // stacked copies of it and `toHaveTextContent` would match all eleven.
-    expect(screen.getByTestId('spinning-wordmark')).toHaveAttribute(
-      'aria-label',
-      expect.stringMatching(/^Freally Wavelyne v\d+\.\d+\.\d+/),
+    const name = screen.getByTestId('title-name');
+    expect(name.querySelector('.wavelyne-title-name__name')?.textContent).toBe('Freally Wavelyne');
+    expect(name.querySelector('.wavelyne-title-name__version')?.textContent).toMatch(
+      /^v\d+\.\d+\.\d+/,
     );
   });
 
-  it('⛔⛔ spins the version WITH the name, as one object', () => {
-    // ▶ Owner, 2026-09-16: *"the v1.0.0RC needs to be spinning with it"*. A
-    // version parked beside the mark would satisfy a text assertion and be the
-    // wrong thing on screen, so this asserts it is INSIDE the turning element.
+  it('⛔⛔ keeps the version WITH the name, and the name nowhere else in the bar', () => {
+    // ▶ Owner, 2026-09-16: the version belongs with the name. Since TASK-1341 (2026-12-04) both
+    // are plain text in one identity block, the version beside the name.
     render(<Titlebar />);
-    const mark = screen.getByTestId('spinning-wordmark');
-    // ⚠ The name and the version are ADJACENT elements, so `textContent`
-    // runs them together with no space — asserting a space here passes only
-    // by accident of whitespace in the JSX.
-    expect(mark.textContent).toContain('Freally Wavelyne');
-    expect(mark.querySelector('.wavelyne-wordmark__version')?.textContent).toMatch(
-      /^v\d+\.\d+\.\d+/,
-    );
+    const name = screen.getByTestId('title-name');
+    expect(screen.getByTestId('app-identity')).toContainElement(name);
     // ⛔ And nowhere else in the bar. The left-hand copy was removed on the
     // same instruction; a second one would be two statements of one fact.
     expect(screen.queryByTestId('app-name')).toBeNull();
@@ -178,9 +169,7 @@ describe('the titlebar', () => {
     // "vundefined" in `vite dev` and in every e2e screenshot — two of the three
     // places this application is ever looked at.
     render(<Titlebar />);
-    expect(screen.getByTestId('spinning-wordmark').getAttribute('aria-label')).not.toContain(
-      'undefined',
-    );
+    expect(screen.getByTestId('title-name').textContent).not.toContain('undefined');
   });
 
   it('⛔⛔ puts the performance meter left of the panel buttons, after the right-hand spacer', () => {

@@ -82,7 +82,7 @@ for (const locale of LOCALE_CODES) {
       await chooseTheme(page, theme);
 
       await expect(page.locator('html')).toHaveAttribute('lang', locale);
-      await expect(page.getByTestId('spinning-wordmark')).toBeVisible();
+      await expect(page.getByTestId('title-name')).toBeVisible();
       // ⛔ The strip has to say something in every one of the eighteen. It is
       // outside the prose comparison below — see the note on `englishProse` —
       // so this is the only thing asserting it rendered at all.
@@ -161,6 +161,6 @@ test.describe('reduced motion', () => {
 
     // …and the window still works. A reduced-motion path that renders nothing
     // is not an accessibility feature.
-    await expect(page.getByTestId('spinning-wordmark')).toBeVisible();
+    await expect(page.getByTestId('title-name')).toBeVisible();
   });
 });

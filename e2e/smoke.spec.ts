@@ -32,20 +32,12 @@ test.describe('the window', () => {
     // A literal `0.0.1` here makes the release that bumps the version fail a
     // smoke test, and the obvious fix is to edit the number — which finds
     // nothing and teaches nobody anything.
-    // ▶ Read off the mark's `aria-label`. The visible text is ten stacked
-    // copies of it, one per extrusion layer, so a text assertion would match
-    // all ten; the label is the single announced identity.
-    await expect(page.getByTestId('spinning-wordmark')).toHaveAttribute(
-      'aria-label',
-      /^Freally Wavelyne v\d+\.\d+\.\d+/,
-    );
+    // ▶ The name in the title bar is plain text since TASK-1341 (2026-12-04).
+    await expect(page.getByTestId('title-name')).toHaveText(/^Freally Wavelynev\d+\.\d+\.\d+/);
     // ⛔ And it is a real version. Outside Tauri there is no `build_info` to
     // ask, so this is the one assertion that proves the build-time fallback
     // exists at all — without it the bar reads "vundefined" in the browser.
-    await expect(page.getByTestId('spinning-wordmark')).not.toHaveAttribute(
-      'aria-label',
-      /undefined/,
-    );
+    await expect(page.getByTestId('title-name')).not.toHaveText(/undefined/);
   });
 
   test('⛔ still says there are no downloads before 1.0.0', async ({ page }) => {

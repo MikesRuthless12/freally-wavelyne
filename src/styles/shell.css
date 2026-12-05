@@ -241,129 +241,35 @@
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
- * ⛔⛔ THE TURNING WORDMARK — owner's request, 2026-09-16
+ * ⛔⛔ THE NAME IN THE TITLE BAR, PLAIN TEXT — TASK-1341 (the owner, 2026-12-04:
+ * *"keep the name inside the titlebar"*, *"Plain text"*, *"like Desktop apps"*).
  *
- * ▶ *"the name 'Freally Wavelyne' flipping on it's Y-Axis in the green color
- * and in 3d so that when it turns around that it looks like it is doing a
- * circle in the same spot"*, *"at the top center of the app"*, *"no more
- * flames, just the flip"*, *"it needs to have the same exact code as 'Freally
- * MIDI Master''s with the same exact letters that actually look 3d"*, and
- * *"mimic 'Freally MIDI Master''s with the smaller text for the version"*.
- *
- * ⛔ **This is Freally MIDI Master's `.wordmark`, ported.** Its
- * `src/components/layout/layout.css` is the original. Carried across: the
- * extrusion, the per-depth colouring, the front-two glow, the version set
- * smaller inside every layer, and the turn. Deliberately NOT carried across:
- * the three flame plumes, the two smoke drifts and the climbing heat gradient.
+ * The app's font and the theme's colours, still: no extrusion, no glow, nothing
+ * that could turn. It replaces the carved wordmark (2026-09-16, standing still
+ * since TASK-679O). The build sits beside the name, smaller and muted, as the
+ * wordmark carried it.
  * ───────────────────────────────────────────────────────────────────────── */
 
-.wavelyne-wordmark {
-  /* ⛔ **The perspective lives on the PARENT of the rotating element.** On the
-   * element itself it applies to that element's children instead, and the word
-   * turns flat — an orthographic spin with no near edge and no far edge, which
-   * is the one thing this was asked not to be.
-   *
-   * ⚠ **A short focal length, because the drama IS the feature.** Further out
-   * it turns politely and reads as a screensaver. This close, the near end of
-   * the word swells toward the viewer as it comes round and the far end falls
-   * away, which is what makes it look carved rather than printed. */
-  perspective: 380px;
-  position: relative;
-  display: grid;
-  place-items: center;
-  /* ⚠ Not `hidden`. The extrusion swings outside the text box as it turns and
-   * the titlebar is only 32px tall. */
-  overflow: visible;
-  pointer-events: none;
-}
-
-.wavelyne-wordmark__spin {
-  /* ⛔ Without `preserve-3d` the children are flattened into this element's own
-   * plane and every `translateZ` below is silently discarded — ten copies at
-   * the same depth, which is one copy with extra steps.
-   *
-   * ⛔⛔ **AND NOTHING IN THIS SUBTREE MAY TAKE A `filter`.** A filter creates a
-   * containing block and forces the subtree flat, which silently undoes the
-   * whole effect. ▶ That is exactly how the first attempt here failed: it put
-   * `filter: drop-shadow()` on the rotating element. The glow below is a
-   * `text-shadow` for that reason, not a `drop-shadow`. */
-  transform-style: preserve-3d;
-  position: relative;
-  display: grid;
-  place-items: center;
-  /* ⛔⛔ **IT STANDS STILL, FACING FRONT** — TASK-679O (the fleet's rule, the owner 2026-11-22:
-   * nothing moves while idle). It turned on its Y axis for as long as the app was open, which
-   * kept the window drawing for good; the ten layers keep its depth. */
-  transform: rotateY(0deg);
-}
-
-.wavelyne-wordmark__layer {
-  grid-area: 1 / 1;
+.wavelyne-title-name {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.6em;
   white-space: nowrap;
-  font-family: var(--font-display);
-  font-size: 0.74rem;
-  font-weight: 800;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  /* ⚠ **Visible on purpose** — *"flips backwards"* means the back of the letters
-   * is part of what was asked for. Hidden, half of every revolution is blank. */
-  backface-visibility: visible;
+  pointer-events: none;
   user-select: none;
 }
 
-/* ⚠ **Smaller and set back from the name**, so the mark still reads as the
- * product name with a build stamp rather than as one long string. It inherits
- * its layer's colour, which is what keeps it part of the same extrusion. */
-/* ⚠ 0.9em, not 0.7em (the release-window probe, 2026-11-15): at the turn's nearest
- * frames the name's near end swells toward the viewer and its box crossed the
- * version by ~2 px. The extra air keeps them apart at every frame. */
-.wavelyne-wordmark__version {
-  margin-inline-start: 0.9em;
-  font-size: 0.82em;
-  letter-spacing: 0.1em;
-  opacity: 0.72;
+.wavelyne-title-name__name {
+  font-family: var(--font-ui);
+  font-size: var(--text-small);
+  font-weight: 600;
+  color: var(--color-text);
 }
 
-/* ⛔ **The glow, on the face and the shoulder only.** Putting it on all ten
- * layers stacks ten glows into a green fog that swallows the letterforms; on the
- * front two it reads as the light the extrusion is lit by — which is the icon's
- * own look, a bright green edge on glossy black.
- *
- * ⛔⛔ **Its colours are the Freally UI kit's wordmark** (owner, 2026-10-06:
- * *"just like Flipcopy"*): the glow is `--wordmark-glow*`, which the kit sets
- * per theme — a halo in daylight, not a blur. ⚠ Wavelyne's own sizes (its
- * 32 px bar), Flipcopy's colours. */
-.wavelyne-wordmark__layer[data-depth='0'] {
-  text-shadow:
-    0 0 4px var(--wordmark-glow),
-    0 0 12px var(--wordmark-glow-far);
-}
-
-.wavelyne-wordmark__layer[data-depth='1'] {
-  text-shadow: 0 0 7px var(--wordmark-glow-shoulder);
-}
-
-/* ⛔⛔ **PERPETUAL MOTION IS EXACTLY WHAT THIS QUERY IS FOR.** A turning mark
- * runs for as long as the application is open, and for somebody with a
- * vestibular disorder that is not decoration, it is a reason to close the
- * window. ▶ And the mark stops **square to the viewer**, flat and level — the
- * family's pose since the owner asked it of Freally Flipcopy (2026-10-06:
- * *"it actually straightens the titlebar label so that it is flat, instead of
- * kind of tilted"*). Reduced motion removes the motion and the tilt with it;
- * it was held at −22° before.
- *
- * ⚠ `tokens.css`' floor would stop the animation anyway; this states the
- * resting pose, which the floor cannot choose. */
-@media (prefers-reduced-motion: reduce) {
-  .wavelyne-wordmark__spin {
-    transform: rotateY(0deg);
-  }
-}
-
-/* …and when the producer reduces motion in Settings ▸ Appearance (the Freally
- * family's *Reduce*, TASK-F01): the same still, flat and square. */
-html[data-motion='reduce'] .wavelyne-wordmark__spin {
-  transform: rotateY(0deg);
+.wavelyne-title-name__version {
+  font-family: var(--font-ui);
+  font-size: var(--text-micro);
+  color: var(--color-text-2);
 }
 
 /*

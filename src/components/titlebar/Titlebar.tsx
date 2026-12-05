@@ -26,7 +26,7 @@ import { MenuBar } from '../menus/MenuBar';
 
 import { PanelButtons } from './PanelButtons';
 import { PerfMeter } from './PerfMeter';
-import { SpinningWordmark } from './SpinningWordmark';
+import { TitleName } from './TitleName';
 import { WindowControls } from './WindowControls';
 import { startWindowDrag } from './windowDrag';
 
@@ -83,7 +83,7 @@ export function Titlebar() {
       <span className="flex-1" aria-hidden="true" data-titlebar-spacer />
 
       <span className="wavelyne-identity" data-testid="app-identity">
-        <SpinningWordmark version={version} />
+        <TitleName version={version} />
       </span>
 
       <span className="flex-1" aria-hidden="true" data-titlebar-spacer />
