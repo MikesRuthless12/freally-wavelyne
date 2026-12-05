@@ -98,6 +98,37 @@ The rule in full is in `~/.claude/CLAUDE.md` › *The local CI runner stays, alw
 
 ---
 
+## ⛔⛔⛔ THE OWNER'S DIRECTION OF 2026-12-04 — Wavelyne is the one music product: Freally MIDI Master and Freally Takelight are its stock plugins, inside Wavelyne only (above THE MERGE where they differ)
+
+His words, in this repository's session on 2026-12-04, late:
+- *"ensure that we make MIDI Master a stock plugin … it is not going to be a separate app, it will become "Freally MIDI Master and be a great addition to my DAW"*
+- *"the same goes with takelight"*
+- Asked whether Wavelyne's installer should still put them in the system VST3/CLAP folders for other DAWs: **"Inside Wavelyne only"**.
+
+And in the `Havoc Software` session the same night (relayed by it): *"i should just make midi master and takelight stock plugins for Wavelyne"*; *"my app would be way more complete than pretty much any "Free" DAW out there"*.
+
+| # | Decided (owner, 2026-12-04) | What it changes |
+|---|---|---|
+| 1 | **Freally MIDI Master and Freally Takelight are Wavelyne's stock plugins**, under those names, in the browser with the stock devices. | Neither is a separate app any more: no standalone, no download, no release of its own. |
+| 2 | **Inside Wavelyne only.** | Reverses THE MERGE's *"installed for every DAW"* and *"uninstalling Wavelyne leaves them"* (Phase M2, TASK-361's answers): the installer stops writing them into the system VST3/CLAP folders, Wavelyne loads them from its own install folder, and uninstalling Wavelyne removes them. |
+| 3 | **Freally Handscore folds into Wavelyne** (the move under way). | Unchanged; one note below on its top bar. |
+| 4 | **Freally Flipcopy and Freally Unloop retire**, but only after a feature check and a step list he approves (relayed by the Havoc session). | Nothing of either is removed until then; Flipcopy stays bundled as it is today. |
+
+- [ ] **TASK-1340** — ⛔⛔ **MIDI MASTER AND TAKELIGHT, WAVELYNE'S STOCK PLUGINS, INSIDE WAVELYNE ONLY** (the owner, 2026-12-04, above). Questions first: anything below that turns out to need his choice is asked before it is built.
+  - **1340.1 The installer.** `packaging/installer/bundled-plugins.nsh` and `scripts/lib/bundled-plugins.mjs` stop installing MIDI Master's and Takelight's VST3/CLAP into the system folders; Wavelyne's plugin host finds them in Wavelyne's own folder; the uninstaller removes them. Red first: a test that the installer writes no plugin of theirs outside Wavelyne's folder, and that a fresh install still lists both in the browser. ⚠ A machine that already has them in the system folders from an earlier Wavelyne keeps them until the owner says what an upgrade does with them (ask; never delete a user's file unasked).
+  - **1340.2 The names.** The browser, the tutorial (TASK-361G), the docs site and `credits.generated.json` say *Freally MIDI Master* and *Freally Takelight* as Wavelyne's stock plugins, never as products of their own; the docs site in all 18 languages, re-keyed before `site:build`.
+  - **1340.3 Their own pages and repositories.** freallyproducts.com's MIDI Master and Takelight pages point at Wavelyne (the Havoc session republishes Freally Home). MIDI Master's repository stays the shared-crate library Wavelyne pins by `shared-v*` tag, and the plugin's source; Takelight's stays its plugin's source. Neither publishes an installer of its own again.
+  - **1340.4 What MIDI Master's session builds, which Wavelyne ships and so inherits** (sent to that session too, by the Havoc session):
+    - **A. "Bring your own" moves into MIDI Master:** Unloop's arranger (your own audio loop or stems, arranged into a whole song), your own MIDI, and another DAW's project file. The DAW-project readers are built once and shared with Wavelyne's own planned import of other DAWs' projects: clean-room, the user's own files only, no protection bypassed. Tracks played by third-party plugins become stems through Wavelyne, which hosts plugins.
+    - **B. The genre fold**, his three steps: the artist styles fold into named genre styles, with no names kept anywhere; the techniques and genre-level facts stay, and anything note-level from specific records, packs or downloaded MIDI is replaced with MIDI Master's own generations; the sources are listed in the legal register.
+    - **C. The source inventory:** `freally-private-docs` › `Havoc Software/Style-Sources-2026-12-04.md` (domains only, no names): what each source gave, what is replaced, which datasets need a credit.
+  - **1340.5 Wavelyne's legal register carries MIDI Master's sources**, because Wavelyne ships MIDI Master inside it: a section in `docs/legal-review.md` from MIDI Master's register once B and C are done (no names, domains only), the register's row *MIDI Master's tuning constants* settled with it, and the CC BY 4.0 credits the inventory names (the Groove and E-GMD datasets) in `THIRD-PARTY-NOTICES.md` and the credits. Takelight's register's lines join the same way.
+  - **1340.6 Handscore's move brings no turning title.** ⛔ The wordmark never turns, not even once, and no Speed setting reaches it (the owner, 2026-12-04, every app; the global rules). Handscore's top bar turns for ever (`src/components/TopBar/topbar.css:153`, with a duration token and a Speed tie in `src/state/ui.ts`), and so does Takelight's (`src/styles/topbar.css:95`): neither comes across. Wavelyne's own turn is gone (`5f36d0b9`).
+  - **1340.7 Flipcopy and Unloop.** A feature check of each (what it does that Wavelyne and MIDI Master do not), written for him with a step list; nothing is retired, removed or unbundled until he approves it.
+  - Verify: the installer test above; the browser lists both under their names on the release app over CDP (the app leg's bundled-plugins spec); `check-legal-flags.mjs` with MIDI Master's sources in the register.
+
+---
+
 ## ⛔⛔⛔ THE OWNER'S DIRECTION OF 2026-11-30 — free forever, the best DAW there is, GPL-3.0 after `v1.0.0` (read with THE MERGE; above everything else below)
 
 Given in the `Havoc Software` session on 2026-11-30, the night the folder came back from the snapshot. His words:
@@ -208,6 +239,8 @@ Decided in Freally Handscore's session (its roadmap's owner instructions 159–1
 | Takelight | **Its own plugin, shipped in Wavelyne's installer** like MIDI Master and Flipcopy (every DAW), a stock plugin in the browser: Wavelyne's vocal chain. It does not fold in, and its repo is never frozen. |
 | Which Takelight | **The same rule:** Wavelyne's beta, RC and `v1.0.0` ship Takelight's own `v1.0.0`, so Wavelyne's beta waits on Takelight's roadmap too (`v0.5.6`, 80 of 149 tasks, on 2026-10-28). |
 | Pointing people to it on vocals | **Browser and tutorial only**, like the other two: the tutorial shows it on a recorded vocal, with no extra buttons. |
+
+⛔⛔ **Changed 2026-12-04** (*THE OWNER'S DIRECTION OF 2026-12-04*, above): MIDI Master and Takelight are Wavelyne's stock plugins **inside Wavelyne only**, no longer installed for other DAWs or left behind by an uninstall, and Flipcopy and Unloop retire after a feature check he approves (TASK-1340).
 
 **So the merge is now:** Freally Handscore comes into Wavelyne. Freally MIDI Master, Flipcopy and Takelight stay their own plugins and ship inside Wavelyne's installer as stock plugins. Freally Unloop's *arrange this loop* moves into MIDI Master.
 | The ladder (TASK-301 (a)) | `v0.7.0` … `v0.16.0`, then `v1.0.0-beta.N`, `v1.0.0-rc.N`, `v1.0.0`, as the fleet writes them. |
