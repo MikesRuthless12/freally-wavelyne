@@ -5266,7 +5266,25 @@
     "frameRate": "Bildrate",
     "frameRateDescription": "Wie oft Anzeigen, Nadeln und der Abspielkopf neu gezeichnet werden. 60 fps schont schnelle Bildschirme; „Bildschirmrate“ folgt deinem Bildschirm.",
     "frameRateSixty": "60 fps",
-    "frameRateDisplay": "Bildschirmrate"
+    "frameRateDisplay": "Bildschirmrate",
+    "accessibility": "Barrierefreiheit",
+    "colorVision": "Farbsehen",
+    "colorVisionDescription": "Färbt jede Farbe mit Bedeutung neu, auch die der Pegelanzeigen, damit sie für Ihre Augen lesbar ist. Formen und Beschriftungen sagen es immer mit.",
+    "colorVisions": {
+      "none": "Standard",
+      "red-green": "Rot-Grün",
+      "blue-yellow": "Blau-Gelb",
+      "mono": "Monochrom"
+    },
+    "contrast": "Kontrast",
+    "contrastDescription": "Kräftigerer Text, Rahmen und Fokus. „Wie das System“ folgt den Kontrasteinstellungen von Windows.",
+    "contrasts": {
+      "system": "Wie das System",
+      "normal": "Normal",
+      "high": "Hoch"
+    },
+    "textSize": "Textgröße",
+    "textSizeDescription": "Vergrößert die ganze Oberfläche, Text und Bedienelemente gemeinsam."
   },
   "shortcuts": {
     "app": {

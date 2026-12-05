@@ -94,7 +94,7 @@ describe('⛔ the sections, a rail down the side', () => {
     expect(rail).toHaveAttribute('aria-orientation', 'vertical');
     expect(rail).toHaveAccessibleName();
     const tabs = within(rail).getAllByRole('tab');
-    expect(tabs.length).toBe(13);
+    expect(tabs.length).toBe(14);
     for (const tab of tabs) {
       expect(tab).toHaveClass('wavelyne-kit-tab');
       expect(tab.querySelector('.wavelyne-kit-led')).not.toBeNull();

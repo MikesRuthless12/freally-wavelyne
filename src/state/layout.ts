@@ -489,6 +489,8 @@ interface ViewportState {
 export type SettingsSectionId =
   | 'general'
   | 'appearance'
+  // ⛔ TASK-1343: Settings ▸ Accessibility (the owner, 2026-12-04).
+  | 'accessibility'
   | 'audio'
   | 'midi'
   | 'recording'

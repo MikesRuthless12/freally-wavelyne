@@ -536,6 +536,8 @@ export interface Preferences {
    * onto `<html>`.
    */
   readonly motion: MotionPrefs;
+  /** ⛔ Settings ▸ Accessibility (TASK-1343): see [`AccessibilityPrefs`]. */
+  readonly accessibility: AccessibilityPrefs;
   /**
    * ⛔⛔ **HOW OFTEN WHAT MOVES IS DRAWN** — TASK-679D (the owner, 2026-11-16, of his
    * 240 Hz screen, with the release build's baseline in hand: *"60 fps
@@ -776,6 +778,28 @@ export const VU_REFERENCE_DB = { min: -24, max: -8, rest: -18 } as const;
 
 /** Whether to reduce motion: as the system says, or always. */
 export type MotionReduce = 'followSystem' | 'reduce';
+
+/** A colour-vision palette (the Freally UI kit's `COLOR_VISION`). */
+export type ColorVision = 'none' | 'red-green' | 'blue-yellow' | 'mono';
+/** Every palette, in the order Settings lists them. */
+export const COLOR_VISIONS: readonly ColorVision[] = ['none', 'red-green', 'blue-yellow', 'mono'];
+/** Contrast: as the system says (increased contrast, forced colours), normal, or high. */
+export type ContrastChoice = 'system' | 'normal' | 'high';
+export const CONTRAST_CHOICES: readonly ContrastChoice[] = ['system', 'normal', 'high'];
+/** Text size as a share of the interface's own (the kit's `TEXT_SCALES`): 100 % to 200 %. */
+export const TEXT_SCALES: readonly number[] = [1, 1.1, 1.25, 1.5, 1.75, 2];
+
+/**
+ * ⛔⛔ **Settings ▸ Accessibility** (TASK-1343, the owner 2026-12-04: *"REALLY GOOD"
+ * accessibility for the blind, color blind, etc.*), kept per machine. The Freally UI kit's
+ * choices (`src/ui-kit/a11y.js`), less *Reduce motion*, which Wavelyne already keeps in
+ * [`MotionPrefs`]. `state/accessibility.ts` writes them onto `<html>`.
+ */
+export interface AccessibilityPrefs {
+  readonly colorVision: ColorVision;
+  readonly contrast: ContrastChoice;
+  readonly textScale: number;
+}
 
 /**
  * Reduced motion, kept per machine — Freally Flipcopy's `MotionPrefs`, less its
@@ -1091,6 +1115,8 @@ export const DEFAULTS: Preferences = {
   interfaceSounds: true,
   // ⚠ **Normal, and the system decides**, as Freally Flipcopy ships it.
   motion: { reduce: 'followSystem' },
+  // ⛔ TASK-1343: the system decides, no palette, the interface's own size.
+  accessibility: { colorVision: 'none', contrast: 'system', textScale: 1 },
   // ⛔ TASK-679D: sixty a second on any display — the owner's answer.
   frameRate: 'sixty',
   // ⚠ **The shipped STUN list, no relay, no handle.** An empty handle is drawn
@@ -1308,6 +1334,7 @@ export function parsePreferences(raw: unknown): Preferences {
     // the engine cannot read one document two ways.
     interfaceSounds: source.interfaceSounds !== false,
     motion: readMotion(source.motion),
+    accessibility: readAccessibility(source.accessibility),
     // ⚠ Against its list: an unknown value draws at sixty, never at a rate nobody chose.
     frameRate: FRAME_RATES.find((rate) => rate === source.frameRate) ?? 'sixty',
     collaboration: readCollaboration(source.collaboration),
@@ -1431,6 +1458,19 @@ function readFretWire(source: unknown): StagePrefs['fretWire'] {
 }
 
 /** Reduced motion from a stored document, shape-checked. */
+/** Settings ▸ Accessibility from a stored document, each field against its list. */
+function readAccessibility(source: unknown): AccessibilityPrefs {
+  if (!isRecord(source)) return DEFAULTS.accessibility;
+  const vision = COLOR_VISIONS.find((v) => v === source.colorVision);
+  const contrast = CONTRAST_CHOICES.find((c) => c === source.contrast);
+  const scale = TEXT_SCALES.find((v) => v === source.textScale);
+  return {
+    colorVision: vision ?? DEFAULTS.accessibility.colorVision,
+    contrast: contrast ?? DEFAULTS.accessibility.contrast,
+    textScale: scale ?? DEFAULTS.accessibility.textScale,
+  };
+}
+
 function readMotion(source: unknown): MotionPrefs {
   // ⚠ An unknown `reduce` leaves the system in charge — never the other way round.
   // ⛔ An older file's `speed` is read past (TASK-1344): not kept, so never written back.

@@ -5249,7 +5249,25 @@
     "frameRate": "フレームレート",
     "frameRateDescription": "メーター、針、再生ヘッドを描き直す頻度です。60 fps は高速なディスプレイで負荷が軽くなり、「ディスプレイのレート」は画面に合わせます。",
     "frameRateSixty": "60 fps",
-    "frameRateDisplay": "ディスプレイのレート"
+    "frameRateDisplay": "ディスプレイのレート",
+    "accessibility": "アクセシビリティ",
+    "colorVision": "色覚",
+    "colorVisionDescription": "意味を持つすべての色（メーターの色を含む）を、あなたの目で読み取れるように塗り替えます。形やラベルも必ず同じことを示します。",
+    "colorVisions": {
+      "none": "標準",
+      "red-green": "赤緑",
+      "blue-yellow": "青黄",
+      "mono": "モノクロ"
+    },
+    "contrast": "コントラスト",
+    "contrastDescription": "文字、枠線、フォーカスをより明確にします。「システムに従う」は Windows のコントラスト設定を使います。",
+    "contrasts": {
+      "system": "システムに従う",
+      "normal": "標準",
+      "high": "高"
+    },
+    "textSize": "文字サイズ",
+    "textSizeDescription": "インターフェース全体を、文字とコントロールをまとめて大きくします。"
   },
   "shortcuts": {
     "app": {

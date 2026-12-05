@@ -5249,7 +5249,25 @@
     "frameRate": "Laju bingkai",
     "frameRateDescription": "Seberapa sering meter, jarum, dan kepala putar digambar ulang. 60 fps lebih ringan di layar cepat; “Laju layar” mengikuti layar Anda.",
     "frameRateSixty": "60 fps",
-    "frameRateDisplay": "Laju layar"
+    "frameRateDisplay": "Laju layar",
+    "accessibility": "Aksesibilitas",
+    "colorVision": "Penglihatan warna",
+    "colorVisionDescription": "Mewarnai ulang setiap warna yang bermakna, termasuk warna meter, agar terbaca oleh mata Anda. Bentuk dan label selalu menyatakannya juga.",
+    "colorVisions": {
+      "none": "Standar",
+      "red-green": "Merah-hijau",
+      "blue-yellow": "Biru-kuning",
+      "mono": "Monokrom"
+    },
+    "contrast": "Kontras",
+    "contrastDescription": "Teks, tepi, dan fokus yang lebih tegas. “Ikuti sistem” memakai pengaturan kontras Windows.",
+    "contrasts": {
+      "system": "Ikuti sistem",
+      "normal": "Normal",
+      "high": "Tinggi"
+    },
+    "textSize": "Ukuran teks",
+    "textSizeDescription": "Memperbesar seluruh antarmuka, teks dan kontrolnya bersama-sama."
   },
   "shortcuts": {
     "app": {

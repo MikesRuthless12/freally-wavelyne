@@ -5266,7 +5266,25 @@
     "frameRate": "Frame rate",
     "frameRateDescription": "How often meters, needles and the playhead are redrawn. 60 fps is lighter on fast screens; Display rate follows your screen.",
     "frameRateSixty": "60 fps",
-    "frameRateDisplay": "Display rate"
+    "frameRateDisplay": "Display rate",
+    "accessibility": "Accessibility",
+    "colorVision": "Colour vision",
+    "colorVisionDescription": "Repaints every colour that carries a meaning, the meters' included, so it reads for your eyes. Shapes and labels always say it too.",
+    "colorVisions": {
+      "none": "Standard",
+      "red-green": "Red-green",
+      "blue-yellow": "Blue-yellow",
+      "mono": "Monochrome"
+    },
+    "contrast": "Contrast",
+    "contrastDescription": "Stronger text, borders and focus. Following the system uses Windows' high-contrast and increased-contrast settings.",
+    "contrasts": {
+      "system": "Follow the system",
+      "normal": "Normal",
+      "high": "High"
+    },
+    "textSize": "Text size",
+    "textSizeDescription": "Makes the whole interface larger, its text and its controls together."
   },
   "shortcuts": {
     "app": {

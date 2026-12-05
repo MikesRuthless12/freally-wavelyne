@@ -5334,7 +5334,25 @@
     "frameRate": "معدل الإطارات",
     "frameRateDescription": "عدد مرات إعادة رسم المقاييس والإبر ورأس التشغيل. ‏60 fps أخف على الشاشات السريعة؛ «معدل الشاشة» يتبع شاشتك.",
     "frameRateSixty": "60 fps",
-    "frameRateDisplay": "معدل الشاشة"
+    "frameRateDisplay": "معدل الشاشة",
+    "accessibility": "إمكانية الوصول",
+    "colorVision": "رؤية الألوان",
+    "colorVisionDescription": "يعيد تلوين كل لون يحمل معنى، ومنها ألوان المقاييس، ليُقرأ بعينيك. والأشكال والتسميات تقول ذلك دائمًا أيضًا.",
+    "colorVisions": {
+      "none": "قياسي",
+      "red-green": "أحمر-أخضر",
+      "blue-yellow": "أزرق-أصفر",
+      "mono": "أحادي اللون"
+    },
+    "contrast": "التباين",
+    "contrastDescription": "نص وحدود وتركيز أوضح. «اتباع النظام» يستخدم إعدادات التباين في Windows.",
+    "contrasts": {
+      "system": "اتباع النظام",
+      "normal": "عادي",
+      "high": "عالٍ"
+    },
+    "textSize": "حجم النص",
+    "textSizeDescription": "يكبّر الواجهة كلها، النص وعناصر التحكم معًا."
   },
   "shortcuts": {
     "app": {

@@ -5249,7 +5249,25 @@
     "frameRate": "帧率",
     "frameRateDescription": "电平表、指针和播放头重绘的频率。60 fps 在高刷新率屏幕上更省资源；“屏幕刷新率”跟随你的屏幕。",
     "frameRateSixty": "60 fps",
-    "frameRateDisplay": "屏幕刷新率"
+    "frameRateDisplay": "屏幕刷新率",
+    "accessibility": "无障碍",
+    "colorVision": "色觉",
+    "colorVisionDescription": "重新绘制每一种带有含义的颜色（包括电平表的颜色），让它适合你的眼睛阅读。形状和标签也总会给出同样的信息。",
+    "colorVisions": {
+      "none": "标准",
+      "red-green": "红绿",
+      "blue-yellow": "蓝黄",
+      "mono": "单色"
+    },
+    "contrast": "对比度",
+    "contrastDescription": "文字、边框和焦点更清晰。“跟随系统”使用 Windows 的对比度设置。",
+    "contrasts": {
+      "system": "跟随系统",
+      "normal": "正常",
+      "high": "高"
+    },
+    "textSize": "文字大小",
+    "textSizeDescription": "放大整个界面，文字和控件一起放大。"
   },
   "shortcuts": {
     "app": {

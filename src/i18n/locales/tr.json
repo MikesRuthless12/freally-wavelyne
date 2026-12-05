@@ -5266,7 +5266,25 @@
     "frameRate": "Kare hızı",
     "frameRateDescription": "Göstergelerin, ibrelerin ve çalma kafasının ne sıklıkla yeniden çizildiği. 60 fps hızlı ekranlarda daha hafiftir; “Ekran hızı” ekranınızı izler.",
     "frameRateSixty": "60 fps",
-    "frameRateDisplay": "Ekran hızı"
+    "frameRateDisplay": "Ekran hızı",
+    "accessibility": "Erişilebilirlik",
+    "colorVision": "Renk görme",
+    "colorVisionDescription": "Anlam taşıyan her rengi, ölçerlerinkiler dahil, gözlerinizin okuyabileceği şekilde yeniden boyar. Şekiller ve etiketler de her zaman aynısını söyler.",
+    "colorVisions": {
+      "none": "Standart",
+      "red-green": "Kırmızı-yeşil",
+      "blue-yellow": "Mavi-sarı",
+      "mono": "Tek renkli"
+    },
+    "contrast": "Kontrast",
+    "contrastDescription": "Daha belirgin metin, kenarlıklar ve odak. “Sistemi izle”, Windows’un kontrast ayarlarını kullanır.",
+    "contrasts": {
+      "system": "Sistemi izle",
+      "normal": "Normal",
+      "high": "Yüksek"
+    },
+    "textSize": "Metin boyutu",
+    "textSizeDescription": "Tüm arayüzü, metni ve denetimleriyle birlikte büyütür."
   },
   "shortcuts": {
     "app": {

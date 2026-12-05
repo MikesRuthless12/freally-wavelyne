@@ -5249,7 +5249,25 @@
     "frameRate": "Tốc độ khung hình",
     "frameRateDescription": "Tần suất vẽ lại đồng hồ đo, kim và đầu phát. 60 fps nhẹ hơn trên màn hình nhanh; “Tốc độ màn hình” theo màn hình của bạn.",
     "frameRateSixty": "60 fps",
-    "frameRateDisplay": "Tốc độ màn hình"
+    "frameRateDisplay": "Tốc độ màn hình",
+    "accessibility": "Trợ năng",
+    "colorVision": "Thị giác màu",
+    "colorVisionDescription": "Tô lại mọi màu mang ý nghĩa, kể cả màu của đồng hồ đo, để mắt bạn đọc được. Hình dạng và nhãn luôn nói điều đó nữa.",
+    "colorVisions": {
+      "none": "Tiêu chuẩn",
+      "red-green": "Đỏ-lục",
+      "blue-yellow": "Lam-vàng",
+      "mono": "Đơn sắc"
+    },
+    "contrast": "Độ tương phản",
+    "contrastDescription": "Chữ, viền và tiêu điểm rõ hơn. “Theo hệ thống” dùng cài đặt tương phản của Windows.",
+    "contrasts": {
+      "system": "Theo hệ thống",
+      "normal": "Bình thường",
+      "high": "Cao"
+    },
+    "textSize": "Cỡ chữ",
+    "textSizeDescription": "Phóng to toàn bộ giao diện, cả chữ và các điều khiển."
   },
   "shortcuts": {
     "app": {

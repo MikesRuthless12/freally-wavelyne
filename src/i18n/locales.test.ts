@@ -285,6 +285,14 @@ const PRESERVED = new Set<string>([
  * so the other sixteen are still checked.
  */
 const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
+  // ── Settings ▸ Accessibility (TASK-1343) ──────────────────────────────────────
+  // *Standard* is the German, French and Italian word for the unchanged palette (and *Monochrome* the
+  // French for the last); *Normal* is the
+  // word for normal contrast in these six; *Contrast* is the Dutch word.
+  'settings.colorVisions.none': ['de', 'fr', 'it'],
+  'settings.colorVisions.mono': ['fr'],
+  'settings.contrasts.normal': ['de', 'es', 'fr', 'id', 'pt-BR', 'tr'],
+  'settings.contrast': ['nl'],
   // ── The vocal chains' words (TASK-679H) ─────────────────────────────────────
   //
   // Genre and studio words a studio in these languages writes as English does (*rap*,
@@ -4174,6 +4182,9 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
   ],
   // ⛔ TASK-638: Settings ▸ Appearance's switch for each of the performance
   // meter's three figures, and its line (`AppearanceSection.tsx`).
+  // ⛔ TASK-1343: Settings ▸ Accessibility's palettes and contrast choices (`AccessibilitySection.tsx`).
+  'settings.colorVisions': ['none', 'red-green', 'blue-yellow', 'mono'],
+  'settings.contrasts': ['system', 'normal', 'high'],
   'settings.perfFigures': [
     'audio',
     'audioDescription',

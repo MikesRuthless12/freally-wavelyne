@@ -5283,7 +5283,25 @@
     "frameRate": "Taxa de quadros",
     "frameRateDescription": "Com que frequência os medidores, as agulhas e o cursor de reprodução são redesenhados. 60 fps é mais leve em telas rápidas; “Taxa da tela” acompanha a sua tela.",
     "frameRateSixty": "60 fps",
-    "frameRateDisplay": "Taxa da tela"
+    "frameRateDisplay": "Taxa da tela",
+    "accessibility": "Acessibilidade",
+    "colorVision": "Visão de cores",
+    "colorVisionDescription": "Repinta cada cor que tem um significado, inclusive as dos medidores, para que seja legível para os seus olhos. Formas e rótulos sempre dizem o mesmo.",
+    "colorVisions": {
+      "none": "Padrão",
+      "red-green": "Vermelho-verde",
+      "blue-yellow": "Azul-amarelo",
+      "mono": "Monocromático"
+    },
+    "contrast": "Contraste",
+    "contrastDescription": "Texto, bordas e foco mais fortes. “Seguir o sistema” usa as configurações de contraste do Windows.",
+    "contrasts": {
+      "system": "Seguir o sistema",
+      "normal": "Normal",
+      "high": "Alto"
+    },
+    "textSize": "Tamanho do texto",
+    "textSizeDescription": "Aumenta toda a interface, o texto e os controles juntos."
   },
   "shortcuts": {
     "app": {

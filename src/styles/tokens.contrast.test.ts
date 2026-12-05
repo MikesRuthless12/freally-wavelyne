@@ -205,8 +205,6 @@ const EXEMPT_FROM_CONTRAST = new Set([
   // The part that must be unmistakably not-the-background is the thumb, which
   // is the playbook's render.
   '--hw-groove',
-  // The wordmark's green shoulder: drawn on the wordmark's own face, behind it.
-  '--wordmark-shoulder',
   // ⛔ The layout pass's grounds (TASK-437B): each is drawn under a known few
   // inks, never every one, so `kit.contrast.test.ts` measures those pairs in
   // both themes instead of this matrix measuring pairs that never appear.

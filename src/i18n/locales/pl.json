@@ -5300,7 +5300,25 @@
     "frameRate": "Liczba klatek",
     "frameRateDescription": "Jak często przerysowywane są mierniki, wskazówki i głowica odtwarzania. 60 fps mniej obciąża szybkie ekrany; „Częstotliwość ekranu” podąża za ekranem.",
     "frameRateSixty": "60 fps",
-    "frameRateDisplay": "Częstotliwość ekranu"
+    "frameRateDisplay": "Częstotliwość ekranu",
+    "accessibility": "Dostępność",
+    "colorVision": "Widzenie barw",
+    "colorVisionDescription": "Przemalowuje każdy kolor, który coś znaczy, także na miernikach, tak by był czytelny dla Twoich oczu. Kształty i etykiety zawsze mówią to samo.",
+    "colorVisions": {
+      "none": "Standardowe",
+      "red-green": "Czerwono-zielone",
+      "blue-yellow": "Niebiesko-żółte",
+      "mono": "Monochromatyczne"
+    },
+    "contrast": "Kontrast",
+    "contrastDescription": "Wyraźniejszy tekst, obramowania i fokus. „Jak w systemie” korzysta z ustawień kontrastu systemu Windows.",
+    "contrasts": {
+      "system": "Jak w systemie",
+      "normal": "Normalny",
+      "high": "Wysoki"
+    },
+    "textSize": "Rozmiar tekstu",
+    "textSizeDescription": "Powiększa cały interfejs, tekst i elementy sterujące razem."
   },
   "shortcuts": {
     "app": {

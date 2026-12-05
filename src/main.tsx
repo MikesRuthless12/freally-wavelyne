@@ -26,6 +26,7 @@ import { rememberOpenWindows } from './state/reopen';
 import { checkAtLaunch } from './state/updates';
 import { applyTheme } from './state/theme';
 import { applyFrameRate, applyMotion, reducedMotion } from './state/motion';
+import { applyAccessibilityPrefs, watchAccessibility } from './state/accessibility';
 import { guardDisabled } from './state/disabled';
 import { TooltipLayer } from './components/kit/Tooltip';
 // ⛔ Imported for its registration: another window's language reaches this one.
@@ -79,8 +80,13 @@ void loadPreferences().then(async () => {
   // correcting once the file arrives is a visible flash of the wrong theme on
   // every launch — and on a light machine whose user chose dark, it is a white
   // flash in a dark room, which is the worst version of it.
-  const { theme, locale, motion, frameRate } = usePreferences.getState();
+  const { theme, locale, motion, frameRate, accessibility } = usePreferences.getState();
   applyTheme(theme);
+  // ⛔ TASK-1343: Settings ▸ Accessibility before the first paint, for the theme's reason (a
+  // producer who needs a palette or a larger text must never see the first frames without
+  // it), and *System* followed live.
+  applyAccessibilityPrefs(accessibility, motion);
+  watchAccessibility();
   // ⚠ The motion pair rides with the theme, for the same reason: a producer
   // who chose Reduce must never see the title turn for the first frames.
   applyMotion(motion);

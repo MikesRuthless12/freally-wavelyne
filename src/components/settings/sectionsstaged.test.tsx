@@ -127,6 +127,48 @@ describe('⛔ Appearance', () => {
   });
 });
 
+describe('⛔ Accessibility (TASK-1343)', () => {
+  it('⛔ a palette, the contrast and the text size are previewed, written by Apply, put back by Cancel', () => {
+    openAt('accessibility');
+    choose('settings-color-vision', 'red-green');
+    choose('settings-contrast', 'high');
+    choose('settings-text-size', '1.5');
+    // ⚠ Shown at once: a palette or a size is judged by looking at it.
+    const html = document.documentElement;
+    expect(html.dataset.colorVision).toBe('red-green');
+    expect(html.dataset.contrast).toBe('high');
+    expect(html.style.zoom).toBe('1.5');
+    expect(usePreferences.getState().accessibility).toEqual(DEFAULTS.accessibility);
+    expect(screen.getByTestId('settings-tab-accessibility-mark')).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('settings-cancel'));
+    expect(html.dataset.colorVision).toBeUndefined();
+    expect(html.dataset.contrast).toBe('normal');
+    expect(html.style.zoom).toBe('');
+    expect(usePreferences.getState().accessibility).toEqual(DEFAULTS.accessibility);
+  });
+
+  it('Apply writes them', async () => {
+    openAt('accessibility');
+    choose('settings-color-vision', 'mono');
+    choose('settings-text-size', '2');
+    await apply();
+    expect(usePreferences.getState().accessibility).toEqual({
+      ...DEFAULTS.accessibility,
+      colorVision: 'mono',
+      textScale: 2,
+    });
+  });
+
+  it("⛔ Reduce motion here is the same choice as Appearance's", async () => {
+    openAt('accessibility');
+    choose('settings-accessibility-reduce', 'reduce');
+    expect(document.documentElement.dataset.motion).toBe('reduce');
+    expect(document.documentElement.dataset.reduceMotion).toBe('true');
+    await apply();
+    expect(usePreferences.getState().motion.reduce).toBe('reduce');
+  });
+});
+
 describe('⛔ Language', () => {
   afterEach(async () => {
     await act(() => i18n.changeLanguage('en'));

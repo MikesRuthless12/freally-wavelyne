@@ -5266,7 +5266,25 @@
     "frameRate": "Beeldsnelheid",
     "frameRateDescription": "Hoe vaak meters, naalden en de afspeelkop opnieuw worden getekend. 60 fps is lichter op snelle schermen; ‘Schermsnelheid’ volgt je scherm.",
     "frameRateSixty": "60 fps",
-    "frameRateDisplay": "Schermsnelheid"
+    "frameRateDisplay": "Schermsnelheid",
+    "accessibility": "Toegankelijkheid",
+    "colorVision": "Kleurenzien",
+    "colorVisionDescription": "Kleurt elke kleur met een betekenis opnieuw, ook die van de meters, zodat hij leesbaar is voor jouw ogen. Vormen en labels zeggen het altijd ook.",
+    "colorVisions": {
+      "none": "Standaard",
+      "red-green": "Rood-groen",
+      "blue-yellow": "Blauw-geel",
+      "mono": "Monochroom"
+    },
+    "contrast": "Contrast",
+    "contrastDescription": "Sterkere tekst, randen en focus. ‘Systeem volgen’ gebruikt de contrastinstellingen van Windows.",
+    "contrasts": {
+      "system": "Systeem volgen",
+      "normal": "Normaal",
+      "high": "Hoog"
+    },
+    "textSize": "Tekstgrootte",
+    "textSizeDescription": "Maakt de hele interface groter, tekst en bediening samen."
   },
   "shortcuts": {
     "app": {

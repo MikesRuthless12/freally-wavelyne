@@ -5249,7 +5249,25 @@
     "frameRate": "프레임 속도",
     "frameRateDescription": "미터, 바늘, 재생 헤드를 다시 그리는 빈도입니다. 60 fps는 빠른 화면에서 더 가볍고, ‘화면 주사율’은 화면을 따릅니다.",
     "frameRateSixty": "60 fps",
-    "frameRateDisplay": "화면 주사율"
+    "frameRateDisplay": "화면 주사율",
+    "accessibility": "접근성",
+    "colorVision": "색각",
+    "colorVisionDescription": "의미를 지닌 모든 색을, 미터의 색까지 포함해, 눈으로 읽을 수 있도록 다시 칠합니다. 모양과 레이블도 항상 같은 것을 알려 줍니다.",
+    "colorVisions": {
+      "none": "표준",
+      "red-green": "적록",
+      "blue-yellow": "청황",
+      "mono": "단색"
+    },
+    "contrast": "대비",
+    "contrastDescription": "텍스트, 테두리, 포커스를 더 뚜렷하게 합니다. ‘시스템 따르기’는 Windows의 대비 설정을 사용합니다.",
+    "contrasts": {
+      "system": "시스템 따르기",
+      "normal": "보통",
+      "high": "높음"
+    },
+    "textSize": "텍스트 크기",
+    "textSizeDescription": "인터페이스 전체를, 텍스트와 컨트롤을 함께 크게 합니다."
   },
   "shortcuts": {
     "app": {

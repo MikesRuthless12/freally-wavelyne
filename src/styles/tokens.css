@@ -30,6 +30,9 @@
  */
 
 @import '../ui-kit/theme.css';
+/* ⛔ TASK-1343: the kit's accessibility layer (colour vision, high contrast, forced colours),
+ * after the theme it repaints; `state/accessibility.ts` writes the attributes it reads. */
+@import '../ui-kit/a11y.css';
 
 /* ─────────────────────────────────────────────────────────────────────────
  * Wavelyne's own light values. Named here, applied by the light selector

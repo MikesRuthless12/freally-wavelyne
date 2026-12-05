@@ -41,6 +41,7 @@ import { Tabs } from '../kit/Tabs';
 
 import { AboutSection } from './AboutSection';
 import { AudioSection } from './AudioSection';
+import { AccessibilitySection } from './AccessibilitySection';
 import { AppearanceSection } from './AppearanceSection';
 import { CreditsSection } from './CreditsSection';
 import { GeneralSection } from './GeneralSection';
@@ -99,6 +100,10 @@ const SECTIONS = [
   // looking for "where do my bounces go" looks near "where do my takes go".
   { id: 'export', labelKey: 'settings.export', Panel: ExportSection },
   { id: 'appearance', labelKey: 'settings.appearance', Panel: AppearanceSection },
+  // ⛔⛔ **Accessibility — TASK-1343** (the owner, 2026-12-04: *"REALLY GOOD" accessibility …
+  // for the blind, color blind, etc.*). Beside Appearance: both are about how the interface is
+  // drawn, and someone looking for a larger text looks there first.
+  { id: 'accessibility', labelKey: 'settings.accessibility', Panel: AccessibilitySection },
   { id: 'language', labelKey: 'settings.language', Panel: LanguageSection },
   // ⛔ **The room's network settings — TASK-103.** ⚠ It was a tab with no panel,
   // and § F-07 requires this exact screen: the STUN list is substitutable here

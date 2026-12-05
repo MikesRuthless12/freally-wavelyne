@@ -5283,7 +5283,25 @@
     "frameRate": "Frequenza dei fotogrammi",
     "frameRateDescription": "Quante volte al secondo vengono ridisegnati i misuratori, gli aghi e la testina. 60 fps è più leggero sugli schermi veloci; «Frequenza dello schermo» segue il tuo schermo.",
     "frameRateSixty": "60 fps",
-    "frameRateDisplay": "Frequenza dello schermo"
+    "frameRateDisplay": "Frequenza dello schermo",
+    "accessibility": "Accessibilità",
+    "colorVision": "Visione dei colori",
+    "colorVisionDescription": "Ridipinge ogni colore che ha un significato, compresi quelli degli indicatori di livello, perché si legga con i tuoi occhi. Forme ed etichette lo dicono sempre anche loro.",
+    "colorVisions": {
+      "none": "Standard",
+      "red-green": "Rosso-verde",
+      "blue-yellow": "Blu-giallo",
+      "mono": "Monocromatico"
+    },
+    "contrast": "Contrasto",
+    "contrastDescription": "Testo, bordi e focus più marcati. «Segui il sistema» usa le impostazioni di contrasto di Windows.",
+    "contrasts": {
+      "system": "Segui il sistema",
+      "normal": "Normale",
+      "high": "Alto"
+    },
+    "textSize": "Dimensione del testo",
+    "textSizeDescription": "Ingrandisce tutta l’interfaccia, testo e controlli insieme."
   },
   "shortcuts": {
     "app": {
