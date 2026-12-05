@@ -53,10 +53,16 @@ describe('the grade panel’s sentences (TASK-364)', () => {
     expect(literal.length).toBeGreaterThan(20);
   });
 
-  it.each([...LOCALE_CODES])('finds every one in %s', (lang) => {
-    const missing = [...ALL_KEYS, ...literal].filter((key) => lookup(key, lang) === undefined);
-    expect(missing).toEqual([]);
-  });
+  it.each([...LOCALE_CODES])(
+    'finds every one in %s',
+    (lang) => {
+      const missing = [...ALL_KEYS, ...literal].filter((key) => lookup(key, lang) === undefined);
+      expect(missing).toEqual([]);
+      // ⚠ Every key read from the language's file: its own time limit, so a busy machine does not
+      // fail it on the default 5 s (it did, in pl, beside a CI run on 2026-12-04).
+    },
+    30_000,
+  );
 
   it('says what a check found, or what the song lacks for it', () => {
     const t = ((key: string, args?: Record<string, unknown>) =>

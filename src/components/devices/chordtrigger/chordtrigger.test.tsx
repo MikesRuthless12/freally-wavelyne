@@ -521,6 +521,9 @@ describe.each(['dark', 'light'] as const)(
       arm(false);
       await settle();
       expect(await violations()).toEqual([]);
-    });
+      // ⚠ A heavy check (axe over a whole face, three times): its own time limit, as b5eecd4a
+      // gave the M13 faces' second axe check (lost in the 2026-11-26 recovery), so a machine busy
+      // with a CI run beside it does not fail it on the default 5 s.
+    }, 30_000);
   },
 );

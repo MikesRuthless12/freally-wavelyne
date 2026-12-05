@@ -506,6 +506,9 @@ describe('⛔ the fleet’s rules', () => {
         delete document.documentElement.dataset.theme;
       }
     },
+    // ⚠ Axe over every face with its tabs open: its own time limit, as b5eecd4a gave the M13 faces'
+    // second axe check (lost in the 2026-11-26 recovery).
+    30_000,
   );
 
   /** [ink, ground, the least ratio, why the pair is drawn]: a graphic or a state 3:1 (1.4.11). */
