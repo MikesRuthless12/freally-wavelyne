@@ -1303,6 +1303,8 @@ const SPECIFIC_PARAMS: [ParamSpec; SPECIFICS] = [
     ),
     // Reverb — the same ranges as `Wavelyne Reverb`'s own, which it hosts (Decay to 100 s and
     // Pre-Delay to 500 ms since TASK-643 widened them).
+    // ⛔⛔ **Retired** (the owner, 2026-12-05: no live patent in any app): its hosted reverb's size (US 10,559,295 B1, claim 10). Its place is
+    // kept so a saved project's later controls stay theirs (`ParamSpec::retired`).
     ParamSpec::new(
         "reverb_size",
         "Reverb Size",
@@ -1312,7 +1314,8 @@ const SPECIFIC_PARAMS: [ParamSpec; SPECIFICS] = [
         20.0,
         Taper::Logarithmic,
         1,
-    ),
+    )
+    .retired(),
     ParamSpec::new(
         "reverb_decay",
         "Reverb Decay",

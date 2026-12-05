@@ -97,18 +97,21 @@ export function placedIds(look: Look): readonly string[] {
   ];
 }
 
-/** ⛔⛔ **Wavelyne Reverb** — 129 controls: its mode and era; size, decay, gap, tone and mix. */
+/**
+ * ⛔⛔ **Wavelyne Reverb** — its mode and era; decay, gap, tone and mix. ⛔ No Size, Early Size,
+ * Decay Mode or Decay Scale: retired 2026-12-05 (no live patent), drawn nowhere.
+ */
 export const REVERB: Look = {
   type: 'reverb',
   family: 'space',
   head: ['mode', 'era'],
   switches: ['freeze'],
-  main: [{ id: 'size' }, { id: 'decay' }, { id: 'predelay' }, { id: 'damping' }, { id: 'mix' }],
+  main: [{ id: 'decay' }, { id: 'predelay' }, { id: 'damping' }, { id: 'mix' }],
   sections: [
     {
       key: 'space',
       clusters: [
-        { key: 'decay', ids: ['decay_mode', 'decay_scale', 'attack'] },
+        { key: 'decay', ids: ['attack'] },
         { key: 'density', ids: ['diffusion', 'late_diffusion'] },
         { key: 'lowEnd', ids: ['low_decay', 'bass_crossover'] },
         { key: 'stereo', ids: ['width', 'cross_feed'] },
@@ -120,7 +123,7 @@ export const REVERB: Look = {
         { key: 'balance', ids: ['early_level', 'late_level', 'distance'] },
         {
           key: 'walls',
-          ids: ['early_pattern', 'early_size', 'early_feedback', 'reflection_spread', 'early_tone'],
+          ids: ['early_pattern', 'early_feedback', 'reflection_spread', 'early_tone'],
         },
       ],
     },
@@ -498,7 +501,7 @@ export const CABINET: Look = {
     {
       key: 'tone',
       clusters: [
-        { key: 'room', ids: ['room'] },
+        // ⛔ No Room choice: retired 2026-12-05 (no live patent); the cabinet's room is one.
         { key: 'tone', ids: ['bass', 'treble', 'low_cut'] },
       ],
     },

@@ -301,44 +301,53 @@ pub(crate) const DEFAULT_ORDER: [u8; 5] = [
     MODULE_AMBIENCE,
 ];
 
-/// ⛔ **The 34 ambience types**: size (× the network's base lengths), decay (× the Decay
-/// control), the tail's damping corner, pre-delay added (ms), and the bass's decay ratio — in
-/// the registry's `LO_FI_AMBIENCES` order. Ours, every one.
+/// ⛔ **The ambience's network, fixed**: the first type's old size, so the default ambience
+/// sounds as it did. No control moves it (Tail Stretch scales the decay and the damping only).
+const AMBIENCE_SCALE: f64 = 0.45;
+
+/// ⛔ **The 34 ambience types**: decay (× the Decay control), the tail's damping corner,
+/// pre-delay added (ms), the bass's decay ratio, and the tail's level — in the registry's
+/// `LO_FI_AMBIENCES` order. Ours, every one. ⛔ No size: each type's own network size was a
+/// room-size control in effect (a live patent's claim 10; the owner, 2026-12-05: no live patent
+/// in any app), so every type plays on the one network of [`AMBIENCE_SCALE`]. ⚠ The level keeps
+/// each type as loud as it was: a tail's energy for a given decay goes as one over its lines'
+/// length, so a type that ran on longer lines is taken down by `√(0.45 / its old size)` (the
+/// preset gate found six presets 3.5–6.5 dB over their window without it).
 const AMBIENCE_TYPES: [(f64, f64, f64, f64, f64); 34] = [
-    (0.45, 0.6, 9_000.0, 2.0, 1.0),
-    (0.55, 0.7, 7_000.0, 3.0, 1.1),
-    (0.6, 0.8, 11_000.0, 4.0, 1.0),
-    (0.9, 1.0, 10_000.0, 6.0, 1.0),
-    (0.7, 0.8, 6_000.0, 4.0, 1.2),
-    (0.6, 1.2, 14_000.0, 3.0, 0.9),
-    (0.4, 1.0, 13_000.0, 2.0, 0.9),
-    (0.5, 0.9, 10_000.0, 3.0, 1.0),
-    (0.9, 1.3, 8_000.0, 8.0, 1.2),
-    (0.8, 1.1, 4_500.0, 6.0, 1.4),
-    (1.1, 1.6, 9_000.0, 10.0, 1.0),
-    (1.3, 1.2, 7_500.0, 12.0, 1.0),
-    (0.3, 0.4, 5_000.0, 1.0, 1.0),
-    (0.35, 0.3, 6_000.0, 1.0, 0.9),
-    (0.25, 0.3, 4_000.0, 0.5, 1.0),
-    (1.2, 1.2, 8_000.0, 10.0, 1.0),
-    (2.0, 1.8, 7_000.0, 18.0, 1.1),
-    (2.6, 2.2, 6_000.0, 22.0, 1.2),
-    (3.0, 3.0, 5_000.0, 30.0, 1.3),
-    (3.6, 4.0, 4_500.0, 40.0, 1.4),
-    (3.0, 2.5, 7_000.0, 28.0, 1.2),
-    (2.0, 1.6, 8_000.0, 18.0, 1.1),
-    (3.8, 3.2, 6_500.0, 45.0, 1.2),
-    (2.4, 2.8, 5_500.0, 6.0, 1.0),
-    (2.8, 3.5, 3_500.0, 15.0, 1.5),
-    (1.6, 3.0, 9_000.0, 5.0, 0.8),
-    (1.0, 2.4, 12_000.0, 3.0, 0.7),
-    (0.5, 1.8, 15_000.0, 1.0, 0.6),
-    (0.7, 2.0, 6_000.0, 0.5, 0.8),
-    (1.0, 1.8, 16_000.0, 0.5, 0.9),
-    (1.0, 1.8, 5_000.0, 0.5, 1.1),
-    (0.8, 1.0, 4_000.0, 8.0, 1.3),
-    (3.5, 5.0, 8_000.0, 60.0, 1.0),
-    (4.0, 8.0, 10_000.0, 80.0, 1.0),
+    (0.6, 9_000.0, 2.0, 1.0, 1.0000),
+    (0.7, 7_000.0, 3.0, 1.1, 0.9045),
+    (0.8, 11_000.0, 4.0, 1.0, 0.8660),
+    (1.0, 10_000.0, 6.0, 1.0, core::f64::consts::FRAC_1_SQRT_2),
+    (0.8, 6_000.0, 4.0, 1.2, 0.8018),
+    (1.2, 14_000.0, 3.0, 0.9, 0.8660),
+    (1.0, 13_000.0, 2.0, 0.9, 1.0607),
+    (0.9, 10_000.0, 3.0, 1.0, 0.9487),
+    (1.3, 8_000.0, 8.0, 1.2, core::f64::consts::FRAC_1_SQRT_2),
+    (1.1, 4_500.0, 6.0, 1.4, 0.7500),
+    (1.6, 9_000.0, 10.0, 1.0, 0.6396),
+    (1.2, 7_500.0, 12.0, 1.0, 0.5883),
+    (0.4, 5_000.0, 1.0, 1.0, 1.2247),
+    (0.3, 6_000.0, 1.0, 0.9, 1.1339),
+    (0.3, 4_000.0, 0.5, 1.0, 1.3416),
+    (1.2, 8_000.0, 10.0, 1.0, 0.6124),
+    (1.8, 7_000.0, 18.0, 1.1, 0.4743),
+    (2.2, 6_000.0, 22.0, 1.2, 0.4160),
+    (3.0, 5_000.0, 30.0, 1.3, 0.3873),
+    (4.0, 4_500.0, 40.0, 1.4, 0.3536),
+    (2.5, 7_000.0, 28.0, 1.2, 0.3873),
+    (1.6, 8_000.0, 18.0, 1.1, 0.4743),
+    (3.2, 6_500.0, 45.0, 1.2, 0.3441),
+    (2.8, 5_500.0, 6.0, 1.0, 0.4330),
+    (3.5, 3_500.0, 15.0, 1.5, 0.4009),
+    (3.0, 9_000.0, 5.0, 0.8, 0.5303),
+    (2.4, 12_000.0, 3.0, 0.7, 0.6708),
+    (1.8, 15_000.0, 1.0, 0.6, 0.9487),
+    (2.0, 6_000.0, 0.5, 0.8, 0.8018),
+    (1.8, 16_000.0, 0.5, 0.9, 0.6708),
+    (1.8, 5_000.0, 0.5, 1.1, 0.6708),
+    (1.0, 4_000.0, 8.0, 1.3, 0.7500),
+    (5.0, 8_000.0, 60.0, 1.0, 0.3586),
+    (8.0, 10_000.0, 80.0, 1.0, 0.3354),
 ];
 
 /// ⛔ The record player's decades: the band each passes, high-pass and low-pass corners (Hz).
@@ -843,7 +852,7 @@ impl Modules {
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let reserve = (DRIFT_RANGES[2] * 2.0 * sample_rate) as usize + 64;
         self.lines = (0..CHANNELS).map(|_| DelayLine::new(reserve)).collect();
-        self.fdn = Some(Fdn::new(sample_rate));
+        self.fdn = Some(Fdn::at_scale(sample_rate, AMBIENCE_SCALE));
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let pre = (0.3 * sample_rate) as usize + 8;
         self.pre = (0..CHANNELS).map(|_| DelayLine::new(pre)).collect();
@@ -1448,14 +1457,16 @@ impl Modules {
         let Some(fdn) = self.fdn.as_mut() else {
             return;
         };
-        let (size, decay_scale, damping, pre_ms, low_ratio) = s.ambience;
+        let (decay_scale, damping, pre_ms, low_ratio, level) = s.ambience;
         let stretch = (s.stretch).exp2();
+        // ⚠ Tail Stretch lengthened the lines by its square root too; its loudness is kept the
+        // same way as a type's (`AMBIENCE_TYPES`).
+        let level = level / stretch.sqrt().sqrt();
         let mut decay = s.decay * decay_scale * stretch;
         if s.movement[4] > 0.0 {
             let moved = self.movements[4].next(0.2, rate) * s.movement[4];
             decay *= (moved * 0.7).exp2();
         }
-        fdn.set_size((size * stretch.sqrt()).clamp(0.25, 4.0));
         fdn.set_decay(decay, rate);
         let corner = damping * (1.0 - s.focus * 0.6) / stretch.sqrt();
         fdn.set_damping(corner.clamp(500.0, rate * 0.44), rate);
@@ -1475,6 +1486,7 @@ impl Modules {
             let fed = [self.pre[0].read(pre), self.pre[1].read(pre)];
             self.tail_phase = (self.tail_phase + 0.7 / rate).rem_euclid(1.0);
             let tail = fdn.process(fed, 2.0, self.tail_phase);
+            let tail = [tail[0] * level, tail[1] * level];
             let mut wet = [
                 self.resonance[0].process(tail[0]),
                 self.resonance[1].process(tail[1]),

@@ -39,9 +39,18 @@ export interface Found {
   readonly index: number;
 }
 
-/** ⛔ **A device's controls by id**, each with its place in the device's own order. */
+/**
+ * ⛔ **A device's controls by id**, each with its place in the device's own order.
+ *
+ * ⛔⛔ A retired control is left out (the owner, 2026-12-05: no live patent in any app): no face
+ * finds it, so none draws it, while every other control keeps its index.
+ */
 export function controlsById(params: readonly PanelParam[]): ReadonlyMap<string, Found> {
-  return new Map(params.map((param, index) => [param.id, { param, index }]));
+  return new Map(
+    params.flatMap((param, index) =>
+      param.retired === true ? [] : [[param.id, { param, index }] as const],
+    ),
+  );
 }
 
 /** {@link controlsById}, built once per list of controls and never per render. */

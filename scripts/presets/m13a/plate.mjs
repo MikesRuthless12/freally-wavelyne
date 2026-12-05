@@ -24,7 +24,6 @@ const DECAY = knob('Decay', 'decay');
 const PRE = knob('Pre-Delay', 'predelay');
 const DAMP = knob('Damping', 'damping');
 const MIX = knob('Mix', 'mix');
-const TENSION = knob('Tension', 'tension');
 const DRIVE = knob('Drive', 'drive');
 const WARBLE = knob('Warble', 'warble');
 const CHORUS = knob('Chorus', 'chorus');
@@ -211,7 +210,10 @@ export default {
       'roomy',
       CORE,
       plate(14, {
-        decay: 1.7,
+        // ⚠ Re-voiced 2026-12-05: its type's own size retired (no live patent); roomy by a later,
+        // longer tail.
+        decay: 2.5,
+        predelay: 35,
         mix: 20,
       }),
     ),
@@ -646,9 +648,8 @@ export default {
       ['special', 'percussion'],
       'experimental',
       'metallic',
-      [TENSION, DECAY, MIX],
+      [DAMP, DECAY, MIX],
       plate(7, {
-        tension: 0.95,
         driver: 0.9,
         decay: 1.5,
         mix: 20,

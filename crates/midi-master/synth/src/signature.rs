@@ -1336,7 +1336,6 @@ impl SignatureVoice {
         {
             let r = self.need_verb();
             r.reset();
-            r.set_size(1.1);
             r.set_decay(2.0 + 7.0 * space);
             r.set_shimmer(0.15 + 0.45 * shim);
             r.set_shimmer_pitch(12.0);
@@ -1403,7 +1402,6 @@ impl SignatureVoice {
         {
             let r = self.need_verb();
             r.reset();
-            r.set_size(1.4);
             r.set_decay(3.0 + 8.0 * space);
             r.set_shimmer(0.2 + 0.5 * shim);
             r.set_shimmer_pitch(12.0);
@@ -1485,7 +1483,6 @@ impl SignatureVoice {
         {
             let r = self.need_verb();
             r.reset();
-            r.set_size(1.6);
             r.set_decay(6.0 + 18.0 * space);
             r.set_shimmer(0.55 + 0.45 * shim);
             r.set_shimmer_pitch(12.0);
@@ -1658,7 +1655,6 @@ impl SignatureVoice {
         {
             let r = self.need_verb();
             r.reset();
-            r.set_size(1.8);
             r.set_decay(3.0 + 8.0 * space);
             r.set_shimmer(0.05 + 0.20 * shim);
             r.set_shimmer_pitch(12.0);
@@ -1730,7 +1726,6 @@ impl SignatureVoice {
         {
             let r = self.need_verb();
             r.reset();
-            r.set_size(1.3);
             r.set_decay(2.5 + 7.0 * space);
             r.set_shimmer(0.15 + 0.35 * shim);
             r.set_shimmer_pitch(12.0);
@@ -1856,7 +1851,6 @@ impl SignatureVoice {
         {
             let r = self.need_verb();
             r.reset();
-            r.set_size(1.2);
             r.set_decay(2.0 + 6.0 * space);
             r.set_shimmer(0.2 + 0.4 * shim);
             r.set_shimmer_pitch(12.0);
@@ -1975,7 +1969,6 @@ impl SignatureVoice {
         {
             let r = self.need_verb();
             r.reset();
-            r.set_size(2.0);
             r.set_decay(4.0 + 16.0 * space);
             r.set_shimmer(0.10 + 0.40 * shim);
             r.set_shimmer_pitch(12.0);
@@ -2061,7 +2054,6 @@ impl SignatureVoice {
         {
             let r = self.need_verb();
             r.reset();
-            r.set_size(1.3);
             r.set_decay(2.0 + 6.0 * space);
             r.set_shimmer(0.05 + 0.15 * shim);
             r.set_shimmer_pitch(12.0);
@@ -2132,7 +2124,6 @@ impl SignatureVoice {
         {
             let r = self.need_verb();
             r.reset();
-            r.set_size(0.9);
             r.set_decay(1.5 + 5.0 * space);
             r.set_shimmer(0.1 + 0.35 * shim);
             r.set_shimmer_pitch(12.0);
@@ -2232,7 +2223,6 @@ impl SignatureVoice {
         {
             let r = self.need_verb();
             r.reset();
-            r.set_size(1.7);
             r.set_decay(3.0 + 10.0 * space);
             r.set_shimmer(0.25 + 0.5 * shim);
             r.set_shimmer_pitch(12.0);
@@ -2325,7 +2315,6 @@ impl SignatureVoice {
         {
             let r = self.need_verb();
             r.reset();
-            r.set_size(1.5);
             r.set_decay(3.0 + 9.0 * space);
             r.set_shimmer(0.15 + 0.35 * shim);
             r.set_shimmer_pitch(12.0);
@@ -2401,7 +2390,6 @@ impl SignatureVoice {
         {
             let r = self.need_verb();
             r.reset();
-            r.set_size(1.0);
             r.set_decay(1.5 + 5.0 * space);
             r.set_shimmer(0.1 + 0.35 * shim);
             r.set_shimmer_pitch(12.0);
@@ -2541,7 +2529,6 @@ impl SignatureVoice {
         {
             let r = self.need_verb();
             r.reset();
-            r.set_size(1.5);
             r.set_decay(4.0 + 14.0 * space);
             r.set_shimmer(0.5 + 0.5 * shim);
             r.set_shimmer_pitch(-12.0);

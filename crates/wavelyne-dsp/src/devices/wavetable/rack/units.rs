@@ -145,7 +145,7 @@ pub mod convolver {
     pub const PRE_DELAY: usize = 2;
     /// The wet's delay, synced.
     pub const SYNC: usize = 3;
-    /// The impulse stretched.
+    /// ⛔ Retired 2026-12-05: the impulse was resampled by a size (a live patent's claim 1).
     pub const STRETCH: usize = 4;
     /// The impulse's fade in.
     pub const ATTACK: usize = 5;
@@ -191,6 +191,9 @@ pub const CONVOLVER_PARAMS: &[ParamSpec] = &[
         1,
     ),
     ParamSpec::choice("sync", "Sync", registry::SYNC_DIVISIONS, 0.0),
+    // ⛔⛔ **Retired** (the owner, 2026-12-05: no live patent in any app). It resampled the impulse
+    // in time, which US 10,559,295 B1's claim 1 claims for a room-size control; its place is kept
+    // so a saved patch's later controls stay theirs (`ParamSpec::retired`).
     ParamSpec::new(
         "stretch",
         "Stretch",
@@ -200,7 +203,8 @@ pub const CONVOLVER_PARAMS: &[ParamSpec] = &[
         100.0,
         Taper::Logarithmic,
         0,
-    ),
+    )
+    .retired(),
     ParamSpec::new(
         "attack",
         "Attack",

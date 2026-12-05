@@ -8,12 +8,11 @@ category = "vocal"
 [[preset]]
 name = "Vocal Hall Classic"
 tags = { type = ["hall", "vocal"], genre = ["pop"], character = ["classic"] }
-macros = [{ label = "Decay", param = "decay" }, { label = "Size", param = "size" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }]
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Damping", param = "damping" }, { label = "Mix", param = "mix" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
 mode = 0.0
 era = 1.0
-size = 30.0
 decay = 2.4
 predelay = 30.0
 high_cut = 9000.0
@@ -23,11 +22,10 @@ output = 6.2
 [[preset]]
 name = "Big Ballad Hall"
 tags = { type = ["hall", "vocal"], genre = ["ballad"], character = ["huge"] }
-macros = [{ label = "Decay", param = "decay" }, { label = "Size", param = "size" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }]
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Damping", param = "damping" }, { label = "Mix", param = "mix" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
 mode = 0.0
-size = 45.0
 decay = 3.6
 predelay = 45.0
 mix = 14.3
@@ -36,11 +34,10 @@ output = 6.5
 [[preset]]
 name = "Bright Pop Hall"
 tags = { type = ["hall", "vocal"], genre = ["pop"], character = ["bright"] }
-macros = [{ label = "Decay", param = "decay" }, { label = "Size", param = "size" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }, { label = "Damping", param = "damping" }]
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Damping", param = "damping" }, { label = "Mix", param = "mix" }, { label = "Damping", param = "damping" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
 mode = 1.0
-size = 28.0
 decay = 2.0
 damping = 15.0
 high_cut = 16000.0
@@ -50,11 +47,10 @@ output = 6.1
 [[preset]]
 name = "Dark Concert Hall"
 tags = { type = ["hall", "strings"], genre = ["orchestral"], character = ["dark"] }
-macros = [{ label = "Decay", param = "decay" }, { label = "Size", param = "size" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }, { label = "Damping", param = "damping" }]
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Damping", param = "damping" }, { label = "Mix", param = "mix" }, { label = "Damping", param = "damping" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
 mode = 0.0
-size = 50.0
 decay = 3.0
 damping = 3.0
 high_cut = 5000.0
@@ -65,12 +61,11 @@ output = 6.4
 [[preset]]
 name = "Rough Early Hall"
 tags = { type = ["hall", "drums"], genre = ["synthpop"], character = ["grainy"] }
-macros = [{ label = "Decay", param = "decay" }, { label = "Size", param = "size" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }]
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Damping", param = "damping" }, { label = "Mix", param = "mix" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
 mode = 9.0
 era = 2.0
-size = 35.0
 decay = 2.8
 bit_depth = 12.0
 mix = 12.1
@@ -79,12 +74,11 @@ output = 6.2
 [[preset]]
 name = "Machine Hall Shine"
 tags = { type = ["hall", "keys"], genre = ["eighties"], character = ["shiny"] }
-macros = [{ label = "Decay", param = "decay" }, { label = "Size", param = "size" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }]
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Damping", param = "damping" }, { label = "Mix", param = "mix" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
 mode = 21.0
 era = 1.0
-size = 32.0
 decay = 2.2
 brightness = 25.0
 mix = 12.1
@@ -93,11 +87,10 @@ output = 6.2
 [[preset]]
 name = "Warped Hall Drift"
 tags = { type = ["hall", "pad"], genre = ["ambient"], character = ["drifting"] }
-macros = [{ label = "Decay", param = "decay" }, { label = "Size", param = "size" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }, { label = "Modulation", param = "modulation" }]
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Damping", param = "damping" }, { label = "Mix", param = "mix" }, { label = "Modulation", param = "modulation" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
 mode = 15.0
-size = 40.0
 decay = 4.0
 modulation = 70.0
 mix = 15.4
@@ -106,11 +99,10 @@ output = 7.3
 [[preset]]
 name = "Endless Hall Pad"
 tags = { type = ["hall", "pad"], genre = ["cinematic"], character = ["endless"] }
-macros = [{ label = "Decay", param = "decay" }, { label = "Size", param = "size" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }]
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Damping", param = "damping" }, { label = "Mix", param = "mix" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
 mode = 0.0
-size = 58.0
 decay = 12.0
 predelay = 80.0
 low_cut = 200.0
@@ -120,11 +112,10 @@ output = 6.7
 [[preset]]
 name = "Hall Ducked Under Vocal"
 tags = { type = ["hall", "vocal"], genre = ["edm"], character = ["ducking"] }
-macros = [{ label = "Decay", param = "decay" }, { label = "Size", param = "size" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }, { label = "Duck", param = "duck" }]
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Damping", param = "damping" }, { label = "Mix", param = "mix" }, { label = "Duck", param = "duck" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
 mode = 1.0
-size = 36.0
 decay = 2.6
 duck = 9.0
 duck_release = 250.0
@@ -134,11 +125,10 @@ output = 9.0
 [[preset]]
 name = "Stone Church"
 tags = { type = ["hall", "choir"], genre = ["sacred"], character = ["vast"] }
-macros = [{ label = "Decay", param = "decay" }, { label = "Size", param = "size" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }]
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Damping", param = "damping" }, { label = "Mix", param = "mix" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
 mode = 18.0
-size = 60.0
 decay = 6.0
 predelay = 60.0
 high_cut = 7000.0
@@ -148,11 +138,10 @@ output = 6.6
 [[preset]]
 name = "Tight Vocal Room"
 tags = { type = ["room", "vocal"], genre = ["r&b"], character = ["tight"] }
-macros = [{ label = "Decay", param = "decay" }, { label = "Size", param = "size" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }]
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Damping", param = "damping" }, { label = "Mix", param = "mix" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
 mode = 3.0
-size = 6.0
 decay = 0.6
 predelay = 8.0
 early_pattern = 0.0
@@ -162,11 +151,10 @@ output = 6.0
 [[preset]]
 name = "Live Room Kit"
 tags = { type = ["room", "drums"], genre = ["rock"], character = ["live"] }
-macros = [{ label = "Decay", param = "decay" }, { label = "Size", param = "size" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }]
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Damping", param = "damping" }, { label = "Mix", param = "mix" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
 mode = 3.0
-size = 12.0
 decay = 0.9
 early_pattern = 1.0
 mix = 13.2
@@ -175,11 +163,10 @@ output = 6.3
 [[preset]]
 name = "Warm Wood Room"
 tags = { type = ["room", "acoustic"], genre = ["folk"], character = ["warm"] }
-macros = [{ label = "Decay", param = "decay" }, { label = "Size", param = "size" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }, { label = "Damping", param = "damping" }]
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Damping", param = "damping" }, { label = "Mix", param = "mix" }, { label = "Damping", param = "damping" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
 mode = 12.0
-size = 9.0
 decay = 0.8
 damping = 4.0
 early_tone = -10.0
@@ -189,11 +176,10 @@ output = 6.2
 [[preset]]
 name = "Drift Room Soft"
 tags = { type = ["room", "keys"], genre = ["neo-soul"], character = ["soft"] }
-macros = [{ label = "Decay", param = "decay" }, { label = "Size", param = "size" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }, { label = "Modulation", param = "modulation" }]
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Damping", param = "damping" }, { label = "Mix", param = "mix" }, { label = "Modulation", param = "modulation" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
 mode = 13.0
-size = 10.0
 decay = 1.2
 modulation = 50.0
 mix = 13.2
@@ -202,12 +188,11 @@ output = 6.3
 [[preset]]
 name = "Room Machine Snap"
 tags = { type = ["room", "snare"], genre = ["funk"], character = ["snappy"] }
-macros = [{ label = "Decay", param = "decay" }, { label = "Size", param = "size" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }]
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Damping", param = "damping" }, { label = "Mix", param = "mix" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
 mode = 19.0
 era = 2.0
-size = 8.0
 decay = 0.7
 mix = 12.1
 output = 6.2
@@ -215,11 +200,10 @@ output = 6.2
 [[preset]]
 name = "Small Booth"
 tags = { type = ["room", "vocal"], genre = ["podcast"], character = ["close"] }
-macros = [{ label = "Decay", param = "decay" }, { label = "Size", param = "size" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }]
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Damping", param = "damping" }, { label = "Mix", param = "mix" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
 mode = 3.0
-size = 3.0
 decay = 0.35
 early_pattern = 0.0
 early_level = 3.0
@@ -229,25 +213,22 @@ output = 5.9
 [[preset]]
 name = "Long Corridor"
 tags = { type = ["room", "guitar"], genre = ["indie"], character = ["hallway"] }
-macros = [{ label = "Decay", param = "decay" }, { label = "Size", param = "size" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }]
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Damping", param = "damping" }, { label = "Mix", param = "mix" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
 mode = 3.0
-size = 14.0
 decay = 0.8
 early_pattern = 8.0
-early_size = 180.0
 mix = 13.2
 output = 6.3
 
 [[preset]]
 name = "Large Room Natural"
 tags = { type = ["room", "drums"], genre = ["rock"], character = ["natural"] }
-macros = [{ label = "Decay", param = "decay" }, { label = "Size", param = "size" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }]
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Damping", param = "damping" }, { label = "Mix", param = "mix" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
 mode = 3.0
-size = 25.0
 decay = 1.4
 early_pattern = 2.0
 mix = 13.2
@@ -256,11 +237,10 @@ output = 6.3
 [[preset]]
 name = "Room Down The Hall"
 tags = { type = ["room", "vocal"], genre = ["indie"], character = ["distant"] }
-macros = [{ label = "Decay", param = "decay" }, { label = "Size", param = "size" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }]
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Damping", param = "damping" }, { label = "Mix", param = "mix" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
 mode = 12.0
-size = 12.0
 decay = 1.0
 distance = 70.0
 mix = 14.3
@@ -269,7 +249,7 @@ output = 6.5
 [[preset]]
 name = "Studio Plate Vocal"
 tags = { type = ["plate", "vocal"], genre = ["pop"], character = ["smooth"] }
-macros = [{ label = "Decay", param = "decay" }, { label = "Size", param = "size" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }]
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Damping", param = "damping" }, { label = "Mix", param = "mix" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
 mode = 2.0
@@ -282,7 +262,7 @@ output = 6.2
 [[preset]]
 name = "Silk Plate Glide"
 tags = { type = ["plate", "vocal"], genre = ["r&b"], character = ["silky"] }
-macros = [{ label = "Decay", param = "decay" }, { label = "Size", param = "size" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }]
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Damping", param = "damping" }, { label = "Mix", param = "mix" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
 mode = 11.0
@@ -294,7 +274,7 @@ output = 6.2
 [[preset]]
 name = "Rough Plate Grit"
 tags = { type = ["plate", "snare"], genre = ["rock"], character = ["gritty"] }
-macros = [{ label = "Decay", param = "decay" }, { label = "Size", param = "size" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }]
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Damping", param = "damping" }, { label = "Mix", param = "mix" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
 mode = 10.0
@@ -307,7 +287,7 @@ output = 6.2
 [[preset]]
 name = "Short Snare Plate"
 tags = { type = ["plate", "snare"], genre = ["pop"], character = ["short"] }
-macros = [{ label = "Decay", param = "decay" }, { label = "Size", param = "size" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }]
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Damping", param = "damping" }, { label = "Mix", param = "mix" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
 mode = 2.0
@@ -320,7 +300,7 @@ output = 6.3
 [[preset]]
 name = "Long Plate Shine"
 tags = { type = ["plate", "vocal"], genre = ["ballad"], character = ["shimmering"] }
-macros = [{ label = "Decay", param = "decay" }, { label = "Size", param = "size" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }, { label = "Damping", param = "damping" }]
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Damping", param = "damping" }, { label = "Mix", param = "mix" }, { label = "Damping", param = "damping" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
 mode = 11.0
@@ -333,7 +313,7 @@ output = 6.3
 [[preset]]
 name = "Dark Plate"
 tags = { type = ["plate", "vocal"], genre = ["soul"], character = ["dark"] }
-macros = [{ label = "Decay", param = "decay" }, { label = "Size", param = "size" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }, { label = "Damping", param = "damping" }]
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Damping", param = "damping" }, { label = "Mix", param = "mix" }, { label = "Damping", param = "damping" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
 mode = 2.0
@@ -346,7 +326,7 @@ output = 6.3
 [[preset]]
 name = "Classic Digital Plate"
 tags = { type = ["plate", "keys"], genre = ["eighties"], character = ["classic"] }
-macros = [{ label = "Decay", param = "decay" }, { label = "Size", param = "size" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }]
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Damping", param = "damping" }, { label = "Mix", param = "mix" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
 mode = 2.0
@@ -360,7 +340,7 @@ output = 6.2
 [[preset]]
 name = "Plate Ducked Lead"
 tags = { type = ["plate", "lead"], genre = ["pop"], character = ["clear"] }
-macros = [{ label = "Decay", param = "decay" }, { label = "Size", param = "size" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }, { label = "Duck", param = "duck" }]
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Damping", param = "damping" }, { label = "Mix", param = "mix" }, { label = "Duck", param = "duck" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
 mode = 11.0
@@ -372,11 +352,10 @@ output = 6.7
 [[preset]]
 name = "Clear Chamber Vocal"
 tags = { type = ["chamber", "vocal"], genre = ["soul"], character = ["clear"] }
-macros = [{ label = "Decay", param = "decay" }, { label = "Size", param = "size" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }]
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Damping", param = "damping" }, { label = "Mix", param = "mix" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
 mode = 4.0
-size = 14.0
 decay = 1.6
 mix = 12.1
 output = 6.2
@@ -384,11 +363,10 @@ output = 6.2
 [[preset]]
 name = "Warped Chamber Waver"
 tags = { type = ["chamber", "synth"], genre = ["psychedelic"], character = ["wavering"] }
-macros = [{ label = "Decay", param = "decay" }, { label = "Size", param = "size" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }, { label = "Modulation", param = "modulation" }]
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Damping", param = "damping" }, { label = "Mix", param = "mix" }, { label = "Modulation", param = "modulation" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
 mode = 16.0
-size = 16.0
 decay = 1.8
 modulation = 60.0
 rate = 1.5
@@ -398,12 +376,11 @@ output = 6.5
 [[preset]]
 name = "Machine Chamber"
 tags = { type = ["chamber", "drums"], genre = ["eighties"], character = ["punchy"] }
-macros = [{ label = "Decay", param = "decay" }, { label = "Size", param = "size" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }]
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Damping", param = "damping" }, { label = "Mix", param = "mix" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
 mode = 20.0
 era = 1.0
-size = 14.0
 decay = 1.4
 mix = 12.1
 output = 6.2
@@ -411,11 +388,10 @@ output = 6.2
 [[preset]]
 name = "Tiled Chamber Bright"
 tags = { type = ["chamber", "vocal"], genre = ["sixties soul"], character = ["bright"] }
-macros = [{ label = "Decay", param = "decay" }, { label = "Size", param = "size" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }]
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Damping", param = "damping" }, { label = "Mix", param = "mix" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
 mode = 4.0
-size = 12.0
 decay = 1.9
 brightness = 40.0
 early_tone = 3.0
@@ -425,11 +401,10 @@ output = 6.2
 [[preset]]
 name = "Deep Chamber"
 tags = { type = ["chamber", "strings"], genre = ["cinematic"], character = ["deep"] }
-macros = [{ label = "Decay", param = "decay" }, { label = "Size", param = "size" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }, { label = "Damping", param = "damping" }]
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Damping", param = "damping" }, { label = "Mix", param = "mix" }, { label = "Damping", param = "damping" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
 mode = 4.0
-size = 22.0
 decay = 2.4
 damping = 4.0
 low_decay = 1.6
@@ -439,12 +414,11 @@ output = 6.3
 [[preset]]
 name = "Early Digital Chamber"
 tags = { type = ["chamber", "snare"], genre = ["synthpop"], character = ["lo-fi"] }
-macros = [{ label = "Decay", param = "decay" }, { label = "Size", param = "size" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }]
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Damping", param = "damping" }, { label = "Mix", param = "mix" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
 mode = 20.0
 era = 2.0
-size = 12.0
 decay = 1.3
 bit_depth = 14.0
 mix = 12.1
@@ -453,11 +427,10 @@ output = 6.2
 [[preset]]
 name = "Thick Choir Chamber"
 tags = { type = ["chamber", "choir"], genre = ["gospel"], character = ["thick"] }
-macros = [{ label = "Decay", param = "decay" }, { label = "Size", param = "size" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }]
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Damping", param = "damping" }, { label = "Mix", param = "mix" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
 mode = 4.0
-size = 20.0
 decay = 2.8
 thickness = 90.0
 mix = 13.8
@@ -466,11 +439,10 @@ output = 6.4
 [[preset]]
 name = "Short Air"
 tags = { type = ["ambience", "vocal"], genre = ["pop"], character = ["airy"] }
-macros = [{ label = "Decay", param = "decay" }, { label = "Size", param = "size" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }]
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Damping", param = "damping" }, { label = "Mix", param = "mix" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
 mode = 8.0
-size = 8.0
 decay = 0.5
 mix = 11.0
 output = 6.1
@@ -478,11 +450,10 @@ output = 6.1
 [[preset]]
 name = "Halo Around"
 tags = { type = ["ambience", "vocal"], genre = ["r&b"], character = ["haloed"] }
-macros = [{ label = "Decay", param = "decay" }, { label = "Size", param = "size" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }]
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Damping", param = "damping" }, { label = "Mix", param = "mix" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
 mode = 7.0
-size = 12.0
 decay = 1.0
 mix = 12.1
 output = 6.2
@@ -490,11 +461,10 @@ output = 6.2
 [[preset]]
 name = "Glass Ambience"
 tags = { type = ["ambience", "keys"], genre = ["electronic"], character = ["glassy"] }
-macros = [{ label = "Decay", param = "decay" }, { label = "Size", param = "size" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }]
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Damping", param = "damping" }, { label = "Mix", param = "mix" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
 mode = 17.0
-size = 10.0
 decay = 0.8
 mix = 12.1
 output = 6.2
@@ -502,11 +472,10 @@ output = 6.2
 [[preset]]
 name = "Wide Side Ambience"
 tags = { type = ["ambience", "guitar"], genre = ["indie"], character = ["wide"] }
-macros = [{ label = "Decay", param = "decay" }, { label = "Size", param = "size" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }, { label = "Width", param = "width" }]
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Damping", param = "damping" }, { label = "Mix", param = "mix" }, { label = "Width", param = "width" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
 mode = 8.0
-size = 10.0
 decay = 0.7
 width = 190.0
 cross_feed = 30.0
@@ -516,11 +485,10 @@ output = 6.3
 [[preset]]
 name = "Drifting Space Pad"
 tags = { type = ["ambience", "pad"], genre = ["ambient"], character = ["floating"] }
-macros = [{ label = "Decay", param = "decay" }, { label = "Size", param = "size" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }, { label = "Modulation", param = "modulation" }]
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Damping", param = "damping" }, { label = "Mix", param = "mix" }, { label = "Modulation", param = "modulation" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
 mode = 5.0
-size = 40.0
 decay = 6.0
 mix = 16.5
 output = 6.7
@@ -528,11 +496,10 @@ output = 6.7
 [[preset]]
 name = "Swirling Space"
 tags = { type = ["ambience", "synth"], genre = ["chillwave"], character = ["swirling"] }
-macros = [{ label = "Decay", param = "decay" }, { label = "Size", param = "size" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }, { label = "Modulation", param = "modulation" }]
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Damping", param = "damping" }, { label = "Mix", param = "mix" }, { label = "Modulation", param = "modulation" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
 mode = 6.0
-size = 35.0
 decay = 4.0
 modulation = 80.0
 mix = 15.4
@@ -541,11 +508,10 @@ output = 6.6
 [[preset]]
 name = "Far Away Ambience"
 tags = { type = ["ambience", "vocal"], genre = ["cinematic"], character = ["distant"] }
-macros = [{ label = "Decay", param = "decay" }, { label = "Size", param = "size" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }]
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Damping", param = "damping" }, { label = "Mix", param = "mix" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
 mode = 8.0
-size = 10.0
 decay = 0.7
 distance = 90.0
 mix = 14.3
@@ -554,11 +520,10 @@ output = 6.5
 [[preset]]
 name = "Gated Drum Burst"
 tags = { type = ["special", "drums"], genre = ["eighties"], character = ["gated"] }
-macros = [{ label = "Decay", param = "decay" }, { label = "Size", param = "size" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }, { label = "Output", param = "output" }]
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Damping", param = "damping" }, { label = "Mix", param = "mix" }, { label = "Output", param = "output" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
 mode = 3.0
-size = 20.0
 decay = 2.5
 auto_gate = 1.0
 gate_hold = 220.0
@@ -568,11 +533,10 @@ output = 6.7
 [[preset]]
 name = "Reverse Swell"
 tags = { type = ["special", "vocal"], genre = ["electronic"], character = ["reversed"] }
-macros = [{ label = "Decay", param = "decay" }, { label = "Size", param = "size" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }]
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Damping", param = "damping" }, { label = "Mix", param = "mix" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
 mode = 14.0
-size = 25.0
 decay = 2.0
 tail_shape = -100.0
 mix = 16.5
@@ -581,11 +545,10 @@ output = 6.7
 [[preset]]
 name = "Broken Slope Tail"
 tags = { type = ["special", "vocal"], genre = ["pop"], character = ["shaped"] }
-macros = [{ label = "Decay", param = "decay" }, { label = "Size", param = "size" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }]
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Damping", param = "damping" }, { label = "Mix", param = "mix" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
 mode = 14.0
-size = 30.0
 decay = 3.0
 break_time = 40.0
 break_level = -25.0
@@ -595,11 +558,10 @@ output = 6.5
 [[preset]]
 name = "Gallop Into Hall"
 tags = { type = ["special", "vocal"], genre = ["rock"], character = ["echoing"] }
-macros = [{ label = "Decay", param = "decay" }, { label = "Size", param = "size" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }]
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Damping", param = "damping" }, { label = "Mix", param = "mix" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
 mode = 0.0
-size = 30.0
 decay = 2.2
 input_echoes = 3.0
 echo_time = 180.0
@@ -610,11 +572,10 @@ output = 6.5
 [[preset]]
 name = "Echo Trails Out"
 tags = { type = ["special", "lead"], genre = ["synthwave"], character = ["trailing"] }
-macros = [{ label = "Decay", param = "decay" }, { label = "Size", param = "size" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }]
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Damping", param = "damping" }, { label = "Mix", param = "mix" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
 mode = 1.0
-size = 25.0
 decay = 1.8
 output_echoes = 50.0
 echo_spacing = 250.0
@@ -624,12 +585,11 @@ output = 6.9
 [[preset]]
 name = "Crushed Room"
 tags = { type = ["special", "drums"], genre = ["lo-fi"], character = ["crushed"] }
-macros = [{ label = "Decay", param = "decay" }, { label = "Size", param = "size" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }]
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Damping", param = "damping" }, { label = "Mix", param = "mix" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
 mode = 19.0
 era = 2.0
-size = 6.0
 decay = 0.6
 bit_depth = 9.0
 high_cut = 7000.0
@@ -639,11 +599,10 @@ output = 6.5
 [[preset]]
 name = "Swept Filter Verb"
 tags = { type = ["special", "synth"], genre = ["house"], character = ["sweeping"] }
-macros = [{ label = "Decay", param = "decay" }, { label = "Size", param = "size" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }]
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Damping", param = "damping" }, { label = "Mix", param = "mix" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
 mode = 1.0
-size = 25.0
 decay = 2.0
 sweep = 2.0
 sweep_frequency = 1200.0
@@ -655,11 +614,10 @@ output = 7.4
 [[preset]]
 name = "Chorused Tail"
 tags = { type = ["special", "guitar"], genre = ["dream pop"], character = ["chorused"] }
-macros = [{ label = "Decay", param = "decay" }, { label = "Size", param = "size" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }]
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Damping", param = "damping" }, { label = "Mix", param = "mix" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
 mode = 0.0
-size = 30.0
 decay = 2.6
 output_chorus = 60.0
 mix = 15.4
@@ -668,11 +626,10 @@ output = 6.6
 [[preset]]
 name = "Slow Bloom Halo"
 tags = { type = ["special", "pad"], genre = ["ambient"], character = ["blooming"] }
-macros = [{ label = "Decay", param = "decay" }, { label = "Size", param = "size" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }]
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Damping", param = "damping" }, { label = "Mix", param = "mix" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
 mode = 7.0
-size = 25.0
 decay = 3.0
 attack = 300.0
 dry_delay = 120.0

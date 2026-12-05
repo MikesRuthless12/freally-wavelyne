@@ -984,7 +984,6 @@ impl StripFx {
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let echo_reserve = (MAX_ECHO_SECONDS * sample_rate).ceil() as usize + 8;
         let mut tank = Fdn::new(sample_rate);
-        tank.set_size(1.0);
         tank.set_decay(ROOM_DECAY_SECONDS, sample_rate);
         tank.set_damping(ROOM_DAMPING_HZ, sample_rate);
         let echo_lines = [DelayLine::new(echo_reserve), DelayLine::new(echo_reserve)];

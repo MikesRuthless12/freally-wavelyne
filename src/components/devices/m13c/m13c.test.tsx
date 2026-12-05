@@ -417,7 +417,11 @@ describe('Wavelyne Stutter’s face', () => {
       fireEvent.click(lane);
       for (const id of drawn('stutter')) seen.add(id);
     }
-    expect([...seen].sort()).toEqual(STUT.map((param) => param.id).sort());
+    expect([...seen].sort()).toEqual(
+      STUT.filter((param) => param.retired !== true)
+        .map((param) => param.id)
+        .sort(),
+    );
   });
 
   it('⛔ draws the bank the device holds, and a step pressed is one move through stutter_edit', async () => {

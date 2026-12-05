@@ -32,7 +32,7 @@
 //! - **Halftime Growl** — slow, deep, a little weight. `wavelyne:1:bass_unison:NCwzNSwwLjEyLDAsMTIsOTAsMTAwLDkwLDEwMCw2LDAsMQ`
 //! - **808 Widen** — a touch, the 808's sub untouched. `wavelyne:1:bass_unison:MiwxMiwwLjE1LDAsNiw0MCwxNTAsODAsNzAsMCwwLDE`
 //! - **Slow Rotation** — two bars a turn. `wavelyne:1:bass_unison:NCwxNSwwLjI1LDQsOCwxMDAsMTIwLDEwMCwxMDAsMCwwLDE`
-//! - **Tight Mono Reese** — narrow, safe in a club. `wavelyne:1:bass_unison:NCwxNiwwLjMsMCw2LDUwLDIwMCw0MCwxMDAsMywwLDE`
+//! - **Tight Mono Reese** — narrow, safe in a club. `wavelyne:1:bass_unison:NCwxNiwwLjMsMCw2LDUwLDE1MCw0MCwxMDAsMywwLDE` (its crossover 150 Hz since 2026-12-05: the range's top, no live patent)
 //! - **Extreme Phase** — everything at once. `wavelyne:1:bass_unison:OCwzNSwzLDAsMTIsMTAwLDYwLDE1MCwxMDAsMTIsMSww`
 //!
 //! ## ⛔ Its face

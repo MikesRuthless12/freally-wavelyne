@@ -205,7 +205,9 @@ function walkEverything(device: Device, then: () => void): void {
 describe('⛔ the layouts place every control exactly once', () => {
   it.each(DEVICES)('%s: its layout is its list', (device) => {
     const placed = placedIds(LOOKS[device] ?? REVERB);
-    const ids = fixture[device].params.map((spec) => spec.id);
+    const ids = fixture[device].params
+      .filter((spec) => spec.retired !== true)
+      .map((spec) => spec.id);
     expect(new Set(placed).size, 'placed twice').toBe(placed.length);
     expect([...placed].sort()).toEqual([...ids].sort());
   });
@@ -222,7 +224,7 @@ describe('⛔ the layouts place every control exactly once', () => {
     // ⚠ `wavelyne_app::plugins::CARD_CONTROLS` names these; `a_look_device_carries_its_faces_main_controls`
     // holds them to the device. The card's cells are the face's main cells of those ids.
     expect(
-      ['size', 'decay', 'predelay', 'mix'].every((id) => REVERB.main.some((c) => c.id === id)),
+      ['decay', 'predelay', 'damping', 'mix'].every((id) => REVERB.main.some((c) => c.id === id)),
     ).toBe(true);
     expect(
       ['time', 'feedback', 'high_cut', 'mix'].every((id) => DELAY.main.some((c) => c.id === id)),
@@ -272,7 +274,9 @@ describe.each(DEVICES)('⛔ %s’s face', (device) => {
     walkEverything(device, () => {
       seen(reached);
     });
-    const ids = fixture[device].params.map((spec) => spec.id);
+    const ids = fixture[device].params
+      .filter((spec) => spec.retired !== true)
+      .map((spec) => spec.id);
     // ⚠ A time's Sync is drawn while it is synced; its switch (`param-time-sync`) is the way to it.
     const missing = ids.filter((id) => !reached.has(id) && !(device === 'delay' && id === 'sync'));
     expect(missing, 'controls no tab, kind or unit shows').toEqual([]);
@@ -571,7 +575,7 @@ describe('⛔ the look’s stylesheet', () => {
 function cardFor(device: Device, over: Partial<DeviceCard> = {}): DeviceCard {
   const ids =
     device === 'reverb'
-      ? ['size', 'decay', 'predelay', 'mix']
+      ? ['decay', 'predelay', 'damping', 'mix']
       : ['time', 'sync', 'feedback', 'high_cut', 'mix'];
   const params = controls(device);
   return {

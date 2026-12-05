@@ -384,6 +384,13 @@ const FDN: usize = 4;
 /// Delay lengths in seconds at size = 1.0. Mutually prime-ish so the modal
 /// density builds instead of forming an obvious repeating pattern.
 const FDN_TIMES: [f32; FDN] = [0.0431, 0.0537, 0.0631, 0.0739];
+/// ⛔⛔ **The lines' one fixed scale** over [`FDN_TIMES`] — no size moves them (the owner,
+/// 2026-12-05: no live patent in any app; US 10,559,295 B1, claim 10 claims a room-size control
+/// that moves a reverberation network's lines). 1.5: near the middle of what the thirteen
+/// signature sounds each set (0.9–2.0, the median 1.4), so they move least, and long enough that
+/// a full shimmer keeps its tail (`shimmer_does_not_delete_the_reverb_tail`: at 1.0 each pass
+/// through the shifter came round so often the tail collapsed).
+const LINE_SCALE: f32 = 1.5;
 /// Ceiling on the total gain around any loop. Everything else is a share of it.
 const LOOP_BUDGET: f32 = 0.90;
 /// Slice of [`LOOP_BUDGET`] handed to the pitch-shifted branch at
@@ -437,7 +444,6 @@ pub struct ShimmerReverb {
     dc: DcBlock,
     delay_samples: [f32; FDN],
     sample_rate: f32,
-    size: f32,
     decay: f32,
     shimmer: f32,
     damping_hz: f32,
@@ -486,7 +492,6 @@ impl ShimmerReverb {
             dc: DcBlock::new(sr),
             delay_samples: [0.0; FDN],
             sample_rate: sr,
-            size: 1.0,
             decay: 4.0,
             shimmer: 0.5,
             damping_hz: 4500.0,
@@ -521,12 +526,6 @@ impl ShimmerReverb {
         self.recompute();
     }
 
-    /// Room size, 0.25..2.0 — scales every delay length.
-    pub fn set_size(&mut self, size: f32) {
-        self.size = size.clamp(0.25, 2.0);
-        self.recompute();
-    }
-
     /// Tail length in seconds (RT60). Long values are honoured only as far as
     /// the loop budget allows; the tail is dense enough that this reads as
     /// "infinite" well before the budget is reached.
@@ -557,13 +556,11 @@ impl ShimmerReverb {
         self.mix = mix.clamp(0.0, 1.0);
     }
 
-    /// [`Self::set_size`], [`Self::set_decay`], [`Self::set_damping`] and
-    /// [`Self::set_shimmer`] at once, paying one `recompute` rather than four:
-    /// it rewrites everything it touches from these fields, so the result is the
-    /// four calls' bit for bit (the RC mark, 2026-11-12, for Pitch Mod's retune
-    /// every 64 samples).
-    pub fn set_room(&mut self, size: f32, decay: f32, damping_hz: f32, shimmer: f32) {
-        self.size = size.clamp(0.25, 2.0);
+    /// [`Self::set_decay`], [`Self::set_damping`] and [`Self::set_shimmer`] at
+    /// once, paying one `recompute` rather than three: it rewrites everything it
+    /// touches from these fields, so the result is the three calls' bit for bit
+    /// (the RC mark, 2026-11-12, for Pitch Mod's retune every 64 samples).
+    pub fn set_room(&mut self, decay: f32, damping_hz: f32, shimmer: f32) {
         self.decay = decay.clamp(0.1, 60.0);
         self.damping_hz = damping_hz.clamp(200.0, 18000.0);
         self.shimmer = shimmer.clamp(0.0, 1.0);
@@ -572,7 +569,11 @@ impl ShimmerReverb {
 
     fn recompute(&mut self) {
         let sr = self.sample_rate;
-        let mean = FDN_TIMES.iter().sum::<f32>() / FDN as f32 * self.size;
+        // ⛔⛔ The lines are always `FDN_TIMES`: no size moves them (the owner,
+        // 2026-12-05: no live patent in any app — a control that moves a
+        // reverberation network's lines from their nominal lengths is claimed,
+        // US 10,559,295 B1, claim 10). The room is set by its decay and damping.
+        let mean = FDN_TIMES.iter().sum::<f32>() / FDN as f32 * LINE_SCALE;
         // Gain per pass that yields the requested RT60 for the mean delay.
         let g = (10.0f32).powf(-3.0 * mean / self.decay.max(0.05));
         let g = if g.is_finite() {
@@ -589,7 +590,7 @@ impl ShimmerReverb {
         self.shim = shim;
         self.fb = g.min(LOOP_BUDGET - shim).max(0.0);
         for i in 0..FDN {
-            let d = FDN_TIMES[i] * self.size * sr;
+            let d = FDN_TIMES[i] * LINE_SCALE * sr;
             self.delay_samples[i] = d.clamp(4.0, (self.lines[i].len() - 4) as f32);
             // Stagger damping slightly per line: the longer lines lose highs
             // faster, which is what a real room does.
@@ -2433,7 +2434,6 @@ mod tests {
             let mut r = ShimmerReverb::new(sr, 2);
             r.set_decay(60.0);
             r.set_shimmer(1.0);
-            r.set_size(2.0);
             r.set_mix(1.0);
             let (early, late, overall) = tail_probe(sr, 12.0, |x| r.process(x));
             assert_tail_stable("ShimmerReverb", early, late, overall);
@@ -3105,7 +3105,6 @@ mod tests {
         for &sh in &[0.0f32, 0.5, 1.0] {
             let mut r = ShimmerReverb::new(sr, 9);
             r.set_decay(20.0);
-            r.set_size(2.0);
             r.set_shimmer(sh);
             r.set_mix(1.0);
             for i in 0..(sr as usize / 4) {
@@ -3149,7 +3148,6 @@ mod tests {
             let mut r = ShimmerReverb::new(sr, 2);
             r.set_decay(60.0);
             r.set_shimmer(1.0);
-            r.set_size(2.0);
             r.set_shimmer_pitch(semis);
             r.set_mix(1.0);
             let one = sr as usize;
@@ -3264,7 +3262,6 @@ mod tests {
             let mut rng = Rng::new(0xDEAD_BEEF);
             for trial in 0..8 {
                 let mut r = ShimmerReverb::new(sr, trial);
-                r.set_size(rng.range(0.2, 2.2));
                 r.set_decay(rng.range(0.05, 70.0));
                 r.set_shimmer(rng.range(0.0, 1.0));
                 r.set_shimmer_pitch(rng.range(-26.0, 26.0));

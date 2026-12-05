@@ -38,7 +38,12 @@ use crate::device::{ParamSpec, Taper, Unit};
 /// ⛔ **The newest table version** — what a project written by this build records as the version
 /// its lanes are at (`wavelyne_project::LANE_RANGES` is pinned to it by `wavelyne-app`'s
 /// `the_project_s_lane_version_is_the_table_s`).
-pub const VERSION: u32 = 1;
+///
+/// ⛔ Version 2 (2026-12-05): the splits that keep the lows out of a widening, narrowed to
+/// 150 Hz at most (6 kHz at least for Width's high one) — the owner's *no live patent in any
+/// app* (US 8,391,498 B2; `docs/legal-review.md`). A narrowed row reads an old lane's value onto
+/// the new travel, held at the new end where it was past it.
+pub const VERSION: u32 = 2;
 
 /// ⛔ **One stock control whose travel changed**: the spec a lane written before `version` was
 /// drawn against, and the spec it has since.
@@ -199,6 +204,18 @@ const fn v1(type_id: &'static str, index: u32, old: ParamSpec, new: ParamSpec) -
         type_id,
         index,
         version: 1,
+        old,
+        new,
+    }
+}
+
+/// ⛔ A row of version 2 (2026-12-05): a split narrowed so it never holds the lows back from a
+/// widening between 150 Hz and 6 kHz (no live patent). `old` the spec it had, `new` the registry's.
+const fn narrowed(type_id: &'static str, index: u32, old: ParamSpec, new: ParamSpec) -> Widened {
+    Widened {
+        type_id,
+        index,
+        version: 2,
         old,
         new,
     }
@@ -593,6 +610,104 @@ pub const WIDENED: &[Widened] = &[
         (TAPE_FORMULATIONS_OLD, TAPE_FORMULATIONS_NEW),
         0.0,
     ),
+    // ── Version 2 (2026-12-05): no live patent — the lows never held back from a widening
+    // above 150 Hz or under 6 kHz (US 8,391,498 B2). Narrowed, each from the spec it had. ──
+    narrowed(
+        "bass_unison",
+        6,
+        ParamSpec::new(
+            "crossover",
+            "Crossover",
+            Unit::Hertz,
+            40.0,
+            300.0,
+            120.0,
+            Taper::Logarithmic,
+            0,
+        ),
+        ParamSpec::new(
+            "crossover",
+            "Crossover",
+            Unit::Hertz,
+            40.0,
+            150.0,
+            120.0,
+            Taper::Logarithmic,
+            0,
+        ),
+    ),
+    narrowed(
+        "sub",
+        28,
+        ParamSpec::new(
+            "crossover",
+            "Crossover",
+            Unit::Hertz,
+            40.0,
+            300.0,
+            120.0,
+            Taper::Logarithmic,
+            0,
+        ),
+        ParamSpec::new(
+            "crossover",
+            "Crossover",
+            Unit::Hertz,
+            40.0,
+            150.0,
+            120.0,
+            Taper::Logarithmic,
+            0,
+        ),
+    ),
+    narrowed(
+        "width",
+        4,
+        ParamSpec::new(
+            "crossover1",
+            "Crossover 1",
+            Unit::Hertz,
+            40.0,
+            1_000.0,
+            400.0,
+            Taper::Logarithmic,
+            0,
+        ),
+        ParamSpec::new(
+            "crossover1",
+            "Crossover 1",
+            Unit::Hertz,
+            40.0,
+            150.0,
+            120.0,
+            Taper::Logarithmic,
+            0,
+        ),
+    ),
+    narrowed(
+        "width",
+        5,
+        ParamSpec::new(
+            "crossover2",
+            "Crossover 2",
+            Unit::Hertz,
+            1_000.0,
+            16_000.0,
+            4_000.0,
+            Taper::Logarithmic,
+            0,
+        ),
+        ParamSpec::new(
+            "crossover2",
+            "Crossover 2",
+            Unit::Hertz,
+            6_000.0,
+            16_000.0,
+            8_000.0,
+            Taper::Logarithmic,
+            0,
+        ),
+    ),
 ];
 
 #[cfg(test)]
@@ -829,18 +944,30 @@ mod tests {
         );
     }
 
+    /// ⛔ **A row that narrows** — only version 2's, the splits held for no live patent
+    /// (2026-12-05): a value past the new end is held at it, and the rest read as they were.
+    fn narrows(row: &Widened) -> bool {
+        row.new.min > row.old.min || row.new.max < row.old.max
+    }
+
     #[test]
     fn every_row_widens_and_keeps_every_old_value() {
-        // ⛔ Widened, never narrowed or moved: every value an old project holds is still a value
-        // of the control, at the same place, in the same unit — so its saved VALUE loads as it
-        // was and only its lane's fraction needs reading across.
+        // ⛔ Widened, never moved: every value an old project holds is still a value of the
+        // control, at the same place, in the same unit — so its saved VALUE loads as it was and
+        // only its lane's fraction needs reading across. ⛔ Narrowed only in version 2, for the
+        // owner's no live patent (2026-12-05), and then only inside the old range.
         for row in WIDENED {
             let (old, new) = (row.old, row.new);
             let name = format!("{}[{}] {}", row.type_id, row.index, old.id);
             assert_eq!(old.id, new.id, "{name}");
             assert_eq!(old.unit, new.unit, "{name}");
             assert_eq!(old.taper, new.taper, "{name}");
-            assert!(new.min <= old.min && old.max <= new.max, "{name} narrowed");
+            if narrows(row) {
+                assert_eq!(row.version, 2, "{name} narrowed outside version 2");
+                assert!(old.min <= new.min && new.max <= old.max, "{name} moved");
+            } else {
+                assert!(new.min <= old.min && old.max <= new.max, "{name} narrowed");
+            }
             let wider = (new.min, new.max) != (old.min, old.max);
             assert!(
                 (old.choices.is_empty() && wider) || new.choices.len() > old.choices.len(),
@@ -885,6 +1012,26 @@ mod tests {
         // ⛔ What makes a whole lane carry across exactly — its points, the segments between them
         // straight or bent, and a stamp's amount and offset — and not only the points.
         for row in WIDENED {
+            if narrows(row) {
+                // ⛔ A narrowed row: the same line, held at the new ends — the old travel from
+                // where its value is the new minimum to where it is the new maximum maps onto
+                // the whole of the new, and past them a lane holds the end.
+                let (from, to) = (
+                    row.old.to_travel(row.new.min),
+                    row.old.to_travel(row.new.max),
+                );
+                for t in travel(1_000) {
+                    let mapped = row.remap(t);
+                    let line = ((t - from) / (to - from)).clamp(0.0, 1.0);
+                    assert!(
+                        (mapped - line).abs() < 1e-9,
+                        "{}[{}] at {t}: {mapped} is off the held line",
+                        row.type_id,
+                        row.index
+                    );
+                }
+                continue;
+            }
             let at_zero = row.remap(0.0);
             let slope = row.remap(1.0) - at_zero;
             assert!(
@@ -911,7 +1058,11 @@ mod tests {
         // fraction of the old travel — a choice the same choice, to the bit.
         for row in WIDENED {
             for t in travel(997) {
-                let was = row.old.from_travel(t);
+                let mut was = row.old.from_travel(t);
+                if narrows(row) {
+                    // ⛔ Past the narrowed range, the end it is held at (version 2).
+                    was = was.clamp(row.new.min, row.new.max);
+                }
                 let now = row.new.from_travel(row.remap(t));
                 if matches!(row.old.taper, Taper::Stepped) {
                     assert_eq!(

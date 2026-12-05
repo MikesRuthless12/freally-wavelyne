@@ -230,6 +230,12 @@ impl Recipe {
 pub fn to_recipe(device: &dyn StockDevice) -> String {
     let spec = device.spec();
     let mut payload = String::new();
+    // ⛔ A retired control is written as its default, never what an old project held there: its
+    // place is kept, nothing reads it (`ParamSpec::retired`).
+    let value_at = |index: usize| match spec.params.get(index) {
+        Some(param) if param.retired => param.default,
+        _ => device.param(index),
+    };
     for index in 0..spec.params.len() {
         if index > 0 {
             payload.push(',');
@@ -237,7 +243,7 @@ pub fn to_recipe(device: &dyn StockDevice) -> String {
         // ⚠ `{}` on an `f64` prints the shortest decimal that reads back as the
         // same number, which is what makes the round trip exact without
         // spending eight bytes on every mantissa.
-        payload.push_str(&format!("{}", device.param(index)));
+        payload.push_str(&format!("{}", value_at(index)));
     }
     let line = |version: u32, body: &str| {
         format!(
@@ -254,7 +260,7 @@ pub fn to_recipe(device: &dyn StockDevice) -> String {
     // merely prints the same is still written.
     let mut sparse = String::new();
     for (index, param) in spec.params.iter().enumerate() {
-        let value = device.param(index);
+        let value = value_at(index);
         if value.to_bits() == param.default.to_bits() {
             continue;
         }
@@ -516,7 +522,19 @@ mod tests {
                 let travel = 0.37 + 0.21 * (index % 3) as f64;
                 device.set_param(index, param.min + (param.max - param.min) * travel);
             }
-            let wanted: Vec<f64> = (0..spec.params.len()).map(|i| device.param(i)).collect();
+            // ⛔ A retired control comes back as its default (`to_recipe` writes it so).
+            let wanted: Vec<f64> = spec
+                .params
+                .iter()
+                .enumerate()
+                .map(|(i, param)| {
+                    if param.retired {
+                        param.default
+                    } else {
+                        device.param(i)
+                    }
+                })
+                .collect();
 
             let line = to_recipe(device.as_ref());
             let recipe = from_recipe(&line).expect(spec.type_id);

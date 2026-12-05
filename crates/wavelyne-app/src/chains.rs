@@ -164,19 +164,18 @@ const DELAY: Link = Link {
     ],
 };
 
-/// ⛔⛔ **THE ROOM AFTER THE DELAY** — the Wavelyne Reverb, made small.
+/// ⛔⛔ **THE ROOM AFTER THE DELAY** — the Wavelyne Reverb, kept short.
 ///
 /// ▶ Handscore's room was the string's own algorithmic reverb, moved after the
-/// amp: 11 % wet, size 0.59 of the engine's range — a mid-sized room. ⚠ The
-/// Wavelyne Reverb rather than the Plate or the Spring because it is that: a room,
-/// with its size and decay separate. Eight metres and 1.2 s is a live room a
+/// amp: 11 % wet, a mid-sized room. ⚠ The
+/// Wavelyne Reverb rather than the Plate or the Spring because it is that: a room
+/// (its Size retired 2026-12-05, no live patent; the decay sets it). 1.2 s is a live room a
 /// cabinet is miked in, not a hall, at Handscore's wetness (12 %); 15 ms of
 /// pre-delay keeps the pick clear of it, and its low cut keeps a palm-muted
 /// chug from booming.
 const ROOM: Link = Link {
     type_id: "reverb",
     settings: &[
-        Setting::Value("size", 8.0),
         Setting::Value("decay", 1.2),
         Setting::Value("predelay", 15.0),
         Setting::Value("low_cut", 200.0),

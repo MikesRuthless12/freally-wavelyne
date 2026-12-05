@@ -267,9 +267,12 @@ export function DevicePanel({
         <p className="wavelyne-region-empty">{t('devices.noControls')}</p>
       ) : OWN_CONTROLS.has(panel.typeId) || own !== undefined ? null : (
         <div className="wavelyne-device-grid">
-          {panel.params.map((param, index) => (
-            <GridCell key={param.id} param={param} index={index} onParam={onParam} />
-          ))}
+          {/* ⛔ A retired control is drawn nowhere; the others keep their indices. */}
+          {panel.params.map((param, index) =>
+            param.retired === true ? null : (
+              <GridCell key={param.id} param={param} index={index} onParam={onParam} />
+            ),
+          )}
         </div>
       )}
     </DeviceShell>

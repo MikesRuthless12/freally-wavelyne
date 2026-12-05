@@ -70,9 +70,18 @@ use crate::util::Glide;
 /// The three bands.
 pub const BANDS: usize = 3;
 /// The low crossover's range and default, Hz.
-pub const LOW_CROSS: (f64, f64, f64) = (40.0, 1_000.0, 400.0);
-/// The high crossover's range and default, Hz.
-pub const HIGH_CROSS: (f64, f64, f64) = (1_000.0, 16_000.0, 4_000.0);
+///
+/// ⛔⛔ **Never above 150 Hz, and the high one never under 6 kHz** (the owner, 2026-12-05: *"anything
+/// to do with something someone patented i do not want in any of my apps"*). A live patent
+/// (US 8,391,498 B2) claims widening by decorrelating only above a split between 300 Hz and
+/// 3 kHz while the frequencies under it are left alone — which this widener's own default was
+/// (nothing widened under 400 Hz). So a band left unwidened under a widened one now ends at
+/// most at 150 Hz or at least at 6 kHz, each a full octave clear of that range; the pair's
+/// floor (the shared crossover with `Wavelyne Sub`) is held the same. `docs/legal-review.md`,
+/// *Patents*.
+pub const LOW_CROSS: (f64, f64, f64) = (40.0, 150.0, 120.0);
+/// The high crossover's range and default, Hz — see [`LOW_CROSS`].
+pub const HIGH_CROSS: (f64, f64, f64) = (6_000.0, 16_000.0, 8_000.0);
 /// Strength's range and default.
 pub const STRENGTH: (f64, f64, f64) = (1.0, 10.0, 4.0);
 /// The high crossover is at least this far over the low one.
@@ -712,6 +721,66 @@ mod tests {
         lr / (ll * rr).sqrt()
     }
 
+    /// ⛔⛔ **No live patent: nothing is held back from widening between 150 Hz and 6 kHz** (the
+    /// owner, 2026-12-05). US 8,391,498 B2 claims decorrelating only above a split between
+    /// 300 Hz and 3 kHz with the frequencies under it left alone; the widener's own default was
+    /// that (nothing widened under 400 Hz). Every crossover and the pair's floor are held an
+    /// octave clear, whatever is asked.
+    #[test]
+    fn no_split_holds_the_lows_back_between_150_hz_and_6_khz() {
+        for low in [40.0, 150.0, 151.0, 300.0, 400.0, 1_000.0, 3_000.0, 20_000.0] {
+            for high in [40.0, 1_000.0, 3_000.0, 5_999.0, 6_000.0, 16_000.0] {
+                let held = WidenSettings {
+                    low_cross: low,
+                    high_cross: high,
+                    floor_hz: None,
+                    ..WidenSettings::default()
+                }
+                .clamped();
+                assert!(
+                    held.low_cross <= 150.0,
+                    "{low} Hz held at {}",
+                    held.low_cross
+                );
+                assert!(
+                    held.high_cross >= 6_000.0,
+                    "{high} Hz held at {}",
+                    held.high_cross
+                );
+                let floored = WidenSettings {
+                    floor_hz: Some(low),
+                    ..held
+                }
+                .clamped();
+                assert!(
+                    floored.floor_hz.is_some_and(|hz| hz <= 150.0),
+                    "{low} Hz floor"
+                );
+                assert!(floored.low_cross <= 150.0);
+            }
+        }
+    }
+
+    /// ⛔ **And measured**: at its defaults a mono noise comes out widened in the octave around
+    /// 250 Hz. (The old default held everything under 400 Hz back: there it read one.) ⚠ Noise,
+    /// not a tone: a tone's copy is the same tone moved in phase, which a correlation cannot tell
+    /// from a level difference.
+    #[test]
+    fn the_default_widens_at_250_hz() {
+        let n = 96_000;
+        let mono = noise(11, n);
+        let (l, r, _) = widened(WidenSettings::default(), &mono, &mono);
+        // The octave around 250 Hz, both sides through the same pair of filters.
+        let band = |x: &[f64]| -> Vec<f64> {
+            let mut high = Svf::new(177.0, BUTTERWORTH_Q, RATE);
+            let mut low = Svf::new(354.0, BUTTERWORTH_Q, RATE);
+            x.iter().map(|v| low.tick(high.tick(*v).high).low).collect()
+        };
+        let (l, r) = (band(&l), band(&r));
+        let c = correlation(&l[24_000..], &r[24_000..]);
+        assert!(c < 0.85, "around 250 Hz the defaults read {c:.3}");
+    }
+
     /// ⛔⛔ **TASK-608's Verify: (L+R) out equals (L+R) in within −120 dB at every setting** —
     /// every width of every band, every Strength, the crossovers across their ranges, the floor
     /// on and off, mono and stereo sources.
@@ -801,7 +870,11 @@ mod tests {
     fn the_correlation_at_each_width_is_written_down() {
         let n = 96_000;
         let mono = noise(7, n);
-        for (width, expected) in [(0.0, 1.0), (1.0, 0.6), (2.0, 0.0)] {
+        // ⚠ 200 % reads 0.073 since 2026-12-05 (0.047 before): the low crossover is held under
+        // 150 Hz (no live patent), so 120–400 Hz goes through the mid band's shorter copy, which
+        // shares a little more with the mid there. Still two channels that share almost nothing,
+        // never one inverted; a longer mid copy (×1.5, ×2) measured no better.
+        for (width, expected, within) in [(0.0, 1.0, 0.06), (1.0, 0.6, 0.06), (2.0, 0.0, 0.08)] {
             let settings = WidenSettings {
                 widths: [width; BANDS],
                 ..WidenSettings::default()
@@ -810,7 +883,7 @@ mod tests {
             let measured = correlation(&l[24_000..], &r[24_000..]);
             println!("width {:>3} %: correlation {measured:.4}", width * 100.0);
             assert!(
-                (measured - expected).abs() < 0.06,
+                (measured - expected).abs() < within,
                 "{}%: correlation {measured:.3}, expected about {expected}",
                 width * 100.0
             );
@@ -914,7 +987,7 @@ mod tests {
     fn a_soloed_band_is_a_filter() {
         let n = 96_000;
         let low = sine(100.0, 0.4, n);
-        let high = sine(8_000.0, 0.4, n);
+        let high = sine(16_000.0, 0.4, n);
         let x: Vec<f64> = low.iter().zip(&high).map(|(a, b)| a + b).collect();
         let settings = WidenSettings {
             widths: [0.0; BANDS],
@@ -923,11 +996,11 @@ mod tests {
         };
         let (l, _, _) = widened(settings, &x, &x);
         let tail = &l[48_000..];
-        // ⚠ An octave over the 4 kHz crossover the high band passes 8 kHz less half a decibel
-        // (a Linkwitz–Riley high-pass's own), and 100 Hz, five octaves under, not at all.
-        let kept = 20.0 * (level_at(tail, 8_000.0) / 0.4).log10();
+        // ⚠ An octave over the 8 kHz crossover the high band passes 16 kHz less half a decibel
+        // (a Linkwitz–Riley high-pass's own), and 100 Hz, over six octaves under, not at all.
+        let kept = 20.0 * (level_at(tail, 16_000.0) / 0.4).log10();
         let gone = 20.0 * (level_at(tail, 100.0) / 0.4).log10();
-        assert!(kept > -1.0, "the soloed band kept 8 kHz at {kept:.2} dB");
+        assert!(kept > -1.0, "the soloed band kept 16 kHz at {kept:.2} dB");
         assert!(
             gone < -90.0,
             "the soloed band let 100 Hz through at {gone:.1} dB"

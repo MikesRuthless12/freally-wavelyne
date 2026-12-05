@@ -164,10 +164,10 @@ function RouteList({
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const routes = module.routes;
-  // ⚠ Only a continuous control can be moved by a route.
+  // ⚠ Only a continuous control can be moved by a route, and never a retired one.
   const movable = module.controls
     .map((param, control) => ({ param, control }))
-    .filter(({ param }) => kindOf(param) === 'knob');
+    .filter(({ param }) => kindOf(param) === 'knob' && param.retired !== true);
   const send = (next: RouteView[]) => void edit({ op: 'moduleRoutes', at, routes: next });
   const listId = `${testId}-routes-list`;
   if (movable.length === 0 || sources.length === 0) return null;
@@ -321,14 +321,18 @@ function ModuleCard({
         />
       </header>
       <div className="wavelyne-wt-controls">
-        {module.controls.map((param, control) => (
-          <ModuleControl
-            key={param.id}
-            param={param}
-            testId={`${testId}-${param.id}`}
-            onChange={(value) => void edit({ op: 'moduleControl', at, control, value })}
-          />
-        ))}
+        {/* ⛔ A retired control is drawn nowhere (the convolver's Stretch: no live patent,
+            2026-12-05); the others keep their indices. */}
+        {module.controls.map((param, control) =>
+          param.retired === true ? null : (
+            <ModuleControl
+              key={param.id}
+              param={param}
+              testId={`${testId}-${param.id}`}
+              onChange={(value) => void edit({ op: 'moduleControl', at, control, value })}
+            />
+          ),
+        )}
       </div>
       <RouteList
         module={module}

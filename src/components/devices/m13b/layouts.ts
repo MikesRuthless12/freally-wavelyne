@@ -90,20 +90,20 @@ export const VOICE_CHANGER: Layout = {
   ],
 };
 
-/** ⛔ Wavelyne Reverb: 129 controls — its mode, era and switches; size, decay, gap and mix. */
+/**
+ * ⛔ Wavelyne Reverb — its mode, era and switches; decay, gap, tone and mix. ⛔ No Size, Early
+ * Size, Decay Mode or Decay Scale: retired 2026-12-05 (no live patent), drawn nowhere.
+ */
 export const REVERB: Layout = {
   head: ['mode', 'era', 'freeze', 'bypass'],
-  main: ['size', 'decay', 'predelay', 'mix'],
+  main: ['decay', 'predelay', 'damping', 'mix'],
   sections: [
     {
       key: 'space',
       ids: [
-        'decay_mode',
-        'decay_scale',
         'attack',
         'diffusion',
         'late_diffusion',
-        'damping',
         'low_decay',
         'bass_crossover',
         'modulation',
@@ -118,7 +118,6 @@ export const REVERB: Layout = {
         'early_level',
         'late_level',
         'early_pattern',
-        'early_size',
         'early_feedback',
         'reflection_spread',
         'early_tone',
@@ -200,16 +199,17 @@ export const REVERB: Layout = {
   ],
 };
 
-/** ⛔ Wavelyne Plate: 45 controls — the plate, its damper and switches; decay, gap, size, mix. */
+/**
+ * ⛔ Wavelyne Plate — the plate, its damper and switches; decay, gap, tone, mix. ⛔ No Size or
+ * Tension: retired 2026-12-05 (no live patent), drawn nowhere.
+ */
 export const PLATE: Layout = {
   head: ['plate', 'damper', 'infinite', 'preamp', 'inputs'],
-  main: ['decay', 'predelay', 'size', 'mix'],
+  main: ['decay', 'predelay', 'damping', 'mix'],
   sections: [
     {
       key: 'plate',
       ids: [
-        'tension',
-        'damping',
         'driver',
         'pickup_spread',
         'modulation',
@@ -253,10 +253,8 @@ export const ROOM: Layout = {
     {
       key: 'room',
       ids: [
+        // ⛔ No Length, Width or Height: retired 2026-12-05 (no live patent); the room is one.
         'shape',
-        'length',
-        'width',
-        'height',
         'absorption',
         'air',
         'diffusion',

@@ -65,14 +65,14 @@ provenance = "code:wavelyne-authored"
 [preset.chain.sub]
 low_mute = 1.0
 sub1_gain = -4.0
-crossover = 160.0
+crossover = 150.0
 [preset.chain.width]
 low_width = 0.0
 mid_width = 110.0
 high_width = 130.0
 strength = 2.5
 link = 1.0
-crossover1 = 160.0
+crossover1 = 150.0
 
 [[preset]]
 name = "Pop Mix Low And Wide"

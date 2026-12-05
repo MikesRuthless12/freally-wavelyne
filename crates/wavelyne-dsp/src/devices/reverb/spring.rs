@@ -63,8 +63,16 @@ fn pole_at_rate(pole: f64, sample_rate: f64) -> f64 {
 // `Wavelyne Spring`'s control indices, in panel order.
 /// How many springs.
 pub(super) const SPRINGS: usize = 0;
-/// How tight they are.
+/// ⛔ Retired 2026-12-05 (no live patent): how tight they were — it only ever moved the tank's
+/// lines. Its place is kept.
+#[allow(dead_code)]
 pub(super) const TENSION: usize = 1;
+
+/// ⛔⛔ **The springs' tank, fixed**: the old Tension's middle (`1.2 × 1.6^0`), the default it
+/// sat at, so a spring nobody moved sounds as it did. ⚠ No control moves its lines (the owner,
+/// 2026-12-05: no live patent in any app; a control that moves a reverberation network's lines
+/// from their nominal lengths is claimed, US 10,559,295 B1, claim 10).
+const SPRING_SCALE: f64 = 1.2;
 /// How long they ring.
 pub(super) const DECAY: usize = 2;
 /// How much chirp.
@@ -196,7 +204,7 @@ impl SpringDevice {
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
             params: Params::new(spec),
-            tank: Fdn::new(48_000.0),
+            tank: Fdn::at_scale(48_000.0, SPRING_SCALE),
             springs: Self::build_springs(48_000.0),
             transducer: Shaper::new(Curve::Tanh),
             channels: [ReverbChannel::new(48_000.0), ReverbChannel::new(48_000.0)],
@@ -234,7 +242,7 @@ impl StockDevice for SpringDevice {
 
     fn prepare(&mut self, sample_rate: f64, _max_block: usize) {
         self.sample_rate = sample_rate;
-        self.tank = Fdn::new(sample_rate);
+        self.tank = Fdn::at_scale(sample_rate, SPRING_SCALE);
         self.springs = Self::build_springs(sample_rate);
         self.channels = [
             ReverbChannel::new(sample_rate),
@@ -283,15 +291,6 @@ impl StockDevice for SpringDevice {
             .index_at(spring::SPRINGS)
             .clamp(0, MAX_SPRINGS - 1)
             + 1;
-        // ⛔⛔ **Tension moves the tank across its WHOLE travel.** It used to be
-        // `(1.5 − t/2)` clamped at 1.2, which only came off the clamp past 0.6:
-        // the bottom sixty per cent of the knob was one sound. A slack spring
-        // carries its wave slower, so it is a longer tank; a tight one, shorter
-        // — 1.92 at slack, 0.75 drawn tight, and 1.2 at the middle, where the
-        // default sat before.
-        let tension = self.params.get(spring::TENSION).clamp(0.0, 1.0);
-        self.tank
-            .set_size(1.2 * 1.6_f64.powf(2.0f64.mul_add(-tension, 1.0)));
         self.tank
             .set_decay(self.params.get(spring::DECAY), self.sample_rate);
         self.tank.set_damping(4_500.0, self.sample_rate);
@@ -392,7 +391,7 @@ mod tests {
     use super::*;
     use crate::devices::reverb::test_util::reverb;
     use crate::registry;
-    use crate::testing::{render, GATE_RATE};
+    use crate::testing::GATE_RATE;
 
     #[test]
     fn a_spring_chirps_the_same_in_seconds_at_every_rate() {
@@ -500,30 +499,5 @@ mod tests {
                 assert_eq!(g.to_bits(), w.to_bits(), "blocks of {block}, sample {n}");
             }
         }
-    }
-
-    #[test]
-    fn every_setting_of_the_springs_tension_is_a_different_tank() {
-        // ⛔ **Wavelyne Spring's Tension did nothing below 0.6**: the tank size it gave
-        // was clamped at 1.2 until the knob was past the middle, so the
-        // bottom sixty per cent of its travel was one sound.
-        let run = |tension: f64| -> Vec<f64> {
-            let mut spring = reverb("spring");
-            spring.set_param(spring::TENSION, tension);
-            spring.set_param(spring::MIX, 100.0);
-            let mut input = vec![0.0_f64; 24_000];
-            input[1_000] = 1.0;
-            render(spring.as_mut(), &input, 480)
-        };
-        let slack = run(0.0);
-        let middle = run(0.3);
-        let apart = slack
-            .iter()
-            .zip(&middle)
-            .fold(0.0_f64, |w, (a, b)| w.max((a - b).abs()));
-        assert!(
-            apart > 1e-4,
-            "tension 0 and 0.3 made the same tank ({apart:e})"
-        );
     }
 }

@@ -299,7 +299,7 @@ describe.each(TYPES)('⛔ %s', (type) => {
     const reached = new Set<string>();
     shown(
       reached,
-      device.params.map((param) => param.id),
+      device.params.filter((param) => param.retired !== true).map((param) => param.id),
       syncsOf(type),
     );
     for (const id of device.card) {
@@ -346,7 +346,7 @@ describe.each(TYPES)('⛔ %s', (type) => {
       await waitFor(() => {
         expect(screen.getByTestId(`device-open-${ID}`)).toHaveAttribute('aria-pressed', 'true');
       });
-      const ids = device.params.map((param) => param.id);
+      const ids = device.params.filter((param) => param.retired !== true).map((param) => param.id);
       const syncs = syncsOf(type);
       const reached = new Set<string>();
       walk(panel, () => {

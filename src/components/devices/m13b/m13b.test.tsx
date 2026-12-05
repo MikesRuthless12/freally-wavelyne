@@ -127,7 +127,9 @@ function walkEverything(device: string, then: () => void): void {
 describe('⛔ the layouts place every control exactly once', () => {
   it.each(DEVICES)('%s: its layout is its list', (device) => {
     const placed = placedIds(LAYOUTS[device] ?? { head: [], main: [], sections: [] });
-    const ids = fixture[device].params.map((spec) => spec.id);
+    const ids = fixture[device].params
+      .filter((spec) => spec.retired !== true)
+      .map((spec) => spec.id);
     expect(new Set(placed).size, 'placed twice').toBe(placed.length);
     expect([...placed].sort()).toEqual([...ids].sort());
   });
@@ -161,7 +163,10 @@ describe('⛔ every control drawn, and reached through the one door', () => {
     walkEverything(device, () => {
       seen(found);
     });
-    const missing = fixture[device].params.map((spec) => spec.id).filter((id) => !found.has(id));
+    const missing = fixture[device].params
+      .filter((spec) => spec.retired !== true)
+      .map((spec) => spec.id)
+      .filter((id) => !found.has(id));
     expect(missing).toEqual([]);
   });
 

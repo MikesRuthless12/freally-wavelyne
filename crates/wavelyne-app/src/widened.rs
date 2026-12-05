@@ -309,6 +309,10 @@ mod tests {
                 lane(&old.project, *track, *target),
                 lane(opened, *track, *target),
             );
+            if row.new.min > row.old.min || row.new.max < row.old.max {
+                narrowed_reads_as_it_did(row, &old.project, was, opened, now);
+                continue;
+            }
             for tick in ticks() {
                 let before = plays(&row.old, &old.project, was, tick);
                 let after = plays(&row.new, opened, now, tick);
@@ -326,6 +330,48 @@ mod tests {
                         "{name}: {before} became {after}"
                     );
                 }
+            }
+        }
+    }
+
+    /// ⛔ **A narrowed row's lane** (version 2, 2026-12-05: the splits held under 150 Hz or over
+    /// 6 kHz, no live patent): every point reads its old value, held at the new end where it was
+    /// past it, and every segment whose two ends are both inside the new range plays exactly as it
+    /// did. ⚠ A segment that crosses the new end is not split: its far point is held at the end,
+    /// so it runs a little differently up to it — the one place a narrowed lane is not exact.
+    fn narrowed_reads_as_it_did(
+        row: &Widened,
+        old: &Project,
+        was: &AutomationLane,
+        opened: &Project,
+        now: &AutomationLane,
+    ) {
+        let points = drawn();
+        let inside = |point: &AutomationPoint| {
+            let value = row.old.from_travel(f64::from(point.value));
+            (row.new.min..=row.new.max).contains(&value)
+        };
+        let last = points.last().map_or(0, |point| point.tick);
+        for tick in ticks() {
+            let before = plays(&row.old, old, was, tick);
+            let after = plays(&row.new, opened, now, tick);
+            let name = format!("{}[{}] {} at {tick}", row.type_id, row.index, row.old.id);
+            assert!(
+                (row.new.min..=row.new.max).contains(&after),
+                "{name}: {after} is outside the new range"
+            );
+            let at_point = points.iter().any(|point| point.tick == tick) || tick >= last;
+            let in_range = points
+                .windows(2)
+                .find(|pair| pair[0].tick <= tick && tick <= pair[1].tick)
+                .is_some_and(|pair| inside(&pair[0]) && inside(&pair[1]));
+            if at_point || in_range {
+                let held = before.clamp(row.new.min, row.new.max);
+                let tolerance = 2e-6 * held.abs().max(row.new.max.abs()).max(1.0);
+                assert!(
+                    (held - after).abs() <= tolerance,
+                    "{name}: {before} (held {held}) became {after}"
+                );
             }
         }
     }

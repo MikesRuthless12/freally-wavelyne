@@ -680,7 +680,8 @@ const CARD_KNOBS: usize = 4;
 /// the card stops at the device's own. ⚠ The page's roster carries each card's ids
 /// (`lookview::tests::roster_now`), and its tests hold every card to its face's main row.
 pub const CARD_CONTROLS: &[(&str, &[&str])] = &[
-    ("reverb", &["size", "decay", "predelay", "mix"]),
+    // ⛔ No Size: retired 2026-12-05 (no live patent in any app).
+    ("reverb", &["decay", "predelay", "damping", "mix"]),
     ("delay", &["time", "sync", "feedback", "high_cut", "mix"]),
     ("amp_head", &["gain", "bass", "mid", "treble"]),
     ("guitar_amp", &["gain", "bass", "mid", "treble"]),
@@ -979,7 +980,8 @@ fn card_knobs(device: &Device) -> Vec<CardKnob> {
     spec.params
         .iter()
         .enumerate()
-        .filter(|(_, param)| param.choices.is_empty())
+        // ⛔ A retired control is on no card (`ParamSpec::retired`).
+        .filter(|(_, param)| param.choices.is_empty() && !param.retired)
         .take(headline)
         .map(|(index, param)| {
             let mut param = crate::panel::panel_param(param, values[index]);

@@ -18,7 +18,6 @@
 import { knob, row } from './row.mjs';
 
 const DECAY = knob('Decay', 'decay');
-const LENGTH = knob('Length', 'length');
 const ABSORB = knob('Absorption', 'absorption');
 const PRE = knob('Pre-Delay', 'predelay');
 const EARLY = knob('Early / Late', 'early_late');
@@ -29,14 +28,24 @@ const ECHO_FB = knob('Repeats', 'echo_feedback');
 const BLEND = knob('Echo Blend', 'echo_blend');
 
 /** A room built in metres. */
-const ROOM = [DECAY, LENGTH, ABSORB, EARLY, MIX];
+// ⛔ No Length, Width or Height: retired 2026-12-05 (the owner: no live patent in any app; `ParamSpec::retired`).
+const ROOM = [DECAY, PRE, ABSORB, EARLY, MIX];
 /** A chamber. */
 const CHAMBER = [SCALE, PRE, MIX];
 /** Tape into the chamber. */
 const TAPE = [ECHO_TIME, ECHO_FB, BLEND, MIX];
 
-/** A room of these metres (length, width, height). */
-const metres = (length, width, height, set) => ({ length, width, height, ...set });
+/**
+ * ⛔ **A room described in metres (length, width, height), heard through what the device has.**
+ * Its dimensions were retired on 2026-12-05 (no live patent: a room-size control that moves a
+ * reverb's lines is claimed), so the room it describes is carried by its pre-delay: the old
+ * first reflection's arrival from its nearest wall, a third of the way in, at 343 m/s — unless
+ * the preset sets its own. Its surfaces, air and decay are its own, as before.
+ */
+const metres = (length, width, height, set) => {
+  const nearest = Math.min(length, width, height) * 0.66;
+  return { predelay: Math.round((nearest / 343) * 10000) / 10, ...set };
+};
 
 export default {
   device: 'room',
@@ -93,8 +102,11 @@ export default {
       'tight',
       ROOM,
       metres(4, 3.5, 2.8, {
+        // ⚠ Re-voiced 2026-12-05: its dimensions retired (no live patent), it is told from the booth by a narrower image and more of its tail.
         absorption: 70,
         decay: 0.4,
+        early_late: 40,
+        width_percent: 60,
         mix: 18,
       }),
     ),
@@ -184,8 +196,13 @@ export default {
       'natural',
       ROOM,
       metres(9, 7, 4, {
+        // ⚠ Re-voiced 2026-12-05: its dimensions retired (no live patent), a natural drum room
+        // heard wide and dense, more of its tail.
         absorption: 35,
         decay: 1,
+        early_late: 50,
+        diffusion: 90,
+        width_percent: 130,
         mix: 22,
       }),
     ),
@@ -223,9 +240,12 @@ export default {
       'raw',
       ROOM,
       metres(8, 5, 3, {
+        // ⚠ Re-voiced 2026-12-05: its dimensions retired (no live patent), raw: bright air and a narrower image.
         absorption: 30,
+        air: 14,
         decay: 0.9,
         early_late: 70,
+        width_percent: 80,
         mix: 22,
       }),
     ),
@@ -248,9 +268,13 @@ export default {
       'intimate',
       ROOM,
       metres(12, 9, 4, {
+        // ⚠ Re-voiced 2026-12-05: its dimensions retired (no live patent), a stage heard by its
+        // early reflections, a little wider.
         absorption: 45,
         air: 7,
         decay: 1,
+        early_late: 80,
+        width_percent: 110,
         mix: 20,
       }),
     ),
@@ -275,9 +299,12 @@ export default {
       'soft',
       ROOM,
       metres(14, 10, 5, {
+        // ⚠ Re-voiced 2026-12-05: its dimensions retired (no live patent), its size heard as a wide, dark, mostly late field.
         absorption: 65,
-        air: 6,
+        air: 4,
         decay: 0.9,
+        early_late: 30,
+        width_percent: 150,
         mix: 20,
       }),
     ),
@@ -300,10 +327,14 @@ export default {
       'woody',
       ROOM,
       metres(9, 6, 5, {
+        // ⚠ Re-voiced 2026-12-05: its dimensions retired (no live patent), its height heard as a wide, dense, later field.
         shape: 1,
         absorption: 35,
         air: 6,
         decay: 1.2,
+        early_late: 35,
+        diffusion: 90,
+        width_percent: 140,
         mix: 22,
       }),
     ),

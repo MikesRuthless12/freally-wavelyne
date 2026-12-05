@@ -771,7 +771,7 @@ pub fn insert_pair(track: &Track, at: usize) -> Result<Gesture, String> {
 /// linked Width keeps its Link and its shared crossover — a preset never breaks a pair a
 /// producer made. ⚠ A Sub's crossover is its preset's: [`follow`] carries it to the Sub's
 /// Widths. ▶ It was held too, so the three Sub presets with Low Mute and a crossover of their own
-/// (Bass Muddy Rebuild 100 Hz, Reese Foundation 140, DnB Sub Line 160) never got it in the app,
+/// (Bass Muddy Rebuild 100 Hz, Reese Foundation 140, DnB Sub Line 160, 150 since 2026-12-05) never got it in the app,
 /// while the preset gate rendered them with it.
 pub(crate) fn hold_for_preset(device: &Device, values: &mut [f64]) {
     if linked_sub(device).is_none() {
@@ -1061,10 +1061,12 @@ mod tests {
             "one gesture, both devices, each written once"
         );
         session.commit(moved, 12).expect("applied");
-        assert_eq!(param(&session, tracks[0], sub, SUB, "crossover"), 300.0);
+        // ⚠ 150 Hz, the shared crossover's top since 2026-12-05 (no live patent: nothing held
+        // back from a widening above 150 Hz).
+        assert_eq!(param(&session, tracks[0], sub, SUB, "crossover"), 150.0);
         assert_eq!(
             param(&session, tracks[1], width, WIDTH, "crossover1"),
-            300.0
+            150.0
         );
         // ⚠ One undo puts BOTH devices back — and to where the first move began: two moves of the
         // one shared control in a row coalesce into one step, as a knob's drag does.
@@ -1128,10 +1130,12 @@ mod tests {
         session
             .commit(followed(&session, recipe).expect("followed"), 13)
             .expect("applied");
-        assert_eq!(param(&session, tracks[0], sub, SUB, "crossover"), 300.0);
+        // ⚠ 150 Hz, the shared crossover's top since 2026-12-05 (no live patent: nothing held
+        // back from a widening above 150 Hz).
+        assert_eq!(param(&session, tracks[0], sub, SUB, "crossover"), 150.0);
         assert_eq!(
             param(&session, tracks[1], width, WIDTH, "crossover1"),
-            300.0
+            150.0
         );
     }
 

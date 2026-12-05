@@ -141,14 +141,14 @@ const GUITAR_SETUPS = [
     ['room mic'],
     ['roomy', 'open'],
     [ROOM, DISTANCE, LOW_CUT],
-    () => ({ ...first('Large Condenser', 'edge', 60), room_blend: 40, room: 1 }),
+    () => ({ ...first('Large Condenser', 'edge', 60), room_blend: 40 }),
   ],
   [
     'Far Room',
     ['room mic'],
     ['distant', 'spacious'],
     [ROOM, DISTANCE, TREBLE],
-    () => ({ ...first('Omni Condenser', 'cap', 120), room_blend: 70, room: 1, low_cut: 90 }),
+    () => ({ ...first('Omni Condenser', 'cap', 120), room_blend: 70, low_cut: 90 }),
   ],
   [
     'Bright Dynamic',
@@ -334,7 +334,7 @@ const BASS_SETUPS = [
     ['room mic', 'bass cab'],
     ['roomy', 'big'],
     [ROOM, DISTANCE, LOW_CUT],
-    () => ({ ...first('Omni Condenser', 'edge', 90), room_blend: 50, room: 1, low_cut: 35 }),
+    () => ({ ...first('Omni Condenser', 'edge', 90), room_blend: 50, low_cut: 35 }),
   ],
   [
     'Growl',
@@ -574,7 +574,7 @@ const CUSTOM = [
     1,
     60,
     0.6,
-    { ...first('Large Condenser', 'edge', 40), room_blend: 35, room: 1 },
+    { ...first('Large Condenser', 'edge', 40), room_blend: 35 },
   ],
   [
     'Custom Glassy Ten',

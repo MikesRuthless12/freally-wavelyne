@@ -5,8 +5,9 @@
 //!   notches), its sweep stopped and its centre (lane A) and feedback (lane B) drawn instead. With
 //!   a **spread**, the left and the right centres are apart (±60 semitones): each side then runs
 //!   through its own instance of the same engine.
-//! - **Reverb**: `Wavelyne Reverb` at full wet, its send (lane A) and return (lane B) drawn; size,
-//!   decay, pre-delay and width are its own, set from this device's controls. With **Clear** on,
+//! - **Reverb**: `Wavelyne Reverb` at full wet, its send (lane A) and return (lane B) drawn;
+//!   decay, pre-delay and width are its own, set from this device's controls (no size: retired
+//!   2026-12-05, no live patent). With **Clear** on,
 //!   the tail is cleared where the return falls to silence (a gated, rhythmic space).
 //!
 //! ⚠ **A hosted device is driven at control rate**: its centre and feedback move every
@@ -102,8 +103,6 @@ pub(crate) struct CombSettings {
 /// ⛔ The reverb's settings for a block.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct ReverbSettings {
-    /// Its size.
-    pub(crate) size: f64,
     /// Its decay, seconds.
     pub(crate) decay: f64,
     /// Its pre-delay, ms.
@@ -135,7 +134,6 @@ mod phaser {
 }
 /// Slots in the reverb's indices.
 mod reverb {
-    pub(super) const SIZE: usize = 0;
     pub(super) const DECAY: usize = 1;
     pub(super) const PRE_DELAY: usize = 2;
     pub(super) const WIDTH: usize = 3;
@@ -278,7 +276,8 @@ impl HostedKinds {
             phaser: [phaser(), phaser()],
             reverb: Hosted::build(
                 "reverb",
-                ["size", "decay", "predelay", "width", "mix", "freeze"],
+                // ⚠ Slot 0 left empty: the Reverb's Size is retired (no live patent, 2026-12-05).
+                ["", "decay", "predelay", "width", "mix", "freeze"],
                 rate,
                 piece,
             ),
@@ -351,7 +350,6 @@ impl HostedKinds {
         }
         self.pushed = Some(*settings);
         if let Some(reverb) = &mut self.reverb {
-            reverb.set(reverb::SIZE, settings.size);
             reverb.set(reverb::DECAY, settings.decay);
             reverb.set(reverb::PRE_DELAY, settings.pre_delay);
             reverb.set(reverb::WIDTH, settings.width);

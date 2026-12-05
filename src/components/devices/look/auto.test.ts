@@ -53,7 +53,7 @@ function lookOf(type: string): Look {
   return (
     lookFor(
       type,
-      device.params.map((param) => param.id),
+      device.params.filter((param) => param.retired !== true).map((param) => param.id),
     ) ??
     autoLook(type, familyOf(type, device.domain) ?? 'utility', device.params, device.face.headline)
   );
@@ -99,7 +99,7 @@ describe('⛔ which devices the look draws', () => {
 describe.each(WEARERS)('⛔ %s’s look', (type) => {
   const device = deviceOf(type);
   const look = lookOf(type);
-  const ids = device.params.map((param) => param.id);
+  const ids = device.params.filter((param) => param.retired !== true).map((param) => param.id);
   const byId = new Map(device.params.map((param) => [param.id, param]));
 
   it('places every control the device has exactly once', () => {
@@ -154,7 +154,9 @@ describe('⛔ the look worked out from a device’s own controls', () => {
   it('⛔ works for EVERY device on the roster: each control once, whatever the device', () => {
     for (const type of ROSTER.order) {
       const look = worked(type);
-      const ids = deviceOf(type).params.map((param) => param.id);
+      const ids = deviceOf(type)
+        .params.filter((param) => param.retired !== true)
+        .map((param) => param.id);
       const placed = placedIds(look);
       expect([...placed].sort(), type).toEqual([...ids].sort());
       expect(new Set(placed).size, type).toBe(placed.length);

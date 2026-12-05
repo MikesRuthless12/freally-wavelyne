@@ -335,7 +335,7 @@ provenance = "code:wavelyne-authored"
 [preset.set]
 sub1_gain = 0.0
 low_mute = 1.0
-crossover = 160.0
+crossover = 150.0
 attack = 0.5
 decay = 250.0
 

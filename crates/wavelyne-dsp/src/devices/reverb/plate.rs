@@ -36,9 +36,12 @@ use crate::filter::{butterworth_q, Band, DcBlocker, OnePole, Svf};
 use crate::level;
 
 // `Wavelyne Plate`'s control indices, in panel order.
-/// How tight the sheet is — its brightness and mode spacing.
+/// ⛔ Retired 2026-12-05 (no live patent): how tight the sheet was — it only ever scaled the
+/// network's lines with Size.
+#[cfg_attr(not(test), allow(dead_code))]
 pub(super) const TENSION: usize = 0;
-/// How big the sheet is.
+/// ⛔ Retired 2026-12-05 (no live patent): how big the sheet was.
+#[cfg_attr(not(test), allow(dead_code))]
 pub(super) const SIZE: usize = 1;
 /// How long it rings.
 pub(super) const DECAY: usize = 2;
@@ -158,8 +161,6 @@ pub(super) trait PlateCore: Send {
 /// ⛔ **A block's settings for a core.**
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(super) struct CoreSettings {
-    /// The sheet's size, as a multiple of the network's base.
-    pub(super) size: f64,
     /// The RT60, in seconds.
     pub(super) decay_s: f64,
     /// Where the top comes off, in hertz.
@@ -183,11 +184,17 @@ struct NetworkCore {
     sample_rate: f64,
 }
 
+/// ⛔⛔ **A plate is small**: its network's lines, fixed, a fraction of a hall's — which is what
+/// stops it sounding like a room. The old defaults' (Size 4 of 8 at Tension 0.5, the first
+/// type: `4/8 × (1.4 − 0.2)`), so a plate nobody moved sounds as it did. ⚠ No control moves
+/// them: Size and Tension, which did, were retired (no live patent, 2026-12-05).
+const PLATE_SCALE: f64 = 0.6;
+
 impl NetworkCore {
     /// A core at `sample_rate`. Allocates.
     fn new(sample_rate: f64) -> Self {
         Self {
-            tank: Fdn::new(sample_rate),
+            tank: Fdn::at_scale(sample_rate, PLATE_SCALE),
             sample_rate,
         }
     }
@@ -195,7 +202,6 @@ impl NetworkCore {
 
 impl PlateCore for NetworkCore {
     fn configure(&mut self, settings: &CoreSettings) {
-        self.tank.set_size(settings.size);
         self.tank.set_decay_reference(settings.reference_hz);
         self.tank.set_decay(settings.decay_s, self.sample_rate);
         self.tank.set_damping(settings.damping_hz, self.sample_rate);
@@ -240,8 +246,6 @@ impl PlateCore for NetworkCore {
 struct PlateVoice {
     /// Its name, ours.
     name: &'static str,
-    /// × the sheet's size.
-    size: f64,
     /// × the damping corner.
     brightness: f64,
     /// The top's decay as a multiple of the plate's (`1.0` none), and where.
@@ -268,7 +272,6 @@ struct PlateVoice {
 /// TASK-643 was saved with.
 const STEEL: PlateVoice = PlateVoice {
     name: "Steel",
-    size: 1.0,
     brightness: 1.0,
     top: (1.0, 4_000.0),
     boom: 1.0,
@@ -289,7 +292,6 @@ const TYPES: [PlateVoice; 15] = [
     // A small plate of very thin foil: darker, boxier, shorter.
     PlateVoice {
         name: "Thin Sheet",
-        size: 0.7,
         brightness: 0.55,
         top: (0.6, 3_000.0),
         low_mid: 1.25,
@@ -301,7 +303,6 @@ const TYPES: [PlateVoice; 15] = [
     // A lower-cost steel plate: punchier, a little more sparkle.
     PlateVoice {
         name: "Punchy Steel",
-        size: 0.85,
         brightness: 1.2,
         top: (0.9, 5_000.0),
         diffusion: 0.7,
@@ -321,7 +322,6 @@ const TYPES: [PlateVoice; 15] = [
     // A thin, cold-forged stainless plate: the brightest, extended highs.
     PlateVoice {
         name: "Stainless",
-        size: 0.9,
         brightness: 2.0,
         top: (1.2, 8_000.0),
         damper: (1.2, 5.4),
@@ -355,7 +355,6 @@ const TYPES: [PlateVoice; 15] = [
     // Much higher modal density: chamber-like at large sizes.
     PlateVoice {
         name: "Dense Sheet",
-        size: 1.3,
         brightness: 1.1,
         diffusion: 0.84,
         ..STEEL
@@ -363,7 +362,6 @@ const TYPES: [PlateVoice; 15] = [
     // Dense but deeper and darker: the sound from inside the sheet.
     PlateVoice {
         name: "Deep Sheet",
-        size: 1.2,
         brightness: 0.55,
         diffusion: 0.84,
         attack_ms: 10.0,
@@ -381,7 +379,6 @@ const TYPES: [PlateVoice; 15] = [
     // Dense upper mids, a lower modal density like older plates, much air.
     PlateVoice {
         name: "Light Sheet",
-        size: 0.8,
         diffusion: 0.65,
         density: 0.75,
         air_db: 4.0,
@@ -390,7 +387,6 @@ const TYPES: [PlateVoice; 15] = [
     // The same, darker.
     PlateVoice {
         name: "Dark Sheet",
-        size: 0.8,
         brightness: 0.5,
         diffusion: 0.65,
         density: 0.75,
@@ -399,7 +395,6 @@ const TYPES: [PlateVoice; 15] = [
     // Dark, with a booming low end.
     PlateVoice {
         name: "Boom Sheet",
-        size: 0.9,
         brightness: 0.5,
         boom: 1.8,
         diffusion: 0.65,
@@ -409,7 +404,6 @@ const TYPES: [PlateVoice; 15] = [
     // A lush plate and chamber hybrid: the image filled over time.
     PlateVoice {
         name: "Plate Chamber",
-        size: 1.4,
         diffusion: 0.84,
         depth: 1.3,
         ..STEEL
@@ -729,11 +723,6 @@ impl StockDevice for Plate {
             self.noise = crate::rng::stream(block.context.seed, "plate/noise");
         }
 
-        // ⚠ **A plate is small.** Even at its largest the lines are a fraction
-        // of a hall's, which is what stops it sounding like a room.
-        let tension = self.params.get(plate::TENSION);
-        let size = self.params.get(plate::SIZE) / 8.0 * (1.4 - tension * 0.4);
-        let size = (size.clamp(0.25, 1.2) * voice.size).clamp(0.25, 2.0);
         let base_decay = self.base_decay(&voice);
         let infinite = self.params.on(INFINITE);
         let damper_on = self.params.index_at(DAMPER) != 0;
@@ -748,7 +737,6 @@ impl StockDevice for Plate {
             self.ducked = f64::NAN;
         }
         let mut settings = CoreSettings {
-            size,
             decay_s: if self.ducked.is_finite() {
                 self.ducked
             } else {

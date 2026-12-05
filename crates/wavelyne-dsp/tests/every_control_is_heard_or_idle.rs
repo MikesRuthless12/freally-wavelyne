@@ -728,6 +728,11 @@ fn walk_state(
     let generated = generated_wakes();
     let mut failures = Vec::new();
     for (at, param) in spec.params.iter().enumerate() {
+        // ⛔ A retired control is on no panel and heard nowhere, by design: its own test
+        // (`a_retired_control_changes_nothing.rs`) holds that it changes nothing.
+        if param.retired {
+            continue;
+        }
         let id = param.id;
         let idle = base.idle[at];
         let heard = heard_at(spec, &settings, at, input, Some(&base));

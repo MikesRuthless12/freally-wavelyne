@@ -209,7 +209,7 @@ describe('⛔ a stock device with no face of its own wears the look', () => {
     'cabinet',
   ])('⛔ every control %s has is on its face, behind a tab or a unit at most', (type) => {
     const { device } = showFace(type);
-    const ids = device.params.map((param) => param.id);
+    const ids = device.params.filter((param) => param.retired !== true).map((param) => param.id);
     expect(unreached(type, ids)).toEqual([]);
     // ⛔ And none is drawn twice at once: a control is in one place.
     const now = [...document.querySelectorAll('.wavelyne-look-cell[data-control]')].map((cell) =>

@@ -17,8 +17,10 @@
 //!
 //! ## What it measured (TASK-608's Verify, written down)
 //!
-//! On a mono noise, every band at one width: **0 % → correlation 1.000, 100 % → 0.629,
-//! 200 % → 0.047** (`wavelyne_studio::widen`'s `the_correlation_at_each_width_is_written_down`)
+//! On a mono noise, every band at one width: **0 % → correlation 1.000, 100 % → 0.645,
+//! 200 % → 0.073** since 2026-12-05 (0.629 and 0.047 with the old 400 Hz low crossover; it is
+//! held under 150 Hz now, no live patent) (`wavelyne_studio::widen`'s
+//! `the_correlation_at_each_width_is_written_down`)
 //! — at its widest, two channels that share nothing, never one upside down.
 //!
 //! ## Its face

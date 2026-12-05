@@ -183,9 +183,11 @@ function isChoice(param: PanelParam): boolean {
 export function autoLook(
   type: string,
   family: Family,
-  params: readonly PanelParam[],
+  all: readonly PanelParam[],
   headline: number,
 ): Look {
+  // ⛔ A retired control is placed nowhere (no live patent, 2026-12-05).
+  const params = all.filter((param) => param.retired !== true);
   const ids = params.map((param) => param.id);
   const taken = new Set<string>();
   const take = (id: string): string => {

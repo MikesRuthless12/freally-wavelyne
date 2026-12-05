@@ -230,7 +230,7 @@ const SUB = [
   row('DnB Sub Line', 'bass', 'drum and bass', 'clean', [DEPTH, RING], {
     sub1_gain: 0,
     low_mute: 1,
-    crossover: 160,
+    crossover: 150,
     attack: 0.5,
     decay: 250,
   }),
@@ -381,7 +381,11 @@ const SUB = [
 ];
 
 // ── Wavelyne Width ─────────────────────────────────────────────────────────────────────────────
-// ⚠ Defaults: Low 0 %, Mid 100 %, High 100 %, Strength 4, crossovers 400 Hz and 4 kHz.
+// ⚠ Defaults: Low 0 %, Mid 100 %, High 100 %, Strength 4, crossovers 120 Hz and 8 kHz.
+// ⛔⛔ No live patent (the owner, 2026-12-05; US 8,391,498 B2): Crossover 1 is 40–150 Hz and
+// Crossover 2 6–16 kHz, so no preset holds the lows back from the widening between 150 Hz and
+// 6 kHz. Every split below was moved to those ranges that day (a preset written with 500 Hz is
+// 150 now, one with 2 kHz is 6 kHz).
 const LOWW = { label: 'Low', param: 'low_width' };
 const MIDW = { label: 'Mid', param: 'mid_width' };
 const HIGHW = { label: 'High', param: 'high_width' };
@@ -405,7 +409,7 @@ const WIDTH = [
     'edm',
     'bright',
     [HIGHW, STRENGTH],
-    W(0, 60, 200, { strength: 3, crossover2: 3_000 }),
+    W(0, 60, 200, { strength: 3, crossover2: 6_000 }),
   ),
   row('Pluck Narrow Focus', 'pluck', 'house', 'focused', [MIDW], W(0, 40, 50)),
   row('Lead Gentle', 'lead', 'pop', 'gentle', [MIDW, HIGHW], W(0, 30, 120, { strength: 4 })),
@@ -416,7 +420,7 @@ const WIDTH = [
     'pop',
     'doubled',
     [MIDW, STRENGTH],
-    W(0, 60, 70, { strength: 6, crossover1: 500 }),
+    W(0, 60, 70, { strength: 6, crossover1: 150 }),
   ),
   row('Vocal Air Only', 'vocal', 'r&b', 'airy', [HIGHW], W(0, 0, 140, { crossover2: 6_000 })),
   row(
@@ -441,7 +445,7 @@ const WIDTH = [
     'folk',
     'natural',
     [MIDW, HIGHW],
-    W(0, 80, 120, { crossover1: 300 }),
+    W(0, 80, 120, { crossover1: 150 }),
   ),
   row(
     'Strings Section',
@@ -449,7 +453,7 @@ const WIDTH = [
     'cinematic',
     'wide',
     [MIDW, HIGHW],
-    W(0, 140, 120, { crossover1: 250 }),
+    W(0, 140, 120, { crossover1: 150 }),
   ),
   row('Brass Spread', 'brass', 'funk', 'bold', [MIDW], W(0, 100, 40, { strength: 4.5 })),
   row(
@@ -458,7 +462,7 @@ const WIDTH = [
     'rock',
     'open',
     [HIGHW],
-    W(0, 30, 130, { crossover2: 5_000 }),
+    W(0, 30, 130, { crossover2: 6_000 }),
   ),
   row(
     'Hats Wide',
@@ -482,7 +486,7 @@ const WIDTH = [
     'live',
     'roomy',
     [MIDW, HIGHW],
-    W(20, 90, 90, { strength: 6, crossover1: 200 }),
+    W(20, 90, 90, { strength: 6, crossover1: 150 }),
   ),
   row(
     'Synth Arp Width',
@@ -522,9 +526,9 @@ const WIDTH = [
     'drum and bass',
     'wide',
     [MIDW, HIGHW],
-    W(0, 90, 120, { crossover1: 180, strength: 2 }),
+    W(0, 90, 120, { crossover1: 150, strength: 2 }),
   ),
-  row('808 Top Only', '808', 'trap', 'focused', [MIDW], W(0, 70, 30, { crossover1: 200 })),
+  row('808 Top Only', '808', 'trap', 'focused', [MIDW], W(0, 70, 30, { crossover1: 150 })),
   row('Mix Bus Subtle', 'bus', 'any', 'subtle', [MIDW, HIGHW], W(0, 20, 40)),
   row(
     'Mix Bus Open',
@@ -532,10 +536,10 @@ const WIDTH = [
     'any',
     'open',
     [MIDW, HIGHW],
-    W(0, 80, 140, { crossover1: 300, strength: 5 }),
+    W(0, 80, 140, { crossover1: 150, strength: 5 }),
   ),
   row('Master Air Lift', 'master', 'any', 'polished', [HIGHW], W(0, 10, 70, { crossover2: 8_000 })),
-  row('Master Mid Spread', 'master', 'any', 'balanced', [MIDW], W(0, 30, 20, { crossover1: 350 })),
+  row('Master Mid Spread', 'master', 'any', 'balanced', [MIDW], W(0, 30, 20, { crossover1: 150 })),
   row(
     'Ambient Wash',
     'pad',
@@ -558,7 +562,7 @@ const WIDTH = [
     'electronic',
     'stereo',
     [MIDW, HIGHW],
-    W(0, 140, 140, { strength: 5, crossover1: 250, level_match: 1 }),
+    W(0, 140, 140, { strength: 5, crossover1: 150, level_match: 1 }),
   ),
   row(
     'Mono Vocal Haze',
@@ -566,7 +570,7 @@ const WIDTH = [
     'indie',
     'hazy',
     [MIDW],
-    W(0, 90, 0, { strength: 7, crossover2: 2_500 }),
+    W(0, 90, 0, { strength: 7, crossover2: 6_000 }),
   ),
   row(
     'Telephone Narrow',
@@ -574,24 +578,24 @@ const WIDTH = [
     'any',
     'narrow',
     [MIDW],
-    W(0, 15, 0, { crossover1: 800, crossover2: 2_000 }),
+    W(0, 15, 0, { crossover1: 150, crossover2: 6_000 }),
   ),
   row(
-    'Low Mids Only',
+    'Mids Only',
     'fx',
     'any',
     'warm',
     [MIDW],
-    W(0, 110, 0, { crossover1: 150, crossover2: 1_200 }),
+    W(0, 110, 0, { crossover1: 150, crossover2: 6_000 }),
   ),
-  row('Highs Only', 'fx', 'any', 'bright', [HIGHW], W(0, 0, 180, { crossover2: 2_000 })),
+  row('Highs Only', 'fx', 'any', 'bright', [HIGHW], W(0, 0, 180, { crossover2: 6_000 })),
   row(
     'Wide Low Mid',
     'synth',
     'electronic',
     'thick',
     [LOWW, MIDW],
-    W(60, 80, 40, { crossover1: 200, strength: 4 }),
+    W(60, 80, 40, { crossover1: 150, strength: 4 }),
   ),
   row(
     'Gentle Everything',
@@ -639,7 +643,7 @@ const WIDTH = [
     'any',
     'focused',
     [MIDW, HIGHW],
-    W(0, 60, 150, { crossover1: 600, crossover2: 12_000 }),
+    W(0, 60, 150, { crossover1: 150, crossover2: 12_000 }),
   ),
   row(
     'Piano Wide Hall',
@@ -647,7 +651,7 @@ const WIDTH = [
     'classical',
     'spacious',
     [MIDW, HIGHW],
-    W(0, 120, 90, { strength: 6, crossover1: 220 }),
+    W(0, 120, 90, { strength: 6, crossover1: 150 }),
   ),
   row(
     'Organ Spread',
@@ -655,7 +659,7 @@ const WIDTH = [
     'gospel',
     'full',
     [MIDW],
-    W(0, 100, 70, { strength: 4, crossover1: 180 }),
+    W(0, 100, 70, { strength: 4, crossover1: 150 }),
   ),
   row(
     'Choir Space',
@@ -663,7 +667,9 @@ const WIDTH = [
     'cinematic',
     'spacious',
     [MIDW, HIGHW],
-    W(0, 130, 160, { strength: 6.5, level_match: 1 }),
+    // ⚠ Re-voiced 2026-12-05 (the new crossovers left it a copy of Percussion Scatter): a choir's
+    // low end a little spread, its top wider and softer.
+    W(30, 140, 190, { strength: 4.5, level_match: 1 }),
   ),
   row(
     'FX Riser Wide',
@@ -671,7 +677,7 @@ const WIDTH = [
     'edm',
     'rising',
     [HIGHW, STRENGTH],
-    W(0, 100, 200, { strength: 6, crossover2: 2_500, level_match: 1 }),
+    W(0, 100, 200, { strength: 6, crossover2: 6_000, level_match: 1 }),
   ),
   row(
     'Clap Spread',
@@ -679,7 +685,7 @@ const WIDTH = [
     'house',
     'wide',
     [MIDW, HIGHW],
-    W(0, 70, 150, { strength: 2, crossover1: 500 }),
+    W(0, 70, 150, { strength: 2, crossover1: 150 }),
   ),
   row(
     'Snare Room Width',
@@ -687,7 +693,7 @@ const WIDTH = [
     'pop',
     'roomy',
     [MIDW, HIGHW],
-    W(0, 50, 90, { strength: 5, crossover1: 250 }),
+    W(0, 50, 90, { strength: 5, crossover1: 150 }),
   ),
 ];
 
@@ -707,7 +713,7 @@ const PAIR = [
     width: W(0, 80, 150),
   }),
   row('DnB Sub And Reese', 'pair', 'drum and bass', 'focused', [DEPTH], {
-    sub: { low_mute: 1, sub1_gain: -4, crossover: 160 },
+    sub: { low_mute: 1, sub1_gain: -4, crossover: 150 },
     width: W(0, 110, 130, { strength: 2.5 }),
   }),
   row('Pop Mix Low And Wide', 'pair', 'pop', 'polished', [DEPTH], {

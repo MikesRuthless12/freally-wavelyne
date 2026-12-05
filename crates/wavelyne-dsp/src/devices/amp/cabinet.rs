@@ -53,7 +53,8 @@ pub(super) const MIC_PAN: usize = 14;
 pub(super) const MIC_POLARITY: usize = 15;
 /// Its solo.
 pub(super) const MIC_SOLO: usize = 16;
-/// Which room.
+/// ⛔ Retired 2026-12-05 (no live patent): which room, Small or Large.
+#[cfg_attr(not(test), allow(dead_code))]
 pub(super) const ROOM: usize = 17;
 /// The bass after it all.
 pub(super) const BASS: usize = 18;
@@ -834,8 +835,11 @@ pub(crate) fn idle_at(params: &Params, index: usize) -> Option<Idle> {
     }
 }
 
-/// The two rooms.
-const ROOMS: [(f64, f64, f64); 2] = [(0.3, 0.35, 5_000.0), (0.8, 0.9, 4_000.0)];
+/// ⛔⛔ **The room: one, fixed** — the old Small Room, its lines (× the network's), its decay
+/// (s) and its damping (Hz). ⚠ Small Room / Large Room chose the network's line lengths, which a
+/// live patent claims for a room-size control (US 10,559,295 B1, claim 10), so the choice was
+/// retired (the owner, 2026-12-05: no live patent in any app) and the room is the old default.
+const FIXED_ROOM: (f64, f64, f64) = (0.3, 0.35, 5_000.0);
 
 /// `Wavelyne Cabinet` — the modelled cabinet.
 pub(crate) struct Cabinet {
@@ -845,8 +849,6 @@ pub(crate) struct Cabinet {
     channels: Vec<CabinetChannel>,
     /// The room, as a short tank.
     room: Fdn,
-    /// Which room it was last set to.
-    room_kind: usize,
     /// Each microphone's level, smoothed.
     gains: [Smoothed; MICS_IN_ALL],
     /// The bass and treble after it all, both sides.
@@ -863,8 +865,7 @@ impl Cabinet {
         Self {
             params: Params::new(spec),
             channels: Vec::new(),
-            room: Fdn::new(48_000.0),
-            room_kind: 0,
+            room: Fdn::at_scale(48_000.0, FIXED_ROOM.0),
             gains: [Smoothed::glide(1.0); MICS_IN_ALL],
             after: [[Svf::default(); 2]; CHANNELS],
             output: Smoothed::glide(1.0),
@@ -955,13 +956,12 @@ impl Cabinet {
         ]
     }
 
-    fn set_room(&mut self, kind: usize) {
-        let (size, decay, damping) = ROOMS[kind.min(ROOMS.len() - 1)];
-        self.room.set_size(size);
+    /// ⛔ The one room's decay and damping, on its fixed lines ([`FIXED_ROOM`]).
+    fn set_room(&mut self) {
+        let (_, decay, damping) = FIXED_ROOM;
         self.room.set_decay(decay, self.sample_rate);
         self.room.set_damping(damping, self.sample_rate);
         self.room.set_low_decay(1.0, 250.0, self.sample_rate);
-        self.room_kind = kind;
     }
 
     /// The response the panel draws at `freq_hz`, in decibels: every heard microphone's
@@ -1009,9 +1009,8 @@ impl StockDevice for Cabinet {
         self.channels = (0..CHANNELS)
             .map(|_| CabinetChannel::new(sample_rate))
             .collect();
-        self.room = Fdn::new(sample_rate);
-        let kind = self.params.index_at(cabinet::ROOM);
-        self.set_room(kind);
+        self.room = Fdn::at_scale(sample_rate, FIXED_ROOM.0);
+        self.set_room();
         for gain in &mut self.gains {
             gain.prepare(sample_rate);
         }
@@ -1074,10 +1073,6 @@ impl StockDevice for Cabinet {
         let setups = self.setups();
         let extras = self.extras_on();
         let cut = Band::high_pass(self.params.get(cabinet::LOW_CUT), FLAT_Q);
-        let room_kind = self.params.index_at(cabinet::ROOM);
-        if room_kind != self.room_kind {
-            self.set_room(room_kind);
-        }
         let room = self.params.get(cabinet::ROOM_BLEND) / 100.0;
         let after = self.after_bands();
 
@@ -1377,21 +1372,6 @@ mod tests {
             assert!((solo.response_db_at(hz) - alone.response_db_at(hz)).abs() < 1e-6);
         }
         assert!((both.response_db_at(1_000.0) - alone.response_db_at(1_000.0)).abs() > 3.0);
-    }
-
-    #[test]
-    fn the_large_room_rings_longer_than_the_small() {
-        let tail = |room: f64| {
-            let mut cabinet = fresh();
-            cabinet.set_param(cabinet::ROOM, room);
-            cabinet.set_param(cabinet::ROOM_BLEND, 100.0);
-            cabinet.prepare(GATE_RATE, 512);
-            let mut input = vec![0.0; 48_000];
-            input[0] = 1.0;
-            let out = crate::testing::render(&mut cabinet, &input, 512);
-            out[24_000..].iter().map(|v| v * v).sum::<f64>()
-        };
-        assert!(tail(1.0) > 10.0 * tail(0.0));
     }
 
     #[test]

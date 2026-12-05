@@ -263,6 +263,7 @@ mod tests {
     fn the_control_indices_name_the_controls_the_registry_has() {
         let reverb = registry::find("reverb").expect("in the roster");
         assert_eq!(reverb.params.len(), reverb_device::COUNT);
+        assert_eq!(reverb.params[reverb_device::SIZE].id, "size");
         assert_eq!(reverb.params[reverb_device::DECAY].id, "decay");
         assert_eq!(reverb.params[reverb_device::FREEZE].id, "freeze");
         assert_eq!(reverb.params[reverb_device::MIX].id, "mix");
@@ -270,6 +271,7 @@ mod tests {
         let plate = registry::find("plate").expect("in the roster");
         assert_eq!(plate.params.len(), plate::COUNT);
         assert_eq!(plate.params[plate::TENSION].id, "tension");
+        assert_eq!(plate.params[plate::SIZE].id, "size");
         assert_eq!(plate.params[plate::PICKUP_SPREAD].id, "pickup_spread");
 
         // ⛔ TASK-643: every appended index names its control.

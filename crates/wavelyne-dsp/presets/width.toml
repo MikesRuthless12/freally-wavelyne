@@ -67,7 +67,7 @@ low_width = 0.0
 mid_width = 60.0
 high_width = 200.0
 strength = 3.0
-crossover2 = 3000.0
+crossover2 = 6000.0
 
 [[preset]]
 name = "Pluck Narrow Focus"
@@ -111,7 +111,7 @@ low_width = 0.0
 mid_width = 60.0
 high_width = 70.0
 strength = 6.0
-crossover1 = 500.0
+crossover1 = 150.0
 
 [[preset]]
 name = "Vocal Air Only"
@@ -156,7 +156,7 @@ provenance = "code:wavelyne-authored"
 low_width = 0.0
 mid_width = 80.0
 high_width = 120.0
-crossover1 = 300.0
+crossover1 = 150.0
 
 [[preset]]
 name = "Strings Section"
@@ -167,7 +167,7 @@ provenance = "code:wavelyne-authored"
 low_width = 0.0
 mid_width = 140.0
 high_width = 120.0
-crossover1 = 250.0
+crossover1 = 150.0
 
 [[preset]]
 name = "Brass Spread"
@@ -189,7 +189,7 @@ provenance = "code:wavelyne-authored"
 low_width = 0.0
 mid_width = 30.0
 high_width = 130.0
-crossover2 = 5000.0
+crossover2 = 6000.0
 
 [[preset]]
 name = "Hats Wide"
@@ -225,7 +225,7 @@ low_width = 20.0
 mid_width = 90.0
 high_width = 90.0
 strength = 6.0
-crossover1 = 200.0
+crossover1 = 150.0
 
 [[preset]]
 name = "Synth Arp Width"
@@ -282,7 +282,7 @@ provenance = "code:wavelyne-authored"
 low_width = 0.0
 mid_width = 90.0
 high_width = 120.0
-crossover1 = 180.0
+crossover1 = 150.0
 strength = 2.0
 
 [[preset]]
@@ -294,7 +294,7 @@ provenance = "code:wavelyne-authored"
 low_width = 0.0
 mid_width = 70.0
 high_width = 30.0
-crossover1 = 200.0
+crossover1 = 150.0
 
 [[preset]]
 name = "Mix Bus Subtle"
@@ -315,7 +315,7 @@ provenance = "code:wavelyne-authored"
 low_width = 0.0
 mid_width = 80.0
 high_width = 140.0
-crossover1 = 300.0
+crossover1 = 150.0
 strength = 5.0
 
 [[preset]]
@@ -338,7 +338,7 @@ provenance = "code:wavelyne-authored"
 low_width = 0.0
 mid_width = 30.0
 high_width = 20.0
-crossover1 = 350.0
+crossover1 = 150.0
 
 [[preset]]
 name = "Ambient Wash"
@@ -374,7 +374,7 @@ low_width = 0.0
 mid_width = 140.0
 high_width = 140.0
 strength = 5.0
-crossover1 = 250.0
+crossover1 = 150.0
 level_match = 1.0
 
 [[preset]]
@@ -387,7 +387,7 @@ low_width = 0.0
 mid_width = 90.0
 high_width = 0.0
 strength = 7.0
-crossover2 = 2500.0
+crossover2 = 6000.0
 
 [[preset]]
 name = "Telephone Narrow"
@@ -398,11 +398,11 @@ provenance = "code:wavelyne-authored"
 low_width = 0.0
 mid_width = 15.0
 high_width = 0.0
-crossover1 = 800.0
-crossover2 = 2000.0
+crossover1 = 150.0
+crossover2 = 6000.0
 
 [[preset]]
-name = "Low Mids Only"
+name = "Mids Only"
 tags = { type = ["fx"], genre = ["any"], character = ["warm"] }
 macros = [{ label = "Mid", param = "mid_width" }]
 provenance = "code:wavelyne-authored"
@@ -411,7 +411,7 @@ low_width = 0.0
 mid_width = 110.0
 high_width = 0.0
 crossover1 = 150.0
-crossover2 = 1200.0
+crossover2 = 6000.0
 
 [[preset]]
 name = "Highs Only"
@@ -422,7 +422,7 @@ provenance = "code:wavelyne-authored"
 low_width = 0.0
 mid_width = 0.0
 high_width = 180.0
-crossover2 = 2000.0
+crossover2 = 6000.0
 
 [[preset]]
 name = "Wide Low Mid"
@@ -433,7 +433,7 @@ provenance = "code:wavelyne-authored"
 low_width = 60.0
 mid_width = 80.0
 high_width = 40.0
-crossover1 = 200.0
+crossover1 = 150.0
 strength = 4.0
 
 [[preset]]
@@ -502,7 +502,7 @@ provenance = "code:wavelyne-authored"
 low_width = 0.0
 mid_width = 60.0
 high_width = 150.0
-crossover1 = 600.0
+crossover1 = 150.0
 crossover2 = 12000.0
 
 [[preset]]
@@ -515,7 +515,7 @@ low_width = 0.0
 mid_width = 120.0
 high_width = 90.0
 strength = 6.0
-crossover1 = 220.0
+crossover1 = 150.0
 
 [[preset]]
 name = "Organ Spread"
@@ -527,7 +527,7 @@ low_width = 0.0
 mid_width = 100.0
 high_width = 70.0
 strength = 4.0
-crossover1 = 180.0
+crossover1 = 150.0
 
 [[preset]]
 name = "Choir Space"
@@ -535,10 +535,10 @@ tags = { type = ["vocal"], genre = ["cinematic"], character = ["spacious"] }
 macros = [{ label = "Mid", param = "mid_width" }, { label = "High", param = "high_width" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
-low_width = 0.0
-mid_width = 130.0
-high_width = 160.0
-strength = 6.5
+low_width = 30.0
+mid_width = 140.0
+high_width = 190.0
+strength = 4.5
 level_match = 1.0
 
 [[preset]]
@@ -551,7 +551,7 @@ low_width = 0.0
 mid_width = 100.0
 high_width = 200.0
 strength = 6.0
-crossover2 = 2500.0
+crossover2 = 6000.0
 level_match = 1.0
 
 [[preset]]
@@ -564,7 +564,7 @@ low_width = 0.0
 mid_width = 70.0
 high_width = 150.0
 strength = 2.0
-crossover1 = 500.0
+crossover1 = 150.0
 
 [[preset]]
 name = "Snare Room Width"
@@ -576,4 +576,4 @@ low_width = 0.0
 mid_width = 50.0
 high_width = 90.0
 strength = 5.0
-crossover1 = 250.0
+crossover1 = 150.0

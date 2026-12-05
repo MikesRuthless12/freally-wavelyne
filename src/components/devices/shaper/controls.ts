@@ -140,14 +140,8 @@ export const KIND_OWN: Readonly<Record<KindId, readonly string[]>> = {
   ],
   pitch: ['pitch_range', 'pitch_grain', 'pitch_snap'],
   comb: ['comb_mode', 'comb_range', 'comb_feedback', 'comb_spread'],
-  reverb: [
-    'reverb_size',
-    'reverb_decay',
-    'reverb_pre_delay',
-    'reverb_width',
-    'reverb_dry',
-    'reverb_clear',
-  ],
+  // ⛔ No Reverb Size: retired 2026-12-05 (no live patent).
+  reverb: ['reverb_decay', 'reverb_pre_delay', 'reverb_width', 'reverb_dry', 'reverb_clear'],
 };
 
 /** ⛔ A kind's control by the suffix of its block: `volume` + `sync` is `volume_sync`. */

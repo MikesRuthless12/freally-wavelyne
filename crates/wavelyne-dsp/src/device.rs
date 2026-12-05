@@ -206,6 +206,14 @@ pub struct ParamSpec {
     /// The labels, when [`Unit::Choice`]. ⚠ Empty otherwise.
     #[ts(type = "string[]")]
     pub choices: &'static [&'static str],
+    /// ⛔⛔ **Taken out, its place kept** — [`Self::retired`]. A retired control is in no panel,
+    /// card, layout, recipe or suggestion, and its device never reads it: the value an older
+    /// project holds there is read past. ⚠ Its slot stays, because a project keeps a device's
+    /// controls by position; a control deleted from the list would hand every later control the
+    /// value of the one before it.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    #[ts(as = "Option<bool>", optional)]
+    pub retired: bool,
 }
 
 impl ParamSpec {
@@ -276,6 +284,19 @@ impl ParamSpec {
             taper,
             decimals,
             choices: &[],
+            retired: false,
+        }
+    }
+
+    /// ⛔⛔ **This control, taken out with its place kept** (the owner, 2026-12-05: *"anything
+    /// to do with something someone patented i do not want in any of my apps"*). For a control
+    /// that cannot stay: no panel shows it and its device reads nothing from it. Why each one
+    /// went is in `docs/legal-review.md`.
+    #[must_use]
+    pub const fn retired(self) -> Self {
+        Self {
+            retired: true,
+            ..self
         }
     }
 
@@ -301,6 +322,7 @@ impl ParamSpec {
             taper: Taper::Stepped,
             decimals: 0,
             choices,
+            retired: false,
         }
     }
 

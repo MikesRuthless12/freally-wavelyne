@@ -1536,7 +1536,7 @@ const REVERBS = [
   ['Reverb Stairs Build', '4 bars', C.stairs(0, 1, 8), null, 40, 5],
   ['Reverse Tail Swell', '1/2', C.powerRamp(0, 1, 0.7), C.powerRamp(0.2, 1, 0.5), 35, 4],
   ['Small Room Pulse', '1/8', [C.P(0, 1), C.P(1, 0, 'curve', -0.5)], null, 6, 0.6],
-].map(([name, cycle, a, b, size, decay], at) =>
+].map(([name, cycle, a, b, , decay], at) =>
   shaped(
     name,
     ['reverb', 'space'],
@@ -1549,7 +1549,6 @@ const REVERBS = [
     [DECAY, DEPTH('reverb'), MIX('reverb')],
     {
       ...on('reverb', cycle, { depth: 100, mix: 100 }),
-      reverb_size: size,
       reverb_decay: decay,
       reverb_pre_delay: [10, 30, 60][at % 3],
       reverb_clear: name.startsWith('Gated') ? 1 : 0,
@@ -1620,7 +1619,6 @@ const COMBOS = [
       ...on('noise', '4 bars', { depth: 100 }),
       ...noise('White', -12, 500),
       ...on('reverb', '4 bars', { depth: 100, mix: 100 }),
-      reverb_size: 40,
       reverb_decay: 4,
     },
     {
@@ -1642,7 +1640,6 @@ const COMBOS = [
       pitch_range: 12,
       pitch_snap: 0,
       ...on('reverb', '4 bars', { depth: 100, mix: 100 }),
-      reverb_size: 45,
       reverb_decay: 5,
     },
     {
@@ -1674,7 +1671,6 @@ const COMBOS = [
     {
       ...on('volume', 'bar', { depth: 100, smoothing: 1 }),
       ...on('reverb', '1/4', { depth: 100, mix: 100 }),
-      reverb_size: 35,
       reverb_decay: 3,
       reverb_dry: 100,
     },
@@ -2482,7 +2478,7 @@ const MORE_REVERBS = [
     100,
   ],
   ['Reverb Wet Only Wash', 'bar', C.swell(0.4, 1), null, 50, 7, 0],
-].map(([name, cycle, a, b, size, decay, dry], at) =>
+].map(([name, cycle, a, b, , decay, dry], at) =>
   shaped(
     name,
     ['reverb', 'space'],
@@ -2495,7 +2491,6 @@ const MORE_REVERBS = [
     [DECAY, DEPTH('reverb'), MIX('reverb')],
     {
       ...on('reverb', cycle, { depth: 100, mix: 100 }),
-      reverb_size: size,
       reverb_decay: decay,
       reverb_pre_delay: [20, 40, 5][at % 3],
       reverb_width: [100, 160, 120][at % 3],
@@ -2743,7 +2738,6 @@ const COLOURS = [
     character: 'spacious',
     set: {
       ...on('reverb', 'bar', { depth: 100, mix: 100 }),
-      reverb_size: 30,
       reverb_decay: 2.5,
       reverb_pre_delay: 20,
     },

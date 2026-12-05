@@ -7512,12 +7512,15 @@ const CHORUS_PARAMS: &[ParamSpec] = &[
     ),
     // ⚠ "Low Keep", not "Focus": the crossover under which the doubler leaves the
     // lows unshifted — `Wavelyne Resonance`'s Focus is another thing.
+    // ⛔⛔ **Never above 150 Hz** (the owner, 2026-12-05: no live patent in any app). The chorus spreads above this split and keeps what is under it. A live
+    // patent (US 8,391,498 B2) claims widening by decorrelating only above a split between 300 Hz
+    // and 3 kHz with the lows under it left alone; 150 Hz is a full octave clear of it.
     ParamSpec::new(
         "low_keep",
         "Low Keep",
         Unit::Hertz,
         20.0,
-        10_000.0,
+        150.0,
         20.0,
         Taper::Logarithmic,
         0,
@@ -12295,6 +12298,8 @@ const STUTTER_PARAMS: &[ParamSpec] = &[
         0,
     ),
     // — Reverb —
+    // ⛔⛔ **Retired** (the owner, 2026-12-05: no live patent in any app): its reverb's size (US 10,559,295 B1, claim 10). Its place is
+    // kept so a saved project's later controls stay theirs (`ParamSpec::retired`).
     ParamSpec::new(
         "reverb_size",
         "Reverb Size",
@@ -12304,7 +12309,8 @@ const STUTTER_PARAMS: &[ParamSpec] = &[
         20.0,
         Taper::Logarithmic,
         1,
-    ),
+    )
+    .retired(),
     ParamSpec::new(
         "reverb_decay",
         "Reverb Decay",
@@ -12669,6 +12675,8 @@ const ROOM_ECHO_SYNC: &[&str] = &[
 /// ⛔ TASK-643: the modelled chambers, their speaker and microphones, the tape
 /// echo and filters before them and the trims are appended after Mix.
 const ROOM_PARAMS: &[ParamSpec] = &[
+    // ⛔⛔ **Retired** (the owner, 2026-12-05: no live patent in any app): the room's dimensions were its size: they moved its lines and its reflections (US 10,559,295 B1, claims 8 and 10). Its place is
+    // kept so a saved project's later controls stay theirs (`ParamSpec::retired`).
     ParamSpec::new(
         "length",
         "Length",
@@ -12678,7 +12686,10 @@ const ROOM_PARAMS: &[ParamSpec] = &[
         9.0,
         Taper::Logarithmic,
         1,
-    ),
+    )
+    .retired(),
+    // ⛔⛔ **Retired** (the owner, 2026-12-05: no live patent in any app): one of the room's dimensions, retired with Length. Its place is
+    // kept so a saved project's later controls stay theirs (`ParamSpec::retired`).
     ParamSpec::new(
         "width",
         "Width",
@@ -12688,7 +12699,10 @@ const ROOM_PARAMS: &[ParamSpec] = &[
         6.0,
         Taper::Logarithmic,
         1,
-    ),
+    )
+    .retired(),
+    // ⛔⛔ **Retired** (the owner, 2026-12-05: no live patent in any app): one of the room's dimensions, retired with Length. Its place is
+    // kept so a saved project's later controls stay theirs (`ParamSpec::retired`).
     ParamSpec::new(
         "height",
         "Height",
@@ -12698,7 +12712,8 @@ const ROOM_PARAMS: &[ParamSpec] = &[
         3.5,
         Taper::Logarithmic,
         1,
-    ),
+    )
+    .retired(),
     ParamSpec::choice("shape", "Shape", &["Box", "Vault", "Corridor"], 0.0),
     ParamSpec::new(
         "absorption",
@@ -13976,7 +13991,9 @@ const CABINET_PARAMS: &[ParamSpec] = &[
     ),
     ParamSpec::choice("mic_polarity", "Mic Polarity", MIC_POLARITY, 0.0),
     ParamSpec::choice("mic_solo", "Mic Solo", AMP_OFF_ON, 0.0),
-    ParamSpec::choice("room", "Room", &["Small Room", "Large Room"], 0.0),
+    // ⛔⛔ **Retired** (the owner, 2026-12-05: no live patent in any app): Small Room / Large Room chose a size for its room's network (US 10,559,295 B1, claim 10). Its place is
+    // kept so a saved project's later controls stay theirs (`ParamSpec::retired`).
+    ParamSpec::choice("room", "Room", &["Small Room", "Large Room"], 0.0).retired(),
     ParamSpec::new(
         "bass",
         "Bass",
@@ -14969,6 +14986,8 @@ const REVERB_POST_PLACEMENTS: &[&str] = &["Stereo", "Left", "Right", "Mid", "Sid
 /// (`an_old_projects_values_load_as_they_were_saved`); the defaults did not move.
 /// Everything else is appended after Mix.
 const REVERB_PARAMS: &[ParamSpec] = &[
+    // ⛔⛔ **Retired** (the owner, 2026-12-05: no live patent in any app): a room-size control, which US 10,559,295 B1 claims (claim 10: a reverberation network's lines moved from their nominal lengths). Its place is
+    // kept so a saved project's later controls stay theirs (`ParamSpec::retired`).
     ParamSpec::new(
         "size",
         "Size",
@@ -14978,7 +14997,8 @@ const REVERB_PARAMS: &[ParamSpec] = &[
         20.0,
         Taper::Logarithmic,
         1,
-    ),
+    )
+    .retired(),
     ParamSpec::new(
         "decay",
         "Decay",
@@ -15083,7 +15103,11 @@ const REVERB_PARAMS: &[ParamSpec] = &[
     // ⛔ TASK-643: appended, so every saved project keeps its controls in place.
     ParamSpec::choice("mode", "Mode", REVERB_MODES, 0.0),
     ParamSpec::choice("era", "Era", REVERB_ERAS, 0.0),
-    ParamSpec::choice("decay_mode", "Decay Mode", &["Seconds", "Follow Size"], 0.0),
+    // ⛔⛔ **Retired** (the owner, 2026-12-05: no live patent in any app): its Follow Size read the decay from the retired Size, so it has nothing left to follow. Its place is
+    // kept so a saved project's later controls stay theirs (`ParamSpec::retired`).
+    ParamSpec::choice("decay_mode", "Decay Mode", &["Seconds", "Follow Size"], 0.0).retired(),
+    // ⛔⛔ **Retired** (the owner, 2026-12-05: no live patent in any app): it scaled Follow Size's decay, retired with it. Its place is
+    // kept so a saved project's later controls stay theirs (`ParamSpec::retired`).
     ParamSpec::new(
         "decay_scale",
         "Decay Scale",
@@ -15093,7 +15117,8 @@ const REVERB_PARAMS: &[ParamSpec] = &[
         100.0,
         Taper::Logarithmic,
         0,
-    ),
+    )
+    .retired(),
     ParamSpec::new(
         "attack",
         "Attack",
@@ -15155,6 +15180,8 @@ const REVERB_PARAMS: &[ParamSpec] = &[
         1,
     ),
     ParamSpec::choice("early_pattern", "Early Pattern", REVERB_EARLY_PATTERNS, 0.0),
+    // ⛔⛔ **Retired** (the owner, 2026-12-05: no live patent in any app): the early reflections' size, the same claim on the early field's lines. Its place is
+    // kept so a saved project's later controls stay theirs (`ParamSpec::retired`).
     ParamSpec::new(
         "early_size",
         "Early Size",
@@ -15164,7 +15191,8 @@ const REVERB_PARAMS: &[ParamSpec] = &[
         100.0,
         Taper::Logarithmic,
         0,
-    ),
+    )
+    .retired(),
     ParamSpec::new(
         "early_feedback",
         "Early Feedback",
@@ -16004,6 +16032,8 @@ const PLATE_TYPES: &[&str] = &[
 /// (`an_old_projects_values_load_as_they_were_saved`). Everything else is
 /// appended after Mix.
 const PLATE_PARAMS: &[ParamSpec] = &[
+    // ⛔⛔ **Retired** (the owner, 2026-12-05: no live patent in any app): it only ever scaled the
+    // plate's network with Size, which is retired; its place is kept (`ParamSpec::retired`).
     ParamSpec::new(
         "tension",
         "Tension",
@@ -16013,7 +16043,10 @@ const PLATE_PARAMS: &[ParamSpec] = &[
         0.5,
         Taper::Linear,
         2,
-    ),
+    )
+    .retired(),
+    // ⛔⛔ **Retired** (the owner, 2026-12-05: no live patent in any app): the plate's size moved its network's lines (US 10,559,295 B1, claim 10). Its place is
+    // kept so a saved project's later controls stay theirs (`ParamSpec::retired`).
     ParamSpec::new(
         "size",
         "Size",
@@ -16023,7 +16056,8 @@ const PLATE_PARAMS: &[ParamSpec] = &[
         4.0,
         Taper::Logarithmic,
         1,
-    ),
+    )
+    .retired(),
     ParamSpec::new(
         "decay",
         "Decay",
@@ -16381,6 +16415,8 @@ const PLATE_PARAMS: &[ParamSpec] = &[
 /// `Wavelyne Spring`'s controls, in panel order.
 const SPRING_PARAMS: &[ParamSpec] = &[
     ParamSpec::choice("springs", "Springs", &["1", "2", "3"], 2.0),
+    // ⛔⛔ **Retired** (the owner, 2026-12-05: no live patent in any app): it only ever moved the
+    // springs' tank lines (US 10,559,295 B1, claim 10); its place is kept (`ParamSpec::retired`).
     ParamSpec::new(
         "tension",
         "Tension",
@@ -16390,7 +16426,8 @@ const SPRING_PARAMS: &[ParamSpec] = &[
         0.5,
         Taper::Linear,
         2,
-    ),
+    )
+    .retired(),
     ParamSpec::new(
         "decay",
         "Decay",
@@ -17683,12 +17720,15 @@ const BASS_UNISON_PARAMS: &[ParamSpec] = &[
         Taper::Linear,
         0,
     ),
+    // ⛔⛔ **Never above 150 Hz** (the owner, 2026-12-05: no live patent in any app). The unison spreads above this split and keeps the bass under it. A live
+    // patent (US 8,391,498 B2) claims widening by decorrelating only above a split between 300 Hz
+    // and 3 kHz with the lows under it left alone; 150 Hz is a full octave clear of it.
     ParamSpec::new(
         "crossover",
         "Crossover",
         Unit::Hertz,
         40.0,
-        300.0,
+        150.0,
         120.0,
         Taper::Logarithmic,
         0,
@@ -18752,12 +18792,15 @@ const SUB_PARAMS: &[ParamSpec] = &[
         Taper::Logarithmic,
         0,
     ),
+    // ⛔⛔ **Never above 150 Hz** (the owner, 2026-12-05: no live patent in any app). It is the pair's shared crossover: linked, `Wavelyne Width` widens nothing under it. A live
+    // patent (US 8,391,498 B2) claims widening by decorrelating only above a split between 300 Hz
+    // and 3 kHz with the lows under it left alone; 150 Hz is a full octave clear of it.
     ParamSpec::new(
         "crossover",
         "Crossover",
         Unit::Hertz,
         40.0,
-        300.0,
+        150.0,
         120.0,
         Taper::Logarithmic,
         0,

@@ -2429,7 +2429,9 @@ impl Stutter {
                     let ids = if which == lane::DELAY {
                         [("time", first), ("feedback", second), ("", 0.0)]
                     } else {
-                        [("size", first), ("decay", second), ("", 0.0)]
+                        // ⛔ The lane's first control, Reverb Size, is retired (no live patent,
+                        // 2026-12-05): its knob and its locks reach nothing.
+                        [("decay", second), ("", 0.0), ("", 0.0)]
                     };
                     self.set_hosted(slot, ids);
                     for piece in 0..take {

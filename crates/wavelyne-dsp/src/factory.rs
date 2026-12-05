@@ -651,6 +651,52 @@ mod tests {
         }
     }
 
+    /// ⛔⛔ **No preset sets a retired control, and no macro moves one** (the owner, 2026-12-05:
+    /// no live patent in any app; `ParamSpec::retired`). A preset that set one would carry a
+    /// value nothing reads; a macro on one would be a knob in the browser that does nothing.
+    #[test]
+    fn no_preset_sets_or_moves_a_retired_control() {
+        let mut found = Vec::new();
+        for library in load().expect("every built-in library parses") {
+            for preset in &library.presets {
+                for part in &preset.parts {
+                    let spec = part.spec(&preset.name).expect("on the roster");
+                    for id in part.set.iter().map(|(id, _)| id) {
+                        if spec.index_of(id).is_some_and(|at| spec.params[at].retired) {
+                            found.push(format!("{} · {} sets {id}", library.id, preset.name));
+                        }
+                    }
+                }
+                for one in &preset.macros {
+                    let owner = one
+                        .device
+                        .as_deref()
+                        .or_else(|| preset.parts.first().map(|part| part.type_id.as_str()));
+                    let spec = owner.and_then(crate::registry::find);
+                    if spec
+                        .and_then(|spec| spec.index_of(&one.param).map(|at| spec.params[at]))
+                        .is_some_and(|param| param.retired)
+                    {
+                        found.push(format!(
+                            "{} · {}: the macro {} moves {}",
+                            library.id, preset.name, one.label, one.param
+                        ));
+                    }
+                }
+            }
+        }
+        assert!(
+            found.is_empty(),
+            "{} found:
+{}",
+            found.len(),
+            found.join(
+                "
+"
+            )
+        );
+    }
+
     /// ⛔ The libraries' folder and [`FILES`] hold the same files: one dropped in the folder and
     /// not listed would ship nothing, and nothing else would say so.
     #[test]

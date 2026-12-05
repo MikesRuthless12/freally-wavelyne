@@ -106,7 +106,17 @@ const TONE_GRID: usize = 40;
 /// line feeds every other one every time round.
 pub const LINES: usize = 16;
 
-/// ⛔ **The base line lengths, in samples AT 48 kHz, at unit size.**
+/// ⛔ **The line lengths, in samples AT 48 kHz.**
+///
+/// ⛔⛔ **Never scaled by a size** (the owner, 2026-12-05: *"anything to do with something someone
+/// patented i do not want in any of my apps"*). A live patent (US 10,559,295 B1, claim 10) claims
+/// a room-size control that moves a reverberation network's delay lines from their nominal
+/// lengths, so the network has no size setter at all: a reverb runs these lengths (at the running
+/// rate), or its own fixed share of them set once when it is built ([`Fdn::at_scale`]: a plate's
+/// are short), and its modes, rooms and chambers differ by decay, damping, density and their
+/// early reflections instead. ⚠ The one device that places its lines while it plays is
+/// `Wavelyne Echo Reverb` ([`Fdn::set_lengths`]): its lines are its echoes, set by an echo time in
+/// notes of the tempo, never a room size. `docs/legal-review.md`, *Patents* (d).
 ///
 /// ⚠ **All sixteen are prime**, so no two ever come back into step — see the
 /// module note. They span roughly 3:1, which is what stops the early reflections
@@ -127,11 +137,9 @@ pub(crate) const BASE_LENGTHS: [f64; LINES] = [
 /// The rate [`BASE_LENGTHS`] are written for.
 const REFERENCE_RATE: f64 = 48_000.0;
 
-/// The longest any line may be asked to be, as a multiple of its base length.
-///
-/// ⚠ The memory is reserved for this at `new`, so a Size control cannot make
-/// the network allocate on the audio thread.
-const MAX_SIZE: f64 = 4.0;
+/// The room each line is reserved, as a multiple of its length: headroom for the
+/// modulated read positions, reserved at `new` so nothing allocates on the audio thread.
+const RESERVE: f64 = 4.0;
 
 /// The smallest decay the network will accept, in seconds.
 ///
@@ -158,18 +166,16 @@ pub struct Fdn {
     low_multiplier: [f64; LINES],
     /// How much longer the low-frequency decay is than the rest.
     low_ratio: f64,
-    /// The RT60 last set, so a size or ratio change can re-solve the gains.
+    /// The RT60 last set, so a ratio change can re-solve the gains.
     rt60_s: f64,
     /// The rate it runs at.
     sample_rate: f64,
     /// ⛔ The running rate over [`REFERENCE_RATE`] — see [`BASE_LENGTHS`].
     rate_scale: f64,
-    /// The size last set, as a multiple of the base lengths.
-    size: f64,
-    /// ⚠ What the gains were last solved for — decay, ratio, rate and size —
+    /// ⚠ What the gains were last solved for — decay, ratio and rate —
     /// so the three setters a device calls every block solve them once, and
     /// only when something moved.
-    solved_for: [f64; 4],
+    solved_for: [f64; 3],
     /// ⛔ Whether the damping filters are in the loop at all — see
     /// [`Fdn::set_damping`].
     damped: bool,
@@ -197,7 +203,7 @@ pub struct Fdn {
     toned: bool,
     /// ⚠ What the band filters were last solved for — the bands and the
     /// gains' key — so a block that moved nothing solves nothing.
-    tone_solved_for: ([DecayBand; DECAY_BANDS], [f64; 4], f64),
+    tone_solved_for: ([DecayBand; DECAY_BANDS], [f64; 3], f64),
     /// The damping corner last set, for the overlap check.
     damping_hz: f64,
     /// The low tilt's corner last set, for the overlap check.
@@ -216,15 +222,35 @@ pub struct Fdn {
 }
 
 impl Fdn {
-    /// ⛔ **A network sized for `max_size` × the base lengths.** Allocates.
+    /// ⛔ **A network at [`BASE_LENGTHS`].** Allocates.
     #[must_use]
     pub fn new(sample_rate: f64) -> Self {
         let rate_scale = sample_rate.max(1.0) / REFERENCE_RATE;
         Self::reserving(sample_rate, |base| {
             #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-            let reserve = (base * MAX_SIZE * rate_scale) as usize + 4;
+            let reserve = (base * RESERVE * rate_scale) as usize + 4;
             reserve
         })
+    }
+
+    /// ⛔⛔ **A network whose lines are `scale` × [`BASE_LENGTHS`] for its whole life** — a
+    /// device's own design (a plate's lines are a fraction of a hall's, which is what stops a
+    /// plate sounding like a room), fixed when it is built. ⚠ Never a control's: nothing moves
+    /// a line once it is built (no live patent, 2026-12-05; [`BASE_LENGTHS`]). `scale` is held
+    /// to `0.25 ..= 2.0`. Allocates.
+    #[must_use]
+    pub fn at_scale(sample_rate: f64, scale: f64) -> Self {
+        let mut network = Self::new(sample_rate);
+        let scale = if scale.is_finite() {
+            scale.clamp(0.25, 2.0)
+        } else {
+            1.0
+        };
+        for (length, base) in network.lengths.iter_mut().zip(BASE_LENGTHS) {
+            *length = base * scale * network.rate_scale;
+        }
+        network.lengths_solved = network.lengths;
+        network
     }
 
     /// ⛔⛔ **A network whose every line can reach `longest_s` seconds** —
@@ -260,8 +286,7 @@ impl Fdn {
             rt60_s: 1.0,
             sample_rate,
             rate_scale,
-            size: 1.0,
-            solved_for: [f64::NAN; 4],
+            solved_for: [f64::NAN; 3],
             damped: true,
             tilted: false,
             state: [0.0; LINES],
@@ -272,7 +297,7 @@ impl Fdn {
             tone: [[Svf::default(); DECAY_BANDS]; LINES],
             tone_active: [false; DECAY_BANDS],
             toned: false,
-            tone_solved_for: ([DecayBand::default(); DECAY_BANDS], [f64::NAN; 4], f64::NAN),
+            tone_solved_for: ([DecayBand::default(); DECAY_BANDS], [f64::NAN; 3], f64::NAN),
             damping_hz: 8_000.0,
             low_corner_hz: 200.0,
             infinite: false,
@@ -311,9 +336,9 @@ impl Fdn {
             moved |= (wanted - solved).abs() > solved.abs() * 1e-3;
         }
         if moved {
-            self.solved_for = [f64::NAN; 4];
+            self.solved_for = [f64::NAN; 3];
             // ⚠ And the decay-rate EQ, which is solved per line length too (TASK-643).
-            self.tone_solved_for.1 = [f64::NAN; 4];
+            self.tone_solved_for.1 = [f64::NAN; 3];
             self.solve_gains();
         }
     }
@@ -387,7 +412,7 @@ impl Fdn {
         let freq_hz = freq_hz.filter(|hz| hz.is_finite() && *hz > 0.0);
         if freq_hz != self.reference_hz {
             self.reference_hz = freq_hz;
-            self.solved_for = [f64::NAN; 4];
+            self.solved_for = [f64::NAN; 3];
             self.solve_gains();
         }
     }
@@ -459,7 +484,7 @@ impl Fdn {
     /// over a grid from 20 Hz to Nyquist; every band's lift is scaled by the
     /// one factor that brings the worst frequency back.
     fn solve_tone(&mut self) {
-        let key = [self.rt60_s, self.low_ratio, self.sample_rate, self.size];
+        let key = [self.rt60_s, self.low_ratio, self.sample_rate];
         if self.tone_solved_for.0 == self.bands
             && self.tone_solved_for.1 == key
             && self.tone_solved_for.2.to_bits() == self.damping_hz.to_bits()
@@ -546,21 +571,6 @@ impl Fdn {
         scale
     }
 
-    /// ⛔ **Scale every line, keeping them mutually prime.**
-    ///
-    /// ⚠ `size` multiplies the base lengths; the primes are preserved because
-    /// the ratio is applied to the *read position*, not to the table.
-    pub fn set_size(&mut self, size: f64) {
-        let size = size.clamp(0.25, MAX_SIZE);
-        self.size = size;
-        for (length, base) in self.lengths.iter_mut().zip(BASE_LENGTHS) {
-            *length = base * size * self.rate_scale;
-        }
-        // ⚠ A gain is per pass, and a pass is a length: a new size is a new
-        // set of gains for the same decay TIME.
-        self.solve_gains();
-    }
-
     /// ⛔ **Set the decay from an RT60**, in seconds.
     ///
     /// ▶ **The one place a decay time becomes a gain.** A line of `L` samples
@@ -587,7 +597,7 @@ impl Fdn {
     /// below one for every ratio and every line — a longer bass tail, never a
     /// louder one.
     fn solve_gains(&mut self) {
-        let key = [self.rt60_s, self.low_ratio, self.sample_rate, self.size];
+        let key = [self.rt60_s, self.low_ratio, self.sample_rate];
         if key == self.solved_for {
             return;
         }
@@ -652,7 +662,7 @@ impl Fdn {
         // both read the damping — re-solved only when it moved.
         if was != (self.damped, self.damping_hz.to_bits()) {
             if self.reference_hz.is_some() {
-                self.solved_for = [f64::NAN; 4];
+                self.solved_for = [f64::NAN; 3];
                 self.solve_gains();
             } else if self.toned {
                 self.solve_tone();
@@ -1215,24 +1225,11 @@ mod tests {
         // is 1.4 s is a reverb whose panel lies — and every device that uses
         // this network inherits the answer, which is the point of there being
         // one network.
-        // ⚠ **The size goes with the decay, because a short tail in a big
-        // tank is genuinely lumpy.** Each line is attenuated ONCE per traversal,
-        // so a 0.2 s decay through 75 ms lines has three steps in it and its
-        // envelope is a staircase rather than a curve — which is what a small
-        // room actually sounds like, and why `Wavelyne Reverb` has a Size control at
-        // all. Measuring a short decay at hall size would be measuring the
-        // wrong instrument.
-        for (target, size) in [
-            (0.2_f64, 0.25_f64),
-            (0.4, 0.4),
-            (1.0, 1.0),
-            (2.0, 1.0),
-            (4.0, 1.0),
-            (8.0, 1.0),
-            (12.0, 1.0),
-        ] {
+        // ⚠ **Every decay on the one set of lengths** (the network has no size since
+        // 2026-12-05, `BASE_LENGTHS`): each line is attenuated once per traversal, so a
+        // 0.2 s decay through 75 ms lines is lumpier than a long one, and still the decay set.
+        for target in [0.2_f64, 0.4, 1.0, 2.0, 4.0, 8.0, 12.0] {
             let mut network = Fdn::new(RATE);
-            network.set_size(size);
             network.set_decay(target, RATE);
             // ⚠ Damping off, and the low band at unity: otherwise what is
             // being measured is the damping. ⛔ "Off" here means the filters
@@ -1263,7 +1260,6 @@ mod tests {
     #[test]
     fn a_frozen_tank_holds_rather_than_decaying() {
         let mut network = Fdn::new(RATE);
-        network.set_size(1.0);
         network.set_decay(1.0, RATE);
         network.set_damping(RATE * 0.5, RATE);
         for frame in 0..4_096 {
@@ -1317,7 +1313,6 @@ mod tests {
         // to infinity and then to NaN. A ratio has to be applied to the RT60,
         // per line, which is what `set_low_decay` now solves.
         let mut network = Fdn::new(RATE);
-        network.set_size(1.0);
         network.set_decay(1.8, RATE);
         network.set_damping(8_000.0, RATE);
         network.set_low_decay(1.2, 250.0, RATE);
@@ -1332,7 +1327,6 @@ mod tests {
         // ⚠ And the tilt is really there: the low end outlasts the setting,
         // by something near the ratio rather than without limit.
         let mut tilted = Fdn::new(RATE);
-        tilted.set_size(1.0);
         tilted.set_decay(1.8, RATE);
         tilted.set_damping(RATE * 0.5, RATE);
         tilted.set_low_decay(1.5, 250.0, RATE);
@@ -1358,7 +1352,6 @@ mod tests {
         // the damping on, "frozen" faded; with a Low Decay above one it grew
         // without bound. Frozen means the loop is lossless, so both leave it.
         let mut network = Fdn::new(RATE);
-        network.set_size(1.0);
         network.set_decay(2.0, RATE);
         network.set_damping(3_000.0, RATE);
         network.set_low_decay(2.5, 250.0, RATE);
@@ -1385,7 +1378,6 @@ mod tests {
         // Driver Position (which sets how much each side is fed) moved
         // nothing. The taps now read every line.
         let mut network = Fdn::new(RATE);
-        network.set_size(1.0);
         network.set_decay(2.0, RATE);
         network.set_damping(RATE * 0.5, RATE);
         let mut left = 0.0_f64;
@@ -1412,7 +1404,6 @@ mod tests {
         // milliseconds after the input at any rate.
         let first_arrival = |rate: f64| -> f64 {
             let mut network = Fdn::new(rate);
-            network.set_size(1.0);
             network.set_decay(2.0, rate);
             network.set_damping(rate * 0.5, rate);
             for frame in 0..(rate as usize) {
@@ -1440,7 +1431,6 @@ mod tests {
         // ⛔ **CRD20** — see `filter`'s test of the same name. Sixteen lines
         // of a long tail are sixteen states decaying into the subnormals.
         let mut network = Fdn::new(RATE);
-        network.set_size(0.25);
         network.set_decay(0.2, RATE);
         network.set_damping(RATE * 0.5, RATE);
         for frame in 0..(RATE as usize * 30) {
@@ -1462,7 +1452,6 @@ mod tests {
     #[test]
     fn silence_in_silence_out() {
         let mut network = Fdn::new(RATE);
-        network.set_size(1.0);
         network.set_decay(3.0, RATE);
         for _ in 0..8_192 {
             let out = network.process([0.0, 0.0], 1.0, 0.25);
@@ -1563,7 +1552,6 @@ mod tests {
         // a wash, and it still lasts the RT60 it was given.
         for density in [0.25_f64, 0.6] {
             let mut network = Fdn::new(RATE);
-            network.set_size(1.0);
             network.set_decay(2.0, RATE);
             network.set_damping(RATE * 0.5, RATE);
             network.set_density(density);
@@ -1582,7 +1570,6 @@ mod tests {
         let mut plain = Fdn::new(RATE);
         let mut dense = Fdn::new(RATE);
         for network in [&mut plain, &mut dense] {
-            network.set_size(1.0);
             network.set_decay(1.5, RATE);
             network.set_damping(7_000.0, RATE);
             network.set_low_decay(1.2, 250.0, RATE);
@@ -1609,7 +1596,6 @@ mod tests {
         // 1 kHz set to twice the tank's decay rings about twice as long there,
         // and a frequency far from it keeps the tank's own.
         let mut network = Fdn::new(RATE);
-        network.set_size(1.0);
         network.set_decay(1.0, RATE);
         network.set_damping(RATE * 0.5, RATE);
         let mut bands = [DecayBand::default(); DECAY_BANDS];
@@ -1648,7 +1634,6 @@ mod tests {
         // for, a pass gain far past one. The overlap check scales them back to
         // a decay that still ends.
         let mut network = Fdn::new(RATE);
-        network.set_size(0.5);
         network.set_decay(2.0, RATE);
         network.set_damping(RATE * 0.5, RATE);
         network.set_low_decay(4.0, 400.0, RATE);
@@ -1671,7 +1656,6 @@ mod tests {
         // ⛔ TASK-643, the plate's infinite hold: the body never fades, the
         // top keeps darkening.
         let mut network = Fdn::new(RATE);
-        network.set_size(0.6);
         network.set_decay(2.0, RATE);
         network.set_damping(4_000.0, RATE);
         let mut rng = crate::rng::stream(5, "test/fdn/infinite");
@@ -1705,7 +1689,6 @@ mod tests {
         // little off every pass at 500 Hz too, and the reference puts it back.
         let measure = |reference: Option<f64>| -> f64 {
             let mut network = Fdn::new(RATE);
-            network.set_size(0.6);
             network.set_decay_reference(reference);
             network.set_decay(3.0, RATE);
             network.set_damping(2_000.0, RATE);
@@ -1735,7 +1718,6 @@ mod tests {
             (1_000.0, 12.0),
         ] {
             let mut network = Fdn::new(RATE);
-            network.set_size(1.2);
             network.set_low_decay(1.52, 250.0, RATE);
             network.set_decay_reference(Some(1_000.0));
             network.set_decay(decay, RATE);
@@ -1912,7 +1894,6 @@ mod tests {
     fn the_decay_drawn_at_a_frequency_is_the_decay_it_rings_there() {
         let build = |shaped: bool| {
             let mut network = Fdn::new(RATE);
-            network.set_size(1.0);
             network.set_decay(1.2, RATE);
             network.set_damping(if shaped { 5_000.0 } else { RATE * 0.5 }, RATE);
             network.set_low_decay(if shaped { 1.6 } else { 1.0 }, 250.0, RATE);

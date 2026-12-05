@@ -39,6 +39,20 @@ function deviceIds(): string[] {
   return [...literal, ...kindIds.flatMap((kind) => suffixes.map((suffix) => `${kind}_${suffix}`))];
 }
 
+/**
+ * ⛔ The device's controls a face draws: every one but a retired one (`.retired()` on its
+ * `ParamSpec`, before the next; the owner, 2026-12-05: no live patent in any app).
+ */
+function shownIds(): string[] {
+  const source = readFileSync(RUST, 'utf8');
+  const retired = source
+    .split('ParamSpec::')
+    .filter((piece) => piece.includes('.retired()'))
+    .map((piece) => /^(?:new|choice)\(\s*"([a-z0-9_]+)"/.exec(piece)?.[1])
+    .filter((id): id is string => id !== undefined);
+  return deviceIds().filter((id) => !retired.includes(id));
+}
+
 describe('Wavelyne Shaper’s controls, every one drawn once', () => {
   it('reads the device’s own table — 335 controls, eleven kinds', () => {
     const ids = deviceIds();
@@ -55,7 +69,7 @@ describe('Wavelyne Shaper’s controls, every one drawn once', () => {
   it('draws every control in exactly one place', () => {
     const drawn = everyDrawnId();
     expect(new Set(drawn).size, 'a control drawn twice').toBe(drawn.length);
-    expect([...drawn].sort()).toEqual([...deviceIds()].sort());
+    expect([...drawn].sort()).toEqual([...shownIds()].sort());
   });
 
   it('stands the panel’s grid aside, so nothing is drawn twice', () => {

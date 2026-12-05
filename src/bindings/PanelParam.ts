@@ -119,4 +119,10 @@ idleKey?: string,
 /**
  * ⛔ **The same reason in English** — the FALLBACK, as [`Self::name`] is the label's.
  */
-idle?: string, };
+idle?: string, 
+/**
+ * ⛔⛔ **Taken out, its place kept** (`wavelyne_dsp::device::ParamSpec::retired`; the owner,
+ * 2026-12-05: no live patent in any app). No panel, face, card or list draws it, and its
+ * device reads nothing from it; it is here only so every other control keeps its index.
+ */
+retired?: boolean, };

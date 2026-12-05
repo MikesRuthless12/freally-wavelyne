@@ -43,8 +43,6 @@ pub(super) enum Motion {
 pub(super) struct Voicing {
     /// Its name, ours.
     pub(super) name: &'static str,
-    /// × the tank size the Size control asks for.
-    pub(super) size: f64,
     /// × the input diffusion.
     pub(super) diffusion: f64,
     /// The mixing's density (`1.0` the Hadamard) — see `Fdn::set_density`.
@@ -83,7 +81,6 @@ pub(super) struct Voicing {
 /// The voicing every factor of which is one.
 const NEUTRAL: Voicing = Voicing {
     name: "Grand Hall",
-    size: 1.0,
     diffusion: 1.0,
     density: 1.0,
     damping: 1.0,
@@ -122,7 +119,6 @@ pub(super) const MODES: [Voicing; MODE_COUNT] = [
     // 3: an early digital plate: dense, bright, chorused tails.
     Voicing {
         name: "Studio Plate",
-        size: 0.4,
         diffusion: 1.15,
         damping: 1.5,
         low_decay: false,
@@ -132,7 +128,6 @@ pub(super) const MODES: [Voicing; MODE_COUNT] = [
     // 4: an early digital room: moderate early density, a darker tone.
     Voicing {
         name: "Live Room",
-        size: 0.5,
         diffusion: 0.7,
         density: 0.85,
         damping: 0.6,
@@ -143,7 +138,6 @@ pub(super) const MODES: [Voicing; MODE_COUNT] = [
     // 5: a chamber, transparent and dense, less coloured than plate or room.
     Voicing {
         name: "Clear Chamber",
-        size: 0.6,
         damping: 1.2,
         depth: 0.8,
         early: 0.3,
@@ -152,7 +146,6 @@ pub(super) const MODES: [Voicing; MODE_COUNT] = [
     // 6: a randomised-delay space: deep, wide, a slow attack, more diffusion.
     Voicing {
         name: "Drifting Space",
-        size: 1.3,
         diffusion: 1.15,
         depth: 2.5,
         motion: Motion::Random,
@@ -162,7 +155,6 @@ pub(super) const MODES: [Voicing; MODE_COUNT] = [
     // 7: the same space with a lush chorus in place of the randomisation.
     Voicing {
         name: "Swirling Space",
-        size: 1.3,
         diffusion: 1.15,
         depth: 3.0,
         motion: Motion::Detuned,
@@ -172,7 +164,6 @@ pub(super) const MODES: [Voicing; MODE_COUNT] = [
     // 8: an ambience: time-varying randomised early reflections and a tail.
     Voicing {
         name: "Halo",
-        size: 0.5,
         diffusion: 0.8,
         damping: 1.2,
         early: 1.0,
@@ -202,7 +193,6 @@ pub(super) const MODES: [Voicing; MODE_COUNT] = [
     // 11: the grit on a plate: high density, wide, a slight metallic sheen.
     Voicing {
         name: "Rough Plate",
-        size: 0.4,
         density: 0.8,
         damping: 1.2,
         low_decay: false,
@@ -212,7 +202,6 @@ pub(super) const MODES: [Voicing; MODE_COUNT] = [
     // 12: the clean plate: smooth at every length, lush, no metallic edge.
     Voicing {
         name: "Silk Plate",
-        size: 0.45,
         diffusion: 1.15,
         damping: 1.3,
         low_decay: false,
@@ -223,7 +212,6 @@ pub(super) const MODES: [Voicing; MODE_COUNT] = [
     // 13: a smooth, transparent room in the clean plate's style.
     Voicing {
         name: "Silk Room",
-        size: 0.55,
         diffusion: 0.9,
         depth: 1.5,
         motion: Motion::Detuned,
@@ -233,7 +221,6 @@ pub(super) const MODES: [Voicing; MODE_COUNT] = [
     // 14: a random room or hall, a tighter attack, a smoother decay.
     Voicing {
         name: "Drift Room",
-        size: 0.8,
         depth: 1.2,
         motion: Motion::Random,
         early: 0.2,
@@ -257,7 +244,6 @@ pub(super) const MODES: [Voicing; MODE_COUNT] = [
     // 17: a chamber made smooth yet unstable by wow and flutter.
     Voicing {
         name: "Warped Chamber",
-        size: 0.6,
         depth: 1.4,
         motion: Motion::Chaotic,
         saturation: 0.3,
@@ -267,7 +253,6 @@ pub(super) const MODES: [Voicing; MODE_COUNT] = [
     // 18: the chaotic movement on a colourless network.
     Voicing {
         name: "Warped Glass",
-        size: 0.8,
         diffusion: 0.7,
         damping: 4.0,
         low_decay: false,
@@ -278,7 +263,6 @@ pub(super) const MODES: [Voicing; MODE_COUNT] = [
     // 19: a cathedral: big but clear, ensemble modulation, a real roll-off.
     Voicing {
         name: "Great Church",
-        size: 2.0,
         damping: 0.8,
         depth: 1.8,
         motion: Motion::Detuned,
@@ -290,7 +274,6 @@ pub(super) const MODES: [Voicing; MODE_COUNT] = [
     // density, lush modulation, its early diffusion setting their density.
     Voicing {
         name: "Room Machine",
-        size: 0.5,
         depth: 2.0,
         early: 0.8,
         early_diffused: true,
@@ -300,7 +283,6 @@ pub(super) const MODES: [Voicing; MODE_COUNT] = [
     // the older eras.
     Voicing {
         name: "Machine Chamber",
-        size: 0.6,
         damping: 1.1,
         depth: 1.3,
         motion: Motion::Random,
@@ -312,7 +294,6 @@ pub(super) const MODES: [Voicing; MODE_COUNT] = [
     // spread through the network.
     Voicing {
         name: "Machine Hall",
-        size: 1.1,
         damping: 1.1,
         depth: 1.6,
         motion: Motion::Random,

@@ -131,6 +131,19 @@
 //!   metal (the 606, 707, 808 and 909 hats, cymbals, rides and cowbells) by up to 1.08 %
 //!   (`hat909`), the aliasing their squares folded down now gone. Blessed with the owner
 //!   away, on his answer.
+//! - **2026-12-05, no reverb network sized by anything** (the owner, back that morning:
+//!   *"anything to do with something someone patented i do not want in any of my apps from now
+//!   on, including the one's that await my decision"*; he chose *no live patent*). A live patent
+//!   (US 10,559,295 B1, claim 10) claims a room-size control that moves a reverberation network's
+//!   lines; the shared network lost its size setter, every reverb runs its own fixed lengths, and
+//!   MIDI Master's shimmer reverb, which each signature sound had set to a size of its own (0.9 to
+//!   2.0), runs one fixed scale for all, 1.5. 36 renders moved, 12 subjects, all of them those
+//!   signature sounds: `augury`, `drownedlyre`, `glasswake`, `heldbreath`, `loom`, `naveinhale`,
+//!   `nextroom`, `oxidebloom`, `palehymnal`, `parallax`, `shatterpeal` and the Section Player's
+//!   `muster.signature` — RMS within ±7 % for most, and +11.1 % (`augury`'s note), +11.6 %
+//!   (`drownedlyre`'s note), +24.0 % (`naveinhale`'s release) and +29.2 % (`glasswake`'s note)
+//!   where a sound's size was far from 1.5. For his ear. Blessed on his rule, with him at the
+//!   machine.
 
 use std::fmt::Write as _;
 

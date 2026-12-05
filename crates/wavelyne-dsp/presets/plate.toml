@@ -170,7 +170,8 @@ provenance = "code:wavelyne-authored"
 [preset.set]
 plate = 14.0
 mix_law = 1.0
-decay = 1.7
+decay = 2.5
+predelay = 35.0
 mix = 20.0
 
 [[preset]]
@@ -599,12 +600,11 @@ mix = 24.0
 [[preset]]
 name = "Tight Sheet Ring"
 tags = { type = ["special", "percussion"], genre = ["experimental"], character = ["metallic"] }
-macros = [{ label = "Tension", param = "tension" }, { label = "Decay", param = "decay" }, { label = "Mix", param = "mix" }]
+macros = [{ label = "Damping", param = "damping" }, { label = "Decay", param = "decay" }, { label = "Mix", param = "mix" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
 plate = 7.0
 mix_law = 1.0
-tension = 0.95
 driver = 0.9
 decay = 1.5
 mix = 20.0

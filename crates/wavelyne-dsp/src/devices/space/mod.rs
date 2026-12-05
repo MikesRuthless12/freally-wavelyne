@@ -6,11 +6,12 @@
 //! in is not a note, it is a force, and the object answers it. So a snare
 //! through a tube rings like a tube being hit by a snare.
 //!
-//! ⛔ **`Wavelyne Room` computes a reverb from a room a producer dials in metres.**
-//! Early reflections come from an image-source pass over the box; the late field
-//! is the shared feedback delay network with its lines set from the room's own
-//! mode spacing. Change the height and the sound changes, because the height is
-//! in the arithmetic rather than in a preset name.
+//! ⛔ **`Wavelyne Room` computes a reverb from a modelled room.** Early reflections
+//! come from an image-source pass over the box; the late field is the shared
+//! feedback delay network on the room's own fixed lines. ⛔ The box is one room,
+//! 9 × 6 × 3.5 m, its proportions set by Shape: its dimensions were retired on
+//! 2026-12-05 (the owner: no live patent in any app; a room-size control that moves
+//! a reverb's lines is claimed, `docs/legal-review.md`).
 //!
 //! ## ⚠ The honest limits
 //!

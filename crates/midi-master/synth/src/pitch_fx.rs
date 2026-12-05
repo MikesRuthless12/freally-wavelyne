@@ -284,8 +284,8 @@ impl PitchFx {
             reverse: 0.12 * ease(0.7, 1.0, k),
             spread: 0.3 + 0.7 * k,
         };
+        // ⛔ No size with the knob (no live patent, 2026-12-05): the air grows by its decay.
         self.air.set_room(
-            0.7 + 0.5 * k,
             1.4 + 2.2 * k,
             6_500.0 + 3_500.0 * k,
             0.6 * ease(0.7, 1.0, k),

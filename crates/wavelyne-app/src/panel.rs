@@ -457,6 +457,12 @@ pub struct PanelParam {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub idle: Option<String>,
+    /// ⛔⛔ **Taken out, its place kept** (`wavelyne_dsp::device::ParamSpec::retired`; the owner,
+    /// 2026-12-05: no live patent in any app). No panel, face, card or list draws it, and its
+    /// device reads nothing from it; it is here only so every other control keeps its index.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[ts(as = "Option<bool>", optional)]
+    pub retired: bool,
 }
 
 /// A stock device's whole panel.
@@ -604,6 +610,7 @@ pub(crate) fn panel_param(spec: &ParamSpec, value: f64) -> PanelParam {
         // ⚠ Only a built device can say; `panel_of` asks the one it builds.
         idle_key: None,
         idle: None,
+        retired: spec.retired,
     }
 }
 

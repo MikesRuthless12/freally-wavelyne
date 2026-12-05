@@ -175,7 +175,9 @@ impl Reverb {
         // filter's gain at Nyquist above 1. Either grows the tail to `inf`. The
         // library authors size ≤ 0.95 and damp in 0.15..=1, so no factory sound
         // moves.
-        let feedback = 0.28 + loop_gain(p.size, 0.0, 1.0) * 0.7; // room size
+        // ⚠ The patch's `size` sets only how long it rings (the feedback); no line
+        // ever moves (no live patent, 2026-12-05).
+        let feedback = 0.28 + loop_gain(p.size, 0.0, 1.0) * 0.7;
         let damp = loop_gain(p.damp, 0.0, 1.0) * 0.4;
         let input = (inl + inr) * 0.5 * 0.015;
 

@@ -165,38 +165,6 @@ impl Impulse {
         &self.right
     }
 
-    /// ⛔ **Stretched in time by `factor`** (0.25 ..= 4), read through the sampler's
-    /// band-limited head, so a shrunk impulse does not fold its top back down. Bounded to `limit`
-    /// taps.
-    #[must_use]
-    pub fn stretched(&self, factor: f64, limit: usize) -> Self {
-        let factor = if factor.is_finite() {
-            factor.clamp(0.25, 4.0)
-        } else {
-            1.0
-        };
-        if (factor - 1.0).abs() < 1e-9 {
-            return self.clone();
-        }
-        #[allow(clippy::cast_possible_truncation)]
-        let narrow = |taps: &[f64]| -> Vec<f32> { taps.iter().map(|tap| *tap as f32).collect() };
-        let (left, right) = (narrow(&self.left), narrow(&self.right));
-        let ratio = 1.0 / factor;
-        #[allow(clippy::cast_precision_loss)]
-        let source = self.len() as f64;
-        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let length = ((source * factor).ceil() as usize).clamp(1, limit.max(1));
-        let mut out = (Vec::with_capacity(length), Vec::with_capacity(length));
-        for frame in 0..length {
-            #[allow(clippy::cast_precision_loss)]
-            let position = frame as f64 * ratio;
-            let (l, r) = crate::sample::read_scaled_pair(&left, &right, position, ratio);
-            out.0.push(l);
-            out.1.push(r);
-        }
-        Self::new(out.0, out.1).unwrap_or_else(|| self.clone())
-    }
-
     /// ⛔ **A fade in** over the first `samples`, a raised cosine.
     pub fn fade_in(&mut self, samples: usize) {
         let span = samples.min(self.len());
@@ -1217,14 +1185,6 @@ mod tests {
     fn the_shaping_does_what_it_says() {
         let rate = 48_000.0;
         let hall = generated(2, rate);
-        // Stretch: twice as long, half as long.
-        assert!(
-            (hall.stretched(2.0, MAX_TAPS).len() as f64 / hall.len() as f64 - 2.0).abs() < 0.01
-        );
-        assert!(
-            (hall.stretched(0.5, MAX_TAPS).len() as f64 / hall.len() as f64 - 0.5).abs() < 0.01
-        );
-        assert_eq!(hall.stretched(1.0, MAX_TAPS), hall);
         // A fade in starts at silence.
         let mut faded = hall.clone();
         faded.fade_in(4_800);

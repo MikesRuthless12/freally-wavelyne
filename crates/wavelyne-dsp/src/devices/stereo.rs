@@ -67,7 +67,8 @@
 //! ## The order, written down (`the_stages_run_in_the_order_written_down`)
 //!
 //! Decode (the M/S matrix's) → swap → polarity → gain and balance → phase rotation → mid and side
-//! trims → **Spread** → **Width and the mono fold** → **Mid Pan and Side Pan** → **Asymmetry** →
+//! trims → **Width and the mono fold** → **Spread** (after the fold since 2026-12-05: never a
+//! widening held back under a split, no live patent) → **Mid Pan and Side Pan** → **Asymmetry** →
 //! **Image Rotation** → Encode → the DC filter → the meters. ⚠ Swap stays ahead of polarity and Balance ahead of Width, as
 //! they always were, so a project saved before M12 sounds as it did; Asymmetry and Image
 //! Rotation, which together lean the image as a balance would, act after the width.
@@ -571,14 +572,6 @@ impl Utility {
             right_lane[index] = pair[1];
         }
 
-        // ── Spread: the shared widener's copy ────────────────────────────
-        // ⚠ Ahead of the width, so Width at 0 % folds what Spread added too (mono is mono), and
-        // the fold takes its low end with the rest of the side.
-        if spreading {
-            self.spread
-                .process(&mut left_lane[..frames], &mut right_lane[..frames]);
-        }
-
         // ── The width and the mono fold: the studio's core ───────────────
         // ⚠ After the trims, which it commutes with (each only scales the mid
         // or the side); a piece at a time, narrowed and widened.
@@ -587,6 +580,18 @@ impl Utility {
             self.lanes.run(left_lane, right_lane, |left, right| {
                 core.process(left, right)
             });
+        }
+
+        // ── Spread: the shared widener's copy, after the fold ────────────
+        // ⛔⛔ **After the width and the mono fold, never before** (the owner, 2026-12-05: no live
+        // patent in any app). Spread ahead of a fold at, say, 800 Hz left everything over the
+        // corner decorrelated and nothing under it — the widening only above a split between
+        // 300 Hz and 3 kHz that US 8,391,498 B2 claims. After it, Spread's copy reaches every
+        // band alike, the folded low end with the rest: Width at 0 % makes the mono, and Spread
+        // widens that mono whole.
+        if spreading {
+            self.spread
+                .process(&mut left_lane[..frames], &mut right_lane[..frames]);
         }
 
         // ── Mid Pan and Side Pan, Asymmetry, then Image Rotation: after the width ──
@@ -1029,7 +1034,8 @@ mod tests {
         let n = 16_384;
         let tail = n / 2..n;
         let (a, b) = (noise(41, n), noise(42, n));
-        // Spread before Width: Width at 0 % folds what Spread added too.
+        // ⛔ Spread after Width and the fold (no live patent, 2026-12-05): Width at 0 % makes
+        // the mono, and Spread widens it, its copy reaching the folded low end too.
         let mut device = registry::build_with(
             "utility",
             &[(utility::SPREAD, 100.0), (utility::WIDTH, 0.0)],
@@ -1037,13 +1043,35 @@ mod tests {
             512,
         )
         .expect("it builds");
-        let (l, r) = render_stereo(device.as_mut(), &a, &a, 256);
+        let (l, r) = render_stereo(device.as_mut(), &a, &b, 256);
         assert!(
             l[tail.clone()]
                 .iter()
                 .zip(&r[tail.clone()])
-                .all(|(x, y)| (x - y).abs() < 1e-6),
-            "Width at 0 % left Spread's copy: Spread ran after the width"
+                .any(|(x, y)| (x - y).abs() > 1e-3),
+            "Width at 0 % then Spread came out mono: Spread ran before the width"
+        );
+        // ⛔ And a fold at 800 Hz holds nothing back from Spread: under the corner, the copy
+        // still widens what the fold made mono.
+        let mut folded = registry::build_with(
+            "utility",
+            &[(utility::SPREAD, 100.0), (utility::MONO_BELOW, 800.0)],
+            GATE_RATE,
+            512,
+        )
+        .expect("it builds");
+        let low = sine(200.0, 0.5, n, GATE_RATE);
+        let (l, r) = render_stereo(folded.as_mut(), &low, &low, 256);
+        let (mut lr, mut ll, mut rr) = (0.0, 0.0, 0.0);
+        for (x, y) in l[tail.clone()].iter().zip(&r[tail.clone()]) {
+            lr += x * y;
+            ll += x * x;
+            rr += y * y;
+        }
+        let correlation = lr / (ll * rr).sqrt();
+        assert!(
+            correlation < 0.9,
+            "a 200 Hz tone under an 800 Hz fold came out unwidened ({correlation:.3})"
         );
         // Image Rotation after Width: the mono Width makes is then turned to the right.
         let mut device = registry::build_with(

@@ -5,7 +5,8 @@
 //! ▶ **Analysis, never convolution.** The file is measured — when it starts,
 //! how long it rings overall and in each octave, how loud each octave starts —
 //! and the answer is a list of the reverb's own controls set to match: its
-//! natural mode, the decay, the size that decay calls its own, the pre-delay,
+//! natural mode, the decay, the pre-delay (never a size: the reverb's Size is
+//! retired, 2026-12-05, no live patent),
 //! the decay-rate EQ's bands and the post EQ's. Nothing of the file is kept or
 //! played; the reverb that sounds is the algorithm.
 //!
@@ -142,10 +143,6 @@ pub fn match_reverb(
     }
     // ⛔ The decay is the middle's, 500 Hz and 1 kHz.
     let middle = f64::midpoint(band_decay[2], band_decay[3]).clamp(0.2, 100.0);
-    let size = 2.0
-        * 30.0_f64
-            .powf((middle / 0.2).ln() / 50.0_f64.ln())
-            .clamp(1.0, 30.0);
     #[allow(clippy::cast_precision_loss)]
     let predelay = (onset as f64 / sample_rate * 1_000.0).min(500.0);
     let mean_level = band_level.iter().sum::<f64>() / band_level.len() as f64;
@@ -155,7 +152,6 @@ pub fn match_reverb(
         ("era", 0.0),
         ("decay_mode", 0.0),
         ("decay", middle),
-        ("size", size.clamp(2.0, 60.0)),
         ("predelay", predelay),
     ];
     // ⛔ The decay-rate EQ: a low shelf, three bells, a high shelf — each the

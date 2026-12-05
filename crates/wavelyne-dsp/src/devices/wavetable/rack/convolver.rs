@@ -3,7 +3,7 @@
 //!
 //! - **The impulse**: one of the producer's four own files (the synth's `fx_impulse` slots, kept
 //!   in the project as files, never in the patch's data), or one of `convolve::GENERATED`.
-//! - **Shaped once, when the rack is built** (off the audio thread): stretched, normalised,
+//! - **Shaped once, when the rack is built** (off the audio thread): normalised,
 //!   turned minimum phase, its tail shortened (*Decay*), darkened as it goes (*Damping*), faded in
 //!   (*Attack*). ⚠ So these are not modulation targets: an impulse is not rebuilt while it plays.
 //! - **Played live**: a pre-delay, free or synced to the song; a low and a high cut on the wet;
@@ -80,10 +80,8 @@ impl ConvolverUnit {
             Some(generated(choice - IMPULSE_SLOTS, rate))
         };
         let convolver = source.map_or_else(Convolver::default, |impulse| {
-            let mut impulse = impulse.stretched(
-                value(convolver::STRETCH) / 100.0,
-                crate::convolve::max_taps(rate),
-            );
+            // ⛔ Never stretched (resampled): `units::CONVOLVER_PARAMS`' retired Stretch.
+            let mut impulse = impulse;
             impulse.normalise(rate);
             if value(convolver::MINIMUM_PHASE) >= 0.5 {
                 impulse.minimum_phase();

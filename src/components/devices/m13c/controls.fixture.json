@@ -4618,6 +4618,7 @@
         "name": "Reverb Size",
         "readout": "20.0",
         "readoutFine": "20.00",
+        "retired": true,
         "taper": "logarithmic",
         "travel": 0.6769924925288455,
         "unit": "",

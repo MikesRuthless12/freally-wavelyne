@@ -302,7 +302,6 @@ impl Shaper {
     fn reverb_settings(&self) -> hosted::ReverbSettings {
         let p = &self.params;
         hosted::ReverbSettings {
-            size: p.get(specific::REVERB_SIZE),
             decay: p.get(specific::REVERB_DECAY),
             pre_delay: p.get(specific::REVERB_PRE_DELAY),
             width: p.get(specific::REVERB_WIDTH),
@@ -914,7 +913,6 @@ impl Shaper {
                 }
                 kind::REVERB => {
                     let reverb_settings = hosted::ReverbSettings {
-                        size: p.get(specific::REVERB_SIZE),
                         decay: p.get(specific::REVERB_DECAY),
                         pre_delay: p.get(specific::REVERB_PRE_DELAY),
                         width: p.get(specific::REVERB_WIDTH),

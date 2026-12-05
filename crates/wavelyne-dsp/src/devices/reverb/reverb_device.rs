@@ -26,7 +26,8 @@ use crate::filter::{butterworth_q, Band, Svf};
 use crate::level;
 
 // `Wavelyne Reverb`'s control indices, in panel order.
-/// How big the space is.
+/// ⛔ Retired 2026-12-05 (no live patent: `registry`'s note): how big the space was.
+#[cfg_attr(not(test), allow(dead_code))]
 pub(super) const SIZE: usize = 0;
 /// How long the tail is.
 pub(super) const DECAY: usize = 1;
@@ -55,9 +56,11 @@ pub(super) const MIX: usize = 11;
 pub(super) const MODE: usize = 12;
 /// Which colour era.
 pub(super) const ERA: usize = 13;
-/// Seconds, or the room's own decay scaled.
+/// ⛔ Retired 2026-12-05 with Size: seconds, or the size's own decay scaled.
+#[cfg_attr(not(test), allow(dead_code))]
 pub(super) const DECAY_MODE: usize = 14;
-/// The room's own decay, scaled.
+/// ⛔ Retired 2026-12-05 with Size: the size's own decay, scaled.
+#[cfg_attr(not(test), allow(dead_code))]
 pub(super) const DECAY_SCALE: usize = 15;
 /// How slowly it builds, in milliseconds.
 pub(super) const ATTACK: usize = 16;
@@ -73,7 +76,8 @@ pub(super) const EARLY_LEVEL: usize = 20;
 pub(super) const LATE_LEVEL: usize = 21;
 /// Which early-reflection pattern.
 pub(super) const EARLY_PATTERN: usize = 22;
-/// How far the early reflections spread.
+/// ⛔ Retired 2026-12-05 (no live patent): how far the early reflections spread.
+#[cfg_attr(not(test), allow(dead_code))]
 pub(super) const EARLY_SIZE: usize = 23;
 /// How much of the early field is fed round again.
 pub(super) const EARLY_FEEDBACK: usize = 24;
@@ -183,15 +187,6 @@ const MAX_SYNCED_PREDELAY_S: f64 = 1.0;
 const ECHO_LINE_S: f64 = 2.1;
 /// How many samples between a sweep filter's coefficient updates.
 const SWEEP_EVERY: usize = 16;
-
-/// ⛔ **The decay a size calls its own**, in seconds — Decay Mode's Follow
-/// Size: two metres a 0.2 s ambience, sixty a 10 s cathedral, log-spaced
-/// between, so the one Size control glides through every room and the decay
-/// follows it.
-fn own_decay(size_m: f64) -> f64 {
-    let travel = (size_m.clamp(2.0, 60.0) / 2.0).ln() / 30.0_f64.ln();
-    0.2 * 50.0_f64.powf(travel)
-}
 
 /// A level control in decibels as a gain, with its bottom as silence.
 fn level_or_off(db: f64) -> f64 {
@@ -430,16 +425,10 @@ impl Reverb {
         })
     }
 
-    /// ⛔ **The RT60 the tank is asked for**, in seconds — the Decay control,
-    /// or in Follow Size the size's own decay scaled by Decay Scale.
+    /// ⛔ **The RT60 the tank is asked for**, in seconds — the Decay control.
+    /// ⚠ Never from a size: the retired Decay Mode's Follow Size was (2026-12-05).
     fn decay_s(&self) -> f64 {
-        if self.params.index_at(reverb_device::DECAY_MODE) == 1 {
-            own_decay(self.params.get(reverb_device::SIZE))
-                * self.params.get(reverb_device::DECAY_SCALE)
-                / 100.0
-        } else {
-            self.params.get(reverb_device::DECAY)
-        }
+        self.params.get(reverb_device::DECAY)
     }
 
     /// The decay-rate EQ's bands, as their controls say.
@@ -673,8 +662,9 @@ impl StockDevice for Reverb {
         self.movement.seed(block.context.seed);
 
         // ── The tank ────────────────────────────────────────────────────────
-        let size = self.params.get(reverb_device::SIZE) / 20.0;
-        self.tank.set_size(size * voicing.size);
+        // ⛔⛔ No size (the owner, 2026-12-05: no live patent): the tank runs the network's own
+        // lengths in every mode (`crate::fdn::BASE_LENGTHS`); a mode differs by its decay,
+        // damping, density, diffusion and early field.
         let decay = self.decay_s();
         self.tank.set_decay(decay, self.sample_rate);
         let brightness = self.params.get(BRIGHTNESS) / 100.0;
@@ -764,7 +754,8 @@ impl StockDevice for Reverb {
                 });
             }
         }
-        let early_size = self.params.get(EARLY_SIZE) / 100.0;
+        // ⛔ The pattern as drawn: the retired Early Size's 100 % (no live patent, 2026-12-05).
+        let early_size = 1.0;
         let early_feedback = self.params.get(EARLY_FEEDBACK) / 100.0;
         let early_tone_on = self.params.get(EARLY_TONE) != 0.0;
         let line_room = self.channels[0].predelay.max_delay();
@@ -1505,14 +1496,13 @@ mod tests {
 
     #[test]
     fn the_rt60_is_the_decay_across_its_range() {
-        // ⛔ From a half-second room to a forty-second wash — the size goes
-        // with the decay, as in `crate::fdn`'s own test.
+        // ⛔ From a half-second room to a forty-second wash, on the one tank (no size since
+        // 2026-12-05, as in `crate::fdn`'s own test).
         // ⚠ The input diffusers out: at 80 % they smear an impulse over a
         // quarter of a second, which a half-second tail is measured through.
-        for (decay, size) in [(0.5_f64, 8.0_f64), (4.0, 20.0), (40.0, 40.0)] {
+        for decay in [0.5_f64, 4.0, 40.0] {
             let mut device = wet(&[
                 (reverb_device::DECAY, decay),
-                (reverb_device::SIZE, size),
                 (reverb_device::LOW_DECAY, 1.0),
                 (reverb_device::DAMPING, 20.0),
                 (reverb_device::DIFFUSION, 0.0),
@@ -1542,14 +1532,13 @@ mod tests {
 
     #[test]
     fn no_metallic_ring_the_modulation_test() {
-        // ⛔⛔ **TASK-643's Verify: no metallic ring.** A small, long, still
+        // ⛔⛔ **TASK-643's Verify: no metallic ring.** A long, still
         // tank rings at its loop periods — its tail correlates with itself a
         // few milliseconds on. Moving the lines (Modulation, a faster Rate and
         // Character's chorus) smears those periods: the tail's strongest
         // self-correlation falls.
         let tail = |settings: &[(usize, f64)]| -> f64 {
             let mut base = vec![
-                (reverb_device::SIZE, 6.0),
                 (reverb_device::DECAY, 6.0),
                 (reverb_device::DAMPING, 20.0),
                 (reverb_device::LOW_DECAY, 1.0),
@@ -1837,29 +1826,6 @@ mod tests {
     }
 
     #[test]
-    fn follow_size_glides_the_decay_with_the_size_and_scales_it() {
-        // ⛔ Decay Mode's Follow Size: two metres a 0.2 s ambience, sixty a
-        // 10 s cathedral, scaled 25–400 %; the reading says the time.
-        for (size, scale, expected) in [(2.0, 100.0, 0.2), (60.0, 100.0, 10.0), (60.0, 50.0, 5.0)] {
-            let mut device = wet(&[
-                (DECAY_MODE, 1.0),
-                (reverb_device::SIZE, size),
-                (DECAY_SCALE, scale),
-            ]);
-            let _ = render(device.as_mut(), &[0.0; 512], 512);
-            let mut readings = [0.0_f32; READINGS];
-            assert!(device.readings(&mut readings));
-            assert!(
-                (f64::from(readings[0]) - expected).abs() / expected < 1e-3,
-                "{size} m at {scale} % read {} s",
-                readings[0]
-            );
-        }
-        // ⚠ And the decay follows the size smoothly in between.
-        assert!(own_decay(10.0) > own_decay(9.0) && own_decay(9.0) > own_decay(8.0));
-    }
-
-    #[test]
     fn the_early_reflections_come_from_the_pattern_and_distance_pushes_them_back() {
         // ⛔ A room with early reflections: they arrive where the pattern puts
         // them; the Distance control quietens them.
@@ -2028,7 +1994,6 @@ mod tests {
                 vec![
                     (MODE, 7.0),
                     (ERA, 2.0),
-                    (reverb_device::SIZE, 60.0),
                     (ATTACK, 2_000.0),
                     (EARLY_FEEDBACK, 50.0),
                     (DUCK, 12.0),
@@ -2180,10 +2145,8 @@ mod tests {
         // the sweep's own, a decay band's own, a post band's own — each
         // tested with its switch above.
         let silent_alone: &[usize] = &[
-            DECAY_SCALE,
             EARLY_LEVEL,
             EARLY_PATTERN,
-            EARLY_SIZE,
             EARLY_FEEDBACK,
             REFLECTION_SPREAD,
             EARLY_TONE,
@@ -2212,6 +2175,10 @@ mod tests {
                 continue;
             }
             let param = spec.params[index];
+            // ⛔ A retired control reaches nothing (`tests/a_retired_control_changes_nothing.rs`).
+            if param.retired {
+                continue;
+            }
             let moved = if (param.max - param.default).abs() > (param.default - param.min).abs() {
                 param.max
             } else {

@@ -52,4 +52,12 @@ decimals: number,
 /**
  * The labels, when [`Unit::Choice`]. ⚠ Empty otherwise.
  */
-choices: string[], };
+choices: string[], 
+/**
+ * ⛔⛔ **Taken out, its place kept** — [`Self::retired`]. A retired control is in no panel,
+ * card, layout, recipe or suggestion, and its device never reads it: the value an older
+ * project holds there is read past. ⚠ Its slot stays, because a project keeps a device's
+ * controls by position; a control deleted from the list would hand every later control the
+ * value of the one before it.
+ */
+retired?: boolean, };

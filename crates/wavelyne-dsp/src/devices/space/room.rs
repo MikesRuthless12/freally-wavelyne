@@ -26,12 +26,32 @@ use crate::filter::{butterworth_q, Band, Svf};
 use crate::level;
 
 // `Wavelyne Room`'s control indices, in panel order.
-/// How long the room is.
+/// ⛔ Retired 2026-12-05 (no live patent): how long the room was.
+#[allow(dead_code)]
 pub(super) const LENGTH: usize = 0;
-/// How wide.
+/// ⛔ Retired with Length: how wide.
+#[allow(dead_code)]
 pub(super) const WIDTH: usize = 1;
-/// How high.
+/// ⛔ Retired with Length: how high.
+#[allow(dead_code)]
 pub(super) const HEIGHT: usize = 2;
+
+/// ⛔⛔ **The room, in metres: one room, fixed** — the old Length, Width and Height defaults.
+///
+/// ▶ The owner, 2026-12-05: *"anything to do with something someone patented i do not want in
+/// any of my apps"*. A live patent (US 10,559,295 B1) claims a room-size control that moves a
+/// reverberation network's lines (claim 10) or sets its decay from the size with air absorption
+/// (claim 8); the dimensions were exactly that, so they were retired and the room is this one.
+/// Shape still sets its proportions; a chamber is its own modelled room.
+const ROOM_M: [f64; 3] = [9.0, 6.0, 3.5];
+
+/// ⛔ **The late field's lines, fixed**: the scale the old defaults gave them,
+/// `(9 × 6 × 3.5 / 200)^⅓`, worked out as they were, so a room nobody moved sounds as it did to
+/// the bit. No control moves them.
+fn room_scale() -> f64 {
+    let [length, width, height] = ROOM_M;
+    (length * width * height / 200.0).cbrt()
+}
 /// What shape it is.
 pub(super) const SHAPE: usize = 3;
 /// How much the surfaces absorb.
@@ -338,7 +358,7 @@ impl Room {
     /// A new one at its defaults.
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
-            tank: Fdn::new(48_000.0),
+            tank: Fdn::at_scale(48_000.0, room_scale()),
             params: Params::new(spec),
             predelay: Vec::new(),
             diffusers: Vec::new(),
@@ -388,15 +408,13 @@ impl Room {
     }
 
     /// ⛔ **The chamber's late field set up** — Sabine's decay in three bands,
-    /// scaled; the size from the volume; the damping left out, because the
+    /// scaled, on the room's own fixed lines; the damping left out, because the
     /// top's decay is the third band's.
     fn configure_chamber(&mut self, chamber: usize) {
         let shape = CHAMBERS[(chamber - 1).min(CHAMBERS.len() - 1)];
         let rate = self.sample_rate;
         let scale = self.params.get(DECAY_SCALE) / 100.0;
         let mid = shape.sabine(1);
-        self.tank
-            .set_size((shape.volume() / 200.0).cbrt().clamp(0.25, 4.0));
         self.tank.set_decay(mid * scale, rate);
         self.tank.set_damping(rate * 0.5, rate);
         // ⚠ The low and high bands as the decay-rate EQ's shelves rather than
@@ -424,12 +442,10 @@ impl Room {
     /// ▶ **This is geometry, not a table of numbers somebody liked.** A source
     /// in a box has one mirror image in each of the six walls; each image is a
     /// reflection, and its delay is the extra distance the sound travels
-    /// divided by the speed of sound. Change the height and two of the six move,
-    /// which is why the sound changes when a producer dials a different ceiling.
+    /// divided by the speed of sound. The box is [`ROOM_M`], fixed (no live patent, 2026-12-05);
+    /// Shape sets its proportions.
     fn images(&self) -> [(f64, f64); IMAGE_SOURCES] {
-        let length = self.params.get(room::LENGTH).max(0.5);
-        let width = self.params.get(room::WIDTH).max(0.5);
-        let height = self.params.get(room::HEIGHT).max(0.5);
+        let [length, width, height] = ROOM_M;
         let absorption = 1.0 - self.params.get(room::ABSORPTION) / 100.0;
         // ⚠ A corridor is long and narrow whatever the controls say; a vault is
         // tall. The Shape control scales the room rather than replacing it, so
@@ -488,7 +504,7 @@ impl StockDevice for Room {
 
     fn prepare(&mut self, sample_rate: f64, _max_block: usize) {
         self.sample_rate = sample_rate;
-        self.tank = Fdn::new(sample_rate);
+        self.tank = Fdn::at_scale(sample_rate, room_scale());
         // ⛔ Sized from the rate — CRD20, see `reverb::MAX_PREDELAY_S`.
         self.predelay = (0..CHANNELS)
             .map(|_| DelayLine::new(super::super::reverb::predelay_capacity(sample_rate)))
@@ -601,13 +617,7 @@ impl Room {
         let chamber = self.params.index_at(CHAMBER).min(CHAMBERS.len());
         let images = self.images();
         if chamber == 0 {
-            // ⛔ **The tank's SIZE comes from the room's volume**, so a bigger room
-            // has longer lines and a denser tail — which is the whole reason the
-            // dimensions are controls rather than a Size knob.
-            let volume = self.params.get(room::LENGTH)
-                * self.params.get(room::WIDTH)
-                * self.params.get(room::HEIGHT);
-            self.tank.set_size((volume / 200.0).cbrt().clamp(0.25, 4.0));
+            // ⛔ The tank's lines are the room's, fixed (`room_scale`): no dimension moves them.
             self.tank.set_decay_reference(Some(YOUR_ROOM_REFERENCE_HZ));
             self.tank
                 .set_decay(self.params.get(room::DECAY), self.sample_rate);
@@ -919,64 +929,6 @@ mod tests {
     use crate::devices::space::test_util::{assert_unchanged, device, SETTLE};
     use crate::registry;
     use crate::testing::{render, GATE_RATE};
-
-    /// A short burst after `SETTLE` samples of silence, then silence again.
-    fn burst(frames: usize, hz: f64) -> Vec<f64> {
-        let mut signal = vec![0.0_f64; frames];
-        for (index, slot) in signal.iter_mut().skip(SETTLE).take(2_400).enumerate() {
-            #[allow(clippy::cast_precision_loss)]
-            let phase = core::f64::consts::TAU * hz * index as f64 / GATE_RATE;
-            *slot = 0.5 * phase.sin();
-        }
-        signal
-    }
-
-    #[test]
-    fn a_bigger_room_is_a_longer_room() {
-        // ⛔⛔ **THE CLAIM: the room is in the arithmetic.** Change the
-        // dimensions and the early reflections move, because their delays come
-        // from the distances. A reverb whose "size" was a preset name could not
-        // do this.
-        // ⚠ **All three dimensions**, because the first reflection comes from
-        // the NEAREST wall — leaving the width at its default meant a
-        // forty-metre room's first arrival was still its six-metre width, and
-        // the gate measured 2.4× where the geometry says far more.
-        let tail = |length: f64, width: f64, height: f64| -> f64 {
-            let mut room = device("room");
-            room.set_param(room::LENGTH, length);
-            room.set_param(room::WIDTH, width);
-            room.set_param(room::HEIGHT, height);
-            room.set_param(room::MIX, 100.0);
-            room.set_param(room::EARLY_LATE, 0.0); // early field only
-            room.set_param(room::PREDELAY, 0.0);
-            let out = render(room.as_mut(), &burst(48_000, 700.0), 128);
-            // ⛔ **WHEN the first reflection arrives**, not where the energy
-            // sits on average.
-            //
-            // ▶ A centre of energy is dominated by whichever reflections are
-            // loudest, and a distant wall is quiet as well as late — sound
-            // falls off as `1/r`. So a 40 m room and a 3 m one answered 1683 and
-            // 1566, which measures the amplitude law rather than the geometry.
-            // The arrival time IS the geometry.
-            // ⚠ From where the burst starts, so the smoother's ramp is behind
-            // it — see `SETTLE`.
-            let tail = &out[SETTLE..];
-            let peak = tail.iter().fold(0.0_f64, |worst, s| worst.max(s.abs()));
-            let threshold = peak * 0.2;
-            #[allow(clippy::cast_precision_loss)]
-            let arrival = tail
-                .iter()
-                .position(|sample| sample.abs() > threshold)
-                .unwrap_or(usize::MAX) as f64;
-            arrival
-        };
-        let small = tail(3.0, 2.5, 2.5);
-        let large = tail(40.0, 30.0, 15.0);
-        assert!(
-            large > small * 3.0,
-            "a 40 m room's first reflection arrived at {large:.0} and a 3 m one's at {small:.0}"
-        );
-    }
 
     #[test]
     fn a_room_at_its_defaults_lets_a_bass_note_die_away() {
