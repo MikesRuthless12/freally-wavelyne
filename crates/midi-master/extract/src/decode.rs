@@ -605,6 +605,25 @@ mod tests {
         out
     }
 
+    /// ⛔ **No AAC decoder is compiled in** (the legal register's AAC flag,
+    /// 2026-12-04: AAC-LC decoding sits in a patent pool, so the clean path
+    /// was to leave it out). An `.m4a` still opens when it holds ALAC, the
+    /// lossless codec in the same MP4 container; one that holds AAC is refused
+    /// as a codec this build has not got.
+    #[test]
+    fn no_aac_decoder_is_compiled_in() {
+        use symphonia::core::codecs::audio::well_known::{CODEC_ID_AAC, CODEC_ID_ALAC};
+        let codecs = symphonia::default::get_codecs();
+        assert!(
+            codecs.get_audio_decoder(CODEC_ID_AAC).is_none(),
+            "an AAC decoder is registered: take `aac` out of symphonia's features"
+        );
+        assert!(
+            codecs.get_audio_decoder(CODEC_ID_ALAC).is_some(),
+            "ALAC must stay: it is how an .m4a still opens"
+        );
+    }
+
     /// `shared-v9`'s pure addition: the channels as they are, not the fold —
     /// the left and the right apart, at the file's own rate and length.
     #[test]

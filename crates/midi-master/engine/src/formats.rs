@@ -24,13 +24,12 @@
 
 /// Audio a producer's one-shots may be in.
 ///
-/// ⛔ **`.m4a`/`.aac` is a DECISION, not an omission, and it is currently made
-/// the other way from what TASK-058 records.** The task says AAC's
-/// patent-licensing position is less clear-cut than the rest and it should be
-/// *"flagged for Mike rather than quietly included"* — and `m4a` is in this list
-/// with `aac` and `alac` enabled in symphonia. It is flagged in
-/// `docs/product-roadmap.md`; removing it is one line here and it takes the
-/// dialog filter and the tree with it, which is the whole point of this module.
+/// ⛔ **`.m4a` stays for ALAC; AAC is not decoded** (the legal register's AAC
+/// flag, settled 2026-12-04: AAC-LC decoding sits in a patent pool, so the
+/// clean path was to leave its decoder out of symphonia's features). An `.m4a`
+/// holding ALAC, the lossless codec in the same MP4 container, opens as before;
+/// one holding AAC is refused by the decoder as a codec this build has not got.
+/// `.aac` (a raw ADTS stream) was never in this list.
 ///
 /// ⚠ Lower-case, and compared case-insensitively — a sample library is full of
 /// `.WAV`.

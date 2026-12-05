@@ -1,7 +1,7 @@
 {
   "generatedBy": "scripts/check-licences.mjs",
   "counts": {
-    "total": 1043,
+    "total": 1042,
     "byLicence": {
       "MIT": 768,
       "Apache-2.0": 116,
@@ -11,7 +11,7 @@
       "CC0-1.0": 3,
       "BSD-3-Clause AND MIT": 1,
       "Zlib": 22,
-      "MPL-2.0": 33,
+      "MPL-2.0": 32,
       "Apache-2.0 AND MIT": 1,
       "Unicode-3.0": 18,
       "ISC": 20,
@@ -4750,18 +4750,6 @@
       "taken": "MPL-2.0",
       "authors": [
         "Philip Deljanov <philip.deljanov@gmail.com>"
-      ],
-      "url": "https://github.com/pdeljanov/Symphonia"
-    },
-    {
-      "kind": "crate",
-      "name": "symphonia-codec-aac",
-      "version": "0.6.1",
-      "licence": "MPL-2.0",
-      "taken": "MPL-2.0",
-      "authors": [
-        "Philip Deljanov <philip.deljanov@gmail.com>",
-        "Kostya Shishkov <kostya.shiskov@gmail.com>"
       ],
       "url": "https://github.com/pdeljanov/Symphonia"
     },

@@ -14,11 +14,11 @@ and a dependency whose licence cannot be read is a build failure rather than a w
 Each component remains governed by its own licence, and nothing in Freally
 Wavelyne's licence restricts any right you have under theirs.
 
-**662 components ship inside Freally Wavelyne.** A further 381 are build
+**661 components ship inside Freally Wavelyne.** A further 381 are build
 tooling — marked *(build only)* below — and never reach the installed
-application. 1043 in total.
+application. 1042 in total.
 
-0BSD: 2 · AGPL-3.0-only: 5 · Apache-2.0: 116 · Apache-2.0 AND ISC: 1 · Apache-2.0 AND MIT: 1 · Apache-2.0 WITH LLVM-exception: 6 · BlueOak-1.0.0: 1 · BSD-2-Clause: 12 · BSD-3-Clause: 11 · BSD-3-Clause AND MIT: 1 · CC-BY-4.0: 3 · CC0-1.0: 3 · CDLA-Permissive-2.0: 1 · ISC: 20 · MIT: 768 · MIT AND ISC: 1 · MIT AND Unicode-3.0: 1 · MIT-0: 1 · MPL-2.0: 33 · OFL-1.1: 2 · Python-2.0: 1 · Unicode-3.0: 18 · Unlicense: 13 · Zlib: 22
+0BSD: 2 · AGPL-3.0-only: 5 · Apache-2.0: 116 · Apache-2.0 AND ISC: 1 · Apache-2.0 AND MIT: 1 · Apache-2.0 WITH LLVM-exception: 6 · BlueOak-1.0.0: 1 · BSD-2-Clause: 12 · BSD-3-Clause: 11 · BSD-3-Clause AND MIT: 1 · CC-BY-4.0: 3 · CC0-1.0: 3 · CDLA-Permissive-2.0: 1 · ISC: 20 · MIT: 768 · MIT AND ISC: 1 · MIT AND Unicode-3.0: 1 · MIT-0: 1 · MPL-2.0: 32 · OFL-1.1: 2 · Python-2.0: 1 · Unicode-3.0: 18 · Unlicense: 13 · Zlib: 22
 
 ## Plug-in SDKs (3)
 
@@ -39,7 +39,7 @@ application. 1043 in total.
 | rusty_mp3 | 0.7.0 | Apache-2.0 |
 | rusty_vorbis | 0.1.1 | Apache-2.0 |
 
-## Rust crates (634)
+## Rust crates (633)
 
 | Component | Version | Licence |
 |---|---|---|
@@ -466,7 +466,6 @@ application. 1043 in total.
 | symphonia | 0.6.1 | MPL-2.0 |
 | symphonia-bundle-flac | 0.6.1 | MPL-2.0 |
 | symphonia-bundle-mp3 | 0.6.1 | MPL-2.0 |
-| symphonia-codec-aac | 0.6.1 | MPL-2.0 |
 | symphonia-codec-adpcm | 0.6.1 | MPL-2.0 |
 | symphonia-codec-alac | 0.6.1 | MPL-2.0 |
 | symphonia-codec-pcm | 0.6.1 | MPL-2.0 |
