@@ -455,16 +455,19 @@ mod tests {
     /// front-end suite a Rust author may not run.
     #[test]
     fn the_logo_plays_for_two_whole_loops_of_the_artwork() {
-        // ⚠ The GIF is 39 frames of 50 ms -- 1.95 s -- and loops forever.
-        const LOOP_MS: u64 = 1_950;
+        // ⚠ The GIF is one sweep of the intro kit's scanner, 25 frames of 80 ms -- 2 s -- and loops
+        // forever (TASK-1342; it was the 1.95 s logo animation before).
+        const LOOP_MS: u64 = 2_000;
         assert_eq!(
             PLAY_MS % LOOP_MS,
             0,
             "PLAY_MS is {PLAY_MS} ms and one loop is {LOOP_MS} ms, so the splash              fades out part way through the logo drawing itself"
         );
-        assert!(
-            (3_500..=4_000).contains(&PLAY_MS),
-            "PLAY_MS is {PLAY_MS} ms, outside the 3.5-4 s the owner asked for"
+        // ⛔ The owner, 2026-12-04: two sweeps of 2 s, 4 s in all.
+        assert_eq!(
+            PLAY_MS,
+            2 * LOOP_MS,
+            "PLAY_MS is {PLAY_MS} ms, not the two sweeps the owner asked for"
         );
     }
 

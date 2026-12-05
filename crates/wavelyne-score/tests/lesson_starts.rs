@@ -56,18 +56,25 @@ fn listed() -> BTreeMap<String, Value> {
         .collect()
 }
 
-/// The workspace's shared tag, off the root manifest's `engine` line.
+/// ⛔ **The tag the workspace's engine was taken at.** Since the fold (2026-12-04/05) MIDI
+/// Master's crates are the workspace's own copies (`crates/midi-master/`), taken at this tag —
+/// `wavelyne_app::smf_import::LIBRARY_TAG` says the same. A bake at another tag is another engine.
+const FOLDED_AT: &str = "shared-v35";
+
+/// The workspace's engine tag: its own copy's, held to the root manifest building that copy.
 fn workspace_tag() -> String {
     let manifest =
         std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../Cargo.toml"))
             .expect("the root Cargo.toml");
-    manifest
+    let line = manifest
         .lines()
         .find(|l| l.starts_with("engine = {"))
-        .and_then(|l| l.split("tag = \"").nth(1))
-        .and_then(|rest| rest.split('"').next())
-        .expect("the workspace pins `engine` to a tag")
-        .to_owned()
+        .expect("the workspace builds `engine`");
+    assert!(
+        line.contains("path = \"crates/midi-master/engine\""),
+        "⛔ the workspace builds engine from {line:?}, not its own copy taken at {FOLDED_AT}"
+    );
+    FOLDED_AT.to_owned()
 }
 
 /// Every step that opens a start, as `(where, style, seed, shape)`, through the lessons' own

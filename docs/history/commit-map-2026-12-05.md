@@ -1,12 +1,15 @@
 # Freally Wavelyne's commit ids before and after 2026-12-05's history rewrite (TASK-PUBLIC1)
-#
-# The owner's word (2026-12-05): only freallyproducts@gmail.com in the history. Every commit's author,
-# committer and tagger address, and the old text of six files that carried one, were rewritten with
-# git-filter-repo and force-pushed; every tree at a branch's tip is unchanged. Docs written before that
-# day name the old ids: this file finds the new one (`grep <old id> docs/history/commit-map-2026-12-05.txt`).
-# A new id of forty zeros is a commit that only changed an address and so became empty.
-#
-# old                                      new
+
+The owner's word (2026-12-05): only freallyproducts@gmail.com in the history. Every commit's author,
+committer and tagger address, and the old text of six files that carried one, were rewritten with
+git-filter-repo and force-pushed; every tree at a branch's tip is unchanged. Docs written before that
+day name the old ids: this file finds the new one (`grep <old id> docs/history/commit-map-2026-12-05.md`).
+A new id of forty zeros is a commit that only changed an address and so became empty.
+
+An internal record: Markdown here is never published by the site (`publish.py`'s rule).
+
+```text
+old                                      new
 001d7f5f34511728bf23f2c6fed604ff471ecfc1 6432f5fdfa21976166b790cc139466d118b8c041
 00207e7efdc5060b16997cf2be85a9406e1ad4f1 0d1daadb369ee8df0340977282713457b041199e
 00943eb970cc4ddcc872b4725d81ff8fd1028845 0035fc3b165b05a497dd4f583a26d9f2329154ad
@@ -1058,3 +1061,4 @@ ff8079ded757fbd74f6ae87209c60b7239ec2987 48514108de938d4c3d96e03643162181aafbf45
 ffb938caf2c55b553f71e333289190808fb97c47 fc8d60ba47dcff9a76d0bdfb1ada59a17b375750
 ffce3618a739cba444e6ce17066e7989fecbf56e 9a59a725dd6462b624f910ba88023f577c0f34ca
 ffd44a90f1283c71de131b2cbf10864a3b364e04 28b651c62482c651de178fcff33c22da07a499f0
+```

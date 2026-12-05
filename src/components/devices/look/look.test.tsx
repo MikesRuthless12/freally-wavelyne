@@ -206,7 +206,7 @@ describe('⛔ the layouts place every control exactly once', () => {
   it.each(DEVICES)('%s: its layout is its list', (device) => {
     const placed = placedIds(LOOKS[device] ?? REVERB);
     const ids = fixture[device].params
-      .filter((spec) => spec.retired !== true)
+      .filter((spec) => !('retired' in spec && spec.retired))
       .map((spec) => spec.id);
     expect(new Set(placed).size, 'placed twice').toBe(placed.length);
     expect([...placed].sort()).toEqual([...ids].sort());
@@ -275,7 +275,7 @@ describe.each(DEVICES)('⛔ %s’s face', (device) => {
       seen(reached);
     });
     const ids = fixture[device].params
-      .filter((spec) => spec.retired !== true)
+      .filter((spec) => !('retired' in spec && spec.retired))
       .map((spec) => spec.id);
     // ⚠ A time's Sync is drawn while it is synced; its switch (`param-time-sync`) is the way to it.
     const missing = ids.filter((id) => !reached.has(id) && !(device === 'delay' && id === 'sync'));

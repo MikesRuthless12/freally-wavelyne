@@ -33,7 +33,9 @@ test.describe('the window', () => {
     // smoke test, and the obvious fix is to edit the number — which finds
     // nothing and teaches nobody anything.
     // ▶ The name in the title bar is plain text since TASK-1341 (2026-12-04).
-    await expect(page.getByTestId('title-name')).toHaveText(/^Freally Wavelyne(?:\s*)v\d+\.\d+\.\d+/);
+    await expect(page.getByTestId('title-name')).toHaveText(
+      /^Freally Wavelyne(?:\s*)v\d+\.\d+\.\d+/,
+    );
     // ⛔ And it is a real version. Outside Tauri there is no `build_info` to
     // ask, so this is the one assertion that proves the build-time fallback
     // exists at all — without it the bar reads "vundefined" in the browser.
