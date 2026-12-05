@@ -122,7 +122,14 @@
       "length": "Nach Länge",
       "uses": "Nach Nutzung"
     },
-    "pickerHear": "Anhören"
+    "pickerHear": "Anhören",
+    "said": {
+      "none": "Kein Clip ausgewählt",
+      "one": "{{name}} auf {{track}}, Takt {{bar}}",
+      "oneElsewhere": "Ein Clip ausgewählt, außerhalb der Ansicht",
+      "many_one": "{{count}} Clip ausgewählt",
+      "many_other": "{{count}} Clips ausgewählt"
+    }
   },
   "audio": {
     "granted": {

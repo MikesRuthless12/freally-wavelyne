@@ -122,7 +122,14 @@
       "length": "लंबाई से",
       "uses": "इस्तेमाल से"
     },
-    "pickerHear": "सुनें"
+    "pickerHear": "सुनें",
+    "said": {
+      "none": "कोई क्लिप चयनित नहीं",
+      "one": "{{track}} पर {{name}}, बार {{bar}}",
+      "oneElsewhere": "दृश्य के बाहर एक क्लिप चयनित",
+      "many_one": "{{count}} क्लिप चयनित",
+      "many_other": "{{count}} क्लिप चयनित"
+    }
   },
   "audio": {
     "granted": {

@@ -122,7 +122,14 @@
       "length": "Uzunluğa göre",
       "uses": "Kullanıma göre"
     },
-    "pickerHear": "Dinle"
+    "pickerHear": "Dinle",
+    "said": {
+      "none": "Seçili klip yok",
+      "one": "{{name}}, {{track}} parçasında, {{bar}}. ölçü",
+      "oneElsewhere": "Görünümün dışında bir klip seçili",
+      "many_one": "{{count}} klip seçili",
+      "many_other": "{{count}} klip seçili"
+    }
   },
   "audio": {
     "granted": {

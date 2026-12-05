@@ -124,7 +124,16 @@
       "length": "Według długości",
       "uses": "Według użycia"
     },
-    "pickerHear": "Posłuchaj"
+    "pickerHear": "Posłuchaj",
+    "said": {
+      "none": "Nie zaznaczono klipu",
+      "one": "{{name}} na ścieżce {{track}}, takt {{bar}}",
+      "oneElsewhere": "Zaznaczono jeden klip poza widokiem",
+      "many_one": "{{count}} klip zaznaczony",
+      "many_few": "{{count}} klipy zaznaczone",
+      "many_many": "{{count}} klipów zaznaczonych",
+      "many_other": "{{count}} klipy zaznaczone"
+    }
   },
   "audio": {
     "granted": {

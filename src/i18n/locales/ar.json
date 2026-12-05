@@ -126,7 +126,18 @@
       "length": "حسب الطول",
       "uses": "حسب الاستخدام"
     },
-    "pickerHear": "استمع إليه"
+    "pickerHear": "استمع إليه",
+    "said": {
+      "none": "لم يُحدَّد أي مقطع",
+      "one": "{{name}} على {{track}}، المازورة {{bar}}",
+      "oneElsewhere": "مقطع واحد محدد خارج العرض",
+      "many_zero": "{{count}} مقطع محدد",
+      "many_one": "{{count}} مقطع محدد",
+      "many_two": "{{count}} مقطعان محددان",
+      "many_few": "{{count}} مقاطع محددة",
+      "many_many": "{{count}} مقطعًا محددًا",
+      "many_other": "{{count}} مقطع محدد"
+    }
   },
   "audio": {
     "granted": {

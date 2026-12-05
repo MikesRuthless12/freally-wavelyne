@@ -121,7 +121,13 @@
       "length": "길이순",
       "uses": "사용 횟수순"
     },
-    "pickerHear": "들어 보기"
+    "pickerHear": "들어 보기",
+    "said": {
+      "none": "선택된 클립 없음",
+      "one": "{{track}}의 {{name}}, {{bar}}마디",
+      "oneElsewhere": "보기 밖의 클립 1개 선택됨",
+      "many_other": "클립 {{count}}개 선택됨"
+    }
   },
   "audio": {
     "granted": {

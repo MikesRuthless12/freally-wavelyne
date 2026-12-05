@@ -121,7 +121,13 @@
       "length": "按长度",
       "uses": "按使用次数"
     },
-    "pickerHear": "试听"
+    "pickerHear": "试听",
+    "said": {
+      "none": "未选择片段",
+      "one": "{{track}} 上的 {{name}}，第 {{bar}} 小节",
+      "oneElsewhere": "已选择视图外的 1 个片段",
+      "many_other": "已选择 {{count}} 个片段"
+    }
   },
   "audio": {
     "granted": {

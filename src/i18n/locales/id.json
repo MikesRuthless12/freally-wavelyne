@@ -121,7 +121,13 @@
       "length": "Menurut panjang",
       "uses": "Menurut pemakaian"
     },
-    "pickerHear": "Dengarkan"
+    "pickerHear": "Dengarkan",
+    "said": {
+      "none": "Tidak ada klip yang dipilih",
+      "one": "{{name}} di {{track}}, birama {{bar}}",
+      "oneElsewhere": "Satu klip dipilih, di luar tampilan",
+      "many_other": "{{count}} klip dipilih"
+    }
   },
   "audio": {
     "granted": {

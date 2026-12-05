@@ -121,7 +121,13 @@
       "length": "長さ順",
       "uses": "使用回数順"
     },
-    "pickerHear": "聴く"
+    "pickerHear": "聴く",
+    "said": {
+      "none": "クリップは選択されていません",
+      "one": "{{track}} の {{name}}、{{bar}} 小節目",
+      "oneElsewhere": "表示範囲外のクリップを 1 つ選択中",
+      "many_other": "{{count}} 個のクリップを選択中"
+    }
   },
   "audio": {
     "granted": {

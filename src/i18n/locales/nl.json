@@ -122,7 +122,14 @@
       "length": "Op lengte",
       "uses": "Op gebruik"
     },
-    "pickerHear": "Beluisteren"
+    "pickerHear": "Beluisteren",
+    "said": {
+      "none": "Geen clip geselecteerd",
+      "one": "{{name}} op {{track}}, maat {{bar}}",
+      "oneElsewhere": "Eén clip geselecteerd, buiten beeld",
+      "many_one": "{{count}} clip geselecteerd",
+      "many_other": "{{count}} clips geselecteerd"
+    }
   },
   "audio": {
     "granted": {

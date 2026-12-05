@@ -121,7 +121,13 @@
       "length": "Theo độ dài",
       "uses": "Theo số lần dùng"
     },
-    "pickerHear": "Nghe thử"
+    "pickerHear": "Nghe thử",
+    "said": {
+      "none": "Chưa chọn clip nào",
+      "one": "{{name}} trên {{track}}, ô nhịp {{bar}}",
+      "oneElsewhere": "Đã chọn một clip ngoài khung nhìn",
+      "many_other": "Đã chọn {{count}} clip"
+    }
   },
   "audio": {
     "granted": {

@@ -123,7 +123,15 @@
       "length": "Por duração",
       "uses": "Por uso"
     },
-    "pickerHear": "Ouvir"
+    "pickerHear": "Ouvir",
+    "said": {
+      "none": "Nenhum clipe selecionado",
+      "one": "{{name}} em {{track}}, compasso {{bar}}",
+      "oneElsewhere": "Um clipe selecionado, fora da vista",
+      "many_one": "{{count}} clipe selecionado",
+      "many_many": "{{count}} clipes selecionados",
+      "many_other": "{{count}} clipes selecionados"
+    }
   },
   "audio": {
     "granted": {

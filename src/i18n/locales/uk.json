@@ -124,7 +124,16 @@
       "length": "За довжиною",
       "uses": "За використанням"
     },
-    "pickerHear": "Прослухати"
+    "pickerHear": "Прослухати",
+    "said": {
+      "none": "Кліп не вибрано",
+      "one": "{{name}} на доріжці {{track}}, такт {{bar}}",
+      "oneElsewhere": "Вибрано один кліп поза видом",
+      "many_one": "Вибрано {{count}} кліп",
+      "many_few": "Вибрано {{count}} кліпи",
+      "many_many": "Вибрано {{count}} кліпів",
+      "many_other": "Вибрано {{count}} кліпа"
+    }
   },
   "audio": {
     "granted": {

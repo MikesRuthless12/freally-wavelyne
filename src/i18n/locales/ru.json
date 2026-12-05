@@ -124,7 +124,16 @@
       "length": "По длине",
       "uses": "По использованию"
     },
-    "pickerHear": "Прослушать"
+    "pickerHear": "Прослушать",
+    "said": {
+      "none": "Клип не выбран",
+      "one": "{{name}} на дорожке {{track}}, такт {{bar}}",
+      "oneElsewhere": "Выбран один клип за пределами вида",
+      "many_one": "Выбран {{count}} клип",
+      "many_few": "Выбрано {{count}} клипа",
+      "many_many": "Выбрано {{count}} клипов",
+      "many_other": "Выбрано {{count}} клипа"
+    }
   },
   "audio": {
     "granted": {

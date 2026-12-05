@@ -53,6 +53,7 @@ import { IntakeBar } from './IntakeBar';
 import { revealing, rowsIn, rowsOf, totalHeight } from './layout';
 import { Ruler } from './Ruler';
 import { Scrollbar } from './Scrollbar';
+import { SelectionSaid } from './SelectionSaid';
 import { reportCursor } from '../../lib/room/cursor';
 import { LyricLane } from '../lyrics/LyricLane';
 import { PeerCursors } from '../room/PeerCursors';
@@ -428,6 +429,8 @@ export function Arrangement() {
             }}
           >
             <Timeline />
+            {/* ⛔ TASK-1343: what is selected, said to a screen reader as it changes. */}
+            <SelectionSaid />
             <PeerCursors over={surface} />
           </div>
 
