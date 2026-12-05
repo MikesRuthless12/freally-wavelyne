@@ -98,8 +98,8 @@ pub const SNAPSHOT_EVERY: usize = 500;
 /// number, and `u32::MAX` is not.
 pub const MAX_RECORD_BYTES: u32 = 256 * 1024 * 1024;
 
-/// ⚠ Every sync this journal makes, counted — only in this crate's tests, which cannot see a
-/// platter.
+// ⚠ Every sync this journal makes, counted — only in this crate's tests, which cannot see a
+// platter. (A plain comment: a doc comment on a macro call documents nothing.)
 #[cfg(test)]
 thread_local! {
     static SYNCS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
