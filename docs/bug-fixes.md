@@ -8,9 +8,41 @@ Gathered from the history by Freally Bugs' `fixes/harvest.py` (the owner, 2026-1
 cause and everything as a part of my changelogs"*). It is run again after each fix;
 a fix's commit says what broke, why, and how it was fixed.
 
-121 fixes, the newest on 2026-12-04.
+123 fixes, the newest on 2026-12-04.
 
 ## 2026-12
+
+### Settings > Speed's hint says what Quick speeds now, not a title that no longer turns, in all 18 languages
+
+`5b5809b3`, 2026-12-04
+
+time." Cause: the hint was written for the titlebar's turning wordmark (TASK-F01); since
+TASK-679O (2026-11-22) the title stands still, and the owner's word of 2026-12-04 took the last
+of its turn out (5f36d0b9). What Quick halves now is the stage's camera between views
+(stage/camera/transition.ts, VIEW_MS) and a score's page turn (sheets/pace.ts).
+
+Fix: "How fast the stage's camera moves between views and a score's pages turn. Quick takes
+half the time.", translated into the 17 other catalogues; the component's comment with it.
+appearance.speed.test.tsx pins the English (watched red first).
+
+Verified: the new test and src/i18n (305 of 305), Prettier, ESLint.
+
+### The updater asks this repository's own releases, MikesRuthless12/freally-wavelyne (owner, 2026-12-04)
+
+`8389c014`, 2026-12-04
+
+The owner, 2026-12-04: the updaters, like freallyproducts.com's download links, point to GitHub,
+his AGPL-3.0 side's own releases. The app asked FreallyProducts/freally-wavelyne, a GitHub
+organisation made 2026-09-02 that his account does not show as his, where nothing was ever
+published (the legal register's flag on shell.updater).
+
+Cause: build-updater-manifest.mjs wrote each installer's address under REPO =
+FreallyProducts/freally-wavelyne, while release-upload.mjs uploads with `gh release` to this
+checkout's own repository; nothing held the two together. Fix: both name
+MikesRuthless12/freally-wavelyne, and a new test reads the script's REPO and tauri.conf.json's
+endpoint and holds them to one repository.
+
+(the rest: `git show 8389c014`)
 
 ### Two source tests read their file without expect (clippy red: expect_used)
 
