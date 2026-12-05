@@ -17,9 +17,9 @@
 // | `Random Zero Inverted` | the same, the copies subtracted |
 // | `Triangle Wide` | a triangle sweep, the two channels in opposite phase |
 //
-// ⛔ **The barber pole is crossfaded delay taps** — Välimäki et al.'s
+// ⛔ **The barber pole is crossfaded delay taps** — the published
 // synchronised-flanger method (DAFx-15), long published and clear of patents
-// (`private/session-2026-11-12/patents-M12-M14.md`). Each tap's delay ramps
+// (the M12–M14 patents check (its design-arounds in the roadmap's TASK-620; the write-up is in `freally-private-docs`)). Each tap's delay ramps
 // one way through the span and is faded in and out by a Hann window, so the
 // taps always sum to one and the notches slide without end. ⚠ Never a second
 // frequency shifter: the single-sideband one is the crate's shared unit.

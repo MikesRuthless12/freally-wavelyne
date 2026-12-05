@@ -3,11 +3,11 @@
 //!
 //! - **Tiny Room** (`ShapeRole::Damping`): four delays at the cutoff's period times 1, 2^⅓,
 //!   1.498 and 1.782, mixed into each other through a Hadamard matrix (a feedback delay network,
-//!   Jot & Chaigne 1991), each damped by a low pass the shape sets; the resonance is how long it
+//!   a 1991 feedback-delay-network paper), each damped by a low pass the shape sets; the resonance is how long it
 //!   rings.
 //! - **Pitched Room** (`ShapeRole::Damping`): the same network at the period's 1, ½, ⅓ and ¼, so
 //!   its modes gather on the cutoff's harmonics.
-//! - **Diffuser** (`ShapeRole::Stages`): one to four Schroeder all-passes in a row at the
+//! - **Diffuser** (`ShapeRole::Stages`): one to four diffusion all-passes in a row at the
 //!   period's 1, 0.71, 0.53 and 0.37 — every frequency at unity, the attack smeared; the
 //!   resonance is their gain.
 //!

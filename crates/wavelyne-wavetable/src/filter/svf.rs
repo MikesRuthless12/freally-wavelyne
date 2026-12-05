@@ -1,7 +1,7 @@
 //! ⛔ **A clean 12 dB state-variable filter** — the one model the core seeds, so the synth is
 //! playable before TASK-668's set arrives.
 //!
-//! The trapezoidal (zero-delay-feedback) state-variable filter from Zavalishin's published
+//! The trapezoidal (zero-delay-feedback) state-variable filter from the published
 //! derivation (*The Art of VA Filter Design*, 2012): low, high, band and notch from one pair of
 //! integrators, stable at any cutoff below Nyquist and any resonance, its coefficients set once
 //! per control tick. ⚠ Drive is a soft clip ahead of it, off at zero (and in clean mode).

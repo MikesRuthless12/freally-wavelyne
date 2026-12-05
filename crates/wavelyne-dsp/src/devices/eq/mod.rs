@@ -5,7 +5,7 @@
 //! ▶ Raised to the flagship standard in Phase M12: 24 bands; ten shapes at any slope to 96 dB/oct
 //! and a brickwall; each band on both channels, the left, the right, the mid or the side;
 //! zero-latency, analog-match and linear-phase modes; dynamic and spectral bands, character, solo
-//! and delta. Its design is [`crate::eqdesign`] (Butterworth and Holters–Zölzer prototypes, the
+//! and delta. Its design is [`crate::eqdesign`] (maximally flat and published higher-order shelving prototypes, the
 //! bilinear and matched transforms), its chain `eq_bands`, its frames `eq_frames`. ⛔ At 12 dB/oct
 //! every band is the RBJ cookbook's section it ran below, so an old project keeps its curve; the
 //! studio's EQ could not hold 24 bands or any of the new shapes, so `Wavelyne EQ` no longer runs

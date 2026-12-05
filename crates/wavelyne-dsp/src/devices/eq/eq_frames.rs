@@ -21,7 +21,7 @@
 //! regions at 0 %, single bins at 100 %), through the one gain computer ([`movement`]) against the
 //! band's threshold, then per bin Attack and Release. ⛔ **Applied as real, non-negative gains
 //! multiplied onto the complex bins, then the inverse transform and overlap-add** (D3,
-//! `private/session-2026-11-12/patents-M12-M14.md`): never a minimum-phase impulse response built
+//! the M12–M14 patents check (its design-arounds in the roadmap's TASK-620; the write-up is in `freally-private-docs`)): never a minimum-phase impulse response built
 //! from the gains, never a convolution with one, never sub-bands. In the zero-latency and
 //! analog-match modes the spectral bands have frames of their own, 2,048 at 48 kHz (43 ms); in
 //! linear phase they ride its frames, read on a 2,048-point grid.

@@ -108,7 +108,7 @@ impl ModalKind {
 /// Tuned "Hemony" bell series. The five principal partials of a well-tuned
 /// change-ringing bell are hum 0.5, prime 1.0, tierce 1.2 (a minor third),
 /// quint 1.5 and nominal 2.0; above that the upper partials run roughly 2.5,
-/// 3.0, 4.2, 5.4 (Rossing, *The Science of Sound*, ch. on bells). The hum rings
+/// 3.0, 4.2, 5.4 (a standard acoustics textbook, its chapter on bells). The hum rings
 /// longest, which is why a bell's tail sinks an octave below the strike note.
 static CHURCH_BELL: &[(f32, f32, f32)] = &[
     (0.500, 0.70, 1.70),

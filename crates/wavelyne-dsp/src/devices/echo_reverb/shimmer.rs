@@ -7,7 +7,7 @@
 //! builds. ⚠ Only what goes ROUND is shifted: the first pass is heard as it was played, and at
 //! a Feedback of zero there is no shimmer at all, as the reference has it.
 //!
-//! ⚠ Patents (`private/session-2026-11-12/patents-M12-M14.md`, *Shimmer*): a pitch shifter in
+//! ⚠ Patents (the M12–M14 patents check (its design-arounds in the roadmap's TASK-620; the write-up is in `freally-private-docs`), *Shimmer*): a pitch shifter in
 //! a reverberator's feedback is 1981's lapsed US 4,268,717 and 1984's studio practice; nothing
 //! live was found. This is the generic technique, on a two-tap granular shifter.
 

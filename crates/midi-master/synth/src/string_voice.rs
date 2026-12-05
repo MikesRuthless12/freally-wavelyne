@@ -1,4 +1,4 @@
-//! Plucked-string voices built on an extended Karplus-Strong digital waveguide.
+//! Plucked-string voices built on an extended plucked-string digital waveguide (a delay loop with a filter in it).
 //!
 //! A wavetable through a filter cannot sound like a plucked string, because the
 //! defining features of a string are *not* in its steady spectrum: they are the

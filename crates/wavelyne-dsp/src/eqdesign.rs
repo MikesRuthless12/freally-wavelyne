@@ -9,7 +9,7 @@
 //!
 //! - **Butterworth** poles (the cuts, the all pass, and the band pass and notch through the
 //!   band-pass and band-stop transformations);
-//! - **Butterworth shelves** (Holters and Zölzer, *Parametric higher-order shelving filters*,
+//! - **Maximally flat shelves** (a published paper on parametric higher-order shelving filters,
 //!   EUSIPCO 2006): the zeros on a circle of radius `G^(1/2N)` and the poles on one of
 //!   `G^(-1/2N)`, both at the Butterworth angles, so a shelf of any order reaches exactly half its
 //!   gain (in dB) at its corner — the low and high shelves, the tilt shelf, and the bell as that
@@ -40,7 +40,7 @@
 //!   below about 380 Hz at 48 kHz (where the bilinear warp is under a part in five thousand) or too
 //!   near Nyquist to map is made the classic way.
 //!
-//! ⛔⛔ **D2 (`private/session-2026-11-12/patents-M12-M14.md`): every section is designed
+//! ⛔⛔ **D2 (the M12–M14 patents check (its design-arounds in the roadmap's TASK-620; the write-up is in `freally-private-docs`)): every section is designed
 //! from its own band's prototype, pole for pole.** Nothing here fits a target curve with weighted
 //! basis functions, and no response is a sum of fixed basis functions recomputed as a target moves.
 //! `the_matched_poles_are_the_prototypes_mapped` pins it.
@@ -589,7 +589,7 @@ fn brickwall(out: &mut Prototype) {
     out.gain = 1.0 / (1.0 + epsilon * epsilon).sqrt();
 }
 
-/// ⛔ The Butterworth low shelf of `order` (Holters–Zölzer): `gain` at DC, 1 far above, exactly
+/// ⛔ The maximally flat low shelf of `order` (the published higher-order design): `gain` at DC, 1 far above, exactly
 /// half of it in dB at the corner, its last pair's Q scaled by `resonance`.
 fn low_shelf(order: usize, gain: f64, resonance: f64, out: &mut Prototype) {
     #[allow(clippy::cast_precision_loss)]
@@ -1256,7 +1256,7 @@ mod tests {
         // ⛔ TASK-621's Verify: every shape against its analytic response within 0.05 dB. ▶ The
         // classic design is the bilinear transform, so its response is EXACTLY the analogue
         // prototype's at the warped frequency — the analytic formula is the prototype's own
-        // magnitude (the Butterworth and Holters–Zölzer closed forms checked separately below).
+        // magnitude (the maximally flat and higher-order shelving closed forms checked separately below).
         for shape_index in 0..SHAPES {
             let shape = Shape::from_index(shape_index);
             for slope in [6.0, 12.0, 18.0, 24.0, 36.0, 48.0, 72.0, 96.0, 15.0, 3.5] {
@@ -1285,7 +1285,7 @@ mod tests {
 
     /// ⛔ **The closed forms**, written from the definitions and not from this module:
     /// - a Butterworth low pass of order `n`: `|H|² = 1 / (1 + x^2n)`;
-    /// - a Holters–Zölzer low shelf of order `n` and gain `G` (zeros on radius `G^(1/2n)`, poles on
+    /// - a higher-order maximally flat low shelf of order `n` and gain `G` (zeros on radius `G^(1/2n)`, poles on
     ///   `G^(-1/2n)`, both at the Butterworth angles): `|H|² = (G + x^2n) / (1/G + x^2n)`;
     /// - the band-pass transformation `x' = (x² − 1)/(x/Q)` (a bell is the shelf there, a band
     ///   pass the low pass), the band-stop `x' = (x/Q)/(1 − x²)` (a notch is the low pass there);

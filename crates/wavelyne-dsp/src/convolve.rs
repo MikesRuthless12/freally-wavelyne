@@ -3,7 +3,7 @@
 //!
 //! ▶ **An impulse response played against the signal, with no latency.** A long impulse cannot
 //! be convolved sample by sample (a two-second room is 96,000 multiplies a sample), and a plain
-//! FFT convolution is late by its block. So the impulse is cut three ways (Gardner's
+//! FFT convolution is late by its block. So the impulse is cut three ways (the published zero-latency partitioning's
 //! non-uniform partitioning, 1995, the lapsed Lake DSP family — clear in the patents check):
 //!
 //! | taps | how | why |

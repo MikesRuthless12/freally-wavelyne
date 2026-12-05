@@ -11,7 +11,7 @@
 //! - **Sample** — the oscillator's own spectral slot (`oscN_spectral`), analysed once off the
 //!   audio thread ([`Analysis`]: 2,048-point frames at 48 kHz, zero-phase Hann, hop 512, its
 //!   pitch by the studio's YIN). A phase vocoder: each spectral peak's region of bins is moved to
-//!   its new frequency **whole** (Laroche & Dolson 1999, the region kept, the peak's phase
+//!   its new frequency **whole** (a 1999 phase-vocoder paper, the region kept, the peak's phase
 //!   carried hop to hop and its neighbours locked to it — *Phase Lock*; off, every bin is its own
 //!   partial). The note sets the pitch (against the sample's own); *Scan* sets the speed through
 //!   it, 0 % frozen at the *Position*, synced to the tempo or free, held, looped or back and forth.
@@ -153,7 +153,7 @@ impl ImageSource {
                 levels.push(narrowed);
             }
         }
-        // ⚠ Schroeder's phases: harmonic h at π·h²/N, the flattest a sum of equal partials gets.
+        // ⚠ The low-crest phase schedule: harmonic h at π·h²/N, the flattest a sum of equal partials gets.
         let phases = (1..=IMAGE_ROWS)
             .map(|h| {
                 #[allow(clippy::cast_precision_loss)]

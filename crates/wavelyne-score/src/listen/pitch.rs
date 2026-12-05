@@ -1,4 +1,4 @@
-//! Pitch (FR-158): a YIN-family detector (de Cheveigné and Kawahara's, written here) — the
+//! Pitch (FR-158): a YIN-family detector (from a 2002 pitch-estimation paper, written here) — the
 //! difference function `d(τ) = Σ (x_j − x_{j+τ})²` over an integration window as long as the
 //! longest period, from an FFT cross-correlation and the window's running energies; its
 //! cumulative-mean-normalised form `d′`; the first dip under an absolute threshold (the table in

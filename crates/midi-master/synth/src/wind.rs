@@ -15,7 +15,7 @@
 //! 2. **Fixed formants.** Every kind runs through a `BodyFilter` whose peaks do
 //!    NOT track the played pitch â€” bell and bore radiation resonances measured
 //!    on real instruments (Meyer, *Acoustics and the Performance of Music*;
-//!    Fletcher & Rossing, *The Physics of Musical Instruments*).
+//!    the standard text on the physics of musical instruments).
 //!
 //! 3. **Breath that is breath, not static.** The previous version added flat
 //!    white noise at a constant level, which the ear reads as tape hiss sitting
@@ -281,7 +281,7 @@ struct KindSpec {
 
 // Body/formant data. Sources: Meyer, *Acoustics and the Performance of Music*
 // (formant regions per instrument) and Benade's tone-hole-lattice / bell cutoff
-// frequencies quoted in Fletcher & Rossing.
+// frequencies quoted in the standard text on the physics of musical instruments.
 static BODY_FLUTE: [BodyPeak; 2] = [
     // Flute's weak ~800 Hz air-column formant plus the breathy top octave.
     BodyPeak {

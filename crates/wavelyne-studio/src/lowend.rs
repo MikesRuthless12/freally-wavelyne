@@ -130,7 +130,7 @@ pub fn flush(x: f64) -> f64 {
     }
 }
 
-/// ⛔ **One TPT state-variable filter** (Zavalishin's topology-preserving form), `f64`.
+/// ⛔ **One TPT state-variable filter** (the published topology-preserving form), `f64`.
 ///
 /// ⚠ Retuning it keeps its state, so a moving centre (the Bell's, a rotating all-pass) does not
 /// click. Unconditionally stable at every setting.

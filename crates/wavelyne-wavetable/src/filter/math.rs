@@ -161,7 +161,7 @@ impl Curve {
 
 // ── The two building blocks ──────────────────────────────────────────────────────────────────
 
-/// ⛔ **A trapezoidal state-variable stage's coefficients** (Zavalishin, *The Art of VA Filter
+/// ⛔ **A trapezoidal state-variable stage's coefficients** (a published book on *the art of VA filter
 /// Design*, 2012, ch. 4): set once a segment, then [`Stage::tick`] once a sample. One stage gives
 /// low pass (`v2`), band pass (`v1`), and high pass (`x − k·v1 − v2`) from one pair of
 /// integrators.

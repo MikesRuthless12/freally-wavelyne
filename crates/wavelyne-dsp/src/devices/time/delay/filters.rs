@@ -9,7 +9,7 @@
 //! damping oscillates at a level the curve sets rather than blowing up, the way `Wavelyne
 //! Filter` does it (its module note). A style is a curve, how hard the integrator is driven into
 //! it, how far its resonance can be pushed past zero damping, and a bias for the even
-//! harmonics. ⚠ Zavalishin's topology-preserving transform, published freely (the patents
+//! harmonics. ⚠ The topology-preserving transform, published freely (the patents
 //! check's prior art for every resonant filter in the crate).
 //!
 //! ⚠ **The clean four are the crate's own state-variable bands** (`filter::Svf`), so a bell here

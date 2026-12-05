@@ -93,7 +93,7 @@ struct Grain {
     gain_r: f32,
 }
 
-/// A Schroeder all-pass on its own line.
+/// A diffusion all-pass on its own line.
 #[derive(Debug)]
 struct Allpass {
     line: Vec<f32>,

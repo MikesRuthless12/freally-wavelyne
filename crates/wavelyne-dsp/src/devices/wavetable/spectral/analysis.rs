@@ -17,7 +17,7 @@
 //!
 //! *Patents file, D10* (US 10,430,154, a precaution until the owner's attorney has read it):
 //! - a transient is found **frame by frame** by one broadband onset function: the rectified
-//!   complex-domain difference (Bello et al. 2005; Dixon 2006) — each bin's distance from where
+//!   complex-domain difference (published onset-detection work, 2005–2006) — each bin's distance from where
 //!   the two frames before it predicted it (magnitude held, phase advanced at its own rate),
 //!   summed over the bins that rose, against the frames' level. That is spectral flux with phase
 //!   deviation in one number a frame;

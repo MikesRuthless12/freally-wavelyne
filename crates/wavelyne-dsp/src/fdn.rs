@@ -1170,12 +1170,12 @@ mod tests {
         }
     }
 
-    /// ⛔ **RT60 by Schroeder backward integration**, which is how a room's
+    /// ⛔ **RT60 by backward energy integration**, which is how a room's
     /// decay is actually measured.
     ///
     /// ▶ **Why not "when did the envelope pass −60 dB".** A tail is noise: any
     /// single window can sit near zero anywhere in it, so a threshold crossing
-    /// answers a different number every time the seed changes. Schroeder
+    /// answers a different number every time the seed changes. Backward
     /// integrates the squared impulse response *backwards*, which turns a noisy
     /// decay into a monotone curve, and the slope of that curve is the decay.
     ///

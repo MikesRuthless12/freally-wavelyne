@@ -9,7 +9,7 @@
 //! taken from the other**: `l' = l + d`, `r' = r − d`. So `l' + r' = l + r` at every width, every
 //! Strength, every crossover — the only error is the last bit of two additions, under −300 dB.
 //! What a mono speaker plays is the input's own. This is the oldest structure there is for it
-//! (Lauridsen's pseudo-stereo, 1954; Schroeder's, 1958); its patents are long expired (TASK-600's
+//! (the 1954 and 1958 pseudo-stereo designs); its patents are long expired (TASK-600's
 //! check). The original side is never touched: Width adds, it does not scale.
 //!
 //! ## How wide is wide
@@ -225,7 +225,7 @@ impl Line {
     }
 }
 
-/// ⛔ **One band's decorrelator**: a pre-delay, then two Schroeder all-passes — `v = x + g·w`
+/// ⛔ **One band's decorrelator**: a pre-delay, then two diffusion all-passes — `v = x + g·w`
 /// into the line, `y = w − g·v` out, `w` the line read `delay` late. Unity gain at every
 /// frequency; its copy shares nothing with its input at lag zero. ▶ The first draft put out
 /// `w − g·x`, which is not an all-pass: its gain swung from 1.5 to 0.8 across each comb, and a

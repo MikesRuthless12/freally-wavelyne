@@ -1,5 +1,5 @@
 //! The second-order filter every EQ band, de-esser band, side-chain filter and check is built
-//! from: Robert Bristow-Johnson's *Audio EQ Cookbook* designs, run in transposed direct form II.
+//! from: the widely published audio-EQ cookbook designs, run in transposed direct form II.
 //!
 //! [`Design::magnitude_db`] is the curve a card draws, from the very coefficients the filter
 //! runs — so what is drawn is what is heard (the charter: *a readout that can lie will*).

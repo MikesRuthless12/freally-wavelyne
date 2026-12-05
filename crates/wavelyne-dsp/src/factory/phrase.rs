@@ -956,7 +956,7 @@ pub fn master(rate: f64) -> (Vec<f64>, Vec<f64>) {
 /// clock that goes round by itself, and this is a delay line, never a time.
 const RING: usize = 4_096;
 
-/// ⛔ **A plucked string** (Karplus–Strong): a loop one period long, filled with the pick's burst
+/// ⛔ **A plucked string** (a delay-loop string): a loop one period long, filled with the pick's burst
 /// and run round, each trip averaged with its neighbour so the highs die before the lows, and
 /// damped to the string's ring. ⚠ Plucking again replaces what the loop held, as a pick stops
 /// what the string was doing; muting it shortens its ring from that frame. Its state is flushed

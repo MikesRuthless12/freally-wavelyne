@@ -61,7 +61,7 @@ pub enum Recipe {
         /// The first, Hz.
         freq: f64,
     },
-    /// A plucked string (Karplus–Strong), plucked four times.
+    /// A plucked string (a delay loop with a filter in it), plucked four times.
     Pluck {
         /// The string, Hz.
         freq: f64,

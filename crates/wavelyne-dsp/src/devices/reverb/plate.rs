@@ -1242,7 +1242,7 @@ mod tests {
     }
 
     /// ⛔ **How one octave of the tail decays** — an impulse in, the answer through
-    /// two band-passes an octave wide at `hz`, then Schroeder's backward
+    /// two band-passes an octave wide at `hz`, then the backward energy
     /// integration, T30 extrapolated: the way a room's octave-band RT60 is
     /// measured.
     ///

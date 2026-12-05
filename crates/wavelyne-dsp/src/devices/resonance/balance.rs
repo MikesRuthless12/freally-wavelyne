@@ -6,7 +6,7 @@
 //! 1. **Critical bands.** The spectrum is summed into the 31 third-octave bands of
 //!    [`crate::analysis`] — the crate's one band table — each placed on the Bark scale
 //!    ([`bark`], Zwicker and Terhardt's 1980 formula).
-//! 2. **A spreading function.** Each band's energy spreads onto its neighbours by Schroeder's
+//! 2. **A spreading function.** Each band's energy spreads onto its neighbours by the classic
 //!    1979 function ([`spreading_db`]): far more upward than downward, as a loud low sound masks
 //!    the treble above it. The masking a band receives is the spread energy of every OTHER band
 //!    ([`masking`]).
@@ -48,7 +48,7 @@ pub fn bark(hz: f64) -> f64 {
     13.0 * (0.000_76 * hz).atan() + 3.5 * (hz / 7_500.0).powi(2).atan()
 }
 
-/// ⛔ **How much of a masker reaches a band `dz` Bark above it, dB** — Schroeder's spreading
+/// ⛔ **How much of a masker reaches a band `dz` Bark above it, dB** — the classic spreading
 /// function (1979). ⚠ About −10 dB a Bark upward and −25 downward: a loud low sound masks the
 /// treble above it far more than a loud high one masks the bass.
 #[must_use]

@@ -162,7 +162,7 @@ pub struct PianoParams {
     /// ⛔⛔ **This exists because the right answer differs by caller** — Mike,
     /// 2026-09-01: *"they start off with a guitar type of sound instead of the
     /// sound you get when you press a key."* A factory piano wants the prompt
-    /// sound gone quickly: Weinreich measured coupled unison strings with the
+    /// sound gone quickly: published measurements of coupled unison strings put the
     /// in-phase motion dying five to ten times faster than the out-of-phase, and
     /// that ratio is what puts the knee where a listener hears a hammer. Baking
     /// it into `note_on` also applied it to `signature.rs`' **Pale Hymnal** and
@@ -361,7 +361,7 @@ impl Default for Spec {
             // why `hf>2kHz` measured 0.005 falling to 0.000 and why 30 ms of a
             // grand held exactly the 15 zero crossings of its own fundamental.
             //
-            // ▶ **1.0 is the measured law, not a taste.** Fletcher & Rossing put a
+            // ▶ **1.0 is the measured law, not a taste.** The standard acoustics text puts a
             // piano partial's decay rate rising about linearly with partial number,
             // which is T60 proportional to 1/n — an exponent of one. At 1.0 partial
             // 10 rings 0.75 s and partial 20 0.4 s, so the upper harmonics are still
@@ -932,7 +932,7 @@ struct AcousticSpec {
     /// mezzo-forte C6 carried its 2nd–5th partials 2–4 dB under the fundamental
     /// where the recorded grand has them 12–34 dB under, and the bass had too
     /// few. Felt contact time is a property of the hammer, so its corner is in
-    /// hertz (Chaigne & Askenfelt 1994; Hall 1987).
+    /// hertz (published hammer-felt studies, 1987 and 1994).
     fc: f32,
     /// The slope order at velocity 0, and how far a full blow flattens it — the
     /// felt stiffens as it compresses, so a hard blow is brighter, not just
@@ -995,7 +995,7 @@ struct AcousticSpec {
     /// 0.61 → 0.68).
     t60_fref: f32,
     /// Where the long copies stop being long (Hz). The aftersound and the
-    /// second polarisation ring 3–9× the prompt sound — Weinreich's double
+    /// second polarisation ring 3–9× the prompt sound — the published double
     /// decay, a property of the fundamental and the low partials. ⛔ They were
     /// given to every partial up to 6 kHz, so two seconds into a note its
     /// brightness was being carried by the slowest copies and climbed back up
@@ -1280,7 +1280,7 @@ fn inharmonicity(b_ref: f32, f0: f32) -> f32 {
 }
 
 /// Transverse mode ratios of a free bar: `f_n/f_1 = (beta_n/beta_1)^2`, with
-/// beta the roots of `cos(b)cosh(b) = 1` (Fletcher & Rossing, *The Physics of
+/// beta the roots of `cos(b)cosh(b) = 1` (the standard text on the physics of
 /// Musical Instruments*). Gives 1 : 2.756 : 5.404 : 8.933 : 13.34 ...
 fn bar_ratio(n: usize) -> f32 {
     const BETA: [f32; 4] = [4.730_041, 7.853_205, 10.995_608, 14.137_165];
@@ -1526,7 +1526,7 @@ impl PianoVoice {
         // ▶ This array is what the header calls the piano's *double decay*, and
         // at `0.40` the prompt copy's T60 was 0.40 × 8 s = **3.2 seconds**. A
         // decay measured in seconds cannot put a knee in the first tenth of one.
-        // Weinreich's measurements of coupled unison strings put the prompt sound
+        // Published measurements of coupled unison strings put the prompt sound
         // dying **five to ten times faster** than the aftersound, because in-phase
         // motion couples strongly to the bridge and out-of-phase motion does not.
         // At 0.15 the prompt copy is ~1.2 s and the knee lands where a listener
@@ -1550,7 +1550,7 @@ impl PianoVoice {
         let prompt = sane(p.prompt_decay, 0.05, 4.0, 1.0);
         let damp = sane(p.damp, 0.05, 3.0, 1.0);
         // ⛔⛔ **0.15 AND 0.55, BECAUSE THE COMMENT ABOVE ASKED FOR 0.15 AND THE
-        // CODE SAID 0.40** (2026-09-05). The note cites Weinreich's coupled-string
+        // CODE SAID 0.40** (2026-09-05). The note cites the published coupled-string
         // measurements — the prompt sound dies *five to ten times* faster than the
         // aftersound — and then set a ratio of 0.40, which at a grand's 8 s T60 is
         // a "prompt" decay of **3.2 seconds**. Nothing that slow can put a knee in
@@ -1779,7 +1779,7 @@ impl PianoVoice {
             self.rng.range(-0.02, 0.02),
             self.rng.range(-0.02, 0.02),
         ];
-        // Copy 0 is the prompt sound, the last is the aftersound (Weinreich):
+        // Copy 0 is the prompt sound, the last is the aftersound (the published coupled-string model):
         // launch levels and T60 multiples measured off the recorded grand's
         // early and late slopes. ⚠ **The gap between them grows up the
         // keyboard**: the recorded C4 decays at much the same rate early and
@@ -1857,7 +1857,7 @@ impl PianoVoice {
             // phase it lends each partial curves with frequency. A quadratic
             // curve across the partials under the hammer's corner is that
             // dispersion, and it is also the textbook lowest-crest phase for a
-            // flat run of tones (Schroeder 1970); a little jitter per strike
+            // flat run of tones (a 1970 low-crest phase schedule); a little jitter per strike
             // keeps repeats from being clones. One phase per partial, shared by
             // its strings, because the hammer strikes them together.
             let phase = phase0 + PI * nn * nn / n_flat + 0.5 * PI * (self.rng.next_f32() - 0.5);
@@ -2334,7 +2334,7 @@ mod tests {
     /// **0.631 0.636 0.627 0.620** — the second slice LOUDER than the first, and
     /// then a plateau. The cause was `ct60`'s prompt copy at 0.40 of an 8-second
     /// T60, which is a "prompt" decay of 3.2 seconds; the comment above that array
-    /// had asked for 0.15 and cited Weinreich, and the code disagreed with its own
+    /// had asked for 0.15 and cited the published coupled-string figures, and the code disagreed with its own
     /// note for two rounds because nothing measured it.
     ///
     /// ⚠ **A ratio, not an absolute level**, so it holds at every velocity and
@@ -2363,7 +2363,7 @@ mod tests {
     /// which at 261.63 Hz is 7.85 cycles of the fundamental and nothing else. The
     /// cause was `partial_damp: 1.3`: partial 10 rang for 60 ms, partial 20 for 24
     /// and partial 30 for 14, so every upper harmonic was gone before the note was
-    /// 43 ms old. Fletcher & Rossing put the exponent at about 1.0 — T60
+    /// 43 ms old. The standard acoustics text puts the exponent at about 1.0 — T60
     /// proportional to 1/n — which is what it is now.
     ///
     /// ⚠ **Only the struck strings**, because a Rhodes tine really is close to a

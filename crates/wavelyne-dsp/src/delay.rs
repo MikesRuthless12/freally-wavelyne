@@ -733,7 +733,7 @@ impl Bucket {
     }
 }
 
-/// ⛔ **A Schroeder all-pass**, the diffusion stage in every reverb and echo.
+/// ⛔ **A diffusion all-pass**, the diffusion stage in every reverb and echo.
 ///
 /// ⚠ **Flat magnitude, scrambled phase.** That is what makes it a diffuser
 /// rather than a comb: adding one does not change the tone, it changes how the

@@ -17,7 +17,7 @@
 //!   pass through four more curves (hard clip, fold, lopsided, crushed).
 //!
 //! Each was written from its published circuit equations (the ladder of US 3,475,623, long
-//! lapsed; the unbuffered diode cascade; Sallen and Key, 1955; Zavalishin 2012), never another
+//! lapsed; the unbuffered diode cascade; the 1955 two-pole active filter; the 2012 published virtual-analogue design), never another
 //! product's code. ⛔ The resonance of every self-oscillating voicing sits on the cutoff: the
 //! ladder's and the Sallen-Key's by their own equations, the diode cascade's by its measured
 //! crossing ([`super::network::Topology::crossing`]).

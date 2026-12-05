@@ -548,7 +548,7 @@ fn the_slow_modes_build_and_the_fast_ones_do_not() {
 }
 
 /// The decay `name` measures at `settings`, in seconds: the time its tail's energy falls
-/// 30 dB, by Schroeder's backward integral, doubled.
+/// 30 dB, by the backward energy integral, doubled.
 fn decay_of(name: &str, settings: &[(usize, f64)]) -> f64 {
     let mut all = vec![(MODE, mode(name)), (MIX, 100.0), (MOD_DEPTH, 0.0)];
     all.extend_from_slice(settings);

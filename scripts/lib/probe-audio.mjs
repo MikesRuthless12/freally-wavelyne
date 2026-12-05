@@ -246,7 +246,7 @@ const YIN_THRESHOLD = 0.15;
 const SILENT_RMS = 1e-4;
 
 /**
- * ⛔ **THE PITCH AT `seconds`, BY YIN** (de Cheveigné and Kawahara, 2002):
+ * ⛔ **THE PITCH AT `seconds`, BY YIN** (a 2002 pitch-estimation paper):
  * the difference function over a window twice the longest period, normalised by
  * its running mean, the first dip under 0.15 followed to its floor and refined
  * between its neighbours. Answers `{ hz, clarity }` — `clarity` 1 less that

@@ -1,6 +1,6 @@
-//! What a fingering costs (PRD FR-016): Parncutt, Sloboda, Clarke, Raekallio
-//! & Desain's twelve rules (*Music Perception* 14(4), 1997), extended to chords
-//! after Al Kasimi, Nichols & Raphael (2007), on the keyboard's real geometry.
+//! What a fingering costs (PRD FR-016): the twelve rules of a 1997 piano-fingering study
+//! (*Music Perception* 14(4)), extended to chords after a 2007 fingering model, on the
+//! keyboard's real geometry.
 //!
 //! ⛔ **Checked against the paper (2026-10-14).** Table 1 is the PRD's table,
 //! value for value. The rules' points are the paper's: thumb on black is 1, plus
@@ -38,7 +38,7 @@
 //!   landing on the key's tonic, or a fourth beyond it in the hand's direction
 //!   (the scale's two tetrachords: the right hand's subdominant, the left
 //!   hand's dominant), earns [`ANCHOR`] — on a white key, once a landing.
-//! - **Chords** (Al Kasimi et al.'s vertical cost): every pair of notes held
+//! - **Chords** (a published piano-fingering model's vertical cost): every pair of notes held
 //!   together pays the first three rules, and each finger pays half a point per
 //!   white key it sits away from its natural place in the hand (consecutive
 //!   fingers on consecutive white keys — the paper's own "relaxed" idea), which is
@@ -51,7 +51,7 @@
 
 use crate::model::PIANO_LOW;
 
-/// The finger pairs' spans in semitones, right hand, rising (Parncutt et al.
+/// The finger pairs' spans in semitones, right hand, rising (a published piano-fingering study
 /// 1997, Table 1): `[MinPrac, MinComf, MinRel, MaxRel, MaxComf, MaxPrac]` for
 /// 1-2, 1-3, 1-4, 1-5, 2-3, 2-4, 2-5, 3-4, 3-5, 4-5.
 pub const TABLE: [[f64; 6]; 10] = [

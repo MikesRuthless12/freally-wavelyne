@@ -34,7 +34,7 @@ pub enum Refused {
 /// The octaves the decay and the level are read in, in hertz.
 const OCTAVES: [f64; 7] = [125.0, 250.0, 500.0, 1_000.0, 2_000.0, 4_000.0, 8_000.0];
 
-/// ⛔ **RT60 by Schroeder's backward integration**, T30 extrapolated — the
+/// ⛔ **RT60 by backward energy integration**, T30 extrapolated — the
 /// way a room's decay is measured (see `crate::fdn`'s tests). `None` when the
 /// curve never spans −5 to −35 dB.
 fn rt60(energy: &[f64], sample_rate: f64) -> Option<f64> {

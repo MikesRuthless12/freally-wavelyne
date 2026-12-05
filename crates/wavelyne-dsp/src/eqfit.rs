@@ -4,7 +4,7 @@
 //!
 //! ## ⛔ D2 — sketch and match are full parametric bands
 //!
-//! `private/session-2026-11-12/patents-M12-M14.md`, D2: a curve is fitted with **ordinary
+//! the M12–M14 patents check (its design-arounds in the roadmap's TASK-620; the write-up is in `freally-private-docs`), D2: a curve is fitted with **ordinary
 //! parametric bands** — each band's type, frequency, gain and Q found by peak-picking the
 //! residual, then refined together by nonlinear least squares over those parameters, and realised
 //! as the EQ's own biquad sections. ⛔ Never a target written as a weighted sum of fixed basis

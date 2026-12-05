@@ -954,7 +954,7 @@ impl LinkwitzRiley {
 /// recognises as a spring reverb and nobody can get from a delay line. The
 /// mechanism is dispersion: group delay that falls with frequency.
 ///
-/// ⛔ **A Schroeder all-pass is NOT this.** [`crate::delay::AllPass`] has a
+/// ⛔ **A diffusion all-pass is NOT this.** [`crate::delay::AllPass`] has a
 /// delay line in it and its group delay *oscillates* around that delay with
 /// frequency rather than falling — a cascade of them diffuses, which is a
 /// different job. Building a spring out of them gives a chirp that goes the
@@ -1851,7 +1851,7 @@ mod tests {
     #[test]
     fn dispersion_delays_the_bass_more_than_the_top() {
         // ⛔⛔ **THE MECHANISM A SPRING REVERB IS**, and the direction is the
-        // whole thing. ▶ A cascade of Schroeder all-passes was tried first and
+        // whole thing. ▶ A cascade of diffusion all-passes was tried first and
         // chirps UPWARDS — its group delay oscillates around its delay rather
         // than falling — so a spring built from one drips backwards. Nothing
         // but a measurement in two bands would have caught it.

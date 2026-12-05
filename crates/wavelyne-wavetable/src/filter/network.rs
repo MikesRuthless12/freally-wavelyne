@@ -13,7 +13,7 @@
 //! ```
 //!
 //! with `k` the resonance and `c` a bass compensation. Each integrator is trapezoidal (TPT), so a
-//! sample solves `(I − g·A)·v = s + g·b·u` with `s` the integrators' states (Zavalishin, *The Art
+//! sample solves `(I − g·A)·v = s + g·b·u` with `s` the integrators' states (a published book on *the art
 //! of VA Filter Design*, 2012, ch. 3 and 5). The matrix `(I − g·A)⁻¹` is inverted **once a
 //! segment** (≤ 32 samples); the instantaneous feedback is then solved exactly for its linear part
 //! and the saturator applied to that estimate — the published "one step" ZDF solution, which

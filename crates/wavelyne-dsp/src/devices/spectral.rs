@@ -1507,8 +1507,8 @@ impl StockDevice for Harmony {
                         // ▶ **A partial is a peak and its skirts, and it moves
                         // as one.** Each peak's whole region is translated
                         // rigidly, so the peak keeps its exact shape; the
-                        // region's phases are rebuilt from the peak's — Laroche
-                        // and Dolson's identity locking — which is what keeps
+                        // region's phases are rebuilt from the peak's — the published
+                        // identity phase locking — which is what keeps
                         // the partial coherent instead of letting its own
                         // skirts beat against it.
                         shifted_magnitude.fill(0.0);

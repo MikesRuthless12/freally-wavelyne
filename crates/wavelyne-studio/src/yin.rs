@@ -1,4 +1,4 @@
-//! YIN pitch detection (de Cheveigné & Kawahara, *YIN, a fundamental frequency estimator for
+//! YIN pitch detection (a 2002 paper, *YIN, a fundamental frequency estimator for
 //! speech and music*, JASA 111(4), 2002): the pitch line a vocal's card draws, and the periods a
 //! pitch move ([`crate::pitch`]) lays its marks by.
 //!

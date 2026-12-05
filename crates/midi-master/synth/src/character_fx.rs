@@ -632,7 +632,7 @@ impl ShimmerReverb {
         let dry_r = sanitize(inr);
         let mut inp = self.dc.process((dry_l + dry_r) * 0.5);
 
-        // Two Schroeder all-passes of input diffusion.
+        // Two diffusion all-passes of input diffusion.
         for ap in self.diffuse.iter_mut() {
             let d = (ap.len() - 3) as f32;
             let buffered = ap.read(d);
