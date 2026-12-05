@@ -89,6 +89,9 @@
 # glob in the directory the file actually gets written to.
 /docs/handoff*.md
 *.private.md
+# ⛔ Since 2026-12-05 the notes once force-tracked here live in freally-private-docs
+# (`Freally Wavelyne/private/`), moved before Wavelyne goes public; a path to `private/` in the
+# roadmap or a handoff names a file there.
 /private/
 
 # ── Signing and updater keys — losing or leaking these is unrecoverable ─
@@ -167,7 +170,3 @@ web/spike/*.wasm
 # file or folder, anywhere, whose name carries the sample-pack vendor's name the
 # corpus came from — in any case, since git's ignore rules are case-sensitive.
 # (Spelled as a character class so the name itself is not published here.)
-
-# ⛔ The owner's private notes live in freally-private-docs (moved there 2026-12-05, before Wavelyne
-# goes public). Scripts that still write a screenshot under private/ write outside the tree.
-private/

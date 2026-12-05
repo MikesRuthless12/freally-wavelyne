@@ -22,25 +22,27 @@
 # for.
 #
 # ══════════════════════════════════════════════════════════════════════════════
-# ⛔⛔ THIS REPOSITORY IS PRIVATE AGAIN, AND NOTHING HERE RUNS ON ITS OWN.
-# ══════════════════════════════════════════════════════════════════════════════
+# ⛔⛔ LINUX AND macOS RUN HERE ON EVERY PUSH; WINDOWS STAYS ON THE OWNER'S MACHINE.
+# ═════════════════════════════════════════════════════════════════════════════
 #
-# ▶ Owner, 2026-10-01: *"let's go back to ensuring that all 4 apps are private
-# repos, i do not want to share these with anyone anymore … along with ensuring
-# that i have a [skip ci] for the macOS, and do local ci runners for Windows and
-# Linux again, i will not make them public again"*.
+# ▶ The owner, 2026-12-02/03 (the global rule *The local CI runner stays*): *"since i literally
+# only have a Windows laptop now, that i use the Linux and macOS on github … and i can do all the
+# cdp testing and my own testing for Windows 11"*; and 2026-12-04, night: *"a fully green macOS
+# and Linux run on "real" machines with Githubs ci runners"* once Wavelyne is public.
 #
 # | Leg | Runs | When |
 # |---|---|---|
-# | Windows | `npm run ci:local`, on the owner's machine | every change, before its push |
-# | Linux | `npm run ci:linux`, in Docker Desktop on the owner's machine | every change, before its push |
-# | macOS | the jobs below, on a hosted runner (**10× billed**) | **only on a manual dispatch** |
+# | Windows | `npm run ci:local` and the CDP app leg, on the owner's machine | every change, before its push |
+# | Linux | the gates below on ubuntu-latest | **every push** (and a dispatch with `hosted`) |
+# | macOS | the gates below on macos-latest | **every push** (and every dispatch) |
+# | Linux, local | `npm run ci:linux`, in Docker on the owner's machine | kept whole: the fallback when GitHub is down, and once at each RC mark |
 #
-# ⛔ **No push, pull request or tag starts a run** — the triggers below are a
-# manual dispatch and nothing else — and every commit still carries the
-# skip-CI marker, as the owner asked, so a trigger added back by mistake still
-# runs nothing. A private repository has 2,000 hosted minutes a month and macOS
-# spends them at ten times the rate; the local legs bill nothing.
+# ⛔ **While the repository is private, every commit still carries the skip-CI marker**, so a
+# push runs nothing: a private repository's hosted minutes are metered and macOS spends them at
+# ten times the rate (the owner, 2026-12-04: no macOS runs until the account is public). Public
+# repositories run hosted jobs free; once Wavelyne is public its commits stop carrying the marker.
+# A hosted Windows run is by hand (`hosted`) or on a tag (the installers), never on a push.
+# `scripts/ci-triggers.test.mjs` holds all of this.
 #
 # ⛔ **No self-hosted runner is attached** (all were removed while the
 # repository was public — a runner must never sit on a public repository).
@@ -62,7 +64,8 @@
 name: CI
 
 on:
-  # ⛔ A manual dispatch only — see the header (owner, 2026-10-01).
+  # ⛔ Every push: the Linux and macOS gates (see the header; the owner, 2026-12-02/03).
+  push:
   workflow_dispatch:
     inputs:
       installers:
@@ -199,12 +202,9 @@ jobs:
   gates-linux:
     name: gates · linux
     runs-on: ubuntu-latest
-    # ⛔⛔ **A DISPATCH RUNS macOS, NOT EVERYTHING** (owner, 2026-10-01: *"a
-    # [skip ci] for the macOS, and do local ci runners for Windows and Linux
-    # again"*). `npm run ci:local` and `npm run ci:linux` run this share on the
-    # owner's machine; the hosted copy runs only when the dispatch asks
-    # (`hosted`).
-    if: inputs.hosted
+    # ⛔⛔ **EVERY PUSH, AND A DISPATCH THAT ASKS** (the owner, 2026-12-02/03: Linux and macOS on
+    # GitHub on every push). `npm run ci:linux` keeps this share runnable on the owner's machine.
+    if: github.event_name == 'push' || inputs.hosted
     # ⛔ A hung job is stopped here, not at GitHub's six-hour default. ⚠ 90,
     # like the other gates: 45 was a billing guard while the repository was
     # private, and rc/1.0.0's suite on a cold cache ran past it (2026-09-30).
@@ -274,12 +274,9 @@ jobs:
   supply-chain:
     name: supply chain
     runs-on: ubuntu-latest
-    # ⛔⛔ **A DISPATCH RUNS macOS, NOT EVERYTHING** (owner, 2026-10-01: *"a
-    # [skip ci] for the macOS, and do local ci runners for Windows and Linux
-    # again"*). `npm run ci:local` and `npm run ci:linux` run this share on the
-    # owner's machine; the hosted copy runs only when the dispatch asks
-    # (`hosted`).
-    if: inputs.hosted
+    # ⛔⛔ **EVERY PUSH, AND A DISPATCH THAT ASKS** (the owner, 2026-12-02/03: Linux and macOS on
+    # GitHub on every push). `npm run ci:linux` keeps this share runnable on the owner's machine.
+    if: github.event_name == 'push' || inputs.hosted
     timeout-minutes: 15
 
     steps:
