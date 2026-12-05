@@ -893,7 +893,7 @@ application. 1044 in total.
 | color-name *(build only)* | 1.1.4 | MIT |
 | concat-map *(build only)* | 0.0.1 | MIT |
 | convert-source-map *(build only)* | 2.0.0 | MIT |
-| cross-spawn *(build only)* | 7.0.6 | MIT |
+| cross-spawn *(build only)* | 7.1.2 | MIT |
 | css.escape *(build only)* | 1.5.1 | MIT |
 | cssstyle *(build only)* | 4.6.0 | MIT |
 | csstype | 3.2.3 | MIT |
@@ -1070,7 +1070,7 @@ application. 1044 in total.
 | which *(build only)* | 2.0.2 | ISC |
 | why-is-node-running *(build only)* | 2.3.0 | MIT |
 | word-wrap *(build only)* | 1.2.5 | MIT |
-| ws *(build only)* | 8.21.3 | MIT |
+| ws *(build only)* | 8.23.1 | MIT |
 | xml-name-validator *(build only)* | 5.0.0 | Apache-2.0 |
 | xmlchars *(build only)* | 2.2.0 | MIT |
 | yallist *(build only)* | 3.1.1 | ISC |

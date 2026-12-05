@@ -104,10 +104,10 @@ toml = "0.8"
 # one. Proprietary, the owner's own repository; MPL-2.0 `symphonia` beneath it,
 # as here already.
 #
-# ⛔⛔ **EVERY SHARED CRATE AT ONE TAG, `shared-v31`** (TASK-312, 2026-10-28;
+# ⛔⛔ **EVERY SHARED CRATE AT ONE TAG, `shared-v35`** (TASK-312, 2026-10-28;
 # moved from `shared-v25` by TASK-400B, 2026-11-04; from `shared-v27` on
 # 2026-11-12, TASK-620's table; from `shared-v28` on 2026-11-15, the closeout's
-# gates). The lines below move
+# gates; from `shared-v31` on 2026-12-04, the merge). The lines below move
 # together or not at all: they are one repository at one commit, and
 # `scripts/ci-linux.mjs` checks out the tag on `freally-extract`'s line once for
 # all of them. ⚠ `shared-v25` was the first tag with both of MIDI Master's lines
@@ -129,7 +129,12 @@ toml = "0.8"
 # Master drags lands on its exact presets here — and a part's envelope heard on
 # a modelled instrument, the voice's auto-pan and LFO-rate routes, a string
 # bass's grid, the country and bluegrass upright, Default sound.
-freally-extract = { git = "https://github.com/MikesRuthless12/freally-midi-master", tag = "shared-v34", package = "freally-extract" }
+# ▶ **2026-12-04, `shared-v35`** (`618447ce`; the merge of the two lines): the first tag with
+# `freally-window-picture` whose plugin names its own tag again (`shared-v34`'s says
+# `shared-v33`); MIDI Master's real names become descriptive style names (2026-12-01), the rename,
+# and two of Gemini's fixes (the sampler's NaN step, symphonia's floor). What it compiles in is
+# the same three files (`docs/legal-review.md`).
+freally-extract = { git = "https://github.com/MikesRuthless12/freally-midi-master", tag = "shared-v35", package = "freally-extract" }
 
 # ⛔ **MIDI Master's shared engine and instrument library, at the same tag** —
 # Phase M1 (TASK-315), for `wavelyne-score` (Freally Handscore's core, which
@@ -142,8 +147,8 @@ freally-extract = { git = "https://github.com/MikesRuthless12/freally-midi-maste
 # Wavelyne as its generator). ▶ Held since TASK-401A by `wavelyne-score`'s
 # `tests/no_generator.rs`, which reads every member's source for those calls; the
 # lessons' starting songs are baked outside the workspace (`exclude` above).
-engine = { git = "https://github.com/MikesRuthless12/freally-midi-master", tag = "shared-v34", package = "engine" }
-freally-library = { git = "https://github.com/MikesRuthless12/freally-midi-master", tag = "shared-v34", package = "freally-library" }
+engine = { git = "https://github.com/MikesRuthless12/freally-midi-master", tag = "shared-v35", package = "engine" }
+freally-library = { git = "https://github.com/MikesRuthless12/freally-midi-master", tag = "shared-v35", package = "freally-library" }
 
 # ⛔⛔ **THE SYNTH — MIDI MASTER'S OWN, CONSUMED, NEVER COPIED** (TASK-312).
 # Every Crucible sound, every Muster player and every factory preset is a pure
@@ -157,7 +162,7 @@ freally-library = { git = "https://github.com/MikesRuthless12/freally-midi-maste
 # before the move and identical after it. A tag bump that moves a sound fails
 # there, by name. ⛔ A DSP fix goes to MIDI Master and comes back with a tag —
 # never a patch here.
-synth = { git = "https://github.com/MikesRuthless12/freally-midi-master", tag = "shared-v34", package = "synth" }
+synth = { git = "https://github.com/MikesRuthless12/freally-midi-master", tag = "shared-v35", package = "synth" }
 
 # ⛔⛔ **THE OS DRAG SOURCE — MIDI MASTER'S, CONSUMED, NEVER COPIED** (TASK-367).
 # A track, several tracks or the whole arrangement leave the window as files:
@@ -178,10 +183,10 @@ synth = { git = "https://github.com/MikesRuthless12/freally-midi-master", tag = 
 # `nih_plug_webview`, `nih_plug`, `baseview`, a vendored `wry` 0.35 and
 # `clap-sys` on Windows (about a hundred packages and three git sources) for
 # nothing; `deny.toml` admitted those three, and no longer does.
-freally-drag = { git = "https://github.com/MikesRuthless12/freally-midi-master", tag = "shared-v34", package = "freally-drag", default-features = false }
+freally-drag = { git = "https://github.com/MikesRuthless12/freally-midi-master", tag = "shared-v35", package = "freally-drag", default-features = false }
 # ⛔ A picture of Wavelyne's own window on the clipboard for a report (the owner,
 # 2026-12-03): the family's shared crate, by tag, like `freally-drag`.
-freally-window-picture = { git = "https://github.com/MikesRuthless12/freally-midi-master", tag = "shared-v34", package = "freally-window-picture" }
+freally-window-picture = { git = "https://github.com/MikesRuthless12/freally-midi-master", tag = "shared-v35", package = "freally-window-picture" }
 
 # The lessons' Days, the classics and CMUdict compiled into `wavelyne-score`
 # (TASK-315), so it relies on no install layout. MIT.

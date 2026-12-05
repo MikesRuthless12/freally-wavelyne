@@ -115,7 +115,11 @@ use wavelyne_studio as _;
 /// ▶ **Read again at `shared-v31` (`2d9cb4d2`), 2026-11-15: it says
 /// `shared-v31`** — MIDI Master's `3393f885` moved it with the tag, and every
 /// shared crate here moved to `shared-v31` with it.
-const PLUGIN_SHARED_TAG: &str = "shared-v31";
+///
+/// ▶ **Read again at `shared-v34` (`b1d56d62`), 2026-12-04: it says `shared-v33`**, one tag
+/// behind, as at v28; and at `shared-v35` (`618447ce`): `shared-v35`. So every shared crate here
+/// moved to `shared-v35`, the one of the two whose plugin names its own library.
+const PLUGIN_SHARED_TAG: &str = "shared-v35";
 
 /// The rate a project renders at (`Project::new` opens at 48 kHz).
 const RATE: u32 = 48_000;
