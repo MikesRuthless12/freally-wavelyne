@@ -11,9 +11,78 @@ a fix's commit says what broke, why, and how it was fixed.
 With the fixes of Freally MIDI Master, Freally Takelight, Freally Handscore, Freally Unloop and Freally Flipcopy, part of Freally Wavelyne: each is marked with its
 name, from its own history.
 
-353 fixes, the newest on 2026-12-05.
+356 fixes, the newest on 2026-12-05.
 
 ## 2026-12
+
+### Fix the red tests and gate the night's DPW, re-measure and fold left behind (Siren's release golden, the bowed brightness line, the library tag test, the bindings scan, the 909 open hat's one-shot)
+
+`e4e48b9a`, 2026-12-05
+
+- a_default_release_renders_bit_for_bit_as_before: Siren's golden. Cause: its oscillators
+  by DPW, no longer PolyBLEP (a live patent). Fix: the new hash, with the reason.
+- velocity_brightens_not_just_loudens: a hard violin note's centroid 1.197x a soft one's.
+  Cause: DPW rolls the very top off where the aliasing used to add to it. Fix: the line
+  at 1.15 with the reason; the sound not retuned without the owner's ear.
+- the_library_tag_is_the_workspace_s: the workspace builds freally-library from its own
+  copy since the genre fold. Fix: the test holds that path and the tag it was taken at.
+- check:bindings: MIDI Master's engine exports its types into one named file
+  (src/midi-master/ipc-types.ts), and the scan counted each as its own <Name>.ts,
+  colliding with Wavelyne's Pattern, Note, Scale, Fade and SectionKind. Fix: a type
+  exported into a named .ts file claims no file of its own name. Green: 573 types.
+- the preset gate: House Machine Open Hat no longer fell 40 dB in its second. Cause: the
+  909 open hat's tail measured again (VCSL, E-GMD) is longer, held at full sustain. Fix:
+  it decays to nothing over 700 ms.
+
+### Wavelyne Tune: the note's boundaries are always the fixed midpoints; a crossing is taken once it has lasted 80 ms (D14, the patents check; replaces the 20-cent hold)
+
+`00fd2c8f`, 2026-12-05
+
+Why: a granted European claim (EP 2,747,074 B1, active to 2033) covers moving
+a note's upper or lower capture boundary in response to earlier input notes.
+Takelight's tuner, now `crates/wavelyne-tune`, held its current note while the
+voice stayed within 20 cents of the midpoint, which is that. The owner's rule
+for patents is replace and record (2026-12-04); Tune's device is not built
+yet, so it is replaced before it ships.
+
+The fix: the target is the key's note nearest the voice by the fixed
+midpoints. A voice that crosses one is taken to the new note once it has
+stayed past it for 80 ms (a 5-6 Hz vibrato's swing past a midpoint lasts
+under 60 ms), and at once when it is a semitone or more from the note it was
+on. Time decides how long a crossing must last; no boundary moves.
+
+Tried first and refused by Tune's own corpus test: smoothing the pitch read
+(80 ms, then 120 ms) before choosing the nearest note. A semitone step sung a
+little off (0.65 semitones from the last reading) took ~180 ms to cross, so
+`steady_notes_land_within_five_cents` read a note a semitone low.
+
+(the rest: `git show 00fd2c8f`)
+
+### Fix: four red gates of the night's full ci:local (ESLint, cargo fmt, Prettier, product names), and the pack-name guard kept off the public tree
+
+`b66f4df6`, 2026-12-05
+
+- ESLint (no-useless-escape): scripts/shared-crates.test.mjs built its regex
+  from a template string with `\{`, an escape that does nothing there; it is
+  `\{` now, so the regex gets the literal brace it always matched.
+  Since 495d05b0 (MIDI Master's crates in).
+- cargo fmt: two of tonight's own edits (redream.rs's function check,
+  the drum synth's DPW) were not formatted; formatted.
+- Prettier: the folded dataset (2,428 JSON files) and MIDI Master's golden
+  snapshots are now ignored the way MIDI Master's own repository ignores them
+  (hand-formatted models; snapshots compared byte for byte, its words);
+  reference-audio.mjs formatted.
+- Product names: five comment headers wrote the name in capitals with the
+  rest of the line in mixed case, which the gate reads as a misspelling
+  (now "Freally MIDI Master"); the Linux data folder's lowercase name is now
+  built from the one spelling (`"Freally".to_lowercase()`, same folder); the
+  hash test's input is "Freally" with its value recomputed (FNV-1a 64,
+  checked against the old pair first); the smoke test's title regex allows
+  the space before the version (`Wavelyne(?:\s*)v`). Since 495d05b0 and
+  TASK-1341.
+- .gitignore: the …
+
+(the rest: `git show b66f4df6`)
 
 ### Fix: the style gates refused the synced intro kit's own classes and properties (a red test left by 2d9bb702)
 
