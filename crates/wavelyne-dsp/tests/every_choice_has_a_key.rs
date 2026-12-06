@@ -24,6 +24,7 @@ use wavelyne_amp as _;
 use wavelyne_drumsynth as _;
 use wavelyne_studio as _;
 use wavelyne_wavetable as _;
+use wavelyne_tune as _;
 
 /// One choice where the roster offers it: its English, the control's label, the device.
 type Offered = (&'static str, &'static str, &'static str);
@@ -209,7 +210,8 @@ fn the_roster_carries_the_number_of_choices_the_catalogs_are_written_for() {
     // all 18 catalogues (review of M12–M14's gates).
     assert_eq!(
         choices().len(),
-        2_009,
+        // ▶ 2 009 → 2 010: Wavelyne Tune's Mode (Tracking), translated with it (TASK-1340.8).
+        2_010,
         "the roster's choices changed — translate the new ones and move this number"
     );
 }

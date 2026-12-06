@@ -188,7 +188,7 @@ reorder, remove and open it. Plugin-delay compensation is graph-wide and is
 proved by a null test — the same signal through a latency-reporting device and
 around it, cancelling to silence.
 
-**Done — its own devices.** **Ninety of a roster of ninety-six**, and all
+**Done — its own devices.** **Ninety-one of a roster of ninety-seven**, and all
 thirty-two of the core effects: the equalisers, the compressors, the drives and
 amplifiers (Freally Handscore's guitar amp among them), the delays, the reverbs, the modulation,
 a doubler that prints the same every time and a ducker keyed by another track, **every one of the nineteen
@@ -482,7 +482,7 @@ nothing anybody can switch off.
   the file is never touched
 - **VST3 and CLAP hosting, out of process** — a plugin that crashes greys out a
   device instead of losing your session
-- **Ninety of its own instruments and effects**, including **Freally
+- **Ninety-one of its own instruments and effects**, including **Freally
   Secretarium**, with panels that draw the curve the device is applying —
   measured against the audio to a tenth of a decibel, not sketched
 - **Wavelyne Kick Carve and Wavelyne Bass Unison** for the low end, **Wavelyne

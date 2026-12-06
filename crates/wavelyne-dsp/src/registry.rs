@@ -17556,6 +17556,65 @@ const DOUBLER_PARAMS: &[ParamSpec] = &[
 /// ⚠ **The ranges and defaults are `wavelyne_studio::ducker::DuckerSettings`'**,
 /// held together by `devices::ducker`'s tests. ⚠ Release before Hold, so the
 /// card's four knobs (the headline) are the four a producer reaches for.
+/// ⛔ TASK-1340.8: `Wavelyne Tune`'s controls, in panel order (`devices::tune::controls`). ⚠ The
+/// ranges and defaults are `wavelyne_tune::correct::Settings`': a retune of 20 ms, no humanize, no
+/// flex. ⛔ The key is the producer's choice, every semitone until one is chosen: no key is heard
+/// from audio (2026-12-05).
+const TUNE_PARAMS: &[ParamSpec] = &[
+    ParamSpec::choice(
+        "key",
+        "Key",
+        &[
+            "Chromatic",
+            "C",
+            "C#",
+            "D",
+            "D#",
+            "E",
+            "F",
+            "F#",
+            "G",
+            "G#",
+            "A",
+            "A#",
+            "B",
+        ],
+        0.0,
+    ),
+    ParamSpec::choice("scale", "Scale", &["Major", "Minor"], 0.0),
+    ParamSpec::new(
+        "retune",
+        "Retune Speed",
+        Unit::Milliseconds,
+        0.0,
+        400.0,
+        20.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "humanize",
+        "Humanize",
+        Unit::Percent,
+        0.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "flex",
+        "Flex",
+        Unit::Percent,
+        0.0,
+        100.0,
+        0.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::choice("mode", "Mode", &["Mix", "Tracking"], 0.0),
+];
+
 const DUCKER_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "depth",
@@ -19852,6 +19911,20 @@ pub const ALL: &[DeviceSpec] = &[
         samples: &[],
         audition: None,
     },
+    // ⛔ TASK-1340.8: Freally Takelight's tuner, remade in Wavelyne (the owner, 2026-12-04: *keep the
+    // tuner*). Its patent search is the register's *Wavelyne Tune's correction* row (2026-12-06).
+    DeviceSpec {
+        type_id: "tune",
+        name: "Wavelyne Tune",
+        what_it_is: "pitch correction to the nearest note of the key you choose, retune speed, humanize, flex",
+        domain: Domain::Audio,
+        category: Category::CoreEffect,
+        status: Status::Built,
+        params: TUNE_PARAMS,
+        face: Face::showing(Visual::None, 4),
+        samples: &[],
+        audition: None,
+    },
     DeviceSpec {
         type_id: "limiter",
         name: "Wavelyne Limiter",
@@ -21109,7 +21182,9 @@ pub const ALL: &[DeviceSpec] = &[
 /// ▶ +1 on 2026-11-12: Wavelyne Echo Reverb, a core effect (Phase M13, TASK-651).
 ///
 /// ▶ +1 on 2026-11-12: Wavelyne Shaper, the drawn-curve shaper (Phase M13, TASK-649).
-pub const ROSTER_SIZE: usize = 96;
+///
+/// ▶ +1 on 2026-12-06: Wavelyne Tune, Freally Takelight's tuner remade as a core effect (TASK-1340.8).
+pub const ROSTER_SIZE: usize = 97;
 
 /// ⛔⛔ **THE DEVICES WITH A SIDE-CHAIN INPUT** — TASK-416.
 ///
@@ -21719,7 +21794,8 @@ mod tests {
         // ▶ 33 → 34 with Wavelyne Voice Changer (TASK-650).
         // ▶ 34 → 35 with Wavelyne Echo Reverb (TASK-651).
         // ▶ 35 → 36 with Wavelyne Shaper (TASK-649).
-        assert_eq!(in_category(Category::CoreEffect).count(), 36);
+        // ▶ 36 → 37 with Wavelyne Tune (TASK-1340.8).
+        assert_eq!(in_category(Category::CoreEffect).count(), 37);
         // ▶ Device wave 2 (TASK-462): Wavelyne Dispersion Delay, a signature device.
         // ▶ The low-end pair (TASK-605–610): Wavelyne Sub and Wavelyne Width.
         assert_eq!(in_category(Category::Signature).count(), 22);

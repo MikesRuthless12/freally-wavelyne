@@ -506,7 +506,14 @@ pub const PARAMS: &[ParamSpec] = &[
     ParamSpec::choice(
         "compressorSource",
         "Style",
-        &["General", "Levelling", "Optical", "Slow optical", "Clean", "Fast"],
+        &[
+            "General",
+            "Levelling",
+            "Optical",
+            "Slow optical",
+            "Clean",
+            "Fast",
+        ],
         0.0,
     ),
     ParamSpec::new("tame", "Tame", Unit::None, 0.0, 1.0, 0.0, Taper::Linear, 2),
@@ -3529,7 +3536,10 @@ mod tests {
             let half = l.len() / 2;
             crate::level::to_db(rms(&l[half..]) / rms(&tone[half..]))
         };
-        let (vocal, general) = (steady(Source::Levelling, 40.0), steady(Source::General, 40.0));
+        let (vocal, general) = (
+            steady(Source::Levelling, 40.0),
+            steady(Source::General, 40.0),
+        );
         assert!(
             vocal > general + 6.0,
             "a 40 Hz rumble took {vocal:.2} dB off a voice, {general:.2} off General"
@@ -3579,7 +3589,9 @@ mod tests {
         assert_eq!(spec.name, "Style");
         for choice in spec.choices {
             let lower = choice.to_lowercase();
-            for word in ["vocal", "voice", "guitar", "bass", "synth", "drum", "piano", "keys"] {
+            for word in [
+                "vocal", "voice", "guitar", "bass", "synth", "drum", "piano", "keys",
+            ] {
                 assert!(!lower.contains(word), "{choice} names an instrument");
             }
         }

@@ -20,6 +20,7 @@ use wavelyne_amp as _;
 use wavelyne_drumsynth as _;
 use wavelyne_studio as _;
 use wavelyne_wavetable as _;
+use wavelyne_tune as _;
 
 /// The rate every library is measured at.
 const RATE: f64 = 48_000.0;

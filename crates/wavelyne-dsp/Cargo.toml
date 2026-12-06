@@ -78,6 +78,12 @@ wavelyne-drumsynth = { path = "../../tools/drumsynth" }
 # hosted devices) is handed in through its traits.
 wavelyne-wavetable.workspace = true
 
+# ⛔ **Wavelyne Tune's engine: `wavelyne-tune`** (TASK-1340.8: Freally Takelight's tuner, remade in
+# Wavelyne). `devices::tune` is a thin host over its `Tuner`. ⚠ It reads pitch through MIDI Master's
+# `freally-extract` (consume, never fork), which brings MIDI Master's `engine` and `freally-encode`
+# into this crate's graph: more to compile, no code of theirs run on the audio thread but the tracker.
+wavelyne-tune = { path = "../wavelyne-tune" }
+
 # ⛔ **A producer's own PNG, read as a spectrum** — Wavelyne Wavetable's spectral oscillator
 # (TASK-666): `devices::wavetable::spectral::image`. ⚠ Already in the graph (the app's Session
 # Timelapse writes with it, and the image stack brings it), so no new crate, licence row or

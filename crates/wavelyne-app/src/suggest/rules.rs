@@ -173,6 +173,9 @@ const JOBS: &[(&str, Job)] = &[
     // ⛔ Phase M13 (TASK-651): the echo reverb's network is a sound chosen — a mode, a Delay, a
     // Feedback to 100 % — with no Decay a rule could set and no output to match.
     ("echo_reverb", Job::Taste),
+    // ⛔ TASK-1340.8: Wavelyne Tune's key is the producer's to choose — a rule would have to hear
+    // a key from audio, which is out (the owner's Sunhouse decision, 2026-12-05).
+    ("tune", Job::Taste),
 ];
 
 /// The rule [`JOBS`] names for `type_id`, if it names one.

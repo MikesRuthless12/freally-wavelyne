@@ -35,6 +35,7 @@ use wavelyne_drumsynth as _;
 use wavelyne_dsp as _;
 use wavelyne_studio as _;
 use wavelyne_wavetable as _;
+use wavelyne_tune as _;
 
 #[test]
 fn there_are_two_hundred_and_forty_eight_factory_instruments_and_four_expansions() {

@@ -20,6 +20,7 @@ use wavelyne_amp as _;
 use wavelyne_drumsynth as _;
 use wavelyne_studio as _;
 use wavelyne_wavetable as _;
+use wavelyne_tune as _;
 
 use wavelyne_dsp::analysis::masking::{score, BandEnergies, Radar, COLLISION_SCORE};
 use wavelyne_dsp::analysis::BANDS;

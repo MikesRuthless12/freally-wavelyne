@@ -4175,6 +4175,12 @@
       "name": "What changes is said to a screen reader: the transport (Playing, Counting in, Recording, Stopped), a clip added, and the selection in the arrangement and the piano roll",
       "specs": [],
       "tasks": ["TASK-1343"]
+    },
+    {
+      "id": "devices.tune",
+      "name": "Wavelyne Tune (tune), a core effect: Freally Takelight's tuner remade in Wavelyne — a voice pulled to the nearest note of the key the producer chose (every semitone until one is chosen; no key heard from audio), retune speed, humanize, flex, Mix (21 ms) or Tracking (4 ms) with its latency reported",
+      "specs": [],
+      "tasks": ["TASK-1340"]
     }
   ]
 }

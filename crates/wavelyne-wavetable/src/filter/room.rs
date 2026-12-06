@@ -1,12 +1,17 @@
 //! ⛔ **The small spaces** — a tiny room, a pitched room and a diffuser, each a few short delays
-//! per voice whose lengths the cutoff sets.
+//! per voice.
 //!
-//! - **Tiny Room** (`ShapeRole::Damping`): four delays at the cutoff's period times 1, 2^⅓,
-//!   1.498 and 1.782, mixed into each other through a Hadamard matrix (a feedback delay network,
-//!   a 1991 feedback-delay-network paper), each damped by a low pass the shape sets; the resonance is how long it
-//!   rings.
-//! - **Pitched Room** (`ShapeRole::Damping`): the same network at the period's 1, ½, ⅓ and ¼, so
-//!   its modes gather on the cutoff's harmonics.
+//! - **Tiny Room** (`ShapeRole::None`): four delays at a **fixed** base of [`ROOM_BASE_S`] times 1,
+//!   2^⅓, 1.498 and 1.782, mixed into each other through a Hadamard matrix (a feedback delay
+//!   network, a 1991 feedback-delay-network paper), each damped by a low pass **the cutoff sets**;
+//!   the resonance is how long it rings. ⛔⛔ **No control moves its lines** (2026-12-06,
+//!   TASK-LEGAL5): US 10,559,295 B1 (active to 2038-12-07) claims a reverberation network whose
+//!   delay lines a perceived-room-size control moves from their nominal lengths (claim 10), and the
+//!   cutoff used to set this room's lengths — a room size in effect. By the owner's rule of
+//!   2026-12-05 (*no live patent*) its lines are one nominal room now; the cutoff is its brightness.
+//! - **Pitched Room** (`ShapeRole::Damping`): the same network at the cutoff's period's 1, ½, ⅓
+//!   and ¼, so its modes gather on the cutoff's harmonics — a resonator tuned to the note, the
+//!   cutoff a pitch (read as outside the room-size claim, `docs/legal/decisions-2026-12-05.md`).
 //! - **Diffuser** (`ShapeRole::Stages`): one to four diffusion all-passes in a row at the
 //!   period's 1, 0.71, 0.53 and 0.37 — every frequency at unity, the attack smeared; the
 //!   resonance is their gain.
@@ -26,7 +31,10 @@ const LINES: usize = 4;
 /// The longest delay, in seconds.
 pub const LONGEST_S: f64 = 0.025;
 
-/// The tiny room's delays against the period.
+/// ⛔ The tiny room's one nominal base, in seconds: its lines are this times [`ROOM`], whatever the
+/// cutoff (TASK-LEGAL5).
+pub const ROOM_BASE_S: f64 = 0.004;
+/// The tiny room's delays against its base.
 const ROOM: [f64; LINES] = [1.0, 1.259_921, 1.498_307, 1.781_797];
 /// The pitched room's.
 const PITCHED: [f64; LINES] = [1.0, 0.5, 1.0 / 3.0, 0.25];
@@ -131,7 +139,11 @@ impl Room {
         } else {
             1_000.0
         };
-        let period = rate / cutoff;
+        // ⛔ The tiny room's lines never follow the cutoff (TASK-LEGAL5): one nominal room.
+        let period = match kind {
+            Kind::Room => ROOM_BASE_S * rate,
+            Kind::Pitched | Kind::Diffuser => rate / cutoff,
+        };
         let ratios = match kind {
             Kind::Room => ROOM,
             Kind::Pitched => PITCHED,
@@ -145,7 +157,13 @@ impl Room {
         });
         let r = settings.resonance.clamp(0.0, 1.0);
         let shape = bipolar(settings.shape);
-        let damping_hz = (20_000.0 * (2.0 * (shape - 1.0)).exp2()).min(0.45 * rate);
+        // ⛔ The tiny room's brightness is its cutoff; the others' damping is the shape's.
+        let damping_hz = match kind {
+            Kind::Room => cutoff.min(0.45 * rate),
+            Kind::Pitched | Kind::Diffuser => {
+                (20_000.0 * (2.0 * (shape - 1.0)).exp2()).min(0.45 * rate)
+            }
+        };
         let g = match kind {
             Kind::Diffuser => 0.3 + 0.6 * r,
             _ => 0.4 + 0.55 * r,
@@ -364,6 +382,32 @@ impl FilterModel for Room {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_tiny_rooms_lines_never_follow_the_cutoff() {
+        // ⛔ TASK-LEGAL5 (US 10,559,295 B1, claim 10): no control moves the room's lines.
+        let at = |cutoff: f64| {
+            let settings = FilterSettings {
+                rate: 48_000.0,
+                cutoff,
+                ..FilterSettings::default()
+            };
+            Room::plan(Kind::Room, cutoff, &settings, line_length(48_000.0)).delays
+        };
+        assert_eq!(at(80.0), at(1_000.0));
+        assert_eq!(at(1_000.0), at(12_000.0));
+        assert_eq!(at(1_000.0)[0], 192, "4 ms at 48 kHz");
+        // ⚠ The pitched room still follows its cutoff: it is a resonator tuned to the note.
+        let pitched = |cutoff: f64| {
+            let settings = FilterSettings {
+                rate: 48_000.0,
+                cutoff,
+                ..FilterSettings::default()
+            };
+            Room::plan(Kind::Pitched, cutoff, &settings, line_length(48_000.0)).delays
+        };
+        assert_ne!(pitched(200.0), pitched(400.0));
+    }
 
     #[test]
     fn the_diffuser_passes_every_frequency_at_unity() {

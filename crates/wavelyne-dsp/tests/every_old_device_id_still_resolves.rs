@@ -33,6 +33,7 @@ use wavelyne_amp as _;
 use wavelyne_drumsynth as _;
 use wavelyne_studio as _;
 use wavelyne_wavetable as _;
+use wavelyne_tune as _;
 
 #[test]
 fn every_old_id_resolves_to_a_device_on_the_roster() {

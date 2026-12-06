@@ -33,6 +33,11 @@ verified but not published.
   optical, Clean, Fast). **Headphone correction loads your own curve file**; Wavelyne downloads nothing.
 - **Your masters are numbers you set** (loudness, ceiling, tolerance, file), the platforms' figures shown
   for reference. **Mix it for me sets the cards; Land the master is its own press**, on your first master.
+- **Wavelyne Tune**: Freally Takelight's tuner, now a Wavelyne device. A voice is pulled to the nearest note
+  of the key you choose (every semitone until you choose one), with retune speed, humanize and flex, in Mix or
+  Tracking mode.
+- **The wavetable's Tiny Room filter keeps one room size**: its cutoff now sets how bright the room is, and no
+  longer moves the room's delays (a patent on room-size controls, `docs/legal/decisions-2026-12-05.md`).
 - **In a shared room you can see who is talking**: a *talking* word appears beside a person's name while
   their voice is sounding.
 - **The audio editor's span is chosen from the keyboard**: arrows select a beat at a time, Shift stretches
@@ -63,7 +68,7 @@ gate, saturator, echo, reverb, modulation effect and amp in Wavelyne is rebuilt
 here, each with a face of its own and a factory library as large as the best
 of its kind. Five devices are new: Wavelyne Resonance, Wavelyne Shaper,
 Wavelyne Voice Changer, Wavelyne Echo Reverb and Wavelyne Wavetable.
-**NINETY OF THE NINETY-SIX ARE BUILT** now.
+**NINETY-ONE OF THE NINETY-SEVEN ARE BUILT** now.
 
 ### Added
 

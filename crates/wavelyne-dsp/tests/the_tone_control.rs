@@ -50,6 +50,7 @@ use wavelyne_drumsynth as _;
 use wavelyne_dsp as _;
 use wavelyne_studio as _;
 use wavelyne_wavetable as _;
+use wavelyne_tune as _;
 
 const RATE: f32 = 48_000.0;
 

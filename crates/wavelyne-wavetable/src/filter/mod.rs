@@ -333,7 +333,8 @@ pub const CATALOGUE: [(&str, Type); 111] = [
     ("Warp Cutoff Low", t(12, 0, S::Warp, Nominal)),
     ("Warp Resonance Low", t(12, 1, S::Warp, Nominal)),
     // Small spaces (model 13).
-    ("Tiny Room", t(13, 0, S::Damping, Exact)),
+    // ⛔ TASK-LEGAL5: the cutoff is its damping now, and no control moves its lines.
+    ("Tiny Room", t(13, 0, S::None, Exact)),
     ("Pitched Room", t(13, 1, S::Damping, Exact)),
     ("Diffuser", t(13, 2, S::Stages, Exact)),
     // Poles and zeros (model 14).

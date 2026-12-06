@@ -47,6 +47,7 @@ use wavelyne_amp as _;
 use wavelyne_drumsynth as _;
 use wavelyne_studio as _;
 use wavelyne_wavetable as _;
+use wavelyne_tune as _;
 
 use wavelyne_dsp::device::{
     Block, Category, Context, Domain, Lookahead, NoteMessage, NoteStream, Status, StockDevice,
@@ -999,7 +1000,8 @@ fn the_suite_walks_the_registry_rather_than_a_list() {
     // ▶ 93 → 94 in Phase M13: Wavelyne Voice Changer (TASK-650), a core effect.
     // ▶ 94 → 95 in Phase M13: Wavelyne Echo Reverb (TASK-651), a core effect.
     // ▶ 95 → 96 in Phase M13: Wavelyne Shaper (TASK-649), the drawn-curve shaper.
-    assert_eq!(registry::ALL.len(), 96, "the roster is not ninety-six");
+    // ▶ 96 → 97 on 2026-12-06: Wavelyne Tune (TASK-1340.8), Freally Takelight's tuner.
+    assert_eq!(registry::ALL.len(), 97, "the roster is not ninety-seven");
     let built = built();
     assert!(
         built.len() >= 69,

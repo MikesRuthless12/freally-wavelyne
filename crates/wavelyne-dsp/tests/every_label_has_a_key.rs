@@ -25,6 +25,7 @@ use wavelyne_amp as _;
 use wavelyne_drumsynth as _;
 use wavelyne_studio as _;
 use wavelyne_wavetable as _;
+use wavelyne_tune as _;
 
 /// Every control label in the roster, with the key it resolves to.
 fn labels() -> BTreeMap<String, Vec<&'static str>> {
@@ -354,7 +355,8 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
         // ⚠ +1 with the effects racks' Synth Filter taking every field the voice filters gained
         // (the integration follow-ups): Clean Drive (its Shape and Stereo were already labels).
         // Translated in the fragment `rack-filter-clean-drive.json`.
-        3_467,
+        // ▶ 3 467 → 3 470: Wavelyne Tune's Key, Retune Speed and Flex, translated with it.
+        3_470,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }

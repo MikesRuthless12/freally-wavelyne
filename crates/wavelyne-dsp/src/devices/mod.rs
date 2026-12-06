@@ -67,6 +67,8 @@ pub mod drums;
 /// ⛔ `Wavelyne Ducker` — Freally Handscore's ducker, keyed by another track (TASK-416).
 mod ducker;
 mod dynamics;
+/// ⛔ TASK-1340.8: Freally Takelight's tuner, as `Wavelyne Tune`.
+mod tune;
 /// ⛔ Where each of Wavelyne Bus Compressor's live readings sits (TASK-623).
 pub use dynamics::bus_compressor_reading;
 /// ⛔ Wavelyne Compressor's face side: its readings and its transfer curve (TASK-622).
@@ -207,6 +209,7 @@ pub(crate) fn construct(spec: &'static DeviceSpec) -> Option<Box<dyn StockDevice
         "multiband" => Box::new(multiband::Multiband::new(spec)),
         "gate" => Box::new(dynamics::Gate::new(spec)),
         "ducker" => Box::new(ducker::WavelyneDucker::new(spec)),
+        "tune" => Box::new(tune::WavelyneTune::new(spec)),
         "siren" => Box::new(siren::Siren::new(spec)),
         "dispersion_delay" => Box::new(dispersion_delay::DispersionDelay::new(spec)),
         "kick_carve" => Box::new(kick_carve::KickCarve::new(spec)),
