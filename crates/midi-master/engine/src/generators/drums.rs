@@ -2489,13 +2489,18 @@ fn bass808(
 
     let mut notes: Vec<Note> = Vec::new();
     let mut pitch = root;
+    let mut slides = 0usize;
 
     for (index, tick) in kept.iter().enumerate() {
         let mut slide_to = None;
         if sliding.contains(&index) && !intervals.is_empty() {
-            let name = &intervals[rng.random_range(0..intervals.len())];
+            // ⛔ By fixed rule, never drawn (Mixed In Key US 11,640,815 B2; the owner's "Fixed-rule
+            // pitches", 2026-12-05): the style's intervals in order, and its direction as it
+            // mostly glides. Which notes slide stays the rhythm's (articulation, not pitch).
+            let name = &intervals[slides % intervals.len()];
+            slides += 1;
             if let Some(semitones) = theory::interval_semitones(name) {
-                let direction = if rng.random_bool(down_glide) { -1 } else { 1 };
+                let direction = if down_glide >= 0.5 { -1 } else { 1 };
                 let target = i16::from(pitch) + i16::from(semitones) * direction;
                 // A slide may reach an octave above the *root* — never above
                 // wherever the line has already climbed to.

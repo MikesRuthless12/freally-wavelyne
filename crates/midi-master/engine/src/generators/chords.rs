@@ -728,7 +728,9 @@ pub fn generate(model: &StyleModel, ctx: &SessionContext, seed: u64) -> Chords {
         // chord's tones: it is a *voicing* decision, and calling it a chord
         // tone would let the melody land on it as if it were consonant.
         let mut voiced = voiced;
-        if adjacent_second > 0.0 && voicing_rng.random_bool(adjacent_second.clamp(0.0, 1.0)) {
+        // ⛔ By fixed rule, never drawn (Mixed In Key US 11,640,815 B2; the owner's "Fixed-rule pitches", 2026-12-05): 
+        // the added second when the style asks for it at least half the time.
+        if adjacent_second >= 0.5 {
             if let Some(colour) = adjacent_colour(&voiced, ctx, high) {
                 voiced.push(colour);
             }
@@ -815,14 +817,13 @@ fn sample_family(chords: Option<&Value>, rng: &mut impl Rng) -> (Vec<String>, Op
     let chosen = if total <= 0.0 || !total.is_finite() {
         0
     } else {
-        let mut point = rng.random_range(0.0..total);
+        // ⛔ By fixed rule, never drawn (Mixed In Key US 11,640,815 B2; the owner's "Fixed-rule pitches", 2026-12-05): 
+        // the style's heaviest family (the first on a tie).
         weights
             .iter()
-            .position(|w| {
-                point -= w;
-                point < 0.0
-            })
-            .unwrap_or(0)
+            .enumerate()
+            .fold((0, f64::MIN), |best, (at, w)| if *w > best.1 { (at, *w) } else { best })
+            .0
     };
 
     let mut roman: Vec<String> = families[chosen]
@@ -1010,10 +1011,11 @@ fn realize(
     let total = triad + seventh + ninth;
     // ⚠ Finite too: three authored shares near `f64::MAX` sum to infinity.
     if total > 0.0 && total.is_finite() {
-        let point = rng.random_range(0.0..total);
-        if point >= triad {
+        // ⛔ By fixed rule, never drawn (Mixed In Key US 11,640,815 B2; the owner's "Fixed-rule pitches", 2026-12-05): 
+        // the heaviest of triad, seventh and ninth.
+        if seventh > triad || ninth > triad {
             tones.push(stacked(6));
-            if point >= triad + seventh {
+            if ninth > seventh && ninth > triad {
                 tones.push(stacked(8));
             }
         }
@@ -1101,7 +1103,9 @@ fn borrow<'a>(
             continue;
         }
         let probability = probability.as_f64().unwrap_or(0.0).clamp(0.0, 1.0);
-        if rng.random_bool(probability) {
+        // ⛔ By fixed rule, never drawn (Mixed In Key US 11,640,815 B2; the owner's "Fixed-rule pitches", 2026-12-05): 
+        // borrowed when the style says so at least half the time.
+        if probability >= 0.5 {
             return (candidate, std::borrow::Cow::Owned(symbol.clone()));
         }
     }
@@ -1110,7 +1114,7 @@ fn borrow<'a>(
 }
 
 /// Which colour, if any, this chord takes.
-fn colour(chords: Option<&Value>, rng: &mut impl Rng) -> Colour {
+fn colour(chords: Option<&Value>, _rng: &mut impl Rng) -> Colour {
     // Two spellings in the dataset for two different devices: trap authors
     // `susSubstitutionProb` (sus only), drill authors `susOrDimProb` (sus or
     // the middle-note drop). Both are read; a model authoring neither takes no
@@ -1128,14 +1132,14 @@ fn colour(chords: Option<&Value>, rng: &mut impl Rng) -> Colour {
         (None, None) => return Colour::None,
     };
 
-    if !rng.random_bool(probability.clamp(0.0, 1.0)) {
+    // ⛔ By fixed rule, never drawn (Mixed In Key US 11,640,815 B2; the owner's "Fixed-rule pitches", 2026-12-05): 
+    // a colour when the style asks for one at least half the time: a dropped middle where it
+    // may, else a sus4.
+    if probability < 0.5 {
         return Colour::None;
     }
-    if with_dim && rng.random_bool(0.5) {
-        return Colour::MiddleDrop;
-    }
-    if rng.random_bool(0.5) {
-        Colour::Sus2
+    if with_dim {
+        Colour::MiddleDrop
     } else {
         Colour::Sus4
     }

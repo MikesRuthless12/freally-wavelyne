@@ -7640,7 +7640,7 @@ const ARPEGGIATOR_PARAMS: &[ParamSpec] = &[
     ParamSpec::choice(
         "mode",
         "Mode",
-        &["Up", "Down", "Converge", "Order", "Random"],
+        &["Up", "Down", "Converge", "Order", "Scatter"],
         0.0,
     ),
     ParamSpec::choice("octaves", "Octaves", ONE_TO_SIX, 0.0),
