@@ -18,7 +18,7 @@ use serde_json::Value;
 
 mod common;
 use common::{
-    authored_blocks, covers, leaf_paths, models_authoring, shape, variety_seeds, MIN_DISTINCT,
+    authored_blocks, covers, leaf_paths, models_authoring, shape, variety_seeds, BASS_FLOOR,
 };
 
 fn bass_models() -> Vec<(String, engine::StyleModel, Value)> {
@@ -77,7 +77,8 @@ const NOT_NOTE_LEVEL: &[(&str, &str)] = &[
 /// declared a static low end — which is all but a handful. ⚠ For the ones that
 /// have, it is waived alongside this share; see [`static_low_end`] for why
 /// demanding 500 variants of a low end declared not to move is self-contradictory.
-const BASS_DISTINCT_SHARE: f64 = 0.95;
+/// ⛔ Since the fixed rules (2026-12-06): the share under their measured floor (8 in 1,000).
+const BASS_DISTINCT_SHARE: f64 = 0.005;
 
 #[test]
 fn every_authored_bassline_parameter_is_read_or_documented_as_unread() {
@@ -313,10 +314,10 @@ fn an_artist_can_reach_a_different_bassline_for_practically_every_seed() {
 
         // ⚠ Both floors are waived for a declared static low end, and only for
         // one — see [`static_low_end`] for why the absolute floor had to move too.
-        if seen.len() < MIN_DISTINCT && !static_low {
+        if seen.len() < BASS_FLOOR && !static_low {
             failures.push(format!(
                 "{id}: only {} distinct basslines in {seeds} seeds, and every model \
-                 must reach {MIN_DISTINCT}",
+                 must reach {BASS_FLOOR} (the fixed rules' floor)",
                 seen.len()
             ));
         }

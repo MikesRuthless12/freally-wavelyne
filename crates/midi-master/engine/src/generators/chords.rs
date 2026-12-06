@@ -670,6 +670,7 @@ pub fn generate(model: &StyleModel, ctx: &SessionContext, seed: u64) -> Chords {
             key,
             &mut colour_rng,
             adjacent_second > 0.0,
+            index,
         );
         if let Some(extension) = extension {
             extend(&mut tones, &numeral, ctx, extension);
@@ -962,6 +963,7 @@ fn realize(
     ctx: &SessionContext,
     rng: &mut impl Rng,
     _colour_ready: bool,
+    position: usize,
 ) -> Vec<i32> {
     let degrees = theory::harmonic_degrees(ctx.scale);
     let key = i32::from(ctx.key_root);
@@ -1009,11 +1011,23 @@ fn realize(
     let total = triad + seventh + ninth;
     // ⚠ Finite too: three authored shares near `f64::MAX` sum to infinity.
     if total > 0.0 && total.is_finite() {
-        // ⛔ By fixed rule, never drawn (Mixed In Key US 11,640,815 B2; the owner's "Fixed-rule pitches", 2026-12-05): 
-        // the heaviest of triad, seventh and ninth.
-        if seventh > triad || ninth > triad {
+        // ⛔⛔ **By a fixed schedule, never drawn** (Mixed In Key US 11,640,815 B2; the owner's
+        // "Fixed rules, musical moods", 2026-12-06): the model's shares laid out in order across
+        // the progression. Chord `position` is extended when the running share of extended chords
+        // crosses a whole number — as a straight line is drawn pixel by pixel — and an extended
+        // chord is a ninth on the same rule among the extended ones. So a genre keeps its share of
+        // sevenths and ninths over a song (lo-fi richer than boom bap) with nothing drawn.
+        #[allow(clippy::cast_precision_loss)]
+        let crossed = |at: usize, share: f64| {
+            ((at + 1) as f64 * share).floor() > (at as f64 * share).floor()
+        };
+        let extended = (seventh + ninth) / total;
+        if crossed(position, extended) {
             tones.push(stacked(6));
-            if ninth > seventh && ninth > triad {
+            // The extended chords before this one, and the ninths' share among them.
+            #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            let before = (position as f64 * extended).floor() as usize;
+            if crossed(before, ninth / (seventh + ninth)) {
                 tones.push(stacked(8));
             }
         }
@@ -1351,7 +1365,7 @@ mod tests {
         };
         let mut rng = rng::root_stream(1);
         let mut triad = |text: &str| {
-            let tones = realize(&Numeral::parse(text).unwrap(), None, &ctx, &mut rng, false);
+            let tones = realize(&Numeral::parse(text).unwrap(), None, &ctx, &mut rng, false, 0);
             tones
                 .iter()
                 .take(3)
@@ -1378,8 +1392,8 @@ mod tests {
         };
         let mut rng = rng::root_stream(2);
 
-        let minor = realize(&Numeral::parse("v").unwrap(), None, &ctx, &mut rng, false);
-        let major = realize(&Numeral::parse("V").unwrap(), None, &ctx, &mut rng, false);
+        let minor = realize(&Numeral::parse("v").unwrap(), None, &ctx, &mut rng, false, 0);
+        let major = realize(&Numeral::parse("V").unwrap(), None, &ctx, &mut rng, false, 0);
         assert_eq!(minor[1] - minor[0], 3);
         assert_eq!(major[1] - major[0], 4);
         assert_eq!(major[0], minor[0], "same root, different third");
@@ -1405,6 +1419,7 @@ mod tests {
                     &ctx,
                     &mut rng,
                     false,
+                    0,
                 );
                 for tone in &tones {
                     let relative = (tone - i32::from(ctx.key_root)).rem_euclid(12);
@@ -1552,36 +1567,22 @@ mod tests {
     }
 
     #[test]
-    fn sus_replaces_the_third_with_a_scale_step() {
-        // 0-2-7 and 0-5-7, which is what a sus chord is. Read off the C minor
-        // tonic so the numbers are the textbook ones.
+    fn sus_replaces_the_third_with_the_fourth_by_rule() {
+        // ⛔ Fixed rules (2026-12-06, Mixed In Key US 11,640,815 B2): a sus chord is the sus4 form,
+        // 0-5-7, every time — never one of two forms drawn by the seed. Read off the C minor tonic so
+        // the numbers are the textbook ones.
         let ctx = SessionContext {
             key_root: 0,
             scale: Scale::NaturalMinor,
             ..Default::default()
         };
-        let mut rng = rng::root_stream(6);
         let numeral = Numeral::parse("i").unwrap();
         let chords = json!({ "susSubstitutionProb": 1.0, "extensions": { "triad": 1.0 } });
-
-        let mut sus2 = 0;
-        let mut sus4 = 0;
         for seed in 0..40u64 {
             let mut rng = rng::root_stream(seed);
-            let tones = realize(&numeral, Some(&chords), &ctx, &mut rng, false);
-            let interval = tones[1] - tones[0];
-            assert!(
-                interval == 2 || interval == 5,
-                "got {interval} from {tones:?}"
-            );
-            if interval == 2 {
-                sus2 += 1;
-            } else {
-                sus4 += 1;
-            }
+            let tones = realize(&numeral, Some(&chords), &ctx, &mut rng, false, 0);
+            assert_eq!(tones[1] - tones[0], 5, "seed {seed}: got {tones:?}");
         }
-        assert!(sus2 > 0 && sus4 > 0, "both forms should occur");
-        let _ = &mut rng;
     }
 
     /// A model that authors one four-chord family, for the edit tests below.

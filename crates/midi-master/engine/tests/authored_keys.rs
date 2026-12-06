@@ -60,6 +60,10 @@ use serde_json::Value;
 /// *new* unread key fails; an entry here is an admission that one already
 /// shipped. Anything added needs a reason a reader would accept.
 const DEFERRED: &[(&str, &str)] = &[
+    // ⛔ **Retired by the fixed rules** (the owner's "Fixed rules, musical moods", 2026-12-06;
+    // Mixed In Key US 11,640,815 B2): the melody's step, third and leap were weights for drawing
+    // an interval; a pitch now moves one scale degree by rule, so no interval is drawn.
+    ("leap", "the melody's leap weight, retired with drawn intervals (fixed-rule pitches, 2026-12-06)"),
     // Not a model field at all.
     (
         "$schema",

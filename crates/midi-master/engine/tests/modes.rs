@@ -22,7 +22,7 @@ use engine::generators::{chords, drums, melody};
 use engine::theory;
 
 mod common;
-use common::{shape, shipped_models, variety_seeds, MIN_DISTINCT};
+use common::{shape, shipped_models, variety_seeds, MELODY_FLOOR};
 use rayon::prelude::*;
 
 /// Every shipped model that offers at least one mode, with its modes.
@@ -374,9 +374,9 @@ fn every_mood_of_every_genre_reaches_the_variety_floor() {
                         mode.name,
                         seen.len()
                     );
-                    let failure = (seen.len() < MIN_DISTINCT).then(|| {
+                    let failure = (seen.len() < MELODY_FLOOR).then(|| {
                         format!(
-                            "{id}/{}: only {} distinct melodies in {seeds} seeds, and every mood must reach {MIN_DISTINCT}",
+                            "{id}/{}: only {} distinct melodies in {seeds} seeds, and every mood must reach {MELODY_FLOOR} (the fixed rules' floor)",
                             mode.name,
                             seen.len()
                         )

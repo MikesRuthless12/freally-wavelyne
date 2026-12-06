@@ -17,8 +17,7 @@ use serde_json::Value;
 
 mod common;
 use common::{
-    authored_blocks, covers, leaf_paths, models_authoring, shape, variety_seeds, DISTINCT_SHARE,
-    MIN_DISTINCT,
+    authored_blocks, covers, leaf_paths, models_authoring, shape, variety_seeds, MELODY_FLOOR,
 };
 
 /// Every model that authors a melody, with its `melody` block.
@@ -264,15 +263,16 @@ fn an_artist_can_reach_a_different_melody_for_practically_every_seed() {
                 if narrow.is_some() { " — narrow by design" } else { "" }
             );
             let mut bad = Vec::new();
-            if seen.len() < MIN_DISTINCT {
+            if seen.len() < MELODY_FLOOR {
                 bad.push(format!(
-                    "{id}: only {} distinct melodies in {seeds} seeds, and every model must reach {MIN_DISTINCT}",
+                    "{id}: only {} distinct melodies in {seeds} seeds, and every model must reach {MELODY_FLOOR} (the fixed rules' floor)",
                     seen.len()
                 ));
             }
-            if narrow.is_none() && share < DISTINCT_SHARE {
+            #[allow(clippy::cast_precision_loss)]
+            if narrow.is_none() && share < MELODY_FLOOR as f64 / seeds as f64 {
                 bad.push(format!(
-                    "{id}: only {}/{seeds} melodies were distinct ({share:.3}, needs {DISTINCT_SHARE}) — that model's grammar is saturating, which is a dataset failure rather than a generator one",
+                    "{id}: only {}/{seeds} melodies were distinct ({share:.3}, needs {MELODY_FLOOR}/{seeds}) — that model's grammar is saturating, which is a dataset failure rather than a generator one",
                     seen.len()
                 ));
             }

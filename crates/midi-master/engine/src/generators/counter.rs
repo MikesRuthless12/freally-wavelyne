@@ -216,6 +216,11 @@ pub fn generate(
         notes.retain(|note| !melody_attacks_near(melody, note.start_tick));
     }
 
+    // ⛔ A counter answers the melody; it never doubles it. By fixed rule (2026-12-06, the
+    // fixed-rule pitches): a note on the melody's own pitch at the same moment steps to the nearest
+    // note of the key below it, else above, in the register, that the melody is not playing then.
+    step_off_the_melody(&mut notes, melody, ctx, &degrees, low, high);
+
     // Thinned after the gap rule for the echoes and before nothing else, so
     // `densityRatio` is the last word on how many notes there are.
     thin(&mut notes, wanted, &mut place_rng);
@@ -304,6 +309,48 @@ fn counter_register(melody: Option<&Value>, offset: i32) -> (u8, u8) {
 ///
 /// The melody's *onsets* rather than its sustain — see the module comment for
 /// why the sustain reading is unusable against a legato line.
+/// How near, in ticks, a melody note's start counts as *the same moment* (half a beat at 480).
+const SAME_MOMENT: u32 = 240;
+
+/// ⛔ **No counter note on the melody's own pitch at the same moment** — by fixed rule: the
+/// nearest pitch of the key below, else above, within the register, that no melody note starting
+/// near it plays. Nothing is drawn.
+fn step_off_the_melody(
+    notes: &mut [Note],
+    melody: &LaneTrack,
+    ctx: &SessionContext,
+    degrees: &[u8],
+    low: u8,
+    high: u8,
+) {
+    let in_key = |pitch: i32| {
+        let class = (pitch - i32::from(ctx.key_root)).rem_euclid(12);
+        degrees.iter().any(|&degree| i32::from(degree) == class)
+    };
+    for note in notes.iter_mut() {
+        let taken = |pitch: i32| {
+            melody.notes.iter().any(|lead| {
+                i32::from(lead.pitch) == pitch && lead.start_tick.abs_diff(note.start_tick) < SAME_MOMENT
+            })
+        };
+        let here = i32::from(note.pitch);
+        if !taken(here) {
+            continue;
+        }
+        let found = (1..=12)
+            .flat_map(|step| [here - step, here + step])
+            .find(|&pitch| {
+                pitch >= i32::from(low) && pitch <= i32::from(high) && in_key(pitch) && !taken(pitch)
+            });
+        if let Some(pitch) = found {
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            {
+                note.pitch = pitch as u8;
+            }
+        }
+    }
+}
+
 pub(crate) fn melody_attacks_near(melody: &LaneTrack, tick: u32) -> bool {
     melody
         .notes
