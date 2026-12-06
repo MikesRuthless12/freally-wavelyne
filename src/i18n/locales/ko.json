@@ -5701,7 +5701,7 @@
       "specgate": "규격 점검"
     },
     "destinations": {
-      "title": "목적지마다 마스터 하나",
+      "title": "공개 수치(참고용)",
       "note": "각 행의 수치는 표시된 날 서비스 자체 페이지에서 읽은 값이거나, 서비스가 공개하지 않을 때 Wavelyne가 정한 작업 값입니다({{date}} 기준 표). 목표는 안내일 뿐, 서비스가 파일을 받아들인다는 약속이 아닙니다.",
       "published": "서비스 자체 수치",
       "default": "Wavelyne 기본값",
@@ -5712,11 +5712,11 @@
       "making": "마스터를 만드는 중…",
       "done": "마스터가 완성되었으며, 각각 파일에서 측정했습니다.",
       "caption": "만든 마스터, 디스크의 파일에서 측정",
-      "destination": "목적지",
+      "destination": "플랫폼",
       "against": "목표 {{target}} 대비 {{measured}} LUFS",
       "under": "상한 {{ceiling}} 아래 {{measured}} dBTP",
-      "meets": "행을 충족",
-      "misses": "행을 충족하지 못함"
+      "meets": "수치를 충족함",
+      "misses": "수치에 못 미침"
     },
     "speakers": {
       "approximation": "각 스피커는 스피커 종류를 근사한 것이며, 어떤 제품의 측정값도 아닙니다.",
@@ -5844,7 +5844,16 @@
       "us-broadcast": "방송, 미국(ATSC A/85)",
       "cd": "CD 마스터",
       "distributor-wav": "유통사용 WAV",
-      "custom": "사용자 지정"
+      "custom": "사용자 지정",
+      "title": "내 마스터",
+      "note": "각 마스터는 직접 정한 라우드니스, 상한, 파일로 만들어집니다. 플랫폼이 공개한 수치는 아래에 참고용으로만 보여 주며, 거기서 값을 가져오지 않습니다.",
+      "name": "이름",
+      "lufs": "라우드니스 (LUFS)",
+      "ceiling": "상한 (dBTP)",
+      "tolerance": "허용 범위 (LU)",
+      "file": "파일",
+      "add": "마스터 추가",
+      "remove": "{{name}} 제거"
     },
     "spec": {
       "targetLabel": "납품처",
@@ -5907,18 +5916,20 @@
     "mixIt": {
       "button": "대신 믹스해 줘",
       "cards": "제안대로 설정한 카드: {{number}}",
-      "done": "믹스했습니다. 실행 취소 한 번이면 믹스 전체가 돌아옵니다.",
+      "done": "완료. 실행 취소 한 번으로 되돌립니다.",
       "granularOff": "마스터의 Granular를 껐습니다. 리미터 뒤에서 울리므로 켜 두면 착지가 유지되지 않습니다.",
       "lands": "마스터가 {{lufs}} LUFS에 착지하고 피크는 {{peak}} dBTP입니다. {{name}}의 {{target}} LUFS에 {{tolerance}} LU 이내, {{ceiling}} dBTP 실링 아래입니다.",
       "leftAlone": "그대로 둔 트랙: {{names}}",
       "making": "믹스하는 중…",
       "master": "마스터: {{ceiling}} dBTP Wavelyne Limiter(입력 {{gain}} dB), 이어서 {{fader}} dB 마스터 페이더.",
       "misses": "마스터는 {{lufs}} LUFS, 피크 {{peak}} dBTP로 {{ceiling}} dBTP 아래에서 {{name}}의 {{target}} LUFS에 {{tolerance}} LU 이내로 닿지 못합니다. 이 믹스에는 리미터가 줄 수 있는 것보다 많은 리미팅이 필요합니다.",
-      "moved": "듣는 동안 프로젝트가 바뀌었습니다. 대신 믹스해 줘를 다시 누르세요.",
-      "noTick": "먼저 목적지를 체크하세요. 대신 믹스해 줘는 처음 체크한 목적지에 마스터를 착지시킵니다.",
-      "note": "마스터는 처음 체크한 목적지인 {{name}}에 착지합니다. 잠긴 트랙과 음소거된 트랙은 그대로 둡니다.",
+      "moved": "듣는 동안 프로젝트가 바뀌었습니다. 다시 눌러 주세요.",
+      "note": "‘마스터 맞추기’는 첫 번째 마스터 {{name}}을(를) 씁니다. 잠긴 트랙과 음소거된 트랙은 그대로 둡니다.",
       "title": "대신 믹스해 줘",
-      "why": "잠기지 않은 각 파트의 카드를 설정하고, 처음 체크한 목적지에 마스터를 착지시킵니다. 각 파트의 레벨은 그대로 둡니다. 실행 취소 한 번이면 모두 돌아옵니다."
+      "why": "잠기지 않은 각 파트의 카드를 그 파트 자신의 소리로 설정합니다. 페이더와 마스터는 정한 그대로입니다. 실행 취소 한 번으로 모두 되돌립니다.",
+      "landButton": "마스터 맞추기",
+      "landing": "마스터를 맞추는 중…",
+      "landWhy": "믹스 전체를 첫 번째 마스터의 라우드니스와 상한에 마스터 체인 끝의 Wavelyne Limiter로 맞춥니다. 실행 취소 한 번으로 되돌립니다."
     },
     "layout": {
       "tabMasters": "마스터",
@@ -5927,7 +5938,6 @@
       "colFile": "파일",
       "colSource": "출처",
       "colMeasured": "측정값",
-      "noTick": "마스터를 만들려면 대상을 선택하세요.",
       "notYet": "아직 내보내지 않음",
       "compare": "플랫과 비교 (A)"
     }

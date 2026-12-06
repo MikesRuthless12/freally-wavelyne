@@ -70,14 +70,27 @@ pub fn finalcheck_open(audio: tauri::State<'_, Audio>) -> Result<FinalCheckOpen,
     })
 }
 
-/// ⛔ TASK-417: **the destinations ticked**, remembered on this machine — the
-/// destinations alone (CR8), off the window's thread (HR8).
+/// ⛔⛔ TASK-417: **the masters the producer sets**, remembered on this machine — the masters
+/// alone (CR8), off the window's thread (HR8), held to their ranges. ⛔ Numbers the producer
+/// types, never a platform's row (the owner's *"Numbers you set"*, 2026-12-05 night).
 #[tauri::command(async)]
-pub fn finalcheck_destinations(ids: Vec<String>) -> Result<state::FinalCheckState, String> {
-    state::FinalCheckState::update(|state| state.destinations = ids)
+pub fn finalcheck_targets(
+    targets: Vec<state::MasterTarget>,
+) -> Result<state::FinalCheckState, String> {
+    state::FinalCheckState::update(|state| state.targets = targets)
 }
 
-/// ⛔⛔ TASK-417: **ONE MASTER PER TICKED DESTINATION, FROM THE SAME MIX,
+/// The rows the masters are made from: the producer's own masters, in order.
+fn producer_rows() -> Vec<wavelyne_app::loudness::LoudnessTarget> {
+    remembered()
+        .targets
+        .iter()
+        .enumerate()
+        .map(|(index, target)| target.row(index))
+        .collect()
+}
+
+/// ⛔⛔ TASK-417: **ONE MASTER PER MASTER THE PRODUCER SET, FROM THE SAME MIX,
 /// EXPORTED TOGETHER** — into a folder of their own inside the one Settings ▸
 /// Export names, or the one the producer picks. `None`: the picker was
 /// cancelled.
@@ -88,11 +101,7 @@ pub fn finalcheck_masters(
     project: tauri::State<'_, Project>,
     plugins: tauri::State<'_, Plugins>,
 ) -> Result<Option<masters::MastersReport>, String> {
-    let ticked = remembered().destinations;
-    let rows: Vec<_> = wavelyne_app::loudness::targets()?
-        .into_iter()
-        .filter(|row| row.master.is_some() && ticked.contains(&row.id))
-        .collect();
+    let rows = producer_rows();
     if rows.is_empty() {
         return Err(masters::MasterError::NothingTicked.to_string());
     }
@@ -133,21 +142,19 @@ pub fn finalcheck_masters(
     );
     publish_exported(&app);
     let made = done.map_err(|error| error.to_string())?;
-    // ⛔ CR8: the masters alone, on the document as it is now — a destination
-    // unticked while they rendered stays unticked.
+    // ⛔ CR8: the masters alone, on the document as it is now — a master removed while
+    // they rendered stays removed.
     state::FinalCheckState::update(|state| state.masters = Some(made.clone()))?;
     Ok(Some(made))
 }
 
-/// ⛔⛔ TASK-420: ***MIX IT FOR ME*** — every unlocked part's cards and level, and the master
-/// landed on the first ticked destination, worked out on a copy (off the window's thread, the
-/// bar on the meter snapshot) and committed as ONE `Operation`: one press of undo puts the whole
-/// mix back.
+/// ⛔⛔ TASK-420: ***MIX IT FOR ME*** — every unlocked part's cards, each from its own part, worked
+/// out on a copy (off the window's thread, the bar on the meter snapshot) and committed as ONE
+/// `Operation`. ⛔ It never lands the master: that is [`finalcheck_land_master`], its own press
+/// (the owner's *"One track at a time"*, 2026-12-05 night; Landr's US 9,654,869 B2).
 ///
-/// ⛔⛔ **Committed only onto the project it was planned from** (G-R7, 425.2's review): where the
-/// project stood is taken with the copy, in one lock, and the check and the commit are one step
-/// (`suggest::commit_unmoved`). An edit made while it listened — the window stays live, a room's
-/// peer — refuses it whole, and the producer is told to press again; it was overwritten.
+/// ⛔⛔ **Committed only onto the project it was planned from** (G-R7, 425.2's review): an edit
+/// made while it listened refuses it whole, and the producer is told to press again.
 #[tauri::command(async)]
 pub fn finalcheck_mix_it(
     app: tauri::AppHandle,
@@ -155,16 +162,40 @@ pub fn finalcheck_mix_it(
     project: tauri::State<'_, Project>,
     plugins: tauri::State<'_, Plugins>,
 ) -> Result<wavelyne_app::suggest::mixit::MixReport, String> {
-    use wavelyne_app::suggest::{self, mixit};
-    let ticked = remembered().destinations;
-    let table = wavelyne_app::loudness::targets()?;
-    let Some(row) = mixit::first_ticked(&table, &ticked).cloned() else {
-        return Err(mixit::MixError::NothingTicked.to_string());
+    mix_press(&app, &audio, &project, &plugins, None)
+}
+
+/// ⛔⛔ **LAND THE MASTER** — the whole mix landed on the producer's first master (its loudness,
+/// its ceiling), through `Wavelyne Limiter` at the end of the master's chain, as ONE `Operation`.
+/// Its own press, on the producer's own numbers (the owner's *"One track at a time"* and
+/// *"Numbers you set"*, 2026-12-05 night).
+#[tauri::command(async)]
+pub fn finalcheck_land_master(
+    app: tauri::AppHandle,
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+    plugins: tauri::State<'_, Plugins>,
+) -> Result<wavelyne_app::suggest::mixit::MixReport, String> {
+    let Some(row) = producer_rows().into_iter().next() else {
+        return Err(wavelyne_app::suggest::mixit::MixError::NothingTicked.to_string());
     };
-    let (copy, pressed) = with_session(&project, |session| {
+    mix_press(&app, &audio, &project, &plugins, Some(&row))
+}
+
+/// One press of either, on a copy, committed only onto the project it was planned from.
+fn mix_press(
+    app: &tauri::AppHandle,
+    audio: &tauri::State<'_, Audio>,
+    project: &tauri::State<'_, Project>,
+    plugins: &tauri::State<'_, Plugins>,
+    land: Option<&wavelyne_app::loudness::LoudnessTarget>,
+) -> Result<wavelyne_app::suggest::mixit::MixReport, String> {
+    use wavelyne_app::suggest::{self, mixit};
+    let press = land.map_or(mixit::Press::Cards, mixit::Press::Land);
+    let (copy, pressed) = with_session(project, |session| {
         (session.project().clone(), suggest::Pressed::at(session))
     })?;
-    let plan = offline_plan_now(&plugins, &copy);
+    let plan = offline_plan_now(plugins, &copy);
     let mut voices = hosting::OfflineVoices::start(
         plan,
         wavelyne_app::suggest::listen::RATE,
@@ -173,9 +204,9 @@ pub fn finalcheck_mix_it(
     // ⛔ Its own name each run (review 425.2): two at once never share a spool,
     // and `Spool::create` never writes through what it finds there.
     let spool = wavelyne_app::spool::temporary("wavelyne-mix-it");
-    let planned = mixit::plan(&copy, &row, &mut voices, &spool, &|step, steps| {
+    let planned = mixit::plan(&copy, press, &mut voices, &spool, &|step, steps| {
         publish_exporting(
-            &app,
+            app,
             &wavelyne_app::exporting::Bouncing {
                 file: step,
                 files: steps,
@@ -183,9 +214,9 @@ pub fn finalcheck_mix_it(
             },
         );
     });
-    publish_exported(&app);
+    publish_exported(app);
     let planned = planned.map_err(String::from)?;
-    with_session(&project, |session| {
+    with_session(project, |session| {
         suggest::commit_unmoved(
             session,
             pressed,
@@ -193,7 +224,7 @@ pub fn finalcheck_mix_it(
             crate::now_ms(),
         )
     })??;
-    crate::seam_state(&audio, &project)?;
+    crate::seam_state(audio, project)?;
     Ok(planned.report)
 }
 

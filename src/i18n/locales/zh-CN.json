@@ -5701,7 +5701,7 @@
       "specgate": "规范检查"
     },
     "destinations": {
-      "title": "为每个目的地各做一版母带",
+      "title": "公布数值（仅供参考）",
       "note": "每一行的数字是在所示日期从该服务自己的页面读取的；服务未公布时，则是 Wavelyne 的工作值（{{date}} 的表格）。目标只是参考，从不承诺服务会接受文件。",
       "published": "服务自己的数字",
       "default": "Wavelyne 默认值",
@@ -5712,11 +5712,11 @@
       "making": "正在制作母带…",
       "done": "母带已完成，每一版都从其文件测量。",
       "caption": "已制作的母带，从磁盘上的文件测量",
-      "destination": "目的地",
+      "destination": "平台",
       "against": "{{measured}} LUFS，目标为 {{target}}",
       "under": "{{measured}} dBTP，上限为 {{ceiling}}",
-      "meets": "符合其行",
-      "misses": "不符合其行"
+      "meets": "达到其数值",
+      "misses": "未达到其数值"
     },
     "speakers": {
       "approximation": "每种扬声器都是对一类扬声器的近似，绝非对任何产品的测量。",
@@ -5844,7 +5844,16 @@
       "us-broadcast": "广播（美国 ATSC A/85）",
       "cd": "CD 母带",
       "distributor-wav": "发行商用 WAV",
-      "custom": "自定义"
+      "custom": "自定义",
+      "title": "你的母带",
+      "note": "每个母带的响度、上限和文件都由你设定。各平台公布的数值列在下方，仅供参考：不会从中取用任何值。",
+      "name": "名称",
+      "lufs": "响度 (LUFS)",
+      "ceiling": "上限 (dBTP)",
+      "tolerance": "容差 (LU)",
+      "file": "文件",
+      "add": "添加母带",
+      "remove": "移除 {{name}}"
     },
     "spec": {
       "targetLabel": "交付给",
@@ -5907,18 +5916,20 @@
     "mixIt": {
       "button": "帮我混音",
       "cards": "已按建议设置的卡片：{{number}}",
-      "done": "混音完成。撤销一次即可恢复整个混音。",
+      "done": "完成。撤销一次即可恢复。",
       "granularOff": "母线的 Granular 已关闭：它在限制器之后发声，开着它落点就无法保持。",
       "lands": "母带落在 {{lufs}} LUFS，峰值 {{peak}} dBTP：在 {{name}} 的 {{target}} LUFS 的 {{tolerance}} LU 以内，并低于其 {{ceiling}} dBTP 上限。",
       "leftAlone": "保持原样：{{names}}",
       "making": "正在混音…",
       "master": "母线上：{{ceiling}} dBTP 的 Wavelyne Limiter，输入 {{gain}} dB，然后是 {{fader}} dB 的母线推子。",
       "misses": "母带达到 {{lufs}} LUFS，峰值 {{peak}} dBTP，在 {{ceiling}} dBTP 以下未能落在 {{name}} 的 {{target}} LUFS 的 {{tolerance}} LU 以内：这个混音需要的限制超出了限制器能提供的。",
-      "moved": "聆听期间项目发生了变化，请再按一次帮我混音。",
-      "noTick": "请先勾选一个目的地：帮我混音会把母带落在第一个勾选的目的地上。",
-      "note": "母带落在第一个勾选的目的地 {{name}} 上。锁定和静音的轨道保持原样。",
+      "moved": "聆听期间项目已更改：请再按一次。",
+      "note": "“对齐母带”使用你的第一个母带：{{name}}。锁定和静音的轨道保持原样。",
       "title": "帮我混音",
-      "why": "设置每个未锁定声部的卡片，并把母带落在第一个勾选的目的地上；每个声部的电平保持不变。撤销一次即可全部恢复。"
+      "why": "按各未锁定声部自身的声音设置它的卡片；你的推子和母带保持你的设置。撤销一次即可全部恢复。",
+      "landButton": "对齐母带",
+      "landing": "正在对齐母带…",
+      "landWhy": "通过母带链末端的 Wavelyne Limiter，把整个混音对齐到你第一个母带的响度和上限。撤销一次即可恢复。"
     },
     "layout": {
       "tabMasters": "母带",
@@ -5927,7 +5938,6 @@
       "colFile": "文件",
       "colSource": "来源",
       "colMeasured": "实测",
-      "noTick": "勾选一个发布平台以制作其母带。",
       "notYet": "尚未导出",
       "compare": "与平直对比 (A)"
     }

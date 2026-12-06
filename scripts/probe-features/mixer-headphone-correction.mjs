@@ -33,8 +33,26 @@ const MODEL = 'probe-curve';
 /** Where the masters are exported: Settings ▸ Export's folder, so no dialog is asked. */
 const EXPORTS = join(OUT, 'exports');
 const BAR = 960 * 4;
-/** Two destinations whose masters carry no dither: the same mix is then the same bytes. */
-const TICKED = ['spotify', 'apple-music'];
+/**
+ * Two masters of the probe's own numbers, carrying no dither: the same mix is then the same bytes.
+ * ⛔ Numbers set, never a platform ticked (the owner's "Numbers you set", 2026-12-05 night).
+ */
+const TICKED = [
+  {
+    name: 'Loud',
+    lufs: -14,
+    ceilingDbtp: -1,
+    toleranceLu: 1,
+    format: { format: 'wav', sampleRate: 48_000, depth: 24, dither: false },
+  },
+  {
+    name: 'Quiet',
+    lufs: -16,
+    ceilingDbtp: -1,
+    toleranceLu: 1,
+    format: { format: 'wav', sampleRate: 44_100, depth: 24, dither: false },
+  },
+];
 /** Every field of the stored `export` object, the page's own defaults (`state/preferences.ts`). */
 const EXPORT_DEFAULTS = {
   format: 'wav',
@@ -210,12 +228,12 @@ let { app, browser, win } = await launch();
 try {
   await firstRun(win, 120_000);
   await invoke(win, 'mixer_set_gain', { track: null, gainDb: -60 });
-  // A tune to export, the export folder as Settings stores it, and two destinations ticked.
+  // A tune to export, the export folder as Settings stores it, and two masters set.
   await addTone(win);
   await invoke(win, 'preferences_write', {
     document: JSON.stringify({ export: { ...EXPORT_DEFAULTS, folder: EXPORTS } }),
   });
-  await invoke(win, 'finalcheck_destinations', { ids: TICKED });
+  await invoke(win, 'finalcheck_targets', { targets: TICKED });
   let mix = await mixerOf(win);
   const first = await win.evaluate(() =>
     globalThis.document.documentElement.getAttribute('data-theme'),

@@ -14,6 +14,7 @@ import type { FinalCheckOpen } from '../bindings/FinalCheckOpen';
 import type { FinalCheckState } from '../bindings/FinalCheckState';
 import type { HearAsView } from '../bindings/HearAsView';
 import type { MastersReport } from '../bindings/MastersReport';
+import type { MasterTarget } from '../bindings/MasterTarget';
 import type { MixReport } from '../bindings/MixReport';
 import type { SpecReport } from '../bindings/SpecReport';
 import type { SpecSource } from '../bindings/SpecSource';
@@ -27,22 +28,26 @@ export function openFinalCheck(): Promise<BackendResult<FinalCheckOpen>> {
   return callBackendResult<FinalCheckOpen>('finalcheck_open');
 }
 
-/** TASK-417: the destinations ticked, remembered. */
-export function saveDestinations(ids: readonly string[]): Promise<BackendResult<FinalCheckState>> {
-  return callBackendResult<FinalCheckState>('finalcheck_destinations', { ids: [...ids] });
+/** ⛔ TASK-417: the masters the producer sets, remembered (numbers they type, never a platform). */
+export function saveMasterTargets(
+  targets: readonly MasterTarget[],
+): Promise<BackendResult<FinalCheckState>> {
+  return callBackendResult<FinalCheckState>('finalcheck_targets', { targets: [...targets] });
 }
 
-/** TASK-417: one master per ticked destination; `null` when the folder picker was cancelled. */
+/** TASK-417: one master per master set; `null` when the folder picker was cancelled. */
 export function makeMasters(): Promise<BackendResult<MastersReport | null>> {
   return callBackendResult<MastersReport | null>('finalcheck_masters');
 }
 
-/**
- * ⛔ TASK-420: *Mix it for me* — every unlocked part's cards and level, the master landed on the
- * first ticked destination, one undoable operation.
- */
+/** ⛔ TASK-420: *Mix it for me* — every unlocked part's cards, each from its own part; one undo. */
 export function mixItForMe(): Promise<BackendResult<MixReport>> {
   return callBackendResult<MixReport>('finalcheck_mix_it');
+}
+
+/** ⛔ *Land the master* — the whole mix on the producer's first master; its own press, one undo. */
+export function landMaster(): Promise<BackendResult<MixReport>> {
+  return callBackendResult<MixReport>('finalcheck_land_master');
 }
 
 /** TASK-418: hear the monitor as a speaker — monitoring only. */

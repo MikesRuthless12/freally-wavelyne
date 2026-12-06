@@ -176,7 +176,7 @@ fn reaching_the_disk(source: &str) -> Vec<String> {
 }
 
 /// ⛔⛔ **HR8 — EVERY COMMAND THAT REACHES THE DISK RUNS OFF THE WINDOW'S
-/// THREAD.** ▶ `finalcheck_open`, `finalcheck_destinations`,
+/// THREAD.** ▶ `finalcheck_open`, `finalcheck_targets` (was `finalcheck_destinations`),
 /// `finalcheck_spec_targets_save` and `finalcheck_spec_targets_reset` were
 /// synchronous: each read or wrote a document in the data folder (and
 /// `finalcheck_open` the Spec Gate's edited table) on the thread that draws the
@@ -218,7 +218,7 @@ fn the_four_the_review_named_are_async() {
     let found = functions(&source);
     for name in [
         "finalcheck_open",
-        "finalcheck_destinations",
+        "finalcheck_targets",
         "finalcheck_spec_targets_save",
         "finalcheck_spec_targets_reset",
     ] {
@@ -261,7 +261,7 @@ fn the_final_checks_state_is_written_one_step_at_a_time() {
         "⛔ `remember` writes a whole state a command read when it started"
     );
     for name in [
-        "finalcheck_destinations",
+        "finalcheck_targets",
         "finalcheck_masters",
         "finalcheck_staircase",
         "finalcheck_spec_check",
@@ -283,13 +283,21 @@ fn the_final_checks_state_is_written_one_step_at_a_time() {
 #[test]
 fn mix_it_commits_only_onto_the_project_it_planned_from() {
     let source = production("finalcheck.rs");
-    let body = body(&source, "finalcheck_mix_it");
+    // ⛔ Both presses — *Mix it for me* and *Land the master* (2026-12-05 night: never one press
+    // for both) — go through the one road that plans on a copy and commits only onto it.
+    for press in ["finalcheck_mix_it", "finalcheck_land_master"] {
+        assert!(
+            body(&source, press).contains("mix_press("),
+            "⛔ `{press}` does not go through `mix_press`"
+        );
+    }
+    let body = body(&source, "mix_press");
     let copied = body
         .find("session.project().clone()")
-        .expect("`finalcheck_mix_it` no longer copies the project — this gate is reading nothing");
+        .expect("`mix_press` no longer copies the project — this gate is reading nothing");
     let pressed = body
         .find("Pressed::at(session)")
-        .unwrap_or_else(|| panic!("⛔ `finalcheck_mix_it` does not take where the project stood"));
+        .unwrap_or_else(|| panic!("⛔ `mix_press` does not take where the project stood"));
     let lock = body[..copied]
         .rfind("with_session(")
         .expect("the copy is taken under the session's lock");
@@ -299,7 +307,7 @@ fn mix_it_commits_only_onto_the_project_it_planned_from() {
     );
     assert!(
         body.contains("commit_unmoved("),
-        "⛔ `finalcheck_mix_it` commits without checking the project is where it stood"
+        "⛔ `mix_press` commits without checking the project is where it stood"
     );
     assert!(
         !body.contains("commit_planned("),

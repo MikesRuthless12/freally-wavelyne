@@ -225,18 +225,25 @@ fn song() -> (Session, [TrackId; 3]) {
     (session, [kick, bass, vox])
 }
 
-fn spotify() -> wavelyne_app::loudness::LoudnessTarget {
-    let (rows, _) = wavelyne_app::loudness::table_and_date().expect("the table parses");
-    let ticked = vec!["spotify".to_owned(), "cd".to_owned()];
-    mixit::first_ticked(&rows, &ticked)
-        .expect("Spotify comes before the CD in the table")
-        .clone()
+/// ⛔ The producer's own first master: numbers they set, never a platform's row.
+fn master() -> wavelyne_app::loudness::LoudnessTarget {
+    wavelyne_app::finalcheck::state::MasterTarget::default().row(0)
 }
 
-fn plan(project: &wavelyne_project::Project, name: &str) -> MixPlan {
+fn press(project: &wavelyne_project::Project, name: &str, press: mixit::Press<'_>) -> MixPlan {
     let spool =
         std::env::temp_dir().join(format!("wavelyne-mixit-{name}-{}.part", std::process::id()));
-    mixit::plan(project, &spotify(), &mut NoVoices, &spool, &|_, _| {}).expect("a mix")
+    mixit::plan(project, press, &mut NoVoices, &spool, &|_, _| {}).expect("a mix")
+}
+
+/// *Mix it for me*: the cards.
+fn cards(project: &wavelyne_project::Project, name: &str) -> MixPlan {
+    press(project, name, mixit::Press::Cards)
+}
+
+/// *Land the master*: on the producer's first master.
+fn land(project: &wavelyne_project::Project, name: &str) -> MixPlan {
+    press(project, name, mixit::Press::Land(&master()))
 }
 
 /// What the session's mix is: every fader, every device's controls, the master.
@@ -259,16 +266,63 @@ fn state_of(project: &wavelyne_project::Project) -> (Vec<f32>, Vec<Vec<f64>>, us
     )
 }
 
+/// ⛔⛔ *Mix it for me* sets the cards, each from its own part, and never the master: landing the
+/// master is its own press (the owner's *"One track at a time"*, 2026-12-05 night; Landr's
+/// US 9,654,869 B2).
 #[test]
-fn mix_it_for_me_lands_the_master_and_one_undo_puts_the_mix_back() {
+fn mix_it_for_me_sets_the_cards_never_the_master_and_one_undo_puts_them_back() {
     let (mut session, _) = song();
     let before = state_of(session.project());
-    let planned = plan(session.project(), "lands");
-    let row = spotify();
-    assert_eq!(planned.report.destination, "spotify");
+    let planned = cards(session.project(), "cards");
     assert!(
         planned.report.cards >= 1,
         "the vocal's compressor took its suggestion"
+    );
+    assert!(
+        planned.report.landing.is_none(),
+        "⛔ Mix it for me landed the master"
+    );
+    assert!(
+        planned.master.is_none(),
+        "⛔ Mix it for me touched the master"
+    );
+    let gesture = mixit::gesture(session.project(), &planned);
+    assert_eq!(gesture.0, OpKind::MixItForMe);
+    commit(&mut session, gesture);
+    let after = state_of(session.project());
+    assert_ne!(before.1, after.1, "the cards moved");
+    assert_eq!(before.0, after.0, "every fader where the producer left it");
+    assert_eq!(
+        (before.2, before.3),
+        (after.2, after.3),
+        "⛔ the master untouched"
+    );
+    session
+        .undo(2)
+        .expect("undo")
+        .expect("there is a step to undo");
+    assert_eq!(
+        state_of(session.project()),
+        before,
+        "one undo puts every card back"
+    );
+}
+
+#[test]
+fn land_the_master_lands_on_the_producers_own_numbers_and_one_undo_puts_it_back() {
+    let (mut session, _) = song();
+    let before = state_of(session.project());
+    let planned = land(session.project(), "lands");
+    let row = master();
+    let landing = planned.report.landing.clone().expect("the master landed");
+    assert_eq!(landing.name, "Master");
+    assert_eq!(
+        planned.report.cards, 0,
+        "⛔ landing the master moves no card"
+    );
+    assert!(
+        planned.devices.is_empty(),
+        "⛔ landing the master moves no card"
     );
     let gesture = mixit::gesture(session.project(), &planned);
     assert_eq!(gesture.0, OpKind::MixItForMe);
@@ -308,7 +362,7 @@ fn mix_it_for_me_lands_the_master_and_one_undo_puts_the_mix_back() {
         "the master peaks at {} dBTP over its {ceiling} dBTP ceiling",
         measured.true_peak_db
     );
-    assert!(planned.report.lands, "{:?}", planned.report);
+    assert!(landing.lands, "{landing:?}");
 
     // ⛔ ONE press of undo, and the whole mix is back.
     session
@@ -318,15 +372,19 @@ fn mix_it_for_me_lands_the_master_and_one_undo_puts_the_mix_back() {
     assert_eq!(
         state_of(session.project()),
         before,
-        "one undo puts every fader, card and the master back"
+        "one undo puts the master back"
     );
 }
 
 #[test]
 fn the_same_song_mixes_the_same_way_every_time() {
     let (session, _) = song();
-    let first = plan(session.project(), "first");
-    let second = plan(&session.project().clone(), "second");
+    let first = land(session.project(), "first");
+    let second = land(&session.project().clone(), "second");
+    assert_eq!(mixit::settings_of(&first), mixit::settings_of(&second));
+    assert_eq!(first.report, second.report);
+    let first = cards(session.project(), "first-cards");
+    let second = cards(&session.project().clone(), "second-cards");
     assert_eq!(mixit::settings_of(&first), mixit::settings_of(&second));
     assert_eq!(first.report, second.report);
 }
@@ -335,7 +393,7 @@ fn the_same_song_mixes_the_same_way_every_time() {
 fn a_locked_part_is_left_as_it_is() {
     let (mut session, [_, _, vox]) = song();
     commit(&mut session, ops::set_track_locked(vox, true));
-    let planned = plan(session.project(), "locked");
+    let planned = cards(session.project(), "locked");
     assert!(
         !planned.devices.iter().any(|(track, _, _)| *track == vox),
         "a locked part's cards are left alone"
@@ -353,9 +411,12 @@ fn a_locked_part_is_left_as_it_is() {
 #[test]
 fn the_masters_limiter_is_the_one_the_stock_door_makes() {
     let (session, _) = song();
-    let planned = plan(session.project(), "door");
+    let planned = land(session.project(), "door");
     let limiter = planned
-        .master_chain
+        .master
+        .as_ref()
+        .expect("the master landed")
+        .0
         .devices
         .last()
         .expect("a limiter at the end of the master's chain");
@@ -378,12 +439,12 @@ fn the_masters_limiter_is_the_one_the_stock_door_makes() {
 #[test]
 fn a_solo_is_listening_and_the_master_lands_the_whole_mix() {
     let (mut session, [kick, _, _]) = song();
-    let whole = plan(session.project(), "whole");
+    let whole = land(session.project(), "whole");
     commit(
         &mut session,
         ops::set_track_flag(kick, wavelyne_project::op::TrackField::Soloed, true),
     );
-    let soloed = plan(session.project(), "soloed");
+    let soloed = land(session.project(), "soloed");
     assert_eq!(
         mixit::settings_of(&soloed),
         mixit::settings_of(&whole),
@@ -398,13 +459,13 @@ fn a_solo_is_listening_and_the_master_lands_the_whole_mix() {
 #[test]
 fn the_masters_effects_held_off_are_brought_back_by_the_landing() {
     let (mut session, _) = song();
-    let whole = plan(session.project(), "effects-on");
+    let whole = land(session.project(), "effects-on");
     let held = wavelyne_project::project::ProjectSettings {
         master_effects_off: true,
         ..session.project().settings().clone()
     };
     commit(&mut session, ops::set_settings(held));
-    let from_held = plan(session.project(), "effects-held");
+    let from_held = land(session.project(), "effects-held");
     assert_eq!(
         mixit::settings_of(&from_held),
         mixit::settings_of(&whole),
@@ -457,7 +518,7 @@ fn a_card_its_group_switched_off_is_left_as_it_is() {
         .expect("the group switches off");
     commit(&mut session, off);
 
-    let planned = plan(session.project(), "group-off");
+    let planned = cards(session.project(), "group-off");
     assert!(
         !planned.devices.iter().any(|(track, _, _)| *track == vox),
         "a card its group switched off took a suggestion: {:?}",
@@ -472,26 +533,35 @@ fn a_card_its_group_switched_off_is_left_as_it_is() {
 #[test]
 fn mix_it_for_me_moves_no_fader() {
     let (session, _) = song();
-    let planned = plan(session.project(), "no-fader");
-    let gesture = mixit::gesture(session.project(), &planned);
-    let faders: Vec<_> = gesture
-        .1
-        .iter()
-        .filter(|edit| {
-            matches!(
-                edit.target,
-                wavelyne_project::op::Target::TrackField {
-                    field: wavelyne_project::op::TrackField::GainDb,
-                    ..
-                }
-            )
-        })
-        .collect();
-    assert!(faders.is_empty(), "a fader moved: {faders:?}");
+    for planned in [
+        cards(session.project(), "no-fader"),
+        land(session.project(), "no-fader-land"),
+    ] {
+        let gesture = mixit::gesture(session.project(), &planned);
+        let faders: Vec<_> = gesture
+            .1
+            .iter()
+            .filter(|edit| {
+                matches!(
+                    edit.target,
+                    wavelyne_project::op::Target::TrackField {
+                        field: wavelyne_project::op::TrackField::GainDb,
+                        ..
+                    }
+                )
+            })
+            .collect();
+        assert!(faders.is_empty(), "a fader moved: {faders:?}");
+    }
 }
 
+/// ⛔⛔ No press both sets the parts and lands the mix (Landr US 9,654,869 B2: processing rules of
+/// which at least one spans several tracks).
 #[test]
-fn nothing_ticked_is_said() {
-    let (rows, _) = wavelyne_app::loudness::table_and_date().expect("the table parses");
-    assert!(mixit::first_ticked(&rows, &[]).is_none());
+fn no_press_both_sets_the_cards_and_lands_the_master() {
+    let (session, _) = song();
+    let set = cards(session.project(), "never-both-cards");
+    let landed = land(session.project(), "never-both-land");
+    assert!(set.master.is_none() && set.report.landing.is_none());
+    assert!(landed.devices.is_empty() && landed.report.cards == 0);
 }

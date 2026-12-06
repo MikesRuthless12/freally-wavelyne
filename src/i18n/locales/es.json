@@ -5745,7 +5745,7 @@
       "specgate": "Control de especificación"
     },
     "destinations": {
-      "title": "Un máster para cada destino",
+      "title": "Cifras publicadas, como referencia",
       "note": "Los números de cada fila se leyeron en las páginas del propio servicio el día indicado, o son el valor de trabajo de Wavelyne cuando un servicio no publica ninguno (tabla del {{date}}). Un objetivo es una guía, nunca una promesa de que un servicio aceptará un archivo.",
       "published": "Cifra del propio servicio",
       "default": "Valor por defecto de Wavelyne",
@@ -5756,11 +5756,11 @@
       "making": "Creando los másteres…",
       "done": "Los másteres están hechos, cada uno medido desde su archivo.",
       "caption": "Los másteres creados, medidos desde los archivos en disco",
-      "destination": "Destino",
+      "destination": "Plataforma",
       "against": "{{measured}} LUFS frente a un objetivo de {{target}}",
       "under": "{{measured}} dBTP bajo un techo de {{ceiling}}",
-      "meets": "Cumple su fila",
-      "misses": "No cumple su fila"
+      "meets": "Cumple sus cifras",
+      "misses": "No cumple sus cifras"
     },
     "speakers": {
       "approximation": "Cada altavoz es una aproximación a un tipo de altavoz, nunca la medición de ningún producto.",
@@ -5888,7 +5888,16 @@
       "us-broadcast": "Radiodifusión, EE. UU. (ATSC A/85)",
       "cd": "Máster de CD",
       "distributor-wav": "WAV para distribuidora",
-      "custom": "Personalizado"
+      "custom": "Personalizado",
+      "title": "Tus másteres",
+      "note": "Cada máster tiene la sonoridad, el techo y el archivo que tú fijas. Las cifras publicadas por las plataformas aparecen abajo solo como referencia: nada se toma de ellas.",
+      "name": "Nombre",
+      "lufs": "Sonoridad (LUFS)",
+      "ceiling": "Techo (dBTP)",
+      "tolerance": "Margen (LU)",
+      "file": "Archivo",
+      "add": "Añadir un máster",
+      "remove": "Quitar {{name}}"
     },
     "spec": {
       "targetLabel": "Entregar a",
@@ -5951,18 +5960,20 @@
     "mixIt": {
       "button": "Mézclalo por mí",
       "cards": "Tarjetas ajustadas a su sugerencia: {{number}}",
-      "done": "Mezclado. Un deshacer devuelve toda la mezcla.",
+      "done": "Hecho. Deshacer una vez lo devuelve.",
       "granularOff": "Se apagó el Granular del máster: suena después del limitador, así que con él encendido el aterrizaje no se sostendría.",
       "lands": "El máster aterriza en {{lufs}} LUFS con picos de {{peak}} dBTP: en los {{target}} LUFS de {{name}} dentro de {{tolerance}} LU, bajo su techo de {{ceiling}} dBTP.",
       "leftAlone": "Se dejaron como estaban: {{names}}",
       "making": "Mezclando…",
       "master": "En el máster: Wavelyne Limiter a {{ceiling}} dBTP con {{gain}} dB de entrada y luego el fader máster a {{fader}} dB.",
       "misses": "El máster llega a {{lufs}} LUFS con picos de {{peak}} dBTP, sin alcanzar los {{target}} LUFS de {{name}} dentro de {{tolerance}} LU bajo {{ceiling}} dBTP: la mezcla necesita más limitación de la que el limitador puede dar.",
-      "moved": "El proyecto cambió mientras escuchaba: pulsa Mézclalo por mí otra vez.",
-      "noTick": "Marca primero un destino: Mézclalo por mí hace aterrizar el máster en el primero marcado.",
-      "note": "El máster aterriza en {{name}}, el primer destino marcado. Las pistas bloqueadas y silenciadas se dejan como están.",
+      "moved": "El proyecto cambió mientras escuchaba: vuelve a pulsar.",
+      "note": "Ajustar el máster usa tu primer máster, {{name}}. Las pistas bloqueadas y silenciadas quedan como están.",
       "title": "Mézclalo por mí",
-      "why": "Ajusta las tarjetas de cada parte desbloqueada y hace aterrizar el máster en el primer destino marcado; el nivel de cada parte queda como lo dejaste. Un deshacer lo devuelve todo."
+      "why": "Ajusta las tarjetas de cada parte no bloqueada a partir de su propio sonido; tus faders y el máster quedan como los dejaste. Deshacer una vez lo devuelve todo.",
+      "landButton": "Ajustar el máster",
+      "landing": "Ajustando el máster…",
+      "landWhy": "Lleva la mezcla completa a la sonoridad y el techo de tu primer máster, con Wavelyne Limiter al final de la cadena del máster. Deshacer una vez lo devuelve."
     },
     "layout": {
       "tabMasters": "Másteres",
@@ -5971,7 +5982,6 @@
       "colFile": "Archivo",
       "colSource": "Fuente",
       "colMeasured": "Medido",
-      "noTick": "Marca un destino para crear su máster.",
       "notYet": "Aún sin exportar",
       "compare": "Comparar con plano (A)"
     }

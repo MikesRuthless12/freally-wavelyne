@@ -34,9 +34,9 @@ const { invoke } = vi.hoisted(() => ({
 vi.mock('@tauri-apps/api/core', () => ({ invoke }));
 
 const MASTER: MasterRow = {
-  id: 'spotify',
-  name: 'Spotify',
-  file: 'C:\\Music\\Song masters\\Song - Spotify.wav',
+  id: 'master-1',
+  name: 'Master',
+  file: 'C:\\Music\\Song masters\\Song - Master.wav',
   format: { format: 'wav', sampleRate: 44_100, depth: 24, dither: false },
   targetLufs: -14,
   toleranceLu: 0.5,
@@ -58,7 +58,15 @@ const MASTER: MasterRow = {
 function opened(): FinalCheckOpen {
   return {
     state: {
-      destinations: ['spotify'],
+      targets: [
+        {
+          name: 'Master',
+          lufs: -14,
+          ceilingDbtp: -1,
+          toleranceLu: 1,
+          format: { format: 'wav', sampleRate: 48_000, depth: 24, dither: false },
+        },
+      ],
       staircase: {
         intro: -17,
         verse: -15,
@@ -216,7 +224,7 @@ function backend(command: string): unknown {
   switch (command) {
     case 'finalcheck_open':
       return opened();
-    case 'finalcheck_destinations':
+    case 'finalcheck_targets':
       return opened().state;
     case 'finalcheck_masters':
       return opened().state.masters;
@@ -249,9 +257,12 @@ beforeEach(async () => {
   invoke.mockImplementation((command: string, args?: unknown) => {
     const answer = backend(command);
     if (command === 'finalcheck_hear_as') return Promise.resolve((args as { view: unknown }).view);
-    // ⚠ The backend keeps the list it is given and answers with it (TASK-417).
-    if (command === 'finalcheck_destinations')
-      return Promise.resolve({ ...opened().state, destinations: (args as { ids: string[] }).ids });
+    // ⚠ The backend keeps the masters it is given and answers with them (TASK-417).
+    if (command === 'finalcheck_targets')
+      return Promise.resolve({
+        ...opened().state,
+        targets: (args as { targets: unknown[] }).targets,
+      });
     return Promise.resolve(answer);
   });
 });
@@ -276,33 +287,19 @@ describe('⛔⛔ TASK-437C: Final check laid out — four tabs, Masters first', 
   });
 });
 
-describe('⛔⛔ TASK-417 / TASK-437C: a master for each destination, from a multi-select', () => {
+describe('⛔⛔ TASK-417: the masters you set — numbers, never a platform ticked', () => {
   beforeEach(() => {
     useFinalCheck.setState({ tab: 'masters' });
   });
 
-  it('the destinations are one multi-select, its box saying what is ticked', async () => {
+  it('⛔⛔ each master is a row of your own numbers; nothing is picked from a platform', async () => {
     await openPanel();
-    const field = screen.getByTestId('finalcheck-destinations-pick');
-    expect(field.getAttribute('aria-haspopup')).toBe('listbox');
-    expect(field.textContent).toContain('Spotify');
-    expect(field.textContent).not.toContain('CD (Red Book)');
-    fireEvent.click(field);
-    const cd = screen.getByRole('option', { name: /CD \(Red Book\)/ });
-    expect(cd.getAttribute('aria-selected')).toBe('false');
-    expect(cd.textContent).toContain('-10');
-  });
-
-  it('⛔ the table holds only the ticked rows, and follows a tick at once', async () => {
-    await openPanel();
-    expect(screen.getByTestId('finalcheck-row-spotify')).toBeTruthy();
-    expect(screen.queryByTestId('finalcheck-row-cd')).toBeNull();
-    fireEvent.click(screen.getByTestId('finalcheck-destinations-pick'));
-    fireEvent.click(screen.getByRole('option', { name: /CD \(Red Book\)/ }));
-    await waitFor(() => {
-      expect(invoke).toHaveBeenCalledWith('finalcheck_destinations', { ids: ['spotify', 'cd'] });
-    });
-    await screen.findByTestId('finalcheck-row-cd');
+    expect(screen.queryByTestId('finalcheck-destinations-pick')).toBeNull();
+    expect(screen.getByTestId('finalcheck-target-name-0')).toHaveValue('Master');
+    expect(screen.getByTestId('finalcheck-target-lufs-0')).toHaveValue(-14);
+    // The platforms' figures, as text for reference: their source, and whose figure it is.
+    const reference = screen.getByTestId('finalcheck-reference');
+    expect(reference.querySelector('button')).toBeNull();
     expect(screen.getByTestId('finalcheck-published-cd').textContent).toBe("Wavelyne's default");
     expect(screen.getByTestId('finalcheck-published-spotify').textContent).toBe(
       "The service's own figure",
@@ -312,30 +309,28 @@ describe('⛔⛔ TASK-417 / TASK-437C: a master for each destination, from a mul
     );
   });
 
-  it('⛔ All ticks every destination, in the table order', async () => {
+  it('a number typed is written as your own, and a master is added; the last cannot be removed', async () => {
     await openPanel();
-    fireEvent.click(screen.getByTestId('finalcheck-destinations-pick'));
-    fireEvent.click(screen.getByTestId('finalcheck-destinations-pick-all'));
+    const lufs = screen.getByTestId('finalcheck-target-lufs-0');
+    fireEvent.change(lufs, { target: { value: '-9' } });
+    fireEvent.blur(lufs);
     await waitFor(() => {
-      expect(invoke).toHaveBeenCalledWith('finalcheck_destinations', { ids: ['spotify', 'cd'] });
+      expect(invoke).toHaveBeenCalledWith('finalcheck_targets', {
+        targets: [expect.objectContaining({ name: 'Master', lufs: -9 })],
+      });
     });
+    expect(screen.getByTestId('finalcheck-target-remove-0')).toBeDisabled();
+    fireEvent.click(screen.getByTestId('finalcheck-add-target'));
+    await screen.findByTestId('finalcheck-target-1');
+    expect(screen.getByTestId('finalcheck-target-name-1')).toHaveValue('Master 2');
   });
 
-  it('⛔ Export the masters is the one main key: its count follows the ticks, disabled at none', async () => {
+  it('⛔ Export the masters is the one main key, its count your masters', async () => {
     await openPanel();
     const key = screen.getByTestId('finalcheck-export-masters');
     expect(key.textContent).toContain('(1)');
     expect(key).not.toBeDisabled();
-    act(() => {
-      useFinalCheck.setState((state) =>
-        state.open === null
-          ? {}
-          : { open: { ...state.open, state: { ...state.open.state, destinations: [] } } },
-      );
-    });
-    expect(screen.getByTestId('finalcheck-export-masters')).toBeDisabled();
-    expect(screen.getByTestId('finalcheck-export-why').textContent).toContain('Tick a destination');
-    // ⛔ One rendered key in the window: Mix it for me is a lesser button.
+    // ⛔ One rendered key in the window: Mix it for me and Land the master are lesser buttons.
     expect(document.querySelectorAll('.wavelyne-hard-button')).toHaveLength(1);
   });
 
@@ -348,8 +343,8 @@ describe('⛔⛔ TASK-417 / TASK-437C: a master for each destination, from a mul
     expect(invoke.mock.calls.filter(([command]) => command === 'finalcheck_masters')).toHaveLength(
       1,
     );
-    const row = screen.getByTestId('finalcheck-row-spotify');
-    expect(row.textContent).toContain('✓ Meets its row');
+    const row = screen.getByTestId('finalcheck-target-0');
+    expect(row.textContent).toContain('✓ Meets its numbers');
     expect(row.textContent).toContain('-14.02 LUFS against a target of -14.0');
   });
 });
@@ -400,10 +395,10 @@ describe('⛔⛔ TASK-418 / TASK-437C: hear it as, a dropdown; and the car and p
   it("draws every master's phone and car checks, with what to change", async () => {
     useFinalCheck.setState({ tab: 'speakers' });
     await openPanel();
-    const phone = screen.getByTestId('finalcheck-phone-spotify');
+    const phone = screen.getByTestId('finalcheck-phone-master-1');
     expect(phone.textContent).toContain('✗ Phone');
     expect(phone.textContent).toContain('The bass lives where a phone cannot play it');
-    expect(screen.getByTestId('finalcheck-car-spotify').textContent).toContain('✓ Car: holds up');
+    expect(screen.getByTestId('finalcheck-car-master-1').textContent).toContain('✓ Car: holds up');
   });
 });
 
@@ -423,10 +418,10 @@ describe('⛔⛔ TASK-419: the Loudness Staircase and the Spec Gate', () => {
   it('checks a master by its id — never a path — and shows every rule a mark and a word', async () => {
     await openPanel();
     fireEvent.click(screen.getByTestId('finalcheck-tab-specgate'));
-    fireEvent.click(screen.getByTestId('finalcheck-check-master-spotify'));
+    fireEvent.click(screen.getByTestId('finalcheck-check-master-master-1'));
     await screen.findByTestId('finalcheck-report');
     expect(invoke).toHaveBeenCalledWith('finalcheck_spec_check', {
-      source: { from: 'master', id: 'spotify' },
+      source: { from: 'master', id: 'master-1' },
       target: 'stream-loud',
     });
     expect(screen.getByTestId('finalcheck-verdict').textContent).toBe('✗ Failed');
@@ -497,12 +492,13 @@ describe.each(['dark', 'light'] as const)(
       delete document.documentElement.dataset.theme;
     });
 
-    it('finds nothing on Masters (the list open) and on Speakers', async () => {
+    it('finds nothing on Masters (the reference open) and on Speakers', async () => {
       document.documentElement.dataset.theme = theme;
       useFinalCheck.setState({ tab: 'masters' });
       await openPanel();
       expect(await violations()).toEqual([]);
-      fireEvent.click(screen.getByTestId('finalcheck-destinations-pick'));
+      // The platforms' figures opened, for reference.
+      screen.getByTestId('finalcheck-reference').setAttribute('open', '');
       expect(await violations()).toEqual([]);
       fireEvent.pointerDown(document.body);
       fireEvent.click(screen.getByTestId('finalcheck-tab-speakers'));

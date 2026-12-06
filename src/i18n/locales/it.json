@@ -5745,7 +5745,7 @@
       "specgate": "Verifica di specifica"
     },
     "destinations": {
-      "title": "Un master per ogni destinazione",
+      "title": "Cifre pubblicate, come riferimento",
       "note": "I numeri di ogni riga sono stati letti sulle pagine del servizio nel giorno indicato, oppure sono il valore di lavoro di Wavelyne dove un servizio non ne pubblica (tabella del {{date}}). Un obiettivo è un’indicazione, mai la promessa che un servizio accetterà un file.",
       "published": "Valore del servizio",
       "default": "Valore predefinito di Wavelyne",
@@ -5756,11 +5756,11 @@
       "making": "Creazione dei master…",
       "done": "I master sono pronti, ognuno misurato dal suo file.",
       "caption": "I master creati, misurati dai file su disco",
-      "destination": "Destinazione",
+      "destination": "Piattaforma",
       "against": "{{measured}} LUFS rispetto a un obiettivo di {{target}}",
       "under": "{{measured}} dBTP sotto un tetto di {{ceiling}}",
-      "meets": "Rispetta la sua riga",
-      "misses": "Manca la sua riga"
+      "meets": "Rispetta i suoi valori",
+      "misses": "Non rispetta i suoi valori"
     },
     "speakers": {
       "approximation": "Ogni altoparlante è un’approssimazione di un tipo di altoparlante, mai la misura di un prodotto.",
@@ -5888,7 +5888,16 @@
       "us-broadcast": "Broadcast, USA (ATSC A/85)",
       "cd": "Master per CD",
       "distributor-wav": "WAV per distributore",
-      "custom": "Personalizzato"
+      "custom": "Personalizzato",
+      "title": "I tuoi master",
+      "note": "Ogni master ha il volume, il limite e il file che imposti tu. Le cifre pubblicate dalle piattaforme sono qui sotto solo come riferimento: non se ne prende nulla.",
+      "name": "Nome",
+      "lufs": "Volume (LUFS)",
+      "ceiling": "Limite (dBTP)",
+      "tolerance": "Tolleranza (LU)",
+      "file": "Formato",
+      "add": "Aggiungi un master",
+      "remove": "Rimuovi {{name}}"
     },
     "spec": {
       "targetLabel": "Consegna a",
@@ -5951,18 +5960,20 @@
     "mixIt": {
       "button": "Mixalo per me",
       "cards": "Schede impostate sul loro suggerimento: {{number}}",
-      "done": "Mixato. Un annullamento riporta indietro tutto il mix.",
+      "done": "Fatto. Un annullamento lo ripristina.",
       "granularOff": "Il Granular del master è stato spento: suona dopo il limiter, quindi con lui acceso l’atterraggio non terrebbe.",
       "lands": "Il master atterra a {{lufs}} LUFS con picchi a {{peak}} dBTP: sui {{target}} LUFS di {{name}} entro {{tolerance}} LU, sotto il suo tetto di {{ceiling}} dBTP.",
       "leftAlone": "Lasciate com’erano: {{names}}",
       "making": "Mixaggio in corso…",
       "master": "Sul master: Wavelyne Limiter a {{ceiling}} dBTP con {{gain}} dB in ingresso, poi il fader master a {{fader}} dB.",
       "misses": "Il master arriva a {{lufs}} LUFS con picchi a {{peak}} dBTP, senza raggiungere i {{target}} LUFS di {{name}} entro {{tolerance}} LU sotto {{ceiling}} dBTP: il mix chiede più limitazione di quanta il limiter ne possa dare.",
-      "moved": "Il progetto è cambiato durante l’ascolto: premi di nuovo Mixalo per me.",
-      "noTick": "Spunta prima una destinazione: Mixalo per me fa atterrare il master sulla prima spuntata.",
-      "note": "Il master atterra su {{name}}, la prima destinazione spuntata. Le tracce bloccate e mute restano come sono.",
+      "moved": "Il progetto è cambiato durante l’ascolto: premi di nuovo.",
+      "note": "«Allinea il master» usa il tuo primo master, {{name}}. Le tracce bloccate e mute restano come sono.",
       "title": "Mixalo per me",
-      "why": "Imposta le schede di ogni parte non bloccata e fa atterrare il master sulla prima destinazione spuntata; il livello di ogni parte resta com'è. Un annullamento riporta tutto indietro."
+      "why": "Imposta le schede di ogni parte non bloccata dal suo stesso suono; i tuoi fader e il master restano come li hai impostati. Un annullamento ripristina tutto.",
+      "landButton": "Allinea il master",
+      "landing": "Allineamento del master…",
+      "landWhy": "Porta l’intero mix al volume e al limite del tuo primo master, con Wavelyne Limiter in fondo alla catena del master. Un annullamento lo ripristina."
     },
     "layout": {
       "tabMasters": "Master",
@@ -5971,7 +5982,6 @@
       "colFile": "File",
       "colSource": "Fonte",
       "colMeasured": "Misurato",
-      "noTick": "Spunta una destinazione per creare il suo master.",
       "notYet": "Non ancora esportato",
       "compare": "Confronta con piatto (A)"
     }

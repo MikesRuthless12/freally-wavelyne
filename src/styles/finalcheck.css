@@ -339,3 +339,17 @@
   color: var(--color-text-2);
   font-size: 12px;
 }
+
+/* ⛔ A master's name, typed by the producer (the owner's "Numbers you set", 2026-12-05 night). */
+.wavelyne-finalcheck-name {
+  width: 100%;
+  min-width: 8ch;
+  min-height: var(--hit-target-min);
+  padding-inline: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--well-bg);
+  box-shadow: var(--well-shadow);
+  color: var(--color-text);
+  font: inherit;
+}

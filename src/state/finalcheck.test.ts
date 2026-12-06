@@ -11,10 +11,11 @@
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { resetTargets, saveTargets, tickDestination, useFinalCheck } from './finalcheck';
+import { addTarget, removeTarget, resetTargets, saveTargets, useFinalCheck } from './finalcheck';
 
 import type { FinalCheckOpen } from '../bindings/FinalCheckOpen';
 import type { FinalCheckState } from '../bindings/FinalCheckState';
+import type { MasterTarget } from '../bindings/MasterTarget';
 import type { SpecTable } from '../bindings/SpecTable';
 
 const { invoke } = vi.hoisted(() => ({
@@ -24,12 +25,23 @@ vi.mock('@tauri-apps/api/core', () => ({ invoke }));
 
 /** What the stand-in backend has stored — the list its last write to run left. */
 let stored: string[] = [];
+
+const MASTER: MasterTarget = {
+  name: 'Master',
+  lufs: -14,
+  ceilingDbtp: -1,
+  toleranceLu: 1,
+  format: { format: 'wav', sampleRate: 48_000, depth: 24, dither: false },
+};
+
+const named = (names: readonly string[]): MasterTarget[] =>
+  names.map((name) => ({ ...MASTER, name }));
 /** The writes sent and not yet run, oldest first: each runs, and answers, when released. */
 let waiting: (() => void)[] = [];
 
-function state(destinations: string[]): FinalCheckState {
+function state(names: string[]): FinalCheckState {
   return {
-    destinations,
+    targets: named(names),
     staircase: {
       intro: -17,
       verse: -15,
@@ -49,7 +61,7 @@ function state(destinations: string[]): FinalCheckState {
 function opened(): FinalCheckOpen {
   const row = (id: string) => ({ id }) as unknown as FinalCheckOpen['destinations'][number];
   return {
-    state: state([]),
+    state: state(['Master']),
     destinations: [row('spotify'), row('cd'), row('vinyl')],
     tableUpdated: '2026-11-04',
     targets: {
@@ -71,7 +83,7 @@ async function settle(): Promise<void> {
 
 /** What the page shows ticked. */
 function ticked(): readonly string[] | undefined {
-  return useFinalCheck.getState().open?.state.destinations;
+  return useFinalCheck.getState().open?.state.targets.map((each) => each.name);
 }
 
 beforeEach(() => {
@@ -91,8 +103,8 @@ beforeEach(() => {
   });
   invoke.mockReset();
   invoke.mockImplementation((command: string, args?: unknown) => {
-    if (command === 'finalcheck_destinations') {
-      const ids = (args as { ids: string[] }).ids;
+    if (command === 'finalcheck_targets') {
+      const ids = (args as { targets: MasterTarget[] }).targets.map((each) => each.name);
       return new Promise((resolve) => {
         waiting.push(() => {
           stored = ids;
@@ -111,10 +123,10 @@ beforeEach(() => {
   });
 });
 
-describe("⛔ HR8' (425.2): the destinations, written one at a time", () => {
-  it('two quick ticks answered newest first: the store and the page keep both', async () => {
-    const first = tickDestination('spotify', true);
-    const second = tickDestination('cd', true);
+describe("⛔ HR8' (425.2): the masters, written one at a time", () => {
+  it('two quick additions answered newest first: the store and the page keep both', async () => {
+    const first = addTarget();
+    const second = addTarget();
     await settle();
     // ⚠ The newest write waiting is run first, each time.
     while (waiting.length > 0) {
@@ -122,27 +134,44 @@ describe("⛔ HR8' (425.2): the destinations, written one at a time", () => {
       await settle();
     }
     await Promise.all([first, second]);
-    expect(stored).toEqual(['spotify', 'cd']);
-    expect(ticked()).toEqual(['spotify', 'cd']);
+    expect(stored).toEqual(['Master', 'Master 2', 'Master 3']);
+    expect(ticked()).toEqual(['Master', 'Master 2', 'Master 3']);
   });
 
-  it('a tick made while an earlier answer lands is made from the list the page showed', async () => {
-    const first = tickDestination('spotify', true);
-    const second = tickDestination('cd', true);
+  it('a removal made while an earlier answer lands is made from the list the page showed', async () => {
+    const first = addTarget();
+    const second = addTarget();
     await settle();
-    // The first write answers — the list as it stood before the second tick.
     waiting.shift()?.();
     await settle();
-    expect(ticked()).toEqual(['spotify', 'cd']);
-    // … and the producer unticks Spotify in that moment.
-    const third = tickDestination('spotify', false);
+    expect(ticked()).toEqual(['Master', 'Master 2', 'Master 3']);
+    const third = removeTarget(1);
     while (waiting.length > 0) {
       waiting.shift()?.();
       await settle();
     }
     await Promise.all([first, second, third]);
-    expect(stored).toEqual(['cd']);
-    expect(ticked()).toEqual(['cd']);
+    expect(stored).toEqual(['Master', 'Master 3']);
+    expect(ticked()).toEqual(['Master', 'Master 3']);
+  });
+
+  it('⛔⛔ the masters sent are numbers the producer set, never a platform ("Numbers you set")', async () => {
+    const adding = addTarget();
+    await settle();
+    while (waiting.length > 0) {
+      waiting.shift()?.();
+      await settle();
+    }
+    await adding;
+    const sent = invoke.mock.calls.filter(([command]) => command === 'finalcheck_targets');
+    expect(sent.length).toBeGreaterThan(0);
+    expect(JSON.stringify(sent)).not.toMatch(/spotify|cd|vinyl|destinations/i);
+  });
+
+  it('the last master stays: there is always one', async () => {
+    await removeTarget(0);
+    expect(ticked()).toEqual(['Master']);
+    expect(invoke.mock.calls.filter(([command]) => command === 'finalcheck_targets')).toEqual([]);
   });
 
   it('the Spec Gate keeps one write at a time: Reset pressed while Save is on its way sends nothing', async () => {

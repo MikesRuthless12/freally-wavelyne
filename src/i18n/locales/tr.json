@@ -5723,7 +5723,7 @@
       "specgate": "Şartname denetimi"
     },
     "destinations": {
-      "title": "Her hedef için bir master",
+      "title": "Yayımlanan değerler, bilgi için",
       "note": "Her satırın sayıları, gösterilen gün hizmetin kendi sayfalarından okundu ya da hizmet hiçbirini yayımlamıyorsa Wavelyne’in çalışma değeridir ({{date}} tarihli tablo). Hedef bir yol göstericidir, bir hizmetin dosyayı kabul edeceği sözü asla değildir.",
       "published": "Hizmetin kendi değeri",
       "default": "Wavelyne varsayılanı",
@@ -5734,11 +5734,11 @@
       "making": "Master’lar hazırlanıyor…",
       "done": "Master’lar hazır; her biri kendi dosyasından ölçüldü.",
       "caption": "Hazırlanan master’lar, diskteki dosyalardan ölçülmüş hâliyle",
-      "destination": "Hedef",
+      "destination": "Hizmet",
       "against": "{{target}} hedefine karşı {{measured}} LUFS",
       "under": "{{ceiling}} tavanının altında {{measured}} dBTP",
-      "meets": "Satırını karşılıyor",
-      "misses": "Satırını karşılamıyor"
+      "meets": "Değerlerini tutturuyor",
+      "misses": "Değerlerini tutturamıyor"
     },
     "speakers": {
       "approximation": "Her hoparlör, bir hoparlör türünün yaklaşık bir benzeridir; hiçbir ürünün ölçümü değildir.",
@@ -5866,7 +5866,16 @@
       "us-broadcast": "Yayın, ABD (ATSC A/85)",
       "cd": "CD master’ı",
       "distributor-wav": "Dağıtımcı için WAV",
-      "custom": "Özel"
+      "custom": "Özel",
+      "title": "Masterların",
+      "note": "Her master, senin belirlediğin ses yüksekliği, tavan ve dosyayla yapılır. Platformların yayımladığı değerler aşağıda yalnızca bilgi içindir: hiçbiri buradan alınmaz.",
+      "name": "Ad",
+      "lufs": "Ses yüksekliği (LUFS)",
+      "ceiling": "Tavan (dBTP)",
+      "tolerance": "Tolerans (LU)",
+      "file": "Dosya",
+      "add": "Master ekle",
+      "remove": "{{name}} kaldır"
     },
     "spec": {
       "targetLabel": "Teslim yeri",
@@ -5929,18 +5938,20 @@
     "mixIt": {
       "button": "Benim için miksle",
       "cards": "Önerisine ayarlanan kartlar: {{number}}",
-      "done": "Mikslendi. Tek geri alma tüm miksi geri getirir.",
+      "done": "Tamam. Bir geri alma eski hâline getirir.",
       "granularOff": "Master’daki Granular kapatıldı: limiter’dan sonra çalıyor, açıkken iniş tutmazdı.",
       "lands": "Master {{lufs}} LUFS’ye iniyor, tepeleri {{peak}} dBTP: {{name}} için {{target}} LUFS’ye {{tolerance}} LU içinde, {{ceiling}} dBTP tavanının altında.",
       "leftAlone": "Olduğu gibi bırakılanlar: {{names}}",
       "making": "Miksleniyor…",
       "master": "Master’da: {{ceiling}} dBTP’de, {{gain}} dB girişli Wavelyne Limiter’ı, ardından {{fader}} dB’de master fader’ı.",
       "misses": "Master {{lufs}} LUFS’ye ulaşıyor, tepeleri {{peak}} dBTP; {{name}} için {{target}} LUFS’yi {{ceiling}} dBTP altında {{tolerance}} LU içinde tutturamıyor: miks, limiter’ın verebileceğinden fazla sınırlama istiyor.",
-      "moved": "Dinleme sürerken proje değişti — Benim için miksle’ye yeniden basın.",
-      "noTick": "Önce bir hedef işaretleyin: Benim için miksle, master’ı işaretlenen ilk hedefe indirir.",
-      "note": "Master, işaretlenen ilk hedef olan {{name}} üzerine iner. Kilitli ve sessize alınmış kanallar olduğu gibi kalır.",
+      "moved": "Proje dinlenirken değişti: yeniden bas.",
+      "note": "“Masterı oturt” ilk masterını kullanır: {{name}}. Kilitli ve sessize alınmış kanallar olduğu gibi kalır.",
       "title": "Benim için miksle",
-      "why": "Kilitli olmayan her partinin kartlarını ayarlar, master’ı işaretlenen ilk hedefe indirir; her partinin seviyesi olduğu gibi kalır. Tek geri alma hepsini geri getirir."
+      "why": "Kilitsiz her partinin kartlarını kendi sesinden ayarlar; fader'ların ve master olduğu gibi kalır. Bir geri alma hepsini eski hâline getirir.",
+      "landButton": "Masterı oturt",
+      "landing": "Master oturtuluyor…",
+      "landWhy": "Tüm miksi ilk masterının ses yüksekliğine ve tavanına, master zincirinin sonundaki Wavelyne Limiter ile oturtur. Bir geri alma eski hâline getirir."
     },
     "layout": {
       "tabMasters": "Masterlar",
@@ -5949,7 +5960,6 @@
       "colFile": "Dosya",
       "colSource": "Kaynak",
       "colMeasured": "Ölçülen",
-      "noTick": "Masterını yapmak için bir hedef işaretleyin.",
       "notYet": "Henüz dışa aktarılmadı",
       "compare": "Düz ile karşılaştır (A)"
     }

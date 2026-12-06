@@ -1368,9 +1368,18 @@ mod tests {
         let tone: Vec<f32> = (0..(RATE as usize))
             .map(|i| 0.5 * (i as f32 * 0.05).sin())
             .collect();
-        let heard = Heard { left: tone.clone(), right: tone };
+        let heard = Heard {
+            left: tone.clone(),
+            right: tone,
+        };
         let measured = wavelyne_studio::suggest::measure(&heard.left, &heard.right, RATE_F32);
-        let given = Given { heard: &heard, measured: &measured, bpm: 120.0, beats_per_bar: 4.0, seed: 1 };
+        let given = Given {
+            heard: &heard,
+            measured: &measured,
+            bpm: 120.0,
+            beats_per_bar: 4.0,
+            seed: 1,
+        };
         let outcome = suggest("ducker", spec, &values, &given);
         assert!(outcome.to.is_empty(), "the ducker moved {:?}", outcome.to);
     }

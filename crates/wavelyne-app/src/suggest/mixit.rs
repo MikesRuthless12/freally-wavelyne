@@ -1,7 +1,7 @@
 //! ⛔⛔ ***MIX IT FOR ME*** — TASK-420 (PRD FR-128; Handscore's planned TASK-409, its FR-184).
 //!
 //! ▶ *"One key sets the whole mix and master for the ticked destinations, as one undoable
-//! `Operation`."* Handscore's plan: *"each strip's level by its role, its EQ, compression and
+//! `Operation`."* (⛔ since 2026-12-05 two presses, below) Handscore's plan: *"each strip's level by its role, its EQ, compression and
 //! sends … the master chain and the limiter for the first destination — as one undo step, every
 //! setting then free to change; nothing on a strip the producer locked."*
 //!
@@ -15,13 +15,15 @@
 //! Landr's US 9,304,988 B2 claims (in force to 2034-08-30), so it was taken out (`role.rs`).
 //! No part's fader and no group's moves; the balance is the producer's, and the master lands it.
 //!
-//! 2. **The master, landed on the first ticked destination** (in the platform table's order): the
-//!    whole mix rendered once to a spool on disk (across the cores, as the masters render it),
-//!    then the same search the masters use
-//!    (`finalcheck::masters::fit`, through the same `Wavelyne Limiter` at the row's ceiling) finds
-//!    the gain; the limiter goes at the end of the master's chain at that gain (a cut is the
-//!    master fader's, after it). ⚠ The masters export still lands every ticked row on its own
-//!    (TASK-417); this is the mix as it plays.
+//! 2. ⛔⛔ **The master is its own press, on the producer's own numbers** (2026-12-05 night, the
+//!    owner's *"One track at a time"* and *"Numbers you set"*): [`Press::Land`] lands the whole
+//!    mix on the first master the producer set (`finalcheck::state::MasterTarget`) — rendered
+//!    once to a spool, the masters' own search (`finalcheck::masters::fit`, through `Wavelyne
+//!    Limiter` at its ceiling) finding the gain, the limiter at the end of the master's chain.
+//!    [`Press::Cards`] never touches the master. ⚠ Landr's US 9,654,869 B2 claims processing rules
+//!    of which at least one spans several tracks, and US 9,304,988 B2 counts a destination as
+//!    information about the audio: so no press both sets the parts and lands the mix, and no
+//!    number comes from a platform's name (`docs/legal/decisions-2026-12-05.md` §§ 13, 16).
 //!
 //! ⛔ **Nothing on a locked track** (TASK-393A's lock; Handscore's *"nothing on a strip the
 //! producer locked"*), nothing on a muted one, no card that is not heard (switched off, on its
@@ -62,9 +64,20 @@ const LIMITER: &str = "limiter";
 #[ts(export, export_to = "../../../src/bindings/")]
 #[serde(rename_all = "camelCase")]
 pub struct MixReport {
-    /// The destination the master landed on: its platform table id.
-    pub destination: String,
-    /// Its name.
+    /// ⛔ Where the master landed — only for [`Press::Land`].
+    pub landing: Option<Landing>,
+    /// How many cards a suggestion moved — only for [`Press::Cards`].
+    pub cards: u32,
+    /// The tracks left alone because they are locked, by name.
+    pub left_alone: Vec<String>,
+}
+
+/// ⛔⛔ **WHERE THE MASTER LANDED** — on the producer's own master, every figure measured.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export, export_to = "../../../src/bindings/")]
+#[serde(rename_all = "camelCase")]
+pub struct Landing {
+    /// The master's name, as the producer set it.
     pub name: String,
     /// Its loudness target, LUFS.
     pub target_lufs: f64,
@@ -80,35 +93,38 @@ pub struct MixReport {
     pub integrated_lufs: f64,
     /// Its true peak, dBTP.
     pub true_peak_dbtp: f64,
-    /// ⛔ Whether it lands: within the tolerance, under the ceiling.
+    /// It lands: within the tolerance, under the ceiling.
     pub lands: bool,
-    /// How many cards took their suggestion.
-    pub cards: u32,
-    /// The tracks left as they were: locked.
-    pub left_alone: Vec<String>,
-    /// ⛔ Whether the master's Granular was turned off: it plays after the limiter, so a landing
-    /// with it on would not land.
+    /// The master's granular stage was on, and the landing turned it off.
     pub granular_off: bool,
 }
 
 /// ⛔ **Everything *Mix it for me* will set** — the edits' afters, by id, and what it measured.
 #[derive(Clone, Debug, PartialEq)]
 pub struct MixPlan {
-    /// Every card's controls, whole.
+    /// Every card moved: its track, its id and its controls.
     pub devices: Vec<(TrackId, DeviceId, Vec<f64>)>,
-    /// The master's chain, the limiter at its end.
-    pub master_chain: DeviceChain,
-    /// The master fader.
-    pub master_gain: f32,
-    /// What it did.
+    /// ⛔ The master's chain and fader, landed — only for [`Press::Land`].
+    pub master: Option<(DeviceChain, f32)>,
+    /// What the window says.
     pub report: MixReport,
+}
+
+/// ⛔⛔ **WHICH PRESS** — the parts' cards, or the master landed on the producer's own master.
+/// Never both in one (`docs/legal/decisions-2026-12-05.md` § 13).
+#[derive(Clone, Copy, Debug)]
+pub enum Press<'a> {
+    /// *Mix it for me*: every unlocked part's cards, each from its own part.
+    Cards,
+    /// *Land the master*: the whole mix landed on this master.
+    Land(&'a LoudnessTarget),
 }
 
 /// ⛔ **Why *Mix it for me* could not**, in words.
 #[derive(Debug, thiserror::Error)]
 pub enum MixError {
-    /// No destination ticked.
-    #[error("tick a destination first: the master lands on the first one ticked")]
+    /// No master set to land on.
+    #[error("set a master first: the master lands on your first one")]
     NothingTicked,
     /// No part left to mix.
     #[error("there is no unlocked, unmuted part that plays to mix")]
@@ -146,18 +162,6 @@ impl From<MixError> for String {
     fn from(error: MixError) -> Self {
         error.to_string()
     }
-}
-
-/// ⛔ **The destination the master lands on**: the first of the platform table's rows that is
-/// ticked — the table's order, not the order they were ticked in, so the same ticks land the
-/// same way.
-#[must_use]
-pub fn first_ticked<'a>(
-    rows: &'a [LoudnessTarget],
-    ticked: &[String],
-) -> Option<&'a LoudnessTarget> {
-    rows.iter()
-        .find(|row| row.master.is_some() && ticked.contains(&row.id))
 }
 
 /// A gesture onto the copy; a copy that refuses its own step is a step not taken.
@@ -211,7 +215,7 @@ fn chain_before_limiter(chain: &DeviceChain) -> (DeviceChain, Option<DeviceId>) 
 #[allow(clippy::too_many_lines)]
 pub fn plan(
     project: &Project,
-    row: &LoudnessTarget,
+    press: Press<'_>,
     plugins: &mut dyn Plugins,
     spool_at: &Path,
     progress: &dyn Fn(u32, u32),
@@ -225,7 +229,7 @@ pub fn plan(
         .filter(|track| is_a_part(track.kind) && !track.locked && !track.muted)
         .map(|track| track.id)
         .collect();
-    if parts.is_empty() {
+    if parts.is_empty() && matches!(press, Press::Cards) {
         return Err(MixError::NothingToMix);
     }
     let left_alone: Vec<String> = project
@@ -239,7 +243,10 @@ pub fn plan(
         .filter_map(|id| project.track(*id))
         .map(|track| track.chain.devices.len())
         .sum();
-    let steps = u32::try_from(cards_ahead + 1).unwrap_or(u32::MAX);
+    let steps = match press {
+        Press::Cards => u32::try_from(cards_ahead).unwrap_or(u32::MAX),
+        Press::Land(_) => 1,
+    };
     let mut step = 0u32;
     let mut tick = || {
         step = step.saturating_add(1);
@@ -249,7 +256,12 @@ pub fn plan(
     // 1. Every card's suggestion, each device hearing the ones ahead of it as they will be.
     let mut devices = Vec::new();
     let mut cards = 0u32;
-    for &part in &parts {
+    let card_parts: &[TrackId] = if matches!(press, Press::Cards) {
+        &parts
+    } else {
+        &[]
+    };
+    for &part in card_parts {
         let ids: Vec<DeviceId> = working
             .track(part)
             .map(|track| track.chain.devices.iter().map(|device| device.id).collect())
@@ -298,7 +310,18 @@ pub fn plan(
         }
     }
 
-    // 2. The master, landed on the row.
+    // 2. The master, landed on the producer's own master: its own press.
+    let Press::Land(row) = press else {
+        return Ok(MixPlan {
+            devices,
+            master: None,
+            report: MixReport {
+                landing: None,
+                cards,
+                left_alone,
+            },
+        });
+    };
     tick();
     // ⛔ A solo is the producer listening, never the mix (425.2, G-R2): every card above was
     // set soloed or not, so the master lands the WHOLE mix — the copy heard with nothing
@@ -390,22 +413,22 @@ pub fn plan(
     let master_gain_f32 = master_gain as f32;
     Ok(MixPlan {
         devices,
-        master_chain,
-        master_gain: master_gain_f32,
+        master: Some((master_chain, master_gain_f32)),
         report: MixReport {
-            destination: row.id.clone(),
-            name: row.name.clone(),
-            target_lufs: row.lufs,
-            tolerance_lu: tolerance,
-            ceiling_dbtp: ceiling,
-            limiter_gain_db: limiter_gain,
-            master_gain_db: master_gain,
-            integrated_lufs: (landed.0 * 100.0).round() / 100.0,
-            true_peak_dbtp: (landed.1 * 100.0).round() / 100.0,
-            lands: (landed.0 - row.lufs).abs() <= tolerance && landed.1 <= ceiling + 1e-6,
+            landing: Some(Landing {
+                name: row.name.clone(),
+                target_lufs: row.lufs,
+                tolerance_lu: tolerance,
+                ceiling_dbtp: ceiling,
+                limiter_gain_db: limiter_gain,
+                master_gain_db: master_gain,
+                integrated_lufs: (landed.0 * 100.0).round() / 100.0,
+                true_peak_dbtp: (landed.1 * 100.0).round() / 100.0,
+                lands: (landed.0 - row.lufs).abs() <= tolerance && landed.1 <= ceiling + 1e-6,
+                granular_off,
+            }),
             cards,
             left_alone,
-            granular_off,
         },
     })
 }
@@ -438,7 +461,15 @@ pub fn gesture(project: &Project, plan: &MixPlan) -> Gesture {
             ));
         }
     }
-    if plan.report.granular_off {
+    let Some((chain, gain)) = &plan.master else {
+        return (OpKind::MixItForMe, edits);
+    };
+    if plan
+        .report
+        .landing
+        .as_ref()
+        .is_some_and(|landing| landing.granular_off)
+    {
         edits.push(ops::edit(
             Target::ProjectField {
                 field: ProjectField::MasterGranular,
@@ -455,13 +486,13 @@ pub fn gesture(project: &Project, plan: &MixPlan) -> Gesture {
         Target::ProjectField {
             field: ProjectField::MasterChain,
         },
-        Value::Chain(Box::new(plan.master_chain.clone())),
+        Value::Chain(Box::new(chain.clone())),
     ));
     edits.push(ops::edit(
         Target::ProjectField {
             field: ProjectField::MasterGainDb,
         },
-        Value::Real(f64::from(plan.master_gain)),
+        Value::Real(f64::from(*gain)),
     ));
     (OpKind::MixItForMe, edits)
 }
@@ -487,11 +518,16 @@ pub fn settings_of(plan: &MixPlan) -> MixSettings {
             .map(|(_, _, values)| values.clone())
             .collect(),
         master_chain: plan
-            .master_chain
-            .devices
-            .iter()
-            .map(|device| device.params.clone())
-            .collect(),
-        master_gain: plan.master_gain,
+            .master
+            .as_ref()
+            .map(|(chain, _)| {
+                chain
+                    .devices
+                    .iter()
+                    .map(|device| device.params.clone())
+                    .collect()
+            })
+            .unwrap_or_default(),
+        master_gain: plan.master.as_ref().map_or(0.0, |(_, gain)| *gain),
     }
 }

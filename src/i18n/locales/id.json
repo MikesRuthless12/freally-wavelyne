@@ -5701,7 +5701,7 @@
       "specgate": "Pemeriksaan spesifikasi"
     },
     "destinations": {
-      "title": "Satu master untuk setiap tujuan",
+      "title": "Angka resmi, sebagai rujukan",
       "note": "Angka di setiap baris dibaca dari halaman layanan itu sendiri pada hari yang tertera, atau merupakan nilai kerja Wavelyne bila layanan tidak menerbitkannya (tabel tanggal {{date}}). Target adalah panduan, bukan janji bahwa layanan akan menerima file.",
       "published": "Angka dari layanan",
       "default": "Bawaan Wavelyne",
@@ -5712,11 +5712,11 @@
       "making": "Membuat master…",
       "done": "Master sudah dibuat, masing-masing diukur dari filenya.",
       "caption": "Master yang dibuat, diukur dari file di disk",
-      "destination": "Tujuan",
+      "destination": "Layanan",
       "against": "{{measured}} LUFS terhadap target {{target}}",
       "under": "{{measured}} dBTP di bawah batas atas {{ceiling}}",
-      "meets": "Memenuhi barisnya",
-      "misses": "Tidak memenuhi barisnya"
+      "meets": "Memenuhi angkanya",
+      "misses": "Tidak memenuhi angkanya"
     },
     "speakers": {
       "approximation": "Setiap speaker adalah perkiraan sejenis speaker, bukan pengukuran produk apa pun.",
@@ -5844,7 +5844,16 @@
       "us-broadcast": "Siaran, AS (ATSC A/85)",
       "cd": "Master CD",
       "distributor-wav": "WAV untuk distributor",
-      "custom": "Kustom"
+      "custom": "Kustom",
+      "title": "Master milikmu",
+      "note": "Setiap master memakai kenyaringan, batas atas, dan berkas yang kamu tentukan. Angka resmi platform ada di bawah sebagai rujukan saja: tidak ada yang diambil darinya.",
+      "name": "Nama",
+      "lufs": "Kenyaringan (LUFS)",
+      "ceiling": "Batas atas (dBTP)",
+      "tolerance": "Toleransi (LU)",
+      "file": "Berkas",
+      "add": "Tambah master",
+      "remove": "Hapus {{name}}"
     },
     "spec": {
       "targetLabel": "Kirim ke",
@@ -5907,18 +5916,20 @@
     "mixIt": {
       "button": "Mixkan untukku",
       "cards": "Kartu yang diatur ke sarannya: {{number}}",
-      "done": "Selesai di-mix. Satu urungkan mengembalikan seluruh mix.",
+      "done": "Selesai. Sekali urung mengembalikannya.",
       "granularOff": "Granular pada master dimatikan: ia berbunyi setelah limiter, jadi pendaratan tidak akan bertahan jika menyala.",
       "lands": "Master mendarat di {{lufs}} LUFS dengan puncak {{peak}} dBTP: pada {{target}} LUFS milik {{name}} dalam {{tolerance}} LU, di bawah batas {{ceiling}} dBTP.",
       "leftAlone": "Dibiarkan seperti semula: {{names}}",
       "making": "Sedang mix…",
       "master": "Di master: Wavelyne Limiter pada {{ceiling}} dBTP dengan masukan {{gain}} dB, lalu fader master pada {{fader}} dB.",
       "misses": "Master mencapai {{lufs}} LUFS dengan puncak {{peak}} dBTP, belum sampai {{target}} LUFS milik {{name}} dalam {{tolerance}} LU di bawah {{ceiling}} dBTP: mix ini butuh lebih banyak limiting daripada yang bisa diberikan limiter.",
-      "moved": "Proyek berubah selagi didengarkan — tekan Mixkan untukku lagi.",
-      "noTick": "Centang dulu sebuah tujuan: Mixkan untukku mendaratkan master pada yang pertama dicentang.",
-      "note": "Master mendarat pada {{name}}, tujuan pertama yang dicentang. Trek terkunci dan dibisukan dibiarkan apa adanya.",
+      "moved": "Proyek berubah saat sedang mendengarkan: tekan lagi.",
+      "note": "Daratkan master memakai master pertamamu, {{name}}. Trek yang terkunci dan dibisukan dibiarkan apa adanya.",
       "title": "Mixkan untukku",
-      "why": "Mengatur kartu tiap bagian yang tidak terkunci, lalu mendaratkan master pada tujuan pertama yang dicentang; level tiap bagian tetap seperti semula. Satu urungkan mengembalikan semuanya."
+      "why": "Mengatur kartu setiap bagian yang tidak terkunci dari suaranya sendiri; fader dan mastermu tetap seperti yang kamu atur. Sekali urung mengembalikan semuanya.",
+      "landButton": "Daratkan master",
+      "landing": "Mendaratkan master…",
+      "landWhy": "Membawa seluruh mix ke kenyaringan dan batas atas master pertamamu, lewat Wavelyne Limiter di ujung rantai master. Sekali urung mengembalikannya."
     },
     "layout": {
       "tabMasters": "Master",
@@ -5927,7 +5938,6 @@
       "colFile": "Berkas",
       "colSource": "Sumber",
       "colMeasured": "Terukur",
-      "noTick": "Centang tujuan untuk membuat master-nya.",
       "notYet": "Belum diekspor",
       "compare": "Bandingkan dengan datar (A)"
     }

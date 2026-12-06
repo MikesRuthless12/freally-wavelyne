@@ -15305,7 +15305,8 @@ fn main() {
             // speakers and *hear it as*, the Loudness Staircase and the Spec
             // Gate (Phase M6, TASK-417–419).
             finalcheck::finalcheck_open,
-            finalcheck::finalcheck_destinations,
+            finalcheck::finalcheck_targets,
+            finalcheck::finalcheck_land_master,
             finalcheck::finalcheck_masters,
             finalcheck::finalcheck_hear_as,
             finalcheck::finalcheck_staircase,

@@ -5745,7 +5745,7 @@
       "specgate": "Contrôle de conformité"
     },
     "destinations": {
-      "title": "Un master pour chaque destination",
+      "title": "Chiffres publiés, à titre indicatif",
       "note": "Les chiffres de chaque ligne ont été relevés sur les propres pages du service le jour indiqué, ou sont la valeur de travail d’Wavelyne quand un service n’en publie aucune (table du {{date}}). Une cible est un repère, jamais la promesse qu’un service acceptera un fichier.",
       "published": "Chiffre du service",
       "default": "Valeur par défaut d’Wavelyne",
@@ -5756,11 +5756,11 @@
       "making": "Création des masters…",
       "done": "Les masters sont prêts, chacun mesuré depuis son fichier.",
       "caption": "Les masters créés, mesurés depuis les fichiers sur le disque",
-      "destination": "Destination",
+      "destination": "Plateforme",
       "against": "{{measured}} LUFS pour une cible de {{target}}",
       "under": "{{measured}} dBTP sous un plafond de {{ceiling}}",
-      "meets": "Respecte sa ligne",
-      "misses": "Manque sa ligne"
+      "meets": "Atteint ses chiffres",
+      "misses": "Manque ses chiffres"
     },
     "speakers": {
       "approximation": "Chaque haut-parleur est une approximation d’un type de haut-parleur, jamais la mesure d’un produit.",
@@ -5888,7 +5888,16 @@
       "us-broadcast": "Diffusion, États-Unis (ATSC A/85)",
       "cd": "Master CD",
       "distributor-wav": "WAV pour distributeur",
-      "custom": "Personnalisé"
+      "custom": "Personnalisé",
+      "title": "Vos masters",
+      "note": "Chaque master a le volume, le plafond et le fichier que vous fixez. Les chiffres publiés par les plateformes figurent plus bas à titre indicatif : rien n’en est repris.",
+      "name": "Nom",
+      "lufs": "Volume (LUFS)",
+      "ceiling": "Plafond (dBTP)",
+      "tolerance": "Tolérance (LU)",
+      "file": "Fichier",
+      "add": "Ajouter un master",
+      "remove": "Retirer {{name}}"
     },
     "spec": {
       "targetLabel": "Livrer à",
@@ -5951,18 +5960,20 @@
     "mixIt": {
       "button": "Mixe-le pour moi",
       "cards": "Cartes réglées sur leur suggestion : {{number}}",
-      "done": "Mixé. Une annulation remet tout le mix.",
+      "done": "C’est fait. Une annulation le rétablit.",
       "granularOff": "Le Granular du master a été coupé : il joue après le limiteur, l’atterrissage ne tiendrait pas avec lui.",
       "lands": "Le master atterrit à {{lufs}} LUFS avec des crêtes à {{peak}} dBTP : sur les {{target}} LUFS de {{name}} à {{tolerance}} LU près, sous son plafond de {{ceiling}} dBTP.",
       "leftAlone": "Laissées telles quelles : {{names}}",
       "making": "Mixage…",
       "master": "Sur le master : Wavelyne Limiter à {{ceiling}} dBTP avec {{gain}} dB en entrée, puis le fader master à {{fader}} dB.",
       "misses": "Le master atteint {{lufs}} LUFS avec des crêtes à {{peak}} dBTP, sans atteindre les {{target}} LUFS de {{name}} à {{tolerance}} LU près sous {{ceiling}} dBTP : le mix demande plus de limitation que le limiteur ne peut en donner.",
-      "moved": "Le projet a changé pendant l’écoute — appuyez de nouveau sur Mixe-le pour moi.",
-      "noTick": "Cochez d’abord une destination : Mixe-le pour moi pose le master sur la première cochée.",
-      "note": "Le master atterrit sur {{name}}, la première destination cochée. Les pistes verrouillées et muettes restent telles quelles.",
+      "moved": "Le projet a changé pendant l’écoute : appuyez de nouveau.",
+      "note": "« Caler le master » utilise votre premier master, {{name}}. Les pistes verrouillées ou muettes restent telles quelles.",
       "title": "Mixe-le pour moi",
-      "why": "Règle les cartes de chaque partie non verrouillée et pose le master sur la première destination cochée ; le niveau de chaque partie reste inchangé. Une annulation remet tout."
+      "why": "Règle les cartes de chaque partie non verrouillée d’après son propre son ; vos faders et le master restent tels que vous les avez réglés. Une annulation rétablit tout.",
+      "landButton": "Caler le master",
+      "landing": "Calage du master…",
+      "landWhy": "Cale tout le mix sur le volume et le plafond de votre premier master, avec Wavelyne Limiter en fin de chaîne du master. Une annulation le rétablit."
     },
     "layout": {
       "tabMasters": "Masters",
@@ -5971,7 +5982,6 @@
       "colFile": "Fichier",
       "colSource": "Source",
       "colMeasured": "Mesuré",
-      "noTick": "Cochez une destination pour créer son master.",
       "notYet": "Pas encore exporté",
       "compare": "Comparer au son neutre (A)"
     }

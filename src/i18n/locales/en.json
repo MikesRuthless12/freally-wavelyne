@@ -5723,7 +5723,7 @@
       "specgate": "Spec Gate"
     },
     "destinations": {
-      "title": "A master for each destination",
+      "title": "Published figures, for reference",
       "note": "Each row's numbers were read from the service's own pages on the day shown, or are Wavelyne's working default where a service publishes none (table of {{date}}). A target is guidance, never a promise that a service will accept a file.",
       "published": "The service's own figure",
       "default": "Wavelyne's default",
@@ -5734,11 +5734,11 @@
       "making": "Making the masters…",
       "done": "The masters are made, each measured from its file.",
       "caption": "The masters made, measured from the files on disk",
-      "destination": "Destination",
+      "destination": "Platform",
       "against": "{{measured}} LUFS against a target of {{target}}",
       "under": "{{measured}} dBTP under a ceiling of {{ceiling}}",
-      "meets": "Meets its row",
-      "misses": "Misses its row"
+      "meets": "Meets its numbers",
+      "misses": "Misses its numbers"
     },
     "speakers": {
       "approximation": "Each speaker is an approximation of a kind of speaker, never a measurement of any product.",
@@ -5866,7 +5866,16 @@
       "us-broadcast": "Broadcast, US (ATSC A/85)",
       "cd": "CD master",
       "distributor-wav": "Distributor WAV",
-      "custom": "Custom"
+      "custom": "Custom",
+      "title": "Your masters",
+      "note": "Each master is the loudness, ceiling and file you set. The platforms' published figures are below, for reference only: nothing is set from them.",
+      "name": "Name",
+      "lufs": "Loudness (LUFS)",
+      "ceiling": "Ceiling (dBTP)",
+      "tolerance": "Within (LU)",
+      "file": "File",
+      "add": "Add a master",
+      "remove": "Remove {{name}}"
     },
     "spec": {
       "targetLabel": "Deliver to",
@@ -5929,18 +5938,20 @@
     "mixIt": {
       "button": "Mix it for me",
       "cards": "Cards set to their suggestion: {{number}}",
-      "done": "Mixed. One undo puts the whole mix back.",
+      "done": "Done. One undo puts it back.",
       "granularOff": "The master's Granular was turned off: it plays after the limiter, so the landing would not hold with it on.",
       "lands": "The master lands at {{lufs}} LUFS and peaks at {{peak}} dBTP: on {{name}}'s {{target}} LUFS within {{tolerance}} LU, under its {{ceiling}} dBTP ceiling.",
       "leftAlone": "Left as they were: {{names}}",
       "making": "Mixing…",
       "master": "On the master: Wavelyne Limiter at {{ceiling}} dBTP with {{gain}} dB in, then the master fader at {{fader}} dB.",
       "misses": "The master reaches {{lufs}} LUFS and peaks at {{peak}} dBTP, short of {{name}}'s {{target}} LUFS within {{tolerance}} LU under {{ceiling}} dBTP: the mix needs more limiting than the limiter can give.",
-      "moved": "The project changed while it was listening — press Mix it for me again.",
-      "noTick": "Tick a destination first: Mix it for me lands the master on the first one ticked.",
-      "note": "The master lands on {{name}}, the first destination ticked. Locked and muted tracks are left as they are.",
+      "moved": "The project changed while it was listening — press again.",
+      "note": "Land the master uses your first master, {{name}}. Locked and muted tracks are left as they are.",
       "title": "Mix it for me",
-      "why": "Sets every unlocked part's cards and lands the master on the first ticked destination; each part's level stays as you set it. One undo puts it all back."
+      "why": "Sets every unlocked part's cards from its own sound; your faders and the master stay as you set them. One undo puts it all back.",
+      "landButton": "Land the master",
+      "landing": "Landing the master…",
+      "landWhy": "Lands the whole mix on your first master's loudness and ceiling, through Wavelyne Limiter at the end of the master's chain. One undo puts it back."
     },
     "layout": {
       "tabMasters": "Masters",
@@ -5949,7 +5960,6 @@
       "colFile": "File",
       "colSource": "Source",
       "colMeasured": "Measured",
-      "noTick": "Tick a destination to make its master.",
       "notYet": "Not exported yet",
       "compare": "Compare with flat (A)"
     }

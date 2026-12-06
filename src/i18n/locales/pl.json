@@ -5767,7 +5767,7 @@
       "specgate": "Kontrola specyfikacji"
     },
     "destinations": {
-      "title": "Master dla każdego miejsca docelowego",
+      "title": "Opublikowane wartości, dla odniesienia",
       "note": "Liczby w każdym wierszu odczytano ze stron samej usługi w podanym dniu albo są wartością roboczą Wavelyne, gdy usługa żadnej nie publikuje (tabela z {{date}}). Cel to wskazówka, nigdy obietnica, że usługa przyjmie plik.",
       "published": "Wartość podana przez usługę",
       "default": "Wartość domyślna Wavelyne",
@@ -5778,11 +5778,11 @@
       "making": "Tworzenie masterów…",
       "done": "Mastery są gotowe, każdy zmierzony ze swojego pliku.",
       "caption": "Utworzone mastery, zmierzone z plików na dysku",
-      "destination": "Miejsce docelowe",
+      "destination": "Platforma",
       "against": "{{measured}} LUFS przy celu {{target}}",
       "under": "{{measured}} dBTP poniżej pułapu {{ceiling}}",
-      "meets": "Spełnia swój wiersz",
-      "misses": "Nie spełnia swojego wiersza"
+      "meets": "Spełnia swoje wartości",
+      "misses": "Nie spełnia swoich wartości"
     },
     "speakers": {
       "approximation": "Każdy głośnik to przybliżenie pewnego rodzaju głośnika, nigdy pomiar konkretnego produktu.",
@@ -5910,7 +5910,16 @@
       "us-broadcast": "Emisja, USA (ATSC A/85)",
       "cd": "Master na CD",
       "distributor-wav": "WAV dla dystrybutora",
-      "custom": "Własny"
+      "custom": "Własny",
+      "title": "Twoje mastery",
+      "note": "Każdy master ma głośność, pułap i plik, które ustawiasz. Opublikowane wartości platform są niżej tylko dla odniesienia: nic się z nich nie bierze.",
+      "name": "Nazwa",
+      "lufs": "Głośność (LUFS)",
+      "ceiling": "Pułap (dBTP)",
+      "tolerance": "Tolerancja (LU)",
+      "file": "Plik",
+      "add": "Dodaj master",
+      "remove": "Usuń {{name}}"
     },
     "spec": {
       "targetLabel": "Dostarcz do",
@@ -5973,18 +5982,20 @@
     "mixIt": {
       "button": "Zmiksuj to za mnie",
       "cards": "Karty ustawione na swoją propozycję: {{number}}",
-      "done": "Zmiksowano. Jedno cofnięcie przywraca cały miks.",
+      "done": "Gotowe. Jedno cofnięcie przywraca.",
       "granularOff": "Granular na mastrze został wyłączony: gra po limiterze, więc z nim lądowanie by się nie utrzymało.",
       "lands": "Master ląduje na {{lufs}} LUFS ze szczytami {{peak}} dBTP: na {{target}} LUFS dla {{name}} w granicach {{tolerance}} LU, pod pułapem {{ceiling}} dBTP.",
       "leftAlone": "Zostawione bez zmian: {{names}}",
       "making": "Miksowanie…",
       "master": "Na mastrze: Wavelyne Limiter na {{ceiling}} dBTP z {{gain}} dB na wejściu, potem suwak mastera na {{fader}} dB.",
       "misses": "Master osiąga {{lufs}} LUFS ze szczytami {{peak}} dBTP, nie trafiając w {{target}} LUFS dla {{name}} w granicach {{tolerance}} LU poniżej {{ceiling}} dBTP: miks potrzebuje więcej limitowania, niż limiter może dać.",
-      "moved": "Projekt zmienił się podczas słuchania — naciśnij ponownie Zmiksuj to za mnie.",
-      "noTick": "Najpierw zaznacz miejsce docelowe: Zmiksuj to za mnie ląduje master na pierwszym zaznaczonym.",
-      "note": "Master ląduje na {{name}}, pierwszym zaznaczonym miejscu docelowym. Zablokowane i wyciszone ścieżki zostają bez zmian.",
+      "moved": "Projekt zmienił się podczas słuchania: naciśnij ponownie.",
+      "note": "„Wyrównaj master” używa twojego pierwszego mastera, {{name}}. Zablokowane i wyciszone ścieżki zostają bez zmian.",
       "title": "Zmiksuj to za mnie",
-      "why": "Ustawia karty każdej niezablokowanej partii i ląduje master na pierwszym zaznaczonym miejscu docelowym; poziom każdej partii zostaje bez zmian. Jedno cofnięcie przywraca wszystko."
+      "why": "Ustawia karty każdej niezablokowanej partii z jej własnego brzmienia; twoje suwaki i master zostają tak, jak je ustawiłeś. Jedno cofnięcie przywraca wszystko.",
+      "landButton": "Wyrównaj master",
+      "landing": "Wyrównywanie mastera…",
+      "landWhy": "Wyrównuje cały miks do głośności i pułapu twojego pierwszego mastera, przez Wavelyne Limiter na końcu łańcucha mastera. Jedno cofnięcie przywraca."
     },
     "layout": {
       "tabMasters": "Mastery",
@@ -5993,7 +6004,6 @@
       "colFile": "Plik",
       "colSource": "Źródło",
       "colMeasured": "Zmierzone",
-      "noTick": "Zaznacz miejsce docelowe, aby utworzyć jego master.",
       "notYet": "Jeszcze nie wyeksportowano",
       "compare": "Porównaj z płaskim (A)"
     }

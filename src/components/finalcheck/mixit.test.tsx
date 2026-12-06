@@ -4,7 +4,7 @@
  * ▶ The mix itself is Rust's, gated in
  * `crates/wavelyne-app/tests/mix_it_for_me_is_one_undo.rs` (one undo puts it
  * back, the master lands, the same song mixes the same way). What is gated here
- * is the window: the key is offered only with a destination ticked and names
+ * is the window: Mix it for me sets the cards, Land the master lands on the first master, and names
  * the one the master lands on (the table's first ticked); it asks the backend
  * ONCE; what came back is drawn — the landing with a mark and a word, the
  * master's limiter, ⛔ and no part's level (each stays the producer's) — and
@@ -46,10 +46,18 @@ function row(id: string, name: string, lufs: number, truePeak: number) {
   };
 }
 
-function opened(ticked: string[]): FinalCheckOpen {
+function opened(): FinalCheckOpen {
   return {
     state: {
-      destinations: ticked,
+      targets: [
+        {
+          name: 'Master',
+          lufs: -14,
+          ceilingDbtp: -1,
+          toleranceLu: 1,
+          format: { format: 'wav', sampleRate: 48_000, depth: 24, dither: false },
+        },
+      ],
       staircase: {
         intro: -17,
         verse: -15,
@@ -76,20 +84,25 @@ function opened(ticked: string[]): FinalCheckOpen {
   };
 }
 
-const MIX: MixReport = {
-  destination: 'spotify',
-  name: 'Spotify',
-  targetLufs: -14,
-  toleranceLu: 0.5,
-  ceilingDbtp: -1,
-  limiterGainDb: 6.2,
-  masterGainDb: 0,
-  integratedLufs: -14.03,
-  truePeakDbtp: -1.02,
-  lands: true,
-  cards: 1,
-  leftAlone: ['Guitar'],
-  granularOff: false,
+/** *Mix it for me*: the cards only. */
+const MIX: MixReport = { landing: null, cards: 1, leftAlone: ['Guitar'] };
+
+/** *Land the master*: on the producer's first master. */
+const LAND: MixReport = {
+  landing: {
+    name: 'Master',
+    targetLufs: -14,
+    toleranceLu: 1,
+    ceilingDbtp: -1,
+    limiterGainDb: 6.2,
+    masterGainDb: 0,
+    integratedLufs: -14.03,
+    truePeakDbtp: -1.02,
+    lands: true,
+    granularOff: false,
+  },
+  cards: 0,
+  leftAlone: [],
 };
 
 beforeEach(async () => {
@@ -112,19 +125,8 @@ afterEach(() => {
 });
 
 describe('⛔⛔ TASK-420: Mix it for me', () => {
-  it('is offered only with a destination ticked, and says which one the master lands on', () => {
-    useFinalCheck.setState({ open: opened([]) });
-    const { unmount } = render(
-      <>
-        <Destinations />
-        <FinalCheckFoot />
-      </>,
-    );
-    expect(screen.getByTestId('finalcheck-mix-it')).toBeDisabled();
-    expect(screen.getByTestId('finalcheck-mix-note').textContent).toContain('Tick a destination');
-    unmount();
-    // ⚠ The table's order decides, not the order of the ticks.
-    useFinalCheck.setState({ open: opened(['cd', 'spotify']) });
+  it('⛔⛔ Mix it for me and Land the master are two presses, the landing on your first master', () => {
+    useFinalCheck.setState({ open: opened() });
     render(
       <>
         <Destinations />
@@ -132,16 +134,18 @@ describe('⛔⛔ TASK-420: Mix it for me', () => {
       </>,
     );
     expect(screen.getByTestId('finalcheck-mix-it')).not.toBeDisabled();
-    expect(screen.getByTestId('finalcheck-mix-note').textContent).toContain('Spotify');
+    expect(screen.getByTestId('finalcheck-land-master')).not.toBeDisabled();
+    expect(screen.getByTestId('finalcheck-mix-note').textContent).toContain('Master');
+    expect(screen.getByTestId('finalcheck-mix-note').textContent).not.toMatch(/Spotify|tick/i);
   });
 
-  it('asks once, draws the landing, the master and each part, and re-reads the mix', async () => {
+  it('Mix it for me asks once, says the cards and who was left alone, never a landing, and re-reads the mix', async () => {
     invoke.mockImplementation((command: string) => {
       if (command === 'finalcheck_mix_it') return Promise.resolve(MIX);
       if (command === 'mixer_state') return Promise.resolve(null);
       return Promise.reject(new Error(`unexpected ${command}`));
     });
-    useFinalCheck.setState({ open: opened(['spotify']) });
+    useFinalCheck.setState({ open: opened() });
     render(
       <>
         <Destinations />
@@ -149,17 +153,40 @@ describe('⛔⛔ TASK-420: Mix it for me', () => {
       </>,
     );
     await userEvent.click(screen.getByTestId('finalcheck-mix-it'));
+    const report = await screen.findByTestId('finalcheck-mix-report');
+    expect(report.textContent).toContain('1');
+    expect(report.textContent).toContain('Guitar');
+    expect(screen.queryByTestId('finalcheck-mix-lands')).toBeNull();
+    expect(screen.queryByTestId('finalcheck-mix-parts')).toBeNull();
+    expect(invoke.mock.calls.filter(([command]) => command === 'finalcheck_mix_it')).toHaveLength(
+      1,
+    );
+    expect(invoke.mock.calls.some(([command]) => command === 'finalcheck_land_master')).toBe(false);
+    await waitFor(() =>
+      expect(invoke.mock.calls.some(([command]) => command === 'mixer_state')).toBe(true),
+    );
+  });
+
+  it('Land the master draws the landing and the master, and re-reads the mix', async () => {
+    invoke.mockImplementation((command: string) => {
+      if (command === 'finalcheck_land_master') return Promise.resolve(LAND);
+      if (command === 'mixer_state') return Promise.resolve(null);
+      return Promise.reject(new Error(`unexpected ${command}`));
+    });
+    useFinalCheck.setState({ open: opened() });
+    render(
+      <>
+        <Destinations />
+        <FinalCheckFoot />
+      </>,
+    );
+    await userEvent.click(screen.getByTestId('finalcheck-land-master'));
     const lands = await screen.findByTestId('finalcheck-mix-lands');
     expect(lands.getAttribute('data-verdict')).toBe('pass');
     expect(lands.textContent).toContain('✓');
     expect(lands.textContent).toContain('-14.0');
     expect(screen.getByTestId('finalcheck-mix-report').textContent).toContain('6.2');
-    // ⛔ No part's level and no role: each part's fader stays the producer's.
-    expect(screen.queryByTestId('finalcheck-mix-parts')).toBeNull();
-    expect(screen.getByTestId('finalcheck-mix-report').textContent).not.toContain('Heard as');
-    expect(screen.getByTestId('finalcheck-mix-report').textContent).toContain('Guitar');
-    const asked = invoke.mock.calls.filter(([command]) => command === 'finalcheck_mix_it');
-    expect(asked).toHaveLength(1);
+    expect(invoke.mock.calls.some(([command]) => command === 'finalcheck_mix_it')).toBe(false);
     await waitFor(() =>
       expect(invoke.mock.calls.some(([command]) => command === 'mixer_state')).toBe(true),
     );
@@ -169,7 +196,7 @@ describe('⛔⛔ TASK-420: Mix it for me', () => {
     // ⚠ The backend's refusal as `suggest::commit_unmoved` answers it: the catalogue's key, as
     // Tauri rejects with it — a string.
     invoke.mockRejectedValue('{"key":"finalcheck.mixIt.moved","args":{}}');
-    useFinalCheck.setState({ open: opened(['spotify']), mix: MIX });
+    useFinalCheck.setState({ open: opened(), mix: MIX });
     render(
       <>
         <Destinations />
@@ -178,9 +205,7 @@ describe('⛔⛔ TASK-420: Mix it for me', () => {
     );
     await userEvent.click(screen.getByTestId('finalcheck-mix-it'));
     const said = await screen.findByTestId('finalcheck-mix-refused');
-    expect(said.textContent).toBe(
-      'The project changed while it was listening — press Mix it for me again.',
-    );
+    expect(said.textContent).toBe('The project changed while it was listening — press again.');
     expect(said.getAttribute('role')).toBe('alert');
     // ⚠ The report of an earlier mix is not shown beside a refusal of this one.
     expect(screen.queryByTestId('finalcheck-mix-report')).toBeNull();
@@ -191,7 +216,9 @@ describe('⛔⛔ TASK-420: Mix it for me', () => {
     invoke.mockClear();
     await userEvent.click(screen.getByTestId('finalcheck-mix-it'));
     await waitFor(() =>
-      expect(screen.getByTestId('finalcheck-mix-refused').textContent).toContain('Mix es für mich'),
+      expect(screen.getByTestId('finalcheck-mix-refused').textContent).toContain(
+        'noch einmal drücken',
+      ),
     );
     // ⚠ The next mix that lands takes the refusal away.
     invoke.mockImplementation((command: string) =>
@@ -204,18 +231,21 @@ describe('⛔⛔ TASK-420: Mix it for me', () => {
 
   it('a landing that misses is said with a mark and a word', async () => {
     invoke.mockImplementation((command: string) =>
-      command === 'finalcheck_mix_it'
-        ? Promise.resolve({ ...MIX, lands: false, integratedLufs: -16.2 })
+      command === 'finalcheck_land_master'
+        ? Promise.resolve({
+            ...LAND,
+            landing: { ...LAND.landing!, lands: false, integratedLufs: -16.2 },
+          })
         : Promise.resolve(null),
     );
-    useFinalCheck.setState({ open: opened(['spotify']) });
+    useFinalCheck.setState({ open: opened() });
     render(
       <>
         <Destinations />
         <FinalCheckFoot />
       </>,
     );
-    await userEvent.click(screen.getByTestId('finalcheck-mix-it'));
+    await userEvent.click(screen.getByTestId('finalcheck-land-master'));
     const lands = await screen.findByTestId('finalcheck-mix-lands');
     expect(lands.getAttribute('data-verdict')).toBe('fail');
     expect(lands.textContent).toContain('✗');

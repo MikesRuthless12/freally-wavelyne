@@ -1594,7 +1594,8 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   'finalcheck.staircase.kind.intro': ['de', 'nl'],
   'finalcheck.staircase.kind.bridge': ['de'],
   'finalcheck.staircase.kind.outro': ['de', 'nl'],
-  'finalcheck.masters.destination': ['fr'],
+  // *Name* is the German word too.
+  'finalcheck.targets.name': ['de'],
   'finalcheck.staircase.section': ['fr'],
   'finalcheck.report.source': ['fr'],
   'finalcheck.spec.target': ['id'],

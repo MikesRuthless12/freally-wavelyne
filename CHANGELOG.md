@@ -29,9 +29,12 @@ verified but not published.
   Electric Piano* and *Clav*.
 - **Wavelyne Tune starts chromatic** and pulls to a key you choose; it no longer guesses the key from
   what it hears.
-- **Coming next, your choices on the patent check** (the roadmap's TASK-LEGAL4): MIDI Master places
-  pitches by fixed rules; Mix it for me works one track at a time; the compressor's sources are named by
-  how they behave; headphone correction loads your own curve file; a master's target is a number you set.
+- **The compressor's sources are styles** named by how they behave (General, Levelling, Optical, Slow
+  optical, Clean, Fast). **Headphone correction loads your own curve file**; Wavelyne downloads nothing.
+- **Your masters are numbers you set** (loudness, ceiling, tolerance, file), the platforms' figures shown
+  for reference. **Mix it for me sets the cards; Land the master is its own press**, on your first master.
+- **Coming next, your choice on the patent check** (the roadmap's TASK-LEGAL4 (a)): MIDI Master places
+  pitches by fixed rules.
 - **How every check runs from now on** (the owner's choice): the whole plan is checked before any
   task is built, and every choice is written in the roadmap, the build guide and here.
 

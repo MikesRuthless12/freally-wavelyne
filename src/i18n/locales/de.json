@@ -5723,7 +5723,7 @@
       "specgate": "Spezifikationsprüfung"
     },
     "destinations": {
-      "title": "Ein Master für jedes Ziel",
+      "title": "Veröffentlichte Werte, zur Orientierung",
       "note": "Die Zahlen jeder Zeile stammen von den eigenen Seiten des Dienstes am angegebenen Tag oder sind Wavelynes Arbeitswert, wo ein Dienst keine veröffentlicht (Tabelle vom {{date}}). Ein Ziel ist eine Orientierung, nie ein Versprechen, dass ein Dienst die Datei annimmt.",
       "published": "Zahl des Dienstes",
       "default": "Wavelyne-Vorgabe",
@@ -5734,11 +5734,11 @@
       "making": "Master werden erstellt…",
       "done": "Die Master sind fertig, jeder aus seiner Datei gemessen.",
       "caption": "Die erstellten Master, gemessen aus den Dateien auf der Festplatte",
-      "destination": "Ziel",
+      "destination": "Plattform",
       "against": "{{measured}} LUFS gegen ein Ziel von {{target}}",
       "under": "{{measured}} dBTP unter einer Obergrenze von {{ceiling}}",
-      "meets": "Erfüllt seine Zeile",
-      "misses": "Verfehlt seine Zeile"
+      "meets": "Erfüllt seine Werte",
+      "misses": "Verfehlt seine Werte"
     },
     "speakers": {
       "approximation": "Jeder Lautsprecher ist eine Annäherung an eine Art von Lautsprecher, nie die Messung eines Produkts.",
@@ -5866,7 +5866,16 @@
       "us-broadcast": "Rundfunk, USA (ATSC A/85)",
       "cd": "CD-Master",
       "distributor-wav": "WAV für den Vertrieb",
-      "custom": "Eigenes"
+      "custom": "Eigenes",
+      "title": "Deine Master",
+      "note": "Jeder Master hat die Lautheit, die Obergrenze und die Datei, die du festlegst. Die veröffentlichten Werte der Plattformen stehen unten nur zur Orientierung: Nichts wird daraus übernommen.",
+      "name": "Name",
+      "lufs": "Lautheit (LUFS)",
+      "ceiling": "Obergrenze (dBTP)",
+      "tolerance": "Toleranz (LU)",
+      "file": "Datei",
+      "add": "Master hinzufügen",
+      "remove": "{{name}} entfernen"
     },
     "spec": {
       "targetLabel": "Liefern an",
@@ -5929,18 +5938,20 @@
     "mixIt": {
       "button": "Mix es für mich",
       "cards": "Karten auf ihren Vorschlag gesetzt: {{number}}",
-      "done": "Gemischt. Ein Rückgängig holt den ganzen Mix zurück.",
+      "done": "Fertig. Ein Rückgängig stellt es wieder her.",
       "granularOff": "Granular auf dem Master wurde ausgeschaltet: Es spielt nach dem Limiter, mit ihm würde die Landung nicht halten.",
       "lands": "Der Master landet bei {{lufs}} LUFS mit Spitzen bei {{peak}} dBTP: auf {{target}} LUFS von {{name}} innerhalb von {{tolerance}} LU, unter der Grenze von {{ceiling}} dBTP.",
       "leftAlone": "Unverändert gelassen: {{names}}",
       "making": "Wird gemischt…",
       "master": "Auf dem Master: Wavelyne Limiter bei {{ceiling}} dBTP mit {{gain}} dB Eingang, danach der Masterfader bei {{fader}} dB.",
       "misses": "Der Master erreicht {{lufs}} LUFS mit Spitzen bei {{peak}} dBTP und verfehlt {{target}} LUFS von {{name}} innerhalb von {{tolerance}} LU unter {{ceiling}} dBTP: Der Mix braucht mehr Limiting, als der Limiter geben kann.",
-      "moved": "Das Projekt hat sich geändert, während es zugehört hat – drücke Mix es für mich noch einmal.",
-      "noTick": "Hake zuerst ein Ziel an: Mix es für mich landet den Master auf dem ersten angehakten.",
-      "note": "Der Master landet auf {{name}}, dem ersten angehakten Ziel. Gesperrte und stummgeschaltete Spuren bleiben, wie sie sind.",
+      "moved": "Das Projekt hat sich beim Zuhören geändert – bitte noch einmal drücken.",
+      "note": "„Master einpegeln“ nutzt deinen ersten Master, {{name}}. Gesperrte und stummgeschaltete Spuren bleiben, wie sie sind.",
       "title": "Mix es für mich",
-      "why": "Setzt die Karten jedes nicht gesperrten Parts und landet den Master auf dem ersten angehakten Ziel; der Pegel jedes Parts bleibt unverändert. Ein Rückgängig holt alles zurück."
+      "why": "Setzt die Karten jeder nicht gesperrten Spur aus ihrem eigenen Klang; deine Fader und der Master bleiben, wie du sie eingestellt hast. Ein Rückgängig stellt alles wieder her.",
+      "landButton": "Master einpegeln",
+      "landing": "Master wird eingepegelt…",
+      "landWhy": "Pegelt den ganzen Mix auf Lautheit und Obergrenze deines ersten Masters ein, mit Wavelyne Limiter am Ende der Master-Kette. Ein Rückgängig stellt es wieder her."
     },
     "layout": {
       "tabMasters": "Master",
@@ -5949,7 +5960,6 @@
       "colFile": "Datei",
       "colSource": "Quelle",
       "colMeasured": "Gemessen",
-      "noTick": "Hake ein Ziel an, um sein Master zu erstellen.",
       "notYet": "Noch nicht exportiert",
       "compare": "Mit neutral vergleichen (A)"
     }

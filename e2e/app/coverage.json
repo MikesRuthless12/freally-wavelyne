@@ -3050,7 +3050,7 @@
     },
     {
       "id": "master.destinations",
-      "name": "A master for each destination (TASK-417, FR-125): the Final check window (a titlebar key, View ▸ Final check, a window of its own like the Mixer) lists the platform table's destinations — Spotify, Apple Music, YouTube, Amazon Music, Tidal, Deezer, SoundCloud, CD, a club, EBU R 128, ATSC A/85 — each with its loudness, ceiling and file, whether the figure is the service's own or Wavelyne's default, its sources and the day they were read; the ticked ones remembered; Export the masters makes one per ticked row from the same mix (one render per sample rate), lands each within its tolerance under its ceiling and shows each measured from its file",
+      "name": "The masters you set (TASK-417, FR-125; ⛔ numbers you set, never a platform ticked: the owner's choice of 2026-12-05 night, Landr US 9,304,988 B2): the Final check window (a titlebar key, View ▸ Final check, a window of its own like the Mixer) holds your masters, each its name, the loudness it lands on, its ceiling, how close it must land and its file (WAV, AIFF or FLAC, its rate and depth), added and removed (always one); the platforms' published figures shown below as text for reference only (whose figure, its sources and the day read), nothing set from them; Export the masters makes one per master from the same mix, each measured from its file with a mark and a word",
       "specs": [],
       "tasks": ["TASK-417", "TASK-437C"]
     },
@@ -3086,7 +3086,7 @@
     },
     {
       "id": "mixer.mix-it",
-      "name": "Mix it for me (TASK-420, FR-128): one key in the Final check window sets every unlocked, unmuted part's cards to their suggestion, ⛔ leaves every fader where the producer set it (no level by role: US 9,304,988 B2), and lands the master on the first ticked destination (an Wavelyne Limiter at the end of the master's chain, now heard), as ONE operation — one undo puts the whole mix back; locked tracks left alone; the landing measured and said with a mark and a word; the same song mixes the same way every time; ⛔ 425.2: the project edited while it listened (a fader, an undo, a peer) — it writes nothing and says *The project changed while it was listening* beside its key; a solo never decides where the master lands; the limiter it adds reports its real latency",
+      "name": "Mix it for me and Land the master (TASK-420, FR-128; ⛔ two presses, the owner's choice of 2026-12-05 night, Landr US 9,654,869 B2): Mix it for me sets every unlocked, unmuted part's cards from its own sound and never touches the master or a fader; Land the master lands the whole mix on your first master's loudness and ceiling (a Wavelyne Limiter at the end of the master's chain, now heard); each is ONE operation, one undo puts it back; locked tracks left alone; the landing measured and said with a mark and a word; the same song mixes the same way",
       "specs": [],
       "tasks": ["TASK-420", "TASK-425"]
     },

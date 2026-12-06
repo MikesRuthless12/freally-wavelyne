@@ -5745,7 +5745,7 @@
       "specgate": "Verificação de especificação"
     },
     "destinations": {
-      "title": "Um master para cada destino",
+      "title": "Números publicados, como referência",
       "note": "Os números de cada linha foram lidos nas páginas do próprio serviço no dia indicado, ou são o valor de trabalho do Wavelyne quando um serviço não publica nenhum (tabela de {{date}}). Um alvo é uma orientação, nunca uma promessa de que um serviço aceitará um arquivo.",
       "published": "Número do próprio serviço",
       "default": "Padrão do Wavelyne",
@@ -5756,11 +5756,11 @@
       "making": "Criando os masters…",
       "done": "Os masters estão prontos, cada um medido a partir do seu arquivo.",
       "caption": "Os masters criados, medidos a partir dos arquivos no disco",
-      "destination": "Destino",
+      "destination": "Plataforma",
       "against": "{{measured}} LUFS contra um alvo de {{target}}",
       "under": "{{measured}} dBTP abaixo de um teto de {{ceiling}}",
-      "meets": "Cumpre a sua linha",
-      "misses": "Não cumpre a sua linha"
+      "meets": "Atinge seus números",
+      "misses": "Não atinge seus números"
     },
     "speakers": {
       "approximation": "Cada alto-falante é uma aproximação de um tipo de alto-falante, nunca a medição de um produto.",
@@ -5888,7 +5888,16 @@
       "us-broadcast": "Radiodifusão, EUA (ATSC A/85)",
       "cd": "Master de CD",
       "distributor-wav": "WAV para distribuidora",
-      "custom": "Personalizado"
+      "custom": "Personalizado",
+      "title": "Seus masters",
+      "note": "Cada master tem o volume, o teto e o arquivo que você define. Os números publicados pelas plataformas aparecem abaixo só como referência: nada é tirado deles.",
+      "name": "Nome",
+      "lufs": "Volume (LUFS)",
+      "ceiling": "Teto (dBTP)",
+      "tolerance": "Margem (LU)",
+      "file": "Arquivo",
+      "add": "Adicionar um master",
+      "remove": "Remover {{name}}"
     },
     "spec": {
       "targetLabel": "Entregar para",
@@ -5951,18 +5960,20 @@
     "mixIt": {
       "button": "Mixe para mim",
       "cards": "Cards ajustados na sua sugestão: {{number}}",
-      "done": "Mixado. Um desfazer traz a mix inteira de volta.",
+      "done": "Pronto. Desfazer uma vez traz de volta.",
       "granularOff": "O Granular do master foi desligado: ele toca depois do limitador, então com ele ligado o pouso não se manteria.",
       "lands": "O master pousa em {{lufs}} LUFS com picos de {{peak}} dBTP: nos {{target}} LUFS de {{name}} dentro de {{tolerance}} LU, abaixo do teto de {{ceiling}} dBTP.",
       "leftAlone": "Deixadas como estavam: {{names}}",
       "making": "Mixando…",
       "master": "No master: Wavelyne Limiter em {{ceiling}} dBTP com {{gain}} dB de entrada, depois o fader master em {{fader}} dB.",
       "misses": "O master chega a {{lufs}} LUFS com picos de {{peak}} dBTP, sem alcançar os {{target}} LUFS de {{name}} dentro de {{tolerance}} LU abaixo de {{ceiling}} dBTP: a mix precisa de mais limitação do que o limitador consegue dar.",
-      "moved": "O projeto mudou durante a escuta — pressione Mixe para mim de novo.",
-      "noTick": "Marque primeiro um destino: Mixe para mim pousa o master no primeiro marcado.",
-      "note": "O master pousa em {{name}}, o primeiro destino marcado. Faixas travadas e mudas ficam como estão.",
+      "moved": "O projeto mudou enquanto ouvia: pressione de novo.",
+      "note": "Ajustar o master usa seu primeiro master, {{name}}. Faixas travadas e mudas ficam como estão.",
       "title": "Mixe para mim",
-      "why": "Ajusta os cards de cada parte destravada e pousa o master no primeiro destino marcado; o nível de cada parte fica como está. Um desfazer traz tudo de volta."
+      "why": "Ajusta os cards de cada parte destravada a partir do próprio som; seus faders e o master ficam como você deixou. Desfazer uma vez traz tudo de volta.",
+      "landButton": "Ajustar o master",
+      "landing": "Ajustando o master…",
+      "landWhy": "Leva a mixagem inteira ao volume e ao teto do seu primeiro master, com o Wavelyne Limiter no fim da cadeia do master. Desfazer uma vez traz de volta."
     },
     "layout": {
       "tabMasters": "Masters",
@@ -5971,7 +5982,6 @@
       "colFile": "Arquivo",
       "colSource": "Fonte",
       "colMeasured": "Medido",
-      "noTick": "Marque um destino para criar o master dele.",
       "notYet": "Ainda não exportado",
       "compare": "Comparar com plano (A)"
     }

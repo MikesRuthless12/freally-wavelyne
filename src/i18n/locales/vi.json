@@ -5701,7 +5701,7 @@
       "specgate": "Kiểm tra quy chuẩn"
     },
     "destinations": {
-      "title": "Một bản master cho mỗi nơi phát hành",
+      "title": "Số liệu công bố, để tham khảo",
       "note": "Các con số của mỗi hàng được đọc từ chính các trang của dịch vụ vào ngày ghi bên cạnh, hoặc là giá trị làm việc của Wavelyne khi dịch vụ không công bố (bảng ngày {{date}}). Mục tiêu chỉ là hướng dẫn, không bao giờ là lời hứa rằng dịch vụ sẽ nhận tệp.",
       "published": "Số liệu của chính dịch vụ",
       "default": "Mặc định của Wavelyne",
@@ -5712,11 +5712,11 @@
       "making": "Đang tạo các bản master…",
       "done": "Các bản master đã xong, mỗi bản được đo từ chính tệp của nó.",
       "caption": "Các bản master đã tạo, được đo từ các tệp trên ổ đĩa",
-      "destination": "Nơi phát hành",
+      "destination": "Nền tảng",
       "against": "{{measured}} LUFS so với mục tiêu {{target}}",
       "under": "{{measured}} dBTP dưới mức trần {{ceiling}}",
-      "meets": "Đạt hàng của nó",
-      "misses": "Không đạt hàng của nó"
+      "meets": "Đạt số liệu của nó",
+      "misses": "Chưa đạt số liệu của nó"
     },
     "speakers": {
       "approximation": "Mỗi loa là một mô phỏng gần đúng của một loại loa, không bao giờ là phép đo của sản phẩm nào.",
@@ -5844,7 +5844,16 @@
       "us-broadcast": "Phát sóng, Mỹ (ATSC A/85)",
       "cd": "Bản master cho CD",
       "distributor-wav": "WAV cho nhà phân phối",
-      "custom": "Tùy chỉnh"
+      "custom": "Tùy chỉnh",
+      "title": "Các bản master của bạn",
+      "note": "Mỗi bản master dùng độ to, mức trần và tệp do bạn đặt. Số liệu công bố của các nền tảng ở bên dưới chỉ để tham khảo: không có gì được lấy từ đó.",
+      "name": "Tên",
+      "lufs": "Độ to (LUFS)",
+      "ceiling": "Mức trần (dBTP)",
+      "tolerance": "Dung sai (LU)",
+      "file": "Tệp",
+      "add": "Thêm bản master",
+      "remove": "Bỏ {{name}}"
     },
     "spec": {
       "targetLabel": "Giao cho",
@@ -5907,18 +5916,20 @@
     "mixIt": {
       "button": "Mix giúp tôi",
       "cards": "Số thẻ đặt theo gợi ý: {{number}}",
-      "done": "Đã mix. Một lần hoàn tác đưa cả bản mix về.",
+      "done": "Xong. Hoàn tác một lần là trở lại.",
       "granularOff": "Granular trên master đã được tắt: nó chạy sau bộ giới hạn, nên khi bật thì điểm đáp không giữ được.",
       "lands": "Master đáp ở {{lufs}} LUFS với đỉnh {{peak}} dBTP: đúng {{target}} LUFS của {{name}} trong vòng {{tolerance}} LU, dưới trần {{ceiling}} dBTP.",
       "leftAlone": "Giữ nguyên: {{names}}",
       "making": "Đang mix…",
       "master": "Trên master: Wavelyne Limiter ở {{ceiling}} dBTP với {{gain}} dB đầu vào, sau đó fader master ở {{fader}} dB.",
       "misses": "Master đạt {{lufs}} LUFS với đỉnh {{peak}} dBTP, chưa tới {{target}} LUFS của {{name}} trong vòng {{tolerance}} LU dưới {{ceiling}} dBTP: bản mix cần giới hạn nhiều hơn mức bộ giới hạn có thể cho.",
-      "moved": "Dự án đã thay đổi trong lúc đang nghe — hãy nhấn Mix giúp tôi lần nữa.",
-      "noTick": "Hãy đánh dấu một nơi phát hành trước: Mix giúp tôi đáp master xuống nơi đầu tiên được đánh dấu.",
-      "note": "Master đáp xuống {{name}}, nơi phát hành đầu tiên được đánh dấu. Các track bị khóa và bị tắt tiếng được giữ nguyên.",
+      "moved": "Dự án đã thay đổi trong lúc nghe: hãy nhấn lại.",
+      "note": "Đặt bản master dùng bản master đầu tiên của bạn, {{name}}. Các track bị khóa và tắt tiếng được giữ nguyên.",
       "title": "Mix giúp tôi",
-      "why": "Đặt các thẻ của từng phần không bị khóa, rồi đáp master xuống nơi phát hành đầu tiên được đánh dấu; mức của từng phần giữ nguyên. Một lần hoàn tác đưa tất cả về."
+      "why": "Đặt các thẻ của mỗi phần không bị khóa theo chính âm thanh của nó; fader và master giữ như bạn đã đặt. Hoàn tác một lần là trở lại hết.",
+      "landButton": "Đặt bản master",
+      "landing": "Đang đặt bản master…",
+      "landWhy": "Đưa toàn bộ bản mix về độ to và mức trần của bản master đầu tiên, qua Wavelyne Limiter ở cuối chuỗi master. Hoàn tác một lần là trở lại."
     },
     "layout": {
       "tabMasters": "Bản master",
@@ -5927,7 +5938,6 @@
       "colFile": "Tệp",
       "colSource": "Nguồn",
       "colMeasured": "Đo được",
-      "noTick": "Đánh dấu một nơi phát hành để tạo bản master của nó.",
       "notYet": "Chưa xuất",
       "compare": "So sánh với phẳng (A)"
     }

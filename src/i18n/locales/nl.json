@@ -5723,7 +5723,7 @@
       "specgate": "Specificatiecontrole"
     },
     "destinations": {
-      "title": "Eén master voor elke bestemming",
+      "title": "Gepubliceerde cijfers, ter referentie",
       "note": "De getallen van elke rij zijn op de genoemde dag van de eigen pagina’s van de dienst gelezen, of zijn de werkwaarde van Wavelyne waar een dienst er geen publiceert (tabel van {{date}}). Een doel is een richtlijn, nooit een belofte dat een dienst een bestand accepteert.",
       "published": "Getal van de dienst",
       "default": "Standaardwaarde van Wavelyne",
@@ -5734,11 +5734,11 @@
       "making": "De masters worden gemaakt…",
       "done": "De masters zijn klaar, elk gemeten uit zijn bestand.",
       "caption": "De gemaakte masters, gemeten uit de bestanden op schijf",
-      "destination": "Bestemming",
+      "destination": "Dienst",
       "against": "{{measured}} LUFS tegen een doel van {{target}}",
       "under": "{{measured}} dBTP onder een plafond van {{ceiling}}",
-      "meets": "Voldoet aan zijn rij",
-      "misses": "Voldoet niet aan zijn rij"
+      "meets": "Haalt zijn cijfers",
+      "misses": "Mist zijn cijfers"
     },
     "speakers": {
       "approximation": "Elke luidspreker is een benadering van een soort luidspreker, nooit een meting van een product.",
@@ -5866,7 +5866,16 @@
       "us-broadcast": "Omroep, VS (ATSC A/85)",
       "cd": "Cd-master",
       "distributor-wav": "WAV voor distributeur",
-      "custom": "Eigen"
+      "custom": "Eigen",
+      "title": "Jouw masters",
+      "note": "Elke master heeft de luidheid, het plafond en het bestand die jij instelt. De gepubliceerde cijfers van de platforms staan hieronder alleen ter referentie: er wordt niets van overgenomen.",
+      "name": "Naam",
+      "lufs": "Luidheid (LUFS)",
+      "ceiling": "Plafond (dBTP)",
+      "tolerance": "Marge (LU)",
+      "file": "Bestand",
+      "add": "Master toevoegen",
+      "remove": "{{name}} verwijderen"
     },
     "spec": {
       "targetLabel": "Leveren aan",
@@ -5929,18 +5938,20 @@
     "mixIt": {
       "button": "Mix het voor me",
       "cards": "Kaarten op hun voorstel gezet: {{number}}",
-      "done": "Gemixt. Eén keer ongedaan maken zet de hele mix terug.",
+      "done": "Klaar. Eén keer ongedaan maken zet het terug.",
       "granularOff": "Granular op de master is uitgezet: het speelt na de limiter, dus met het aan zou de landing niet houden.",
       "lands": "De master landt op {{lufs}} LUFS met pieken op {{peak}} dBTP: op de {{target}} LUFS van {{name}} binnen {{tolerance}} LU, onder het plafond van {{ceiling}} dBTP.",
       "leftAlone": "Gelaten zoals ze waren: {{names}}",
       "making": "Bezig met mixen…",
       "master": "Op de master: Wavelyne Limiter op {{ceiling}} dBTP met {{gain}} dB erin, daarna de masterfader op {{fader}} dB.",
       "misses": "De master haalt {{lufs}} LUFS met pieken op {{peak}} dBTP en mist de {{target}} LUFS van {{name}} binnen {{tolerance}} LU onder {{ceiling}} dBTP: de mix vraagt meer limiting dan de limiter kan geven.",
-      "moved": "Het project is veranderd terwijl er werd geluisterd — druk nog een keer op Mix het voor me.",
-      "noTick": "Vink eerst een bestemming aan: Mix het voor me laat de master landen op de eerste aangevinkte.",
-      "note": "De master landt op {{name}}, de eerste aangevinkte bestemming. Vergrendelde en gedempte sporen blijven zoals ze zijn.",
+      "moved": "Het project veranderde terwijl er werd geluisterd: druk nogmaals.",
+      "note": "‘Master afstellen’ gebruikt je eerste master, {{name}}. Vergrendelde en gedempte sporen blijven zoals ze zijn.",
       "title": "Mix het voor me",
-      "why": "Zet de kaarten van elke niet-vergrendelde partij en laat de master landen op de eerste aangevinkte bestemming; het niveau van elke partij blijft zoals het is. Eén keer ongedaan maken zet alles terug."
+      "why": "Stelt de kaarten van elk niet-vergrendeld deel in vanuit zijn eigen klank; je faders en de master blijven zoals je ze zette. Eén keer ongedaan maken zet alles terug.",
+      "landButton": "Master afstellen",
+      "landing": "Master wordt afgesteld…",
+      "landWhy": "Stelt de hele mix af op de luidheid en het plafond van je eerste master, met Wavelyne Limiter aan het eind van de masterketen. Eén keer ongedaan maken zet het terug."
     },
     "layout": {
       "tabMasters": "Masters",
@@ -5949,7 +5960,6 @@
       "colFile": "Bestand",
       "colSource": "Bron",
       "colMeasured": "Gemeten",
-      "noTick": "Vink een bestemming aan om de master te maken.",
       "notYet": "Nog niet geëxporteerd",
       "compare": "Vergelijk met vlak (A)"
     }

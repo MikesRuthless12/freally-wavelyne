@@ -17,6 +17,7 @@ import { absorb, projectMovedUnder } from './seam';
 
 import type { FinalCheckOpen } from '../bindings/FinalCheckOpen';
 import type { HearAsView } from '../bindings/HearAsView';
+import type { MasterTarget } from '../bindings/MasterTarget';
 import type { MastersReport } from '../bindings/MastersReport';
 import type { MixReport } from '../bindings/MixReport';
 import type { SeamState } from '../bindings/SeamState';
@@ -35,7 +36,7 @@ export const FINAL_CHECK_TABS = ['masters', 'speakers', 'staircase', 'specgate']
 export type FinalCheckTab = (typeof FINAL_CHECK_TABS)[number];
 
 /** The one long job that may be running. */
-export type FinalCheckJob = 'masters' | 'staircase' | 'spec' | 'targets' | 'mixit' | null;
+export type FinalCheckJob = 'masters' | 'staircase' | 'spec' | 'targets' | 'mixit' | 'land' | null;
 
 interface FinalCheckStore {
   /** What the window opened with, kept current. */
@@ -112,54 +113,72 @@ function withOpen(change: (open: FinalCheckOpen) => FinalCheckOpen): Partial<Fin
 }
 
 /**
- * ⛔ HR8' (425.2): **the destination writes, one at a time, in the order they were made** — each
- * sent once the one before it has answered. ▶ The command runs off the window's thread (HR8), so
- * two quick ticks sent together could run in either order: the older full list written last, a
- * tick lost on disk and on the page.
+ * ⛔ HR8' (425.2): **the masters' writes, one at a time, in the order they were made** — each
+ * sent once the one before it has answered, so the newest list is the one written last.
  */
-let destinationWrites: Promise<void> = Promise.resolve();
-/** How many destination writes are queued or on their way. */
-let destinationsUnanswered = 0;
+let targetWrites: Promise<void> = Promise.resolve();
+/** How many masters' writes are queued or on their way. */
+let targetsUnanswered = 0;
 
-/** One destinations write, its turn come. */
-async function writeDestinations(ticked: readonly string[]): Promise<void> {
-  let answer: Awaited<ReturnType<typeof api.saveDestinations>> = {};
+/** One masters' write, its turn come. */
+async function writeTargets(targets: readonly MasterTarget[]): Promise<void> {
+  let answer: Awaited<ReturnType<typeof api.saveMasterTargets>> = {};
   try {
-    answer = await api.saveDestinations(ticked);
+    answer = await api.saveMasterTargets(targets);
   } finally {
-    destinationsUnanswered -= 1;
+    targetsUnanswered -= 1;
   }
   if (answer.error !== undefined) {
     useFinalCheck.setState({ error: answer.error });
     return;
   }
-  // ⛔ Only the last write's answer is drawn: an earlier one is the list before a tick the page
-  // already shows, and drawn it would put that tick back out — and a tick made in that moment
-  // would be made from the list that had lost it.
+  // ⛔ Only the last write's answer is drawn (the backend's, held to its ranges).
   const value = answer.value;
-  if (value !== undefined && destinationsUnanswered === 0) {
+  if (value !== undefined && targetsUnanswered === 0) {
     useFinalCheck.setState(withOpen((o) => ({ ...o, state: value })));
   }
 }
 
-/** ⛔ TASK-417: a destination ticked or unticked, remembered at once. */
-export function tickDestination(id: string, on: boolean): Promise<void> {
-  const open = useFinalCheck.getState().open;
-  if (open === null) return Promise.resolve();
-  const ticked = open.state.destinations.filter((each) => each !== id);
-  if (on) ticked.push(id);
-  // ⚠ In the table's order, so the list reads as the table does.
-  const order = open.destinations.map((row) => row.id);
-  ticked.sort((a, b) => order.indexOf(a) - order.indexOf(b));
-  useFinalCheck.setState(withOpen((o) => ({ ...o, state: { ...o.state, destinations: ticked } })));
-  // ⛔ HR8': behind the writes before it — so the newest list is the one written last.
-  destinationsUnanswered += 1;
-  const write = destinationWrites.then(() => writeDestinations(ticked));
-  destinationWrites = write.catch(() => undefined);
+/**
+ * ⛔⛔ TASK-417: **the masters the producer sets**, remembered at once — numbers they type, never
+ * a platform's row (the owner's *"Numbers you set"*, 2026-12-05 night).
+ */
+export function setTargets(targets: readonly MasterTarget[]): Promise<void> {
+  if (useFinalCheck.getState().open === null) return Promise.resolve();
+  useFinalCheck.setState(withOpen((o) => ({ ...o, state: { ...o.state, targets: [...targets] } })));
+  targetsUnanswered += 1;
+  const write = targetWrites.then(() => writeTargets(targets));
+  targetWrites = write.catch(() => undefined);
   return write;
 }
 
-/** ⛔ TASK-417: one master per ticked destination, exported together. */
+/** One master changed. */
+export function changeTarget(index: number, change: Partial<MasterTarget>): Promise<void> {
+  const open = useFinalCheck.getState().open;
+  if (open === null) return Promise.resolve();
+  return setTargets(
+    open.state.targets.map((each, at) => (at === index ? { ...each, ...change } : each)),
+  );
+}
+
+/** A master added: a copy of the last, named for its place. */
+export function addTarget(): Promise<void> {
+  const open = useFinalCheck.getState().open;
+  if (open === null) return Promise.resolve();
+  const last = open.state.targets.at(-1);
+  if (last === undefined) return Promise.resolve();
+  const name = `Master ${String(open.state.targets.length + 1)}`;
+  return setTargets([...open.state.targets, { ...last, name }]);
+}
+
+/** A master removed; the last one stays (there is always one). */
+export function removeTarget(index: number): Promise<void> {
+  const open = useFinalCheck.getState().open;
+  if (open === null || open.state.targets.length <= 1) return Promise.resolve();
+  return setTargets(open.state.targets.filter((_, at) => at !== index));
+}
+
+/** ⛔ TASK-417: one master per master set, exported together. */
 export async function exportMasters(): Promise<void> {
   await run<MastersReport | null>('masters', api.makeMasters, (made) =>
     made === null
@@ -171,21 +190,12 @@ export async function exportMasters(): Promise<void> {
   );
 }
 
-/**
- * ⛔⛔ TASK-420: ***Mix it for me*** — every unlocked part's cards and level, and
- * the master landed on the first ticked destination, as ONE operation (one undo
- * puts the whole mix back). ⚠ The mix moved under every window: the rack is
- * re-read here, and every other window hears the session's serial.
- *
- * ⛔ G-R7 (425.2): a refusal — above all *"the project changed while it was
- * listening"*, which commits nothing — is said where the report shows, in place
- * of the report of an earlier mix, never only in the window's banner.
- */
-export async function mixItForMe(): Promise<void> {
+/** One press of *Mix it for me* or *Land the master*, and the mix re-read under every window. */
+async function mixPress(job: 'mixit' | 'land', call: typeof api.mixItForMe): Promise<void> {
   let moved = false;
   await run<MixReport>(
-    'mixit',
-    api.mixItForMe,
+    job,
+    call,
     (mix) => {
       moved = true;
       return { mix, done: 'finalcheck.mixIt.done' };
@@ -198,7 +208,20 @@ export async function mixItForMe(): Promise<void> {
   projectMovedUnder();
 }
 
-/** ⛔ TASK-418: hear the monitor as a speaker — or A/B against the flat monitor. */
+/**
+ * ⛔⛔ TASK-420: ***Mix it for me*** — every unlocked part's cards, each from its own part, as
+ * ONE operation. ⛔ It never lands the master (the owner's *"One track at a time"*). ⛔ G-R7: a
+ * refusal is said where the report shows.
+ */
+export function mixItForMe(): Promise<void> {
+  return mixPress('mixit', api.mixItForMe);
+}
+
+/** ⛔⛔ ***Land the master*** — the whole mix on the producer's first master: its own press. */
+export function landMaster(): Promise<void> {
+  return mixPress('land', api.landMaster);
+}
+
 export async function hearAs(view: HearAsView): Promise<void> {
   useFinalCheck.setState(withOpen((o) => ({ ...o, hearAs: view })));
   const { value, error } = await api.setHearAs(view);

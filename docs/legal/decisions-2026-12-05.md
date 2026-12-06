@@ -263,7 +263,7 @@ owner's *"as good as theirs, or close, and measured"*) is written once it is bui
 - Will do: **one track at a time.** Each card is set from its own track only, on the producer's press. The Ducker's threshold is never set from the key track; the producer sets it. Landing the master stays its own press.
 - Different: no rule spans several tracks.
 - Decision: **"One track at a time (Recommended)"** (2026-12-05 night). TASK-LEGAL4 (b).
-- **Done (part 1):** the Ducker's suggestion reads no other track and moves nothing; the producer sets it (`crates/wavelyne-app/src/suggest/rules.rs` `ducker`, `mod.rs` `rule_for`; test `the_ducker_suggests_nothing_and_reads_no_other_track`). ⏳ Part 2, the master no longer landed in the same press, comes with § 16.
+- **Done (part 1):** the Ducker's suggestion reads no other track and moves nothing; the producer sets it (`crates/wavelyne-app/src/suggest/rules.rs` `ducker`, `mod.rs` `rule_for`; test `the_ducker_suggests_nothing_and_reads_no_other_track`). **Done (part 2, 2026-12-06):** *Mix it for me* sets the cards only; *Land the master* is its own press (`mixit::Press::{Cards, Land}`, `finalcheck_land_master`); tests `mix_it_for_me_sets_the_cards_never_the_master_and_one_undo_puts_them_back`, `no_press_both_sets_the_cards_and_lands_the_master`, and the page's two-press tests.
 
 ## 14. The strip compressor's Source picker — Landr's semantic patent, claim 3 (⏳ being changed)
 
@@ -293,6 +293,7 @@ owner's *"as good as theirs, or close, and measured"*) is written once it is bui
 - Today: *Mix it for me*'s master and the masters export pick a target loudness and ceiling by platform name.
 - Will do: **the producer sets the target loudness and the ceiling as numbers**; the platforms' published figures are shown beside them as text, and nothing picks settings by a platform's name.
 - Decision: **"Numbers you set (Recommended)"** (2026-12-05 night). TASK-LEGAL4 (e).
+- **Done (2026-12-06):** the Final Check keeps the masters the producer sets (`finalcheck::state::MasterTarget`: name, loudness, ceiling, tolerance, file), the masters are made from them and *Land the master* uses the first; the platform table is text for reference, nothing set from it; a file's old ticked platforms are read past (`ticked_platforms_from_before_never_become_numbers`). Measured: a master lands exactly as before for the same numbers (the same search and limiter); what changes is that the producer types them.
 
 ## 17. Wavelyne Harmony — Singtrix's harmony patent (kept, its limits written)
 
