@@ -20,6 +20,7 @@
 - **A. Prune Wavelyne's `target/`** (`target-prune.py plan`): frees **205.74 GB**, keeps 1.46 GB (the debug and release programs). Unblocks every build.
 - **B. Untracked leftovers in Wavelyne's folder** (not on GitHub; his word: *"my C: should match up with the public repo"*): ~30 `*.recovered-partial` / `*.recovered-stale-2026-11-26` / `*.recovered-0544` files (`git status` lists them), `plugins/ronin-conformance-not-a-plugin.clap` (untracked, used by nothing), and the worktree `.claude/worktrees/integration` (its branch is on GitHub).
 - **C. `_rewrite-backups/2026-12-01/Freally Oscillate (before the Wavelyne rename)`** (3.9 GB, the pre-rename working copy; its history is not on GitHub) and **`freally-private-docs/Freally Oscillate/`** (empty folders only).
+- **E. `docs/legal/decisions-2026-12-06.md` is already public** (Freally OS's `publish.py --help` ran a real publish by mistake at ~12:58: pages `cab8199`, from `3d938d73`, the current version). It holds no person's name or address; its 12-05 sibling is public with his OK. May it stay? (If not: a new publish or a commit in the pages repo takes it down.)
 - **D. `~/.ssh/freally_oscillate_deploy`**: ⚠ it is **the same key** GitHub still trusts as Wavelyne's *Hosted CI (read-only)* deploy key (2026-10-01) — removing it means removing that deploy key too; no workflow names it, so likely unused, but his call.
 
 ## ▶ FOR THE OWNER WHEN HE IS BACK (2026-12-06 morning) — his choices, most important first
