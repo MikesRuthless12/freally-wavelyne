@@ -31,7 +31,6 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use freally_extract::decode::decode_file;
-use freally_extract::drums;
 use freally_extract::onsets::{analyse, detect, Onset};
 
 /// Nothing else struck this long before a hit, in seconds. ⚠ Half a second,
@@ -204,7 +203,6 @@ fn zz_egmd_drum_medians() {
     let csv = std::fs::read_to_string(dir.join("e-gmd-v1.0.0.csv")).expect("E-GMD's CSV");
     let mut header: Vec<&str> = Vec::new();
     let mut hits: BTreeMap<(String, String), Vec<Row>> = BTreeMap::new();
-    let mut proposals: BTreeMap<(String, String), BTreeMap<String, usize>> = BTreeMap::new();
     let mut kit_decays: BTreeMap<String, Vec<f32>> = BTreeMap::new();
     let mut kick_with_hat: BTreeMap<String, Vec<f32>> = BTreeMap::new();
     let mut hat_t20: BTreeMap<(String, String), Vec<f32>> = BTreeMap::new();
@@ -344,12 +342,7 @@ fn zz_egmd_drum_medians() {
                 continue;
             };
             let key = (group.clone(), name.to_owned());
-            hits.entry(key.clone()).or_default().push(row(hit));
-            *proposals
-                .entry(key)
-                .or_default()
-                .entry(drums::proposal_name(hit).to_owned())
-                .or_default() += 1;
+            hits.entry(key).or_default().push(row(hit));
         }
     }
 
@@ -379,20 +372,6 @@ fn zz_egmd_drum_medians() {
             quantile(rows, 4, 0.9),
             quantile(rows, 0, 0.1),
         );
-    }
-    println!("\npass 1's proposals:");
-    for ((group, name), row) in &proposals {
-        let total: usize = row.values().sum();
-        let mut cells: Vec<String> = row
-            .iter()
-            .map(|(p, c)| {
-                #[allow(clippy::cast_precision_loss)]
-                let share = *c as f32 / total.max(1) as f32 * 100.0;
-                format!("{p} {share:.0}%")
-            })
-            .collect();
-        cells.sort();
-        println!("{group:12} {name:10} n={total:4}  {}", cells.join("  "));
     }
     println!("\na performance's median decay (p50 / p90 / max over performances):");
     for (group, d) in &mut kit_decays {

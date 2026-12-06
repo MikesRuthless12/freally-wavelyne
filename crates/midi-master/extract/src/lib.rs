@@ -31,7 +31,8 @@
 //!
 //! 1. [`onsets`] finds the hits and what each is made of.
 //! 2. [`grid`] reads the tempo and the loop's own length off them (TASK-058I).
-//! 3. [`drums`] classifies the hits, in two passes, onto real lanes.
+//! 3. ⛔ **No drum part from audio** ([`drums`] says why: its hits are never sorted into pieces
+//!    by their sound — US 10,283,101 B2).
 //! 4. [`pitched`] low-passes at 250 Hz and pitch-tracks what survives — the
 //!    bassline — then does the same in the lead register for the melody.
 //! 5. [`vocal`] decides whether that melodic line was sung, and it is dropped if
@@ -225,25 +226,9 @@ pub fn split_with(
 
     let mut parts: Vec<SplitPart> = Vec::new();
 
-    // ⛔ **Only when the hits are actually percussion.** Every note start is an
-    // onset, so a pad file has plenty of them — and without this a held string
-    // chord arrives as a drum pattern of "perc" hits, which is the silent
-    // mis-file this whole feature is written to avoid.
-    if drums::percussive(&hits) {
-        let mut lanes: Vec<LaneTrack> = Vec::new();
-        for (lane, note) in drums::classify(&hits, &grid) {
-            match lanes.iter_mut().find(|track| track.lane == lane) {
-                Some(track) => track.notes.push(note),
-                None => lanes.push(LaneTrack {
-                    lane,
-                    notes: vec![note],
-                }),
-            }
-        }
-        if let Some(part) = finish(id, Part::Drums, lanes, &grid, SplitReason::PercussiveBand) {
-            parts.push(part);
-        }
-    }
+    // ⛔⛔ **No drum part from audio** (2026-12-05): telling a kick from a snare or a hat by its
+    // sound is what US 10,283,101 B2 claims (an audio event classified against expected ones,
+    // in force to 2035-09-25). `drums` says what was taken out.
 
     if let Some(track) = pitched::part(&audio.samples, rate, &grid, pitched::BASS) {
         if let Some(part) = finish(id, Part::Bass, vec![track], &grid, SplitReason::LowBand) {
@@ -448,29 +433,25 @@ mod tests {
         decoded(out)
     }
 
+    /// ⛔⛔ **A drum loop's hits are never sorted into pieces by their sound** — Sunhouse's
+    /// US 10,283,101 B2 (in force to 2035-09-25; claims 1 and 3) claims an audio event
+    /// classified by comparing its features with expected ones, zones among them: what
+    /// `drums::classify` did with each hit's bands and decay. So no drum part comes from audio.
     #[test]
-    fn a_drum_loop_comes_back_as_a_drum_part() {
-        let split = split(&drum_loop(), "loop", 140.0, 4, 4).expect("a drum loop is readable");
-        let drums = split
-            .parts
-            .iter()
-            .find(|part| part.part == Part::Drums)
-            .unwrap_or_else(|| panic!("no drum part in {:#?}", split.parts));
-        assert_eq!(drums.reason, SplitReason::PercussiveBand);
-        assert!(
-            (split.bpm - 140.0).abs() < 2.0,
-            "the tempo came back as {}",
-            split.bpm
-        );
-        let lanes: Vec<_> = drums.pattern.lanes.iter().map(|track| track.lane).collect();
-        assert!(lanes.contains(&engine::pattern::Lane::Kick), "{lanes:?}");
+    fn a_drum_loop_is_never_sorted_into_pieces() {
+        if let Ok(split) = split(&drum_loop(), "loop", 140.0, 4, 4) {
+            assert!(
+                !split.parts.iter().any(|part| part.part == Part::Drums),
+                "{:#?}",
+                split.parts
+            );
+        }
     }
 
     #[test]
     fn a_held_chord_is_not_a_drum_pattern() {
-        // ⛔ Every note start is an onset. Without the percussion guard a pad
-        // arrives as a grid full of "perc", which is the silent mis-file this
-        // whole feature exists to avoid.
+        // ⛔ Every note start is an onset: a pad must never arrive as a grid full of
+        // "perc" (and since 2026-12-05 nothing from audio does).
         let n = (RATE as f32 * 2.0) as usize;
         let mut out = vec![0.0_f32; n];
         for note in [48_u8, 52, 55] {

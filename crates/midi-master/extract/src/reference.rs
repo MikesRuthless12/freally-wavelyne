@@ -293,7 +293,7 @@ pub fn read(audio: &DecodedAudio, session_bpm: f32) -> Result<ReferenceReading, 
 
 /// The hits of a song's percussive half, each in its lane, by band.
 ///
-/// ⛔ **Not the loop reader's classes.** `drums::classify` judges a hit by how
+/// ⛔ **Not the loop reader's classes.** `drums::classify` (retired 2026-12-05) judged a hit by how
 /// its energy splits across four bands at the onset, which is right for a drum
 /// loop and wrong for a song: under a pad and a bass the low and body bands are
 /// full all the time, so a hat's share tips into "pitched". Here each band

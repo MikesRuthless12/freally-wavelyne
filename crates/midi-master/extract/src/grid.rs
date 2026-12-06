@@ -230,7 +230,7 @@ impl Grid {
     /// [`Self::sixteenth_of`] and [`Self::off_grid`] reading the raw straight
     /// grid — and those are not idle callers:
     ///
-    /// 1. `drums::classify` decides a hit's **lane** from `sixteenth_of` while
+    /// 1. `drums::classify` (retired 2026-12-05) decided a hit's **lane** from `sixteenth_of` while
     ///    writing its **position** from `tick_of`. On a swung file the two
     ///    disagreed about which sixteenth the hit was on, so a backbeat could be
     ///    classified as an "a" and then written on the "and" — the two halves of
@@ -959,7 +959,7 @@ fn collapse(onsets: &[Onset], bars: u16, bar_seconds: f32, offset: f32) -> u16 {
 /// Exposed so a note's length can be expressed in the same unit its start is.
 ///
 /// ⛔⛔ **Bounded ABOVE by a quarter note, and that bound is what stops a bridge
-/// message aborting the DAW.** `drums::classify` writes
+/// message aborting the DAW.** `drums::classify` (retired 2026-12-05) wrote
 /// `len.clamp(division, QUARTER)`, and `Ord::clamp` **panics** when `min > max` —
 /// so a meter big enough to make one ninety-sixth of a bar longer than a quarter
 /// note panics the worker thread. `panic = "abort"` is release-only, so in the
