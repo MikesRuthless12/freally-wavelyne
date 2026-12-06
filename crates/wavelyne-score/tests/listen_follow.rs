@@ -505,54 +505,40 @@ const GROOVE: &str = r#"id = "groove"
 tempo = 90
 kit = { steps = 8, hat = "xxxxxxxx", snare = "..X...X.", kick = "x...xx..", tom3 = ".......x" }"#;
 
+/// A rhythm on one piece of the kit: the hi-hat's eighths.
+const ONE_PIECE: &str = r#"id = "hats"
+tempo = 90
+kit = { steps = 8, hat = "xxxxxxxx" }"#;
+
+/// ⛔ A rhythm on one piece of an acoustic kit is judged by its onsets, as on MIDI: what was
+/// struck is never read from the sound (US 10,283,101 B2), so each onset is the piece asked
+/// for nearest in time.
 #[test]
-fn a_kit_groove_is_judged_by_its_strokes_as_on_midi() {
-    let score = realize(&exercise(GROOVE), 1).unwrap();
+fn a_kit_rhythm_on_one_piece_is_judged_by_its_onsets_as_on_midi() {
+    let score = realize(&exercise(ONE_PIECE), 1).unwrap();
     let (expected, mpt) = on_clock(&score, 90);
-    // Played on MIDI: every hit, the third onset 150 ms late and the tom forgotten.
-    let late = expected[4].on;
-    let tom = expected
-        .iter()
-        .find(|e| e.pitch == 45)
-        .map(|e| e.on)
-        .unwrap();
+    // Played on MIDI: every hat, the third 150 ms late and the sixth left out.
     let midi: Vec<Played> = expected
         .iter()
-        .filter(|e| e.pitch != 45)
-        .map(|e| Played {
+        .enumerate()
+        .filter(|(i, _)| *i != 5)
+        .map(|(i, e)| Played {
             pitch: e.pitch,
-            on: if (e.on - late).abs() < 1.0 {
-                e.on + 150.0
-            } else {
-                e.on
-            },
+            on: e.on + if i == 2 { 150.0 } else { 0.0 },
             off: None,
             velocity: 90,
         })
         .collect();
-    // Heard: one stroke an onset, holding what sounded there; a stray stroke on the tom's
-    // place a beat early is an extra of the family "other".
-    let mut det: Vec<Detection> = Vec::new();
-    let mut ons: Vec<f64> = midi.iter().map(|p| p.on).collect();
-    ons.dedup_by(|a, b| (*a - *b).abs() < 1.0);
-    for on in ons {
-        let here: Vec<u8> = midi
-            .iter()
-            .filter(|p| (p.on - on).abs() < 1.0)
-            .map(|p| p.pitch)
-            .collect();
-        det.push(Detection {
-            detected: Detected::Stroke {
+    let det: Vec<Detection> = midi
+        .iter()
+        .map(|p| Detection {
+            detected: Detected::Onset {
                 at: 0,
-                kick: here.contains(&36),
-                snare: here.contains(&38),
-                hat: here.contains(&42),
-                other: false,
                 level_db: -18,
             },
-            tick: Some(tick_at(on, mpt)),
-        });
-    }
+            tick: Some(tick_at(p.on, mpt)),
+        })
+        .collect();
     let ear = hear_at(&det, ListenKind::Kit, &expected, mpt);
     let m = timed(&expected, &midi, WINDOW, BEAT);
     let e = timed(&expected, &ear, WINDOW, BEAT);
@@ -568,45 +554,6 @@ fn a_kit_groove_is_judged_by_its_strokes_as_on_midi() {
         b.iter().any(|k| k.0 == "late"),
         "the late onset is late by ear too"
     );
-    // A tom heard on its place counts by its time alone.
-    let det = [Detection {
-        detected: Detected::Stroke {
-            at: 0,
-            kick: false,
-            snare: false,
-            hat: false,
-            other: true,
-            level_db: -18,
-        },
-        tick: Some(tick_at(tom + 20.0, mpt)),
-    }];
-    let ear = hear_at(&det, ListenKind::Kit, &expected, mpt);
-    assert_eq!(ear[0].pitch, 45);
-    // A snare-family stroke where a cross-stick is asked is the cross-stick; a hat where the
-    // open hat is asked, the open hat.
-    let crossed = realize(
-        &exercise(
-            r#"id = "x"
-tempo = 90
-kit = { steps = 4, crossstick = "x...", openhat = "..x." }"#,
-        ),
-        1,
-    )
-    .unwrap();
-    let (expected, mpt) = on_clock(&crossed, 90);
-    let strokes = [(0, true, false), (2, false, true)].map(|(at, snare, hat)| Detection {
-        detected: Detected::Stroke {
-            at: 0,
-            kick: false,
-            snare,
-            hat,
-            other: false,
-            level_db: -18,
-        },
-        tick: Some(at * PPQ),
-    });
-    let ear = hear_at(&strokes, ListenKind::Kit, &expected, mpt);
-    assert_eq!(ear.iter().map(|p| p.pitch).collect::<Vec<_>>(), [37, 46]);
 }
 
 #[test]
@@ -748,7 +695,16 @@ ear = { kind = "interval", seed = 1, intervals = ["P5"] }"#;
     );
     assert_eq!(kind("rap", one_key), Some(ListenKind::Syllables));
     assert_eq!(kind("rap", two_keys), None);
-    assert_eq!(kind("drumkit", GROOVE), Some(ListenKind::Kit));
+    // ⛔⛔ An acoustic kit's pieces are never told apart by their sound (Sunhouse's US 10,283,101
+    // B2, in force to 2035-09-25: an audio event classified by its features against expected
+    // ones): a groove on several pieces is heard from an electronic kit or the pads only, and a
+    // rhythm on one piece by its onsets.
+    assert_eq!(
+        kind("drumkit", GROOVE),
+        None,
+        "several pieces an onset cannot tell apart"
+    );
+    assert_eq!(kind("drumkit", ONE_PIECE), Some(ListenKind::Kit));
     assert_eq!(kind("fingerdrumming", one_key), None, "its pads are MIDI");
     assert_eq!(kind("songwriting", melody), None);
     // The guitar courses hear the learner's own guitar (v0.13.0).

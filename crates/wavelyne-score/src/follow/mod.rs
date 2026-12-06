@@ -1,6 +1,6 @@
 //! Score following (PRD FR-096): the learner's notes matched against a step's exercise —
 //! **Wait** (pitch only; the music waits for the right keys), **Timed** (in tempo, each
-//! expected onset matched to the nearest played onset of its pitch inside the window) and
+//! expected onset matched to the first unused played onset of its pitch inside the window) and
 //! **Performance** (Timed's matching, no interruption, stops counted). Then the exercise's own
 //! checks — touch, loudness, balance, the pedal, the shape — on what was played.
 //!
@@ -100,16 +100,24 @@ impl Matched {
 
 /// Match a take against the expected notes. `window` is ms either side of each onset; a played
 /// note further than twice the window from any expected onset of its pitch is extra.
+///
+/// ⛔⛔ **The first play is the one scored, never the nearer of two** (2026-12-05): Ubisoft's
+/// US 9,132,348 B2 (in force to 2027-10-01, claims 1 and 7) claims scoring a note played at least
+/// twice within its window by the shorter of the plays' distances from the exact time. So each
+/// expected note takes the earliest unused play of its pitch in reach, as it was played, and a
+/// second play is an extra note (or the next expected note's of that pitch). Held by
+/// `tests/follow_fixtures.rs`'s `a_note_played_twice_is_scored_by_its_first_play`.
 pub fn timed(expected: &[Expected], played: &[Played], window: f64, beat_ms: f64) -> Matched {
     let mut used = vec![false; played.len()];
     let mut outcomes = Vec::with_capacity(expected.len());
     for e in expected {
-        // The nearest unused onset of the same pitch, within twice the window.
+        // The first unused onset of the same pitch, within twice the window (the earlier on a
+        // tie of times, the lower index).
         let best = played
             .iter()
             .enumerate()
             .filter(|(i, p)| !used[*i] && p.pitch == e.pitch && (p.on - e.on).abs() <= window * 2.0)
-            .min_by(|a, b| (a.1.on - e.on).abs().total_cmp(&(b.1.on - e.on).abs()));
+            .min_by(|a, b| a.1.on.total_cmp(&b.1.on).then(a.0.cmp(&b.0)));
         outcomes.push(match best {
             Some((i, p)) => {
                 used[i] = true;

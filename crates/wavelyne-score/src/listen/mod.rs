@@ -32,7 +32,6 @@ use ts_rs::TS;
 
 use chords::{Chords, Struck};
 use chroma::Strike;
-use drums::{Kit, KitRules};
 use frames::Frames;
 use latency::ClickFinder;
 use onsets::Onsets;
@@ -205,61 +204,6 @@ pub(crate) const CHORD_STRONG: f32 = 0.5;
 /// A chord holds at most this many names that strong; more is noise (a room's, or an input
 /// opened on it).
 pub(crate) const CHORD_NAMES: usize = 6;
-/// An acoustic kit's rules (`drums.rs`), read off the Studio kit's every sound, layer and round
-/// robin through `kit-strokes`' microphone (its overheads and room), its grooves, and its hats
-/// struck 100 to 500 ms after a snare, a kick, a kick with the hats and a tom, plain or
-/// accented: each piece on its own, so one stroke can hold several. Each threshold sits inside
-/// the span (in brackets, dB unless said) over which every one of those is heard right; past
-/// its edges, what is heard wrong first.
-pub(crate) const KIT: KitRules = KitRules {
-    // [5, 7]: under, a kick's tail swelling 100 ms on is heard as struck; over, a snare struck
-    // over the ring before it loses its shell.
-    rise: 6.0,
-    // [−40, −4.5] (a kick with the hats holds −4.2 and up); the centroid [68, 129] Hz (the
-    // kicks' up to 67.9, a floor tom's 129.8 and up).
-    kick_low: -6.0,
-    kick_hz: 95.0,
-    // [−11, −7] (a brushed snare's −6.7 and up, a china cymbal's −11.3 and under); the flatness
-    // [0.0015, 0.0095] (a ghost snare after the hats 0.0095 and up, a tom's or a timbale's under
-    // 0.0015).
-    snare_body: -9.0,
-    noise: 0.005,
-    // The click [−40, −1] (a cross-stick's −0.6 and up); the shell between [−13, −11] and
-    // [−9.5, −7.5] (a cross-stick's −10.8 to −9.6, a cowbell's −13.4 and under, a timbale's −7.5
-    // and up); the wires between [−40, −23.5] and [−20, 40] (a cross-stick's −23.3 to −20.5).
-    click: -2.0,
-    click_body: [-12.0, -8.5],
-    click_wires: [-25.0, -17.0],
-    // [0.06, 0.085] (a brush sweep over 0.085, a hat's foot under 0.06); [4.5, 8.5] dB (a brush
-    // sweep's 8.5 and up, a hat over a kick's or a tom's ring under 4.5).
-    sweep_noise: 0.07,
-    sweep_swell: 6.0,
-    // The shell [−31.5, −25] (an open hat's −31.7 and under, a splash cymbal's −24.6 and up);
-    // the sizzle [−40, −6] (a hat's −6.8 and up after any stroke); the mid [−15, −13] (a hat's
-    // −12.7 and up where heard, a shaker's −15.1 and under); the attack's flatness
-    // [0.005, 0.085] (a hat's 0.087 and up after any stroke, a triangle's or claves' 0.001 and
-    // under).
-    hat_body: -28.0,
-    hat_sizzle: -10.0,
-    hat_mid: -14.0,
-    hat_noise: 0.04,
-    // [−20, 40] (a hat's foot −20.1 and under); [−7.5, −4] (a hat's foot −3.6 and up, a splash
-    // cymbal under −7.5); [−40, −11.5] (a splashed hat's −11.1 and up); [0, 0.042] (a hat's foot
-    // 0.043 and up); [5.5, 7] dB (a hat's foot 7.2 and up, a crash cymbal's 5.3); [4.5, 20] dB (a
-    // hat's foot's top swelling up to 4.3).
-    chick_low: -15.0,
-    chick_mid: -6.0,
-    chick_sizzle: -15.0,
-    chick_noise: 0.02,
-    chick_rise: 6.0,
-    chick_swell: 6.0,
-    // [−20.5, −12.5] (a kick alone −20.9 and under, with the hats −12.3 and up).
-    under_kick: -16.0,
-    // [−11, −10] (an accented snare alone −11.3 and under, with a hat −9.9 and up); the swell
-    // [0, 4.5] dB (a snare with a hat −0.3 and under, a brushed snare as bright there 4.5 and up).
-    under_snare: -10.5,
-    under_snare_swell: 2.0,
-};
 /// A syllable's nucleus stands this far (dB) over the valley before it …
 pub(crate) const SYLLABLE_PROMINENCE_DB: f32 = 6.0;
 /// … is at least this loud in the speech band (dBFS) …
@@ -284,7 +228,8 @@ pub enum ListenKind {
     Sung,
     /// A strummed or struck chord's notes (FR-159).
     Chords,
-    /// An acoustic kit's strokes: the kick, the snare, the hi-hat, anything else (FR-160).
+    /// An acoustic kit's onsets, kit-tuned (FR-160): when each stroke began, ⛔ never what was
+    /// struck — its pieces are not told apart by their sound (US 10,283,101 B2; [`drums`]).
     Kit,
     /// A voice's syllables, at their vowels (FR-161).
     Syllables,
@@ -319,16 +264,6 @@ pub enum Detected {
         bass: Option<u8>,
         level_db: i8,
     },
-    /// An acoustic kit's stroke: which of the kick, the snare and the hi-hat it holds (several
-    /// at once), or something else.
-    Stroke {
-        at: u64,
-        kick: bool,
-        snare: bool,
-        hat: bool,
-        other: bool,
-        level_db: i8,
-    },
     /// An onset: a syllable's vowel, a clap, a tap.
     Onset { at: u64, level_db: i8 },
     /// A calibration click come back.
@@ -342,7 +277,6 @@ impl Detected {
             Self::Note { at, .. }
             | Self::NoteOff { at, .. }
             | Self::Chord { at, .. }
-            | Self::Stroke { at, .. }
             | Self::Onset { at, .. }
             | Self::Click { at } => at,
         }
@@ -359,7 +293,7 @@ impl Detected {
 /// | Notes | the spectrum, the onsets, YIN (from 38 Hz), the segmenter, the onsets' chroma (80 ms) | `Note`, `NoteOff`, and `Chord` where an onset holds several notes |
 /// | Sung | the spectrum, the onsets, YIN (from 70 Hz), the segmenter | `Note`, `NoteOff` |
 /// | Chords | the spectrum, the onsets, the onsets' chroma (250 ms) | `Chord` per strum |
-/// | Kit | the spectrum, the onsets (and the swells), the strokes' bands | `Stroke` |
+/// | Kit | the spectrum, the onsets (and the swells), kit-tuned | `Onset` |
 /// | Syllables | the speech band's envelope, YIN at each nucleus | `Onset` per syllable |
 /// | Onsets | the spectrum, the onsets | `Onset` |
 /// | Tuner | YIN | nothing: [`Listener::tuning`] |
@@ -380,7 +314,6 @@ pub struct Listener {
     /// A strum's chords (Chords) and the chords among the notes (Notes).
     strums: Chords,
     keys: Chords,
-    kit: Kit,
     syllables: Syllables,
 }
 
@@ -403,7 +336,6 @@ impl Listener {
         let strums = Chords::new(rate, STRUMS, STRUM_MS, true);
         let keys = Chords::new(rate, KEYS, MERGE_MS, false);
         let lag = onsets.lag();
-        let kit = Kit::new(rate, lag);
         let syllables = Syllables::new(rate, hop);
         let history = onsets
             .history()
@@ -412,7 +344,6 @@ impl Listener {
             .max(clicks.history())
             .max(strums.reach(lag))
             .max(keys.reach(lag))
-            .max(kit.reach())
             .max(syllables.reach())
             + hop;
         let mut listener = Self {
@@ -428,7 +359,6 @@ impl Listener {
             clicks,
             strums,
             keys,
-            kit,
             syllables,
         };
         listener.set_kind(kind);
@@ -514,16 +444,8 @@ impl Listener {
                     .frame(frames, &mut |o| strums.onset(frames, o, out));
                 self.strums.hop(&self.frames, self.horizon(), out);
             }
-            ListenKind::Kit => {
-                self.frames.analyse();
-                self.kit.track(&self.frames);
-                let (kit, frames) = (&mut self.kit, &self.frames);
-                self.onsets
-                    .frame(frames, &mut |o| kit.onset(frames, o, out));
-                self.kit.hop(&self.frames, self.horizon(), out);
-            }
-            ListenKind::Syllables => self.syllables.hop(&self.frames, out),
-            ListenKind::Onsets => {
+            // ⛔ The kit's onsets, and nothing of what was struck (US 10,283,101 B2).
+            ListenKind::Kit | ListenKind::Onsets => {
                 self.frames.analyse();
                 self.onsets.frame(&self.frames, &mut |o| {
                     out(Detected::Onset {
@@ -532,6 +454,7 @@ impl Listener {
                     });
                 });
             }
+            ListenKind::Syllables => self.syllables.hop(&self.frames, out),
             ListenKind::Tuner => {
                 let at = self
                     .frames
@@ -615,7 +538,6 @@ impl Listener {
         self.clicks.reset();
         self.strums.reset();
         self.keys.reset();
-        self.kit.reset();
         self.syllables.reset();
     }
 }

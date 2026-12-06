@@ -413,229 +413,40 @@ fn clean_chords_in_every_key_and_quality() {
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
 
-/// A stroke heard: where, and what it held — kick, snare, hat, other.
-type Stroke = (u64, [bool; 4]);
-
-fn strokes(heard: &[Detected]) -> Vec<Stroke> {
-    heard
-        .iter()
-        .filter_map(|d| match *d {
-            Detected::Stroke {
-                at,
-                kick,
-                snare,
-                hat,
-                other,
-                ..
-            } => Some((at, [kick, snare, hat, other])),
-            _ => None,
-        })
-        .collect()
-}
-
-/// FR-160: the kit's grooves through its overheads and room — each stroke placed within 20 ms
-/// and its kick, snare and hat each heard right on at least 95 % of the strokes (a missed stroke
-/// wrong for each piece it held, an extra one for each it claims); every kick with the hats
-/// heard as both; the tom heard as something other.
+/// ⛔⛔ **An acoustic kit is heard as onsets, never as pieces** — Sunhouse's US 10,283,101 B2
+/// (in force to 2035-09-25; claims 1 and 3) claims an audio event classified by comparing its
+/// features with expected ones, zones among them: what the kit's rules did with each stroke's
+/// bands, flatness and centroid. So the kit's listening says only when a stroke began (its
+/// onsets, kit-tuned), each within 20 ms, and nothing of what was struck.
 #[test]
-fn kit_strokes_groove() {
-    for rate in [48_000.0, 44_100.0] {
-        let f = render("kit-strokes", rate);
-        let heard = strokes(&analyse(&f.samples, rate, ListenKind::Kit));
-        let reach = (0.02 * rate) as u64;
-        let mut used = vec![false; heard.len()];
-        let (mut right, mut worst) = ([0usize; 3], 0.0f32);
-        let mut problems = Vec::new();
-        for t in &f.truth.strokes {
-            let want = [t.kick, t.snare, t.hat, t.other];
-            let found = heard
-                .iter()
-                .enumerate()
-                .filter(|(i, h)| !used[*i] && h.0 + reach >= t.at && h.0 <= t.at + reach)
-                .min_by_key(|(_, h)| h.0.abs_diff(t.at));
-            let got = match found {
-                Some((i, h)) => {
-                    used[i] = true;
-                    worst = worst.max(ms(h.0 as i64 - t.at as i64, rate).abs());
-                    h.1
-                }
-                None => [false; 4],
-            };
-            for p in 0..3 {
-                if got[p] == want[p] {
-                    right[p] += 1;
-                }
-            }
-            if got != want {
-                problems.push(format!(
-                    "{:.1} ms: {want:?} heard as {got:?}",
-                    t.at as f32 / rate * 1e3
-                ));
-            }
-            if t.kick && t.hat && !(got[0] && got[2]) {
-                problems.push(format!("a kick with the hats at {} not both heard", t.at));
-            }
-            if t.other && !got[3] {
-                problems.push(format!("the tom at {} not heard as other", t.at));
-            }
-        }
-        let extra = used.iter().filter(|u| !**u).count();
-        let n = f.truth.strokes.len() + extra;
-        let pct = right.map(|r| 100.0 * r as f32 / n as f32);
-        eprintln!(
-            "kit-strokes at {rate}: kick {:.1} %, snare {:.1} %, hat {:.1} % right of {n}, \
-             {extra} extra, worst {worst:.1} ms",
-            pct[0], pct[1], pct[2]
-        );
-        for p in &problems {
-            eprintln!("  {p}");
-        }
-        assert!(
-            pct.iter().all(|&p| p >= 95.0),
-            "kit-strokes at {rate}: {pct:?}"
-        );
-        assert!(
-            !problems
-                .iter()
-                .any(|p| p.contains("not both") || p.contains("tom")),
-            "kit-strokes at {rate}: {problems:#?}"
-        );
-    }
-}
-
-/// FR-160: every Studio kit sound, every velocity layer and round robin, alone through the
-/// groove's microphone: one stroke, its family right — the kick; the snare, rimshot,
-/// cross-stick and brushes as the snare; the hats (closed, open, foot, splashed) as the hat;
-/// toms, cymbals and percussion as something other.
-#[test]
-fn every_studio_sound_is_classified() {
-    use wavelyne_listensynth::{studio_hit, studio_sounds, STUDIO_LAYERS, STUDIO_ROBINS};
+fn a_kit_is_heard_as_onsets_never_as_pieces() {
     let rate = 48_000.0;
-    let family = |sound: &str| -> [bool; 4] {
-        match sound {
-            "kick" => [true, false, false, false],
-            "snare" | "rimshot" | "cross_stick" | "snare_brush" | "brush_sweep" => {
-                [false, true, false, false]
-            }
-            s if s.starts_with("hat_") => [false, false, true, false],
-            _ => [false, false, false, true],
-        }
-    };
-    let (mut right, mut all) = (0, 0);
-    let mut wrong = Vec::new();
-    for sound in studio_sounds() {
-        let mut bad = Vec::new();
-        for layer in 0..STUDIO_LAYERS {
-            for robin in 0..STUDIO_ROBINS {
-                let (x, at) = studio_hit(sound, layer, robin, rate).expect("a Studio hit");
-                let heard = strokes(&analyse(&x, rate, ListenKind::Kit));
-                all += 1;
-                match heard.as_slice() {
-                    [(h, got)]
-                        if h.abs_diff(at) <= (0.02 * rate) as u64 && *got == family(sound) =>
-                    {
-                        right += 1
-                    }
-                    _ => bad.push(format!("{layer}{robin}: {heard:?}")),
-                }
-            }
-        }
-        if !bad.is_empty() {
-            wrong.push(format!(
-                "{sound} (arrives {:?}): {}",
-                family(sound),
-                bad.join("; ")
-            ));
-        }
-    }
-    eprintln!("every Studio sound: {right}/{all} classified right");
-    for w in &wrong {
-        eprintln!("  {w}");
-    }
-    assert!(wrong.is_empty(), "{} sounds misheard", wrong.len());
-}
-
-/// FR-160: a hat struck soon after another stroke, over what still rings — closed and open,
-/// every velocity layer and round robin, 100, 150, 250, 333 and 500 ms after a snare, a kick, a
-/// kick with the hats and a tom (each the grooves' plain stroke), mixed as the grooves'
-/// microphone hears them — is heard as the hat alone, and the stroke before it as itself, each
-/// within 20 ms. (At 100 BPM a sixteenth is 150 ms.)
-#[test]
-fn a_hat_soon_after_a_stroke_is_heard_as_a_hat() {
-    use std::collections::HashMap;
-    use wavelyne_listensynth::{studio_hit, STUDIO_LAYERS, STUDIO_ROBINS};
-    const GAPS: [f64; 5] = [100.0, 150.0, 250.0, 333.0, 500.0];
-    const HAT: [bool; 4] = [false, false, true, false];
-    let befores: [(&str, &[&str], [bool; 4]); 4] = [
-        ("a snare", &["snare"], [false, true, false, false]),
-        ("a kick", &["kick"], [true, false, false, false]),
-        (
-            "a kick with the hats",
-            &["kick", "hat_closed"],
-            [true, false, true, false],
-        ),
-        ("a tom", &["tom3"], [false, false, false, true]),
-    ];
-    for rate in [48_000.0, 44_100.0] {
-        // Each Studio hit at this rate, rendered once.
-        let mut hits = HashMap::new();
-        let sample = |ms: f64| (ms * f64::from(rate) / 1_000.0).round() as u64;
-        let reach = (0.02 * rate) as u64;
-        let mut wrong = Vec::new();
-        for (before, pieces, struck) in befores {
-            let mut right = [0usize; GAPS.len()];
-            for hat in ["hat_closed", "hat_open"] {
-                for layer in 0..STUDIO_LAYERS {
-                    for robin in 0..STUDIO_ROBINS {
-                        for (g, gap) in GAPS.into_iter().enumerate() {
-                            // Each hit arriving on its time: the stroke a second in, the hat
-                            // `gap` after it.
-                            let mut played: Vec<(&str, usize, usize, f64)> =
-                                pieces.iter().map(|&p| (p, 1, 0, 1_000.0)).collect();
-                            played.push((hat, layer, robin, 1_000.0 + gap));
-                            let mut x: Vec<f32> = Vec::new();
-                            for (sound, layer, robin, ms) in played {
-                                let (hit, arrives): &(Vec<f32>, u64) =
-                                    hits.entry((sound, layer, robin)).or_insert_with(|| {
-                                        studio_hit(sound, layer, robin, rate).expect("a hit")
-                                    });
-                                let first = usize::try_from(sample(ms) - arrives).unwrap();
-                                if x.len() < first + hit.len() {
-                                    x.resize(first + hit.len(), 0.0);
-                                }
-                                for (y, s) in x[first..].iter_mut().zip(hit) {
-                                    *y += s;
-                                }
-                            }
-                            let heard = strokes(&analyse(&x, rate, ListenKind::Kit));
-                            let want = [(sample(1_000.0), struck), (sample(1_000.0 + gap), HAT)];
-                            let ok = heard.len() == want.len()
-                                && heard
-                                    .iter()
-                                    .zip(&want)
-                                    .all(|(h, w)| h.0.abs_diff(w.0) <= reach && h.1 == w.1);
-                            if ok {
-                                right[g] += 1;
-                            } else {
-                                wrong.push(format!(
-                                    "{hat} {layer}{robin} {gap} ms after {before}: {heard:?}"
-                                ));
-                            }
-                        }
-                    }
-                }
-            }
-            let each = 2 * STUDIO_LAYERS * STUDIO_ROBINS;
-            eprintln!(
-                "hats after {before} at {rate}: {} of {each} right at {GAPS:?} ms",
-                right.map(|r| r.to_string()).join(", ")
-            );
-        }
-        for w in &wrong {
-            eprintln!("  {w}");
-        }
-        assert!(wrong.is_empty(), "{} hats misheard at {rate}", wrong.len());
-    }
+    let f = render("kit-strokes", rate);
+    let heard = analyse(&f.samples, rate, ListenKind::Kit);
+    let named: Vec<&Detected> = heard
+        .iter()
+        .filter(|d| !matches!(d, Detected::Onset { .. }))
+        .collect();
+    assert!(
+        named.is_empty(),
+        "the kit told more than an onset: {named:?}"
+    );
+    let reach = (0.02 * rate) as u64;
+    let missed = f
+        .truth
+        .strokes
+        .iter()
+        .filter(|t| {
+            !heard
+                .iter()
+                .any(|h| h.at() + reach >= t.at && h.at() <= t.at + reach)
+        })
+        .count();
+    assert!(
+        missed * 20 <= f.truth.strokes.len(),
+        "{missed} of {} strokes with no onset within 20 ms",
+        f.truth.strokes.len()
+    );
 }
 
 /// FR-161: a voice rapping on sixteenths at 70, 90 and 110 BPM, each syllable a known number of

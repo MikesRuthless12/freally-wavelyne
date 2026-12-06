@@ -522,9 +522,10 @@ fn on_clock(score: &Score, bpm: u16) -> (Vec<Expected>, f64) {
     (later(notes, 60_000.0 / f64::from(bpm)), clock.ms_per_tick())
 }
 
-const GROOVE: &str = r#"id = "groove"
+/// A rhythm on one piece of the kit: the hi-hat's eighths.
+const ONE_PIECE: &str = r#"id = "hats"
 tempo = 90
-kit = { steps = 8, hat = "xxxxxxxx", snare = "..X...X.", kick = "x...xx..", tom3 = ".......x" }"#;
+kit = { steps = 8, hat = "xxxxxxxx" }"#;
 
 /// The Studio kit's sound for a General MIDI drum note the groove plays.
 fn sound_of(note: u8) -> &'static str {
@@ -559,26 +560,21 @@ fn on_the_kit(played: &[(Played, bool)], rate: f32) -> Vec<f32> {
     x
 }
 
-/// FR-164, FR-160: the drum-kit course's groove on the Studio kit through its microphone — one
-/// onset 150 ms late, the tom forgotten — judged by its strokes as on MIDI.
+/// ⛔ A rhythm on one piece of an acoustic kit, played on the kit and heard through the room, is
+/// judged by its onsets as on MIDI: what was struck is never read from the sound (US 10,283,101
+/// B2), so a groove on several pieces is heard from an electronic kit or the pads only.
 #[test]
-fn a_kit_groove_is_judged_by_its_strokes_as_on_midi() {
-    let score = realize(&exercise(GROOVE), 1).unwrap();
+fn a_kit_rhythm_on_one_piece_is_judged_by_its_onsets_as_on_midi() {
+    let score = realize(&exercise(ONE_PIECE), 1).unwrap();
     let (expected, mpt) = on_clock(&score, 90);
-    // Played: every hit, the third onset 150 ms late and the tom forgotten.
-    let late = expected[4].on;
+    // Played: every hat, the third 150 ms late.
     let midi: Vec<(Played, bool)> = expected
         .iter()
-        .filter(|e| e.pitch != 45)
-        .map(|e| {
-            let on = if (e.on - late).abs() < 1.0 {
-                e.on + 150.0
-            } else {
-                e.on
-            };
+        .enumerate()
+        .map(|(i, e)| {
             let p = Played {
                 pitch: e.pitch,
-                on,
+                on: e.on + if i == 2 { 150.0 } else { 0.0 },
                 off: None,
                 velocity: 90,
             };
@@ -589,10 +585,10 @@ fn a_kit_groove_is_judged_by_its_strokes_as_on_midi() {
     let mut problems = Vec::new();
     for rate in RATES {
         let heard = listen(&on_the_kit(&midi, rate), rate, ListenKind::Kit);
-        show("the groove", rate, &heard, LEAD_MS);
+        show("the hats", rate, &heard, LEAD_MS);
         let det = placed(&heard, rate, mpt, LEAD_MS);
         let ear = hear(&det, ListenKind::Kit, &expected, &[], mpt);
-        let case = format!("the groove at {rate}");
+        let case = format!("the hats at {rate}");
         let worst = same(&keys, &ear, &expected, &case, &mut problems);
         let e = timed(&expected, &ear, WINDOW, BEAT);
         assert!(

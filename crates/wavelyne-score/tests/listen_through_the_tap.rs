@@ -269,7 +269,8 @@ fn a_guitars_chords_are_heard_through_the_input() {
     }
 }
 
-/// FR-160: an acoustic kit's grooves through its overheads — every stroke placed.
+/// FR-160: an acoustic kit's grooves through its overheads — every stroke placed, as an onset
+/// (⛔ never as a piece: US 10,283,101 B2).
 #[test]
 fn a_kits_strokes_are_heard_through_the_input() {
     let f = render("kit-strokes");
@@ -277,7 +278,7 @@ fn a_kits_strokes_are_heard_through_the_input() {
     assert_same("kit-strokes", &placed, &whole);
     let strokes: Vec<u64> = f.truth.strokes.iter().map(|s| s.at).collect();
     assert_placed("kit-strokes", &placed, &strokes, 0.95, |d| {
-        matches!(d, Detected::Stroke { .. })
+        matches!(d, Detected::Onset { .. })
     });
 }
 

@@ -22,7 +22,6 @@
 
 use super::timeline::Expected;
 use crate::arrange::octave_near;
-use crate::drummap::{gm, note_of, KitPiece, Target};
 use crate::lessons::day::Check;
 use crate::listen::latency::median;
 use crate::listen::{Detected, ListenKind};
@@ -167,16 +166,7 @@ pub fn keys(det: &[Detection], kind: ListenKind, expect: Expect<'_>, out: &mut V
                             press(pitch);
                         }
                     }
-                    (ListenKind::Kit, Detected::Stroke { .. }) => {
-                        for piece in Family::ALL {
-                            if piece.in_stroke(d.detected) {
-                                if let Some(pitch) = take.stroke(piece) {
-                                    press(pitch);
-                                }
-                            }
-                        }
-                    }
-                    (ListenKind::Syllables | ListenKind::Onsets, detected)
+                    (ListenKind::Kit | ListenKind::Syllables | ListenKind::Onsets, detected)
                         if is_onset(detected) =>
                     {
                         if let Some(pitch) = take.onset() {
@@ -200,7 +190,6 @@ fn level(d: Detected) -> Option<f32> {
     match d {
         Detected::Note { level_db, .. }
         | Detected::Chord { level_db, .. }
-        | Detected::Stroke { level_db, .. }
         | Detected::Onset { level_db, .. } => Some(f32::from(level_db)),
         Detected::NoteOff { .. } | Detected::Click { .. } => None,
     }
@@ -244,63 +233,6 @@ fn named_in(keys: &[u8], class: u8, near: u8) -> Option<u8> {
         .min_by_key(|&k| k.abs_diff(near))
 }
 
-/// A kit piece's family, as listening tells strokes apart (FR-160).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Family {
-    Kick,
-    Snare,
-    Hat,
-    Other,
-}
-
-impl Family {
-    const ALL: [Self; 4] = [Self::Kick, Self::Snare, Self::Hat, Self::Other];
-
-    /// The family a drum note's piece belongs to (General MIDI's reading: the courses write
-    /// each piece's own note).
-    fn of(note: u8) -> Self {
-        match gm(note) {
-            Target::Piece(KitPiece::Kick) => Self::Kick,
-            Target::Piece(KitPiece::Snare | KitPiece::CrossStick | KitPiece::Rimshot) => {
-                Self::Snare
-            }
-            Target::Piece(KitPiece::HatClosed | KitPiece::HatOpen | KitPiece::HatPedal) => {
-                Self::Hat
-            }
-            _ => Self::Other,
-        }
-    }
-
-    /// What a stroke of the family is read as when nothing of it was expected: the kick, the
-    /// snare, the closed hat — and for anything else a tom (an extra).
-    fn plain(self) -> u8 {
-        note_of(match self {
-            Self::Kick => KitPiece::Kick,
-            Self::Snare => KitPiece::Snare,
-            Self::Hat => KitPiece::HatClosed,
-            Self::Other => KitPiece::Tom3,
-        })
-    }
-
-    fn in_stroke(self, d: Detected) -> bool {
-        match d {
-            Detected::Stroke {
-                kick,
-                snare,
-                hat,
-                other,
-                ..
-            } => match self {
-                Self::Kick => kick,
-                Self::Snare => snare,
-                Self::Hat => hat,
-                Self::Other => other,
-            },
-            _ => false,
-        }
-    }
-}
-
 /// One detection read against a group waited for: its keys onto `out` (a wrong one first, so
 /// it is marked against this group, not the next).
 fn in_group(d: Detected, kind: ListenKind, group: &[u8], vel: u8, out: &mut Vec<Key>) {
@@ -340,28 +272,9 @@ fn in_group(d: Detected, kind: ListenKind, group: &[u8], vel: u8, out: &mut Vec<
                 }
             }
         }
-        (ListenKind::Kit, Detected::Stroke { .. }) => {
-            let read = |family: Family| {
-                group
-                    .iter()
-                    .copied()
-                    .find(|&p| Family::of(p) == family)
-                    .ok_or_else(|| family.plain())
-            };
-            let struck: Vec<Result<u8, u8>> = Family::ALL
-                .into_iter()
-                .filter(|f| f.in_stroke(d))
-                .map(read)
-                .collect();
-            // The pieces not waited for first (marked wrong here), then those that were.
-            for pitch in struck.iter().filter_map(|r| r.err()) {
-                press(pitch);
-            }
-            for pitch in struck.iter().filter_map(|r| r.ok()) {
-                press(pitch);
-            }
+        (ListenKind::Kit | ListenKind::Syllables | ListenKind::Onsets, d) if is_onset(d) => {
+            press(first);
         }
-        (ListenKind::Syllables | ListenKind::Onsets, d) if is_onset(d) => press(first),
         _ => {}
     }
 }
@@ -451,20 +364,6 @@ impl Take<'_> {
         keys.sort_unstable();
         keys.dedup();
         keys
-    }
-
-    /// One piece of a stroke: the piece of its family asked for nearest in time, else the
-    /// family's plain one (an extra). `None` for the stage's own.
-    fn stroke(&self, family: Family) -> Option<u8> {
-        if self.bleed(|p| Family::of(p) == family) {
-            return None;
-        }
-        Some(
-            self.near()
-                .iter()
-                .find(|e| Family::of(e.pitch) == family)
-                .map_or_else(|| family.plain(), |e| e.pitch),
-        )
     }
 
     /// Any onset: the key asked for nearest in time (a one-key rhythm's key), timing only.

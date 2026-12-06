@@ -107,6 +107,27 @@ fn a_missed_chord_tone_is_named() {
     assert_eq!(missed, vec![67]);
 }
 
+/// ⛔⛔ **A note played twice in its window is scored by its first play, never the nearer one** —
+/// Ubisoft's US 9,132,348 B2 (in force to 2027-10-01, claims 1 and 7) claims scoring a note
+/// played at least twice within its time window by the shorter of the two plays' distances from
+/// the exact time. So the first play of a pitch is the one scored, as it was played, and the
+/// second is an extra note (or the next note of that pitch).
+#[test]
+fn a_note_played_twice_is_scored_by_its_first_play() {
+    // D4 95 ms early (inside the 120 ms window), then again 10 ms late.
+    let mut shifted = RIGHT;
+    shifted[1].1 = 905.0;
+    let mut t = take(&shifted);
+    t.push(key(62, 1010.0));
+    let m = timed(&score(), &t, WINDOW, BEAT);
+    assert!(
+        matches!(m.outcomes[1], Outcome::OnTime { delta, played: 1 } if (delta + 95.0).abs() < 1e-6),
+        "{:?}",
+        m.outcomes[1]
+    );
+    assert_eq!(m.extra, vec![6]);
+}
+
 #[test]
 fn an_extra_note_is_extra_and_nothing_else() {
     let mut t = take(&RIGHT);

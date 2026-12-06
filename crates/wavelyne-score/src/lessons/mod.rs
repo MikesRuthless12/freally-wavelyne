@@ -389,7 +389,9 @@ impl Course {
     /// What exercise `e` of the course (as `score` realizes it) listens for, if it can be heard:
     /// an ear drill's rhythm by any onset; a rhythm on one key by any onset (in Rap & Flow, by
     /// syllables) — ⛔ never one on two keys, which an onset cannot tell apart; a voice in ear
-    /// training; the drum kit's patterns by their strokes; and the notes elsewhere — their chords
+    /// training; ⛔ the drum kit only on one piece, by its onsets (its pieces are never told apart
+    /// by their sound: US 10,283,101 B2; a groove on several, from an electronic kit or the pads);
+    /// and the notes elsewhere — their chords
     /// heard as the sets of their names where the learner plays chords.
     pub fn listens_to(&self, e: &Exercise, score: &realize::Score) -> Option<ListenKind> {
         let kind = self.listens()?;
@@ -401,7 +403,7 @@ impl Course {
             return Some(ListenKind::Onsets);
         }
         match kind {
-            ListenKind::Kit => e.kit.is_some().then_some(kind),
+            ListenKind::Kit => (e.kit.is_some() && one_key(score)).then_some(kind),
             ListenKind::Onsets | ListenKind::Syllables => one_key(score).then_some(kind),
             ListenKind::Sung if e.rhythm.is_some() => one_key(score).then_some(ListenKind::Onsets),
             ListenKind::Notes if e.pads.is_some() || e.kit.is_some() => None,
