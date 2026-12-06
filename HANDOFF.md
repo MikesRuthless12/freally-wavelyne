@@ -3,7 +3,7 @@
 1. **MIDI Master's generators** (TASK-LEGAL4 (a) + Amper): fixed-rule pitches cost 18 variety tests (branch `legal/fixed-rule-pitches`); and Amper's US 10,163,429 B2 reads close to *genre + mood* Generate. Options in `docs/legal/decisions-2026-12-05.md` § 12 and *Still to read* (2026-12-06). Recommended there: moods renamed by musical facts (no emotion words); for the pitches, his pick of the four.
 2. **The Sheets reader vs Avid's US 7,790,975 B2** (to 2028-12-12): recommended, the reader stops following playback until then.
 3. **Publishing `docs/legal/decisions-2026-12-05.md`** on the docs site (the next `publish.py` run would include it).
-4. **Three files changed at 05:44 by something else** (`masters.rs`, `TrackHeader.tsx`, `pdf.test.ts`; older copies, they break `tsc` and a style test): his word to put HEAD's back.
+4. **Three files changed at 05:44 by something else** (`masters.rs`, `TrackHeader.tsx`, `pdf.test.ts`; older copies, they break `tsc`, a style test and eight mastering tests): his word to put HEAD's back. ⚠ **Found later:** `TrackHeader.tsx` and `pdf.test.ts` are byte-for-byte their `*.recovered-stale-2026-11-26` copies beside them, so something copied old recovered versions over the current files (which the restore rule forbids: a recovered copy goes beside a file, never over it); `masters.rs` matches neither its stale copy nor any commit.
 5. **The Wavelyne Randomizer**'s random semitone offset: left as it is (not in his fixed-rule option).
 6. Still waiting from before: #12 (the second history rewrite, `main`, going public). ⚠ When it runs: commit `3aa907f9`'s message names two individual inventors (of US 9,195,965 / 10,387,836 and US 8,006,189); the files themselves now describe them (no person's name in anything public).
 
