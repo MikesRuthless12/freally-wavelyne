@@ -4226,6 +4226,10 @@
       "many_few": "{{count}} نوتات محددة",
       "many_many": "{{count}} نوتة محددة",
       "many_other": "{{count}} نوتة محددة"
+    },
+    "pointSaid": {
+      "none": "لا توجد نقطة",
+      "one": "النقطة {{index}} من {{total}}، المازورة {{bar}} النبضة {{beat}}، {{value}} %"
     }
   },
   "eula": {

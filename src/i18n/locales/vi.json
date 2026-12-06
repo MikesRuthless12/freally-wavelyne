@@ -4181,6 +4181,10 @@
       "none": "Chưa chọn nốt nào",
       "one": "{{note}}, ô nhịp {{bar}} phách {{beat}}, lực nhấn {{velocity}}",
       "many_other": "Đã chọn {{count}} nốt"
+    },
+    "pointSaid": {
+      "none": "Không có điểm",
+      "one": "Điểm {{index}} trên {{total}}, ô nhịp {{bar}} phách {{beat}}, {{value}} %"
     }
   },
   "eula": {

@@ -26,6 +26,7 @@ import {
 import { resetEditorForTest, useEditor } from '../../../state/editor';
 
 import { emptyClip } from '../../../test/editor';
+import '../../../i18n';
 
 const sent: unknown[] = [];
 
@@ -769,5 +770,99 @@ describe('⛔ the lane under the drum grid', () => {
       BAR * 8 + 12 * STEP,
       BAR * 8 + 14 * STEP,
     ]);
+  });
+});
+
+describe('⛔ TASK-1343 (1): the lane from the keyboard, its point said', () => {
+  beforeEach(() => {
+    sent.length = 0;
+    resetEditorForTest();
+  });
+
+  function withTwoPoints(): void {
+    open({
+      automation: [
+        {
+          target: { on: 'volume' },
+          points: [point(960, 0.5), point(1_920, 1)],
+          stamps: [],
+        },
+      ],
+    });
+    useEditor.setState({ scrollTicks: 0, pixelsPerTick: LAYOUT.pixelsPerTick });
+  }
+
+  it('is reached by Tab and says no point until a key moves to one', () => {
+    withTwoPoints();
+    render(<AutomationPanel />);
+    expect(screen.getByTestId('auto-surface').getAttribute('tabindex')).toBe('0');
+    expect(screen.getByTestId('auto-point-said').textContent).toBe('No point');
+  });
+
+  it('the arrows walk the points, Home and End jump, and each is said', () => {
+    withTwoPoints();
+    render(<AutomationPanel />);
+    const surface = sized(screen.getByTestId('auto-surface'));
+    fireEvent.keyDown(surface, { key: 'ArrowRight' });
+    expect(screen.getByTestId('auto-point-said').textContent).toBe(
+      'Point 1 of 2, bar 1 beat 2, 50 %',
+    );
+    fireEvent.keyDown(surface, { key: 'ArrowRight' });
+    expect(screen.getByTestId('auto-point-said').textContent).toBe(
+      'Point 2 of 2, bar 1 beat 3, 100 %',
+    );
+    fireEvent.keyDown(surface, { key: 'Home' });
+    expect(screen.getByTestId('auto-point-said').textContent).toContain('Point 1 of 2');
+    fireEvent.keyDown(surface, { key: 'End' });
+    expect(screen.getByTestId('auto-point-said').textContent).toContain('Point 2 of 2');
+    // ⚠ Moving the cursor edits nothing.
+    expect(sent).toEqual([]);
+  });
+
+  it('Up and Down move the point by 1 % (Shift: 10 %), one edit each, held within 0 … 100 %', () => {
+    withTwoPoints();
+    render(<AutomationPanel />);
+    const surface = sized(screen.getByTestId('auto-surface'));
+    fireEvent.keyDown(surface, { key: 'ArrowRight' });
+    fireEvent.keyDown(surface, { key: 'ArrowUp' });
+    expect((sent.at(-1) as { points: AutomationPoint[] }).points[0]?.value).toBeCloseTo(0.51, 6);
+    fireEvent.keyDown(surface, { key: 'ArrowDown', shiftKey: true });
+    expect((sent.at(-1) as { points: AutomationPoint[] }).points[0]?.value).toBeCloseTo(0.4, 6);
+    fireEvent.keyDown(surface, { key: 'End' });
+    fireEvent.keyDown(surface, { key: 'ArrowUp' });
+    expect((sent.at(-1) as { points: AutomationPoint[] }).points[1]?.value).toBe(1);
+  });
+
+  it('Delete takes the point under the cursor away, as one edit, and the others stay', () => {
+    withTwoPoints();
+    render(<AutomationPanel />);
+    const surface = sized(screen.getByTestId('auto-surface'));
+    fireEvent.keyDown(surface, { key: 'ArrowRight' });
+    fireEvent.keyDown(surface, { key: 'Delete' });
+    expect(sent).toHaveLength(1);
+    expect((sent[0] as { points: AutomationPoint[] }).points).toEqual([point(1_920, 1)]);
+  });
+
+  it('leaves Ctrl, Alt and the keys it does not use to the rest of the app', () => {
+    withTwoPoints();
+    render(<AutomationPanel />);
+    const surface = sized(screen.getByTestId('auto-surface'));
+    const undo = new KeyboardEvent('keydown', {
+      key: 'z',
+      ctrlKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    surface.dispatchEvent(undo);
+    expect(undo.defaultPrevented).toBe(false);
+    const ctrlArrow = new KeyboardEvent('keydown', {
+      key: 'ArrowRight',
+      ctrlKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    surface.dispatchEvent(ctrlArrow);
+    expect(ctrlArrow.defaultPrevented).toBe(false);
+    expect(screen.getByTestId('auto-point-said').textContent).toBe('No point');
   });
 });

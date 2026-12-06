@@ -4181,6 +4181,10 @@
       "none": "未选择音符",
       "one": "{{note}}，第 {{bar}} 小节第 {{beat}} 拍，力度 {{velocity}}",
       "many_other": "已选择 {{count}} 个音符"
+    },
+    "pointSaid": {
+      "none": "没有点",
+      "one": "第 {{index}} 个点，共 {{total}} 个，第 {{bar}} 小节第 {{beat}} 拍，{{value}} %"
     }
   },
   "eula": {

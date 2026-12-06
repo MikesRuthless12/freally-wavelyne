@@ -4181,6 +4181,10 @@
       "none": "Tidak ada not yang dipilih",
       "one": "{{note}}, birama {{bar}} ketukan {{beat}}, kekuatan tekan {{velocity}}",
       "many_other": "{{count}} not dipilih"
+    },
+    "pointSaid": {
+      "none": "Tidak ada titik",
+      "one": "Titik {{index}} dari {{total}}, birama {{bar}} ketukan {{beat}}, {{value}} %"
     }
   },
   "eula": {

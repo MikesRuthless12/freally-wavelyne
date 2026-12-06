@@ -4190,6 +4190,10 @@
       "one": "{{note}}, बार {{bar}} बीट {{beat}}, वेलोसिटी {{velocity}}",
       "many_one": "{{count}} नोट चयनित",
       "many_other": "{{count}} नोट चयनित"
+    },
+    "pointSaid": {
+      "none": "कोई बिंदु नहीं",
+      "one": "बिंदु {{index}} / {{total}}, बार {{bar}} बीट {{beat}}, {{value}} %"
     }
   },
   "eula": {

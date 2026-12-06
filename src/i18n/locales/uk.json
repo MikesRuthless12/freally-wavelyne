@@ -4208,6 +4208,10 @@
       "many_few": "Вибрано {{count}} ноти",
       "many_many": "Вибрано {{count}} нот",
       "many_other": "Вибрано {{count}} ноти"
+    },
+    "pointSaid": {
+      "none": "Немає точки",
+      "one": "Точка {{index}} з {{total}}, такт {{bar}} доля {{beat}}, {{value}} %"
     }
   },
   "eula": {

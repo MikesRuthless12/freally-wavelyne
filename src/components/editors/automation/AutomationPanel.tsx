@@ -37,7 +37,9 @@ import {
   type CanvasInks,
 } from '../../../plot-kit/core/plot';
 import { usePaintGate, useFrameLoop } from '../../../lib/paintGate';
-import { edit as editorEdit, snapTicks, useEditor } from '../../../state/editor';
+import { edit as editorEdit, snapTicks, songOffset, useEditor } from '../../../state/editor';
+import { useArrangement } from '../../../state/arrangement';
+import { pointKey, pointSaid } from './pointKeys';
 
 import { Toggle } from '../../controls/Toggle';
 import { IconButton } from '../../kit/IconButton';
@@ -164,6 +166,9 @@ export function AutomationPanel({ axis = 'roll' }: { readonly axis?: AutoAxis } 
   const [tool, setTool] = useState<AutoTool>('draw');
   const [target, setTarget] = useState<AutomationTarget>({ on: 'volume' });
   const [shown, setShown] = useState(true);
+  // ⛔ TASK-1343 (1): the point under the keyboard's cursor — see `pointKeys.ts`.
+  const [cursor, setCursor] = useState<number | null>(null);
+  const signatures = useArrangement((state) => state.view?.timeSigMap);
 
   const lane = useMemo(
     () => view?.automation.find((each) => each.target.on === target.on),
@@ -258,6 +263,7 @@ export function AutomationPanel({ axis = 'roll' }: { readonly axis?: AutoAxis } 
         drawn.pixelsPerTick,
         anchor.current,
         traced.current.size,
+        cursor,
       ])
     ) {
       return;
@@ -332,8 +338,21 @@ export function AutomationPanel({ axis = 'roll' }: { readonly axis?: AutoAxis } 
       for (const point of preview) {
         ctx.fillRect(tickToX(point.tick, drawn) - 3, valueToY(point.value, drawn) - 3, 6, 6);
       }
+      // ⛔ TASK-1343 (1): the point under the keyboard's cursor wears a ring, so a producer
+      // who moves by keys sees where they are (WCAG 2.4.7) as well as hearing it.
+      const focused = cursor === null ? undefined : preview[cursor];
+      if (focused !== undefined) {
+        ctx.strokeStyle = colours.primaryInk;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(
+          tickToX(focused.tick, drawn) - 6,
+          valueToY(focused.value, drawn) - 6,
+          12,
+          12,
+        );
+      }
     }
-  }, [view, points, resolved, layoutAt, tool, gate]);
+  }, [view, points, resolved, layoutAt, tool, gate, cursor]);
 
   useFrameLoop(frame, gate);
 
@@ -351,6 +370,8 @@ export function AutomationPanel({ axis = 'roll' }: { readonly axis?: AutoAxis } 
   }, []);
 
   if (view === undefined) return null;
+
+  const said = pointSaid(points, cursor, songOffset(view) ?? 0, view.ppq, signatures ?? []);
 
   const measured = (event: React.PointerEvent<HTMLDivElement>): AutoLayout => {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -548,6 +569,24 @@ export function AutomationPanel({ axis = 'roll' }: { readonly axis?: AutoAxis } 
             parameter: t(`editor.parameters.${nameOf(target)}`),
           })}
           data-hint={t('hints.automation')}
+          tabIndex={0}
+          onKeyDown={(event) => {
+            const result = pointKey(
+              event.key,
+              {
+                shift: event.shiftKey,
+                ctrl: event.ctrlKey,
+                alt: event.altKey,
+                meta: event.metaKey,
+              },
+              points,
+              cursor,
+            );
+            if (result === null) return;
+            event.preventDefault();
+            setCursor(result.cursor);
+            if (result.points !== undefined) commit(result.points);
+          }}
           onPointerDown={(event) => {
             if (event.button !== 0) return;
             event.currentTarget.setPointerCapture(event.pointerId);
@@ -620,6 +659,17 @@ export function AutomationPanel({ axis = 'roll' }: { readonly axis?: AutoAxis } 
           <canvas ref={canvas} className="wavelyne-roll-surface" />
         </div>
       )}
+      {shown && <PointSaidLine said={said} />}
     </div>
+  );
+}
+
+/** ⛔ TASK-1343 (1): the point under the cursor, said — a polite live region by its role. */
+function PointSaidLine({ said }: { readonly said: ReturnType<typeof pointSaid> }) {
+  const { t } = useTranslation();
+  return (
+    <output className="wavelyne-visually-hidden" data-testid="auto-point-said">
+      {'params' in said ? t(said.key, said.params) : t(said.key)}
+    </output>
   );
 }

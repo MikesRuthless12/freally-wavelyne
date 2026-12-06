@@ -4199,6 +4199,10 @@
       "many_one": "{{count}} note sélectionnée",
       "many_many": "{{count}} notes sélectionnées",
       "many_other": "{{count}} notes sélectionnées"
+    },
+    "pointSaid": {
+      "none": "Aucun point",
+      "one": "Point {{index}} sur {{total}}, mesure {{bar}} temps {{beat}}, {{value}} %"
     }
   },
   "eula": {

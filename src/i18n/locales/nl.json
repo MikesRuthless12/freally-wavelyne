@@ -4190,6 +4190,10 @@
       "one": "{{note}}, maat {{bar}} tel {{beat}}, aanslagsterkte {{velocity}}",
       "many_one": "{{count}} noot geselecteerd",
       "many_other": "{{count}} noten geselecteerd"
+    },
+    "pointSaid": {
+      "none": "Geen punt",
+      "one": "Punt {{index}} van {{total}}, maat {{bar}} tel {{beat}}, {{value}} %"
     }
   },
   "eula": {

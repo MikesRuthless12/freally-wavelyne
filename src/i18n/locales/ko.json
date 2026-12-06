@@ -4181,6 +4181,10 @@
       "none": "선택된 노트 없음",
       "one": "{{note}}, {{bar}}마디 {{beat}}박, 세기 {{velocity}}",
       "many_other": "노트 {{count}}개 선택됨"
+    },
+    "pointSaid": {
+      "none": "포인트 없음",
+      "one": "포인트 {{index}}/{{total}}, {{bar}}마디 {{beat}}박, {{value}} %"
     }
   },
   "eula": {

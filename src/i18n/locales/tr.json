@@ -4190,6 +4190,10 @@
       "one": "{{note}}, {{bar}}. ölçü {{beat}}. vuruş, vuruş gücü {{velocity}}",
       "many_one": "{{count}} nota seçili",
       "many_other": "{{count}} nota seçili"
+    },
+    "pointSaid": {
+      "none": "Nokta yok",
+      "one": "Nokta {{index}} / {{total}}, ölçü {{bar}} vuruş {{beat}}, %{{value}}"
     }
   },
   "eula": {

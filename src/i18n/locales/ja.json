@@ -4181,6 +4181,10 @@
       "none": "ノートは選択されていません",
       "one": "{{note}}、{{bar}} 小節 {{beat}} 拍目、ベロシティ {{velocity}}",
       "many_other": "{{count}} 個のノートを選択中"
+    },
+    "pointSaid": {
+      "none": "ポイントなし",
+      "one": "ポイント {{index}}/{{total}}、{{bar}} 小節 {{beat}} 拍、{{value}} %"
     }
   },
   "eula": {

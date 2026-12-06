@@ -4190,6 +4190,10 @@
       "one": "{{note}}, Takt {{bar}} Schlag {{beat}}, Anschlagstärke {{velocity}}",
       "many_one": "{{count}} Note ausgewählt",
       "many_other": "{{count}} Noten ausgewählt"
+    },
+    "pointSaid": {
+      "none": "Kein Punkt",
+      "one": "Punkt {{index}} von {{total}}, Takt {{bar}} Schlag {{beat}}, {{value}} %"
     }
   },
   "eula": {

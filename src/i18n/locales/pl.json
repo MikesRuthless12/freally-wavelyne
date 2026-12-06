@@ -4208,6 +4208,10 @@
       "many_few": "{{count}} nuty zaznaczone",
       "many_many": "{{count}} nut zaznaczonych",
       "many_other": "{{count}} nuty zaznaczone"
+    },
+    "pointSaid": {
+      "none": "Brak punktu",
+      "one": "Punkt {{index}} z {{total}}, takt {{bar}} miara {{beat}}, {{value}} %"
     }
   },
   "eula": {
