@@ -4178,7 +4178,7 @@
     },
     {
       "id": "devices.tune",
-      "name": "Wavelyne Tune (tune), a core effect: Freally Takelight's tuner remade in Wavelyne — a voice pulled to the nearest note of the key the producer chose (every semitone until one is chosen; no key heard from audio), retune speed, humanize, flex, Mix (21 ms) or Tracking (4 ms) with its latency reported",
+      "name": "Wavelyne Tune (tune), a core effect: Freally Takelight's tuner remade in Wavelyne — a voice pulled to the nearest note of the key the producer chose (every semitone until one is chosen; no key heard from audio), retune speed, humanize, flex, Mix (21 ms) or Tracking (4 ms) with its latency reported; its face: the note sung, its cents (sharp or flat, in words) and the note it is pulled to, read live",
       "specs": [],
       "tasks": ["TASK-1340"]
     }

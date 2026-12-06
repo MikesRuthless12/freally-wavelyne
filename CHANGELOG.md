@@ -36,6 +36,8 @@ verified but not published.
 - **Wavelyne Tune**: Freally Takelight's tuner, now a Wavelyne device. A voice is pulled to the nearest note
   of the key you choose (every semitone until you choose one), with retune speed, humanize and flex, in Mix or
   Tracking mode.
+- **Tune's face shows what you sing**: the note, how many cents sharp or flat (in words, with a mark on a
+  bar), and the note it is pulling you to, live.
 - **The wavetable's Tiny Room filter keeps one room size**: its cutoff now sets how bright the room is, and no
   longer moves the room's delays (a patent on room-size controls, `docs/legal/decisions-2026-12-05.md`).
 - **In a shared room you can see who is talking**: a *talking* word appears beside a person's name while

@@ -10130,5 +10130,15 @@
     "recording": "Aufnahme",
     "countingIn": "Einzählen",
     "clipAdded": "Clip hinzugefügt"
+  },
+  "tuneFace": {
+    "nothing": "Nichts gesungen",
+    "noTarget": "Kein Zielton",
+    "sung": "Gesungen: {{note}}",
+    "target": "Gezogen zu {{note}}",
+    "off": "{{cents}} Cent {{way}} von {{note}}",
+    "sharp": "zu hoch",
+    "flat": "zu tief",
+    "onIt": "genau"
   }
 }

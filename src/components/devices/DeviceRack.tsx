@@ -70,6 +70,7 @@ import { LimiterFace } from './m12faces/LimiterFace';
 import { ResonanceFace } from './m12faces/ResonanceFace';
 import { LoFiFace, PitchDelayFace, StutterFace } from './m13c';
 import { SubFace, WidthFace } from './LowEndFaces';
+import { TuneFace } from './TuneFace';
 import { ChordTriggerFace } from './chordtrigger/ChordTriggerFace';
 import { GlideFace } from './GlideFace';
 import { GrooveFace } from './GrooveFace';
@@ -795,6 +796,10 @@ function DeviceFace({
       );
     // ⛔ TASK-607, TASK-610–611 — the low-end pair: Sub's analyser and readings, Width's bands
     // and link, both libraries.
+    // ⛔ TASK-1340.8 — Wavelyne Tune's face: the note sung, its cents, the note it is pulled to
+    // (its controls are the panel's knobs).
+    case 'tune':
+      return <TuneFace device={device} />;
     case 'sub':
     case 'width': {
       const Face = panel.typeId === 'sub' ? SubFace : WidthFace;

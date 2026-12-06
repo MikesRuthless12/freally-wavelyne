@@ -10108,5 +10108,15 @@
     "recording": "Đang ghi",
     "countingIn": "Đếm vào",
     "clipAdded": "Đã thêm clip"
+  },
+  "tuneFace": {
+    "nothing": "Không có gì được hát",
+    "noTarget": "Không có nốt đích",
+    "sung": "Đang hát: {{note}}",
+    "target": "Kéo về {{note}}",
+    "off": "{{cents}} cent {{way}} so với {{note}}",
+    "sharp": "cao hơn",
+    "flat": "thấp hơn",
+    "onIt": "đúng"
   }
 }

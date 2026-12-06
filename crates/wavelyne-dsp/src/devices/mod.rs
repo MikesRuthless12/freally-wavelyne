@@ -186,6 +186,8 @@ pub use character::stutter_face;
 mod sub;
 /// ⛔ Where each of Wavelyne Sub's live readings sits — `wavelyne_app::subview` reads by these.
 pub use sub::reading as sub_reading;
+/// ⛔ TASK-1340.8: where Wavelyne Tune's readings sit, for its face's reader.
+pub use tune::reading as tune_reading;
 mod time;
 mod timeline;
 /// ⛔ `Wavelyne Voice Changer` — pitch and formant apart, a scale snap and a MIDI monotone, on

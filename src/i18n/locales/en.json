@@ -10130,5 +10130,15 @@
     "recording": "Recording",
     "countingIn": "Counting in",
     "clipAdded": "Clip added"
+  },
+  "tuneFace": {
+    "nothing": "Nothing sung",
+    "noTarget": "No note to pull to",
+    "sung": "Sung: {{note}}",
+    "target": "Pulled to {{note}}",
+    "off": "{{cents}} cents {{way}} of {{note}}",
+    "sharp": "sharp",
+    "flat": "flat",
+    "onIt": "on"
   }
 }

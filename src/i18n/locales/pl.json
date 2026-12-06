@@ -10174,5 +10174,15 @@
     "recording": "Nagrywanie",
     "countingIn": "Odliczanie",
     "clipAdded": "Dodano klip"
+  },
+  "tuneFace": {
+    "nothing": "Nic nie śpiewane",
+    "noTarget": "Brak dźwięku docelowego",
+    "sung": "Śpiewane: {{note}}",
+    "target": "Ściągnięte do {{note}}",
+    "off": "{{cents}} centów {{way}} względem {{note}}",
+    "sharp": "za wysoko",
+    "flat": "za nisko",
+    "onIt": "czysto"
   }
 }

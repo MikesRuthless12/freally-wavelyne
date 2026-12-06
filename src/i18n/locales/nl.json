@@ -10130,5 +10130,15 @@
     "recording": "Opnemen",
     "countingIn": "Aftellen",
     "clipAdded": "Clip toegevoegd"
+  },
+  "tuneFace": {
+    "nothing": "Niets gezongen",
+    "noTarget": "Geen doeltoon",
+    "sung": "Gezongen: {{note}}",
+    "target": "Getrokken naar {{note}}",
+    "off": "{{cents}} cent {{way}} ten opzichte van {{note}}",
+    "sharp": "te hoog",
+    "flat": "te laag",
+    "onIt": "zuiver"
   }
 }

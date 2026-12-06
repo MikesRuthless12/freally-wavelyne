@@ -10108,5 +10108,15 @@
     "recording": "Merekam",
     "countingIn": "Hitungan masuk",
     "clipAdded": "Klip ditambahkan"
+  },
+  "tuneFace": {
+    "nothing": "Tidak ada yang dinyanyikan",
+    "noTarget": "Tidak ada nada tujuan",
+    "sung": "Dinyanyikan: {{note}}",
+    "target": "Ditarik ke {{note}}",
+    "off": "{{cents}} sen {{way}} dari {{note}}",
+    "sharp": "terlalu tinggi",
+    "flat": "terlalu rendah",
+    "onIt": "pas"
   }
 }

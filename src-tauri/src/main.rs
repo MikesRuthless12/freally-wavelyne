@@ -15353,6 +15353,7 @@ fn main() {
             lowend_pair::factory_apply,
             lowend_pair::pair_apply_preset,
             lowend_pair::sub_view,
+            lowend_pair::tune_view,
             // ⛔ A shown device's own readings, for its face (TASK-635).
             face_readings::device_readings,
             face_readings::device_hold,

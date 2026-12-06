@@ -121,6 +121,14 @@ pub fn pair_apply_preset(
     })
 }
 
+/// ⛔ **Wavelyne Tune's face, now** (TASK-1340.8): the pitch sung, the pitch out and the note it is
+/// pulled to — `None` while the face is not shown. ⚠ Beside Sub's: the same face bank's readings.
+#[tauri::command(async)]
+pub fn tune_view(device: String) -> Result<Option<wavelyne_app::tuneview::TuneView>, String> {
+    let device_id = parse_device(&device)?;
+    Ok(wavelyne_app::tuneview::view(device_id))
+}
+
 /// ⛔ **Wavelyne Sub's face, now**: its readings and the low-end analyser at `resolution`
 /// (0 Low, 1 Medium, 2 High) — `None` while the face is not shown.
 #[tauri::command(async)]

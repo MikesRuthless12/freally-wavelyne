@@ -10174,5 +10174,15 @@
     "recording": "Запись",
     "countingIn": "Отсчёт",
     "clipAdded": "Клип добавлен"
+  },
+  "tuneFace": {
+    "nothing": "Ничего не поётся",
+    "noTarget": "Нет целевой ноты",
+    "sung": "Поётся: {{note}}",
+    "target": "Подтянуто к {{note}}",
+    "off": "{{cents}} центов {{way}} относительно {{note}}",
+    "sharp": "выше",
+    "flat": "ниже",
+    "onIt": "точно"
   }
 }

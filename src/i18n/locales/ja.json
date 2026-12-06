@@ -10108,5 +10108,15 @@
     "recording": "録音中",
     "countingIn": "カウントイン",
     "clipAdded": "クリップを追加しました"
+  },
+  "tuneFace": {
+    "nothing": "歌声なし",
+    "noTarget": "補正先の音なし",
+    "sung": "歌っている音: {{note}}",
+    "target": "{{note}} に補正",
+    "off": "{{note}} より {{cents}} セント{{way}}",
+    "sharp": "高い",
+    "flat": "低い",
+    "onIt": "ぴったり"
   }
 }

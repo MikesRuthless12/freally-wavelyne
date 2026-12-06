@@ -10130,5 +10130,15 @@
     "recording": "रिकॉर्ड हो रहा है",
     "countingIn": "काउंट-इन",
     "clipAdded": "क्लिप जोड़ी गई"
+  },
+  "tuneFace": {
+    "nothing": "कुछ नहीं गाया जा रहा",
+    "noTarget": "कोई लक्ष्य सुर नहीं",
+    "sung": "गाया गया: {{note}}",
+    "target": "{{note}} की ओर खींचा",
+    "off": "{{note}} से {{cents}} सेंट {{way}}",
+    "sharp": "ऊँचा",
+    "flat": "नीचा",
+    "onIt": "सटीक"
   }
 }

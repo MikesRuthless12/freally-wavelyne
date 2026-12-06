@@ -10130,5 +10130,15 @@
     "recording": "Kaydediyor",
     "countingIn": "Sayım",
     "clipAdded": "Klip eklendi"
+  },
+  "tuneFace": {
+    "nothing": "Hiçbir şey söylenmiyor",
+    "noTarget": "Çekilecek nota yok",
+    "sung": "Söylenen: {{note}}",
+    "target": "{{note}} notasına çekiliyor",
+    "off": "{{note}} notasından {{cents}} sent {{way}}",
+    "sharp": "tiz",
+    "flat": "pes",
+    "onIt": "tam"
   }
 }

@@ -10108,5 +10108,15 @@
     "recording": "녹음 중",
     "countingIn": "카운트인",
     "clipAdded": "클립 추가됨"
+  },
+  "tuneFace": {
+    "nothing": "부르는 음 없음",
+    "noTarget": "보정할 음 없음",
+    "sung": "부르는 음: {{note}}",
+    "target": "{{note}}(으)로 보정",
+    "off": "{{note}}보다 {{cents}}센트 {{way}}",
+    "sharp": "높음",
+    "flat": "낮음",
+    "onIt": "정확"
   }
 }

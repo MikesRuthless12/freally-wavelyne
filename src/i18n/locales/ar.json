@@ -10218,5 +10218,15 @@
     "recording": "قيد التسجيل",
     "countingIn": "العدّ التمهيدي",
     "clipAdded": "أُضيف مقطع"
+  },
+  "tuneFace": {
+    "nothing": "لا يوجد غناء",
+    "noTarget": "لا توجد نغمة هدف",
+    "sung": "المُغنّى: {{note}}",
+    "target": "مسحوب إلى {{note}}",
+    "off": "{{cents}} سنت {{way}} عن {{note}}",
+    "sharp": "أعلى",
+    "flat": "أخفض",
+    "onIt": "مضبوط"
   }
 }

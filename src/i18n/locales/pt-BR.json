@@ -10152,5 +10152,15 @@
     "recording": "Gravando",
     "countingIn": "Contagem",
     "clipAdded": "Clipe adicionado"
+  },
+  "tuneFace": {
+    "nothing": "Nada cantado",
+    "noTarget": "Nenhuma nota alvo",
+    "sung": "Cantado: {{note}}",
+    "target": "Levado a {{note}}",
+    "off": "{{cents}} cents {{way}} em relação a {{note}}",
+    "sharp": "acima",
+    "flat": "abaixo",
+    "onIt": "no tom"
   }
 }

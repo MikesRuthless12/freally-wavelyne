@@ -1,0 +1,36 @@
+/*
+ * ⛔ TASK-1340.8 — Wavelyne Tune's face: the note sung, the note it is pulled to, the cents bar.
+ * Every figure is text; the bar is the display's screen with its centre line and one mark.
+ */
+.wavelyne-tune-face {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-block: 8px;
+  padding-inline: 8px;
+  border-block-start: 1px solid var(--color-border);
+}
+
+.wavelyne-tune-sung {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-h3);
+  font-variant-numeric: tabular-nums;
+}
+
+.wavelyne-tune-target,
+.wavelyne-tune-said {
+  margin: 0;
+  color: var(--color-text-2);
+  font-size: var(--text-micro);
+}
+
+.wavelyne-tune-bar {
+  direction: ltr;
+  inline-size: min(100%, 240px);
+  block-size: 20px;
+  padding: 2px;
+  border-radius: 7px;
+  background: var(--color-display-bg);
+  box-shadow: var(--kit-well-shadow);
+}

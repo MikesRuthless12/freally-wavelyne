@@ -47,6 +47,20 @@ pub(crate) mod controls {
     pub(crate) const MODE: usize = 5;
 }
 
+/// ⛔⛔ **WHERE EACH OF TUNE'S READINGS SITS** in the eight [`StockDevice::readings`] hands over —
+/// the one place their order is written; its face's reader (`wavelyne_app::tuneview`) reads
+/// through these names. Pitches are MIDI numbers (69 is A4); NaN where there is none.
+pub mod reading {
+    /// Whether a pitch is heard: 1.0 or 0.0.
+    pub const VOICED: usize = 0;
+    /// The pitch sung, as a MIDI number.
+    pub const SUNG: usize = 1;
+    /// The pitch out, as a MIDI number.
+    pub const OUT: usize = 2;
+    /// The note it is pulled to, as a MIDI number.
+    pub const TARGET: usize = 3;
+}
+
 /// `Wavelyne Tune`.
 pub(crate) struct WavelyneTune {
     /// Its controls.
@@ -140,6 +154,17 @@ impl StockDevice for WavelyneTune {
 
     fn reset(&mut self) {
         self.tuner.reset();
+    }
+
+    fn readings(&self, out: &mut [f32; crate::device::READINGS]) -> bool {
+        let said = self.tuner.readout();
+        out[reading::VOICED] = if said.voiced { 1.0 } else { 0.0 };
+        out[reading::SUNG] = said.sung;
+        out[reading::OUT] = said.out;
+        #[allow(clippy::cast_precision_loss)]
+        let target = said.target.map_or(f32::NAN, |note| note as f32);
+        out[reading::TARGET] = target;
+        true
     }
 
     fn process(&mut self, block: &mut Block<'_>) {
@@ -254,6 +279,22 @@ mod tests {
             "pulled to 440 Hz, heard {heard:.1} Hz (sung {:.1})",
             pitch(&sung(-40.0, 1.5))
         );
+    }
+
+    #[test]
+    fn its_face_reads_what_it_hears_and_where_it_pulls() {
+        // ⛔ The face's readings: a voice 40 cents flat of A4 is heard, and pulled to A4 (69).
+        let mut device = tune(&[("retune", 0.0)]);
+        let _ = run(device.as_mut(), &sung(-40.0, 1.0));
+        let mut out = [0.0_f32; crate::device::READINGS];
+        assert!(device.readings(&mut out), "Tune hands its face readings");
+        assert_eq!(out[reading::VOICED], 1.0, "a sung note is heard");
+        assert!(
+            (out[reading::SUNG] - 68.6).abs() < 0.15,
+            "sung {}",
+            out[reading::SUNG]
+        );
+        assert_eq!(out[reading::TARGET], 69.0, "pulled to A4");
     }
 
     #[test]

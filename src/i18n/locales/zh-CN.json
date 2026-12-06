@@ -10108,5 +10108,15 @@
     "recording": "正在录音",
     "countingIn": "预备拍",
     "clipAdded": "已添加片段"
+  },
+  "tuneFace": {
+    "nothing": "没有歌声",
+    "noTarget": "没有目标音",
+    "sung": "正在唱：{{note}}",
+    "target": "校正到 {{note}}",
+    "off": "比 {{note}} {{way}} {{cents}} 音分",
+    "sharp": "高",
+    "flat": "低",
+    "onIt": "正好"
   }
 }
