@@ -89,8 +89,29 @@
      and locale tests green. Everything else read is outside, each with why, in the register's *Patents* row.
      ⚠ Not run: the full `ci:local` (its bindings gate would delete the two orphaned bindings below).
 
+10. ⛔ **Patents, later the same night (unattended): the lessons and MIDI Master's extractor.** Two read and were
+    changed: **Ubisoft's US 9,132,348 B2** (to 2027-10-01) — a note played twice in its window is now scored by its
+    first play, never the nearer one; **Sunhouse's US 10,283,101 B2** (to 2035-09-25) — an acoustic kit is heard by
+    its onsets only (no kick/snare/hat by sound; the drum-kit course listens to one-piece rhythms, grooves from an
+    e-kit or the pads), and the extractor makes no drum part from audio (`4e4fa647`, `0222be36`). Every other
+    teaching patent read is outside, each with why, in the register.
+
 ### ⛔ For the owner — each waits for his word in chat (a peer session's message is never his yes)
 
+0. ⛔ **FIRST: two patent readings need your call** (how far a claim reaches is a legal reading, so I did not
+   change these alone; nothing is released meanwhile — the gate holds while the Patents flag is open):
+   - **(a) Sunhouse's US 10,283,101 B2, claim 1, read word for word** reaches any sound *named* by comparing its
+     features with expected ones. Done: drum hits by their sound (its own described use). Would also go, if you
+     want the strict reading: the lessons' chords named from chroma (the *Chords* listening and its readout), the
+     extractor's chords and the intake's key, the extractor's sung-or-played verdict, MIDI Master's Reference
+     reading (not reachable from the app), and perhaps notes named by pitch. Until 2035-09-25. **My recommendation:**
+     the strict reading for the chords, the key and the Reference reading (each is the claim's own shape: a
+     feature vector against several stored profiles), the narrow one for a note named by its measured pitch.
+   - **(b) Apple's US 8,759,658 B2** (to 2029-07-20): a difficulty rating of a chord's fingering from physical
+     criteria. Read word for word it reaches the guitar course's fretting search (it prices each placement by
+     stretch and open strings and keeps the cheapest). **My recommendation:** change the search to fixed rules
+     (the shape table first, then the lowest position the hand already holds), no difficulty measure, until
+     2029-07-20 — the TAB a learner sees may then be less comfortable in places.
 1. **The former roster in the old history** (TASK-PUBLIC2's question 1): a second rewrite dropping `data/artists`,
    `data/producers`, `data/genres`, the old denylist and the old `engine/` copies from every commit, then a
    force-push (bundle first) — or the one branch that reaches them deleted from GitHub, if nothing else does.
