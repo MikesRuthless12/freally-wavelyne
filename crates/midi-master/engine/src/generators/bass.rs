@@ -379,7 +379,9 @@ pub fn generate(
         // back into the key.
         let pitch_class = if let Some(classes) = &walk {
             classes[index]
-        } else if pitch_rng.random_bool(follow_roots) {
+        } else if follow_roots >= 0.5 {
+            // ⛔ By fixed rule, never drawn (Mixed In Key US 11,640,815 B2; 2026-12-05): 
+            // a model that follows its roots plays them.
             i32::from(chord_root)
         } else if let Some(cell) = cell {
             let (degree, accidental) = cell[index % cell.len().max(1)];
@@ -461,9 +463,9 @@ pub fn generate(
                 .copied()
                 .min_by_key(|pitch| (i32::from(*pitch) - near).abs())
                 .unwrap_or(places[0])
-        } else if places.len() > 1 && pitch_rng.random_bool(0.25) {
-            places[pitch_rng.random_range(1..places.len())]
         } else {
+            // ⛔ By fixed rule, never drawn (Mixed In Key US 11,640,815 B2; 2026-12-05): 
+            // the lowest octave the register allows.
             places[0]
         };
 
@@ -944,11 +946,8 @@ fn walking_classes(
             continue;
         }
         let root = root_at(*tick);
-        arrivals[index] = Some(if rng.random_bool(ROOT_AT_A_CHANGE) {
-            root
-        } else {
-            chord_tone(chords, *tick, root, rng)
-        });
+        // ⛔ By fixed rule, never drawn (Mixed In Key US 11,640,815 B2; 2026-12-05): a chord change lands on its root.
+        arrivals[index] = Some(root);
     }
 
     // Pass two: everything between the arrivals, in the order it is played,
@@ -958,7 +957,8 @@ fn walking_classes(
     let mut last = i32::from(ctx.key_root);
 
     for (index, (tick, _)) in onsets.iter().enumerate() {
-        if rng.random_bool(REVERSAL) {
+        // ⛔ By fixed rule, never drawn (Mixed In Key US 11,640,815 B2; 2026-12-05): the line turns every four notes.
+        if index > 0 && index % 4 == 0 {
             direction = -direction;
         }
 
@@ -970,16 +970,16 @@ fn walking_classes(
         let class = if let Some(arrival) = arrivals[index] {
             arrival
         } else if let Some(target) = arriving_next {
-            match approach_interval(rng) {
-                Some(interval) => target - interval,
-                None => chord_tone(chords, *tick, root, rng),
+            // ⛔ By fixed rule, never drawn (Mixed In Key US 11,640,815 B2; 2026-12-05): 
+            // the next chord approached by the style's first approach.
+            match APPROACHES.first() {
+                Some((_, interval)) => target - interval,
+                None => chord_tone(chords, *tick, root),
             }
-        } else if rng.random_bool(ROOT_ELSEWHERE) {
-            root
-        } else if rng.random_bool(STEPWISE) {
-            scale_step(last, direction, ctx.key_root, degrees)
         } else {
-            chord_tone(chords, *tick, root, rng)
+            // ⛔ By fixed rule, never drawn (Mixed In Key US 11,640,815 B2; 2026-12-05): 
+            // a step through the scale, a passing note.
+            scale_step(last, direction, ctx.key_root, degrees)
         };
 
         last = class;
@@ -990,19 +990,6 @@ fn walking_classes(
 }
 
 /// One draw from [`APPROACHES`], or `None` for the corpus's own remainder.
-fn approach_interval(rng: &mut impl Rng) -> Option<i32> {
-    let mut roll = rng.random_range(0.0..1.0);
-    for (share, interval) in APPROACHES {
-        if roll < *share {
-            return Some(*interval);
-        }
-        roll -= share;
-    }
-    None
-}
-
-/// The next note of the key in `direction`, which is a step of one or two
-/// semitones depending on where in the scale the line is standing.
 fn scale_step(from: i32, direction: i32, key_root: u8, degrees: &[u8]) -> i32 {
     // Three is enough for every scale in `theory::scale_semitones`; the fallback
     // is a chromatic step rather than a note that never moves.
@@ -1022,7 +1009,8 @@ fn scale_step(from: i32, direction: i32, key_root: u8, degrees: &[u8]) -> i32 {
 ///
 /// The fifth is the fallback — outside the chords entirely, or on a voicing with
 /// nothing in it but roots.
-fn chord_tone(chords: &Chords, tick: u32, root: i32, rng: &mut impl Rng) -> i32 {
+/// The chord's first tone past its root (by fixed rule: US 11,640,815 B2, 2026-12-05).
+fn chord_tone(chords: &Chords, tick: u32, root: i32) -> i32 {
     let class = root.rem_euclid(12) as u8;
     let tones: Vec<i32> = chords
         .at(tick)
@@ -1038,7 +1026,7 @@ fn chord_tone(chords: &Chords, tick: u32, root: i32, rng: &mut impl Rng) -> i32 
 
     match tones.len() {
         0 => root + 7,
-        count => tones[rng.random_range(0..count)],
+        _ => tones[0],
     }
 }
 

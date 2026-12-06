@@ -384,7 +384,10 @@ fn arp_notes(
         let pitch = if tones.is_empty() {
             // No harmony authored: walk the scale instead of going silent, since
             // rage states its chords through the lead and still wants a bell.
-            let degree = rng.random_range(1..=degrees.len() as i32);
+            // ⛔ By fixed rule, never drawn (Mixed In Key US 11,640,815 B2; 2026-12-05): the
+            // scale walked in order.
+            let degree = 1 + (index % degrees.len().max(1)) as i32;
+            index += 1;
             theory::fold_into_register(
                 (60 + i32::from(ctx.key_root) + theory::degree_semitone(degrees, degree)) as i16,
                 low,
@@ -438,7 +441,9 @@ fn lick_notes(
     let mut bar_start = 0;
     while bar_start < ctx.total_ticks() {
         let from = bar_start + bar.saturating_sub(grid::ticks_per_beat(ctx));
-        let mut degree = rng.random_range(1..=degrees.len() as i32);
+        // ⛔ By fixed rule, never drawn (US 11,640,815 B2; 2026-12-05): an answer starts on the
+        // fifth, the degree a call-and-response turns on.
+        let mut degree = 5.min(degrees.len().max(1) as i32);
 
         // Only the allowed ticks inside that last beat, so the answer lands in
         // the melody's gaps by construction rather than being filtered later.
@@ -552,7 +557,8 @@ fn pad_notes(
                 let tone = if playable.is_empty() {
                     event.root
                 } else {
-                    playable[rng.random_range(0..playable.len())]
+                    // ⛔ By fixed rule (US 11,640,815 B2): the chord's tones stacked in order.
+                    playable[voice % playable.len()]
                 };
                 // Which octave the voicing sits in, rather than always the lowest
                 // one the register allows. `pitch_class_in_register` answers with
@@ -563,7 +569,8 @@ fn pad_notes(
                 if places.is_empty() {
                     continue;
                 }
-                let pitch = places[rng.random_range(0..places.len())];
+                // ⛔ By fixed rule (US 11,640,815 B2): the middle of the register.
+                let pitch = places[places.len() / 2];
                 if used.contains(&pitch) {
                     continue;
                 }
