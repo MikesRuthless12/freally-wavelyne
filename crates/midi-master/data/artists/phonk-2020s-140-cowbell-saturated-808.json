@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "phonk-2020s-140-cowbell-saturated-808",
   "type": "artist",
-  "name": "Phonk 2020s · 140 BPM · cowbell, saturated 808",
+  "name": "Phonk 2020s · 140 BPM · cowbell, saturated sub",
   "aliases": [],
   "tier": "standard",
   "extends": [

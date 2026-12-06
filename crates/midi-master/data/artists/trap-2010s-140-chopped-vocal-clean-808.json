@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "trap-2010s-140-chopped-vocal-clean-808",
   "type": "artist",
-  "name": "Trap 2010s · 140 BPM · chopped vocal, clean 808",
+  "name": "Trap 2010s · 140 BPM · chopped vocal, clean sub",
   "aliases": [],
   "tier": "standard",
   "extends": [

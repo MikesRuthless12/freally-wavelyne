@@ -160,7 +160,7 @@
   "library": []
  },
  {
-  "name": "Hard Knock 808",
+  "name": "Hard Knock Sub",
   "family": "Bass",
   "base": "Sub808",
   "range": [
@@ -200,7 +200,7 @@
   "library": []
  },
  {
-  "name": "Short Punch 808",
+  "name": "Short Punch Sub",
   "family": "Bass",
   "base": "Sub808",
   "range": [
@@ -290,7 +290,7 @@
   "library": []
  },
  {
-  "name": "Punch Tail 808",
+  "name": "Punch Tail Sub",
   "family": "Bass",
   "base": "Sub808",
   "range": [

@@ -179,7 +179,7 @@
       "resetRow": "Nota {{note}} di nuovo come nel preset",
       "save": "Salva come preset",
       "target": {
-        "bassline": "808 / linea di basso",
+        "bassline": "Sub-basso / linea di basso",
         "notOnKit": "Non nella batteria"
       },
       "title": "Mappa batteria",
@@ -296,6 +296,7 @@
       "whileRecording": "I passi aspettano mentre si registra una ripresa."
     },
     "sound": {
+      "808": "Sub-basso",
       "bongo": "Bonghi",
       "brush_sweep": "Spazzolata",
       "china": "Piatto china",
@@ -918,20 +919,7 @@
     "channel": "Canale",
     "channelNumber": "Canale {{number}}",
     "chord": {
-      "named": "{{root}} {{quality}}",
-      "quality": {
-        "5": "accordo di quinta",
-        "7": "settima",
-        "aug": "aumentato",
-        "dim": "diminuito",
-        "m7": "minore settima",
-        "maj": "maggiore",
-        "maj7": "settima maggiore",
-        "min": "minore",
-        "sus2": "seconda sospesa",
-        "sus4": "quarta sospesa"
-      },
-      "title": "Accordo sentito",
+      "title": "Note sentite",
       "waiting": "Fai una pennata o suona un accordo."
     },
     "close": "Chiudi",
@@ -1134,7 +1122,7 @@
     "scheme": "Schema delle rime",
     "song": "Il brano",
     "suggest": {
-      "bass": "basso elettrico, contrabbasso, basso synth, 808",
+      "bass": "basso elettrico, contrabbasso, basso synth, sub-basso",
       "chords": "pianoforte, piano elettrico, organo, archi",
       "counter": "violoncello, clarinetto, chitarra, corno",
       "melody": "synth solista, flauto, violino, voce"

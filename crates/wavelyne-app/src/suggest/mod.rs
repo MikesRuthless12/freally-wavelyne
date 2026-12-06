@@ -309,29 +309,17 @@ fn suggestion_of(
     }
 }
 
-/// ⛔ **What a rule is given, for a device on `track`** — the key's measurement too, for a
-/// device with a side-chain input whose track names a key. Heard by `hear`.
+/// ⛔ **What a rule is given, for a device**: its own part, heard by `hear`, and the song.
 fn rule_for(
     project: &Project,
-    track: &Track,
     type_id: &str,
     spec: &'static DeviceSpec,
     values: &[f64],
     heard: &Heard,
-    plugins: &mut dyn Plugins,
-) -> Result<rules::Outcome, SuggestError> {
+) -> rules::Outcome {
     let measured = wavelyne_studio::suggest::measure(&heard.left, &heard.right, RATE_F32);
-    let key = match track.input.key_from {
-        Some(source) if wavelyne_dsp::registry::takes_key(type_id) => listen::listen(
-            project,
-            source,
-            Point::Part,
-            plugins,
-            crate::exporting::silent(),
-        )?
-        .map(|key| wavelyne_studio::suggest::measure(&key.left, &key.right, RATE_F32)),
-        _ => None,
-    };
+    // ⛔ No other track is read: a card's rule reads its own part only (2026-12-05, the owner's
+    // *"One track at a time"*; Landr's US 9,654,869 B2, `rules::ducker` says why).
     let (bpm, beats_per_bar, seed) = song(project);
     let given = rules::Given {
         heard,
@@ -339,9 +327,8 @@ fn rule_for(
         bpm,
         beats_per_bar,
         seed,
-        key: key.as_ref(),
     };
-    Ok(rules::suggest(type_id, spec, values, &given))
+    rules::suggest(type_id, spec, values, &given)
 }
 
 /// ⛔⛔ **A CARD'S SUGGESTION** — what arrives at `device` on `track`, rendered offline and
@@ -366,7 +353,7 @@ pub fn for_device(
     let (type_id, spec, values) = stock_of(held)?;
     let heard = listen::listen(project, track, Point::Before(device), plugins, report)?
         .ok_or(SuggestError::NoDevice)?;
-    let outcome = rule_for(project, held_track, type_id, spec, &values, &heard, plugins)?;
+    let outcome = rule_for(project, type_id, spec, &values, &heard);
     Ok(suggestion_of(track, device, spec, &values, outcome))
 }
 
@@ -477,7 +464,6 @@ pub fn for_strip(
             bpm,
             beats_per_bar,
             seed,
-            key: None,
         },
     );
     let changes: Vec<Change> = to

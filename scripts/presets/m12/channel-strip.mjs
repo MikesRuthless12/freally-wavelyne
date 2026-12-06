@@ -1901,8 +1901,8 @@ const bass = [
     comp('clean', -24, 4),
   ),
   s(
-    '808 Clean Weight',
-    '808',
+    'Sub Clean Weight',
+    'sub bass',
     'trap',
     'weighty',
     [LOWS, SATURATE],
@@ -1913,8 +1913,8 @@ const bass = [
     comp('clean', -20, 3, { attack: 30 }),
   ),
   s(
-    '808 Distorted Knock',
-    '808',
+    'Sub Distorted Knock',
+    'sub bass',
     'drill',
     'distorted',
     [SATURATE, PRESENCE],
@@ -1925,8 +1925,8 @@ const bass = [
     DRIVE_FIRST,
   ),
   s(
-    '808 Sub Smooth',
-    '808',
+    'Sub Bass Smooth',
+    'sub bass',
     'r&b',
     'smooth',
     [LOWS, HIGH_CUT],

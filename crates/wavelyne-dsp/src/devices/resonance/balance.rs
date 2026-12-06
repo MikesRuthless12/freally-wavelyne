@@ -42,7 +42,7 @@
 
 use crate::analysis::{band_of, BANDS, BAND_CENTRES_HZ};
 
-/// ⛔ **The Bark of `hz`** — Zwicker and Terhardt (1980).
+/// ⛔ **The Bark of `hz`** — the 1980 analytic Bark formula (J. Acoust. Soc. Am.).
 #[must_use]
 pub fn bark(hz: f64) -> f64 {
     13.0 * (0.000_76 * hz).atan() + 3.5 * (hz / 7_500.0).powi(2).atan()

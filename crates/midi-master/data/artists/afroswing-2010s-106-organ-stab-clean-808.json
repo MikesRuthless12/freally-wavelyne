@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "afroswing-2010s-106-organ-stab-clean-808",
   "type": "artist",
-  "name": "Afroswing 2010s · 106 BPM · organ stab, clean 808",
+  "name": "Afroswing 2010s · 106 BPM · organ stab, clean sub",
   "aliases": [],
   "tier": "standard",
   "extends": [

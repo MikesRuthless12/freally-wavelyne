@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "michigan-off-grid-2010s-138-low-piano-warm-808",
   "type": "producer",
-  "name": "Michigan Off-Grid 2010s · 138 BPM · low piano, warm 808",
+  "name": "Michigan Off-Grid 2010s · 138 BPM · low piano, warm sub",
   "aliases": [],
   "tier": "standard",
   "extends": [

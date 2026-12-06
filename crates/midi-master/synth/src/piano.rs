@@ -112,9 +112,9 @@ impl PianoKind {
             PianoKind::GrandPiano => "Grand Piano",
             PianoKind::UprightPiano => "Upright Piano",
             PianoKind::HonkyTonk => "Honky Tonk",
-            PianoKind::RhodesEP => "Rhodes EP",
-            PianoKind::WurlitzerEP => "Wurlitzer EP",
-            PianoKind::Clavinet => "Clavinet",
+            PianoKind::RhodesEP => "Tine Electric Piano",
+            PianoKind::WurlitzerEP => "Reed Electric Piano",
+            PianoKind::Clavinet => "Clav",
             PianoKind::Harpsichord => "Harpsichord",
             PianoKind::Celeste => "Celeste",
             PianoKind::ToyPiano => "Toy Piano",
@@ -1272,7 +1272,8 @@ fn acoustic_b(a: &AcousticSpec, f0: f32) -> f32 {
 }
 
 /// Register-dependent inharmonicity. `B` falls toward the long wound bass
-/// strings and climbs steeply through the short treble (Young 1952).
+/// strings and climbs steeply through the short treble (a 1952 J. Acoust. Soc. Am. study of
+/// piano strings' inharmonicity).
 fn inharmonicity(b_ref: f32, f0: f32) -> f32 {
     let r = (f0 / F_REF).max(1.0e-4);
     let e = if r < 1.0 { 1.0 } else { 1.6 };

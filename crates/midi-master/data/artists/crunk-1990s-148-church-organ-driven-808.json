@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "crunk-1990s-148-church-organ-driven-808",
   "type": "artist",
-  "name": "Crunk 1990s · 148 BPM · church organ, driven 808",
+  "name": "Crunk 1990s · 148 BPM · church organ, driven sub",
   "aliases": [],
   "tier": "flagship",
   "extends": [

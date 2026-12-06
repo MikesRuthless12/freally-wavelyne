@@ -3977,7 +3977,7 @@
       "compressorReleaseMs": "Nhả bộ nén",
       "compressorMakeupDb": "Bù bộ nén",
       "heatCharacter": "Tính chất nhiệt",
-      "compressorSource": "Nguồn của bộ nén",
+      "compressorSource": "Kiểu nén",
       "tame": "Thuần hóa"
     },
     "pitchCents": "Cent",
@@ -4524,8 +4524,8 @@
       "attack": "Khởi",
       "release": "Nhả",
       "makeup": "Bù",
-      "source": "Nguồn",
-      "sourceFor": "Nguồn của bộ nén trên {{channel}}"
+      "source": "Kiểu",
+      "sourceFor": "Kiểu nén của {{channel}}"
     },
     "knobFor": "{{knob}} của {{channel}}",
     "knobs": "Núm xoay",
@@ -4563,11 +4563,11 @@
     "vuUnder": "Dưới −20 VU",
     "compSource": {
       "general": "Chung",
-      "vocal": "Giọng hát",
-      "guitar": "Guitar",
-      "bass": "Bass",
-      "synth": "Synth",
-      "drums": "Trống"
+      "levelling": "Cân bằng",
+      "optical": "Quang học",
+      "slowOptical": "Quang học chậm",
+      "clean": "Sạch",
+      "fast": "Nhanh"
     },
     "headphones": {
       "title": "Hiệu chỉnh tai nghe",
@@ -4576,11 +4576,8 @@
       "changeFor": "Tai nghe: {{name}}. Đổi…",
       "badge": "Chỉ khi nghe",
       "badgeHint": "Chỉ những gì bạn nghe được hiệu chỉnh. Bản xuất, bounce và stem vẫn là chính bản mix.",
-      "search": "Tìm tai nghe của bạn",
-      "noMatch": "Không có mẫu nào tên như vậy. Tệp đường cong của riêng bạn luôn tải được.",
-      "use": "Dùng mẫu này",
       "file": "Tải tệp đường cong…",
-      "busy": "Đang tải xuống…",
+      "own": "Tải tệp đường cong bạn tin cậy: văn bản EQ tham số, hoặc danh sách tần số và độ khuếch đại. Wavelyne không tải xuống gì cả.",
       "phase": "Pha",
       "phaseStyle": {
         "zero": "Không độ trễ",
@@ -4589,14 +4586,8 @@
       "phaseHint": "Pha tuyến tính giữ mọi tần số đúng thời điểm, và làm những gì bạn nghe trễ đi một chút.",
       "playing": "{{name}} · {{bands}} dải",
       "fitted": "Khớp với tệp của bạn trong khoảng {{db}} dB",
-      "consent": "Wavelyne chỉ mang theo tên của các tai nghe. Để hiệu chỉnh tai nghe của bạn, nó tải xuống một tệp văn bản nhỏ cho mẫu bạn chọn, từ dự án mở AutoEq trên GitHub. Không có gì về bạn, máy tính này hay dự án của bạn được gửi đi. Cho đến khi bạn cho phép, không có gì được tải xuống.",
-      "allow": "Cho phép và tải xuống",
-      "allowed": "Cho phép tải xuống đường cong hiệu chỉnh",
-      "credit": "Đường cong từ dự án AutoEq (giấy phép MIT), dựa trên các phép đo của oratory1990.",
       "close": "Đóng",
       "problem": {
-        "unreachable": "Không tải được đường cong. Hãy kiểm tra kết nối, hoặc tải một tệp đường cong.",
-        "notListed": "Mẫu đó không có trong danh sách.",
         "unreadable": "Không đọc được tệp đó.",
         "tooLarge": "Tệp đó quá lớn để là một đường cong.",
         "empty": "Trong tệp đó không có đường cong nào.",

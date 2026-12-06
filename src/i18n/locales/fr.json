@@ -3991,7 +3991,7 @@
       "compressorReleaseMs": "Relâche du compresseur",
       "compressorMakeupDb": "Rattrapage du compresseur",
       "heatCharacter": "Caractère de la chaleur",
-      "compressorSource": "Source du compresseur",
+      "compressorSource": "Style du compresseur",
       "tame": "Dompter"
     },
     "pitchCents": "Centièmes",
@@ -4550,8 +4550,8 @@
       "attack": "Attaque",
       "release": "Relâche",
       "makeup": "Rattrapage",
-      "source": "Source",
-      "sourceFor": "Source du compresseur de {{channel}}"
+      "source": "Style",
+      "sourceFor": "Style du compresseur de {{channel}}"
     },
     "knobFor": "{{knob}} de {{channel}}",
     "knobs": "Potentiomètres",
@@ -4589,11 +4589,11 @@
     "vuUnder": "Sous −20 VU",
     "compSource": {
       "general": "Général",
-      "vocal": "Voix",
-      "guitar": "Guitare",
-      "bass": "Basse",
-      "synth": "Synthé",
-      "drums": "Batterie"
+      "levelling": "Nivellement",
+      "optical": "Optique",
+      "slowOptical": "Optique lent",
+      "clean": "Propre",
+      "fast": "Rapide"
     },
     "headphones": {
       "title": "Correction du casque",
@@ -4602,11 +4602,8 @@
       "changeFor": "Casque : {{name}}. Changer…",
       "badge": "Écoute seulement",
       "badgeHint": "Seul ce que vous entendez est corrigé. Les exports, les bounces et les stems restent le mix lui-même.",
-      "search": "Trouvez votre casque",
-      "noMatch": "Aucun modèle de ce nom. Un fichier de courbe à vous se charge toujours.",
-      "use": "Utiliser ce modèle",
       "file": "Charger un fichier de courbe…",
-      "busy": "Téléchargement…",
+      "own": "Chargez un fichier de courbe de confiance : un texte d’égaliseur paramétrique, ou une liste de fréquences et de gains. Wavelyne ne télécharge rien.",
       "phase": "Phase",
       "phaseStyle": {
         "zero": "Sans latence",
@@ -4615,14 +4612,8 @@
       "phaseHint": "La phase linéaire garde toutes les fréquences en place dans le temps et retarde un peu ce que vous entendez.",
       "playing": "{{name}} · {{bands}} bandes",
       "fitted": "Ajustée à votre fichier à {{db}} dB près",
-      "consent": "Wavelyne ne contient que les noms des casques. Pour corriger le vôtre, il télécharge un petit fichier texte pour le modèle choisi, depuis le projet ouvert AutoEq sur GitHub. Rien sur vous, cet ordinateur ou votre projet n'est envoyé. Tant que vous ne l'autorisez pas, rien n'est téléchargé.",
-      "allow": "Autoriser et télécharger",
-      "allowed": "Autoriser le téléchargement des courbes de correction",
-      "credit": "Courbes du projet AutoEq (licence MIT), d'après les mesures d'oratory1990.",
       "close": "Fermer",
       "problem": {
-        "unreachable": "La courbe n'a pas pu être téléchargée. Vérifiez votre connexion ou chargez un fichier de courbe.",
-        "notListed": "Ce modèle n'est pas dans la liste.",
         "unreadable": "Ce fichier n'a pas pu être lu.",
         "tooLarge": "Ce fichier est trop volumineux pour être une courbe.",
         "empty": "Ce fichier ne contient aucune courbe.",

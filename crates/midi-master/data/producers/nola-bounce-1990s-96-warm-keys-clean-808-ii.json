@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "nola-bounce-1990s-96-warm-keys-clean-808-ii",
   "type": "producer",
-  "name": "NOLA Bounce 1990s · 96 BPM · warm keys, clean 808 II",
+  "name": "NOLA Bounce 1990s · 96 BPM · warm keys, clean sub II",
   "aliases": [],
   "tier": "flagship",
   "extends": [

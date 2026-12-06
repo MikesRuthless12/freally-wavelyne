@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "atl-swag-rap-2010s-140-detuned-bell-warm-808",
   "type": "artist",
-  "name": "ATL Swag Rap 2010s · 140 BPM · detuned bell, warm 808",
+  "name": "ATL Swag Rap 2010s · 140 BPM · detuned bell, warm sub",
   "aliases": [],
   "tier": "standard",
   "extends": [

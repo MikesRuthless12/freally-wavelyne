@@ -106,7 +106,7 @@ pub struct ReedParams {
     /// Key-click amount, 0..1. Spreads the contact-closure times and randomises
     /// the switch-on phase of each drawbar, plus a contact-bounce noise burst.
     pub key_click: f32,
-    /// Rotary (Leslie) cabinet simulation. Ignored by kinds that never had one.
+    /// Rotary speaker cabinet simulation. Ignored by kinds that never had one.
     pub rotary_on: bool,
     /// Rotor speed selector: chorale (slow) or tremolo (fast).
     pub rotary_fast: bool,
@@ -254,7 +254,7 @@ const MAX_INC: f32 = 0.43;
 // which is exactly what makes a low accordion note and a high one sound like the
 // same instrument.
 
-/// Leslie cabinet: wooden box plus the horn driver's midrange peak and rolloff.
+/// Rotary speaker cabinet: wooden box plus the horn driver's midrange peak and rolloff.
 const BODY_DRAWBAR: [BodyPeak; 4] = [
     BodyPeak {
         freq: 260.0,
@@ -982,7 +982,7 @@ impl ReedVoice {
     /// (Re)allocate the delay lines and derive rate-dependent constants.
     fn alloc(&mut self, sr: f32) {
         self.sr = sr;
-        // Leslie horn: ~12 ms of line is plenty for a 3 ms tap plus Doppler swing.
+        // The rotary horn: ~12 ms of line is plenty for a 3 ms tap plus Doppler swing.
         self.rot_line = DelayLine::new((sr * 0.012) as usize + 8);
         // Stone room: two damped combs at 29 / 43 ms.
         self.room_a = DelayLine::new((sr * 0.05) as usize + 8);
@@ -1532,7 +1532,7 @@ impl ReedVoice {
         y * 0.9
     }
 
-    /// Leslie: amplitude lobe as the horn sweeps past plus the Doppler shift
+    /// The rotary speaker: amplitude lobe as the horn sweeps past plus the Doppler shift
     /// from its tip speed, realised as a modulated fractional delay.
     fn rotary(&mut self, p: &ReedParams, x: f32) -> f32 {
         let target = if p.rotary_fast {

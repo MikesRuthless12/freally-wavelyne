@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "ny-drill-2010s-142-dark-bell-gritty-808",
   "type": "artist",
-  "name": "NY Drill 2010s · 142 BPM · dark bell, gritty 808",
+  "name": "NY Drill 2010s · 142 BPM · dark bell, gritty sub",
   "aliases": [],
   "tier": "flagship",
   "extends": [

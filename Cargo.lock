@@ -1442,8 +1442,6 @@ version = "0.20.0"
 dependencies = [
  "engine",
  "freally-encode",
- "freally-extract",
- "freally-match",
  "serde",
  "serde_json",
  "synth",
@@ -1479,7 +1477,6 @@ dependencies = [
  "wavelyne-audio",
  "wavelyne-dsp",
  "wavelyne-explorer",
- "wavelyne-fetch",
  "wavelyne-host",
  "wavelyne-ledger",
  "wavelyne-project",

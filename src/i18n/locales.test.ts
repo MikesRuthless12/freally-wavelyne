@@ -343,17 +343,10 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   // ⚠ TASK-866: *Simple* is the Spanish and the French word for the mixer's simple view.
   'mixer.viewStyle.simple': ['es', 'fr'],
   'mixer.character.clip': ['pt-BR'],
-  // ── The strip compressor's sources (TASK-867) ────────────────────────────
+  // ── The strip compressor's styles (TASK-867; named by behaviour since 2026-12-05) ──
   //
-  // Each language's own word for the source, taken from its catalogue (`controlChoices.general`,
-  // `.guitar` and `.drums`, `wavetable.matrix.source`), each excused there
-  // the same way; and a Vietnamese producer's synthesizer is a *synth*, as their guitar is a
-  // *guitar*.
+  // *General* is the Spanish word too (`controlChoices.general`), and *Style* the French.
   'mixer.compSource.general': ['es'],
-  'mixer.compSource.guitar': ['vi'],
-  'mixer.compSource.bass': ['de', 'id', 'vi'],
-  'mixer.compSource.synth': ['vi'],
-  'mixer.compSource.drums': ['de', 'nl'],
   'mixer.comp.source': ['fr'],
   // ── Headphone correction (TASK-868) ──────────────────────────────────────
   //
@@ -1489,27 +1482,6 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
     'zh-CN',
   ],
   'score:lessons.clock.time': ['es', 'pl', 'pt-BR'],
-  // ⚠ **A name, not a word.** A4 is the reference note, MIDI the protocol, PDF
-  // the format and AABA a song form's letters; a chord's name is two slots the
-  // app's own words fill (`{{root}} {{quality}}`).
-  'score:listen.chord.named': [
-    'ar',
-    'de',
-    'es',
-    'fr',
-    'hi',
-    'id',
-    'it',
-    'ko',
-    'nl',
-    'pl',
-    'pt-BR',
-    'ru',
-    'tr',
-    'uk',
-    'vi',
-    'zh-CN',
-  ],
   // ⚠ **The musical term itself.** Tempo, Legato and Solo are Italian, and
   // every Latin-script catalogue here writes them as Italian does.
   'score:chips.tempo': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'tr'],
@@ -1575,7 +1547,6 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   'score:lessons.week': ['nl'],
   'score:lessons.section.beginner': ['nl'],
   'score:grade.outcome.partly': ['nl'],
-  'score:listen.chord.quality.min': ['id'],
   'score:lyrics.offers': ['fr'],
   'score:lessons.word.additive': ['fr'],
   'score:songTools.versions': ['fr'],
@@ -4541,7 +4512,7 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
   'mixer.character': ['heat', 'tape', 'tube', 'soft', 'clip'],
   // ⛔ TASK-867: what the strip compressor is compressing (`stripFx.ts`'s
   // `COMPRESSOR_SOURCES`).
-  'mixer.compSource': ['general', 'vocal', 'guitar', 'bass', 'synth', 'drums'],
+  'mixer.compSource': ['general', 'levelling', 'optical', 'slowOptical', 'clean', 'fast'],
   // ⛔ TASK-868: the headphone correction's two phases (`HeadphonesDialog.tsx`'s `PHASES`).
   'mixer.headphones.phaseStyle': ['zero', 'linear'],
   // ⛔ The strip's knob grid (Freally Flipcopy's, owner 2026-10-06): each knob's

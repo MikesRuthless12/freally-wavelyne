@@ -179,7 +179,7 @@
       "resetRow": "Nota {{note}} de volta à do preset",
       "save": "Salvar como preset",
       "target": {
-        "bassline": "808 / linha de baixo",
+        "bassline": "Subgrave / linha de baixo",
         "notOnKit": "Fora da bateria"
       },
       "title": "Mapa de bateria",
@@ -296,6 +296,7 @@
       "whileRecording": "Os passos esperam enquanto uma tomada é gravada."
     },
     "sound": {
+      "808": "Subgrave",
       "bongo": "Bongô",
       "brush_sweep": "Varrida de vassourinha",
       "china": "Prato china",
@@ -918,20 +919,7 @@
     "channel": "Canal",
     "channelNumber": "Canal {{number}}",
     "chord": {
-      "named": "{{root}} {{quality}}",
-      "quality": {
-        "5": "acorde de quinta",
-        "7": "com sétima",
-        "aug": "aumentado",
-        "dim": "diminuto",
-        "m7": "menor com sétima",
-        "maj": "maior",
-        "maj7": "com sétima maior",
-        "min": "menor",
-        "sus2": "com segunda suspensa",
-        "sus4": "com quarta suspensa"
-      },
-      "title": "Acorde ouvido",
+      "title": "Notas ouvidas",
       "waiting": "Rasgueie ou toque um acorde."
     },
     "close": "Fechar",
@@ -1134,7 +1122,7 @@
     "scheme": "Esquema de rimas",
     "song": "A música",
     "suggest": {
-      "bass": "baixo elétrico, contrabaixo, baixo sintetizado, 808",
+      "bass": "baixo elétrico, contrabaixo, baixo sintetizado, subgrave",
       "chords": "piano, piano elétrico, órgão, cordas",
       "counter": "violoncelo, clarinete, violão, trompa",
       "melody": "sintetizador solo, flauta, violino, voz"

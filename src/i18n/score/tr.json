@@ -178,7 +178,7 @@
       "resetRow": "{{note}} notasını hazır ayara döndür",
       "save": "Hazır ayar olarak kaydet",
       "target": {
-        "bassline": "808 / bas hattı",
+        "bassline": "Sub bas / bas hattı",
         "notOnKit": "Sette yok"
       },
       "title": "Davul haritası",
@@ -295,6 +295,7 @@
       "whileRecording": "Kayıt alınırken adımlar bekler."
     },
     "sound": {
+      "808": "Sub bas",
       "bongo": "Bongo davulu",
       "brush_sweep": "Fırça sürtme",
       "china": "China zili",
@@ -911,20 +912,7 @@
     "channel": "Kanal",
     "channelNumber": "Kanal {{number}}",
     "chord": {
-      "named": "{{root}} {{quality}}",
-      "quality": {
-        "5": "güç akoru",
-        "7": "yedili",
-        "aug": "artık",
-        "dim": "eksik",
-        "m7": "minör yedili",
-        "maj": "majör",
-        "maj7": "majör yedili",
-        "min": "minör",
-        "sus2": "asılı ikili",
-        "sus4": "asılı dörtlü"
-      },
-      "title": "Duyulan akor",
+      "title": "Duyulan notalar",
       "waiting": "Bir akoru tıngırdatın ya da çalın."
     },
     "close": "Kapat",
@@ -1123,7 +1111,7 @@
     "scheme": "Kafiye düzeni",
     "song": "Şarkı",
     "suggest": {
-      "bass": "bas gitar, kontrbas, synth bas, 808",
+      "bass": "bas gitar, kontrbas, synth bas, sub bas",
       "chords": "piyano, elektrikli piyano, org, yaylılar",
       "counter": "çello, klarnet, gitar, korno",
       "melody": "lead synth, flüt, keman, ses"

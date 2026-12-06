@@ -9,7 +9,7 @@
 //! of stone — and heard through a model:
 //!
 //! - **the early field** is the image-source method to the second order
-//!   (Allen and Berkley, 1979): every mirror image of the loudspeaker in the
+//!   (a 1979 J. Acoust. Soc. Am. paper): every mirror image of the loudspeaker in the
 //!   walls, floor and ceiling, each heard at each microphone after its own
 //!   path, `1/r` quieter, the walls' reflection taken once per bounce, and
 //!   the loudspeaker's directivity read along the mirrored direction — so

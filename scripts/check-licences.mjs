@@ -754,6 +754,23 @@ const DATA = [
       'Copyright (C) 2018, The Roboto Slab Project Authors. VexFlow’s serif text, loaded with ' +
       'every VexFlow entry, as glyph outlines.',
   },
+  // ⛔ 2026-12-05 (the owner's whole-codebase check): the headphone dialog's model list,
+  // compiled in, named by no lockfile — found uncredited, credited here.
+  {
+    kind: 'asset',
+    name: 'AutoEq headphone model names',
+    version: 'commit 7ae0f56d53074872b028649617a22bbb4232feb7',
+    licence: 'MIT',
+    authors: ['Jaakko Pasanen'],
+    url: 'https://github.com/jaakkopasanen/AutoEq',
+    note:
+      'Copyright (c) 2018-2022 Jaakko Pasanen, MIT License. The names of the 522 over-ear ' +
+      'headphone models the headphone correction dialog offers ' +
+      '(crates/wavelyne-app/data/headphones-autoeq.txt), listed from that commit’s results: names ' +
+      'only, no measurement is in this repository or the app. A model’s curve is fetched from ' +
+      'that commit only when the producer asks for it and has allowed it. Headphone names are ' +
+      'their makers’ trademarks, used only to say which headphone a curve is for.',
+  },
 ];
 
 // ─────────────────────────────────────────────────────────────────────────────

@@ -2,12 +2,10 @@
 //! headphones toggle for picking your headphones that you own and it tuning the master to your
 //! headphones type so mixes sound good everywhere"*).
 //!
-//! ▶ Three crates hold the rules, each tested without a window: `wavelyne_app::headphones`
-//! (what a curve is, which address a model's is fetched from, and whether one may be fetched at
-//! all), `wavelyne_fetch` (the one door a fetch goes through) and
-//! `wavelyne_audio::correction` (the equaliser on what is heard, never in a render). This file
-//! is the commands that carry them out, and the one handle the live publish asks for a plan's
-//! correction.
+//! ▶ Two crates hold the rules, each tested without a window: `wavelyne_app::headphones` (what a
+//! curve is) and `wavelyne_audio::correction` (the equaliser on what is heard, never in a
+//! render). This file is the commands that carry them out, and the one handle the live publish
+//! asks for a plan's correction.
 //!
 //! ## ⛔ The machine's, never the project's
 //!
@@ -15,15 +13,11 @@
 //! listener's. A project opened on another desk does not bring them, and nothing here is in
 //! the project, its history or a room.
 //!
-//! ## ⛔ The order of a pick, and why nothing reaches the network by accident
+//! ## ⛔⛔ A curve file of the producer's own, only
 //!
-//! 1. the model must be on the bundled list — only a listed model has an address at all
-//!    (`model_url`);
-//! 2. the STORED preference must allow downloads — read from disk here, never taken from the
-//!    page (`may_fetch`), so a page that lied about the switch still opens no socket;
-//! 3. only then the fetch, through the door, capped and timed out;
-//! 4. what comes back is text off the network: it is parsed strictly and refused whole if it
-//!    is not a curve.
+//! No model list, no address and no download since 2026-12-05 (the owner's *"Your own curve
+//! file only"*; Sonarworks' US 10,021,484 B2; `docs/legal/decisions-2026-12-05.md` § 15):
+//! nothing here reaches the network.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
@@ -99,11 +93,6 @@ impl Headphones {
     }
 }
 
-/// ⛔ Whether curves may be downloaded — read from the STORED preferences, here.
-fn downloads() -> bool {
-    rules::may_fetch(store::read_document(store::PREFERENCES_FILE).as_deref())
-}
-
 /// ⛔ **The setting changed, kept, told to the engine, and shown.** `rebuild` republishes the
 /// live plan: a new curve or another phase is another equaliser, which is built with a plan;
 /// the key alone needs none.
@@ -125,7 +114,7 @@ fn change(
             eprintln!("[headphones] the setting could not be saved: {error}");
         }
         headphones.follow(&setting);
-        setting.view(downloads())
+        setting.view()
     };
     if rebuild {
         crate::republish(audio);
@@ -140,30 +129,8 @@ pub fn headphones_state(audio: tauri::State<'_, Audio>) -> Result<HeadphoneView,
         .headphones
         .setting
         .lock()
-        .map(|setting| setting.view(downloads()))
+        .map(|setting| setting.view())
         .map_err(|_| "the headphones setting is unavailable".to_owned())
-}
-
-/// ⛔⛔ **THE PRODUCER'S ANSWER TO *MAY CURVES BE DOWNLOADED?*** — written into the stored
-/// preferences, where [`headphones_pick`] reads it. ⚠ This is the switch itself, kept on disk:
-/// the pick still takes no consent as an argument, so there is one place the answer lives and
-/// one place it is read. Off by default; turning it off again stops every later fetch.
-#[tauri::command]
-pub fn headphones_allow_downloads(
-    allow: bool,
-    audio: tauri::State<'_, Audio>,
-) -> Result<HeadphoneView, String> {
-    store::update_document(store::PREFERENCES_FILE, |existing| {
-        wavelyne_app::prefs::merge_flag(existing, rules::DOWNLOADS_KEY, allow)
-    })
-    .map_err(|error| format!("that choice could not be saved: {error}"))?;
-    headphones_state(audio)
-}
-
-/// ⛔ **Every model a curve is published for** — names, in order. Nothing measured.
-#[tauri::command]
-pub fn headphones_models() -> Vec<&'static str> {
-    rules::models().collect()
 }
 
 /// ⛔ **The key.** Heard on the next block; no plan is rebuilt. ⚠ On with no curve is not on:
@@ -203,36 +170,6 @@ fn take_in(
         setting.on = true;
     })
     .map(|view| HeadphoneAnswer::Set { view })
-}
-
-/// ⛔⛔ **A MODEL PICKED: ITS CURVE FETCHED, ONCE, IF THE PRODUCER HAS ALLOWED IT.**
-///
-/// ⚠ In the order the module note gives: listed, allowed, fetched, parsed. A refusal at either
-/// of the first two is answered before a client exists, so no socket is opened, no name is
-/// looked up and nothing is sent.
-#[tauri::command]
-pub async fn headphones_pick(
-    model: String,
-    audio: tauri::State<'_, Audio>,
-) -> Result<HeadphoneAnswer, String> {
-    let Some(url) = rules::model_url(&model) else {
-        return Ok(HeadphoneAnswer::NotListed);
-    };
-    // ⛔ FIRST among the things that could touch the network.
-    if !downloads() {
-        return Ok(HeadphoneAnswer::DownloadsOff);
-    }
-    let text = match wavelyne_fetch::get_text(&url, rules::MAX_CURVE_BYTES).await {
-        Ok(text) => text,
-        Err(error) => {
-            eprintln!("[headphones] the curve for {model} was not fetched: {error}");
-            return Ok(HeadphoneAnswer::Unreachable);
-        }
-    };
-    match rules::parse_parametric(&text) {
-        Ok(curve) => take_in(&audio, model, false, None, curve),
-        Err(refusal) => Ok(HeadphoneAnswer::Refused { refusal }),
-    }
 }
 
 /// ⛔⛔ **A CURVE FILE OF THE PRODUCER'S OWN** — the published text or a frequency/gain list.

@@ -869,8 +869,8 @@ q3 = 0.71
 output = 0.5
 
 [[preset]]
-name = "808 Speaker Ready"
-tags = { type = ["808"], genre = ["trap"], character = ["audible"] }
+name = "Sub Speaker Ready"
+tags = { type = ["sub bass"], genre = ["trap"], character = ["audible"] }
 macros = [{ label = "Presence", param = "gain1" }, { label = "Lows", param = "gain2" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
@@ -888,8 +888,8 @@ q3 = 0.71
 slope3 = 36.0
 
 [[preset]]
-name = "808 Low Shelf Boom"
-tags = { type = ["808"], genre = ["hip-hop"], character = ["booming"] }
+name = "Sub Low Shelf Boom"
+tags = { type = ["sub bass"], genre = ["hip-hop"], character = ["booming"] }
 macros = [{ label = "Lows", param = "gain1" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
@@ -904,8 +904,8 @@ q2 = 1.2
 output = -1.1
 
 [[preset]]
-name = "808 Knock In The Mids"
-tags = { type = ["808"], genre = ["drill"], character = ["knocking"] }
+name = "Sub Knock In The Mids"
+tags = { type = ["sub bass"], genre = ["drill"], character = ["knocking"] }
 macros = [{ label = "Presence", param = "gain1" }, { label = "Mud", param = "gain2" }]
 provenance = "code:wavelyne-authored"
 [preset.set]

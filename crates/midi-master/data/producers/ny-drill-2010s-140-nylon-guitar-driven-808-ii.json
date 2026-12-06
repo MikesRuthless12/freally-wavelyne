@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "ny-drill-2010s-140-nylon-guitar-driven-808-ii",
   "type": "producer",
-  "name": "NY Drill 2010s · 140 BPM · nylon guitar, driven 808 II",
+  "name": "NY Drill 2010s · 140 BPM · nylon guitar, driven sub II",
   "aliases": [],
   "tier": "standard",
   "extends": [

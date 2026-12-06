@@ -1,18 +1,17 @@
-//! Tune, whole (PRD FR-040–FR-043): the voice read, its key found, its
+//! Tune, whole (PRD FR-040–FR-043): the voice read, its
 //! correction worked out and the voice re-pitched — one sample in, one out,
 //! the mode's latency behind.
 //!
 //! Each reading of the detector ([`crate::detect`]) is a step: when it was
 //! (the middle of its window), whether it was voiced, and the shift the
-//! corrector ([`crate::correct`]) wants there, in the key Auto Key
-//! ([`crate::key`]) has settled on — or the key set, or chromatic. The
+//! corrector ([`crate::correct`]) wants there, in the key set or chromatic
+//! (⛔ no key heard from audio since 2026-12-05: [`crate::key`]). The
 //! shifter ([`crate::psola`]) renders the moment `latency` frames back, and
 //! takes its voicing and its shift from the steps either side of that moment;
 //! in Mix those steps have been read from audio on both sides of it.
 
 use crate::correct::{Corrector, Settings};
 use crate::detect::{Detector, Frame};
-use crate::key::AutoKey;
 use crate::modes::Mode;
 use crate::psola::{Psola, Synth};
 use crate::ring::Recent;
@@ -23,13 +22,14 @@ const STEPS: usize = 16;
 
 /// Which notes Tune pulls the voice to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+///
+/// ⛔ **No key heard from audio** (2026-12-05): Auto Key was taken out (`crate::key` says why),
+/// so a fresh Tune pulls to every semitone until the producer chooses a key.
 pub enum KeyMode {
-    /// The key Auto Key hears (chromatic until it settles).
-    #[default]
-    Auto,
     /// A key the producer chose.
     Fixed(Key),
     /// Every semitone: the nearest note.
+    #[default]
     Chromatic,
 }
 
@@ -54,10 +54,6 @@ pub struct Readout {
     pub out: f32,
     /// The note it is pulled to.
     pub target: Option<i32>,
-    /// Auto Key's key, once settled.
-    pub heard_key: Option<Key>,
-    /// Seconds sung while Auto Key has no key (`AutoKey::unsettled`).
-    pub unsettled: f32,
 }
 
 impl Default for Readout {
@@ -67,8 +63,6 @@ impl Default for Readout {
             sung: f32::NAN,
             out: f32::NAN,
             target: None,
-            heard_key: None,
-            unsettled: 0.0,
         }
     }
 }
@@ -231,8 +225,7 @@ impl Repitch {
     }
 }
 
-/// What the newest reading said, for the [`Readout`] (Auto Key's part is read
-/// from Auto Key itself).
+/// What the newest reading said, for the [`Readout`].
 #[derive(Debug, Clone, Copy, PartialEq)]
 struct Said {
     voiced: bool,
@@ -257,7 +250,6 @@ impl Default for Said {
 pub struct Tuner {
     repitch: Repitch,
     corrector: Corrector,
-    auto: AutoKey,
     key: KeyMode,
     settings: Settings,
     said: Said,
@@ -270,8 +262,7 @@ impl Tuner {
         Self {
             repitch: Repitch::new(sample_rate, mode),
             corrector: Corrector::default(),
-            auto: AutoKey::default(),
-            key: KeyMode::Auto,
+            key: KeyMode::Chromatic,
             settings: Settings::default(),
             said: Said::default(),
         }
@@ -322,27 +313,14 @@ impl Tuner {
             sung,
             out,
             target,
-            heard_key: self.auto.key(),
-            unsettled: self.auto.unsettled(),
         }
     }
 
-    /// Forget everything heard but the key Auto Key settled on, which is the
-    /// song's and not the take's.
+    /// Forget everything heard.
     pub fn reset(&mut self) {
         self.repitch.reset();
         self.corrector.reset();
         self.said = Said::default();
-    }
-
-    /// What Auto Key has heard, to carry into the Tune that replaces this one.
-    pub fn heard(&self) -> AutoKey {
-        self.auto
-    }
-
-    /// Carry on from what another Tune's Auto Key heard.
-    pub fn hear(&mut self, auto: AutoKey) {
-        self.auto = auto;
     }
 
     /// Process `channels` (one or two, of equal length) in place.
@@ -350,7 +328,6 @@ impl Tuner {
         let Self {
             repitch,
             corrector,
-            auto,
             key,
             settings,
             said,
@@ -360,11 +337,9 @@ impl Tuner {
             channels,
             |f, dt| {
                 let midi = f.voiced_midi(rate);
-                auto.add(midi, f.clarity, dt);
                 let key = match *key {
                     KeyMode::Fixed(k) => k,
                     KeyMode::Chromatic => CHROMATIC,
-                    KeyMode::Auto => auto.key().unwrap_or(CHROMATIC),
                 };
                 let shift = corrector.next(midi, &key, settings, dt);
                 *said = Said {
@@ -382,6 +357,15 @@ impl Tuner {
 
 #[cfg(test)]
 mod tests {
+    /// ⛔ No key heard from audio (US 10,283,101 B2, the owner's word of 2026-12-05): a fresh
+    /// Tune pulls to every semitone until the producer chooses a key.
+    #[test]
+    fn a_fresh_tune_is_chromatic_and_hears_no_key() {
+        let tune = super::Tuner::new(48_000.0, crate::modes::Mode::Mix);
+        assert_eq!(tune.key_mode(), super::KeyMode::Chromatic);
+        assert_eq!(super::KeyMode::default(), super::KeyMode::Chromatic);
+    }
+
     use super::*;
     use crate::corpus;
     use crate::scale::Scale;

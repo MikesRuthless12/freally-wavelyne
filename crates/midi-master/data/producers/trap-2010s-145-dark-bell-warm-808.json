@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "trap-2010s-145-dark-bell-warm-808",
   "type": "producer",
-  "name": "Trap 2010s · 145 BPM · dark bell, warm 808",
+  "name": "Trap 2010s · 145 BPM · dark bell, warm sub",
   "aliases": [],
   "tier": "flagship",
   "extends": [

@@ -177,7 +177,7 @@
       "resetRow": "Đưa nốt {{note}} về cài đặt sẵn",
       "save": "Lưu làm cài đặt sẵn",
       "target": {
-        "bassline": "808 / bè trầm",
+        "bassline": "Sub bass / bè trầm",
         "notOnKit": "Không có trong bộ trống"
       },
       "title": "Bản đồ trống",
@@ -294,6 +294,7 @@
       "whileRecording": "Các bước tạm chờ trong khi đang ghi một bản thu."
     },
     "sound": {
+      "808": "Sub bass",
       "bongo": "Trống bongo",
       "brush_sweep": "Quét chổi",
       "china": "Chũm chọe china",
@@ -904,20 +905,7 @@
     "channel": "Kênh",
     "channelNumber": "Kênh {{number}}",
     "chord": {
-      "named": "{{root}} {{quality}}",
-      "quality": {
-        "5": "hợp âm quãng năm",
-        "7": "bảy",
-        "aug": "tăng",
-        "dim": "giảm",
-        "m7": "thứ bảy",
-        "maj": "trưởng",
-        "maj7": "trưởng bảy",
-        "min": "thứ",
-        "sus2": "treo bậc hai",
-        "sus4": "treo bậc bốn"
-      },
-      "title": "Hợp âm nghe được",
+      "title": "Nốt nghe được",
       "waiting": "Quạt đàn hoặc chơi một hợp âm."
     },
     "close": "Đóng",
@@ -1112,7 +1100,7 @@
     "scheme": "Sơ đồ vần",
     "song": "Bài hát",
     "suggest": {
-      "bass": "guitar bass, contrabass, synth bass, 808",
+      "bass": "guitar bass, contrabass, synth bass, sub bass",
       "chords": "piano, piano điện, organ, dàn dây",
       "counter": "cello, clarinet, guitar, kèn horn",
       "melody": "synth chính, sáo, violin, giọng hát"

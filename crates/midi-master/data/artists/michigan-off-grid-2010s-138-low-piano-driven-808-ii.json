@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "michigan-off-grid-2010s-138-low-piano-driven-808-ii",
   "type": "artist",
-  "name": "Michigan Off-Grid 2010s · 138 BPM · low piano, driven 808 II",
+  "name": "Michigan Off-Grid 2010s · 138 BPM · low piano, driven sub II",
   "aliases": [],
   "tier": "standard",
   "extends": [

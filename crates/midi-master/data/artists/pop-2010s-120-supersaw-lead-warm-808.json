@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "pop-2010s-120-supersaw-lead-warm-808",
   "type": "artist",
-  "name": "Pop 2010s · 120 BPM · supersaw lead, warm 808",
+  "name": "Pop 2010s · 120 BPM · supersaw lead, warm sub",
   "aliases": [],
   "tier": "standard",
   "extends": [

@@ -73,11 +73,11 @@ fn main() {
     }
 }
 
-/// The whole voice through a fresh Tune at retune 20 ms in Auto Key, in
+/// The whole voice through a fresh Tune at retune 20 ms, chromatic, in
 /// host blocks of [`BLOCK`]; how long it took.
 fn run(voice: &[f32], mode: Mode, slow: bool) -> Duration {
     let mut tune = Tuner::new(RATE, mode);
-    tune.set_key(KeyMode::Auto);
+    tune.set_key(KeyMode::Chromatic);
     tune.set_settings(Settings::default());
     let mut block = [0.0f32; BLOCK];
     let start = Instant::now();

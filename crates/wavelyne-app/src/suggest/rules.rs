@@ -208,8 +208,6 @@ pub struct Given<'a> {
     pub beats_per_bar: f64,
     /// The project's seed.
     pub seed: u64,
-    /// ⛔ The ducker's key, measured, when it has one.
-    pub key: Option<&'a Measurement>,
 }
 
 /// ⛔ **What a rule answers**: why, and the controls it moves (by index, to a value) — none when
@@ -1128,30 +1126,14 @@ fn doubler(mut controls: Controls<'_>, given: &Given<'_>) -> Outcome {
     Outcome::only(Why::of(WhyKind::Fine).value(said))
 }
 
-/// ⛔ **The ducker**: its threshold 6 dB under the key's loud moments, so every hit opens it;
-/// its depth from how much of the part sits where the key is loudest (the more it shares, the
-/// more room it makes). Nothing without a key.
-fn ducker(mut controls: Controls<'_>, given: &Given<'_>) -> Outcome {
-    let Some(key) = given.key.filter(|key| key.heard()) else {
-        return Outcome::nothing(WhyKind::NoKey);
-    };
-    let threshold = half_db(f64::from(key.percentile(0.9)) - 6.0);
-    // ⛔ 3 dB, up to 6 as the part's share in the octave around the key's loudest band rises
-    // from a sixteenth of it to a half.
-    let at = f64::from(key.loudest_hz());
-    #[allow(clippy::cast_possible_truncation)]
-    let shared = f64::from(given.measured.share_between(
-        (at / std::f64::consts::SQRT_2) as f32,
-        (at * std::f64::consts::SQRT_2) as f32,
-    ));
-    let depth = half_db(3.0 + 3.0 * ((shared + 12.0) / 9.0).clamp(0.0, 1.0));
-    controls.set("threshold", threshold);
-    controls.set("depth", depth);
-    if controls.to.is_empty() {
-        return Outcome::nothing(WhyKind::Fine);
-    }
-    let why = Why::of(WhyKind::Duck).db(threshold).value(depth);
-    controls.done(vec![why])
+/// ⛔⛔ **The ducker: the producer's to set** (2026-12-05 night, the owner's *"One track at a time"*).
+/// It once set its threshold under the key's loud moments and its depth from how much of the part
+/// shares the key's loudest band: a rule reading another track, which is the shape Landr's
+/// US 9,654,869 B2 claims (processing rules, at least one spanning several tracks; in force to
+/// 2033-10-10; `docs/legal/decisions-2026-12-05.md` § 13). Now it reads nothing and moves
+/// nothing: a matter of taste. ⛔ Never read the key track here again before the patent ends.
+fn ducker(_controls: Controls<'_>, _given: &Given<'_>) -> Outcome {
+    Outcome::nothing(WhyKind::Taste)
 }
 
 /// ⛔ **Noise reduction**: as much reduction as the gap between the part and its floor allows,
@@ -1373,6 +1355,26 @@ mod tests {
         }
     }
 
+    /// ⛔⛔ The ducker's suggestion moves nothing and reads no other track (2026-12-05, the owner's
+    /// *"One track at a time"*; Landr US 9,654,869 B2): a loud part asks it for nothing.
+    #[test]
+    fn the_ducker_suggests_nothing_and_reads_no_other_track() {
+        let spec = wavelyne_dsp::registry::ALL
+            .iter()
+            .find(|spec| spec.type_id == "ducker")
+            .expect("the ducker is on the roster");
+        let values: Vec<f64> = spec.params.iter().map(|param| param.default).collect();
+        #[allow(clippy::cast_precision_loss)]
+        let tone: Vec<f32> = (0..(RATE as usize))
+            .map(|i| 0.5 * (i as f32 * 0.05).sin())
+            .collect();
+        let heard = Heard { left: tone.clone(), right: tone };
+        let measured = wavelyne_studio::suggest::measure(&heard.left, &heard.right, RATE_F32);
+        let given = Given { heard: &heard, measured: &measured, bpm: 120.0, beats_per_bar: 4.0, seed: 1 };
+        let outcome = suggest("ducker", spec, &values, &given);
+        assert!(outcome.to.is_empty(), "the ducker moved {:?}", outcome.to);
+    }
+
     #[test]
     fn every_rule_writes_only_controls_its_devices_have() {
         // ⛔ 425.2: the controls each rule reads or writes, checked for EVERY device the table
@@ -1409,7 +1411,8 @@ mod tests {
                 Job::Sweep => &["rate"],
                 Job::Width => &["width", "invert_l", "invert_r", "mono_below", "rotate"],
                 Job::Doubler => &["spread"],
-                Job::Ducker => &["threshold", "depth"],
+                // ⛔ It reads and moves nothing since 2026-12-05 (`ducker` says why).
+                Job::Ducker => &[],
                 Job::Denoise => &["reduction"],
                 Job::Taste => &[],
             };

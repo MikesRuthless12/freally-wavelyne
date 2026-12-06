@@ -646,58 +646,12 @@
   overflow-y: auto;
 }
 
-.wavelyne-headphones-search {
-  min-height: var(--hit-target-min);
-  padding-inline: var(--space-2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-  background: var(--well-bg);
-  box-shadow: var(--well-shadow);
-  color: var(--color-text);
-}
-
-.wavelyne-headphones-models {
-  min-height: 0;
-  flex: 1;
-  overflow-y: auto;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-  background: var(--well-bg);
-}
-
-.wavelyne-headphones-model {
-  padding: var(--space-1) var(--space-2);
-  color: var(--color-text-2);
-}
-
-.wavelyne-headphones-model:hover:not(:disabled) {
-  color: var(--color-text);
-}
-
-/* ⛔ The toggles' rule: the chosen row is Freally green, pointer or not. */
-.wavelyne-headphones-model[aria-selected='true'],
-.wavelyne-headphones-model[aria-selected='true']:hover:not(:disabled) {
-  color: var(--color-primary-ink);
-  box-shadow: inset 2px 0 0 var(--color-primary);
-}
-
 .wavelyne-headphones-keys {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
 }
 
-.wavelyne-headphones-consent {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-2);
-  padding: var(--space-2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-}
-
-.wavelyne-headphones-consent p,
 .wavelyne-headphones-quiet,
 .wavelyne-headphones-problem,
 .wavelyne-headphones-playing {

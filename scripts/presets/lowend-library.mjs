@@ -47,25 +47,25 @@ const MIX = { label: 'Mix', param: 'blend' };
 
 const SUB = [
   // 808s
-  row('808 Weight', '808', 'trap', 'deep', [DEPTH, RING], {
+  row('Sub Weight', 'sub bass', 'trap', 'deep', [DEPTH, RING], {
     sub1_gain: -6,
     decay: 900,
     tone: 15,
     steady: 20,
     output: -2,
   }),
-  row('808 Long Tail', '808', 'trap', 'sustained', [DEPTH, RING], {
+  row('Sub Long Tail', 'sub bass', 'trap', 'sustained', [DEPTH, RING], {
     sub1_gain: -4,
     decay: 2500,
     output: -3.5,
   }),
-  row('808 Small Speaker', '808', 'hip-hop', 'audible', [GRIT, DEPTH], {
+  row('Sub Small Speaker', 'sub bass', 'hip-hop', 'audible', [GRIT, DEPTH], {
     sub1_gain: -8,
     tone: 55,
     character: 3,
     output: -1,
   }),
-  row('808 Glide Lock', '808', 'drill', 'locked', [DEPTH, RING], {
+  row('Sub Glide Lock', 'sub bass', 'drill', 'locked', [DEPTH, RING], {
     sub1_gain: -3,
     attack: 0.5,
     decay: 1200,
@@ -74,20 +74,23 @@ const SUB = [
     steady: 30,
     output: -3.5,
   }),
-  row('808 Short Knock', '808', 'trap', 'tight', [DEPTH, EVEN], {
+  row('Sub Short Knock', 'sub bass', 'trap', 'tight', [DEPTH, EVEN], {
     sub1_gain: -5,
     decay: 180,
     steady: 35,
   }),
-  row('808 Even Notes', '808', 'trap', 'steady', [EVEN, DEPTH], { sub1_gain: -10, steady: 70 }),
-  row('808 Octave Under', '808', 'trap', 'huge', [OCTAVE, DEPTH], {
+  row('Sub Even Notes', 'sub bass', 'trap', 'steady', [EVEN, DEPTH], {
+    sub1_gain: -10,
+    steady: 70,
+  }),
+  row('Sub Octave Under', 'sub bass', 'trap', 'huge', [OCTAVE, DEPTH], {
     sub2_on: 1,
     sub2_freq: 30,
     sub2_gain: -10,
     quality: 0,
     output: -2,
   }),
-  row('808 Grit', '808', 'drill', 'distorted', [GRIT, DEPTH], {
+  row('Sub Grit', 'sub bass', 'drill', 'distorted', [GRIT, DEPTH], {
     tone: 45,
     character: 2,
     oversample: 1,
@@ -197,7 +200,7 @@ const SUB = [
     steady: 30,
   }),
   // Genres
-  row('Trap Floor', '808', 'trap', 'heavy', [DEPTH, EVEN], {
+  row('Trap Floor', 'sub bass', 'trap', 'heavy', [DEPTH, EVEN], {
     sub1_gain: -4,
     decay: 1800,
     steady: 55,
@@ -207,7 +210,7 @@ const SUB = [
     sub2_gain: -12,
     output: -4,
   }),
-  row('Drill Slide Sub', '808', 'drill', 'gliding', [DEPTH, GRIT], {
+  row('Drill Slide Sub', 'sub bass', 'drill', 'gliding', [DEPTH, GRIT], {
     attack: 0.2,
     decay: 1400,
     tone: 25,
@@ -244,7 +247,7 @@ const SUB = [
     character: 3,
     output: -1,
   }),
-  row('Hip-Hop Boom', '808', 'hip-hop', 'booming', [DEPTH, GRIT], {
+  row('Hip-Hop Boom', 'sub bass', 'hip-hop', 'booming', [DEPTH, GRIT], {
     sub1_gain: -5,
     decay: 1100,
     tone: 30,
@@ -528,7 +531,7 @@ const WIDTH = [
     [MIDW, HIGHW],
     W(0, 90, 120, { crossover1: 150, strength: 2 }),
   ),
-  row('808 Top Only', '808', 'trap', 'focused', [MIDW], W(0, 70, 30, { crossover1: 150 })),
+  row('Sub Top Only', 'sub bass', 'trap', 'focused', [MIDW], W(0, 70, 30, { crossover1: 150 })),
   row('Mix Bus Subtle', 'bus', 'any', 'subtle', [MIDW, HIGHW], W(0, 20, 40)),
   row(
     'Mix Bus Open',
@@ -700,7 +703,7 @@ const WIDTH = [
 // ── The pair ────────────────────────────────────────────────────────────────────────────────────
 // ⚠ Each holds both devices' states; applying one links them and the Width takes the Sub's crossover.
 const PAIR = [
-  row('Trap 808 And Pad', 'pair', 'trap', 'deep', [DEPTH], {
+  row('Trap Sub And Pad', 'pair', 'trap', 'deep', [DEPTH], {
     sub: { sub1_gain: -6, decay: 1200, crossover: 120, output: -2.5 },
     width: W(0, 120, 160),
   }),

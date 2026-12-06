@@ -339,8 +339,8 @@ const presets = [
     ),
   ),
   mb(
-    '808 Mid Knock Kept',
-    '808',
+    'Sub Mid Knock Kept',
+    'sub bass',
     'trap',
     'knocking',
     [LOW],

@@ -3428,9 +3428,9 @@ comp_ratio = 4.0
 output = -4.0
 
 [[preset]]
-name = "808 Clean Weight"
+name = "Sub Clean Weight"
 phrase = "low-end"
-tags = { type = ["808"], genre = ["trap"], character = ["weighty"] }
+tags = { type = ["sub bass"], genre = ["trap"], character = ["weighty"] }
 macros = [{ label = "Lows", param = "low_gain" }, { label = "Saturation", param = "sat_amount" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
@@ -3452,9 +3452,9 @@ comp_attack = 30.0
 output = -4.0
 
 [[preset]]
-name = "808 Distorted Knock"
+name = "Sub Distorted Knock"
 phrase = "low-end"
-tags = { type = ["808"], genre = ["drill"], character = ["distorted"] }
+tags = { type = ["sub bass"], genre = ["drill"], character = ["distorted"] }
 macros = [{ label = "Saturation", param = "sat_amount" }, { label = "Presence", param = "high_mid_gain" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
@@ -3471,9 +3471,9 @@ section_order = 96.0
 output = -1.3
 
 [[preset]]
-name = "808 Sub Smooth"
+name = "Sub Bass Smooth"
 phrase = "low-end"
-tags = { type = ["808"], genre = ["r&b"], character = ["smooth"] }
+tags = { type = ["sub bass"], genre = ["r&b"], character = ["smooth"] }
 macros = [{ label = "Lows", param = "low_gain" }, { label = "High Cut", param = "low_pass" }]
 provenance = "code:wavelyne-authored"
 [preset.set]

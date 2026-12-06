@@ -482,8 +482,8 @@ band4_release = 50.0
 output = 2.6
 
 [[preset]]
-name = "808 Mid Knock Kept"
-tags = { type = ["808"], genre = ["trap"], character = ["knocking"] }
+name = "Sub Mid Knock Kept"
+tags = { type = ["sub bass"], genre = ["trap"], character = ["knocking"] }
 macros = [{ label = "Low Threshold", param = "band1_threshold" }]
 provenance = "code:wavelyne-authored"
 [preset.set]

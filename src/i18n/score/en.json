@@ -178,7 +178,7 @@
       "resetRow": "Note {{note}} back to the preset's",
       "save": "Save as preset",
       "target": {
-        "bassline": "808 / bassline",
+        "bassline": "Sub bass / bassline",
         "notOnKit": "Not on the kit"
       },
       "title": "Drum Map",
@@ -295,6 +295,7 @@
       "whileRecording": "The steps wait while a take is recorded."
     },
     "sound": {
+      "808": "Sub",
       "bongo": "Bongo",
       "brush_sweep": "Brush sweep",
       "china": "China",
@@ -911,20 +912,7 @@
     "channel": "Channel",
     "channelNumber": "Channel {{number}}",
     "chord": {
-      "named": "{{root}} {{quality}}",
-      "quality": {
-        "5": "power chord",
-        "7": "seventh",
-        "aug": "augmented",
-        "dim": "diminished",
-        "m7": "minor seventh",
-        "maj": "major",
-        "maj7": "major seventh",
-        "min": "minor",
-        "sus2": "suspended second",
-        "sus4": "suspended fourth"
-      },
-      "title": "Chord heard",
+      "title": "Notes heard",
       "waiting": "Strum or play a chord."
     },
     "close": "Close",
@@ -1123,7 +1111,7 @@
     "scheme": "Rhyme scheme",
     "song": "The song",
     "suggest": {
-      "bass": "bass guitar, upright bass, synth bass, 808",
+      "bass": "bass guitar, upright bass, synth bass, sub bass",
       "chords": "piano, electric piano, organ, strings",
       "counter": "cello, clarinet, guitar, French horn",
       "melody": "lead synth, flute, violin, voice"

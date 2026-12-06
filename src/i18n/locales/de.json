@@ -3984,7 +3984,7 @@
       "compressorReleaseMs": "Kompressor-Release",
       "compressorMakeupDb": "Kompressor-Aufholen",
       "heatCharacter": "Hitze-Charakter",
-      "compressorSource": "Kompressor-Quelle",
+      "compressorSource": "Kompressor-Stil",
       "tame": "Zähmen"
     },
     "pitchCents": "Cent",
@@ -4537,8 +4537,8 @@
       "attack": "Attack",
       "release": "Release",
       "makeup": "Aufholen",
-      "source": "Quelle",
-      "sourceFor": "Kompressor-Quelle von {{channel}}"
+      "source": "Stil",
+      "sourceFor": "Kompressor-Stil von {{channel}}"
     },
     "knobFor": "{{knob}} für {{channel}}",
     "knobs": "Regler",
@@ -4576,11 +4576,11 @@
     "vuUnder": "Unter −20 VU",
     "compSource": {
       "general": "Allgemein",
-      "vocal": "Gesang",
-      "guitar": "Gitarre",
-      "bass": "Bass",
-      "synth": "Synthesizer",
-      "drums": "Drums"
+      "levelling": "Ausgleichend",
+      "optical": "Optisch",
+      "slowOptical": "Langsam optisch",
+      "clean": "Sauber",
+      "fast": "Schnell"
     },
     "headphones": {
       "title": "Kopfhörerkorrektur",
@@ -4589,11 +4589,8 @@
       "changeFor": "Kopfhörer: {{name}}. Ändern…",
       "badge": "Nur beim Abhören",
       "badgeHint": "Korrigiert wird nur, was du hörst. Exporte, Bounces und Stems sind der Mix selbst.",
-      "search": "Deinen Kopfhörer finden",
-      "noMatch": "Kein Modell mit diesem Namen. Eine eigene Kurvendatei lässt sich immer laden.",
-      "use": "Dieses Modell verwenden",
       "file": "Kurvendatei laden…",
-      "busy": "Wird heruntergeladen…",
+      "own": "Lade eine Kurvendatei, der du vertraust: einen parametrischen EQ als Text oder eine Liste aus Frequenzen und Pegeln. Wavelyne lädt nichts herunter.",
       "phase": "Phase",
       "phaseStyle": {
         "zero": "Latenzfrei",
@@ -4602,14 +4599,8 @@
       "phaseHint": "Linearphasig bleiben alle Frequenzen zeitgleich, und was du hörst, kommt etwas später.",
       "playing": "{{name}} · {{bands}} Bänder",
       "fitted": "An deine Datei angepasst, auf {{db}} dB genau",
-      "consent": "Wavelyne enthält nur die Namen von Kopfhörern. Um deinen zu korrigieren, lädt es eine kleine Textdatei für das gewählte Modell herunter, vom offenen AutoEq-Projekt auf GitHub. Nichts über dich, diesen Computer oder dein Projekt wird gesendet. Solange du es nicht erlaubst, wird nichts heruntergeladen.",
-      "allow": "Erlauben und herunterladen",
-      "allowed": "Herunterladen von Korrekturkurven erlauben",
-      "credit": "Kurven vom AutoEq-Projekt (MIT-Lizenz), aus Messungen von oratory1990.",
       "close": "Schließen",
       "problem": {
-        "unreachable": "Die Kurve konnte nicht heruntergeladen werden. Prüfe deine Verbindung oder lade eine Kurvendatei.",
-        "notListed": "Dieses Modell steht nicht auf der Liste.",
         "unreadable": "Diese Datei konnte nicht gelesen werden.",
         "tooLarge": "Diese Datei ist zu groß für eine Kurve.",
         "empty": "In dieser Datei ist keine Kurve.",

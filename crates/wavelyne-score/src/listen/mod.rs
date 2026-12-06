@@ -194,10 +194,6 @@ pub(crate) const NOTE_SHARE: f32 = 0.05;
 pub(crate) const CHROMA_GAMMA: f32 = 30.0;
 /// The bass: the lowest note at least this share of the strongest.
 pub(crate) const BASS_SHARE: f32 = 0.2;
-/// A chord template's weights: each tone, its 2nd, 3rd (its fifth) and 4th harmonics.
-pub(crate) const CHORD_HARMONICS: [f32; 4] = [1.0, 0.5, 0.33, 0.25];
-/// A chord is named only this far (cosine) ahead of the best of other names; else unsure.
-pub(crate) const CHORD_MARGIN: f32 = 0.05;
 /// A note's onset holds a chord (Notes) with two pitch classes or more this strong (of the
 /// strongest).
 pub(crate) const CHORD_STRONG: f32 = 0.5;

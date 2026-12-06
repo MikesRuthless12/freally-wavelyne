@@ -286,8 +286,8 @@ crossover1 = 150.0
 strength = 2.0
 
 [[preset]]
-name = "808 Top Only"
-tags = { type = ["808"], genre = ["trap"], character = ["focused"] }
+name = "Sub Top Only"
+tags = { type = ["sub bass"], genre = ["trap"], character = ["focused"] }
 macros = [{ label = "Mid", param = "mid_width" }]
 provenance = "code:wavelyne-authored"
 [preset.set]

@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "atl-swag-rap-2010s-140-detuned-bell-driven-808",
   "type": "artist",
-  "name": "ATL Swag Rap 2010s · 140 BPM · detuned bell, driven 808",
+  "name": "ATL Swag Rap 2010s · 140 BPM · detuned bell, driven sub",
   "aliases": [],
   "tier": "standard",
   "extends": [
@@ -322,7 +322,7 @@
   },
   "modes": [
     {
-      "name": "Clipped 808",
+      "name": "Clipped sub",
       "weight": 3,
       "session": {
         "bpm": {

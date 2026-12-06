@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "bouncy-trap-2010s-146-jaunty-piano-warm-808",
   "type": "artist",
-  "name": "Bouncy Trap 2010s · 146 BPM · jaunty piano, warm 808",
+  "name": "Bouncy Trap 2010s · 146 BPM · jaunty piano, warm sub",
   "aliases": [],
   "tier": "flagship",
   "extends": [

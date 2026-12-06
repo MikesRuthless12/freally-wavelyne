@@ -1,9 +1,9 @@
 {
   "generatedBy": "scripts/check-licences.mjs",
   "counts": {
-    "total": 1042,
+    "total": 1043,
     "byLicence": {
-      "MIT": 768,
+      "MIT": 769,
       "Apache-2.0": 116,
       "BSD-3-Clause": 11,
       "0BSD": 2,
@@ -10894,6 +10894,18 @@
       ],
       "url": "src/lyrics/dictionary/en.json",
       "note": "Copyright (C) The Android Open Source Project. The Lyric Lane’s words and how often each is written. Modified: words with digits, spaces, hyphens or full stops and words it marks not a word left out, and the list repacked. See ATTRIBUTION.md."
+    },
+    {
+      "kind": "asset",
+      "name": "AutoEq headphone model names",
+      "version": "commit 7ae0f56d53074872b028649617a22bbb4232feb7",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [
+        "Jaakko Pasanen"
+      ],
+      "url": "https://github.com/jaakkopasanen/AutoEq",
+      "note": "Copyright (c) 2018-2022 Jaakko Pasanen, MIT License. The names of the 522 over-ear headphone models the headphone correction dialog offers (crates/wavelyne-app/data/headphones-autoeq.txt), listed from that commit’s results: names only, no measurement is in this repository or the app. A model’s curve is fetched from that commit only when the producer asks for it and has allowed it. Headphone names are their makers’ trademarks, used only to say which headphone a curve is for."
     },
     {
       "kind": "asset",

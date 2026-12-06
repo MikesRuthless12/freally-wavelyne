@@ -138,45 +138,45 @@ impl DrumMachineKind {
         DrumMachineKind::Cymbal606,
     ];
 
-    /// Display name, e.g. `"808 Kick"`.
+    /// Display name, e.g. `"Deep Analog Kick"` (plain words: no maker's model number as a name).
     pub fn name(&self) -> &'static str {
         use DrumMachineKind::*;
         match self {
-            Kick808 => "808 Kick",
-            Sub808 => "808 Sub",
-            Snare808 => "808 Snare",
-            ClosedHat808 => "808 Closed Hat",
-            OpenHat808 => "808 Open Hat",
-            Clap808 => "808 Clap",
-            Cowbell808 => "808 Cowbell",
-            Rimshot808 => "808 Rimshot",
-            Clave808 => "808 Clave",
-            Tom808 => "808 Tom",
-            Conga808 => "808 Conga",
-            Maraca808 => "808 Maraca",
-            Cymbal808 => "808 Cymbal",
-            Kick909 => "909 Kick",
-            Snare909 => "909 Snare",
-            ClosedHat909 => "909 Closed Hat",
-            OpenHat909 => "909 Open Hat",
-            Clap909 => "909 Clap",
-            Rimshot909 => "909 Rimshot",
-            Tom909 => "909 Tom",
-            Crash909 => "909 Crash",
-            Ride909 => "909 Ride",
-            Kick707 => "707 Kick",
-            Snare707 => "707 Snare",
-            ClosedHat707 => "707 Closed Hat",
-            OpenHat707 => "707 Open Hat",
-            Tom707 => "707 Tom",
-            Cowbell707 => "707 Cowbell",
-            Clap707 => "707 Clap",
-            Kick606 => "606 Kick",
-            Snare606 => "606 Snare",
-            ClosedHat606 => "606 Closed Hat",
-            OpenHat606 => "606 Open Hat",
-            Tom606 => "606 Tom",
-            Cymbal606 => "606 Cymbal",
+            Kick808 => "Deep Analog Kick",
+            Sub808 => "Deep Analog Sub",
+            Snare808 => "Deep Analog Snare",
+            ClosedHat808 => "Deep Analog Closed Hat",
+            OpenHat808 => "Deep Analog Open Hat",
+            Clap808 => "Deep Analog Clap",
+            Cowbell808 => "Deep Analog Cowbell",
+            Rimshot808 => "Deep Analog Rimshot",
+            Clave808 => "Deep Analog Clave",
+            Tom808 => "Deep Analog Tom",
+            Conga808 => "Deep Analog Conga",
+            Maraca808 => "Deep Analog Maraca",
+            Cymbal808 => "Deep Analog Cymbal",
+            Kick909 => "Punchy Analog Kick",
+            Snare909 => "Punchy Analog Snare",
+            ClosedHat909 => "Punchy Analog Closed Hat",
+            OpenHat909 => "Punchy Analog Open Hat",
+            Clap909 => "Punchy Analog Clap",
+            Rimshot909 => "Punchy Analog Rimshot",
+            Tom909 => "Punchy Analog Tom",
+            Crash909 => "Punchy Analog Crash",
+            Ride909 => "Punchy Analog Ride",
+            Kick707 => "Early Digital Kick",
+            Snare707 => "Early Digital Snare",
+            ClosedHat707 => "Early Digital Closed Hat",
+            OpenHat707 => "Early Digital Open Hat",
+            Tom707 => "Early Digital Tom",
+            Cowbell707 => "Early Digital Cowbell",
+            Clap707 => "Early Digital Clap",
+            Kick606 => "Small Analog Kick",
+            Snare606 => "Small Analog Snare",
+            ClosedHat606 => "Small Analog Closed Hat",
+            OpenHat606 => "Small Analog Open Hat",
+            Tom606 => "Small Analog Tom",
+            Cymbal606 => "Small Analog Cymbal",
         }
     }
 
@@ -185,13 +185,13 @@ impl DrumMachineKind {
         use DrumMachineKind::*;
         match self {
             Kick808 | Sub808 | Snare808 | ClosedHat808 | OpenHat808 | Clap808 | Cowbell808
-            | Rimshot808 | Clave808 | Tom808 | Conga808 | Maraca808 | Cymbal808 => "TR-808",
+            | Rimshot808 | Clave808 | Tom808 | Conga808 | Maraca808 | Cymbal808 => "Deep Analog",
             Kick909 | Snare909 | ClosedHat909 | OpenHat909 | Clap909 | Rimshot909 | Tom909
-            | Crash909 | Ride909 => "TR-909",
+            | Crash909 | Ride909 => "Punchy Analog",
             Kick707 | Snare707 | ClosedHat707 | OpenHat707 | Tom707 | Cowbell707 | Clap707 => {
-                "TR-707"
+                "Early Digital"
             }
-            Kick606 | Snare606 | ClosedHat606 | OpenHat606 | Tom606 | Cymbal606 => "TR-606",
+            Kick606 | Snare606 | ClosedHat606 | OpenHat606 | Tom606 | Cymbal606 => "Small Analog",
         }
     }
 

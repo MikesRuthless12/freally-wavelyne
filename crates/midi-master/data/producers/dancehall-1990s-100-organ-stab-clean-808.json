@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "dancehall-1990s-100-organ-stab-clean-808",
   "type": "producer",
-  "name": "Dancehall 1990s · 100 BPM · organ stab, clean 808",
+  "name": "Dancehall 1990s · 100 BPM · organ stab, clean sub",
   "aliases": [],
   "tier": "standard",
   "extends": [

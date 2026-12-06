@@ -33,6 +33,29 @@ Read these in the roadmap first, in this order. They outrank every section below
 - **Each prompt states the behaviour in our own words**, names the reference only as *the reference*, and is built from Wavelyne's own design.
 - **Patents and trademarks:** the roadmap's FLAGSHIP STANDARD table (patent checks, *trademarks, not patents*) holds.
 
+### ⛔⛔ Before any task list is worked on: the whole plan checked first (owner, 2026-12-05 night)
+
+*"ensure you check all patents/copyrights/trademarks before you even start the first task on the task list"*;
+*"that goes for fleet wide global and repo wide every project"*;
+*"no, before you start the entire task list whatsoever, you do a check on the entire task list/build-prompts guide/roadmap etc., then start doing the task list"*;
+*"and if it's a feature update, even if it's in memory from the session before, then that needs checked"*;
+*"start checking the patents/etc. before you start any coding/tasks on the task list altogether"*;
+asked whether a patent licensed royalty-free to every implementer counts: *"Allowed if free to all"*;
+*"it can use a background agent to check the docs/code/repo, and then another background agent to check the patents that are in place, then once i okay everything and make my choices, then that goes in the roadmap as my choice and the build-prompts guides if they need to change whatsoever and in the changelog, to ensure nothing is ever infringed upon"*;
+*"that includes all repos"*;
+*"and that should be a global rule"*
+
+- **Before the first task of any task list is coded,** the whole task list, this guide and the roadmap (every item not yet done) are checked for patents, copyright and trademarks. A feature update counts whatever its source: chat, the session before (memory, handoff, uncommitted work), or the plan. What the register already shows clean passes, said so.
+- **How:** one background agent lists what is built and what the plan will build; a second checks the patents in force against it, each near hit's own page read. The findings go to the owner with recommendations, and **nothing is built until he okays them and chooses.**
+- **Each choice** goes into the roadmap (his choice, dated, his words), into this guide where it changes a prompt, into `CHANGELOG.md`, and its verdict into `docs/legal-review.md`.
+- **Allowed if free to all:** a patent licensed royalty-free, irrevocably, to every implementer (AV1, VP8/VP9, Opus, WebP, AVIF, W3C royalty-free standards, Microsoft's Open Specification Promise, Adobe's PDF licence) may be used, its licence in the register; a paid or negotiated one (H.264, HEVC, AAC, HEIC, RAR …) never.
+- **Every prompt here now ends its *Verify* with that check** (patents searched and read, nothing of anyone else's copied, another's mark only as a factual mention), and a prompt a finding changes is rewritten before it is built.
+- **The two checks run at the same time, never one after the other**: the docs/code/repo agent and the patent agent start together, and every patent question goes to the owner together once both are back.
+- **A new project is checked before it exists** (the owner: *"this should be the standing rule for the entire codebase check for the first check for before a project even starts, and even before the repo is made, to ensure that you have the very first decisions before you even create the project because that could be the whole reason why you cannot even start a project"*): its idea and plan get the same two checks, and his decisions are recorded, before its repository is created.
+- **Every finding comes with several workarounds** (the owner: *"you need to also ensure that there are workarounds and offer your recommendation, plus multiple work arounds if they want to choose one of them, in case they only have one good one that is free/cheap (including mysself, but right now i don't have the money, but i might later in life)"*): the recommended one first, then the others, each with what it changes and what it costs (free; a one-time or yearly fee; a licence to negotiate). Free ones first; a paid one is still listed, marked *for later, if money allows*. Where only one is good, say so and why.
+- **The workaround record, once he has decided** (the owner: *"ensure that the last new fix patent item is in my documents as task as the recorded decision and why we are holding it in case i ever get a subpoena or something"*; *"i need recorded reasons for my workarounds, what my code will do, does do and how it is different …"*): `docs/legal/decisions-YYYY-MM-DD.md`, linked from `docs/legal-review.md`. **Theirs** first (type, name, number, owner, dates and expiry, status when read, the claim that came near), then **ours** on its own lines (the app and brand, what the code does and will do, what it uses, the code behind it, how it differs, his decision in his words with its date). Every held item is also a roadmap task saying why it is held.
+- **Names a user sees are plain words, never another's model number** (the owner's choice that night: *"808"* became *Sub* / *Sub bass*).
+
 ### The licence and the drivers (owner, 2026-11-30; checked the same night)
 
 - **GPL-3.0, open source, no later than `v1.0.0`** (corrected 2026-12-01: *"ASIO needs to be by v1.0.0 because i am using GPL 3.0"*). He chose GPL so Wavelyne can ship ASIO in the open. The repository stays private until its audit is clean (the open-source rule).

@@ -6,7 +6,8 @@
 //!   consume, never fork), and says whether it is voiced.
 //! - [`correct`] turns the pitch sung into the shift wanted: the key's nearest
 //!   note, the retune speed, humanize and flex ([`scale`] holds the keys).
-//! - [`key`] is Auto Key: the key heard, settled, followed.
+//! - [`key`] and [`sidechain`] were Auto Key and the sidechain key: ⛔ taken out 2026-12-05
+//!   (no key named from audio; each file says why).
 //! - [`marks`] and [`psola`] re-pitch the voice by TD-PSOLA with its formants
 //!   kept — or moved, for the Shifter.
 //! - [`modes`] is Mix and Tracking: the latency each reports and the grain each
@@ -30,7 +31,6 @@ pub mod scale;
 pub mod sidechain;
 pub mod tuner;
 
-pub use key::AutoKey;
 pub use modes::Mode;
 pub use tuner::{KeyMode, Readout, Repitch, Tuner};
 

@@ -40,11 +40,11 @@ use serde_json::{json, Value};
 use wavelyne_audio::engine::Controls;
 use wavelyne_project::id::DeviceId;
 use wavelyne_project::TrackId;
-use wavelyne_score::follow::heard::Detection;
+use wavelyne_score::follow::heard::{Detection, NAME};
 use wavelyne_score::listen::frames::samples;
 use wavelyne_score::listen::latency::{measure, play_along, Latency as Measured};
 use wavelyne_score::listen::tuner::{string_of, OpenString, Strings, A4_RANGE};
-use wavelyne_score::listen::{chords, Detected, ListenKind};
+use wavelyne_score::listen::{Detected, ListenKind};
 
 pub use monitor::{amped, routed, Routed, AMP};
 pub use settings::{is_course, Latency, ListenSettings, Method, Store, FILE};
@@ -155,15 +155,14 @@ pub struct TunerView {
     pub string: Option<OpenString>,
 }
 
-/// The chord the Listen dialog's input heard last (FR-159): its root (a pitch class, 0 = C) and
-/// its quality.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+/// The notes the Listen dialog's input heard at its last strum or chord (FR-159): their pitch
+/// classes (0 = C), from the bass up. ⛔ Never a chord's name (US 10,283,101 B2: a chord named by
+/// comparing what was heard with stored templates).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ChordView {
-    /// Its root, a pitch class (0 = C).
-    pub root: u8,
-    /// `maj`, `min`, `7`, `maj7`, `m7`, `dim`, `aug`, `sus2`, `sus4` or `5`.
-    pub quality: &'static str,
+    /// The pitch classes heard, from the bass up.
+    pub notes: Vec<u8>,
 }
 
 /// A calibration as the bridge follows it (FR-162).
@@ -957,7 +956,7 @@ impl Listening {
         }
     }
 
-    /// The chord the Listen dialog's input heard last, named as it arrives. While it listens
+    /// The notes the Listen dialog's input heard last, as they arrive. While it listens
     /// for the dialog, its detections are the dialog's to read (a lesson's are the lesson's,
     /// never taken here).
     fn chord(&self) -> Option<ChordView> {
@@ -976,9 +975,9 @@ impl Listening {
             }
         });
         if let Some((chroma, bass)) = newest {
-            *chord = chord_name(&chroma, bass);
+            *chord = notes_heard(&chroma, bass);
         }
-        *chord
+        chord.clone()
     }
 
     /// The settings as the page reads them, the device being the one open.
@@ -1071,12 +1070,16 @@ fn measured(method: Method, input: &str, sent: &[u64], found: &[u64], rate: f32)
     }
 }
 
-/// A chord's chroma and bass, named — or `None` while it is unsure.
-fn chord_name(chroma: &[u8; 12], bass: Option<u8>) -> Option<ChordView> {
-    chords::name_over(&chroma.map(f32::from), bass).map(|c| ChordView {
-        root: c.root,
-        quality: c.quality.label(),
-    })
+/// ⛔ **The notes a chord's chroma holds**, from `bass` up: each pitch class at least
+/// [`NAME`] of the strongest (the share a lesson counts a note as heard) — measured, never
+/// matched against a chord. `None` when none is.
+fn notes_heard(chroma: &[u8; 12], bass: Option<u8>) -> Option<ChordView> {
+    let from = bass.unwrap_or(0) % 12;
+    let notes: Vec<u8> = (0..12u8)
+        .map(|step| (from + step) % 12)
+        .filter(|&pc| chroma[usize::from(pc)] >= NAME)
+        .collect();
+    (!notes.is_empty()).then_some(ChordView { notes })
 }
 
 /// The tuner's reading as the page reads it, with A4 at `a4` and the open string of `strings`
@@ -1457,5 +1460,34 @@ impl super::lessons::Ears for LessonEars {
 
     fn latency_ms(&self) -> f64 {
         self.get().map_or(0.0, |l| f64::from(l.latency_ms()))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// ⛔ The Listen dialog's readout: the notes a chord's chroma holds, from its bass up, each by
+    /// its measured strength — never a chord's name (US 10,283,101 B2).
+    #[test]
+    fn the_readout_says_the_notes_from_the_bass_up() {
+        let mut chroma = [0u8; 12];
+        for pc in [0, 4, 7, 9] {
+            chroma[pc] = 200;
+        }
+        chroma[2] = NAME - 1;
+        assert_eq!(
+            notes_heard(&chroma, Some(9)),
+            Some(ChordView {
+                notes: vec![9, 0, 4, 7]
+            })
+        );
+        assert_eq!(
+            notes_heard(&chroma, None),
+            Some(ChordView {
+                notes: vec![0, 4, 7, 9]
+            })
+        );
+        assert_eq!(notes_heard(&[0; 12], None), None);
     }
 }

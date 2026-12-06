@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "dancehall-2010s-96-dark-bell-warm-808",
   "type": "artist",
-  "name": "Dancehall 2010s · 96 BPM · dark bell, warm 808",
+  "name": "Dancehall 2010s · 96 BPM · dark bell, warm sub",
   "aliases": [],
   "tier": "standard",
   "extends": [

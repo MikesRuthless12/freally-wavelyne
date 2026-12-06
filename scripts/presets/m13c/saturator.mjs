@@ -673,7 +673,7 @@ const PRESETS = [
   row(
     'Sub Kept Clean Grit Above',
     'low-end',
-    ['808', 'multiband'],
+    ['sub bass', 'multiband'],
     ['trap', 'drill'],
     'gritty',
     [HIGH_DRIVE, SPLIT, HIGH_MIX],

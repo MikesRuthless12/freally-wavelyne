@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "trap-2010s-138-tine-e-piano-clean-808",
   "type": "producer",
-  "name": "Trap 2010s · 138 BPM · tine e-piano, clean 808",
+  "name": "Trap 2010s · 138 BPM · tine e-piano, clean sub",
   "aliases": [],
   "tier": "standard",
   "extends": [

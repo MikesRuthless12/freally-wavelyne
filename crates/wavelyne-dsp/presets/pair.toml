@@ -6,7 +6,7 @@ category = "low-end"
 chain = ["sub", "width"]
 
 [[preset]]
-name = "Trap 808 And Pad"
+name = "Trap Sub And Pad"
 tags = { type = ["pair"], genre = ["trap"], character = ["deep"] }
 macros = [{ label = "Depth", param = "sub1_gain", device = "sub" }]
 provenance = "code:wavelyne-authored"

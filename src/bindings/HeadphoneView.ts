@@ -32,8 +32,4 @@ bands: number,
 /**
  * There is a curve to play.
  */
-hasCurve: boolean, 
-/**
- * The producer has allowed curves to be downloaded.
- */
-downloads: boolean, };
+hasCurve: boolean, };

@@ -1,7 +1,8 @@
-//! ⛔ **The civil calendar, from a day count** — one copy of Howard Hinnant's `civil_from_days`
+//! ⛔ **The civil calendar, from a day count** — one copy of the published `civil_from_days`
+//! (chrono-compatible low-level date algorithms, 2013; public domain as its reusers describe it)
 //! for every date the app writes (the Final Check's spec dates, Retro Record's file names).
 
-/// ⛔ The civil date `(year, month, day)` of a day count since 1970-01-01 (Howard Hinnant's
+/// ⛔ The civil date `(year, month, day)` of a day count since 1970-01-01 (the published
 /// `civil_from_days`), proleptic Gregorian, either side of 1970.
 #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
 pub(crate) const fn civil_from_days(days: i64) -> (i64, u32, u32) {

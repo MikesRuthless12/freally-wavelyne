@@ -30,8 +30,6 @@ serde_json = "1"
 # resampler and the FLAC/MP3 encoders are for the native products that ask for
 # them — the tab's dependency tree is unchanged by the move (Unloop TASK-059).
 freally-encode = { path = "../encode" }
-# The fitter a reference song's kit and sounds are matched by (TASK-242).
-freally-match = { path = "../match" }
 
 [features]
 # ⛔ Off by default: this crate reaches the browser tab and touches no files.
@@ -40,7 +38,3 @@ freally-match = { path = "../match" }
 fs = []
 
 [dev-dependencies]
-# The reference reading is tested on songs rendered here, through this crate's
-# own kits and synths, where the truth is known (TASK-240). A dev-dependency
-# only: the library never reads audio.
-freally-extract = { path = "../extract" }

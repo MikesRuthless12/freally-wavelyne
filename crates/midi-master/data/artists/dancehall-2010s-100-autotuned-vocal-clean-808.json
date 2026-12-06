@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "dancehall-2010s-100-autotuned-vocal-clean-808",
   "type": "artist",
-  "name": "Dancehall 2010s · 100 BPM · autotuned vocal, clean 808",
+  "name": "Dancehall 2010s · 100 BPM · autotuned vocal, clean sub",
   "aliases": [],
   "tier": "flagship",
   "extends": [

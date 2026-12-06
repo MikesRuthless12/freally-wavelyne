@@ -231,7 +231,14 @@ const presets = [
     lim('snap', 3, -2, 40, { attack: 3 }),
   ),
   l('Bass Steady Ceiling', 'bass', 'funk', 'steady', [GAIN], lim('hold', 3, -2, 150)),
-  l('808 Clip Free', '808', 'trap', 'heavy', [GAIN], lim('hold', 4, -1, 200, { lookahead: 5 })),
+  l(
+    'Sub Clip Free',
+    'sub bass',
+    'trap',
+    'heavy',
+    [GAIN],
+    lim('hold', 4, -1, 200, { lookahead: 5 }),
+  ),
   l('Guitar Bus Brick', 'guitar bus', 'metal', 'dense', [GAIN], lim('dense', 3.5, -2, 50)),
   l('Stem Safety Net', 'stem', 'any', 'transparent', [CEILING], lim('clear', 0.5, -0.5, 100)),
   l(

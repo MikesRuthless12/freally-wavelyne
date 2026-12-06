@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "pop-2010s-115-distorted-guitar-driven-808",
   "type": "artist",
-  "name": "Pop 2010s · 115 BPM · distorted guitar, driven 808",
+  "name": "Pop 2010s · 115 BPM · distorted guitar, driven sub",
   "aliases": [],
   "tier": "standard",
   "extends": [

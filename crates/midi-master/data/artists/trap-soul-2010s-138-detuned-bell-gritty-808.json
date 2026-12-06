@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "trap-soul-2010s-138-detuned-bell-gritty-808",
   "type": "artist",
-  "name": "Trap Soul 2010s · 138 BPM · detuned bell, gritty 808",
+  "name": "Trap Soul 2010s · 138 BPM · detuned bell, gritty sub",
   "aliases": [],
   "tier": "standard",
   "extends": [

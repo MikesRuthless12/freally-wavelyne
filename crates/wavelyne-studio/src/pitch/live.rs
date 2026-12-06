@@ -29,8 +29,8 @@
 //!    grain in the voice's own time, so a steer that stops moving the voice at a point of it lets
 //!    the dry back in at that point, not a latency early.
 //!
-//! **Formants apart from pitch** (formant shifting by resampling the grains: Valbret, Moulines &
-//! Tubach, 1992). Each grain is laid `formant` times as fast as it was read, so the vocal tract's
+//! **Formants apart from pitch** (formant shifting by resampling the grains: a 1992 Speech
+//! Communication paper on voice transformation). Each grain is laid `formant` times as fast as it was read, so the vocal tract's
 //! ringing inside it, and with it every formant, moves by `formant`; the pitch is still the
 //! synthesis marks' spacing alone. Moved up, a grain reads the offline grain's two periods and
 //! lays them shorter; moved down, it lays two periods and reads fewer — never more than a period

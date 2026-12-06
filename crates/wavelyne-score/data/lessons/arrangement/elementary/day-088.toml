@@ -6,9 +6,9 @@ gate = "high"
 [[step]]
 kind = "read"
 text = """
-In a trap beat the bottom belongs to the 808, low and long, riding with the kick in the Drums row. The middle belongs to the voice. So a counter usually goes **high and thin**: few notes, in a bright register, well clear of the voice.
+In a trap beat the bottom belongs to the sub bass, low and long, riding with the kick in the Drums row. The middle belongs to the voice. So a counter usually goes **high and thin**: few notes, in a bright register, well clear of the voice.
 
-The 808 is not a counter. It may move, but its job is the floor.
+The sub bass is not a counter. It may move, but its job is the floor.
 """
 
 [[step]]

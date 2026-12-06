@@ -12,7 +12,7 @@
  * (`i18n/score/left-out.json`): Wavelyne is the DAW, with no host to route through.
  */
 
-import type { CalibrationMethod, ChordHeard, TunerStrings } from '../../../score/lib/bridge-types';
+import type { CalibrationMethod, TunerStrings } from '../../../score/lib/bridge-types';
 
 /** The Listen dialog's views: the input, the tuner, the calibration. */
 export type View = 'input' | 'tuner' | 'calibrate';
@@ -42,20 +42,6 @@ export const SILENT_KEYS: Readonly<Record<Silence, string>> = {
   windows: 'listen.silent.windows',
   mac: 'listen.silent.mac',
   linux: 'listen.silent.linux',
-};
-
-/** A chord's quality, in words. */
-export const QUALITY_KEYS: Readonly<Record<ChordHeard['quality'], string>> = {
-  maj: 'listen.chord.quality.maj',
-  min: 'listen.chord.quality.min',
-  '7': 'listen.chord.quality.7',
-  maj7: 'listen.chord.quality.maj7',
-  m7: 'listen.chord.quality.m7',
-  dim: 'listen.chord.quality.dim',
-  aug: 'listen.chord.quality.aug',
-  sus2: 'listen.chord.quality.sus2',
-  sus4: 'listen.chord.quality.sus4',
-  '5': 'listen.chord.quality.5',
 };
 
 /** A way to calibrate: its key, how it is done in one line, why a run of it was refused, and how
@@ -89,6 +75,5 @@ export const ALL_KEYS: readonly string[] = [
   ...Object.values(VIEW_KEYS),
   ...Object.values(CHOICE_KEYS),
   ...Object.values(SILENT_KEYS),
-  ...Object.values(QUALITY_KEYS),
   ...Object.values(METHOD_KEYS).flatMap((keys) => [keys.label, keys.how, keys.refused, keys.kept]),
 ];

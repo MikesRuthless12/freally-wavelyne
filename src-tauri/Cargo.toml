@@ -52,9 +52,6 @@ tauri-build = { version = "2", features = [] }
 # Settings switch is on (`src/retro.rs`).
 tauri = { version = "2", features = ["tray-icon"] }
 wavelyne-app.workspace = true
-# ⛔ TASK-868: the one door a headphone's correction curve is fetched through, when the producer
-# has allowed it (`src/headphones.rs`). See the crate's own note for what bounds it.
-wavelyne-fetch.workspace = true
 
 # ⚠ The engine, for the meter protocol and the transport commands.
 wavelyne-audio.workspace = true

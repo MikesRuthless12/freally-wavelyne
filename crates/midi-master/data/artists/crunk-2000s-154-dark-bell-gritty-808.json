@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "crunk-2000s-154-dark-bell-gritty-808",
   "type": "artist",
-  "name": "Crunk 2000s · 154 BPM · dark bell, gritty 808",
+  "name": "Crunk 2000s · 154 BPM · dark bell, gritty sub",
   "aliases": [],
   "tier": "flagship",
   "extends": [

@@ -179,7 +179,7 @@
       "resetRow": "Devolver la nota {{note}} al preajuste",
       "save": "Guardar como preajuste",
       "target": {
-        "bassline": "808 / línea de bajo",
+        "bassline": "Sub-bajo / línea de bajo",
         "notOnKit": "Fuera del kit"
       },
       "title": "Mapa de batería",
@@ -296,6 +296,7 @@
       "whileRecording": "Los pasos esperan mientras se graba una toma."
     },
     "sound": {
+      "808": "Sub-bajo",
       "bongo": "Bongó",
       "brush_sweep": "Barrido de escobilla",
       "china": "Platillo china",
@@ -918,20 +919,7 @@
     "channel": "Canal",
     "channelNumber": "Canal {{number}}",
     "chord": {
-      "named": "{{root}} {{quality}}",
-      "quality": {
-        "5": "quinta",
-        "7": "séptima",
-        "aug": "aumentado",
-        "dim": "disminuido",
-        "m7": "menor séptima",
-        "maj": "mayor",
-        "maj7": "séptima mayor",
-        "min": "menor",
-        "sus2": "suspendido de segunda",
-        "sus4": "suspendido de cuarta"
-      },
-      "title": "Acorde oído",
+      "title": "Notas oídas",
       "waiting": "Rasguea o toca un acorde."
     },
     "close": "Cerrar",
@@ -1134,7 +1122,7 @@
     "scheme": "Esquema de rima",
     "song": "La canción",
     "suggest": {
-      "bass": "bajo eléctrico, contrabajo, bajo sintetizado, 808",
+      "bass": "bajo eléctrico, contrabajo, bajo sintetizado, sub-bajo",
       "chords": "piano, piano eléctrico, órgano, cuerdas",
       "counter": "violonchelo, clarinete, guitarra, trompa",
       "melody": "sintetizador principal, flauta, violín, voz"

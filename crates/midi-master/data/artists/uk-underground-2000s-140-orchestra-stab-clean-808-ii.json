@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "uk-underground-2000s-140-orchestra-stab-clean-808-ii",
   "type": "artist",
-  "name": "UK Underground 2000s · 140 BPM · orchestra stab, clean 808 II",
+  "name": "UK Underground 2000s · 140 BPM · orchestra stab, clean sub II",
   "aliases": [],
   "tier": "standard",
   "extends": [

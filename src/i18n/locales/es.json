@@ -3991,7 +3991,7 @@
       "compressorReleaseMs": "Liberación del compresor",
       "compressorMakeupDb": "Compensación del compresor",
       "heatCharacter": "Carácter del calor",
-      "compressorSource": "Fuente del compresor",
+      "compressorSource": "Estilo del compresor",
       "tame": "Domar"
     },
     "pitchCents": "Centésimas",
@@ -4550,8 +4550,8 @@
       "attack": "Ataque",
       "release": "Liberación",
       "makeup": "Compensación",
-      "source": "Fuente",
-      "sourceFor": "Fuente del compresor de {{channel}}"
+      "source": "Estilo",
+      "sourceFor": "Estilo del compresor de {{channel}}"
     },
     "knobFor": "{{knob}} de {{channel}}",
     "knobs": "Perillas",
@@ -4589,11 +4589,11 @@
     "vuUnder": "Por debajo de −20 VU",
     "compSource": {
       "general": "General",
-      "vocal": "Voz",
-      "guitar": "Guitarra",
-      "bass": "Bajo",
-      "synth": "Sintetizador",
-      "drums": "Batería"
+      "levelling": "Nivelador",
+      "optical": "Óptico",
+      "slowOptical": "Óptico lento",
+      "clean": "Limpio",
+      "fast": "Rápido"
     },
     "headphones": {
       "title": "Corrección de auriculares",
@@ -4602,11 +4602,8 @@
       "changeFor": "Auriculares: {{name}}. Cambiar…",
       "badge": "Solo en la escucha",
       "badgeHint": "Solo se corrige lo que oyes. Las exportaciones, los bounces y los stems son la mezcla tal cual.",
-      "search": "Busca tus auriculares",
-      "noMatch": "Ningún modelo con ese nombre. Siempre puedes cargar un archivo de curva propio.",
-      "use": "Usar este modelo",
       "file": "Cargar un archivo de curva…",
-      "busy": "Descargando…",
+      "own": "Carga un archivo de curva de confianza: un texto de EQ paramétrico o una lista de frecuencias y ganancias. Wavelyne no descarga nada.",
       "phase": "Fase",
       "phaseStyle": {
         "zero": "Latencia cero",
@@ -4615,14 +4612,8 @@
       "phaseHint": "La fase lineal mantiene todas las frecuencias a tiempo y retrasa un poco lo que oyes.",
       "playing": "{{name}} · {{bands}} bandas",
       "fitted": "Ajustada a tu archivo con un margen de {{db}} dB",
-      "consent": "Wavelyne solo incluye los nombres de los auriculares. Para corregir los tuyos descarga un pequeño archivo de texto del modelo que elijas, desde el proyecto abierto AutoEq en GitHub. No se envía nada sobre ti, este ordenador ni tu proyecto. Hasta que lo permitas, no se descarga nada.",
-      "allow": "Permitir y descargar",
-      "allowed": "Permitir la descarga de curvas de corrección",
-      "credit": "Curvas del proyecto AutoEq (licencia MIT), a partir de mediciones de oratory1990.",
       "close": "Cerrar",
       "problem": {
-        "unreachable": "No se pudo descargar la curva. Comprueba tu conexión o carga un archivo de curva.",
-        "notListed": "Ese modelo no está en la lista.",
         "unreadable": "No se pudo leer ese archivo.",
         "tooLarge": "Ese archivo es demasiado grande para ser una curva.",
         "empty": "En ese archivo no hay ninguna curva.",

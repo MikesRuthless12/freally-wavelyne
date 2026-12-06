@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "west-coast-club-2010s-98-tine-e-piano-clean-808",
   "type": "artist",
-  "name": "West Coast Club 2010s · 98 BPM · tine e-piano, clean 808",
+  "name": "West Coast Club 2010s · 98 BPM · tine e-piano, clean sub",
   "aliases": [],
   "tier": "standard",
   "extends": [

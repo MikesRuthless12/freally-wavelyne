@@ -56,10 +56,10 @@ impl Machine {
 
     pub fn name(&self) -> &'static str {
         match self {
-            Machine::Tr808 => "TR-808",
-            Machine::Tr909 => "TR-909",
-            Machine::Tr707 => "TR-707",
-            Machine::Tr606 => "TR-606",
+            Machine::Tr808 => "Deep Analog",
+            Machine::Tr909 => "Punchy Analog",
+            Machine::Tr707 => "Early Digital",
+            Machine::Tr606 => "Small Analog",
         }
     }
 }
@@ -315,7 +315,7 @@ mod tests {
 
     #[test]
     fn a_lane_patch_actually_selects_the_drum_engine() {
-        // Without this the patch would be a wavetable lead named "TR-808 Kick",
+        // Without this the patch would be a wavetable lead named "Deep Analog Kick",
         // which is exactly the shape of bug a name makes invisible.
         let patch = patch_for(Machine::Tr808, Lane::Kick).expect("a kick is a drum");
         assert_eq!(patch.engine, EngineKind::DrumMachine);

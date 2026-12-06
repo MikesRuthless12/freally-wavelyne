@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "phonk-2020s-140-cowbell-gritty-808",
   "type": "artist",
-  "name": "Phonk 2020s · 140 BPM · cowbell, gritty 808",
+  "name": "Phonk 2020s · 140 BPM · cowbell, gritty sub",
   "aliases": [],
   "tier": "flagship",
   "extends": [

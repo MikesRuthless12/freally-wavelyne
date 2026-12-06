@@ -21,7 +21,7 @@
 //!    biquads with alternating polarity (Klatt 1980, to avoid the notches a
 //!    same-sign parallel bank produces between adjacent formants).
 //!
-//! Formant centre frequencies are the classic Peterson & Barney (1952) adult
+//! Formant centre frequencies are the classic 1952 vowel-formant study's adult
 //! male measurements; bandwidths follow Klatt's cascade defaults. Female tracts
 //! are ~15-20 % shorter and children's ~25 % shorter, so each voice type simply
 //! scales the whole table (uniform tract-length scaling).
@@ -129,7 +129,7 @@ impl Vowel {
         }
     }
 
-    /// F1..F4 for an adult male tract. Centres from Peterson & Barney (1952),
+    /// F1..F4 for an adult male tract. Centres from the 1952 vowel-formant study,
     /// bandwidths and relative levels from Klatt's synthesizer defaults.
     fn table(&self) -> [Formant; FORMANTS] {
         match self {

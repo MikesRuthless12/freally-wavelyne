@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "afrobeats-2010s-108-bright-pluck-clean-808",
   "type": "producer",
-  "name": "Afrobeats 2010s · 108 BPM · bright pluck, clean 808",
+  "name": "Afrobeats 2010s · 108 BPM · bright pluck, clean sub",
   "aliases": [],
   "tier": "standard",
   "extends": [

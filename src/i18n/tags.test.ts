@@ -36,7 +36,7 @@ describe('⛔ the preset tags, in every language (TASK-679C, note 5)', () => {
 
   it('reads the libraries (the canary: a parse that finds nothing passes over nothing)', () => {
     expect(tags.size).toBeGreaterThan(1_000);
-    for (const known of ['808', 'hall', 'warm', 'trap', 'mid/side', 'r&b']) {
+    for (const known of ['sub bass', 'hall', 'warm', 'trap', 'mid/side', 'r&b']) {
       expect(tags.has(known), known).toBe(true);
     }
   });

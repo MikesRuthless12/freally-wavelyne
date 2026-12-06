@@ -3977,7 +3977,7 @@
       "compressorReleaseMs": "Lepas kompresor",
       "compressorMakeupDb": "Kompensasi kompresor",
       "heatCharacter": "Karakter panas",
-      "compressorSource": "Sumber kompresor",
+      "compressorSource": "Gaya kompresor",
       "tame": "Jinakkan"
     },
     "pitchCents": "Sen",
@@ -4524,8 +4524,8 @@
       "attack": "Serangan",
       "release": "Lepas",
       "makeup": "Kompensasi",
-      "source": "Sumber",
-      "sourceFor": "Sumber kompresor {{channel}}"
+      "source": "Gaya",
+      "sourceFor": "Gaya kompresor {{channel}}"
     },
     "knobFor": "{{knob}} untuk {{channel}}",
     "knobs": "Kenop",
@@ -4563,11 +4563,11 @@
     "vuUnder": "Di bawah −20 VU",
     "compSource": {
       "general": "Umum",
-      "vocal": "Vokal",
-      "guitar": "Gitar",
-      "bass": "Bass",
-      "synth": "Synthesizer",
-      "drums": "Drum"
+      "levelling": "Perata",
+      "optical": "Optik",
+      "slowOptical": "Optik lambat",
+      "clean": "Bersih",
+      "fast": "Cepat"
     },
     "headphones": {
       "title": "Koreksi headphone",
@@ -4576,11 +4576,8 @@
       "changeFor": "Headphone: {{name}}. Ganti…",
       "badge": "Hanya saat mendengarkan",
       "badgeHint": "Hanya yang Anda dengar yang dikoreksi. Ekspor, bounce, dan stem tetap mix itu sendiri.",
-      "search": "Cari headphone Anda",
-      "noMatch": "Tidak ada model dengan nama itu. File kurva milik Anda selalu bisa dimuat.",
-      "use": "Gunakan model ini",
       "file": "Muat file kurva…",
-      "busy": "Mengunduh…",
+      "own": "Muat file kurva yang kamu percaya: teks EQ parametrik, atau daftar frekuensi dan gain. Wavelyne tidak mengunduh apa pun.",
       "phase": "Fase",
       "phaseStyle": {
         "zero": "Tanpa latensi",
@@ -4589,14 +4586,8 @@
       "phaseHint": "Fase linear menjaga semua frekuensi tetap serempak, dan membuat yang Anda dengar sedikit lebih lambat.",
       "playing": "{{name}} · {{bands}} pita",
       "fitted": "Dicocokkan dengan file Anda dalam {{db}} dB",
-      "consent": "Wavelyne hanya membawa nama-nama headphone. Untuk mengoreksi milik Anda, ia mengunduh satu file teks kecil untuk model yang Anda pilih, dari proyek terbuka AutoEq di GitHub. Tidak ada apa pun tentang Anda, komputer ini, atau proyek Anda yang dikirim. Sebelum Anda mengizinkannya, tidak ada yang diunduh.",
-      "allow": "Izinkan dan unduh",
-      "allowed": "Izinkan mengunduh kurva koreksi",
-      "credit": "Kurva dari proyek AutoEq (lisensi MIT), dari pengukuran oratory1990.",
       "close": "Tutup",
       "problem": {
-        "unreachable": "Kurva tidak dapat diunduh. Periksa koneksi Anda, atau muat file kurva.",
-        "notListed": "Model itu tidak ada dalam daftar.",
         "unreadable": "File itu tidak dapat dibaca.",
         "tooLarge": "File itu terlalu besar untuk sebuah kurva.",
         "empty": "Tidak ada kurva di dalam file itu.",

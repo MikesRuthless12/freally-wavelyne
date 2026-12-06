@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "dancehall-2000s-100-string-section-clean-808",
   "type": "artist",
-  "name": "Dancehall 2000s · 100 BPM · string section, clean 808",
+  "name": "Dancehall 2000s · 100 BPM · string section, clean sub",
   "aliases": [],
   "tier": "standard",
   "extends": [

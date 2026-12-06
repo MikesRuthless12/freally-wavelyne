@@ -274,8 +274,14 @@ impl Character {
 ///
 /// - **General** is the strip compressor as it always was, and the default,
 ///   so every project written before the sources sounds the same to the bit.
-/// - **Vocal**, **Guitar**, **Bass**, **Synth** and **Drums** are that
+/// - **Levelling**, **Optical**, **Slow optical**, **Clean** and **Fast** are that
 ///   device's Gentle, optical, slow optical, Pure and FET styles.
+///
+/// ⛔⛔ **Named by how it behaves, never by an instrument** (2026-12-05 night, the owner's
+/// *"Name by what they do"*): naming an instrument here, which then picks stored settings, is
+/// close to Landr's US 9,304,988 B2 claim 3 (information about the audio entered in the
+/// interface picks a stored record; `docs/legal/decisions-2026-12-05.md` § 14). They were
+/// Vocal, Guitar, Bass, Synth and Drums; a project keeps its choice by its place.
 ///
 /// ⚠ A control like any other: it moves on a running strip. Its detector and
 /// its high-pass change at once, behind the follower's own attack and release;
@@ -286,27 +292,27 @@ pub enum Source {
     /// The strip compressor as it always was.
     #[default]
     General,
-    /// A voice: levelled, never grabbed.
-    Vocal,
-    /// A guitar: the pick kept.
-    Guitar,
-    /// A bass: the pluck through, the body held.
-    Bass,
-    /// A synthesizer: plucks and sweeps held tight.
-    Synth,
-    /// Drums: peaks caught at once and let go fast.
-    Drums,
+    /// Levelled, never grabbed.
+    Levelling,
+    /// An optical cell's soft hold: the attack's edge kept.
+    Optical,
+    /// A slow optical cell: the onset through, the body held.
+    SlowOptical,
+    /// Clean and even: fast changes held tight.
+    Clean,
+    /// Fast: peaks caught at once and let go fast.
+    Fast,
 }
 
 impl Source {
     /// Every source, in the control's order.
     pub const ALL: [Self; 6] = [
         Self::General,
-        Self::Vocal,
-        Self::Guitar,
-        Self::Bass,
-        Self::Synth,
-        Self::Drums,
+        Self::Levelling,
+        Self::Optical,
+        Self::SlowOptical,
+        Self::Clean,
+        Self::Fast,
     ];
 
     /// The source a control value names. ⚠ Rounded and held in range, as
@@ -499,8 +505,8 @@ pub const PARAMS: &[ParamSpec] = &[
     // ⛔ TASK-867, appended. In [`Source::ALL`]'s order.
     ParamSpec::choice(
         "compressorSource",
-        "Source",
-        &["General", "Vocal", "Guitar", "Bass", "Synth", "Drums"],
+        "Style",
+        &["General", "Levelling", "Optical", "Slow optical", "Clean", "Fast"],
         0.0,
     ),
     ParamSpec::new("tame", "Tame", Unit::None, 0.0, 1.0, 0.0, Taper::Linear, 2),
@@ -2571,7 +2577,7 @@ mod tests {
                 compressor_release_ms: 5.0,
                 compressor_makeup_db: 24.0,
                 heat_character: character.value(),
-                compressor_source: Source::Drums.value(),
+                compressor_source: Source::Fast.value(),
                 tame: 1.0,
             },
             StripKnobs {
@@ -2590,7 +2596,7 @@ mod tests {
                 compressor_release_ms: 3_000.0,
                 compressor_makeup_db: -12.0,
                 heat_character: character.value(),
-                compressor_source: Source::Bass.value(),
+                compressor_source: Source::SlowOptical.value(),
                 tame: 1.0,
             },
         ] {
@@ -3504,9 +3510,9 @@ mod tests {
             crate::level::to_db(peak(&l[240..288]) / peak(&tone[240..288]))
         };
         let (drums, general, bass) = (
-            onset(Source::Drums),
+            onset(Source::Fast),
             onset(Source::General),
-            onset(Source::Bass),
+            onset(Source::SlowOptical),
         );
         assert!(
             drums < general - 1.0,
@@ -3523,15 +3529,15 @@ mod tests {
             let half = l.len() / 2;
             crate::level::to_db(rms(&l[half..]) / rms(&tone[half..]))
         };
-        let (vocal, general) = (steady(Source::Vocal, 40.0), steady(Source::General, 40.0));
+        let (vocal, general) = (steady(Source::Levelling, 40.0), steady(Source::General, 40.0));
         assert!(
             vocal > general + 6.0,
             "a 40 Hz rumble took {vocal:.2} dB off a voice, {general:.2} off General"
         );
         let (bass, general, vocal) = (
-            steady(Source::Bass, 1_000.0),
+            steady(Source::SlowOptical, 1_000.0),
             steady(Source::General, 1_000.0),
-            steady(Source::Vocal, 1_000.0),
+            steady(Source::Levelling, 1_000.0),
         );
         assert!(
             bass < general - 0.5 && vocal > general + 0.5,
@@ -3565,12 +3571,27 @@ mod tests {
     }
 
     /// ⛔ A value from a file or a lane names a source that is there.
+    /// ⛔⛔ Named by how the compressor behaves, never by an instrument (Landr US 9,304,988 B2
+    /// claim 3; the owner's choice of 2026-12-05 night, `docs/legal/decisions-2026-12-05.md` § 14).
+    #[test]
+    fn the_compressor_styles_name_no_instrument() {
+        let spec = &PARAMS[COMPRESSOR_SOURCE];
+        assert_eq!(spec.name, "Style");
+        for choice in spec.choices {
+            let lower = choice.to_lowercase();
+            for word in ["vocal", "voice", "guitar", "bass", "synth", "drum", "piano", "keys"] {
+                assert!(!lower.contains(word), "{choice} names an instrument");
+            }
+        }
+        assert_eq!(spec.choices.len(), Source::ALL.len());
+    }
+
     #[test]
     fn a_source_out_of_range_is_held_to_the_list() {
         assert_eq!(Source::at(-3.0), Source::General);
         assert_eq!(Source::at(f64::NAN), Source::General);
-        assert_eq!(Source::at(1.4), Source::Vocal);
-        assert_eq!(Source::at(99.0), Source::Drums);
+        assert_eq!(Source::at(1.4), Source::Levelling);
+        assert_eq!(Source::at(99.0), Source::Fast);
         for (index, source) in Source::ALL.iter().enumerate() {
             #[allow(clippy::cast_precision_loss)]
             let value = index as f64;
@@ -3672,7 +3693,7 @@ mod tests {
         }
         .is_bypass());
         assert!(StripKnobs {
-            compressor_source: Source::Bass.value(),
+            compressor_source: Source::SlowOptical.value(),
             ..StripKnobs::default()
         }
         .is_bypass());

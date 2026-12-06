@@ -5,8 +5,8 @@
 //!
 //! ## ⛔ Only published, unencumbered methods (the patents check, M12–M14)
 //!
-//! - **The noise**: TPDF dither (Vanderkooy & Lipshitz, 1984–87; the survey of Lipshitz,
-//!   Wannamaker & Vanderkooy, JAES 1992) — two rectangular draws summed, ±1 LSB, which leaves the
+//! - **The noise**: TPDF dither (the 1984–87 AES papers on dither; their 1992 JAES
+//!   survey) — two rectangular draws summed, ±1 LSB, which leaves the
 //!   error independent of the signal in its first two moments; or RPDF, one draw, ±½ LSB, three
 //!   decibels quieter, its noise floor moving a little with the music.
 //! - **The shaping**: error feedback through the published filters, coefficient for coefficient:

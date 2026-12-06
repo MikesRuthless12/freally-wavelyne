@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "phonk-2010s-140-cowbell-gritty-808-ii",
   "type": "producer",
-  "name": "Phonk 2010s · 140 BPM · cowbell, gritty 808 II",
+  "name": "Phonk 2010s · 140 BPM · cowbell, gritty sub II",
   "aliases": [],
   "tier": "standard",
   "extends": [

@@ -177,7 +177,7 @@
       "resetRow": "Kembalikan not {{note}} ke preset",
       "save": "Simpan sebagai preset",
       "target": {
-        "bassline": "808 / garis bas",
+        "bassline": "Sub bass / garis bas",
         "notOnKit": "Tidak ada di set"
       },
       "title": "Peta drum",
@@ -294,6 +294,7 @@
       "whileRecording": "Langkah menunggu selama rekaman berlangsung."
     },
     "sound": {
+      "808": "Sub bass",
       "bongo": "Gendang bongo",
       "brush_sweep": "Sapuan sikat",
       "china": "Simbal China",
@@ -904,20 +905,7 @@
     "channel": "Kanal",
     "channelNumber": "Kanal {{number}}",
     "chord": {
-      "named": "{{root}} {{quality}}",
-      "quality": {
-        "5": "akor kuin",
-        "7": "septim",
-        "aug": "berimbuh",
-        "dim": "berkurang",
-        "m7": "minor septim",
-        "maj": "mayor",
-        "maj7": "mayor septim",
-        "min": "minor",
-        "sus2": "suspensi kedua",
-        "sus4": "suspensi keempat"
-      },
-      "title": "Akor terdengar",
+      "title": "Nada yang terdengar",
       "waiting": "Genjreng atau mainkan sebuah akor."
     },
     "close": "Tutup",
@@ -1112,7 +1100,7 @@
     "scheme": "Pola rima",
     "song": "Lagu",
     "suggest": {
-      "bass": "gitar bass, kontrabas, synth bass, 808",
+      "bass": "gitar bass, kontrabas, synth bass, sub bass",
       "chords": "piano, piano elektrik, organ, gesek",
       "counter": "selo, klarinet, gitar, horn Prancis",
       "melody": "synth utama, flute, biola, vokal"

@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "trap-2010s-138-music-box-pluck-driven-808",
   "type": "artist",
-  "name": "Trap 2010s · 138 BPM · music box pluck, driven 808",
+  "name": "Trap 2010s · 138 BPM · music box pluck, driven sub",
   "aliases": [],
   "tier": "flagship",
   "extends": [

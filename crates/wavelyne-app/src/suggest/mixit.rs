@@ -285,7 +285,7 @@ pub fn plan(
             else {
                 continue;
             };
-            let outcome = rule_for(&working, track, type_id, spec, &values, &heard, plugins)?;
+            let outcome = rule_for(&working, type_id, spec, &values, &heard);
             if outcome.to.is_empty() {
                 continue;
             }

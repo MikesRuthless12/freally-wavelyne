@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "uk-underground-2000s-139-square-lead-clean-808",
   "type": "artist",
-  "name": "UK Underground 2000s · 139 BPM · square lead, clean 808",
+  "name": "UK Underground 2000s · 139 BPM · square lead, clean sub",
   "aliases": [],
   "tier": "flagship",
   "extends": [

@@ -179,7 +179,7 @@
       "resetRow": "Remettre la note {{note}} comme dans le préréglage",
       "save": "Enregistrer comme préréglage",
       "target": {
-        "bassline": "808 / ligne de basse",
+        "bassline": "Sub-basse / ligne de basse",
         "notOnKit": "Hors du kit"
       },
       "title": "Carte de batterie",
@@ -296,6 +296,7 @@
       "whileRecording": "Les pas attendent pendant l’enregistrement d’une prise."
     },
     "sound": {
+      "808": "Sub-basse",
       "bongo": "Bongos",
       "brush_sweep": "Balayage de balai",
       "china": "Cymbale chinoise",
@@ -918,20 +919,7 @@
     "channel": "Canal",
     "channelNumber": "Canal {{number}}",
     "chord": {
-      "named": "{{root}} {{quality}}",
-      "quality": {
-        "5": "quinte",
-        "7": "septième",
-        "aug": "augmenté",
-        "dim": "diminué",
-        "m7": "mineur septième",
-        "maj": "majeur",
-        "maj7": "septième majeure",
-        "min": "mineur",
-        "sus2": "seconde suspendue",
-        "sus4": "quarte suspendue"
-      },
-      "title": "Accord entendu",
+      "title": "Notes entendues",
       "waiting": "Grattez ou jouez un accord."
     },
     "close": "Fermer",
@@ -1134,7 +1122,7 @@
     "scheme": "Schéma de rimes",
     "song": "Le morceau",
     "suggest": {
-      "bass": "basse électrique, contrebasse, basse synthé, 808",
+      "bass": "basse électrique, contrebasse, basse synthé, sub-basse",
       "chords": "piano, piano électrique, orgue, cordes",
       "counter": "violoncelle, clarinette, guitare, cor",
       "melody": "synthé lead, flûte, violon, voix"

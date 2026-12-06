@@ -3,8 +3,8 @@
 //! and its length unchanged to the sample. Also the pitch line the vocal's card draws
 //! ([`pitch_line`]).
 //!
-//! **The algorithm: TD-PSOLA** (time-domain pitch-synchronous overlap-add; Moulines &
-//! Charpentier, 1990):
+//! **The algorithm: TD-PSOLA** (time-domain pitch-synchronous overlap-add; a 1990 Speech
+//! Communication paper):
 //!
 //! 1. **The pitch track:** [`yin::track`] every 5 ms. A run of frames with a pitch is a voiced
 //!    segment; the rest (silence, breath, consonants) is unvoiced.

@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "trap-2020s-136-murky-bell-gritty-808",
   "type": "artist",
-  "name": "Trap 2020s · 136 BPM · murky bell, gritty 808",
+  "name": "Trap 2020s · 136 BPM · murky bell, gritty sub",
   "aliases": [],
   "tier": "standard",
   "extends": [

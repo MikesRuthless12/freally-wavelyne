@@ -1,7 +1,11 @@
 /**
- * The chord heard (TASK-405; Handscore's PRD FR-159): shown only while the Listen dialog's own
- * input listens — its symbol and its name in words — or what to do until one is heard; through the
- * test's mocked bridge as its status carries it.
+ * The notes heard (TASK-405; Handscore's PRD FR-159): shown only while the Listen dialog's own
+ * input listens — each pitch class the strum or chord held, by its name, from the bass up — or
+ * what to do until something is heard; through the test's mocked bridge as its status carries it.
+ *
+ * ⛔⛔ **Never a chord's name** (2026-12-05, the owner's word): naming a chord by comparing what was
+ * heard with stored chord templates is what Sunhouse's US 10,283,101 B2 claims (in force to
+ * 2035-09-25), so the readout says only which notes it heard.
  *
  * ▶ Carried from Freally Handscore's `src/components/Listen/ChordReadout.test.tsx` at `7949472`,
  * its in-page mock (`window.__handscore`) swapped for `score/test/ipc-mock-listen.ts`'s dispatcher.
@@ -46,25 +50,18 @@ afterEach(() => {
 const dialog = (chord: ChordHeard | null) =>
   act(() => useListen.setState({ status: { ...CLOSED, open: true, purpose: 'dialog', chord } }));
 
-describe('the chord heard', () => {
-  it('names each quality by its symbol', () => {
+describe('the notes heard', () => {
+  it('names each note it heard, from the bass up, and never the chord', () => {
     render(<ChordReadout />);
     const cases: [ChordHeard, string][] = [
-      [{ root: 0, quality: 'maj' }, 'C'],
-      [{ root: 1, quality: 'min' }, 'C♯m'],
-      [{ root: 7, quality: '7' }, 'G7'],
-      [{ root: 11, quality: 'dim' }, 'B°'],
-      [{ root: 0, quality: 'aug' }, 'C+'],
-      [{ root: 9, quality: 'm7' }, 'Am7'],
-      [{ root: 2, quality: 'maj7' }, 'Dmaj7'],
-      [{ root: 4, quality: 'sus4' }, 'Esus4'],
-      [{ root: 4, quality: 'sus2' }, 'Esus2'],
-      [{ root: 6, quality: '5' }, 'F♯5'],
+      [{ notes: [0, 4, 7] }, 'C E G'],
+      [{ notes: [1, 4, 8] }, 'C♯ E G♯'],
+      [{ notes: [9, 0, 4, 7] }, 'A C E G'],
+      [{ notes: [6, 1] }, 'F♯ C♯'],
     ];
-    for (const [chord, symbol] of cases) {
+    for (const [chord, shown] of cases) {
       dialog(chord);
-      const shown = screen.getByTestId('listen-chord').querySelector('[aria-hidden="true"]');
-      expect(shown?.textContent).toBe(symbol);
+      expect(screen.getByTestId('listen-chord').textContent).toBe(shown);
     }
   });
 
@@ -77,37 +74,32 @@ describe('the chord heard', () => {
           ...CLOSED,
           open: true,
           purpose: 'lesson',
-          chord: { root: 0, quality: 'maj' },
+          chord: { notes: [0, 4, 7] },
         },
       }),
     );
     expect(container.textContent).toBe('');
   });
 
-  it('says what to do until a chord is heard, then its symbol and its name in words', () => {
+  it('says what to do until something is heard, then the notes', () => {
     render(<ChordReadout />);
     dialog(null);
     expect(screen.getByTestId('listen-chord-waiting').textContent).toBe('Strum or play a chord.');
-    dialog({ root: 1, quality: 'min' });
-    const heard = screen.getByTestId('listen-chord');
-    expect(heard.textContent).toBe('C♯mC♯ minor');
-    // The symbol is for the eye; a reader hears the words.
-    expect(heard.querySelector('[aria-hidden="true"]')?.textContent).toBe('C♯m');
-    dialog({ root: 7, quality: '5' });
-    expect(screen.getByTestId('listen-chord').textContent).toBe('G5G power chord');
+    dialog({ notes: [7, 11, 2] });
+    expect(screen.getByTestId('listen-chord').textContent).toBe('G B D');
     // Named by its heading, which says what it is.
-    expect(screen.getByRole('region', { name: 'Chord heard' })).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Notes heard' })).toBeTruthy();
   });
 
-  it('reads the chord the mocked bridge’s input hears, while it listens for the dialog', async () => {
+  it('reads the notes the mocked bridge’s input hears, while it listens for the dialog', async () => {
     render(<ChordReadout />);
     await act(async () => {
       await openListening('dialog');
     });
-    bridge.hooks.listenChord({ root: 9, quality: 'm7' });
+    bridge.hooks.listenChord({ notes: [9, 0, 4, 7] });
     await act(async () => {
       await refreshListen();
     });
-    expect(screen.getByTestId('listen-chord').textContent).toBe('Am7A minor seventh');
+    expect(screen.getByTestId('listen-chord').textContent).toBe('A C E G');
   });
 });

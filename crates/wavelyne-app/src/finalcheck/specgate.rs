@@ -1070,7 +1070,7 @@ pub fn stale(last_verified: Option<&str>, today: &str) -> bool {
     }
 }
 
-/// Days since 1970-01-01 of a `YYYY-MM-DD` date (Howard Hinnant's
+/// Days since 1970-01-01 of a `YYYY-MM-DD` date (the published
 /// `days_from_civil`), or `None` for anything that is not one.
 fn days_of(date: &str) -> Option<i64> {
     let mut parts = date.split('-');
@@ -1096,7 +1096,7 @@ fn days_of(date: &str) -> Option<i64> {
     Some(era * 146_097 + doe - 719_468)
 }
 
-/// `YYYY-MM-DD` of days since 1970-01-01 (Hinnant's `civil_from_days`).
+/// `YYYY-MM-DD` of days since 1970-01-01 (the published `civil_from_days`).
 fn date_of(days: i64) -> String {
     let (year, month, day) = crate::calendar::civil_from_days(days);
     format!("{year:04}-{month:02}-{day:02}")

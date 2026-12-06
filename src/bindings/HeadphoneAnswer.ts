@@ -3,14 +3,14 @@ import type { CurveRefusal } from "./CurveRefusal";
 import type { HeadphoneView } from "./HeadphoneView";
 
 /**
- * ⛔ **What came of asking for a curve** — a model picked, or a file chosen. Each is a thing
+ * ⛔ **What came of asking for a curve** — a file chosen. Each is a thing
  * the page can say; none is an error string to be shown raw.
  */
 export type HeadphoneAnswer = { "outcome": "set", 
 /**
  * The correction, as it stands.
  */
-view: HeadphoneView, } | { "outcome": "cancelled" } | { "outcome": "downloadsOff" } | { "outcome": "notListed" } | { "outcome": "unreachable" } | { "outcome": "unreadable" } | { "outcome": "refused", 
+view: HeadphoneView, } | { "outcome": "cancelled" } | { "outcome": "unreadable" } | { "outcome": "refused", 
 /**
  * Why.
  */

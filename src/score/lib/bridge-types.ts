@@ -798,9 +798,12 @@ export interface CalibrationStatus {
 
 /** The chord the Listen dialog heard last (FR-159): its root (a pitch class, 0 = C) and its
  * quality. */
+/**
+ * ⛔ What the Listen dialog's input heard at a strum or a chord: its notes' pitch classes (0 = C),
+ * from the bass up — never a chord's name (US 10,283,101 B2; `ChordReadout`).
+ */
 export interface ChordHeard {
-  root: number;
-  quality: 'maj' | 'min' | '7' | 'maj7' | 'm7' | 'dim' | 'aug' | 'sus2' | 'sus4' | '5';
+  notes: number[];
 }
 
 /** One input's latency, kept with the listening settings (FR-162). */

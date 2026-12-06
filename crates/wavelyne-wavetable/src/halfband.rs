@@ -3,7 +3,7 @@
 //! ▶ An oscillator that runs at 2× or 4× (the quality tiers, and always at least 2× under a sync
 //! warp — *patents file, D9*) sums its unison copies at the high rate and comes down here: a
 //! polyphase pair of all-pass chains, `½·[A₀(z²) + z⁻¹·A₁(z²)]`, the classic elliptic half-band
-//! (Valenzuela and Constantinides, 1983) with its coefficients solved at construction from the
+//! (a 1983 IEE Proceedings paper on digital halfband filters) with its coefficients solved at construction from the
 //! published design equations (the elliptic nome and theta-function series). Two multiplies a
 //! coefficient a sample, and a group delay of a few samples at the high rate — so it reports no
 //! latency, the same as the oscillator's own interpolation.

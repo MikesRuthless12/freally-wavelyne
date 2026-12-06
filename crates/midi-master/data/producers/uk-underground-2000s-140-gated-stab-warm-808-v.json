@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "uk-underground-2000s-140-gated-stab-warm-808-v",
   "type": "producer",
-  "name": "UK Underground 2000s · 140 BPM · gated stab, warm 808 V",
+  "name": "UK Underground 2000s · 140 BPM · gated stab, warm sub V",
   "aliases": [],
   "tier": "standard",
   "extends": [

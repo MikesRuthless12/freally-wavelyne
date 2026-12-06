@@ -2,8 +2,8 @@
 //!
 //! A [`Target`] is a set of bounded knobs and a function that renders them.
 //! [`fit`] searches the knobs for the render nearest a reference by
-//! [`distance`]: a seeded CMA-ES (Hansen, *The CMA Evolution Strategy: A
-//! Tutorial*, 2016, in its separable form: Ros & Hansen, 2008) does the wide
+//! [`distance`]: a seeded CMA-ES (the method's 2016 tutorial, in its separable form
+//! from a 2008 paper) does the wide
 //! search, and Nelder–Mead (1965) polishes the best point it found.
 //!
 //! ⛔⛔ **The rules this crate keeps** (`docs/product-roadmap.md`, Phase 6.7):
@@ -338,7 +338,7 @@ fn fft(re: &mut [f32], im: &mut [f32]) {
     }
 }
 
-/// SplitMix64 (Steele, Lea & Flood, 2014), with Box–Muller for normals.
+/// SplitMix64 (published 2014), with Box–Muller for normals.
 struct SplitMix64(u64);
 
 impl SplitMix64 {

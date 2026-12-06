@@ -418,7 +418,7 @@ lfo2_rate = 5.5
 
 [[preset]]
 name = "Long Boom"
-tags = { type = ["bass", "808"], genre = ["trap"], character = ["long", "deep"] }
+tags = { type = ["bass", "sub bass"], genre = ["trap"], character = ["long", "deep"] }
 macros = [{ label = "Tone", param = "macro1" }, { label = "Knock", param = "macro2" }, { label = "Sway", param = "macro3" }, { label = "Drive", param = "macro4" }, { label = "Sub", param = "macro5" }, { label = "Length", param = "macro6" }, { label = "Width", param = "macro7" }, { label = "Release", param = "macro8" }]
 provenance = "code:wavetable-library"
 state = "T1NXVAEAAgBNVFJY/AAAAAMAEABVVZU9AAAAAAAAAAAAAAAAAAAAAAAAAAAgABMAmpkZPgAAAAAAAAAAAAAAAAAAAAAAAAAAGAAMAAAAgD4AAAAAAAAAAAAAAAAAAAAAAAAAABkA0wCamZk+AAAAAAAAAAAAAAAAAAAAAAAAAAAJABAApptEOwAAAAAaAAAAAAAAAAAAAAAAAAAAGwATAGZm5j4AAAAAAAAAAAAAAAAAAAAAAAAAABwAGACamRk+AAAAAAAAAAAAAAAAAAAAAAAAAAAdAKoAmpmZPgAAAAAAAAAAAAAAAAAAAAAAAAAAHwCsAJqZmT4AAAAAAAAAAAAAAAAAAAAAAAAAAEZYUkt3AAAAAQEGY2hvcnVzAQsAAAAAAAAAAEAzMzMzMzPjPwAAAAAAAARAAAAAAACAVkAAAAAAAAAAAAAAAAAAAPA/AAAAAAAAWMAAAAAAAAAAAAAAAAAAAF5AAAAAAAAAXkAAAAAAAAAAAAAAAAABCgAGAAAAAAAA4D8AAAA="
@@ -440,8 +440,8 @@ env3_release = 55.0
 lfo2_rate = 4.5
 
 [[preset]]
-name = "Hard Knock 808"
-tags = { type = ["bass", "808"], genre = ["drill"], character = ["hard", "punchy"] }
+name = "Hard Knock Sub"
+tags = { type = ["bass", "sub bass"], genre = ["drill"], character = ["hard", "punchy"] }
 macros = [{ label = "Tone", param = "macro1" }, { label = "Knock", param = "macro2" }, { label = "Sway", param = "macro3" }, { label = "Drive", param = "macro4" }, { label = "Sub", param = "macro5" }, { label = "Length", param = "macro6" }, { label = "Width", param = "macro7" }, { label = "Release", param = "macro8" }]
 provenance = "code:wavetable-library"
 state = "T1NXVAEAAgBNVFJY/AAAAAMAEABVVRU+AAAAAAAAAAAAAAAAAAAAAAAAAAAgABMAmpkZPgAAAAAAAAAAAAAAAAAAAAAAAAAAGAAMAAAAgD4AAAAAAAAAAAAAAAAAAAAAAAAAABkA0wCamZk+AAAAAAAAAAAAAAAAAAAAAAAAAAAJABAApptEOwAAAAAaAAAAAAAAAAAAAAAAAAAAGwATAGZm5j4AAAAAAAAAAAAAAAAAAAAAAAAAABwAGACamRk+AAAAAAAAAAAAAAAAAAAAAAAAAAAdAKoAmpmZPgAAAAAAAAAAAAAAAAAAAAAAAAAAHwCsAJqZmT4AAAAAAAAAAAAAAAAAAAAAAAAAAEZYUkt3AAAAAQEGY2hvcnVzAQsAAAAAAAAAAEAzMzMzMzPjPwAAAAAAAARAAAAAAACAVkAAAAAAAAAAAAAAAAAAAPA/AAAAAAAAWMAAAAAAAAAAAAAAAAAAAF5AAAAAAAAAXkAAAAAAAAAAAAAAAAABCgAGAAAAAAAA4D8AAAA="
@@ -464,7 +464,7 @@ lfo2_rate = 4.5
 
 [[preset]]
 name = "Tape Boom"
-tags = { type = ["bass", "808"], genre = ["lo-fi", "hip-hop"], character = ["warm", "worn"] }
+tags = { type = ["bass", "sub bass"], genre = ["lo-fi", "hip-hop"], character = ["warm", "worn"] }
 macros = [{ label = "Tone", param = "macro1" }, { label = "Knock", param = "macro2" }, { label = "Sway", param = "macro3" }, { label = "Drive", param = "macro4" }, { label = "Sub", param = "macro5" }, { label = "Length", param = "macro6" }, { label = "Width", param = "macro7" }, { label = "Release", param = "macro8" }]
 provenance = "code:wavetable-library"
 state = "T1NXVAEAAgBNVFJY/AAAAAMAEAAAAMA9AAAAAAAAAAAAAAAAAAAAAAAAAAAgABMAmpkZPgAAAAAAAAAAAAAAAAAAAAAAAAAAGAAMAAAAgD4AAAAAAAAAAAAAAAAAAAAAAAAAABkA0wCamZk+AAAAAAAAAAAAAAAAAAAAAAAAAAAJABAApptEOwAAAAAaAAAAAAAAAAAAAAAAAAAAGwATAGZm5j4AAAAAAAAAAAAAAAAAAAAAAAAAABwAGACamRk+AAAAAAAAAAAAAAAAAAAAAAAAAAAdAKoAmpmZPgAAAAAAAAAAAAAAAAAAAAAAAAAAHwCsAJqZmT4AAAAAAAAAAAAAAAAAAAAAAAAAAEZYUkt3AAAAAQEGY2hvcnVzAQsAAAAAAAAAAEAzMzMzMzPjPwAAAAAAAARAAAAAAACAVkAAAAAAAAAAAAAAAAAAAPA/AAAAAAAAWMAAAAAAAAAAAAAAAAAAAF5AAAAAAAAAXkAAAAAAAAAAAAAAAAABCgAGAAAAAAAA4D8AAAA="
@@ -487,7 +487,7 @@ lfo2_rate = 4.5
 
 [[preset]]
 name = "Folded Boom"
-tags = { type = ["bass", "808"], genre = ["trap"], character = ["gritty", "loud"] }
+tags = { type = ["bass", "sub bass"], genre = ["trap"], character = ["gritty", "loud"] }
 macros = [{ label = "Tone", param = "macro1" }, { label = "Knock", param = "macro2" }, { label = "Sway", param = "macro3" }, { label = "Drive", param = "macro4" }, { label = "Sub", param = "macro5" }, { label = "Length", param = "macro6" }, { label = "Width", param = "macro7" }, { label = "Release", param = "macro8" }]
 provenance = "code:wavetable-library"
 state = "T1NXVAEAAgBNVFJY/AAAAAMAEABVVdU9AAAAAAAAAAAAAAAAAAAAAAAAAAAgABMAmpkZPgAAAAAAAAAAAAAAAAAAAAAAAAAAGAAMAAAAgD4AAAAAAAAAAAAAAAAAAAAAAAAAABkA0wCamZk+AAAAAAAAAAAAAAAAAAAAAAAAAAAJABAApptEOwAAAAAaAAAAAAAAAAAAAAAAAAAAGwAWAAAAAD8AAAAAAAAAAAAAAAAAAAAAAAAAABwAGACamRk+AAAAAAAAAAAAAAAAAAAAAAAAAAAdAKoAmpmZPgAAAAAAAAAAAAAAAAAAAAAAAAAAHwCsAJqZmT4AAAAAAAAAAAAAAAAAAAAAAAAAAEZYUkt3AAAAAQEGY2hvcnVzAQsAAAAAAAAAAEAzMzMzMzPjPwAAAAAAAARAAAAAAACAVkAAAAAAAAAAAAAAAAAAAPA/AAAAAAAAWMAAAAAAAAAAAAAAAAAAAF5AAAAAAAAAXkAAAAAAAAAAAAAAAAABCgAGAAAAAAAA4D8AAAA="
@@ -510,7 +510,7 @@ lfo2_rate = 4.5
 
 [[preset]]
 name = "Gritty Slide"
-tags = { type = ["bass", "808"], genre = ["trap"], character = ["distorted", "gliding"] }
+tags = { type = ["bass", "sub bass"], genre = ["trap"], character = ["distorted", "gliding"] }
 macros = [{ label = "Tone", param = "macro1" }, { label = "Knock", param = "macro2" }, { label = "Sway", param = "macro3" }, { label = "Drive", param = "macro4" }, { label = "Sub", param = "macro5" }, { label = "Length", param = "macro6" }, { label = "Width", param = "macro7" }, { label = "Release", param = "macro8" }]
 provenance = "code:wavetable-library"
 state = "T1NXVAEAAgBNVFJY/AAAAAMAEACrqqo9AAAAAAAAAAAAAAAAAAAAAAAAAAAgABMAmpkZPgAAAAAAAAAAAAAAAAAAAAAAAAAAGAAMAAAAgD4AAAAAAAAAAAAAAAAAAAAAAAAAABkA0wCamZk+AAAAAAAAAAAAAAAAAAAAAAAAAAAJABAApptEOwAAAAAaAAAAAAAAAAAAAAAAAAAAGwATAGZm5j4AAAAAAAAAAAAAAAAAAAAAAAAAABwAGACamRk+AAAAAAAAAAAAAAAAAAAAAAAAAAAdAKoAmpmZPgAAAAAAAAAAAAAAAAAAAAAAAAAAHwCsAJqZmT4AAAAAAAAAAAAAAAAAAAAAAAAAAEZYUkt3AAAAAQEGY2hvcnVzAQsAAAAAAAAAAEAzMzMzMzPjPwAAAAAAAARAAAAAAACAVkAAAAAAAAAAAAAAAAAAAPA/AAAAAAAAWMAAAAAAAAAAAAAAAAAAAF5AAAAAAAAAXkAAAAAAAAAAAAAAAAABCgAGAAAAAAAA4D8AAAA="
@@ -532,8 +532,8 @@ env3_release = 55.0
 lfo2_rate = 4.5
 
 [[preset]]
-name = "Short Punch 808"
-tags = { type = ["bass", "808"], genre = ["hip-hop"], character = ["short", "punchy"] }
+name = "Short Punch Sub"
+tags = { type = ["bass", "sub bass"], genre = ["hip-hop"], character = ["short", "punchy"] }
 macros = [{ label = "Tone", param = "macro1" }, { label = "Knock", param = "macro2" }, { label = "Sway", param = "macro3" }, { label = "Drive", param = "macro4" }, { label = "Sub", param = "macro5" }, { label = "Length", param = "macro6" }, { label = "Width", param = "macro7" }, { label = "Release", param = "macro8" }]
 provenance = "code:wavetable-library"
 state = "T1NXVAEAAgBNVFJY/AAAAAMAEACrqio+AAAAAAAAAAAAAAAAAAAAAAAAAAAgABMAmpkZPgAAAAAAAAAAAAAAAAAAAAAAAAAAGAAMAAAAgD4AAAAAAAAAAAAAAAAAAAAAAAAAABkA0wCamZk+AAAAAAAAAAAAAAAAAAAAAAAAAAAJABAApptEOwAAAAAaAAAAAAAAAAAAAAAAAAAAGwATAGZm5j4AAAAAAAAAAAAAAAAAAAAAAAAAABwAGACamRk+AAAAAAAAAAAAAAAAAAAAAAAAAAAdAKoAmpmZPgAAAAAAAAAAAAAAAAAAAAAAAAAAHwCsAJqZmT4AAAAAAAAAAAAAAAAAAAAAAAAAAEZYUkt3AAAAAQEGY2hvcnVzAQsAAAAAAAAAAEAzMzMzMzPjPwAAAAAAAARAAAAAAACAVkAAAAAAAAAAAAAAAAAAAPA/AAAAAAAAWMAAAAAAAAAAAAAAAAAAAF5AAAAAAAAAXkAAAAAAAAAAAAAAAAABCgAGAAAAAAAA4D8AAAA="
@@ -556,7 +556,7 @@ lfo2_rate = 4.5
 
 [[preset]]
 name = "Velvet Boom"
-tags = { type = ["bass", "808"], genre = ["r&b"], character = ["smooth", "long"] }
+tags = { type = ["bass", "sub bass"], genre = ["r&b"], character = ["smooth", "long"] }
 macros = [{ label = "Tone", param = "macro1" }, { label = "Knock", param = "macro2" }, { label = "Sway", param = "macro3" }, { label = "Drive", param = "macro4" }, { label = "Sub", param = "macro5" }, { label = "Length", param = "macro6" }, { label = "Width", param = "macro7" }, { label = "Release", param = "macro8" }]
 provenance = "code:wavetable-library"
 state = "T1NXVAEAAgBNVFJY/AAAAAMAEABVVVU9AAAAAAAAAAAAAAAAAAAAAAAAAAAgABMAmpkZPgAAAAAAAAAAAAAAAAAAAAAAAAAAGAAMAAAAgD4AAAAAAAAAAAAAAAAAAAAAAAAAABkA0wCamZk+AAAAAAAAAAAAAAAAAAAAAAAAAAAJABAApptEOwAAAAAaAAAAAAAAAAAAAAAAAAAAGwAWAAAAAD8AAAAAAAAAAAAAAAAAAAAAAAAAABwAGACamRk+AAAAAAAAAAAAAAAAAAAAAAAAAAAdAKoAmpmZPgAAAAAAAAAAAAAAAAAAAAAAAAAAHwCsAJqZmT4AAAAAAAAAAAAAAAAAAAAAAAAAAEZYUkt3AAAAAQEGY2hvcnVzAQsAAAAAAAAAAEAzMzMzMzPjPwAAAAAAAARAAAAAAACAVkAAAAAAAAAAAAAAAAAAAPA/AAAAAAAAWMAAAAAAAAAAAAAAAAAAAF5AAAAAAAAAXkAAAAAAAAAAAAAAAAABCgAGAAAAAAAA4D8AAAA="
@@ -578,7 +578,7 @@ lfo2_rate = 4.5
 
 [[preset]]
 name = "Diode Boom"
-tags = { type = ["bass", "808"], genre = ["drill"], character = ["bright", "hard"] }
+tags = { type = ["bass", "sub bass"], genre = ["drill"], character = ["bright", "hard"] }
 macros = [{ label = "Tone", param = "macro1" }, { label = "Knock", param = "macro2" }, { label = "Sway", param = "macro3" }, { label = "Drive", param = "macro4" }, { label = "Sub", param = "macro5" }, { label = "Length", param = "macro6" }, { label = "Width", param = "macro7" }, { label = "Release", param = "macro8" }]
 provenance = "code:wavetable-library"
 state = "T1NXVAEAAgBNVFJY/AAAAAMAEAAAAAA+AAAAAAAAAAAAAAAAAAAAAAAAAAAgABMAmpkZPgAAAAAAAAAAAAAAAAAAAAAAAAAAGAAMAAAAgD4AAAAAAAAAAAAAAAAAAAAAAAAAABkA0wCamZk+AAAAAAAAAAAAAAAAAAAAAAAAAAAJABAApptEOwAAAAAaAAAAAAAAAAAAAAAAAAAAGwATAGZm5j4AAAAAAAAAAAAAAAAAAAAAAAAAABwAGACamRk+AAAAAAAAAAAAAAAAAAAAAAAAAAAdAKoAmpmZPgAAAAAAAAAAAAAAAAAAAAAAAAAAHwCsAJqZmT4AAAAAAAAAAAAAAAAAAAAAAAAAAEZYUkt3AAAAAQEGY2hvcnVzAQsAAAAAAAAAAEAzMzMzMzPjPwAAAAAAAARAAAAAAACAVkAAAAAAAAAAAAAAAAAAAPA/AAAAAAAAWMAAAAAAAAAAAAAAAAAAAF5AAAAAAAAAXkAAAAAAAAAAAAAAAAABCgAGAAAAAAAA4D8AAAA="
@@ -601,7 +601,7 @@ lfo2_rate = 4.5
 
 [[preset]]
 name = "Lopsided Boom"
-tags = { type = ["bass", "808"], genre = ["trap"], character = ["odd", "thick"] }
+tags = { type = ["bass", "sub bass"], genre = ["trap"], character = ["odd", "thick"] }
 macros = [{ label = "Tone", param = "macro1" }, { label = "Knock", param = "macro2" }, { label = "Sway", param = "macro3" }, { label = "Drive", param = "macro4" }, { label = "Sub", param = "macro5" }, { label = "Length", param = "macro6" }, { label = "Width", param = "macro7" }, { label = "Release", param = "macro8" }]
 provenance = "code:wavetable-library"
 state = "T1NXVAEAAgBNVFJY/AAAAAMAEAAAAMA9AAAAAAAAAAAAAAAAAAAAAAAAAAAgABMAmpkZPgAAAAAAAAAAAAAAAAAAAAAAAAAAGAAMAAAAgD4AAAAAAAAAAAAAAAAAAAAAAAAAABkA0wCamZk+AAAAAAAAAAAAAAAAAAAAAAAAAAAJABAApptEOwAAAAAaAAAAAAAAAAAAAAAAAAAAGwATAGZm5j4AAAAAAAAAAAAAAAAAAAAAAAAAABwAGACamRk+AAAAAAAAAAAAAAAAAAAAAAAAAAAdAKoAmpmZPgAAAAAAAAAAAAAAAAAAAAAAAAAAHwCsAJqZmT4AAAAAAAAAAAAAAAAAAAAAAAAAAEZYUkt3AAAAAQEGY2hvcnVzAQsAAAAAAAAAAEAzMzMzMzPjPwAAAAAAAARAAAAAAACAVkAAAAAAAAAAAAAAAAAAAPA/AAAAAAAAWMAAAAAAAAAAAAAAAAAAAF5AAAAAAAAAXkAAAAAAAAAAAAAAAAABCgAGAAAAAAAA4D8AAAA="
@@ -624,7 +624,7 @@ lfo2_rate = 4.5
 
 [[preset]]
 name = "Octave Boom"
-tags = { type = ["bass", "808"], genre = ["trap"], character = ["thick", "layered"] }
+tags = { type = ["bass", "sub bass"], genre = ["trap"], character = ["thick", "layered"] }
 macros = [{ label = "Tone", param = "macro1" }, { label = "Knock", param = "macro2" }, { label = "Sway", param = "macro3" }, { label = "Drive", param = "macro4" }, { label = "Sub", param = "macro5" }, { label = "Length", param = "macro6" }, { label = "Width", param = "macro7" }, { label = "Release", param = "macro8" }]
 provenance = "code:wavetable-library"
 state = "T1NXVAEAAgBNVFJY/AAAAAMAEABVVZU9AAAAAAAAAAAAAAAAAAAAAAAAAAAgABMAmpkZPgAAAAAAAAAAAAAAAAAAAAAAAAAAGAAMAAAAgD4AAAAAAAAAAAAAAAAAAAAAAAAAABkA0wCamZk+AAAAAAAAAAAAAAAAAAAAAAAAAAAJABAApptEOwAAAAAaAAAAAAAAAAAAAAAAAAAAGwATAGZm5j4AAAAAAAAAAAAAAAAAAAAAAAAAABwAGACamRk+AAAAAAAAAAAAAAAAAAAAAAAAAAAdAKoAmpmZPgAAAAAAAAAAAAAAAAAAAAAAAAAAHwCsAJqZmT4AAAAAAAAAAAAAAAAAAAAAAAAAAEZYUkt3AAAAAQEGY2hvcnVzAQsAAAAAAAAAAEAzMzMzMzPjPwAAAAAAAARAAAAAAACAVkAAAAAAAAAAAAAAAAAAAPA/AAAAAAAAWMAAAAAAAAAAAAAAAAAAAF5AAAAAAAAAXkAAAAAAAAAAAAAAAAABCgAGAAAAAAAA4D8AAAA="
@@ -648,7 +648,7 @@ lfo2_rate = 4.5
 
 [[preset]]
 name = "Drive Boom"
-tags = { type = ["bass", "808"], genre = ["phonk"], character = ["saturated", "loud"] }
+tags = { type = ["bass", "sub bass"], genre = ["phonk"], character = ["saturated", "loud"] }
 macros = [{ label = "Tone", param = "macro1" }, { label = "Knock", param = "macro2" }, { label = "Sway", param = "macro3" }, { label = "Drive", param = "macro4" }, { label = "Sub", param = "macro5" }, { label = "Length", param = "macro6" }, { label = "Width", param = "macro7" }, { label = "Release", param = "macro8" }]
 provenance = "code:wavetable-library"
 state = "T1NXVAEAAgBNVFJY/AAAAAMAEACrquo9AAAAAAAAAAAAAAAAAAAAAAAAAAAgABMAmpkZPgAAAAAAAAAAAAAAAAAAAAAAAAAAGAAMAAAAgD4AAAAAAAAAAAAAAAAAAAAAAAAAABkA0wCamZk+AAAAAAAAAAAAAAAAAAAAAAAAAAAJABAApptEOwAAAAAaAAAAAAAAAAAAAAAAAAAAGwAWAAAAAD8AAAAAAAAAAAAAAAAAAAAAAAAAABwAGACamRk+AAAAAAAAAAAAAAAAAAAAAAAAAAAdAKoAmpmZPgAAAAAAAAAAAAAAAAAAAAAAAAAAHwCsAJqZmT4AAAAAAAAAAAAAAAAAAAAAAAAAAEZYUkt3AAAAAQEGY2hvcnVzAQsAAAAAAAAAAEAzMzMzMzPjPwAAAAAAAARAAAAAAACAVkAAAAAAAAAAAAAAAAAAAPA/AAAAAAAAWMAAAAAAAAAAAAAAAAAAAF5AAAAAAAAAXkAAAAAAAAAAAAAAAAABCgAGAAAAAAAA4D8AAAA="
@@ -671,7 +671,7 @@ lfo2_rate = 4.5
 
 [[preset]]
 name = "Glide Monster"
-tags = { type = ["bass", "808"], genre = ["trap"], character = ["huge", "gliding"] }
+tags = { type = ["bass", "sub bass"], genre = ["trap"], character = ["huge", "gliding"] }
 macros = [{ label = "Tone", param = "macro1" }, { label = "Knock", param = "macro2" }, { label = "Sway", param = "macro3" }, { label = "Drive", param = "macro4" }, { label = "Sub", param = "macro5" }, { label = "Length", param = "macro6" }, { label = "Width", param = "macro7" }, { label = "Release", param = "macro8" }]
 provenance = "code:wavetable-library"
 state = "T1NXVAEAAgBNVFJY/AAAAAMAEAAAAAA+AAAAAAAAAAAAAAAAAAAAAAAAAAAgABMAmpkZPgAAAAAAAAAAAAAAAAAAAAAAAAAAGAAMAAAAgD4AAAAAAAAAAAAAAAAAAAAAAAAAABkA0wCamZk+AAAAAAAAAAAAAAAAAAAAAAAAAAAJABAApptEOwAAAAAaAAAAAAAAAAAAAAAAAAAAGwATAGZm5j4AAAAAAAAAAAAAAAAAAAAAAAAAABwAGACamRk+AAAAAAAAAAAAAAAAAAAAAAAAAAAdAKoAmpmZPgAAAAAAAAAAAAAAAAAAAAAAAAAAHwCsAJqZmT4AAAAAAAAAAAAAAAAAAAAAAAAAAEZYUkt3AAAAAQEGY2hvcnVzAQsAAAAAAAAAAEAzMzMzMzPjPwAAAAAAAARAAAAAAACAVkAAAAAAAAAAAAAAAAAAAPA/AAAAAAAAWMAAAAAAAAAAAAAAAAAAAF5AAAAAAAAAXkAAAAAAAAAAAAAAAAABCgAGAAAAAAAA4D8AAAA="
@@ -694,7 +694,7 @@ lfo2_rate = 4.5
 
 [[preset]]
 name = "Soft Boom"
-tags = { type = ["bass", "808"], genre = ["pop"], character = ["soft", "round"] }
+tags = { type = ["bass", "sub bass"], genre = ["pop"], character = ["soft", "round"] }
 macros = [{ label = "Tone", param = "macro1" }, { label = "Knock", param = "macro2" }, { label = "Sway", param = "macro3" }, { label = "Drive", param = "macro4" }, { label = "Sub", param = "macro5" }, { label = "Length", param = "macro6" }, { label = "Width", param = "macro7" }, { label = "Release", param = "macro8" }]
 provenance = "code:wavetable-library"
 state = "T1NXVAEAAgBNVFJY/AAAAAMAEAAAAIA9AAAAAAAAAAAAAAAAAAAAAAAAAAAgABMAmpkZPgAAAAAAAAAAAAAAAAAAAAAAAAAAGAAMAAAAgD4AAAAAAAAAAAAAAAAAAAAAAAAAABkA0wCamZk+AAAAAAAAAAAAAAAAAAAAAAAAAAAJABAApptEOwAAAAAaAAAAAAAAAAAAAAAAAAAAGwAWAAAAAD8AAAAAAAAAAAAAAAAAAAAAAAAAABwAGACamRk+AAAAAAAAAAAAAAAAAAAAAAAAAAAdAKoAmpmZPgAAAAAAAAAAAAAAAAAAAAAAAAAAHwCsAJqZmT4AAAAAAAAAAAAAAAAAAAAAAAAAAEZYUkt3AAAAAQEGY2hvcnVzAQsAAAAAAAAAAEAzMzMzMzPjPwAAAAAAAARAAAAAAACAVkAAAAAAAAAAAAAAAAAAAPA/AAAAAAAAWMAAAAAAAAAAAAAAAAAAAF5AAAAAAAAAXkAAAAAAAAAAAAAAAAABCgAGAAAAAAAA4D8AAAA="
@@ -717,7 +717,7 @@ lfo2_rate = 4.5
 
 [[preset]]
 name = "Rattle Boom"
-tags = { type = ["bass", "808"], genre = ["phonk"], character = ["rattling", "gritty"] }
+tags = { type = ["bass", "sub bass"], genre = ["phonk"], character = ["rattling", "gritty"] }
 macros = [{ label = "Tone", param = "macro1" }, { label = "Knock", param = "macro2" }, { label = "Sway", param = "macro3" }, { label = "Drive", param = "macro4" }, { label = "Sub", param = "macro5" }, { label = "Length", param = "macro6" }, { label = "Width", param = "macro7" }, { label = "Release", param = "macro8" }]
 provenance = "code:wavetable-library"
 state = "T1NXVAEAAgBNVFJY/AAAAAMAEABVVdU9AAAAAAAAAAAAAAAAAAAAAAAAAAAgABMAmpkZPgAAAAAAAAAAAAAAAAAAAAAAAAAAGAAMAAAAgD4AAAAAAAAAAAAAAAAAAAAAAAAAABkA0wCamZk+AAAAAAAAAAAAAAAAAAAAAAAAAAAJABAApptEOwAAAAAaAAAAAAAAAAAAAAAAAAAAGwATAGZm5j4AAAAAAAAAAAAAAAAAAAAAAAAAABwAGACamRk+AAAAAAAAAAAAAAAAAAAAAAAAAAAdAKoAmpmZPgAAAAAAAAAAAAAAAAAAAAAAAAAAHwCsAJqZmT4AAAAAAAAAAAAAAAAAAAAAAAAAAEZYUkt3AAAAAQEGY2hvcnVzAQsAAAAAAAAAAEAzMzMzMzPjPwAAAAAAAARAAAAAAACAVkAAAAAAAAAAAAAAAAAAAPA/AAAAAAAAWMAAAAAAAAAAAAAAAAAAAF5AAAAAAAAAXkAAAAAAAAAAAAAAAAABCgAGAAAAAAAA4D8AAAA="
@@ -739,8 +739,8 @@ env3_release = 55.0
 lfo2_rate = 4.5
 
 [[preset]]
-name = "Punch Tail 808"
-tags = { type = ["bass", "808"], genre = ["drill"], character = ["punchy", "tight"] }
+name = "Punch Tail Sub"
+tags = { type = ["bass", "sub bass"], genre = ["drill"], character = ["punchy", "tight"] }
 macros = [{ label = "Tone", param = "macro1" }, { label = "Knock", param = "macro2" }, { label = "Sway", param = "macro3" }, { label = "Drive", param = "macro4" }, { label = "Sub", param = "macro5" }, { label = "Length", param = "macro6" }, { label = "Width", param = "macro7" }, { label = "Release", param = "macro8" }]
 provenance = "code:wavetable-library"
 state = "T1NXVAEAAgBNVFJY/AAAAAMAEAAAAEA+AAAAAAAAAAAAAAAAAAAAAAAAAAAgABMAmpkZPgAAAAAAAAAAAAAAAAAAAAAAAAAAGAAMAAAAgD4AAAAAAAAAAAAAAAAAAAAAAAAAABkA0wCamZk+AAAAAAAAAAAAAAAAAAAAAAAAAAAJABAApptEOwAAAAAaAAAAAAAAAAAAAAAAAAAAGwATAGZm5j4AAAAAAAAAAAAAAAAAAAAAAAAAABwAGACamRk+AAAAAAAAAAAAAAAAAAAAAAAAAAAdAKoAmpmZPgAAAAAAAAAAAAAAAAAAAAAAAAAAHwCsAJqZmT4AAAAAAAAAAAAAAAAAAAAAAAAAAEZYUkt3AAAAAQEGY2hvcnVzAQsAAAAAAAAAAEAzMzMzMzPjPwAAAAAAAARAAAAAAACAVkAAAAAAAAAAAAAAAAAAAPA/AAAAAAAAWMAAAAAAAAAAAAAAAAAAAF5AAAAAAAAAXkAAAAAAAAAAAAAAAAABCgAGAAAAAAAA4D8AAAA="
@@ -763,7 +763,7 @@ lfo2_rate = 4.5
 
 [[preset]]
 name = "Cloud Boom"
-tags = { type = ["bass", "808"], genre = ["ambient", "trap"], character = ["long", "airy"] }
+tags = { type = ["bass", "sub bass"], genre = ["ambient", "trap"], character = ["long", "airy"] }
 macros = [{ label = "Tone", param = "macro1" }, { label = "Knock", param = "macro2" }, { label = "Sway", param = "macro3" }, { label = "Drive", param = "macro4" }, { label = "Sub", param = "macro5" }, { label = "Length", param = "macro6" }, { label = "Width", param = "macro7" }, { label = "Release", param = "macro8" }]
 provenance = "code:wavetable-library"
 state = "T1NXVAEAAgBNVFJY/AAAAAMAEACrqio9AAAAAAAAAAAAAAAAAAAAAAAAAAAgABMAmpkZPgAAAAAAAAAAAAAAAAAAAAAAAAAAGAAMAAAAgD4AAAAAAAAAAAAAAAAAAAAAAAAAABkA0wCamZk+AAAAAAAAAAAAAAAAAAAAAAAAAAAJABAApptEOwAAAAAaAAAAAAAAAAAAAAAAAAAAGwATAGZm5j4AAAAAAAAAAAAAAAAAAAAAAAAAABwAGACamRk+AAAAAAAAAAAAAAAAAAAAAAAAAAAdAKoAmpmZPgAAAAAAAAAAAAAAAAAAAAAAAAAAHwCsAJqZmT4AAAAAAAAAAAAAAAAAAAAAAAAAAEZYUkt3AAAAAQEGY2hvcnVzAQsAAAAAAAAAAEAzMzMzMzPjPwAAAAAAAARAAAAAAACAVkAAAAAAAAAAAAAAAAAAAPA/AAAAAAAAWMAAAAAAAAAAAAAAAAAAAF5AAAAAAAAAXkAAAAAAAAAAAAAAAAABCgAGAAAAAAAA4D8AAAA="
@@ -786,7 +786,7 @@ lfo2_rate = 4.5
 
 [[preset]]
 name = "Square Boom"
-tags = { type = ["bass", "808"], genre = ["trap"], character = ["buzzy", "hard"] }
+tags = { type = ["bass", "sub bass"], genre = ["trap"], character = ["buzzy", "hard"] }
 macros = [{ label = "Tone", param = "macro1" }, { label = "Knock", param = "macro2" }, { label = "Sway", param = "macro3" }, { label = "Drive", param = "macro4" }, { label = "Sub", param = "macro5" }, { label = "Length", param = "macro6" }, { label = "Width", param = "macro7" }, { label = "Release", param = "macro8" }]
 provenance = "code:wavetable-library"
 state = "T1NXVAEAAgBNVFJY/AAAAAMAEAAAAMA9AAAAAAAAAAAAAAAAAAAAAAAAAAAgABMAmpkZPgAAAAAAAAAAAAAAAAAAAAAAAAAAGACSAJqZmT4AAAAAAAAAAAAAAAAAAAAAAAAAABkA0wCamZk+AAAAAAAAAAAAAAAAAAAAAAAAAAAJABAApptEOwAAAAAaAAAAAAAAAAAAAAAAAAAAGwAWAAAAAD8AAAAAAAAAAAAAAAAAAAAAAAAAABwAGACamRk+AAAAAAAAAAAAAAAAAAAAAAAAAAAdAKoAmpmZPgAAAAAAAAAAAAAAAAAAAAAAAAAAHwCsAJqZmT4AAAAAAAAAAAAAAAAAAAAAAAAAAEZYUkt3AAAAAQEGY2hvcnVzAQsAAAAAAAAAAEAzMzMzMzPjPwAAAAAAAARAAAAAAACAVkAAAAAAAAAAAAAAAAAAAPA/AAAAAAAAWMAAAAAAAAAAAAAAAAAAAF5AAAAAAAAAXkAAAAAAAAAAAAAAAAABCgAGAAAAAAAA4D8AAAA="
@@ -813,7 +813,7 @@ lfo2_rate = 4.5
 
 [[preset]]
 name = "Zero Boom"
-tags = { type = ["bass", "808"], genre = ["hip-hop"], character = ["hollow", "gritty"] }
+tags = { type = ["bass", "sub bass"], genre = ["hip-hop"], character = ["hollow", "gritty"] }
 macros = [{ label = "Tone", param = "macro1" }, { label = "Knock", param = "macro2" }, { label = "Sway", param = "macro3" }, { label = "Drive", param = "macro4" }, { label = "Sub", param = "macro5" }, { label = "Length", param = "macro6" }, { label = "Width", param = "macro7" }, { label = "Release", param = "macro8" }]
 provenance = "code:wavetable-library"
 state = "T1NXVAEAAgBNVFJY/AAAAAMAEABVVdU9AAAAAAAAAAAAAAAAAAAAAAAAAAAgABMAmpkZPgAAAAAAAAAAAAAAAAAAAAAAAAAAGAAMAAAAgD4AAAAAAAAAAAAAAAAAAAAAAAAAABkA0wCamZk+AAAAAAAAAAAAAAAAAAAAAAAAAAAJABAApptEOwAAAAAaAAAAAAAAAAAAAAAAAAAAGwATAGZm5j4AAAAAAAAAAAAAAAAAAAAAAAAAABwAGACamRk+AAAAAAAAAAAAAAAAAAAAAAAAAAAdAKoAmpmZPgAAAAAAAAAAAAAAAAAAAAAAAAAAHwCsAJqZmT4AAAAAAAAAAAAAAAAAAAAAAAAAAEZYUkt3AAAAAQEGY2hvcnVzAQsAAAAAAAAAAEAzMzMzMzPjPwAAAAAAAARAAAAAAACAVkAAAAAAAAAAAAAAAAAAAPA/AAAAAAAAWMAAAAAAAAAAAAAAAAAAAF5AAAAAAAAAXkAAAAAAAAAAAAAAAAABCgAGAAAAAAAA4D8AAAA="
@@ -8952,7 +8952,7 @@ env2_release = 300.0
 
 [[preset]]
 name = "Funk Clav"
-tags = { type = ["keys", "clavinet"], genre = ["funk"], character = ["snappy", "bright"] }
+tags = { type = ["keys"], genre = ["funk"], character = ["snappy", "bright"] }
 macros = [{ label = "Character", param = "macro1" }, { label = "Tone", param = "macro2" }, { label = "Layer", param = "macro3" }, { label = "Movement", param = "macro4" }, { label = "Attack", param = "macro5" }, { label = "Release", param = "macro6" }, { label = "Drive", param = "macro7" }, { label = "Space", param = "macro8" }]
 provenance = "midi-master-library@shared-v31"
 state = "T1NXVAEAAwBNVFJYxAAAABgAkgAK16M+AAAAAAAAAAAAAAAAAAAAAAAAAAAZAJIAAACAPgAAAAAAAAAAAAAAAAAAAAAAAAAAGQCTAM3MzD0AAAAAAAAAAAAAAAAAAAAAAAAAABoAOQAAAAA/AAAAAAAAAAAAAAAAAAAAAAAAAAAIAJIACtejPQAAAAAbAAAAAAAAAAAAAAAAAAAAHACoAAAAgD4AAAAAAAAAAAAAAAAAAAAAAAAAAB0ArACamZk+AAAAAAAAAAAAAAAAAAAAAAAAAABTTVBMdAAAAAEAAABwQgAAAAAAAAAAAAAAAAAAgD8AABBmYWN0b3J5LmNsYXZpbmV0BhljAgEAACBAAAAAcEIAAAAAAAAAAAAAAAAAAIA/AAAABBhsAgEAAABAAAAAcEIAAAAAAAAAAAAAAAAAAIA/AAAABBhsAgEAAABARlhSS/cAAAABAgZyZXZlcmIBDAAAAAAAAAA0QM3MzMzMzPw/AAAAAAAANEAAAAAAAABUQAAAAAAAACBAMzMzMzMz8z8AAAAAAAA5QAAAAAAAAFlAAAAAAAAAVEAAAAAAAHDHQAAAAAAAAAAAAAAAAAAAGEAAAAAAAgsAADMzMzMzM9M/CwAHzczMzMzM3D8ABWRyaXZlAQkAAAAAAAAAJEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAANEAAAAAAAAA0QAAAAAAAAAAAAAAAAAAANEAAAAAAAADwPwAAAAAAAAAAAAAAAAIIAAAzMzMzMzPTPwgABmZmZmZmZuY/AAAA"
@@ -8974,7 +8974,7 @@ macro1 = 25.0
 
 [[preset]]
 name = "Comb Clav"
-tags = { type = ["keys", "clavinet"], genre = ["funk"], character = ["quacky", "tight"] }
+tags = { type = ["keys"], genre = ["funk"], character = ["quacky", "tight"] }
 macros = [{ label = "Tone", param = "macro1" }, { label = "Bark", param = "macro2" }, { label = "Tremolo", param = "macro3" }, { label = "Chorus", param = "macro4" }, { label = "Drive", param = "macro5" }, { label = "Decay", param = "macro6" }, { label = "Layer", param = "macro7" }, { label = "Space", param = "macro8" }]
 provenance = "code:wavetable-library"
 state = "T1NXVAEAAgBNVFJYGAEAAAIADADNzMw+AAAAAAAAAAAAAAAAAAAAAAAAAAAgAAwAmpkZPgAAAAAAAAAAAAAAAAAAAAAAAAAAIACSAI/C9T0AAAAAAAAAAAAAAAAAAAAAAAAAAAMAkgCamZk+AAAAAAAAAAAAAAAAAAAAAAAAAAAYAJIAmpmZPgAAAAAAAAAAAAAAAAAAAAAAAAAAAgAMAJqZmT4AAAAAGQAAAAAAAAAAAAAAAAAAAAgAGAAzM7M+AAAAABoAAAAAAAAAAAAAAAAAAAAdAKoAmpmZPgAAAAAAAAAAAAAAAAAAAAAAAAAAHQCrAM3MTD4AAAAAAAAAAAAAAAAAAAAAAAAAAB4AOQDNzMw+AAAAAAAAAAAAAAAAAAAAAAAAAABGWFJLVAEAAAEDBmNob3J1cwELAAAAAAAAAABAMzMzMzMz4z8AAAAAAAAEQAAAAAAAgFZAAAAAAAAAAAAAAAAAAADwPwAAAAAAAFjAAAAAAAAAAAAAAAAAAABeQAAAAAAAAF5AAAAAAAAAAAAAAAAAAQoAAwAAAAAAAOA/AAVkcml2ZQEJAAAAAAAAACRAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADRAAAAAAAAANEAAAAAAAAAAAAAAAAAAADRAAAAAAAAA8D8AAAAAAAAAAAAAAAABCAAEMzMzMzMz4z8ABnJldmVyYgEMAAAAAAAAADRAzczMzMzM/D8AAAAAAAA0QAAAAAAAAFRAAAAAAAAAIEAzMzMzMzPzPwAAAAAAADlAAAAAAAAAWUAAAAAAAABUQAAAAAAAcMdAAAAAAAAAAAAAAAAAAAAsQAAAAAABCwAHzczMzMzM3D8AAAA="
@@ -9001,7 +9001,7 @@ env3_decay = 200.0
 
 [[preset]]
 name = "Wah Clav"
-tags = { type = ["keys", "clavinet"], genre = ["funk", "disco"], character = ["wah", "funky"] }
+tags = { type = ["keys"], genre = ["funk", "disco"], character = ["wah", "funky"] }
 macros = [{ label = "Tone", param = "macro1" }, { label = "Bark", param = "macro2" }, { label = "Tremolo", param = "macro3" }, { label = "Chorus", param = "macro4" }, { label = "Drive", param = "macro5" }, { label = "Decay", param = "macro6" }, { label = "Layer", param = "macro7" }, { label = "Space", param = "macro8" }]
 provenance = "code:wavetable-library"
 state = "T1NXVAEAAgBNVFJYGAEAAAIADACamZk+AAAAAAAAAAAAAAAAAAAAAAAAAAAgAAwAmpkZPgAAAAAAAAAAAAAAAAAAAAAAAAAAIACSAI/C9T0AAAAAAAAAAAAAAAAAAAAAAAAAAAMAkgAzM7M+AAAAAAAAAAAAAAAAAAAAAAAAAAAYAJIAmpmZPgAAAAAAAAAAAAAAAAAAAAAAAAAAAgAMAJqZmT4AAAAAGQAAAAAAAAAAAAAAAAAAAAgAGAAzM7M+AAAAABoAAAAAAAAAAAAAAAAAAAAdAKoAmpmZPgAAAAAAAAAAAAAAAAAAAAAAAAAAHQCrAM3MTD4AAAAAAAAAAAAAAAAAAAAAAAAAAB4AOQDNzMw+AAAAAAAAAAAAAAAAAAAAAAAAAABGWFJLhQEAAAEEBmNob3J1cwELAAAAAAAAAABAMzMzMzMz4z8AAAAAAAAEQAAAAAAAgFZAAAAAAAAAAAAAAAAAAADwPwAAAAAAAFjAAAAAAAAAAAAAAAAAAABeQAAAAAAAAF5AAAAAAAAAAAAAAAAAAQoAAwAAAAAAAOA/AAVkcml2ZQEJAAAAAAAAACRAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADRAAAAAAAAANEAAAAAAAAAAAAAAAAAAADRAAAAAAAAA8D8AAAAAAAAAAAAAAAABCAAEMzMzMzMz4z8ABnJldmVyYgEMAAAAAAAAADRAzczMzMzM/D8AAAAAAAA0QAAAAAAAAFRAAAAAAAAAIEAzMzMzMzPzPwAAAAAAADlAAAAAAAAAWUAAAAAAAABUQAAAAAAAcMdAAAAAAAAAAAAAAAAAAAAsQAAAAAABCwAHzczMzMzM3D8AB2xpbWl0ZXIBBAAAAAAAAADwv5qZmZmZmSdAAAAAAAAAVEAAAAAAAADgPwAAAAAAAAAA"
@@ -9027,7 +9027,7 @@ env3_decay = 250.0
 
 [[preset]]
 name = "Phased Clav"
-tags = { type = ["keys", "clavinet"], genre = ["70s funk"], character = ["phased", "bright"] }
+tags = { type = ["keys"], genre = ["70s funk"], character = ["phased", "bright"] }
 macros = [{ label = "Tone", param = "macro1" }, { label = "Bark", param = "macro2" }, { label = "Tremolo", param = "macro3" }, { label = "Phaser", param = "macro4" }, { label = "Drive", param = "macro5" }, { label = "Decay", param = "macro6" }, { label = "Layer", param = "macro7" }, { label = "Space", param = "macro8" }]
 provenance = "code:wavetable-library"
 state = "T1NXVAEAAgBNVFJY/AAAAAIADACamZk+AAAAAAAAAAAAAAAAAAAAAAAAAAAgAAwAmpkZPgAAAAAAAAAAAAAAAAAAAAAAAAAAIACSAI/C9T0AAAAAAAAAAAAAAAAAAAAAAAAAABgAkgCamZk+AAAAAAAAAAAAAAAAAAAAAAAAAAACAAwAmpmZPgAAAAAZAAAAAAAAAAAAAAAAAAAACAAYADMzsz4AAAAAGgAAAAAAAAAAAAAAAAAAAB0AqgCamZk+AAAAAAAAAAAAAAAAAAAAAAAAAAAdAKsAzcxMPgAAAAAAAAAAAAAAAAAAAAAAAAAAHgA5AM3MzD4AAAAAAAAAAAAAAAAAAAAAAAAAAEZYUks8AQAAAQMGcGhhc2VyAQgAAAAAAAAAIECamZmZmZnZPwAAAAAAgFFAAAAAAAAgjEAAAAAAAAAEQAAAAAAAAERAAAAAAAAAAAAAAAAAAABEQAAAAAABBwADAAAAAAAA4D8ABWRyaXZlAQkAAAAAAAAAJEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAANEAAAAAAAAA0QAAAAAAAAAAAAAAAAAAANEAAAAAAAADwPwAAAAAAAAAAAAAAAAEIAAQzMzMzMzPjPwAGcmV2ZXJiAQwAAAAAAAAANEDNzMzMzMz8PwAAAAAAADRAAAAAAAAAVEAAAAAAAAAgQDMzMzMzM/M/AAAAAAAAOUAAAAAAAABZQAAAAAAAAFRAAAAAAABwx0AAAAAAAAAAAAAAAAAAACxAAAAAAAELAAfNzMzMzMzcPwAAAA=="
@@ -9700,7 +9700,7 @@ env2_release = 300.0
 
 [[preset]]
 name = "Pulse Clav"
-tags = { type = ["keys", "clavinet"], genre = ["funk", "electro funk"], character = ["snappy", "nasal"] }
+tags = { type = ["keys"], genre = ["funk", "electro funk"], character = ["snappy", "nasal"] }
 macros = [{ label = "Tone", param = "macro1" }, { label = "Bark", param = "macro2" }, { label = "Tremolo", param = "macro3" }, { label = "Chorus", param = "macro4" }, { label = "Drive", param = "macro5" }, { label = "Decay", param = "macro6" }, { label = "Layer", param = "macro7" }, { label = "Space", param = "macro8" }]
 provenance = "code:wavetable-library"
 state = "T1NXVAEAAgBNVFJYGAEAAAIADACamZk+AAAAAAAAAAAAAAAAAAAAAAAAAAAgAAwAmpkZPgAAAAAAAAAAAAAAAAAAAAAAAAAAIACSAI/C9T0AAAAAAAAAAAAAAAAAAAAAAAAAAAMAkgAzM7M+AAAAAAAAAAAAAAAAAAAAAAAAAAAYAJIAmpmZPgAAAAAAAAAAAAAAAAAAAAAAAAAAAgAMAJqZmT4AAAAAGQAAAAAAAAAAAAAAAAAAAAgAGAAzM7M+AAAAABoAAAAAAAAAAAAAAAAAAAAdAKoAmpmZPgAAAAAAAAAAAAAAAAAAAAAAAAAAHQCrAM3MTD4AAAAAAAAAAAAAAAAAAAAAAAAAAB4AOQDNzMw+AAAAAAAAAAAAAAAAAAAAAAAAAABGWFJLhQEAAAEEBmNob3J1cwELAAAAAAAAAABAMzMzMzMz4z8AAAAAAAAEQAAAAAAAgFZAAAAAAAAAAAAAAAAAAADwPwAAAAAAAFjAAAAAAAAAAAAAAAAAAABeQAAAAAAAAF5AAAAAAAAAAAAAAAAAAQoAAwAAAAAAAOA/AAVkcml2ZQEJAAAAAAAAACRAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADRAAAAAAAAANEAAAAAAAAAAAAAAAAAAADRAAAAAAAAA8D8AAAAAAAAAAAAAAAABCAAEMzMzMzMz4z8ABnJldmVyYgEMAAAAAAAAADRAzczMzMzM/D8AAAAAAAA0QAAAAAAAAFRAAAAAAAAAIEAzMzMzMzPzPwAAAAAAADlAAAAAAAAAWUAAAAAAAABUQAAAAAAAcMdAAAAAAAAAAAAAAAAAAAAsQAAAAAABCwAHzczMzMzM3D8AB2xpbWl0ZXIBBAAAAAAAAADwv83MzMzMzBxAAAAAAAAAVEAAAAAAAADgPwAAAAAAAAAA"
@@ -9726,7 +9726,7 @@ env3_decay = 180.0
 
 [[preset]]
 name = "Felt Clav"
-tags = { type = ["keys", "clavinet"], genre = ["neo soul"], character = ["muted", "soft"] }
+tags = { type = ["keys"], genre = ["neo soul"], character = ["muted", "soft"] }
 macros = [{ label = "Tone", param = "macro1" }, { label = "Bark", param = "macro2" }, { label = "Tremolo", param = "macro3" }, { label = "Chorus", param = "macro4" }, { label = "Drive", param = "macro5" }, { label = "Decay", param = "macro6" }, { label = "Layer", param = "macro7" }, { label = "Space", param = "macro8" }]
 provenance = "code:wavetable-library"
 state = "T1NXVAEAAgBNVFJY/AAAAAIADACamZk+AAAAAAAAAAAAAAAAAAAAAAAAAAAgAAwAmpkZPgAAAAAAAAAAAAAAAAAAAAAAAAAAIACSAI/C9T0AAAAAAAAAAAAAAAAAAAAAAAAAABgAkgCamZk+AAAAAAAAAAAAAAAAAAAAAAAAAAACAAwAmpmZPgAAAAAZAAAAAAAAAAAAAAAAAAAACAAYADMzsz4AAAAAGgAAAAAAAAAAAAAAAAAAAB0AqgCamZk+AAAAAAAAAAAAAAAAAAAAAAAAAAAdAKsAzcxMPgAAAAAAAAAAAAAAAAAAAAAAAAAAHgA5AM3MzD4AAAAAAAAAAAAAAAAAAAAAAAAAAEZYUktUAQAAAQMGY2hvcnVzAQsAAAAAAAAAAEAzMzMzMzPjPwAAAAAAAARAAAAAAACAVkAAAAAAAAAAAAAAAAAAAPA/AAAAAAAAWMAAAAAAAAAAAAAAAAAAAF5AAAAAAAAAXkAAAAAAAAAAAAAAAAABCgADAAAAAAAA4D8ABWRyaXZlAQkAAAAAAAAAJEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAANEAAAAAAAAA0QAAAAAAAAAAAAAAAAAAANEAAAAAAAADwPwAAAAAAAAAAAAAAAAEIAAQzMzMzMzPjPwAGcmV2ZXJiAQwAAAAAAAAANEDNzMzMzMz8PwAAAAAAADRAAAAAAAAAVEAAAAAAAAAgQDMzMzMzM/M/AAAAAAAAOUAAAAAAAABZQAAAAAAAAFRAAAAAAABwx0AAAAAAAAAAAAAAAAAAACxAAAAAAAELAAfNzMzMzMzcPwAAAA=="
@@ -14152,7 +14152,7 @@ env4_mode = 1.0
 
 [[preset]]
 name = "Boom Kick"
-tags = { type = ["drums", "kick", "808"], genre = ["trap"], character = ["booming", "long"] }
+tags = { type = ["drums", "kick", "sub bass"], genre = ["trap"], character = ["booming", "long"] }
 macros = [{ label = "Pitch", param = "macro1" }, { label = "Decay", param = "macro2" }, { label = "Tone", param = "macro3" }, { label = "Snap", param = "macro4" }, { label = "Drive", param = "macro5" }, { label = "Body", param = "macro6" }, { label = "Punch", param = "macro7" }, { label = "Room", param = "macro8" }]
 provenance = "code:wavetable-library"
 state = "T1NXVAEAAgBNVFJYUAEAAAMAEAAAAEA+AAAAAAAAAAAAAAAAAAAAAAAAAAADADEAAABAPgAAAAAAAAAAAAAAAAAAAAAAAAAAGAAQAI/CdT0AAAAAAAAAAAAAAAAAAAAAAAAAABgAMQCPwnU9AAAAAAAAAAAAAAAAAAAAAAAAAAAYAHgAzczMPQAAAAAAAAAAAAAAAAAAAAAAAAAAGQCqAJqZmT4AAAAAAAAAAAAAAAAAAAAAAAAAABoAkgAAAIA+AAAAAAAAAAAAAAAAAAAAAAAAAAAaAJ4AAACAPgAAAAAAAAAAAAAAAAAAAAAAAAAAGwB9AJqZmT4AAAAAAAAAAAAAAAAAAAAAAAAAAB0AGACamZk+AAAAAAAAAAAAAAAAAAAAAAAAAAAdADkAmpmZPgAAAAAAAAAAAAAAAAAAAAAAAAAAAwAQAArXoz0AAAAAHgAAAAAAAAAAAAAAAAAAAEZYUkvhAAAAAQIFZHJpdmUBCQAAAAAAAAAkQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA0QAAAAAAAADRAAAAAAAAAAAAAAAAAAAA0QAAAAAAAAPA/AAAAAAAAAAAAAAAAAQgABDMzMzMzM+M/AAZyZXZlcmIBDAAAAAAAAAA0QM3MzMzMzPw/AAAAAAAANEAAAAAAAABUQAAAAAAAACBAMzMzMzMz8z8AAAAAAAA5QAAAAAAAAFlAAAAAAAAAVEAAAAAAAHDHQAAAAAAAAAAAAAAAAAAAAAAAAAAAAQsAB83MzMzMzNw/AAAA"

@@ -824,8 +824,9 @@ pub struct StripFx {
     /// ⛔ **What the strip compressor is compressing** (TASK-867, the owner's
     /// *"comp has general, vocal, guitar, bass, synthesizer, drums"*): 0 General
     /// (the strip compressor as it always was, and the default, so a file
-    /// written before it sounds the same), 1 Vocal, 2 Guitar, 3 Bass, 4 Synth,
-    /// 5 Drums — `wavelyne_dsp::strip::Source`. ⚠ A choice kept as a number,
+    /// written before it sounds the same), 1 Levelling, 2 Optical, 3 Slow optical,
+    /// 4 Clean, 5 Fast — `wavelyne_dsp::strip::Source` (named by how it behaves since
+    /// 2026-12-05; a file keeps its choice by its place). ⚠ A choice kept as a number,
     /// as Heat's character is.
     pub compressor_source: f32,
     /// ⛔ **Tame** (TASK-867, the owner's *"tame - resonator for harsh

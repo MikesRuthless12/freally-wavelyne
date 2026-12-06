@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "country-pop-2000s-100-acoustic-guitar-twang-guitar-clean-808",
   "type": "artist",
-  "name": "Country Pop 2000s · 100 BPM · acoustic guitar twang guitar, clean 808",
+  "name": "Country Pop 2000s · 100 BPM · acoustic guitar twang guitar, clean sub",
   "aliases": [],
   "tier": "standard",
   "extends": [

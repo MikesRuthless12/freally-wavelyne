@@ -8,10 +8,9 @@
  *   beside it that the correction is on what is heard only;
  * - pressed with nothing chosen it opens the dialog; with a curve it is the
  *   switch;
- * - **nothing is asked of the network until the producer allows it**: a pick
- *   the backend answers `downloadsOff` puts the question, in words that say
- *   what is fetched, and only *Allow and download* asks again;
- * - a file of their own never asks the question;
+ * - ⛔⛔ **no model is offered and nothing is downloaded** (Sonarworks' US 10,021,484 B2; the
+ *   owner's *"Your own curve file only"*, 2026-12-05 night): only a curve file of the
+ *   producer's own loads;
  * - a refusal is said in a sentence, with its line.
  */
 
@@ -20,10 +19,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import '../../i18n';
 
-import type { HeadphoneAnswer } from '../../bindings/HeadphoneAnswer';
 import type { HeadphoneView } from '../../bindings/HeadphoneView';
 import { resetHeadphonesForTest, useHeadphones } from '../../state/headphones';
-import { resetPreferencesForTest, usePreferences } from '../../state/preferences';
+import { resetPreferencesForTest } from '../../state/preferences';
 
 import { HeadphonesKey } from './HeadphonesKey';
 
@@ -41,14 +39,6 @@ vi.mock('../../lib/backend', () => ({
   hasBackend,
 }));
 
-// ⚠ Made-up names: the list the backend answers is the backend's.
-const MODELS = [
-  'Acme Closed 100',
-  'Acme Open 200',
-  'Brand X Studio',
-  'Brand X Studio (worn earpads)',
-];
-
 const NOTHING: HeadphoneView = {
   on: false,
   linearPhase: false,
@@ -57,7 +47,6 @@ const NOTHING: HeadphoneView = {
   worstDb: null,
   bands: 0,
   hasCurve: false,
-  downloads: false,
 };
 
 const PLAYING: HeadphoneView = {
@@ -66,46 +55,26 @@ const PLAYING: HeadphoneView = {
   name: 'Brand X Studio',
   bands: 10,
   hasCurve: true,
-  downloads: true,
 };
 
 /** A backend that holds `view`, and answers each command as the shell does. */
-function backend(
-  start: HeadphoneView,
-  pick?: (model: string, view: HeadphoneView) => HeadphoneAnswer,
-) {
+function backend(start: HeadphoneView) {
   let view = start;
   callBackend.mockImplementation((command: string, args?: Record<string, unknown>) => {
     switch (command) {
       case 'headphones_state':
         return Promise.resolve(view);
-      case 'headphones_models':
-        return Promise.resolve(MODELS);
       case 'headphones_set_on':
         view = { ...view, on: args?.on === true && view.hasCurve };
         return Promise.resolve(view);
       case 'headphones_set_phase':
         view = { ...view, linearPhase: args?.linearPhase === true };
         return Promise.resolve(view);
-      case 'headphones_allow_downloads':
-        view = { ...view, downloads: args?.allow === true };
-        return Promise.resolve(view);
-      case 'headphones_pick': {
-        const answer = pick?.(String(args?.model), view) ?? { outcome: 'unreachable' as const };
-        if (answer.outcome === 'set') view = answer.view;
-        return Promise.resolve(answer);
-      }
       default:
         return Promise.resolve(undefined);
     }
   });
 }
-
-/** The shell's own rule: no fetch while downloads are off. */
-const fetched = (model: string, view: HeadphoneView): HeadphoneAnswer =>
-  view.downloads
-    ? { outcome: 'set', view: { ...view, on: true, name: model, bands: 10, hasCurve: true } }
-    : { outcome: 'downloadsOff' };
 
 const called = (command: string) => callBackend.mock.calls.filter(([name]) => name === command);
 
@@ -175,109 +144,29 @@ describe('the master’s Headphones key', () => {
 });
 
 describe('choosing the headphones', () => {
-  async function dialog(start: HeadphoneView, pick = fetched) {
-    backend(start, pick);
+  async function dialog(start: HeadphoneView) {
+    backend(start);
     await open();
     fireEvent.click(screen.getByTestId('headphones-choose'));
     await screen.findByTestId('headphones-dialog');
-    await waitFor(() => {
-      expect(screen.getAllByRole('option')).toHaveLength(MODELS.length);
-    });
   }
 
-  it('lists the models the backend names, and finds one by any of its words', async () => {
+  it('⛔⛔ offers no model and downloads nothing: only a curve file of your own loads (Sonarworks US 10,021,484 B2)', async () => {
     await dialog(NOTHING);
-    expect(screen.getAllByRole('option').map((row) => row.textContent)).toEqual(MODELS);
-    fireEvent.change(screen.getByTestId('headphones-search'), { target: { value: 'studio x' } });
-    expect(screen.getAllByRole('option').map((row) => row.textContent)).toEqual([
-      'Brand X Studio',
-      'Brand X Studio (worn earpads)',
-    ]);
-    fireEvent.change(screen.getByTestId('headphones-search'), {
-      target: { value: 'nothing like it' },
-    });
-    expect(screen.queryByRole('option')).toBeNull();
-    expect(screen.getByTestId('headphones-no-match')).toHaveTextContent(/curve file of your own/i);
-    // Nothing is picked yet, so there is nothing to use.
-    expect(screen.getByTestId('headphones-use')).toBeDisabled();
+    expect(screen.queryByTestId('headphones-search')).toBeNull();
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(screen.queryByTestId('headphones-use')).toBeNull();
+    expect(screen.queryByTestId('headphones-downloads')).toBeNull();
+    expect(screen.getByTestId('headphones-own')).toHaveTextContent(/downloads nothing/i);
+    expect(screen.getByTestId('headphones-dialog')).not.toHaveTextContent(/AutoEq/);
+    expect(screen.getByTestId('headphones-file')).toBeEnabled();
+    const asked = callBackend.mock.calls.map(([name]) => name);
+    expect(asked).not.toContain('headphones_models');
+    expect(asked).not.toContain('headphones_pick');
+    expect(asked).not.toContain('headphones_allow_downloads');
   });
 
-  it('⛔⛔ asks before the first download: the question is put only when the backend refuses, and only Allow asks again', async () => {
-    await dialog(NOTHING);
-    expect(screen.queryByTestId('headphones-consent')).toBeNull();
-    fireEvent.click(screen.getByText('Acme Open 200'));
-    fireEvent.click(screen.getByTestId('headphones-use'));
-    // ⛔ The pick went to the backend, which said downloads are off: nothing fetched.
-    const consent = await screen.findByTestId('headphones-consent');
-    expect(called('headphones_pick')).toHaveLength(1);
-    expect(called('headphones_allow_downloads')).toHaveLength(0);
-    // ⛔ The words say what is fetched, from where, and that nothing about them is sent.
-    expect(consent).toHaveTextContent(/one small text file/i);
-    expect(consent).toHaveTextContent(/AutoEq/);
-    expect(consent).toHaveTextContent(/nothing about you/i);
-    expect(screen.getByTestId('headphones-key')).toHaveAttribute('aria-pressed', 'false');
-
-    fireEvent.click(screen.getByTestId('headphones-allow'));
-    await waitFor(() => {
-      expect(callBackend).toHaveBeenCalledWith('headphones_allow_downloads', { allow: true });
-    });
-    // ⛔ Allowed FIRST, then the same model asked for again.
-    await waitFor(() => {
-      expect(called('headphones_pick')).toHaveLength(2);
-    });
-    const order = callBackend.mock.calls.map(([name]) => name);
-    expect(order.lastIndexOf('headphones_allow_downloads')).toBeLessThan(
-      order.lastIndexOf('headphones_pick'),
-    );
-    expect(called('headphones_pick')[1]?.[1]).toEqual({ model: 'Acme Open 200' });
-    // The curve is in: the key is lit, the question is gone, and the choice is remembered.
-    await waitFor(() => {
-      expect(screen.getByTestId('headphones-key')).toHaveAttribute('aria-pressed', 'true');
-    });
-    expect(screen.queryByTestId('headphones-consent')).toBeNull();
-    expect(screen.getByTestId('headphones-playing')).toHaveTextContent('Acme Open 200 · 10 bands');
-    expect(screen.getByTestId('headphones-downloads')).toBeChecked();
-    expect(usePreferences.getState().headphoneDownloads).toBe(true);
-  });
-
-  it('⛔ once allowed, a pick is one command and no question; unticking the box stops it again', async () => {
-    await dialog({ ...NOTHING, downloads: true });
-    fireEvent.click(screen.getByText('Brand X Studio'));
-    fireEvent.click(screen.getByTestId('headphones-use'));
-    await waitFor(() => {
-      expect(screen.getByTestId('headphones-playing')).toHaveTextContent(
-        'Brand X Studio · 10 bands',
-      );
-    });
-    expect(screen.queryByTestId('headphones-consent')).toBeNull();
-    expect(called('headphones_allow_downloads')).toHaveLength(0);
-    fireEvent.click(screen.getByTestId('headphones-downloads'));
-    await waitFor(() => {
-      expect(callBackend).toHaveBeenCalledWith('headphones_allow_downloads', { allow: false });
-    });
-    await waitFor(() => {
-      expect(screen.getByTestId('headphones-downloads')).not.toBeChecked();
-    });
-  });
-
-  it('works the list from the keyboard: arrows move the choice, Enter uses it', async () => {
-    await dialog({ ...NOTHING, downloads: true });
-    const list = screen.getByTestId('headphones-models');
-    fireEvent.keyDown(list, { key: 'ArrowDown' });
-    fireEvent.keyDown(list, { key: 'ArrowDown' });
-    expect(screen.getByRole('option', { selected: true })).toHaveTextContent('Acme Open 200');
-    fireEvent.keyDown(list, { key: 'End' });
-    expect(screen.getByRole('option', { selected: true })).toHaveTextContent(
-      'Brand X Studio (worn earpads)',
-    );
-    fireEvent.keyDown(list, { key: 'Home' });
-    fireEvent.keyDown(list, { key: 'Enter' });
-    await waitFor(() => {
-      expect(callBackend).toHaveBeenCalledWith('headphones_pick', { model: 'Acme Closed 100' });
-    });
-  });
-
-  it('⛔ a curve file of their own never asks the question, and a refusal is said with its line', async () => {
+  it('⛔ a curve file of their own loads, and a refusal is said with its line', async () => {
     await dialog(NOTHING);
     const base = callBackend.getMockImplementation();
     callBackend.mockImplementation((command: string, args?: Record<string, unknown>) =>
@@ -289,9 +178,6 @@ describe('choosing the headphones', () => {
     await waitFor(() => {
       expect(screen.getByTestId('headphones-problem')).toHaveTextContent(/Line 7/);
     });
-    expect(screen.queryByTestId('headphones-consent')).toBeNull();
-    expect(called('headphones_pick')).toHaveLength(0);
-    expect(called('headphones_allow_downloads')).toHaveLength(0);
 
     // A file that loads, fitted: what is playing, and how closely.
     callBackend.mockImplementation((command: string, args?: Record<string, unknown>) =>
@@ -316,19 +202,6 @@ describe('choosing the headphones', () => {
     });
     expect(screen.getByTestId('headphones-fitted')).toHaveTextContent('0.2 dB');
     expect(screen.getByTestId('headphones-problem')).toBeEmptyDOMElement();
-  });
-
-  it('says so when a curve could not be downloaded, and keeps what was playing', async () => {
-    await dialog(PLAYING, () => ({ outcome: 'unreachable' }));
-    fireEvent.click(screen.getByText('Acme Closed 100'));
-    fireEvent.click(screen.getByTestId('headphones-use'));
-    await waitFor(() => {
-      expect(screen.getByTestId('headphones-problem')).toHaveTextContent(
-        /could not be downloaded/i,
-      );
-    });
-    expect(screen.getByTestId('headphones-playing')).toHaveTextContent('Brand X Studio · 10 bands');
-    expect(screen.getByTestId('headphones-key')).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('⛔ the phase is one command, and the dialog closes on its key and on Escape', async () => {

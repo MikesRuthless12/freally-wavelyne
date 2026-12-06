@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "trap-2020s-136-murky-bell-warm-808",
   "type": "artist",
-  "name": "Trap 2020s · 136 BPM · murky bell, warm 808",
+  "name": "Trap 2020s · 136 BPM · murky bell, warm sub",
   "aliases": [],
   "tier": "standard",
   "extends": [

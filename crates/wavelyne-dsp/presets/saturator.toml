@@ -318,7 +318,7 @@ output = -2.9
 [[preset]]
 name = "Sub Kept Clean Grit Above"
 phrase = "low-end"
-tags = { type = ["808", "multiband"], genre = ["trap", "drill"], character = ["gritty"] }
+tags = { type = ["sub bass", "multiband"], genre = ["trap", "drill"], character = ["gritty"] }
 macros = [{ label = "High Drive", param = "band2_drive" }, { label = "Split", param = "crossover1" }, { label = "High Mix", param = "band2_mix" }]
 provenance = "code:wavelyne-authored"
 [preset.set]

@@ -934,7 +934,7 @@ const presets = [
     }),
   ),
   c(
-    'Organ Leslie Even',
+    'Organ Rotary Even',
     'organ',
     'gospel',
     'even',

@@ -112,7 +112,11 @@ fn renders_fingerprint(render: impl Fn(PresetId, &[NoteEvent]) -> Vec<f32>) -> u
 /// marimba's and glockenspiel's mallets were measured again on VCSL (`synth::modal`'s
 /// `for_kind`, the legal register's tuning-constants flag). The renders below are the hammered
 /// pianos' classic voice alone, which nothing that night touched. It was `0x9c56_27ee_ce5d_2ea5`.
-const CLASSIC_PATCHES: u64 = 0xc95f_7666_69b2_a1c0;
+/// ⚠ **And once more the same night, for names only:** a patch's JSON carries its `name` and
+/// `instrument`, and the instruments named after other makers' models and brands became plain
+/// words (808/909/707/606, Rhodes, Wurlitzer, Clavinet; `docs/legal/decisions-2026-12-05.md`
+/// § 8). No sound moved: [`CLASSIC_RENDERS`] below is unchanged. It was `0xc95f_7666_69b2_a1c0`.
+const CLASSIC_PATCHES: u64 = 0x981b_fc05_41d6_2db9;
 const CLASSIC_RENDERS: u64 = 0xe8cc_7a45_fcb6_ae24;
 
 fn rendered(

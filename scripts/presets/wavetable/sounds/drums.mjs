@@ -163,7 +163,7 @@ export function drums() {
       'Boom Kick',
       'Kick',
       { drop: 18, dropD: 80, d: 1500, warp: 'Soft Saturate', warpAmt: 25 },
-      ['kick', '808'],
+      ['kick', 'sub bass'],
       ['trap'],
       ['booming', 'long'],
     ),

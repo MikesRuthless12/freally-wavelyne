@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "plugg-2010s-150-bright-bell-clean-808",
   "type": "artist",
-  "name": "Plugg 2010s · 150 BPM · bright bell, clean 808",
+  "name": "Plugg 2010s · 150 BPM · bright bell, clean sub",
   "aliases": [],
   "tier": "standard",
   "extends": [

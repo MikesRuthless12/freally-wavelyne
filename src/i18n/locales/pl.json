@@ -3998,7 +3998,7 @@
       "compressorReleaseMs": "Zwolnienie kompresora",
       "compressorMakeupDb": "Wyrównanie kompresora",
       "heatCharacter": "Charakter ciepła",
-      "compressorSource": "Źródło kompresora",
+      "compressorSource": "Styl kompresora",
       "tame": "Poskrom"
     },
     "pitchCents": "Centy",
@@ -4563,8 +4563,8 @@
       "attack": "Atak",
       "release": "Zwolnienie",
       "makeup": "Wyrównanie",
-      "source": "Źródło",
-      "sourceFor": "Źródło kompresora ścieżki {{channel}}"
+      "source": "Styl",
+      "sourceFor": "Styl kompresora: {{channel}}"
     },
     "knobFor": "{{knob}} – {{channel}}",
     "knobs": "Pokrętła",
@@ -4602,11 +4602,11 @@
     "vuUnder": "Poniżej −20 VU",
     "compSource": {
       "general": "Ogólny",
-      "vocal": "Wokal",
-      "guitar": "Gitara",
-      "bass": "Bas",
-      "synth": "Syntezator",
-      "drums": "Perkusja"
+      "levelling": "Wyrównujący",
+      "optical": "Optyczny",
+      "slowOptical": "Wolny optyczny",
+      "clean": "Czysty",
+      "fast": "Szybki"
     },
     "headphones": {
       "title": "Korekcja słuchawek",
@@ -4615,11 +4615,8 @@
       "changeFor": "Słuchawki: {{name}}. Zmień…",
       "badge": "Tylko odsłuch",
       "badgeHint": "Korygowane jest tylko to, co słyszysz. Eksporty, zgrania i stemy to sam miks.",
-      "search": "Znajdź swoje słuchawki",
-      "noMatch": "Nie ma modelu o tej nazwie. Własny plik krzywej zawsze można wczytać.",
-      "use": "Użyj tego modelu",
       "file": "Wczytaj plik krzywej…",
-      "busy": "Pobieranie…",
+      "own": "Wczytaj zaufany plik krzywej: tekst korektora parametrycznego albo listę częstotliwości i wzmocnień. Wavelyne niczego nie pobiera.",
       "phase": "Faza",
       "phaseStyle": {
         "zero": "Bez opóźnienia",
@@ -4628,14 +4625,8 @@
       "phaseHint": "Faza liniowa utrzymuje wszystkie częstotliwości w czasie i nieco opóźnia to, co słyszysz.",
       "playing": "{{name}} · pasma: {{bands}}",
       "fitted": "Dopasowano do twojego pliku z dokładnością {{db}} dB",
-      "consent": "Wavelyne zawiera tylko nazwy słuchawek. Aby skorygować twoje, pobiera jeden mały plik tekstowy dla wybranego modelu, z otwartego projektu AutoEq na GitHubie. Nic o tobie, tym komputerze ani twoim projekcie nie jest wysyłane. Dopóki na to nie pozwolisz, nic nie zostanie pobrane.",
-      "allow": "Pozwól i pobierz",
-      "allowed": "Pozwól pobierać krzywe korekcji",
-      "credit": "Krzywe z projektu AutoEq (licencja MIT), na podstawie pomiarów oratory1990.",
       "close": "Zamknij",
       "problem": {
-        "unreachable": "Nie udało się pobrać krzywej. Sprawdź połączenie albo wczytaj plik krzywej.",
-        "notListed": "Tego modelu nie ma na liście.",
         "unreadable": "Nie udało się odczytać tego pliku.",
         "tooLarge": "Ten plik jest za duży na krzywą.",
         "empty": "W tym pliku nie ma żadnej krzywej.",

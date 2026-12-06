@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "r-and-b-2000s-70-tine-e-piano-clean-808",
   "type": "producer",
-  "name": "R&B 2000s · 70 BPM · tine e-piano, clean 808",
+  "name": "R&B 2000s · 70 BPM · tine e-piano, clean sub",
   "aliases": [],
   "tier": "standard",
   "extends": [

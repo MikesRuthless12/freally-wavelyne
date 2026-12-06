@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "afroswing-2010s-103-bright-bell-clean-808",
   "type": "artist",
-  "name": "Afroswing 2010s · 103 BPM · bright bell, clean 808",
+  "name": "Afroswing 2010s · 103 BPM · bright bell, clean sub",
   "aliases": [],
   "tier": "standard",
   "extends": [

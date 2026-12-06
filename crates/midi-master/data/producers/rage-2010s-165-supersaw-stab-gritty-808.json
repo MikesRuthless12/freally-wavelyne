@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "rage-2010s-165-supersaw-stab-gritty-808",
   "type": "producer",
-  "name": "Rage 2010s · 165 BPM · supersaw stab, gritty 808",
+  "name": "Rage 2010s · 165 BPM · supersaw stab, gritty sub",
   "aliases": [],
   "tier": "standard",
   "extends": [

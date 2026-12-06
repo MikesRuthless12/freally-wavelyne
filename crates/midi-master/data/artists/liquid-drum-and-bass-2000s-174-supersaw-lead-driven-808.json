@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "liquid-drum-and-bass-2000s-174-supersaw-lead-driven-808",
   "type": "artist",
-  "name": "Liquid Drum & Bass 2000s · 174 BPM · supersaw lead, driven 808",
+  "name": "Liquid Drum & Bass 2000s · 174 BPM · supersaw lead, driven sub",
   "aliases": [],
   "tier": "flagship",
   "extends": [

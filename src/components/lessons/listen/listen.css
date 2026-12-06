@@ -166,15 +166,6 @@
   gap: var(--space-3);
 }
 
-.wavelyne-listen-chord-symbol {
-  font-family: var(--font-display);
-  font-size: calc(var(--text-display) * var(--ui-type-scale));
-  font-weight: 600;
-  line-height: 1.1;
-  color: var(--color-text);
-}
-
-.wavelyne-listen-chord-words,
 .wavelyne-listen-chord-waiting {
   color: var(--color-text-2);
 }

@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "uk-underground-2000s-140-square-lead-warm-808",
   "type": "artist",
-  "name": "UK Underground 2000s · 140 BPM · square lead, warm 808",
+  "name": "UK Underground 2000s · 140 BPM · square lead, warm sub",
   "aliases": [],
   "tier": "standard",
   "extends": [

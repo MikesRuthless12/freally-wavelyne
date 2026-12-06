@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "detroit-bounce-2010s-98-piano-saturated-808",
   "type": "artist",
-  "name": "Detroit Bounce 2010s · 98 BPM · piano, saturated 808",
+  "name": "Detroit Bounce 2010s · 98 BPM · piano, saturated sub",
   "aliases": [],
   "tier": "flagship",
   "extends": [

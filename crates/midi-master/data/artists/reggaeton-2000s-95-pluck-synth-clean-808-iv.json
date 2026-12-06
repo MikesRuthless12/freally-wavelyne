@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "reggaeton-2000s-95-pluck-synth-clean-808-iv",
   "type": "artist",
-  "name": "Reggaeton 2000s · 95 BPM · pluck synth, clean 808 IV",
+  "name": "Reggaeton 2000s · 95 BPM · pluck synth, clean sub IV",
   "aliases": [],
   "tier": "flagship",
   "extends": [

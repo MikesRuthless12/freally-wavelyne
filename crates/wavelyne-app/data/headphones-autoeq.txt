@@ -1,5 +1,7 @@
+# ⛔ Read by nothing since 2026-12-05 (the owner's "Your own curve file only": Sonarworks'
+# US 10,021,484 B2; docs/legal/decisions-2026-12-05.md § 15). Kept as the record, never deleted.
 # Headphone models with a correction curve published by the AutoEq project (MIT licence,
-# github.com/jaakkopasanen/AutoEq), made from oratory1990's over-ear measurements.
+# github.com/jaakkopasanen/AutoEq), made from one reviewer's over-ear measurements.
 # NAMES ONLY, one a line: nothing measured is in this file or in this repository. A model's
 # curve is fetched from that project when the producer asks for it and has allowed it
 # (TASK-868; `wavelyne_app::headphones`). Listed 2026-11-16 from results/oratory1990/over-ear.

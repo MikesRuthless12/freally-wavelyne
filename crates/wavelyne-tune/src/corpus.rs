@@ -1,6 +1,6 @@
 //! The synthetic test corpus (roadmap TASK-045, TASK-049): sung and rapped
 //! phrases whose true pitch is known at every sample, for the detector, the
-//! corrector and Auto Key to be held to.
+//! and the corrector to be held to.
 //!
 //! ⛔ **Synthesised here, from nothing recorded.** A glottal source — one band-
 //! limited cycle of a falling-spectrum pulse, read at the sung pitch — through
@@ -442,7 +442,7 @@ pub fn phrases() -> Vec<Phrase> {
         .collect()
 }
 
-/// A phrase for Auto Key: a melody in `tonic`/`minor`, looped to at least
+/// A phrase in a key: a melody in `tonic`/`minor`, looped to at least
 /// `seconds`, sung with a little vibrato.
 pub fn in_key(tonic: i32, minor: bool, seconds: f32, seed: u32) -> Phrase {
     let mut notes = Vec::new();

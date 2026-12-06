@@ -3984,7 +3984,7 @@
       "compressorReleaseMs": "Compressor-release",
       "compressorMakeupDb": "Compressorcompensatie",
       "heatCharacter": "Hittekarakter",
-      "compressorSource": "Compressorbron",
+      "compressorSource": "Compressorstijl",
       "tame": "Temmen"
     },
     "pitchCents": "Cent",
@@ -4537,8 +4537,8 @@
       "attack": "Attack",
       "release": "Release",
       "makeup": "Compensatie",
-      "source": "Bron",
-      "sourceFor": "Compressorbron van {{channel}}"
+      "source": "Stijl",
+      "sourceFor": "Compressorstijl van {{channel}}"
     },
     "knobFor": "{{knob}} van {{channel}}",
     "knobs": "Knoppen",
@@ -4576,11 +4576,11 @@
     "vuUnder": "Onder −20 VU",
     "compSource": {
       "general": "Algemeen",
-      "vocal": "Vocaal",
-      "guitar": "Gitaar",
-      "bass": "Bas",
-      "synth": "Synthesizer",
-      "drums": "Drums"
+      "levelling": "Egaliserend",
+      "optical": "Optisch",
+      "slowOptical": "Langzaam optisch",
+      "clean": "Schoon",
+      "fast": "Snel"
     },
     "headphones": {
       "title": "Hoofdtelefooncorrectie",
@@ -4589,11 +4589,8 @@
       "changeFor": "Hoofdtelefoon: {{name}}. Wijzigen…",
       "badge": "Alleen bij het luisteren",
       "badgeHint": "Alleen wat je hoort wordt gecorrigeerd. Exports, bounces en stems zijn de mix zelf.",
-      "search": "Zoek je hoofdtelefoon",
-      "noMatch": "Geen model met die naam. Een eigen curvebestand kun je altijd laden.",
-      "use": "Dit model gebruiken",
       "file": "Curvebestand laden…",
-      "busy": "Downloaden…",
+      "own": "Laad een curvebestand dat je vertrouwt: een parametrische EQ als tekst, of een lijst met frequenties en versterkingen. Wavelyne downloadt niets.",
       "phase": "Fase",
       "phaseStyle": {
         "zero": "Zonder latentie",
@@ -4602,14 +4599,8 @@
       "phaseHint": "Lineaire fase houdt alle frequenties gelijk in de tijd, en maakt wat je hoort iets later.",
       "playing": "{{name}} · {{bands}} banden",
       "fitted": "Op je bestand afgestemd, binnen {{db}} dB",
-      "consent": "Wavelyne bevat alleen de namen van hoofdtelefoons. Om de jouwe te corrigeren downloadt het één klein tekstbestand voor het model dat je kiest, van het open AutoEq-project op GitHub. Er wordt niets over jou, deze computer of je project verstuurd. Zolang je het niet toestaat, wordt er niets gedownload.",
-      "allow": "Toestaan en downloaden",
-      "allowed": "Downloaden van correctiecurves toestaan",
-      "credit": "Curves van het AutoEq-project (MIT-licentie), uit metingen van oratory1990.",
       "close": "Sluiten",
       "problem": {
-        "unreachable": "De curve kon niet worden gedownload. Controleer je verbinding of laad een curvebestand.",
-        "notListed": "Dat model staat niet in de lijst.",
         "unreadable": "Dat bestand kon niet worden gelezen.",
         "tooLarge": "Dat bestand is te groot voor een curve.",
         "empty": "In dat bestand staat geen curve.",

@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "baltimore-club-1990s-130-horn-stab-clean-808",
   "type": "producer",
-  "name": "Baltimore Club 1990s · 130 BPM · horn stab, clean 808",
+  "name": "Baltimore Club 1990s · 130 BPM · horn stab, clean sub",
   "aliases": [],
   "tier": "standard",
   "extends": [

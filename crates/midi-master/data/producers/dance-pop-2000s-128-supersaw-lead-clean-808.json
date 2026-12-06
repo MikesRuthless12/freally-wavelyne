@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "dance-pop-2000s-128-supersaw-lead-clean-808",
   "type": "producer",
-  "name": "Dance Pop 2000s · 128 BPM · supersaw lead, clean 808",
+  "name": "Dance Pop 2000s · 128 BPM · supersaw lead, clean sub",
   "aliases": [],
   "tier": "flagship",
   "extends": [

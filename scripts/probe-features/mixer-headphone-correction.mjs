@@ -1,11 +1,13 @@
 // A feature probe (TASK-868): the release app's headphone correction, through the real key and
-// its dialog. That nothing is fetched until the producer allows it; that allowed, the picked
-// model's curve really is fetched (one GET to the open AutoEq project, on a scratch profile);
-// that the key, the badge, the phase and the permission each reach the real backend; that none
+// its dialog. ⛔ A curve file of the producer's own, only (the owner's choice of 2026-12-05 night;
+// Sonarworks US 10,021,484 B2): the dialog offers no model and asks nothing of the network. The
+// system's file picker can't be driven, so the curve is the one a producer's earlier load left
+// in the machine's own file (written to the scratch profile before launch). That the key, the
+// badge and the phase each reach the real backend; that none
 // of it is a project operation; that the setting is the machine's own file and comes back
 // after a restart. Both themes.
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 import { pageOf } from '../perf-app.mjs';
@@ -26,7 +28,8 @@ const PROFILE = join(OUT, 'profile');
 const STORE = join(PROFILE, 'Roaming', 'Freally Wavelyne');
 const PORT = 9374;
 const TAG = process.argv[2] ?? 'run';
-const MODEL = 'Sony MDR-7506';
+/** The name a curve file of the producer's own is kept under: its file's stem. */
+const MODEL = 'probe-curve';
 /** Where the masters are exported: Settings ▸ Export's folder, so no dialog is asked. */
 const EXPORTS = join(OUT, 'exports');
 const BAR = 960 * 4;
@@ -51,6 +54,28 @@ rmSync(EXPORTS, { recursive: true, force: true });
 mkdirSync(EXPORTS, { recursive: true });
 freshProfile(PROFILE, join(OUT, '.perf-app-profile'), 'mixer-headphone-correction.mjs');
 process.env.HANDSCORE_DATA_DIR = join(PROFILE, 'Handscore');
+// ⛔ The curve a producer's own file left (a made-up curve, never a real model's numbers), off.
+mkdirSync(STORE, { recursive: true });
+writeFileSync(
+  join(STORE, 'headphones.json'),
+  JSON.stringify({
+    on: false,
+    linearPhase: false,
+    name: MODEL,
+    fromFile: true,
+    worstDb: 0.2,
+    curve: {
+      preampDb: -6.5,
+      bands: [
+        { shape: 'lowShelf', hz: 110, gainDb: 6.5, q: 0.7 },
+        { shape: 'bell', hz: 52, gainDb: -6, q: 0.6 },
+        { shape: 'bell', hz: 2800, gainDb: -2.4, q: 5 },
+        { shape: 'bell', hz: 5400, gainDb: 3, q: 3 },
+        { shape: 'highShelf', hz: 10_000, gainDb: 3.5, q: 0.7 },
+      ],
+    },
+  }),
+);
 mkdirSync(process.env.HANDSCORE_DATA_DIR, { recursive: true });
 
 let red = 0;
@@ -198,112 +223,60 @@ try {
   const other = first === 'dark' ? 'light' : 'dark';
   const before = await operations(win);
 
-  // ── Nothing chosen: off, and it says so ────────────────────────────────────────────────
+  // ── A curve of the producer's own, off: the key says so ───────────────────────────────
   let now = await state(win);
   let key = await shown(mix);
   check(
-    'a machine that never chose: off, no curve, downloads not allowed',
-    now.on === false && now.hasCurve === false && now.downloads === false && now.name === null,
+    'the machine’s own curve file is read: a curve, off, named by its file',
+    now.on === false &&
+      now.hasCurve === true &&
+      now.fromFile === true &&
+      now.name === MODEL &&
+      now.bands === 5,
     JSON.stringify(now),
   );
+  check('⛔ the view carries no download permission', !('downloads' in now), JSON.stringify(now));
   check(
-    'the key is on the master strip alone, off, and names nothing yet',
+    'the key is on the master strip alone, off',
     key !== null && key.master && key.others === 1 && key.pressed === 'false' && key.badge === null,
     `${key?.keyName} · "${key?.name}"`,
   );
   check('nothing hangs out of the master strip', key?.overflow === false);
-  check('no setting file exists until something is chosen', stored('headphones.json') === null);
-  const models = await invoke(win, 'headphones_models');
-  check(
-    'the list is names: every published model, the owner’s pair among them',
-    models.length > 400 && models.includes(MODEL),
-    `${models.length} names`,
-  );
+  const file = stored('headphones.json');
   await mix.getByTestId('strip-headphones').scrollIntoViewIfNeeded();
   await mix.screenshot({ path: join(OUT, `${TAG}-${first}-off.png`) });
 
-  // ── The key, pressed with nothing chosen, opens the dialog ─────────────────────────────
-  await mix.getByTestId('headphones-key').click();
+  // ── ⛔ The dialog: a curve file of your own, no model, no download ─────────────────────
+  await mix.getByTestId('headphones-choose').click();
   const dialog = mix.getByTestId('headphones-dialog');
   await dialog.waitFor({ state: 'visible', timeout: 5000 });
-  await poll(
-    () => mix.getByTestId('headphones-models').getByRole('option').count(),
-    (count) => count === models.length,
-    5000,
+  const text = await dialog.textContent();
+  check(
+    '⛔ the dialog offers no model, no search and no download, and says Wavelyne downloads nothing',
+    (await mix.getByTestId('headphones-search').count()) === 0 &&
+      (await mix.getByRole('listbox').count()) === 0 &&
+      (await mix.getByTestId('headphones-downloads').count()) === 0 &&
+      /downloads nothing/i.test(text ?? '') &&
+      !/AutoEq/.test(text ?? ''),
   );
   check(
-    'pressed with nothing chosen, it opens the dialog with every model',
-    (await mix.getByTestId('headphones-models').getByRole('option').count()) === models.length,
+    'a curve file of your own can be loaded',
+    await mix.getByTestId('headphones-file').isEnabled(),
   );
-  await mix.getByTestId('headphones-search').fill('mdr 7506');
-  await pause(300);
-  const found = await mix.getByTestId('headphones-models').getByRole('option').allTextContents();
-  check(
-    'the search finds a model by its words',
-    found.length >= 1 && found.includes(MODEL),
-    found.join(' | '),
-  );
-
-  // ── ⛔ The pick, before it is allowed: the question, and nothing fetched ────────────────
-  await mix
-    .getByTestId('headphones-models')
-    .getByRole('option', { name: MODEL, exact: true })
-    .click();
-  await mix.getByTestId('headphones-use').click();
-  await mix.getByTestId('headphones-consent').waitFor({ state: 'visible', timeout: 10_000 });
-  now = await state(win);
-  const consent = await mix.getByTestId('headphones-consent').textContent();
-  check(
-    '⛔ before it is allowed: the question is put, and there is still no curve',
-    now.hasCurve === false && now.downloads === false && stored('headphones.json') === null,
-    JSON.stringify({ hasCurve: now.hasCurve, downloads: now.downloads }),
-  );
-  check(
-    'the question says what is fetched, from where, and that nothing about the producer is sent',
-    /AutoEq/.test(consent) && /GitHub/.test(consent) && /nothing about you/i.test(consent),
-  );
-  await mix.screenshot({ path: join(OUT, `${TAG}-${first}-asked.png`) });
-
-  // ── ⛔ Allowed: the real fetch ─────────────────────────────────────────────────────────
-  await mix.getByTestId('headphones-allow').click();
-  now = await poll(
-    () => state(win),
-    (each) => each.hasCurve === true,
-    30_000,
-  );
-  check(
-    '⛔ allowed: the model’s curve is fetched and played',
-    now.hasCurve === true &&
-      now.on === true &&
-      now.name === MODEL &&
-      now.bands >= 5 &&
-      now.fromFile === false,
-    `${now.name} · ${now.bands} bands · on ${now.on}`,
-  );
-  const file = stored('headphones.json');
-  const prefs = stored('preferences.json');
-  check(
-    'the setting is the machine’s own file, with the curve in it',
-    file !== null &&
-      file.on === true &&
-      file.name === MODEL &&
-      Array.isArray(file.curve?.bands) &&
-      file.curve.bands.length === now.bands,
-    file === null
-      ? 'no file'
-      : `${file.curve?.bands?.length} bands, preamp ${file.curve?.preampDb} dB`,
-  );
-  check(
-    'the permission is in the stored preferences, where the fetch reads it',
-    prefs?.headphoneDownloads === true,
-  );
-  await pause(400);
-  await mix.screenshot({ path: join(OUT, `${TAG}-${first}-picked.png`) });
+  await mix.screenshot({ path: join(OUT, `${TAG}-${first}-dialog.png`) });
   await mix.getByTestId('headphones-close').click();
   await dialog.waitFor({ state: 'detached', timeout: 5000 });
+
+  // ── With a curve, the key turns it on ────────────────────────────────────────────────
+  await mix.getByTestId('headphones-key').click();
+  now = await poll(
+    () => state(win),
+    (each) => each.on === true,
+    5000,
+  );
   key = await shown(mix);
   check(
-    'the key is lit, names the model, and the badge says it is on what is heard only',
+    'the key is lit, names the curve, and the badge says it is on what is heard only',
     key.pressed === 'true' &&
       key.name === MODEL &&
       key.badge === 'Monitoring only' &&
@@ -335,7 +308,7 @@ try {
   );
   check('and on again', now.on === true && (await shown(mix)).pressed === 'true');
 
-  // ── The phase, and the permission taken back ───────────────────────────────────────────
+  // ── The phase ─────────────────────────────────────────────────────────────────────────
   await mix.getByTestId('headphones-choose').click();
   await dialog.waitFor({ state: 'visible', timeout: 5000 });
   await mix.getByTestId('headphones-phase-linear').click();
@@ -352,31 +325,9 @@ try {
     5000,
   );
   check('and zero latency again', now.linearPhase === false);
-  await mix.getByTestId('headphones-downloads').click();
-  now = await poll(
-    () => state(win),
-    (each) => each.downloads === false,
-    5000,
-  );
   check(
-    'the permission unticked is off in the stored preferences',
-    now.downloads === false && stored('preferences.json')?.headphoneDownloads === false,
-  );
-  // ⛔ Another model now: the question again, and the playing curve untouched.
-  const another = models.find((name) => name !== MODEL && name.startsWith('AKG K371')) ?? models[0];
-  await mix.getByTestId('headphones-search').fill(another);
-  await pause(300);
-  await mix
-    .getByTestId('headphones-models')
-    .getByRole('option', { name: another, exact: true })
-    .click();
-  await mix.getByTestId('headphones-use').click();
-  await mix.getByTestId('headphones-consent').waitFor({ state: 'visible', timeout: 10_000 });
-  now = await state(win);
-  check(
-    '⛔ with the permission taken back, another model is not fetched: the question again, the playing curve kept',
-    now.name === MODEL && now.downloads === false && stored('headphones.json')?.name === MODEL,
-    `still ${now.name}`,
+    '⛔ nothing asked the network, and no permission was ever written',
+    stored('preferences.json')?.headphoneDownloads === undefined,
   );
   await mix.getByTestId('headphones-close').click();
 
@@ -455,7 +406,7 @@ try {
     30_000,
   );
   check(
-    '⛔ after a restart the machine still has its headphones: on, the same model, the same curve',
+    '⛔ after a restart the machine still has its headphones: on, the same curve',
     now?.on === true &&
       now?.name === MODEL &&
       now?.hasCurve === true &&

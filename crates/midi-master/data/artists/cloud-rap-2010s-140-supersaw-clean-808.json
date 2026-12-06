@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "cloud-rap-2010s-140-supersaw-clean-808",
   "type": "artist",
-  "name": "Cloud Rap 2010s · 140 BPM · supersaw, clean 808",
+  "name": "Cloud Rap 2010s · 140 BPM · supersaw, clean sub",
   "aliases": [],
   "tier": "standard",
   "extends": [

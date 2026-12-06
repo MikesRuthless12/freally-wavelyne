@@ -284,8 +284,8 @@ ceiling = -2.0
 release = 150.0
 
 [[preset]]
-name = "808 Clip Free"
-tags = { type = ["808"], genre = ["trap"], character = ["heavy"] }
+name = "Sub Clip Free"
+tags = { type = ["sub bass"], genre = ["trap"], character = ["heavy"] }
 macros = [{ label = "Push", param = "gain" }]
 provenance = "code:wavelyne-authored"
 [preset.set]

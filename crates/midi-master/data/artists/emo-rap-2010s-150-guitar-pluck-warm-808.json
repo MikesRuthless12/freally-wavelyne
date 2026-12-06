@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "emo-rap-2010s-150-guitar-pluck-warm-808",
   "type": "artist",
-  "name": "Emo Rap 2010s · 150 BPM · guitar pluck, warm 808",
+  "name": "Emo Rap 2010s · 150 BPM · guitar pluck, warm sub",
   "aliases": [],
   "tier": "flagship",
   "extends": [

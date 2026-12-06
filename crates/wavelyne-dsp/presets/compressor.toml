@@ -915,7 +915,7 @@ drive = 6.0
 output = 0.6
 
 [[preset]]
-name = "Organ Leslie Even"
+name = "Organ Rotary Even"
 tags = { type = ["organ"], genre = ["gospel"], character = ["even"] }
 macros = [{ label = "Threshold", param = "threshold" }]
 provenance = "code:wavelyne-authored"

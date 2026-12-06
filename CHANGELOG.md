@@ -12,6 +12,29 @@ verified but not published.
 
 ## [Unreleased]
 
+### Legal: nothing of anyone else's (2026-12-05)
+
+- **Chords and keys are never named from a recording.** Listening shows the notes it heard, from the
+  bass up (*Notes heard*), in every language; a recording comes in without a guessed key; the
+  reference-song reading is gone. A patent in force covers naming them that way.
+- **Drum parts are never made from a recording,** and a lesson's drum listening counts hits, never
+  which drum was hit. A lesson scores your first try at a note, not your best.
+- **Mix it for me reads the sound, never the track's name.**
+- **"808" says *Sub* everywhere you read it** (presets, the kit piece, tags, instrument words), and
+  the organ preset *Organ Leslie Even* is now *Organ Rotary Even*: plain words, never another
+  company's model or brand.
+- **The headphone list is credited** (the AutoEq project, MIT) in the notices.
+- **Plain names for other makers' models and brands:** the drum machines' voices are *Deep Analog*,
+  *Punchy Analog*, *Early Digital* and *Small Analog*; the keyboards are *Tine Electric Piano*, *Reed
+  Electric Piano* and *Clav*.
+- **Wavelyne Tune starts chromatic** and pulls to a key you choose; it no longer guesses the key from
+  what it hears.
+- **Coming next, your choices on the patent check** (the roadmap's TASK-LEGAL4): MIDI Master places
+  pitches by fixed rules; Mix it for me works one track at a time; the compressor's sources are named by
+  how they behave; headphone correction loads your own curve file; a master's target is a number you set.
+- **How every check runs from now on** (the owner's choice): the whole plan is checked before any
+  task is built, and every choice is written in the roadmap, the build guide and here.
+
 ### Licence
 
 - **AGPL-3.0-only from 2026-12-04, with a closed-source commercial licence on request**

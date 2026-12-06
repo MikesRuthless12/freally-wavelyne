@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "west-coast-club-2010s-102-clean-guitar-warm-808-ii",
   "type": "producer",
-  "name": "West Coast Club 2010s · 102 BPM · clean guitar, warm 808 II",
+  "name": "West Coast Club 2010s · 102 BPM · clean guitar, warm sub II",
   "aliases": [],
   "tier": "standard",
   "extends": [

@@ -291,7 +291,7 @@ const BOOMS = [
   // name, table, position, warp, amount, drop (st), decay ms, glide ms, genre, character
   ['Long Boom', T.basic, SHAPE.sine, 'Soft Saturate', 20, 7, 3200, 90, ['trap'], ['long', 'deep']],
   [
-    'Hard Knock 808',
+    'Hard Knock Sub',
     T.basic,
     SHAPE.sine,
     'Hard Clip',
@@ -328,7 +328,7 @@ const BOOMS = [
     ['distorted', 'gliding'],
   ],
   [
-    'Short Punch 808',
+    'Short Punch Sub',
     T.basic,
     SHAPE.sine,
     'Tube',
@@ -370,7 +370,7 @@ const BOOMS = [
     ['rattling', 'gritty'],
   ],
   [
-    'Punch Tail 808',
+    'Punch Tail Sub',
     T.basic,
     SHAPE.sine,
     'Arc Shaper',
@@ -448,7 +448,7 @@ function booms() {
         ],
       });
       lfo(p, 2, { shape: 'Sine', rate: 4.5 });
-      return entry(name, 'Sub808', p, { type: ['bass', '808'], genre, character }, [28, 55]);
+      return entry(name, 'Sub808', p, { type: ['bass', 'sub bass'], genre, character }, [28, 55]);
     },
   );
 }

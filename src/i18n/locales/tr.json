@@ -3984,7 +3984,7 @@
       "compressorReleaseMs": "Kompresör bırakması",
       "compressorMakeupDb": "Kompresör telafisi",
       "heatCharacter": "Sıcaklık karakteri",
-      "compressorSource": "Kompresör kaynağı",
+      "compressorSource": "Kompresör stili",
       "tame": "Yatıştır"
     },
     "pitchCents": "Sent",
@@ -4537,8 +4537,8 @@
       "attack": "Atak",
       "release": "Bırakma",
       "makeup": "Telafi",
-      "source": "Kaynak",
-      "sourceFor": "{{channel}} kompresör kaynağı"
+      "source": "Stil",
+      "sourceFor": "{{channel}} kompresör stili"
     },
     "knobFor": "{{channel}} {{knob}}",
     "knobs": "Düğmeler",
@@ -4576,11 +4576,11 @@
     "vuUnder": "−20 VU’nun altında",
     "compSource": {
       "general": "Genel",
-      "vocal": "Vokal",
-      "guitar": "Gitar",
-      "bass": "Bas",
-      "synth": "Sentezleyici",
-      "drums": "Davul"
+      "levelling": "Dengeleyici",
+      "optical": "Optik",
+      "slowOptical": "Yavaş optik",
+      "clean": "Temiz",
+      "fast": "Hızlı"
     },
     "headphones": {
       "title": "Kulaklık düzeltmesi",
@@ -4589,11 +4589,8 @@
       "changeFor": "Kulaklık: {{name}}. Değiştir…",
       "badge": "Yalnızca dinlemede",
       "badgeHint": "Yalnızca duyduğunuz düzeltilir. Dışa aktarımlar, bounce ve stem dosyaları miksin kendisidir.",
-      "search": "Kulaklığınızı bulun",
-      "noMatch": "Bu adda bir model yok. Kendi eğri dosyanız her zaman yüklenir.",
-      "use": "Bu modeli kullan",
       "file": "Eğri dosyası yükle…",
-      "busy": "İndiriliyor…",
+      "own": "Güvendiğin bir eğri dosyası yükle: parametrik EQ metni ya da frekans ve kazanç listesi. Wavelyne hiçbir şey indirmez.",
       "phase": "Faz",
       "phaseStyle": {
         "zero": "Sıfır gecikme",
@@ -4602,14 +4599,8 @@
       "phaseHint": "Doğrusal faz tüm frekansları zamanda aynı tutar ve duyduğunuzu biraz geciktirir.",
       "playing": "{{name}} · {{bands}} bant",
       "fitted": "Dosyanıza {{db}} dB içinde uyduruldu",
-      "consent": "Wavelyne yalnızca kulaklık adlarını taşır. Sizinkini düzeltmek için seçtiğiniz modelin küçük bir metin dosyasını GitHub üzerindeki açık AutoEq projesinden indirir. Sizinle, bu bilgisayarla veya projenizle ilgili hiçbir şey gönderilmez. Siz izin verene kadar hiçbir şey indirilmez.",
-      "allow": "İzin ver ve indir",
-      "allowed": "Düzeltme eğrilerinin indirilmesine izin ver",
-      "credit": "Eğriler AutoEq projesinden (MIT lisansı), oratory1990 ölçümlerinden.",
       "close": "Kapat",
       "problem": {
-        "unreachable": "Eğri indirilemedi. Bağlantınızı kontrol edin veya bir eğri dosyası yükleyin.",
-        "notListed": "O model listede yok.",
         "unreadable": "O dosya okunamadı.",
         "tooLarge": "O dosya bir eğri olmak için fazla büyük.",
         "empty": "O dosyada eğri yok.",

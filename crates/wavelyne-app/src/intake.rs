@@ -567,8 +567,9 @@ fn audio(
     .map_err(|_| Refused::new(Why::NothingHeard, path))?;
     // ⛔ The parts count from beat one, and beat one is where the grid put it.
     let beat_one = crate::clipconvert::beat_one(&mono, at, split.bpm) * f64::from(split.bpm) / 60.0;
-    let key = freally_extract::chroma::key(&mono.samples, mono.sample_rate)
-        .map(|key| (key.root, key.minor));
+    // ⛔ No key read from a recording (2026-12-05): naming a key from a chroma against stored
+    // profiles is what US 10,283,101 B2 claims. The parts come in on the project's own.
+    let key = None;
     // ⛔ A recording never says its drums were left out (2026-12-05): telling a kit from the rest
     // by its sound is what US 10,283,101 B2 claims, so the extractor makes no drum part from audio
     // and has nothing to say about one. A `.mid` still says so: its channel 10 states the kit.

@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "ny-drill-2020s-144-treated-sample-gritty-808",
   "type": "artist",
-  "name": "NY Drill 2020s · 144 BPM · treated sample, gritty 808",
+  "name": "NY Drill 2020s · 144 BPM · treated sample, gritty sub",
   "aliases": [],
   "tier": "standard",
   "extends": [

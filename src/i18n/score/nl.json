@@ -178,7 +178,7 @@
       "resetRow": "Noot {{note}} terug naar de preset",
       "save": "Opslaan als preset",
       "target": {
-        "bassline": "808 / baslijn",
+        "bassline": "Subbas / baslijn",
         "notOnKit": "Niet op het drumstel"
       },
       "title": "Drummap",
@@ -295,6 +295,7 @@
       "whileRecording": "De stappen wachten terwijl er een opname loopt."
     },
     "sound": {
+      "808": "Subbas",
       "bongo": "Bongo's",
       "brush_sweep": "Borstelveeg",
       "china": "Chinabekken",
@@ -911,20 +912,7 @@
     "channel": "Kanaal",
     "channelNumber": "Kanaal {{number}}",
     "chord": {
-      "named": "{{root}} {{quality}}",
-      "quality": {
-        "5": "powerakkoord",
-        "7": "septiem",
-        "aug": "overmatig",
-        "dim": "verminderd",
-        "m7": "mineur septiem",
-        "maj": "majeur",
-        "maj7": "grote septiem",
-        "min": "mineur",
-        "sus2": "met secundevoorhouding",
-        "sus4": "met kwartvoorhouding"
-      },
-      "title": "Gehoord akkoord",
+      "title": "Gehoorde noten",
       "waiting": "Sla een akkoord aan of speel er een."
     },
     "close": "Sluiten",
@@ -1123,7 +1111,7 @@
     "scheme": "Rijmschema",
     "song": "Het nummer",
     "suggest": {
-      "bass": "basgitaar, contrabas, synthbas, 808",
+      "bass": "basgitaar, contrabas, synthbas, subbas",
       "chords": "piano, elektrische piano, orgel, strijkers",
       "counter": "cello, klarinet, gitaar, hoorn",
       "melody": "leadsynth, fluit, viool, stem"

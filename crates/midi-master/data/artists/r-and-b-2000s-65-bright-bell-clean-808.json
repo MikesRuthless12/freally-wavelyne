@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "r-and-b-2000s-65-bright-bell-clean-808",
   "type": "artist",
-  "name": "R&B 2000s · 65 BPM · bright bell, clean 808",
+  "name": "R&B 2000s · 65 BPM · bright bell, clean sub",
   "aliases": [],
   "tier": "standard",
   "extends": [
@@ -12,7 +12,7 @@
   "genres": [
     "rnb-2000s",
     "rnb",
-    "808 rnb"
+    "sub-bass rnb"
   ],
   "relatedGenres": [
     "rnb-2000s",

@@ -6,7 +6,7 @@ gate = "loop-intro"
 [[step]]
 kind = "read"
 text = """
-This week, the lines in a trap beat. In trap the beat's identity is often a short **melodic loop**, a figure of a bar or two played on keys, bells or a breathy lead, repeating under the whole song. The 808 bass rides with the kick in the Drums row, the hi-hats roll, and the voice sits on top. Here the Melody row stands in for the rapper.
+This week, the lines in a trap beat. In trap the beat's identity is often a short **melodic loop**, a figure of a bar or two played on keys, bells or a breathy lead, repeating under the whole song. The sub bass rides with the kick in the Drums row, the hi-hats roll, and the voice sits on top. Here the Melody row stands in for the rapper.
 
 Trap intros often play the loop alone, and the beat drops in by the fifth bar.
 """

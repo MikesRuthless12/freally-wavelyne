@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "dark-trap-2010s-142-music-box-pluck-driven-808-ii",
   "type": "producer",
-  "name": "Dark Trap 2010s · 142 BPM · music box pluck, driven 808 II",
+  "name": "Dark Trap 2010s · 142 BPM · music box pluck, driven sub II",
   "aliases": [],
   "tier": "standard",
   "extends": [

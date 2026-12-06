@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "west-coast-club-2010s-102-bright-bell-clean-808",
   "type": "artist",
-  "name": "West Coast Club 2010s · 102 BPM · bright bell, clean 808",
+  "name": "West Coast Club 2010s · 102 BPM · bright bell, clean sub",
   "aliases": [],
   "tier": "standard",
   "extends": [

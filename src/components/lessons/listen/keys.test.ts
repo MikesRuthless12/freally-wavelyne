@@ -40,8 +40,9 @@ const literal = readdirSync(here)
 
 describe('the Listen dialog’s sentences (TASK-405)', () => {
   it('reads real keys', () => {
-    // ⚠ The canary: three views, three tunings, four silences, ten qualities, two ways of four.
-    expect(ALL_KEYS).toHaveLength(28);
+    // ⚠ The canary: three views, three tunings, four silences, two ways of four. ⛔ No chord
+    // qualities since 2026-12-05: the readout names notes, never a chord (US 10,283,101 B2).
+    expect(ALL_KEYS).toHaveLength(18);
     expect(literal.length).toBeGreaterThan(25);
   });
 

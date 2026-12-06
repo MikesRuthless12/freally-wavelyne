@@ -180,7 +180,7 @@
       "resetRow": "Nuta {{note}} z powrotem jak w presecie",
       "save": "Zapisz jako preset",
       "target": {
-        "bassline": "808 / linia basu",
+        "bassline": "Subbas / linia basu",
         "notOnKit": "Nie ma w zestawie"
       },
       "title": "Mapa perkusji",
@@ -297,6 +297,7 @@
       "whileRecording": "Kroki czekają, gdy nagrywane jest ujęcie."
     },
     "sound": {
+      "808": "Subbas",
       "bongo": "Bongosy",
       "brush_sweep": "Zamiatanie miotełką",
       "china": "Talerz china",
@@ -925,20 +926,7 @@
     "channel": "Kanał",
     "channelNumber": "Kanał {{number}}",
     "chord": {
-      "named": "{{root}} {{quality}}",
-      "quality": {
-        "5": "kwintowy",
-        "7": "septymowy",
-        "aug": "zwiększony",
-        "dim": "zmniejszony",
-        "m7": "molowy z septymą małą",
-        "maj": "durowy",
-        "maj7": "durowy z septymą wielką",
-        "min": "molowy",
-        "sus2": "zawieszony z sekundą",
-        "sus4": "zawieszony z kwartą"
-      },
-      "title": "Usłyszany akord",
+      "title": "Usłyszane nuty",
       "waiting": "Uderz w struny lub zagraj akord."
     },
     "close": "Zamknij",
@@ -1145,7 +1133,7 @@
     "scheme": "Układ rymów",
     "song": "Utwór",
     "suggest": {
-      "bass": "gitara basowa, kontrabas, bas syntezatorowy, 808",
+      "bass": "gitara basowa, kontrabas, bas syntezatorowy, subbas",
       "chords": "fortepian, pianino elektryczne, organy, smyczki",
       "counter": "wiolonczela, klarnet, gitara, waltornia",
       "melody": "syntezator prowadzący, flet, skrzypce, głos"

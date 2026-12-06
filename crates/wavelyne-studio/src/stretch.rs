@@ -3,9 +3,8 @@
 //! mode, the half of Part II's TASK-173 Phase M6 builds: the clip follows the tempo map the way
 //! *Repitch* does, without the tape machine's change of pitch.
 //!
-//! **The algorithm: WSOLA** (waveform-similarity overlap-add; Verhelst & Roelands, *An overlap-add
-//! technique based on waveform similarity (WSOLA) for high quality time-scale modification of
-//! speech*, ICASSP 1993):
+//! **The algorithm: WSOLA** (waveform-similarity overlap-add; a 1993 ICASSP paper on high-quality time-scale
+//! modification of speech):
 //!
 //! 1. **Frames:** the output is built from frames [`FRAME_MS`] long under a periodic Hann window,
 //!    laid half a frame apart (the synthesis hop). Hann windows at half overlap add to one, so the

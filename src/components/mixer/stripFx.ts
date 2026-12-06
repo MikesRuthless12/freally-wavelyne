@@ -149,7 +149,16 @@ export const heatCharacterAt = (value: number | undefined): number =>
  * is high-passed. The strip keeps the choice as its place in this list
  * (`compressorSource`), saved and undone like every knob.
  */
-export const COMPRESSOR_SOURCES = ['general', 'vocal', 'guitar', 'bass', 'synth', 'drums'] as const;
+// ⛔ Named by how the compressor behaves, never by an instrument (Landr US 9,304,988 B2 claim 3;
+// the owner's choice of 2026-12-05 night, `docs/legal/decisions-2026-12-05.md` § 14).
+export const COMPRESSOR_SOURCES = [
+  'general',
+  'levelling',
+  'optical',
+  'slowOptical',
+  'clean',
+  'fast',
+] as const;
 
 /** ⛔ The place in {@link COMPRESSOR_SOURCES} a strip's value names. */
 export const compressorSourceAt = (value: number | undefined): number =>

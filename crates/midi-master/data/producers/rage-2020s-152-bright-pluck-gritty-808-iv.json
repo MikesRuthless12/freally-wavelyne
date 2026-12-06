@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "rage-2020s-152-bright-pluck-gritty-808-iv",
   "type": "producer",
-  "name": "Rage 2020s · 152 BPM · bright pluck, gritty 808 IV",
+  "name": "Rage 2020s · 152 BPM · bright pluck, gritty sub IV",
   "aliases": [],
   "tier": "standard",
   "extends": [

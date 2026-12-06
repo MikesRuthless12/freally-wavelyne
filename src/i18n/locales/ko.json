@@ -3977,7 +3977,7 @@
       "compressorReleaseMs": "컴프레서 릴리스",
       "compressorMakeupDb": "컴프레서 메이크업",
       "heatCharacter": "히트 캐릭터",
-      "compressorSource": "컴프레서 소스",
+      "compressorSource": "컴프레서 스타일",
       "tame": "테임"
     },
     "pitchCents": "센트",
@@ -4524,8 +4524,8 @@
       "attack": "어택",
       "release": "릴리스",
       "makeup": "메이크업",
-      "source": "소스",
-      "sourceFor": "{{channel}} 컴프레서 소스"
+      "source": "스타일",
+      "sourceFor": "{{channel}} 컴프레서 스타일"
     },
     "knobFor": "{{channel}}의 {{knob}}",
     "knobs": "노브",
@@ -4563,11 +4563,11 @@
     "vuUnder": "−20 VU 미만",
     "compSource": {
       "general": "일반",
-      "vocal": "보컬",
-      "guitar": "기타",
-      "bass": "베이스",
-      "synth": "신스",
-      "drums": "드럼"
+      "levelling": "레벨링",
+      "optical": "옵티컬",
+      "slowOptical": "느린 옵티컬",
+      "clean": "클린",
+      "fast": "빠름"
     },
     "headphones": {
       "title": "헤드폰 보정",
@@ -4576,11 +4576,8 @@
       "changeFor": "헤드폰: {{name}}. 변경…",
       "badge": "모니터링 전용",
       "badgeHint": "들리는 소리만 보정됩니다. 내보내기, 바운스, 스템은 믹스 그대로입니다.",
-      "search": "내 헤드폰 찾기",
-      "noMatch": "그 이름의 모델이 없습니다. 직접 만든 커브 파일은 언제든 불러올 수 있습니다.",
-      "use": "이 모델 사용",
       "file": "커브 파일 불러오기…",
-      "busy": "다운로드 중…",
+      "own": "신뢰하는 커브 파일을 불러오세요: 파라메트릭 EQ 텍스트 또는 주파수와 게인 목록. Wavelyne은 아무것도 다운로드하지 않습니다.",
       "phase": "위상",
       "phaseStyle": {
         "zero": "제로 레이턴시",
@@ -4589,14 +4586,8 @@
       "phaseHint": "선형 위상은 모든 주파수의 시간을 맞추고, 들리는 소리를 조금 늦춥니다.",
       "playing": "{{name}} · {{bands}}밴드",
       "fitted": "파일에 {{db}} dB 이내로 맞춤",
-      "consent": "Wavelyne에는 헤드폰 이름만 들어 있습니다. 내 헤드폰을 보정하려면 선택한 모델의 작은 텍스트 파일 하나를 GitHub의 공개 AutoEq 프로젝트에서 다운로드합니다. 사용자, 이 컴퓨터, 프로젝트에 관한 어떤 정보도 전송되지 않습니다. 허용하기 전에는 아무것도 다운로드되지 않습니다.",
-      "allow": "허용하고 다운로드",
-      "allowed": "보정 커브 다운로드 허용",
-      "credit": "커브: AutoEq 프로젝트(MIT 라이선스), oratory1990의 측정 기반.",
       "close": "닫기",
       "problem": {
-        "unreachable": "커브를 다운로드하지 못했습니다. 연결을 확인하거나 커브 파일을 불러오세요.",
-        "notListed": "그 모델은 목록에 없습니다.",
         "unreadable": "그 파일을 읽을 수 없습니다.",
         "tooLarge": "그 파일은 커브라기에는 너무 큽니다.",
         "empty": "그 파일에는 커브가 없습니다.",

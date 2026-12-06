@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "trap-soul-2010s-81-fuzz-guitar-clean-808",
   "type": "artist",
-  "name": "Trap Soul 2010s · 81 BPM · fuzz guitar, clean 808",
+  "name": "Trap Soul 2010s · 81 BPM · fuzz guitar, clean sub",
   "aliases": [],
   "tier": "standard",
   "extends": [

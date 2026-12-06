@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "phonk-2010s-140-memphis-chop-gritty-808-ii",
   "type": "artist",
-  "name": "Phonk 2010s · 140 BPM · memphis chop, gritty 808 II",
+  "name": "Phonk 2010s · 140 BPM · memphis chop, gritty sub II",
   "aliases": [],
   "tier": "standard",
   "extends": [

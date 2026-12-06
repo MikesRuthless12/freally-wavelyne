@@ -854,7 +854,7 @@ fn bilinear(section: &Analog, warp: f64) -> Section {
     }
 }
 
-/// ⛔⛔ **A matched section** (Vicanek 2016): the poles by `z = e^(sT)` (`omega` is the band's
+/// ⛔⛔ **A matched section** (a 2016 note on matched second-order filters): the poles by `z = e^(sT)` (`omega` is the band's
 /// frequency in rad/s, the normalisation of `s`), the numerator solved so `|H|²` meets the
 /// prototype's at DC, at the section's own frequency and at Nyquist. `None` where it cannot be:
 /// a section too low, too near Nyquist, or one whose numerator has no real solution.

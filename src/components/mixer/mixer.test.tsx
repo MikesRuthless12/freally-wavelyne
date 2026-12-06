@@ -704,21 +704,22 @@ describe("the strip's knob grid", () => {
     seed([strip({ id: 4, fx: { ...FX, compressorSource: 3 } })]);
     const picker = screen.getByTestId('strip-compressorSource-4');
     // ⛔ The six, in the engine's order, and the strip's own one chosen.
-    expect([...picker.querySelectorAll('option')].map((option) => option.textContent)).toEqual([
-      'General',
-      'Vocal',
-      'Guitar',
-      'Bass',
-      'Synth',
-      'Drums',
-    ]);
+    // ⛔⛔ Named by how the compressor behaves, never by an instrument (Landr US 9,304,988 B2
+    // claim 3; the owner's choice of 2026-12-05 night). A project keeps its choice by its place.
+    const names = [...picker.querySelectorAll('option')].map((option) => option.textContent);
+    expect(names).toEqual(['General', 'Levelling', 'Optical', 'Slow optical', 'Clean', 'Fast']);
+    for (const name of names) {
+      expect(name, `${name} names an instrument`).not.toMatch(
+        /vocal|voice|guitar|bass|synth|drum|piano|keys/i,
+      );
+    }
     expect(picker).toHaveValue('3');
-    expect(picker).toHaveAccessibleName(/compressor source/i);
+    expect(picker).toHaveAccessibleName(/compressor style/i);
     // ⛔ It is the compressor's: in its block, under its switch, with a word
     // above it a producer can read.
     const block = screen.getByTestId('strip-comp-4');
     expect(block).toContainElement(picker);
-    expect(block).toHaveTextContent(/Source/);
+    expect(block).toHaveTextContent(/Style/);
     fireEvent.change(picker, { target: { value: '5' } });
     await waitFor(() => {
       expect(callBackend).toHaveBeenCalledWith(

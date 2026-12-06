@@ -497,7 +497,7 @@ fn share_written(notes: &[NoteAt], written: &[u8]) -> f64 {
 // ── ⛔⛔ The corpus: a rendered phrase's parts found ─────────────────────────
 
 #[test]
-fn a_rendered_phrase_comes_in_as_its_melody_chords_and_bass_and_no_drums() {
+fn a_rendered_phrase_comes_in_as_its_melody_and_bass_and_no_drums() {
     let dir = scratch("corpus");
     let file = dir.join("Phrase.wav");
     wav(&file, &phrase(true));
@@ -505,10 +505,12 @@ fn a_rendered_phrase_comes_in_as_its_melody_chords_and_bass_and_no_drums() {
     let made = read(&file);
     assert_eq!(made.kind, FileKind::Audio);
     let found: Vec<Role> = intake::plan(&a_project(), &made, 0, &names()).said.found;
+    // ⛔ No chords from a recording: a chord is never named from audio (US 10,283,101 B2,
+    // the owner's word of 2026-12-05) — its melody and its bass, by their measured pitch.
     assert_eq!(
         found,
-        vec![Role::Melody, Role::Chords, Role::Bass],
-        "⛔ the phrase's melody, chords and bass were not all found"
+        vec![Role::Melody, Role::Bass],
+        "⛔ the phrase's melody and bass were not both found"
     );
     // ⛔ **The beat is no part of it, and moves nothing.** The same phrase with
     // no beat under it is found as the same three parts. ⚠ In a mix whose hits
@@ -525,17 +527,14 @@ fn a_rendered_phrase_comes_in_as_its_melody_chords_and_bass_and_no_drums() {
         "⛔ the beat changed which parts were found"
     );
 
-    // ⛔ Landed: three MIDI tracks named for their role, no drums track, each on
+    // ⛔ Landed: two MIDI tracks named for their role, no drums track and no chords, each on
     // the default instrument, each one clip named for the file, from tick 0.
     let mut project = a_project();
     let before = project.track_count();
     let planned = intake::plan(&project, &made, 0, &names());
     commit(&mut project, planned.gesture);
-    assert_eq!(
-        names_after(&project, before),
-        vec!["Melody", "Chords", "Bassline"]
-    );
-    for name in ["Melody", "Chords", "Bassline"] {
+    assert_eq!(names_after(&project, before), vec!["Melody", "Bassline"]);
+    for name in ["Melody", "Bassline"] {
         let track = named(&project, name);
         assert_eq!(track.kind, TrackKind::Midi);
         assert_eq!(
@@ -1120,11 +1119,12 @@ fn an_audio_clips_file_comes_in_as_parts_from_the_clips_start_as_one_undo() {
         ops_before + 1,
         "⛔ the parts were more than one undo step"
     );
+    // ⛔ No chords from a recording (US 10,283,101 B2): the melody and the bass.
     assert_eq!(
         names_after(session.project(), tracks.len()),
-        vec!["Melody", "Chords", "Bassline"]
+        vec!["Melody", "Bassline"]
     );
-    for name in ["Melody", "Chords", "Bassline"] {
+    for name in ["Melody", "Bassline"] {
         let (start, _, clip_name, notes) =
             clip_on(session.project(), named(session.project(), name).id);
         assert_eq!(

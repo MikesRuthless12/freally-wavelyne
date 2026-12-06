@@ -68,8 +68,7 @@ impl Key {
         self.relative_major() == other.relative_major()
     }
 
-    /// The key's place among the twenty-four, `tonic * 2 + minor` — the order
-    /// `freally_extract::chroma::key_fits` scores them in.
+    /// The key's place among the twenty-four, `tonic * 2 + minor`.
     pub fn index(&self) -> usize {
         usize::from(self.tonic % 12) * 2 + usize::from(self.scale == Scale::Minor)
     }

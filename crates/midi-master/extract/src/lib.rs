@@ -37,7 +37,8 @@
 //!    bassline — then does the same in the lead register for the melody.
 //! 5. [`vocal`] decides whether that melodic line was sung, and it is dropped if
 //!    it was (TASK-058G).
-//! 6. [`chroma`] names the progression and where it changes.
+//! 6. ⛔ **No chords part from audio** ([`chroma`] says why: a chord or a key is never named
+//!    from a recording — US 10,283,101 B2, the owner's word of 2026-12-05).
 //!
 //! ## What this does not do, said here rather than discovered later
 //!
@@ -287,17 +288,8 @@ pub fn split_with(
         }
     }
 
-    if let Some(track) = chroma::part(&audio.samples, rate, &grid) {
-        if let Some(part) = finish(
-            id,
-            Part::Chords,
-            vec![track],
-            &grid,
-            SplitReason::ChromaTemplate,
-        ) {
-            parts.push(part);
-        }
-    }
+    // ⛔⛔ **No chords part from audio** (2026-12-05): naming a chord by comparing a chroma with
+    // stored templates is what US 10,283,101 B2 claims; `chroma` says what was taken out.
 
     if parts.is_empty() && !verdict.sung {
         return Err("nothing in that file could be read as notes".to_owned());
@@ -461,13 +453,37 @@ mod tests {
                 *sample += 0.3 * (2.0 * std::f32::consts::PI * hz * t).sin();
             }
         }
-        let split = split(&decoded(out), "pad", 120.0, 4, 4).expect("a chord is readable");
-        assert!(
-            !split.parts.iter().any(|part| part.part == Part::Drums),
-            "{:#?}",
-            split.parts
-        );
-        assert!(split.parts.iter().any(|part| part.part == Part::Chords));
+        if let Ok(split) = split(&decoded(out), "pad", 120.0, 4, 4) {
+            assert!(
+                !split.parts.iter().any(|part| part.part == Part::Drums),
+                "{:#?}",
+                split.parts
+            );
+        }
+    }
+
+    /// ⛔⛔ **A held chord is never named from audio** — naming a chord (or a key) by comparing
+    /// a chroma with stored templates is what Sunhouse's US 10,283,101 B2 claims (in force to
+    /// 2035-09-25; the owner's word, 2026-12-05). So no chords part comes from a recording: its
+    /// bass and its lines by their measured pitch, and nothing else.
+    #[test]
+    fn a_held_chord_is_never_named_from_audio() {
+        let n = (RATE as f32 * 2.0) as usize;
+        let mut out = vec![0.0_f32; n];
+        for note in [48_u8, 52, 55] {
+            let hz = 440.0 * 2f32.powf((f32::from(note) - 69.0) / 12.0);
+            for (i, sample) in out.iter_mut().enumerate() {
+                let t = i as f32 / RATE as f32;
+                *sample += 0.3 * (2.0 * std::f32::consts::PI * hz * t).sin();
+            }
+        }
+        if let Ok(split) = split(&decoded(out), "pad", 120.0, 4, 4) {
+            assert!(
+                !split.parts.iter().any(|part| part.part == Part::Chords),
+                "{:#?}",
+                split.parts
+            );
+        }
     }
 
     #[test]

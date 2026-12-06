@@ -282,9 +282,10 @@ describe("the mock's input (PRD FR-157)", () => {
     listenHooks(hooks, state);
     listenCommand(state, 'listen_open', { purpose: 'dialog' });
     expect(listenCommand(state, 'listen_status', undefined)).toMatchObject({ chord: null });
-    hooks.listenChord?.({ root: 2, quality: 'min' });
+    // ⛔ The notes heard, from the bass up: never a chord's name (no chord named from audio, 2026-12-05).
+    hooks.listenChord?.({ notes: [2, 5, 9] });
     expect(listenCommand(state, 'listen_status', undefined)).toMatchObject({
-      chord: { root: 2, quality: 'min' },
+      chord: { notes: [2, 5, 9] },
     });
     listenCommand(state, 'listen_open', { purpose: 'lesson' });
     expect(listenCommand(state, 'listen_status', undefined)).toMatchObject({ chord: null });

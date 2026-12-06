@@ -1,56 +1,31 @@
-//! ⛔⛔ **HEADPHONE CORRECTION — WHAT IS PLAYED, AND WHETHER IT MAY BE FETCHED** — TASK-868 (the
-//! owner, 2026-11-14: *"on master - headphones toggle for picking your headphones that you own
-//! and it tuning the master to your headphones type so mixes sound good everywhere"*).
+//! ⛔⛔ **HEADPHONE CORRECTION — WHAT IS PLAYED** — TASK-868 (the owner, 2026-11-14: *"on master -
+//! headphones toggle for picking your headphones that you own and it tuning the master to your
+//! headphones type so mixes sound good everywhere"*).
 //!
-//! ▶ A producer picks the headphones they own, and what they HEAR is corrected toward a neutral
-//! target. It is a listening aid: it is on the monitoring path and never in a render, a bounce
-//! or an export (`wavelyne_audio::correction` is where that is held).
+//! ▶ What the producer HEARS is corrected by a curve of their own; it is a listening aid on the
+//! monitoring path, never in a render, a bounce or an export (`wavelyne_audio::correction`).
 //!
-//! ## ⛔ Nothing measured is bundled
+//! ## ⛔⛔ A curve file of the producer's own, only — no model list, no download
 //!
-//! His answer of 2026-11-16, *"Opt-in download + files"*: Wavelyne carries the NAMES of the
-//! models a curve is published for ([`models`]) and nothing else. A picked model's curve is
-//! fetched once, from the open AutoEq project, after the producer has allowed it; a curve file
-//! of their own always loads, with no network at all.
-//!
-//! ## ⛔ The three rules of the fetch, and where each is enforced
-//!
-//! | Rule | Enforced by |
-//! |---|---|
-//! | **Off until the producer turns it on** | [`may_fetch`] — it reads the STORED preference, never an argument the page passes, exactly as `crate::update::may_check` does |
-//! | **Only a model on the bundled list, only its one file** | [`model_url`] — a name that is not on the list has no URL, so the page cannot ask for an address |
-//! | **One host, HTTPS, one pinned commit** | [`model_url`] again, pinned by a test; the door itself (`wavelyne-fetch`) refuses any other host |
-//!
-//! ⚠ Nothing about this machine goes with the request: it is a GET for a static text file.
+//! The owner's choice of 2026-12-05 night, *"Your own curve file only"*: Sonarworks'
+//! US 10,021,484 B2 (in force to 2035-02-25) claims an EQ set from a composite curve averaged
+//! over several measurement positions, and whether the published curves this offered by
+//! model were made that way turns on how far the claim reaches. So the bundled list of model
+//! names, its one address and its opt-in download were taken out
+//! (`docs/legal/decisions-2026-12-05.md` § 15); `data/headphones-autoeq.txt` is kept with the
+//! reason and read by nothing. A curve file (a parametric text or a frequency/gain list,
+//! [`load`]) never touches the network.
 //!
 //! ## ⚠ Everything here is pure
 //!
-//! No socket and no file: `src-tauri` holds the commands that carry it out, as it does for the
-//! updater. So every rule above is tested without a window or a network.
+//! No file: `src-tauri` holds the commands that carry it out, so every rule here is tested
+//! without a window.
 
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 use wavelyne_dsp::devices::{
     eq_correction_controls, eq_curve, CorrectionBand, CorrectionShape, CORRECTION_BANDS,
 };
-
-/// ⛔ **The names of the models a curve is published for** — one a line; `#` lines are the
-/// file's own note of where the list came from.
-const MODELS: &str = include_str!("../data/headphones-autoeq.txt");
-
-/// ⛔ **The one host a curve is fetched from.**
-pub const AUTOEQ_HOST: &str = "raw.githubusercontent.com";
-
-/// ⛔ **Where the curves are**: the AutoEq project's results from oratory1990's over-ear
-/// measurements, at ONE commit. ⚠ A commit, not a branch: what is at this address never
-/// changes, so a curve fetched next year is the curve the list was made from, and a move of
-/// that project's folders cannot break a model that is on the list.
-const AUTOEQ_RESULTS: &str = "https://raw.githubusercontent.com/jaakkopasanen/AutoEq/\
-     7ae0f56d53074872b028649617a22bbb4232feb7/results/oratory1990/over-ear/";
-
-/// The preferences key that holds the opt-in. ⚠ Top level and a plain boolean, so
-/// [`crate::prefs::flag_in`] reads it from the document the front end writes.
-pub const DOWNLOADS_KEY: &str = "headphoneDownloads";
 
 /// ⛔ **The most a curve's text may weigh.** A published curve is under a kilobyte; a list of
 /// a producer's own is a few thousand short lines.
@@ -642,60 +617,6 @@ pub fn load(text: &str) -> Result<Loaded, CurveRefusal> {
     })
 }
 
-/// ⛔ **Every model a curve is published for**, in the list's own order (by name).
-pub fn models() -> impl Iterator<Item = &'static str> {
-    MODELS
-        .lines()
-        .map(str::trim)
-        .filter(|line| !line.is_empty() && !line.starts_with('#'))
-}
-
-/// Whether `name` is on the list, exactly as it is written there.
-#[must_use]
-pub fn is_listed(name: &str) -> bool {
-    models().any(|model| model == name)
-}
-
-/// A path segment with everything but letters, digits and `-._~` percent-encoded.
-fn segment(name: &str) -> String {
-    use core::fmt::Write as _;
-    let mut out = String::with_capacity(name.len() * 3);
-    for byte in name.bytes() {
-        if byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'.' | b'_' | b'~') {
-            out.push(char::from(byte));
-        } else {
-            let _ = write!(out, "%{byte:02X}");
-        }
-    }
-    out
-}
-
-/// ⛔⛔ **THE ONE ADDRESS A MODEL'S CURVE IS FETCHED FROM** — `None` for any name that is not on
-/// the bundled list.
-///
-/// ⚠ So the page never names an address: it names a model, and only a listed one has a URL.
-/// The address is the pinned commit's folder for that model and its one parametric file, the
-/// name percent-encoded as a single path segment (a `/` or a `..` in a name could not survive
-/// it, and no listed name has either).
-#[must_use]
-pub fn model_url(name: &str) -> Option<String> {
-    if !is_listed(name) {
-        return None;
-    }
-    let part = segment(name);
-    Some(format!("{AUTOEQ_RESULTS}{part}/{part}%20ParametricEQ.txt"))
-}
-
-/// ⛔ **May a curve be fetched at all?** — only when the stored preferences say so.
-///
-/// ⚠ `document` is the raw preferences file, not what the page claims. Off for a missing file,
-/// a broken one, a missing key and anything that is not literally `true`: off by default, in
-/// the safe direction (`crate::prefs::flag_in`).
-#[must_use]
-pub fn may_fetch(document: Option<&str>) -> bool {
-    document.is_some_and(|text| crate::prefs::flag_in(text, DOWNLOADS_KEY))
-}
-
 /// ⛔ **What the machine keeps**: whether the correction is on, its phase, and the curve with
 /// where it came from. ⚠ The machine's, never the project's: the headphones are the
 /// listener's, and a project opened on another desk must not carry them along.
@@ -762,7 +683,7 @@ impl HeadphoneSetting {
 
     /// What the page is shown.
     #[must_use]
-    pub fn view(&self, downloads: bool) -> HeadphoneView {
+    pub fn view(&self) -> HeadphoneView {
         HeadphoneView {
             on: self.on && self.curve.is_some(),
             linear_phase: self.linear_phase,
@@ -773,7 +694,6 @@ impl HeadphoneSetting {
                 u32::try_from(curve.bands.len()).unwrap_or(u32::MAX)
             }),
             has_curve: self.curve.is_some(),
-            downloads,
         }
     }
 }
@@ -801,11 +721,9 @@ pub struct HeadphoneView {
     pub bands: u32,
     /// There is a curve to play.
     pub has_curve: bool,
-    /// The producer has allowed curves to be downloaded.
-    pub downloads: bool,
 }
 
-/// ⛔ **What came of asking for a curve** — a model picked, or a file chosen. Each is a thing
+/// ⛔ **What came of asking for a curve** — a file chosen. Each is a thing
 /// the page can say; none is an error string to be shown raw.
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
 #[serde(rename_all = "camelCase", tag = "outcome")]
@@ -818,13 +736,6 @@ pub enum HeadphoneAnswer {
     },
     /// The producer closed the file picker without choosing.
     Cancelled,
-    /// ⛔ Curves may not be downloaded: the producer has not allowed it. Nothing was asked of
-    /// the network.
-    DownloadsOff,
-    /// The model is not on the list. Nothing was asked of the network.
-    NotListed,
-    /// The curve could not be fetched (no connection, or the server did not have it).
-    Unreachable,
     /// The file could not be read from disk.
     Unreadable,
     /// The text was not a curve, and why.
@@ -1073,100 +984,6 @@ mod tests {
         );
     }
 
-    /// ⛔ **The bundled list is names, in order, and nothing else.**
-    #[test]
-    fn the_list_is_names_and_only_names() {
-        let names: Vec<&str> = models().collect();
-        assert!(names.len() > 400, "{} models", names.len());
-        assert!(names.contains(&"Sony MDR-7506"), "the owner's own pair");
-        let mut sorted = names.clone();
-        sorted.sort_by_key(|name| name.to_lowercase());
-        sorted.dedup();
-        assert_eq!(sorted.len(), names.len(), "a name twice");
-        for name in &names {
-            assert!(!name.is_empty() && name.len() <= MAX_NAME, "{name:?}");
-            assert!(
-                !name.contains(['/', '\\', '\n', '\r']) && !name.contains(".."),
-                "{name:?} could not be one path segment"
-            );
-            // ⚠ No line of it is a measurement: a name is never a number.
-            assert!(name.parse::<f64>().is_err(), "{name:?}");
-        }
-        assert!(
-            !MODELS.contains("Filter") && !MODELS.contains("Preamp"),
-            "a curve is in the list"
-        );
-    }
-
-    /// ⛔⛔ **ONLY A LISTED MODEL HAS AN ADDRESS, AND IT IS THE ONE HOST AT THE ONE COMMIT.**
-    #[test]
-    fn only_a_listed_model_has_an_address_and_it_is_pinned() {
-        let prefix = format!("https://{AUTOEQ_HOST}/jaakkopasanen/AutoEq/");
-        for name in models() {
-            let url = model_url(name).expect("a listed model has an address");
-            assert!(url.starts_with(&prefix), "{url}");
-            let rest = &url[prefix.len()..];
-            let (commit, path) = rest.split_once('/').expect("a commit, then a path");
-            assert!(
-                commit.len() == 40 && commit.bytes().all(|b| b.is_ascii_hexdigit()),
-                "{commit} is not a commit: a branch moves"
-            );
-            assert!(path.starts_with("results/oratory1990/over-ear/"), "{path}");
-            assert!(path.ends_with("%20ParametricEQ.txt"), "{path}");
-            // ⚠ Two segments after the folder, and nothing in either but what a segment holds.
-            let tail = &path["results/oratory1990/over-ear/".len()..];
-            assert_eq!(tail.matches('/').count(), 1, "{tail}");
-            assert!(
-                tail.bytes().all(|b| b.is_ascii_alphanumeric()
-                    || matches!(b, b'-' | b'.' | b'_' | b'~' | b'%' | b'/')),
-                "{tail}"
-            );
-            assert!(!tail.contains(".."), "{tail}");
-        }
-        assert_eq!(
-            model_url("Sony MDR-7506").as_deref(),
-            Some(
-                "https://raw.githubusercontent.com/jaakkopasanen/AutoEq/\
-                 7ae0f56d53074872b028649617a22bbb4232feb7/results/oratory1990/over-ear/\
-                 Sony%20MDR-7506/Sony%20MDR-7506%20ParametricEQ.txt"
-            )
-        );
-        // ⛔ Nothing that is not on the list, however it is dressed.
-        for name in [
-            "",
-            "sony mdr-7506",
-            "Sony MDR-7506 ",
-            "../../../etc/passwd",
-            "Sony MDR-7506/../../x",
-            "https://example.com/x",
-            "Sony MDR-7506?x=1",
-            "# Headphone models",
-        ] {
-            assert_eq!(model_url(name), None, "{name:?}");
-        }
-    }
-
-    /// ⛔ **Off until the stored preferences say otherwise.**
-    #[test]
-    fn a_curve_may_be_fetched_only_when_the_stored_preference_says_so() {
-        assert!(!may_fetch(None));
-        for document in [
-            "",
-            "{}",
-            "not json",
-            r#"{"headphoneDownloads": false}"#,
-            r#"{"headphoneDownloads": "true"}"#,
-            r#"{"headphoneDownloads": 1}"#,
-            r#"{"other": true}"#,
-            r#"{"nested": {"headphoneDownloads": true}}"#,
-        ] {
-            assert!(!may_fetch(Some(document)), "{document}");
-        }
-        assert!(may_fetch(Some(
-            r#"{"headphoneDownloads": true, "theme": "dark"}"#
-        )));
-    }
-
     /// ⛔ **The stored setting**: kept as it was left; a broken or unsound file is off with no
     /// curve; and it plays only when the key is on and there is a curve.
     #[test]
@@ -1219,9 +1036,9 @@ mod tests {
         let older = HeadphoneSetting::from_json(r#"{"on": true}"#);
         assert!(older.on && older.curve.is_none() && older.plays().is_none());
         // What the page is shown: on only when it can play.
-        let view = older.view(false);
-        assert!(!view.on && !view.has_curve && !view.downloads && view.bands == 0);
-        let view = setting.view(true);
-        assert!(view.on && view.has_curve && view.downloads && view.bands == 4);
+        let view = older.view();
+        assert!(!view.on && !view.has_curve && view.bands == 0);
+        let view = setting.view();
+        assert!(view.on && view.has_curve && view.bands == 4);
     }
 }

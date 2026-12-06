@@ -8,17 +8,14 @@
 //!   voiced, so a detector that hears nothing cannot pass.
 //! - **±5 cents** (FR-041): a steady note, tuned at retune 0, is read back on
 //!   its note.
-//! - **Auto Key** (FR-043, US-009): settled, on the right notes, within four
-//!   seconds of voiced input, for at least 90 % of the key phrases — a
-//!   relative major and minor counted as one.
+//! - ⛔ **Auto Key** (FR-043) was taken out on 2026-12-05: no key named from audio.
 
 use std::path::PathBuf;
 
 use serde::Deserialize;
 use wavelyne_tune::corpus::{self, Sung};
 use wavelyne_tune::correct::Settings;
-use wavelyne_tune::detect::{hz_to_midi, midi_to_hz, Detector};
-use wavelyne_tune::scale::{Key, Scale};
+use wavelyne_tune::detect::{hz_to_midi, Detector};
 use wavelyne_tune::{KeyMode, Mode, Tuner};
 
 const RATE: f32 = 48_000.0;
@@ -29,8 +26,10 @@ const RATE: f32 = 48_000.0;
 struct Sidecar {
     /// Each note: its MIDI number and its span, in seconds.
     notes: Vec<SungNote>,
-    /// The song's key, if it has one.
+    /// The song's key, if it has one. ⚠ Read by nothing since Auto Key was taken out (2026-12-05: no
+    /// key named from audio); kept so the recordings' sidecars still parse.
     #[serde(default)]
+    #[allow(dead_code)]
     key: Option<SungKey>,
 }
 
@@ -44,6 +43,7 @@ struct SungNote {
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[allow(dead_code)]
 struct SungKey {
     tonic: u8,
     minor: bool,
@@ -58,7 +58,6 @@ struct Take {
     rate: f32,
     notes: Vec<(usize, usize, f32)>,
     hz: Option<Vec<f32>>,
-    key: Option<Key>,
 }
 
 /// The owner's recordings: every `.wav` in `tests/corpus/tune/` with its
@@ -94,10 +93,6 @@ fn recordings() -> Vec<Take> {
                 audio: audio.samples,
                 rate,
                 hz: None,
-                key: sidecar.key.map(|k| Key {
-                    tonic: k.tonic % 12,
-                    scale: Scale::of(k.minor),
-                }),
             }
         })
         .collect()
@@ -111,7 +106,6 @@ fn synthetic(i: usize, phrase: &corpus::Phrase) -> Take {
         rate: RATE,
         notes,
         hz: Some(hz),
-        key: None,
     }
 }
 
@@ -225,90 +219,5 @@ fn steady_notes_land_within_five_cents() {
     assert!(checked > 200, "only {checked} readings checked");
 }
 
-/// One phrase Auto Key is asked about: its voice (`hz`: 0 where unvoiced) and
-/// the key it is in.
-struct Case {
-    name: String,
-    audio: Vec<f32>,
-    rate: f32,
-    hz: Vec<f32>,
-    truth: Key,
-}
-
-/// ⛔ FR-043 / US-009: settled on the right notes within four seconds of
-/// voiced input, for ≥ 90 % of the phrases — all twenty-four keys, twice each
-/// (a man's range and a woman's), and the owner's recordings that name a key.
-#[test]
-fn auto_key_settles_on_the_right_notes_within_four_seconds() {
-    let mut cases: Vec<Case> = Vec::new();
-    for tonic in 0..12u8 {
-        for minor in [false, true] {
-            for seed in [2u32, 7] {
-                let p = corpus::in_key(i32::from(tonic), minor, 7.0, seed + u32::from(tonic) * 2);
-                let sung = corpus::sing(&p, RATE);
-                let truth = Key {
-                    tonic,
-                    scale: Scale::of(minor),
-                };
-                cases.push(Case {
-                    name: format!("{truth:?} seed {seed}"),
-                    audio: sung.audio,
-                    rate: RATE,
-                    hz: sung.hz,
-                    truth,
-                });
-            }
-        }
-    }
-    for take in recordings() {
-        if let Some(key) = take.key {
-            let mut voiced = vec![0.0; take.audio.len()];
-            for &(from, to, midi) in &take.notes {
-                for v in voiced.iter_mut().take(to.min(take.audio.len())).skip(from) {
-                    *v = midi_to_hz(midi);
-                }
-            }
-            cases.push(Case {
-                name: take.name.clone(),
-                audio: take.audio,
-                rate: take.rate,
-                hz: voiced,
-                truth: key,
-            });
-        }
-    }
-    let mut right = 0;
-    let mut misses = Vec::new();
-    for Case {
-        name,
-        audio,
-        rate,
-        hz,
-        truth,
-    } in &cases
-    {
-        let mut t = Tuner::new(*rate, Mode::Mix);
-        let four = (4.0 * rate) as usize;
-        let (mut voiced, mut verdict) = (0usize, None);
-        for (chunk, hz) in audio.chunks(256).zip(hz.chunks(256)) {
-            let mut block = chunk.to_vec();
-            t.process(&mut [&mut block]);
-            voiced += hz.iter().filter(|&&h| h > 0.0).count();
-            if voiced >= four {
-                verdict = Some(t.readout().heard_key);
-                break;
-            }
-        }
-        match verdict.flatten() {
-            Some(k) if k.same_notes(truth) => right += 1,
-            other => misses.push(format!("{name}: {other:?}")),
-        }
-    }
-    let share = right as f32 / cases.len() as f32;
-    assert!(
-        share >= 0.9,
-        "{right} of {} right ({:.0} %): {misses:#?}",
-        cases.len(),
-        share * 100.0
-    );
-}
+// ⛔ `auto_key_settles_on_the_right_notes_within_four_seconds` was here: Auto Key was taken out
+// on 2026-12-05 (no key named from audio, US 10,283,101 B2; `wavelyne_tune::key` says why).

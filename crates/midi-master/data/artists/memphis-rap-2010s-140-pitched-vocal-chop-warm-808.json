@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "memphis-rap-2010s-140-pitched-vocal-chop-warm-808",
   "type": "artist",
-  "name": "Memphis Rap 2010s · 140 BPM · pitched vocal chop, warm 808",
+  "name": "Memphis Rap 2010s · 140 BPM · pitched vocal chop, warm sub",
   "aliases": [],
   "tier": "flagship",
   "extends": [

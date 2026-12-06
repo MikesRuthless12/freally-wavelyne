@@ -178,7 +178,7 @@
       "resetRow": "Note {{note}} zurück auf das Preset",
       "save": "Als Preset speichern",
       "target": {
-        "bassline": "808 / Basslinie",
+        "bassline": "Sub-Bass / Basslinie",
         "notOnKit": "Nicht im Kit"
       },
       "title": "Drum-Map",
@@ -295,6 +295,7 @@
       "whileRecording": "Die Schritte warten, solange eine Aufnahme läuft."
     },
     "sound": {
+      "808": "Sub-Bass",
       "bongo": "Bongos",
       "brush_sweep": "Besenwischer",
       "china": "China-Becken",
@@ -911,20 +912,7 @@
     "channel": "Kanal",
     "channelNumber": "Kanal {{number}}",
     "chord": {
-      "named": "{{root}} {{quality}}",
-      "quality": {
-        "5": "Powerchord",
-        "7": "Septakkord",
-        "aug": "übermäßig",
-        "dim": "vermindert",
-        "m7": "Moll-Septakkord",
-        "maj": "Dur",
-        "maj7": "Major-Septakkord",
-        "min": "Moll",
-        "sus2": "mit Sekundvorhalt",
-        "sus4": "mit Quartvorhalt"
-      },
-      "title": "Gehörter Akkord",
+      "title": "Gehörte Töne",
       "waiting": "Schlag einen Akkord an oder spiel einen."
     },
     "close": "Schließen",
@@ -1123,7 +1111,7 @@
     "scheme": "Reimschema",
     "song": "Der Song",
     "suggest": {
-      "bass": "E-Bass, Kontrabass, Synth-Bass, 808",
+      "bass": "E-Bass, Kontrabass, Synth-Bass, Sub-Bass",
       "chords": "Klavier, E-Piano, Orgel, Streicher",
       "counter": "Cello, Klarinette, Gitarre, Waldhorn",
       "melody": "Lead-Synth, Flöte, Violine, Stimme"

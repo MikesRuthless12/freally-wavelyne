@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "pop-2010s-107-close-whisper-vocal-gritty-808",
   "type": "artist",
-  "name": "Pop 2010s · 107 BPM · close whisper vocal, gritty 808",
+  "name": "Pop 2010s · 107 BPM · close whisper vocal, gritty sub",
   "aliases": [],
   "tier": "flagship",
   "extends": [

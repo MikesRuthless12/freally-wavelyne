@@ -3984,7 +3984,7 @@
       "compressorReleaseMs": "Compressor Release",
       "compressorMakeupDb": "Compressor Makeup",
       "heatCharacter": "Heat Character",
-      "compressorSource": "Compressor Source",
+      "compressorSource": "Compressor Style",
       "tame": "Tame"
     },
     "pitchCents": "Cents",
@@ -4537,8 +4537,8 @@
       "attack": "Attack",
       "release": "Release",
       "makeup": "Makeup",
-      "source": "Source",
-      "sourceFor": "{{channel}} compressor source"
+      "source": "Style",
+      "sourceFor": "{{channel}} compressor style"
     },
     "knobFor": "{{knob}} on {{channel}}",
     "knobs": "Knobs",
@@ -4576,11 +4576,11 @@
     "vuUnder": "Under −20 VU",
     "compSource": {
       "general": "General",
-      "vocal": "Vocal",
-      "guitar": "Guitar",
-      "bass": "Bass",
-      "synth": "Synth",
-      "drums": "Drums"
+      "levelling": "Levelling",
+      "optical": "Optical",
+      "slowOptical": "Slow optical",
+      "clean": "Clean",
+      "fast": "Fast"
     },
     "headphones": {
       "title": "Headphone correction",
@@ -4589,11 +4589,8 @@
       "changeFor": "Headphones: {{name}}. Change…",
       "badge": "Monitoring only",
       "badgeHint": "Only what you hear is corrected. Exports, bounces and stems are the mix itself.",
-      "search": "Find your headphones",
-      "noMatch": "No model by that name. A curve file of your own always loads.",
-      "use": "Use this model",
       "file": "Load a curve file…",
-      "busy": "Downloading…",
+      "own": "Load a curve file you trust: a parametric EQ text, or a list of frequencies and gains. Wavelyne downloads nothing.",
       "phase": "Phase",
       "phaseStyle": {
         "zero": "Zero latency",
@@ -4602,14 +4599,8 @@
       "phaseHint": "Linear phase keeps every frequency in time, and makes what you hear a little later.",
       "playing": "{{name}} · {{bands}} bands",
       "fitted": "Fitted to your file within {{db}} dB",
-      "consent": "Wavelyne carries only the names of headphones. To correct yours it downloads one small text file for the model you pick, from the open AutoEq project on GitHub. Nothing about you, this computer or your project is sent. Until you allow it, nothing is downloaded.",
-      "allow": "Allow and download",
-      "allowed": "Allow downloading correction curves",
-      "credit": "Curves by the AutoEq project (MIT licence), from measurements by oratory1990.",
       "close": "Close",
       "problem": {
-        "unreachable": "The curve could not be downloaded. Check your connection, or load a curve file.",
-        "notListed": "That model is not on the list.",
         "unreadable": "That file could not be read.",
         "tooLarge": "That file is too large to be a curve.",
         "empty": "Nothing in that file is a curve.",

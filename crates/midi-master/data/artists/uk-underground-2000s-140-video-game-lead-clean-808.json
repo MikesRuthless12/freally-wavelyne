@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "uk-underground-2000s-140-video-game-lead-clean-808",
   "type": "artist",
-  "name": "UK Underground 2000s · 140 BPM · video game lead, clean 808",
+  "name": "UK Underground 2000s · 140 BPM · video game lead, clean sub",
   "aliases": [],
   "tier": "standard",
   "extends": [
