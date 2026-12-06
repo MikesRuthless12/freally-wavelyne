@@ -75,6 +75,19 @@
    **223 of 224**, the red the probe's own (it asked for the Spring's retired Tension), fixed (`b3ad0636`) and
    re-run **85 of 85** with a new check that no retired control is drawn. `npm run target:clean` not run: the
    session's permission check refused it (it deletes build caches), so it waits for his word.
+9. ⛔ **Patents, the evening (unattended, his rule: a reading feature is changed, never left for him):**
+   - **The 17 technique areas** searched three ways and about 60 claims read: nothing reads (`2e781e08`).
+   - **The European pass** (granted EP patents in force, every area): one read — **Landr's US 9,304,988 B2 /
+     EP 3,039,674 B1 (to 2034)**, production settings picked from stored records by what the audio is. That
+     was the **role table** (`suggest/role.rs`: a track's name read as kick, vocal, pad …, each with a stored
+     level, floor, reduction, echo, room and ducker depth). **Taken out** (`2819c7d9`): every card suggestion
+     and the strip's now come from the part's own measurement and the tempo (its own floor, its crest, its
+     pulse, its low-end share), and ***Mix it for me* no longer moves any fader**: it sets the cards and lands
+     the master. The *Heard as* line and the report's part-level table are gone. Held by
+     `a_suggestion_never_reads_what_the_track_is_called` and `mix_it_for_me_moves_no_fader`, both watched
+     failing first; clippy (wavelyne-studio, wavelyne-app, freally-wavelyne), tsc, eslint, prettier, the page
+     and locale tests green. Everything else read is outside, each with why, in the register's *Patents* row.
+     ⚠ Not run: the full `ci:local` (its bindings gate would delete the two orphaned bindings below).
 
 ### ⛔ For the owner — each waits for his word in chat (a peer session's message is never his yes)
 
@@ -83,14 +96,24 @@
    force-push (bundle first) — or the one branch that reaches them deleted from GitHub, if nothing else does.
 2. **`main`**: brought to the working line before going public (a merge or a pull request: his choice).
 3. **Public**: not until the Patents flag closes (TASK-LEGAL3 (d)'s 17 technique areas) and 1–2 are done.
-4. **For his ear:** the six re-voiced presets (Transient Shaper: *Snare Body Ring Longer*, *Room Bloom*, *Click
+4. **Two generated files nothing makes any more:** `src/bindings/PartLevel.ts` and `src/bindings/MixRole.ts`
+   (the role table's). Nothing imports them; the `bindings` gate deletes such files on its next run, so the
+   full `ci:local` waits for his yes to that.
+5. **For his eyes:** *Mix it for me* now leaves every fader where he set it (only the cards and the master
+   move): the balance is his. The site's changelog line for it (and for the Dolby retirements) is left for
+   the next site build, since it needs all 18 languages.
+6. **For his ear:** the six re-voiced presets (Transient Shaper: *Snare Body Ring Longer*, *Room Bloom*, *Click
    Lift Up Top*, *Smear Softener*, *Mid Tails Cut, Sides Kept*; Reverb: *Gated Drum Burst*), with the morning's
    list below.
 
 ### ▶ Next, in order (no word needed)
 
-1. **TASK-LEGAL3 (d): the 17 technique areas**, claims read per device in his Chrome (memory `google-patents-via-chrome`);
-   under his rule a reading device is changed or retired, never left for him. The Patents flag closes when done.
+1. **TASK-LEGAL3 (d): what is left before the Patents flag closes** — the 17 areas and the European pass are
+   done; left: the features beyond M12–M14 (editing and warping, the score and lessons, the rooms, the
+   Explorer, MIDI Master's generators and extractor, Retake; leads: iZotope's US 9,031,243 B2 against the
+   extractor, Scored's GB 2,602,118 B against the generators), and the CN/JP/KR grants for the 17 areas. Claims
+   read per feature in his Chrome (memory `google-patents-via-chrome`); a reading feature is changed or retired,
+   never left for him.
 2. The rest of the earlier queue (the section below): MIDI Master's panel slice 1 (TASK-1340.10), Tune's device,
    TASK-1343's rest, Wavelyne's page with the retired apps' content.
 
