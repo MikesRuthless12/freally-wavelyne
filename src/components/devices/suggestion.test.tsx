@@ -36,7 +36,6 @@ function resonance(): Suggestion {
   return {
     track: 'track-1',
     device: 'device-1',
-    role: 'keys',
     reasons: [{ kind: 'resonance', hz: 2_500, db: 14.24, value: null }],
     changes: [
       {
@@ -87,7 +86,8 @@ describe('⛔⛔ TASK-420: a suggestion on every card', () => {
     const reason = await screen.findByTestId('s-reason-resonance');
     expect(reason.textContent).toContain('2.50 kHz');
     expect(reason.textContent).toContain('14.2 dB');
-    expect(screen.getByTestId('s-role').textContent).toContain('Keys');
+    // ⛔ Never what the track is: no role line (US 9,304,988 B2; `suggest/role.rs`).
+    expect(screen.queryByTestId('s-role')).toBeNull();
     const gain = screen.getByTestId('s-change-gain3');
     expect(gain.textContent).toContain('Band 3 Gain');
     expect(gain.textContent).toContain('0.0 dB');
@@ -218,7 +218,6 @@ describe("⛔ TASK-420: the strip's knobs, suggested", () => {
     const strip: Suggestion = {
       track: 'track-1',
       device: null,
-      role: 'vocal',
       reasons: [
         { kind: 'boom', hz: 120, db: -4, value: null },
         { kind: 'reduction', hz: null, db: 6, value: 0 },

@@ -9,13 +9,20 @@
 //!   a setting, the reasons it was suggested, each control's move. ⛔ Nothing changes until
 //!   *Apply* ([`device_gesture`]: every control it moves, one [`OpKind::ApplySuggestion`]).
 //! - [`for_strip`] — **the strip's knobs where they carry the same job**: its Low and High
-//!   shelves for boom, dullness or harshness, its compressor for its role's reduction
+//!   shelves for boom, dullness or harshness, its compressor for the reduction its crest asks
 //!   ([`rules::strip`]; [`strip_gesture`]).
-//! - [`mixit`] — ***Mix it for me***: every unlocked part's cards, its level by its role, and
-//!   the master landed on the first ticked destination, as ONE [`OpKind::MixItForMe`].
-//! - [`role`] — what a track is, for all of the above, from a written table.
+//! - [`mixit`] — ***Mix it for me***: every unlocked part's cards, and the master landed on the
+//!   first ticked destination, as ONE [`OpKind::MixItForMe`]; each part's level stays the
+//!   producer's.
+//! - [`role`] — which tracks are parts: the ones that play.
 //!
-//! ⛔ **By rule and measurement, no model** (the charter, rule 2): written tables, a spectrum,
+//! ⛔⛔ **Never what a part is, only how it sounds** (2026-12-05): nothing here reads a track's
+//! name or kind to choose a setting. The role table that did (a name read as a kick, a vocal or
+//! a pad, each with its stored level, reduction, floor, echo and room) is what Landr's
+//! US 9,304,988 B2 claims, in force to 2034-08-30: production settings assigned from stored
+//! records picked by what the audio is. It was taken out (`docs/legal-review.md`, *Patents*).
+//!
+//! ⛔ **By rule and measurement, no model** (the charter, rule 2): written rules, a spectrum,
 //! levels and sums, a device tried on the part. **The same mix gives the same suggestion every
 //! time** — every render is at [`listen::RATE`] from the same project, nothing reads a clock or a
 //! random number, every search runs in the same steps. No network.
@@ -38,7 +45,6 @@ use wavelyne_project::TrackId;
 
 use crate::bounce::{BounceError, Plugins};
 use listen::{Heard, Point, RATE_F32};
-use role::Role;
 
 /// ⛔ **Why a suggestion says what it says** — each a sentence on the page, in the producer's
 /// language, its numbers filled in.
@@ -188,8 +194,6 @@ pub struct Suggestion {
     pub track: TrackId,
     /// The device; `None` for the strip's knobs.
     pub device: Option<DeviceId>,
-    /// What the track was heard as.
-    pub role: Role,
     /// Why, the first reason the one the card leads with.
     pub reasons: Vec<Why>,
     /// ⛔ What *Apply* moves; empty when there is nothing to change.
@@ -278,7 +282,6 @@ fn suggestion_of(
     device: DeviceId,
     spec: &DeviceSpec,
     values: &[f64],
-    role: Role,
     outcome: rules::Outcome,
 ) -> Suggestion {
     let changes = outcome
@@ -301,7 +304,6 @@ fn suggestion_of(
     Suggestion {
         track,
         device: Some(device),
-        role,
         reasons: outcome.reasons,
         changes,
     }
@@ -334,7 +336,6 @@ fn rule_for(
     let given = rules::Given {
         heard,
         measured: &measured,
-        role: Role::of(track),
         bpm,
         beats_per_bar,
         seed,
@@ -366,14 +367,7 @@ pub fn for_device(
     let heard = listen::listen(project, track, Point::Before(device), plugins, report)?
         .ok_or(SuggestError::NoDevice)?;
     let outcome = rule_for(project, held_track, type_id, spec, &values, &heard, plugins)?;
-    Ok(suggestion_of(
-        track,
-        device,
-        spec,
-        &values,
-        Role::of(held_track),
-        outcome,
-    ))
+    Ok(suggestion_of(track, device, spec, &values, outcome))
 }
 
 /// ⛔ **The edit that puts `moves` into `device`'s controls** — `values` its whole list (as
@@ -456,7 +450,7 @@ fn field_named(name: &str) -> Option<StripFxField> {
 /// ⛔⛔ **THE STRIP'S KNOBS, SUGGESTED** — what arrives at the knobs (the whole chain, the
 /// knobs at rest) measured and read by [`rules::strip`]: the Low shelf for boom under 120 Hz on a
 /// part that does not live there, the High shelf for a dull or a harsh top, the compressor for
-/// the role's reduction.
+/// the reduction its own crest asks.
 ///
 /// # Errors
 /// [`SuggestError`] — the track gone or the master, the render refused.
@@ -473,7 +467,6 @@ pub fn for_strip(
     let heard = listen::listen(project, track, Point::Strip, plugins, report)?
         .ok_or(SuggestError::NoTrack)?;
     let measured = wavelyne_studio::suggest::measure(&heard.left, &heard.right, RATE_F32);
-    let role = Role::of(held);
     let (bpm, beats_per_bar, seed) = song(project);
     let fx = &held.fx;
     let (to, mut reasons) = rules::strip(
@@ -481,7 +474,6 @@ pub fn for_strip(
         &rules::Given {
             heard: &heard,
             measured: &measured,
-            role,
             bpm,
             beats_per_bar,
             seed,
@@ -511,7 +503,6 @@ pub fn for_strip(
     Ok(Suggestion {
         track,
         device: None,
-        role,
         reasons,
         changes,
     })

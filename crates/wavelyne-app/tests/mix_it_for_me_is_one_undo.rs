@@ -7,10 +7,11 @@
 //!
 //! A three-part song (a kick, a bass, a lead vocal through a compressor taking far too much) in
 //! a session, *Mix it for me* planned for Spotify's row and committed as the page commits it;
-//! then: every part's fader moved, the vocal's compressor brought back, a limiter on the master;
-//! the whole song rendered through the product's renderer and measured on Spotify's −14 LUFS
-//! within its tolerance and under its ceiling; one press of undo puts every fader, every card
-//! and the master back; and the same song planned twice plans the same mix.
+//! then: every fader left where the producer set it (no level by role: US 9,304,988 B2), the
+//! vocal's compressor brought back, a limiter on the master; the whole song rendered through the
+//! product's renderer and measured on Spotify's −14 LUFS within its tolerance and under its
+//! ceiling; one press of undo puts every card and the master back; and the same song planned
+//! twice plans the same mix.
 
 // ⚠ The policy is already "expect is fine in a test" (`clippy.toml`); the lint cannot see it in
 // the helpers outside a `#[test]`, so this says so where it can read it.
@@ -260,7 +261,7 @@ fn state_of(project: &wavelyne_project::Project) -> (Vec<f32>, Vec<Vec<f64>>, us
 
 #[test]
 fn mix_it_for_me_lands_the_master_and_one_undo_puts_the_mix_back() {
-    let (mut session, [kick, bass, vox]) = song();
+    let (mut session, _) = song();
     let before = state_of(session.project());
     let planned = plan(session.project(), "lands");
     let row = spotify();
@@ -269,18 +270,12 @@ fn mix_it_for_me_lands_the_master_and_one_undo_puts_the_mix_back() {
         planned.report.cards >= 1,
         "the vocal's compressor took its suggestion"
     );
-    for part in [kick, bass, vox] {
-        assert!(
-            planned.faders.iter().any(|(track, _)| *track == part),
-            "every part is levelled"
-        );
-    }
-
     let gesture = mixit::gesture(session.project(), &planned);
     assert_eq!(gesture.0, OpKind::MixItForMe);
     commit(&mut session, gesture);
     let after = state_of(session.project());
     assert_ne!(before, after, "the mix moved");
+    assert_eq!(before.0, after.0, "every fader where the producer left it");
     assert_eq!(after.2, 1, "a limiter at the end of the master's chain");
 
     // ⛔ The master as it now plays — the whole song through the product's renderer.
@@ -342,12 +337,8 @@ fn a_locked_part_is_left_as_it_is() {
     commit(&mut session, ops::set_track_locked(vox, true));
     let planned = plan(session.project(), "locked");
     assert!(
-        !planned.faders.iter().any(|(track, _)| *track == vox),
-        "a locked part's fader is left alone"
-    );
-    assert!(
         !planned.devices.iter().any(|(track, _, _)| *track == vox),
-        "and its cards"
+        "a locked part's cards are left alone"
     );
     assert!(planned
         .report
@@ -472,10 +463,31 @@ fn a_card_its_group_switched_off_is_left_as_it_is() {
         "a card its group switched off took a suggestion: {:?}",
         planned.devices
     );
-    assert!(
-        planned.faders.iter().any(|(track, _)| *track == vox),
-        "its part is still levelled"
-    );
+}
+
+/// ⛔⛔ ***Mix it for me* keeps the producer's balance** — no part's fader and no group's moves.
+/// Each part's level by its role read a stored target loudness per kind of part from the track's
+/// name: Landr's US 9,304,988 B2 (in force to 2034-08-30) claims exactly that, production
+/// settings assigned from stored records picked by what the audio is. Only the master moves.
+#[test]
+fn mix_it_for_me_moves_no_fader() {
+    let (session, _) = song();
+    let planned = plan(session.project(), "no-fader");
+    let gesture = mixit::gesture(session.project(), &planned);
+    let faders: Vec<_> = gesture
+        .1
+        .iter()
+        .filter(|edit| {
+            matches!(
+                edit.target,
+                wavelyne_project::op::Target::TrackField {
+                    field: wavelyne_project::op::TrackField::GainDb,
+                    ..
+                }
+            )
+        })
+        .collect();
+    assert!(faders.is_empty(), "a fader moved: {faders:?}");
 }
 
 #[test]

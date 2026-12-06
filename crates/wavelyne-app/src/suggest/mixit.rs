@@ -9,10 +9,13 @@
 //!
 //! 1. **Every card's suggestion**, part by part, device by device in chain order — each device
 //!    hearing the ones ahead of it as they will be ([`super::for_device`]'s rule, on the copy).
-//! 2. **Each part's level by its role** ([`Role::level_lufs`]): the part rendered as the mix
-//!    hears it before its fader, measured (BS.1770-5), its fader the difference. A group's fader
-//!    goes to 0 dB, so a part lands where it was set.
-//! 3. **The master, landed on the first ticked destination** (in the platform table's order): the
+//!
+//! ⛔⛔ **Each part's level stays the producer's** (2026-12-05). A second step once set it by
+//! the part's role, a stored target loudness per kind of part read from the track's name: what
+//! Landr's US 9,304,988 B2 claims (in force to 2034-08-30), so it was taken out (`role.rs`).
+//! No part's fader and no group's moves; the balance is the producer's, and the master lands it.
+//!
+//! 2. **The master, landed on the first ticked destination** (in the platform table's order): the
 //!    whole mix rendered once to a spool on disk (across the cores, as the masters render it),
 //!    then the same search the masters use
 //!    (`finalcheck::masters::fit`, through the same `Wavelyne Limiter` at the row's ceiling) finds
@@ -21,11 +24,11 @@
 //!    (TASK-417); this is the mix as it plays.
 //!
 //! ⛔ **Nothing on a locked track** (TASK-393A's lock; Handscore's *"nothing on a strip the
-//! producer locked"*), nothing on a muted one, no fader whose level is automated, no card that is
-//! not heard (switched off, on its own or by its group). ⛔ A solo is the producer listening: the
+//! producer locked"*), nothing on a muted one, no card that is not heard (switched off, on its
+//! own or by its group). ⛔ A solo is the producer listening: the
 //! master lands the whole mix, soloed or not (425.2).
-//! ⛔ **One [`OpKind::MixItForMe`]** ([`gesture`]): one press of undo puts every level, every
-//! card and the master back. ⛔ **The same mix, the same result**: every render is at
+//! ⛔ **One [`OpKind::MixItForMe`]** ([`gesture`]): one press of undo puts every card and the
+//! master back. ⛔ **The same mix, the same result**: every render is at
 //! [`listen::RATE`], every rule deterministic.
 
 use std::path::Path;
@@ -33,13 +36,12 @@ use std::path::Path;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use wavelyne_project::automation::AutomationTarget;
 use wavelyne_project::groups::silenced_by_group;
 use wavelyne_project::id::DeviceId;
 use wavelyne_project::op::{Edit, OpKind, ProjectField, Target, TrackField, Value};
 use wavelyne_project::ops::{self, Gesture};
 use wavelyne_project::project::{Project, ProjectSettings};
-use wavelyne_project::track::{Device, DeviceChain, DeviceKind, TrackKind};
+use wavelyne_project::track::{Device, DeviceChain, DeviceKind};
 use wavelyne_project::TrackId;
 use wavelyne_studio::util::FLOOR_DB;
 
@@ -48,29 +50,12 @@ use crate::finalcheck::masters::{self, MasterError};
 use crate::loudness::LoudnessTarget;
 
 use super::listen::{self, Point, RATE};
-use super::role::{is_a_part, Role};
+use super::role::is_a_part;
 use super::rules::{self, Job};
 use super::{params_edit, rule_for, stock_of, SuggestError};
 
 /// The limiter the master lands through: the roster's `Wavelyne Limiter`, as the masters use.
 const LIMITER: &str = "limiter";
-
-/// ⛔ **One part's level, as *Mix it for me* set it.**
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
-#[ts(export, export_to = "../../../src/bindings/")]
-#[serde(rename_all = "camelCase")]
-pub struct PartLevel {
-    /// The track.
-    pub track: TrackId,
-    /// Its name.
-    pub name: String,
-    /// What it was heard as.
-    pub role: Role,
-    /// Its fader before, dB.
-    pub from_db: f64,
-    /// Its fader now, dB.
-    pub to_db: f64,
-}
 
 /// ⛔⛔ **WHAT *MIX IT FOR ME* DID** — for the window to say, every figure measured.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
@@ -97,11 +82,9 @@ pub struct MixReport {
     pub true_peak_dbtp: f64,
     /// ⛔ Whether it lands: within the tolerance, under the ceiling.
     pub lands: bool,
-    /// Each part's level.
-    pub parts: Vec<PartLevel>,
     /// How many cards took their suggestion.
     pub cards: u32,
-    /// The tracks left as they were: locked, or their fader automated.
+    /// The tracks left as they were: locked.
     pub left_alone: Vec<String>,
     /// ⛔ Whether the master's Granular was turned off: it plays after the limiter, so a landing
     /// with it on would not land.
@@ -113,8 +96,6 @@ pub struct MixReport {
 pub struct MixPlan {
     /// Every card's controls, whole.
     pub devices: Vec<(TrackId, DeviceId, Vec<f64>)>,
-    /// Every fader it moves.
-    pub faders: Vec<(TrackId, f32)>,
     /// The master's chain, the limiter at its end.
     pub master_chain: DeviceChain,
     /// The master fader.
@@ -186,14 +167,6 @@ fn commit(working: &mut Project, edits: Vec<Edit>) {
     }
 }
 
-/// Whether a track's fader is automated (a level set there would be overruled).
-fn fader_automated(track: &wavelyne_project::track::Track) -> bool {
-    track
-        .automation
-        .iter()
-        .any(|lane| lane.target == AutomationTarget::Volume && !lane.points.is_empty())
-}
-
 /// ⛔ **The limiter at the end of the master's chain** — made through the one door a stock device
 /// is made by ([`crate::plugins::stock_device`]: its defaults, its slots and ⛔ its latency), its
 /// ceiling and its gain set, its release the masters' 100 ms. `keep` is the id of the one a last
@@ -229,7 +202,7 @@ fn chain_before_limiter(chain: &DeviceChain) -> (DeviceChain, Option<DeviceId>) 
     (kept, id)
 }
 
-/// ⛔⛔ **THE PLAN** — every card, every level and the master landed on `row`, worked out on a
+/// ⛔⛔ **THE PLAN** — every card and the master landed on `row`, worked out on a
 /// copy of `project` (never touched). `spool_at` is a file the whole mix is spooled to while
 /// the master is landed (removed after); `progress` is told each step of how many.
 ///
@@ -255,7 +228,7 @@ pub fn plan(
     if parts.is_empty() {
         return Err(MixError::NothingToMix);
     }
-    let mut left_alone: Vec<String> = project
+    let left_alone: Vec<String> = project
         .tracks()
         .into_iter()
         .filter(|track| track.locked)
@@ -266,7 +239,7 @@ pub fn plan(
         .filter_map(|id| project.track(*id))
         .map(|track| track.chain.devices.len())
         .sum();
-    let steps = u32::try_from(cards_ahead + parts.len() + 1).unwrap_or(u32::MAX);
+    let steps = u32::try_from(cards_ahead + 1).unwrap_or(u32::MAX);
     let mut step = 0u32;
     let mut tick = || {
         step = step.saturating_add(1);
@@ -325,60 +298,10 @@ pub fn plan(
         }
     }
 
-    // 2. Each part's level by its role.
-    let mut faders = Vec::new();
-    let mut levels = Vec::new();
-    for &part in &parts {
-        tick();
-        let Some(track) = working.track(part) else {
-            continue;
-        };
-        if fader_automated(track) {
-            left_alone.push(track.name.clone());
-            continue;
-        }
-        let Some(report) = listen::loudness(&working, part, Point::Part, plugins)? else {
-            continue;
-        };
-        // ⚠ Silence, as the masters test it: an integrated loudness is over BS.1770's −70 LUFS
-        // gate, or the floor.
-        if report.integrated <= FLOOR_DB {
-            continue;
-        }
-        let measured = f64::from(report.integrated);
-        let role = Role::of(track);
-        #[allow(clippy::cast_possible_truncation)]
-        let to = (((role.level_lufs() - measured).clamp(-40.0, 12.0) * 10.0).round() / 10.0) as f32;
-        faders.push((part, to));
-        levels.push(PartLevel {
-            track: part,
-            name: track.name.clone(),
-            role,
-            from_db: f64::from(track.gain_db),
-            to_db: f64::from(to),
-        });
-        commit(&mut working, ops::set_track_gain(part, to).1);
-    }
-    if levels.is_empty() {
-        return Err(MixError::Silent);
-    }
-    // A group's fader to 0 dB, so a part lands where it was set.
-    let groups: Vec<(TrackId, f32)> = working
-        .tracks()
-        .into_iter()
-        .filter(|track| track.kind == TrackKind::Group && !track.locked)
-        .filter(|track| track.gain_db.abs() > f32::EPSILON && !fader_automated(track))
-        .map(|track| (track.id, 0.0))
-        .collect();
-    for &(group, gain) in &groups {
-        commit(&mut working, ops::set_track_gain(group, gain).1);
-    }
-    faders.extend(groups);
-
-    // 3. The master, landed on the row.
+    // 2. The master, landed on the row.
     tick();
-    // ⛔ A solo is the producer listening, never the mix (425.2, G-R2): every part above was
-    // levelled soloed or not, so the master lands the WHOLE mix — the copy heard with nothing
+    // ⛔ A solo is the producer listening, never the mix (425.2, G-R2): every card above was
+    // set soloed or not, so the master lands the WHOLE mix — the copy heard with nothing
     // soloed. ▶ It landed the soloed part alone and said it landed; unsoloed, the mix missed.
     let solos: Vec<Edit> = working
         .tracks()
@@ -467,7 +390,6 @@ pub fn plan(
     let master_gain_f32 = master_gain as f32;
     Ok(MixPlan {
         devices,
-        faders,
         master_chain,
         master_gain: master_gain_f32,
         report: MixReport {
@@ -481,7 +403,6 @@ pub fn plan(
             integrated_lufs: (landed.0 * 100.0).round() / 100.0,
             true_peak_dbtp: (landed.1 * 100.0).round() / 100.0,
             lands: (landed.0 - row.lufs).abs() <= tolerance && landed.1 <= ceiling + 1e-6,
-            parts: levels,
             cards,
             left_alone,
             granular_off,
@@ -497,7 +418,7 @@ fn effects_playing(settings: &ProjectSettings) -> ProjectSettings {
     }
 }
 
-/// ⛔⛔ **THE ONE OPERATION** — every card, every fader and the master of `plan`, against the
+/// ⛔⛔ **THE ONE OPERATION** — every card and the master of `plan`, against the
 /// project as it is now (a track or a device gone since is left out, never an edit that lands
 /// nowhere). One [`OpKind::MixItForMe`]: one press of undo puts the whole mix back.
 #[must_use]
@@ -514,17 +435,6 @@ pub fn gesture(project: &Project, plan: &MixPlan) -> Gesture {
                     device: *device,
                 },
                 Value::Params(values.clone()),
-            ));
-        }
-    }
-    for &(track, gain) in &plan.faders {
-        if project.track(track).is_some() {
-            edits.push(ops::edit(
-                Target::TrackField {
-                    id: track,
-                    field: TrackField::GainDb,
-                },
-                Value::Real(f64::from(gain)),
             ));
         }
     }
@@ -561,8 +471,6 @@ pub fn gesture(project: &Project, plan: &MixPlan) -> Gesture {
 pub struct MixSettings {
     /// Every card's controls, in the plan's order.
     pub devices: Vec<Vec<f64>>,
-    /// Every fader, in the plan's order.
-    pub faders: Vec<f32>,
     /// The master chain's devices' controls.
     pub master_chain: Vec<Vec<f64>>,
     /// The master fader.
@@ -578,7 +486,6 @@ pub fn settings_of(plan: &MixPlan) -> MixSettings {
             .iter()
             .map(|(_, _, values)| values.clone())
             .collect(),
-        faders: plan.faders.iter().map(|(_, gain)| *gain).collect(),
         master_chain: plan
             .master_chain
             .devices

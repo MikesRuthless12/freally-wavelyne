@@ -346,7 +346,7 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   // ── The strip compressor's sources (TASK-867) ────────────────────────────
   //
   // Each language's own word for the source, taken from its catalogue (`controlChoices.general`,
-  // `.guitar` and `.drums`, `suggest.role.bass`, `wavetable.matrix.source`), each excused there
+  // `.guitar` and `.drums`, `wavetable.matrix.source`), each excused there
   // the same way; and a Vietnamese producer's synthesizer is a *synth*, as their guitar is a
   // *guitar*.
   'mixer.compSource.general': ['es'],
@@ -972,10 +972,8 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   'controlLabels.band4Gain': ['de', 'id', 'nl', 'tr'],
   'controlLabels.band4Q': ['de', 'id', 'nl', 'tr'],
   'controlLabels.bass': ['de', 'id', 'vi'],
-  // ⚠ TASK-420: the role a track is heard as — the same word as the control,
-  // for the same reason. ⛔ And `Compressor` IS the Dutch and the Brazilian
-  // Portuguese word, spelled identically; the other fifteen are checked.
-  'suggest.role.bass': ['de', 'id', 'vi'],
+  // ⚠ TASK-420: `Compressor` IS the Dutch and the Brazilian Portuguese word,
+  // spelled identically; the other fifteen are checked.
   'suggest.compressor': ['nl', 'pt-BR'],
   'controlLabels.beats': ['de'],
   'controlLabels.bias': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
@@ -4880,20 +4878,6 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
     'boom',
     'dull',
     'harsh',
-  ],
-  'suggest.role': [
-    'vocal',
-    'backing',
-    'kick',
-    'snare',
-    'percussion',
-    'drums',
-    'bass',
-    'lead',
-    'keys',
-    'pad',
-    'effects',
-    'other',
   ],
   // ⛔ TASK-481: **Retro Record's refusals** (`retro/state.ts`'s `refusalOf`): the backend sends
   // `retro.<name>`, and the page says `retro.refused.<name>` — every name in `REFUSALS`.

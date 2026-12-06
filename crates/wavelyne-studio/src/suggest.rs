@@ -89,6 +89,21 @@ pub const LOW_END_HZ: f32 = 120.0;
 /// How many bands either side a band's neighbourhood reaches: an octave.
 const NEIGHBOURHOOD: usize = 6;
 
+/// ⛔ **How far under the loudest band of its long-term spectrum a band may sit and still be
+/// the part's own sound**, dB: where the part begins is the lowest band within it.
+pub const BODY_DB: f32 = 18.0;
+
+/// ⛔ **The highest a suggested floor goes**, Hz: a cut above it shapes the sound, it does not
+/// clear rumble.
+pub const FLOOR_MAX_HZ: f32 = 300.0;
+
+/// ⛔ **How far a window must rise over the quietest of the three before it to start a note**,
+/// dB.
+pub const ONSET_DB: f32 = 6.0;
+
+/// The shortest gap between two onsets, seconds: closer than this is one note.
+const ONSET_GAP_S: f32 = 0.05;
+
 /// The 1/6-octave band's edges: a twelfth of an octave either side of its centre.
 fn band_edges(i: usize) -> (f32, f32) {
     let centre = band_centre_hz(i);
@@ -665,6 +680,74 @@ impl Measurement {
         (percentile_of(&levels, 0.1), percentile_of(&levels, 0.9))
     }
 
+    /// The loudest band of the long-term spectrum (the lower on a tie).
+    fn loudest_band(&self) -> usize {
+        (0..BANDS)
+            .max_by(|&a, &b| self.bands[a].total_cmp(&self.bands[b]).then(b.cmp(&a)))
+            .unwrap_or(0)
+    }
+
+    /// ⛔⛔ **THE PART'S OWN FLOOR**, Hz — measured, never looked up by what the part is (US
+    /// 9,304,988 B2: settings from stored records picked by what the audio is): the lowest band
+    /// of its long-term spectrum within [`BODY_DB`] of its loudest is where its sound begins,
+    /// and the floor sits half an octave under that band's lower edge — below it is not the
+    /// part. Never over [`FLOOR_MAX_HZ`].
+    #[must_use]
+    pub fn floor_hz(&self) -> f32 {
+        let top = self.bands[self.loudest_band()];
+        let first = (0..BANDS)
+            .find(|&i| self.bands[i] >= top - BODY_DB)
+            .unwrap_or(0);
+        (band_edges(first).0 / std::f32::consts::SQRT_2).min(FLOOR_MAX_HZ)
+    }
+
+    /// ⛔ **Whether its weight sits in the low end**: over half its energy under
+    /// [`LOW_END_HZ`]. Its boom is then its job, not a fault.
+    #[must_use]
+    pub fn lives_low(&self) -> bool {
+        self.share_below(LOW_END_HZ) >= -3.0
+    }
+
+    /// The centre of the loudest band of its long-term spectrum, Hz.
+    #[must_use]
+    pub fn loudest_hz(&self) -> f32 {
+        band_centre_hz(self.loudest_band())
+    }
+
+    /// ⛔⛔ **THE PART'S OWN PULSE**, seconds — the mean gap between its onsets: a playing
+    /// window [`ONSET_DB`] over the quietest of the three before it, at least
+    /// [`ONSET_GAP_S`] after the last. `None` under two onsets: a part that holds.
+    #[must_use]
+    pub fn onset_gap(&self) -> Option<f32> {
+        #[allow(clippy::cast_precision_loss)]
+        let window_s = self.window as f32 / self.sample_rate;
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let apart = (ONSET_GAP_S / window_s).ceil() as usize;
+        let mut onsets: Vec<usize> = Vec::new();
+        for at in 3..self.levels.len() {
+            let level = self.levels[at];
+            if level < PLAYING_DB {
+                continue;
+            }
+            let before = self.levels[at - 3..at]
+                .iter()
+                .copied()
+                .fold(f32::INFINITY, f32::min);
+            if level - before >= ONSET_DB && onsets.last().is_none_or(|&last| at - last >= apart) {
+                onsets.push(at);
+            }
+        }
+        let (&first, &last) = (onsets.first()?, onsets.last()?);
+        if onsets.len() < 2 {
+            return None;
+        }
+        #[allow(clippy::cast_precision_loss)]
+        let gaps = (onsets.len() - 1) as f32;
+        #[allow(clippy::cast_precision_loss)]
+        let span = (last - first) as f32;
+        Some(span * window_s / gaps)
+    }
+
     /// ⛔ **The long-term spectrum's share below `hz`**, dB of the whole (−3: half of it).
     #[must_use]
     pub fn share_below(&self, hz: f32) -> f32 {
@@ -1030,6 +1113,39 @@ mod tests {
         let stretch = measured.loudest(1.0);
         assert!(stretch.start.abs_diff(3 * 48_000) <= 480, "{stretch:?}");
         assert_eq!(stretch.len(), 48_000);
+    }
+
+    #[test]
+    fn a_parts_floor_is_under_where_its_sound_begins() {
+        // A tone at 400 Hz over a hiss 30 dB down: the sound begins at 400, its floor is
+        // half an octave under that band, and capped at 300 Hz.
+        let n = 4 * 48_000;
+        let part = add(&sine(400.0, 0.5, n), &noise(4.0, 0.002, 3));
+        let measured = measure(&part, &part, RATE);
+        let floor = measured.floor_hz();
+        assert!((250.0..=FLOOR_MAX_HZ).contains(&floor), "{floor}");
+        assert!(!measured.lives_low());
+        // A 50 Hz tone: its weight is down there, and its floor is under it.
+        let low = add(&sine(50.0, 0.5, n), &noise(4.0, 0.002, 4));
+        let measured = measure(&low, &low, RATE);
+        assert!(measured.lives_low());
+        assert!(measured.floor_hz() < 40.0, "{}", measured.floor_hz());
+    }
+
+    #[test]
+    fn a_parts_pulse_is_the_gap_between_its_onsets() {
+        // A burst of hiss every 250 ms over near silence: a pulse of a quarter second.
+        let hiss = noise(4.0, 0.3, 5);
+        let part: Vec<f32> = hiss
+            .iter()
+            .enumerate()
+            .map(|(i, x)| if (i % 12_000) < 3_000 { *x } else { 0.01 * *x })
+            .collect();
+        let gap = measure(&part, &part, RATE).onset_gap().expect("a pulse");
+        assert!((gap - 0.25).abs() < 0.011, "{gap}");
+        // A held tone has none.
+        let held = sine(220.0, 0.3, 4 * 48_000);
+        assert_eq!(measure(&held, &held, RATE).onset_gap(), None);
     }
 
     #[test]

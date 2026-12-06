@@ -7,7 +7,8 @@
  * is the window: the key is offered only with a destination ticked and names
  * the one the master lands on (the table's first ticked); it asks the backend
  * ONCE; what came back is drawn — the landing with a mark and a word, the
- * master's limiter, each part's level by its role — and the mix is re-read.
+ * master's limiter, ⛔ and no part's level (each stays the producer's) — and
+ * the mix is re-read.
  */
 
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
@@ -86,10 +87,6 @@ const MIX: MixReport = {
   integratedLufs: -14.03,
   truePeakDbtp: -1.02,
   lands: true,
-  parts: [
-    { track: 'kick', name: 'Kick', role: 'kick', fromDb: -6, toDb: -2.5 },
-    { track: 'vox', name: 'Lead Vox', role: 'vocal', fromDb: -10, toDb: -4.1 },
-  ],
   cards: 1,
   leftAlone: ['Guitar'],
   granularOff: false,
@@ -157,10 +154,9 @@ describe('⛔⛔ TASK-420: Mix it for me', () => {
     expect(lands.textContent).toContain('✓');
     expect(lands.textContent).toContain('-14.0');
     expect(screen.getByTestId('finalcheck-mix-report').textContent).toContain('6.2');
-    const vox = screen.getByTestId('finalcheck-mix-part-vox');
-    expect(vox.textContent).toContain('Lead Vox');
-    expect(vox.textContent).toContain('Lead vocal');
-    expect(vox.textContent).toContain('-4.1');
+    // ⛔ No part's level and no role: each part's fader stays the producer's.
+    expect(screen.queryByTestId('finalcheck-mix-parts')).toBeNull();
+    expect(screen.getByTestId('finalcheck-mix-report').textContent).not.toContain('Heard as');
     expect(screen.getByTestId('finalcheck-mix-report').textContent).toContain('Guitar');
     const asked = invoke.mock.calls.filter(([command]) => command === 'finalcheck_mix_it');
     expect(asked).toHaveLength(1);

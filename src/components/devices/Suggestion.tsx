@@ -121,9 +121,6 @@ export function SuggestionBox({
   const reason = useReason();
   return (
     <div className="wavelyne-suggestion-body" role="status" data-testid={`${testId}-body`}>
-      <p className="wavelyne-suggestion-role" data-testid={`${testId}-role`}>
-        {t('suggest.heardAs', { role: t(`suggest.role.${suggestion.role}`) })}
-      </p>
       <ul className="wavelyne-suggestion-reasons">
         {suggestion.reasons.map((why, at) => (
           <li key={`${why.kind}-${at}`} data-testid={`${testId}-reason-${why.kind}`}>

@@ -26,8 +26,9 @@ import type { MixReport } from '../../bindings/MixReport';
 
 /**
  * ⛔⛔ **WHAT *MIX IT FOR ME* DID** — TASK-420: where the master landed against
- * the destination it was landed on (measured, a mark and a word), what sits on
- * the master, and each part's level by its role.
+ * the destination it was landed on (measured, a mark and a word), and what
+ * sits on the master. ⛔ No part's level: each stays the producer's (the
+ * role table that set them is what US 9,304,988 B2 claims; `suggest/role.rs`).
  */
 function MixItReport({ mix }: { readonly mix: MixReport }) {
   const { t, i18n } = useTranslation();
@@ -68,33 +69,6 @@ function MixItReport({ mix }: { readonly mix: MixReport }) {
       <p className="wavelyne-finalcheck-note">
         {t('finalcheck.mixIt.cards', { number: mix.cards })}
       </p>
-      <div className="wavelyne-kit-well wavelyne-finalcheck-tablewell">
-        <table className="wavelyne-finalcheck-table" data-testid="finalcheck-mix-parts">
-          <caption>{t('finalcheck.mixIt.levels')}</caption>
-          <thead>
-            <tr>
-              <th scope="col">{t('finalcheck.mixIt.part')}</th>
-              <th scope="col">{t('finalcheck.mixIt.role')}</th>
-              <th scope="col">{t('finalcheck.mixIt.fader')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {mix.parts.map((part) => (
-              <tr key={part.track} data-testid={`finalcheck-mix-part-${part.track}`}>
-                <th scope="row">{part.name}</th>
-                <td>{t(`suggest.role.${part.role}`)}</td>
-                <td>
-                  {figure(part.fromDb, language, 1)}{' '}
-                  <span aria-hidden="true" className="wavelyne-suggestion-arrow">
-                    →
-                  </span>{' '}
-                  {figure(part.toDb, language, 1)} dB
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
       {mix.leftAlone.length > 0 && (
         <p className="wavelyne-finalcheck-note">
           {t('finalcheck.mixIt.leftAlone', { names: mix.leftAlone.join(', ') })}

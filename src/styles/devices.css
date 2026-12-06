@@ -1710,11 +1710,6 @@
   font-size: var(--text-small);
 }
 
-.wavelyne-suggestion-role {
-  margin: 0;
-  color: var(--color-text-2);
-}
-
 .wavelyne-suggestion-reasons,
 .wavelyne-suggestion-changes {
   list-style: none;

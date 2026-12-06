@@ -222,6 +222,59 @@ fn measured(project: &Project, track: TrackId, point: Point) -> Measurement {
     measure(&left, &right, RATE_F32)
 }
 
+/// ⛔⛔ **A SUGGESTION NEVER READS WHAT A TRACK IS** — Landr's US 9,304,988 B2 (in force to
+/// 2034-08-30) claims production settings assigned from stored records picked by what the audio
+/// is (its *classification features*, from the track's name among others). The old role table
+/// did exactly that: a name read as Kick, Vocal or Pad, and that role's stored reduction, floor,
+/// echo and room. So the same part under four names gets the same suggestion on every kind of
+/// card, and on the strip: every setting comes from the part's own sound and the song's tempo.
+#[test]
+fn a_suggestion_never_reads_what_the_track_is_called() {
+    let voice = dynamic(41);
+    let rumble = sine(40.0, 0.2, voice.len());
+    let part: Vec<f32> = voice.iter().zip(&rumble).map(|(v, r)| v + r).collect();
+    let names = ["Lead Vox", "Kick", "Warm Pad", "Track 7"];
+    let cards: [(&str, &[(&str, f64)]); 5] = [
+        ("eq", &[]),
+        ("program_eq", &[]),
+        ("compressor", &[("threshold", -50.0), ("ratio", 10.0)]),
+        ("delay", &[]),
+        ("reverb", &[]),
+    ];
+    for (type_id, set) in cards {
+        let said: Vec<_> = names
+            .iter()
+            .map(|name| {
+                let (project, track, device) = a_part(name, &part, &part, stock(type_id, set));
+                let suggestion = ask(&project, track, device);
+                (suggestion.reasons, suggestion.changes)
+            })
+            .collect();
+        assert!(
+            said.windows(2).all(|pair| pair[0] == pair[1]),
+            "{type_id}: one part, four names, four suggestions: {said:#?}"
+        );
+    }
+    let strips: Vec<_> = names
+        .iter()
+        .map(|name| {
+            let (project, track, _) = a_part(name, &part, &part, stock("channel_strip", &[]));
+            let suggestion = suggest::for_strip(
+                &project,
+                track,
+                &mut NoVoices,
+                wavelyne_app::exporting::silent(),
+            )
+            .expect("a suggestion");
+            (suggestion.reasons, suggestion.changes)
+        })
+        .collect();
+    assert!(
+        strips.windows(2).all(|pair| pair[0] == pair[1]),
+        "the strip: {strips:#?}"
+    );
+}
+
 #[test]
 fn a_suggestion_is_the_same_for_the_same_mix() {
     let hiss = noise(SECONDS, 0.1, 21);
@@ -288,7 +341,7 @@ fn dynamic(seed: u64) -> Vec<f32> {
 }
 
 #[test]
-fn a_compressor_taking_too_much_is_brought_back_to_its_role() {
+fn a_compressor_taking_too_much_is_brought_back_to_what_its_crest_asks() {
     let part = dynamic(23);
     let (mut project, track, device) = a_part(
         "Lead Vox",
@@ -326,10 +379,12 @@ fn a_compressor_taking_too_much_is_brought_back_to_its_role() {
         .any(|c| c.id == "threshold" && c.to > c.from));
     apply(&mut project, track, device, &suggestion);
     let after = taken(&project);
-    // ⛔ A lead vocal's reduction is 6 dB (`Role::reduction_db`).
+    // ⛔ The reduction the part's own crest asks (`rules::reduction_for`), never a role's.
+    let crest = f64::from(measured(&project, track, Point::Before(device)).crest_db());
+    let wanted = rules::reduction_for(crest);
     assert!(
-        (after - 6.0).abs() <= 1.5,
-        "it took {before} dB and takes {after} dB after Apply"
+        (after - wanted).abs() <= 1.5,
+        "it took {before} dB and takes {after} dB after Apply; its crest asks {wanted} dB"
     );
 }
 
@@ -511,12 +566,19 @@ fn a_delay_and_a_room_keep_time_with_the_song() {
 
 #[test]
 fn the_strip_knobs_cut_a_planted_boom_and_compress_a_vocal_as_one_step() {
-    // ⛔ A vocal with a 60 Hz hum as loud as the voice, and its loud and quiet phrases: the
-    // strip's Low shelf for the boom and its compressor for a vocal's reduction.
+    // ⛔ A voice with its loud and quiet phrases, and a 60 Hz hum under it: over a quarter of the
+    // part under 120 Hz, yet under half, so its weight is not down there. The strip's Low shelf
+    // for the boom, and its compressor for what the part's crest asks.
     let voice = dynamic(31);
-    let hum = sine(60.0, 0.3, voice.len());
+    let hum = sine(60.0, 0.2, voice.len());
     let part: Vec<f32> = voice.iter().zip(&hum).map(|(v, h)| v + h).collect();
     let (mut project, track, _) = a_part("Lead Vox", &part, &part, stock("channel_strip", &[]));
+    let arriving = measured(&project, track, Point::Strip);
+    assert!(
+        !arriving.lives_low() && arriving.share_below(120.0) >= -6.0,
+        "the planted boom: {} dB under 120 Hz",
+        arriving.share_below(120.0)
+    );
     let suggestion = suggest::for_strip(
         &project,
         track,
@@ -562,8 +624,8 @@ fn the_strip_knobs_cut_a_planted_boom_and_compress_a_vocal_as_one_step() {
         "the boom stood {low_before} dB against the voice and stands {} dB after Apply",
         boom(&after)
     );
-    // ⛔ And the compressor takes a vocal's 6 dB off the loud moments: the strip as applied
-    // against the same strip with its compressor off, both with no makeup.
+    // ⛔ And the compressor takes what the part's crest asks off the loud moments: the strip as
+    // applied against the same strip with its compressor off, both with no makeup.
     let strip_with = |on: f32| -> (Vec<f32>, Vec<f32>) {
         let mut copy = project.clone();
         for (field, value) in [
@@ -576,8 +638,9 @@ fn the_strip_knobs_cut_a_planted_boom_and_compress_a_vocal_as_one_step() {
     };
     let (off, on) = (strip_with(0.0), strip_with(1.0));
     let taken = rules::reduction_db((&off.0, &off.1), (&on.0, &on.1), 480);
+    let wanted = rules::reduction_for(f64::from(arriving.crest_db()));
     assert!(
-        (taken - 6.0).abs() <= 1.5,
+        (taken - wanted).abs() <= 1.5,
         "the strip compressor takes {taken} dB off the loud moments: {suggestion:?}"
     );
 }

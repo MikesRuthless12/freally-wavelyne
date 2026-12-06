@@ -3,12 +3,18 @@
 //!
 //! ▶ One rule per job, written here, and every device on the roster mapped to one
 //! ([`job_of`]): an EQ levels the worst resonance, then rumble under the part's floor, then mud; a
-//! compressor takes its role's reduction off the loud moments; a de-esser sits on the measured
+//! compressor takes off the loud moments what the part's own crest asks; a de-esser sits on the measured
 //! sibilance; a gate opens between the measured floor and body; a limiter holds −1 dBTP; a delay
 //! and a room keep time with the song; a width keeps the part mono-safe; a saturator's output
 //! matches what went in. A device whose controls are matters of taste (a granular wash, a
 //! resonant filter) says so, and suggests nothing. The strip's own knobs ([`strip`]) are read by the same
 //! rules where they carry the same job.
+//!
+//! ⛔⛔ **Never what the part is, only how it sounds** (2026-12-05): every setting is read from
+//! the part's own measurement and the song's tempo. A table of roles read from the track's name
+//! (a kick, a vocal, a pad, each with its stored reduction, floor, echo and room) is what Landr's
+//! US 9,304,988 B2 claims (in force to 2034-08-30: production settings assigned from stored
+//! records picked by what the audio is); it was taken out, and nothing here may bring it back.
 //!
 //! ⛔ **Where a threshold is wanted, the device itself is tried** — built from the roster at the
 //! card's settings, run offline on the part's loudest [`SIM_SECONDS`] (or its most sibilant), its
@@ -26,7 +32,6 @@ use wavelyne_studio::suggest::{
 };
 
 use super::listen::{Heard, RATE, RATE_F32};
-use super::role::Role;
 use super::{Why, WhyKind};
 
 /// ⛔ **How much of the part a device is tried on**, seconds.
@@ -166,7 +171,7 @@ const JOBS: &[(&str, Job)] = &[
     ("kick_carve", Job::Taste),
     ("bass_unison", Job::Taste),
     // ⛔ Phase M13 (TASK-651): the echo reverb's network is a sound chosen — a mode, a Delay, a
-    // Feedback to 100 % — with no Decay a role could set and no output to match.
+    // Feedback to 100 % — with no Decay a rule could set and no output to match.
     ("echo_reverb", Job::Taste),
 ];
 
@@ -197,8 +202,6 @@ pub struct Given<'a> {
     pub heard: &'a Heard,
     /// The part, measured.
     pub measured: &'a Measurement,
-    /// The track's role.
-    pub role: Role,
     /// The song's tempo, BPM.
     pub bpm: f64,
     /// Beats in its bar.
@@ -339,6 +342,14 @@ fn tenths(value: f64) -> f64 {
 
 /// ⛔ **A compressor's ratio from the part's crest** (dB): 4:1 where its loud moments stand 18 dB
 /// over its body, 3:1 from 12 dB, 2:1 under.
+/// ⛔⛔ **How much a compressor should take off a part's loud moments**, dB — from the part's
+/// own crest ([`Measurement::crest_db`]), never from what it is: two fifths of how far its loud
+/// moments stand over its body, 2 to 6 dB, to the half dB.
+#[must_use]
+pub fn reduction_for(crest: f64) -> f64 {
+    ((crest * 0.4).clamp(2.0, 6.0) * 2.0).round() / 2.0
+}
+
 fn ratio_for(crest: f64) -> f64 {
     if crest >= 18.0 {
         4.0
@@ -591,15 +602,15 @@ fn eq_move(given: &Given<'_>) -> Option<EqMove> {
             excess: f64::from(found.excess_db),
         });
     }
-    if let Some(floor) = given.role.floor_hz() {
-        let share = measured.share_below(floor);
-        // ⛔ A hundredth of the part's energy under its floor is rumble worth a high-pass.
-        if share >= -20.0 {
-            return Some(EqMove::Rumble {
-                hz: f64::from(floor),
-                share: f64::from(share),
-            });
-        }
+    // ⛔ The part's own floor, measured: a hundredth of its energy under it is rumble worth a
+    // high-pass.
+    let floor = measured.floor_hz().round();
+    let share = measured.share_below(floor);
+    if share >= -20.0 {
+        return Some(EqMove::Rumble {
+            hz: f64::from(floor),
+            share: f64::from(share),
+        });
     }
     measured.mud().map(|mud| EqMove::Mud {
         hz: f64::from(mud.hz),
@@ -699,28 +710,28 @@ fn label_hz(label: &str) -> Option<f64> {
 /// `Wavelyne Program EQ`: rumble on its low cut at the stepped frequency nearest the floor, else its
 /// output matched.
 fn program_eq(type_id: &str, mut controls: Controls<'_>, given: &Given<'_>) -> Outcome {
-    if let Some(floor) = given.role.floor_hz() {
-        let share = given.measured.share_below(floor);
-        if share >= -20.0 {
-            if let Some(param) = controls.param("low_freq") {
-                let nearest = param
-                    .choices
-                    .iter()
-                    .enumerate()
-                    .filter_map(|(at, label)| label_hz(label).map(|hz| (at, hz)))
-                    .min_by(|a, b| {
-                        (a.1 / f64::from(floor))
-                            .log2()
-                            .abs()
-                            .total_cmp(&(b.1 / f64::from(floor)).log2().abs())
-                    });
-                if let Some((at, hz)) = nearest {
-                    #[allow(clippy::cast_precision_loss)]
-                    controls.set("low_freq", at as f64);
-                    controls.set("low_cut", 6.0);
-                    let why = Why::of(WhyKind::Rumble).hz(hz).db(f64::from(share));
-                    return controls.done(vec![why]);
-                }
+    // ⛔ The part's own floor, measured (never a role's).
+    let floor = given.measured.floor_hz();
+    let share = given.measured.share_below(floor);
+    if share >= -20.0 {
+        if let Some(param) = controls.param("low_freq") {
+            let nearest = param
+                .choices
+                .iter()
+                .enumerate()
+                .filter_map(|(at, label)| label_hz(label).map(|hz| (at, hz)))
+                .min_by(|a, b| {
+                    (a.1 / f64::from(floor))
+                        .log2()
+                        .abs()
+                        .total_cmp(&(b.1 / f64::from(floor)).log2().abs())
+                });
+            if let Some((at, hz)) = nearest {
+                #[allow(clippy::cast_precision_loss)]
+                controls.set("low_freq", at as f64);
+                controls.set("low_cut", 6.0);
+                let why = Why::of(WhyKind::Rumble).hz(hz).db(f64::from(share));
+                return controls.done(vec![why]);
             }
         }
     }
@@ -739,7 +750,7 @@ fn tried(controls: &Controls<'_>, overrides: &[(&str, f64)]) -> Vec<f64> {
 }
 
 /// ⛔ **A compressor**: its ratio from the part's crest, its threshold tried until the device's
-/// wet path takes the role's reduction off the loud moments, its makeup what puts the part back
+/// wet path takes [`reduction_for`] its crest off the loud moments, its makeup what puts the part back
 /// at the loudness it came in at. ⚠ Its mix is the producer's: a parallel compressor stays one.
 fn compressor(type_id: &str, mut controls: Controls<'_>, given: &Given<'_>) -> Outcome {
     let Some(threshold) = controls.param("threshold") else {
@@ -763,7 +774,7 @@ fn compressor(type_id: &str, mut controls: Controls<'_>, given: &Given<'_>) -> O
     // ⚠ The wet path, measured with no makeup: what it takes is what it reduces.
     let wet = [("makeup", 0.0), ("mix", 100.0)];
     let now = taken(&tried(&controls, &wet));
-    let target = given.role.reduction_db();
+    let target = reduction_for(f64::from(given.measured.crest_db()));
     if (now - target).abs() <= 1.0 {
         return Outcome::nothing(WhyKind::Fine);
     }
@@ -964,15 +975,38 @@ fn label_beats(label: &str, beats_per_bar: f64) -> Option<f64> {
     }
 }
 
+/// ⛔ **The note value an echo lands on**: the one nearest the part's own pulse (its mean gap
+/// between onsets, in the song's beats), from a sixteenth to a half; a part that holds takes the
+/// half.
+fn echo_division(gap: Option<f32>, bpm: f64) -> &'static str {
+    const VALUES: [(&str, f64); 4] = [("1/16", 0.25), ("1/8", 0.5), ("1/4", 1.0), ("1/2", 2.0)];
+    let Some(beats) = gap.map(|seconds| f64::from(seconds) * bpm / 60.0) else {
+        return "1/2";
+    };
+    let off = |value: f64| (value / beats).log2().abs();
+    VALUES
+        .iter()
+        .min_by(|a, b| off(a.1).total_cmp(&off(b.1)))
+        .map_or("1/4", |value| value.0)
+}
+
+/// ⛔ **How long a room lasts, in beats**: four of the part's own gaps between onsets, 1 to 8
+/// beats; a part that holds rings the longest.
+fn space_beats(gap: Option<f32>, bpm: f64) -> f64 {
+    gap.map_or(8.0, |seconds| {
+        (4.0 * f64::from(seconds) * bpm / 60.0).clamp(1.0, 8.0)
+    })
+}
+
 /// The song's tempo, rounded for a sentence.
 fn bpm_said(given: &Given<'_>) -> f64 {
     tenths(given.bpm)
 }
 
-/// ⛔ **An echo on the song's grid**: the role's note value (synced where the device can sync,
+/// ⛔ **An echo on the song's grid**: [`echo_division`]'s note value (synced where the device can sync,
 /// its time in ms beside it), and the feedback that lets the echoes fall 60 dB in two bars.
 fn delay(mut controls: Controls<'_>, given: &Given<'_>) -> Outcome {
-    let label = given.role.echo_division();
+    let label = echo_division(given.measured.onset_gap(), given.bpm);
     let Some(beats) = label_beats(label, given.beats_per_bar) else {
         return Outcome::nothing(WhyKind::Taste);
     };
@@ -997,10 +1031,13 @@ fn delay(mut controls: Controls<'_>, given: &Given<'_>) -> Outcome {
     controls.done(vec![why])
 }
 
-/// ⛔ **A room in time**: its decay the role's beats, its pre-delay a 64th note (5–40 ms), its
+/// ⛔ **A room in time**: its decay [`space_beats`], its pre-delay a 64th note (5–40 ms), its
 /// low cut keeping the tail out of the low end.
 fn reverb(mut controls: Controls<'_>, given: &Given<'_>) -> Outcome {
-    let decay = beats_ms(given.bpm, given.role.space_beats()) / 1_000.0;
+    let decay = beats_ms(
+        given.bpm,
+        space_beats(given.measured.onset_gap(), given.bpm),
+    ) / 1_000.0;
     controls.set("decay", (decay * 100.0).round() / 100.0);
     controls.set(
         "predelay",
@@ -1008,7 +1045,11 @@ fn reverb(mut controls: Controls<'_>, given: &Given<'_>) -> Outcome {
     );
     controls.set(
         "low_cut",
-        if given.role.lives_low() { 100.0 } else { 200.0 },
+        if given.measured.lives_low() {
+            100.0
+        } else {
+            200.0
+        },
     );
     if controls.to.is_empty() {
         return Outcome::nothing(WhyKind::Fine);
@@ -1088,17 +1129,22 @@ fn doubler(mut controls: Controls<'_>, given: &Given<'_>) -> Outcome {
 }
 
 /// ⛔ **The ducker**: its threshold 6 dB under the key's loud moments, so every hit opens it;
-/// its depth the role's (a bass makes the most room). Nothing without a key.
+/// its depth from how much of the part sits where the key is loudest (the more it shares, the
+/// more room it makes). Nothing without a key.
 fn ducker(mut controls: Controls<'_>, given: &Given<'_>) -> Outcome {
     let Some(key) = given.key.filter(|key| key.heard()) else {
         return Outcome::nothing(WhyKind::NoKey);
     };
     let threshold = half_db(f64::from(key.percentile(0.9)) - 6.0);
-    let depth = match given.role {
-        Role::Bass => 6.0,
-        Role::Pad | Role::Keys | Role::Effects => 4.0,
-        _ => 3.0,
-    };
+    // ⛔ 3 dB, up to 6 as the part's share in the octave around the key's loudest band rises
+    // from a sixteenth of it to a half.
+    let at = f64::from(key.loudest_hz());
+    #[allow(clippy::cast_possible_truncation)]
+    let shared = f64::from(given.measured.share_between(
+        (at / std::f64::consts::SQRT_2) as f32,
+        (at * std::f64::consts::SQRT_2) as f32,
+    ));
+    let depth = half_db(3.0 + 3.0 * ((shared + 12.0) / 9.0).clamp(0.0, 1.0));
     controls.set("threshold", threshold);
     controls.set("depth", depth);
     if controls.to.is_empty() {
@@ -1145,11 +1191,11 @@ fn strip_run(
 
 /// ⛔⛔ **THE STRIP'S KNOBS' RULE** — what arrives at the knobs (`given`: the whole chain, the knobs
 /// at rest) read for the knobs at `fx`: the Low shelf for boom under 120 Hz on a part that does
-/// not live there, the High shelf for a dull or a harsh top, the compressor for the role's
-/// reduction. The knobs it moves (each to a value, unclamped) and why.
+/// not live there ([`Measurement::lives_low`]), the High shelf for a dull or a harsh top, the
+/// compressor for [`reduction_for`] its crest. The knobs it moves (each to a value, unclamped) and
+/// why.
 pub(crate) fn strip(fx: &StripFx, given: &Given<'_>) -> (Vec<(StripFxField, f64)>, Vec<Why>) {
     let measured = given.measured;
-    let role = given.role;
     let mut to: Vec<(StripFxField, f64)> = Vec::new();
     let mut reasons = Vec::new();
     if !measured.heard() {
@@ -1160,12 +1206,12 @@ pub(crate) fn strip(fx: &StripFx, given: &Given<'_>) -> (Vec<(StripFxField, f64)
     // ⛔ The cut grows with the boom: 3 dB where a quarter of the part is under 120 Hz, a dB and a
     // half more for every dB past that, at most 9 (the shelf's own depth).
     let cut = -((3.0 + (f64::from(low) + 6.0).max(0.0) * 1.5).min(9.0) * 2.0).round() / 2.0;
-    if !role.lives_low() && low >= -6.0 && f64::from(fx.eq_low_db) > cut {
+    if !measured.lives_low() && low >= -6.0 && f64::from(fx.eq_low_db) > cut {
         to.push((StripFxField::EqLowDb, cut));
         reasons.push(Why::of(WhyKind::Boom).hz(120.0).db(f64::from(low).round()));
     }
     let top = measured.share_between(6_000.0, 20_000.0);
-    let dull_ok = !role.lives_low() && role != Role::Pad;
+    let dull_ok = !measured.lives_low();
     if dull_ok && top <= -35.0 && fx.eq_high_db < 3.0 {
         to.push((StripFxField::EqHighDb, 3.0));
         reasons.push(
@@ -1221,7 +1267,7 @@ pub(crate) fn strip(fx: &StripFx, given: &Given<'_>) -> (Vec<(StripFxField, f64)
     } else {
         0.0
     };
-    let target = role.reduction_db();
+    let target = reduction_for(f64::from(measured.crest_db()));
     if (now - target).abs() > 1.0 {
         let ratio = ratio_for(f64::from(measured.crest_db()));
         let (lo, hi) = StripFxField::CompressorThresholdDb.range();
