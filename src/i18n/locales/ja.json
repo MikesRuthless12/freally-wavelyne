@@ -3711,7 +3711,10 @@
     "voice4Feedback": "ボイス4フィードバック",
     "voice4FeedbackCut": "ボイス4フィードバックカット",
     "voice4OctaveDown": "ボイス4オクターブダウン",
-    "cleanDrive": "クリーンドライブ"
+    "cleanDrive": "クリーンドライブ",
+    "key": "キー",
+    "retuneSpeed": "補正の速さ",
+    "flex": "許容幅"
   },
   "controls": {
     "clearClip": "{{channel}} のクリップ表示を消去",
@@ -5168,7 +5171,8 @@
       "yourCode": "あなたのルームコード",
       "yourAnswer": "あなたの返答",
       "media": "音声とビデオ"
-    }
+    },
+    "isTalking": "発言中"
   },
   "sessionCard": {
     "clips_other": "{{count}} クリップ",
@@ -8595,7 +8599,8 @@
     "resonantSaw": "レゾナントノコギリ",
     "subOctaves": "サブオクターブ",
     "talkSweep": "トークスイープ",
-    "tine": "タイン"
+    "tine": "タイン",
+    "tracking": "録音"
   },
   "faceParts": {
     "bandN": "バンド{{n}}"

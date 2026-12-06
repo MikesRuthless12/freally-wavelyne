@@ -3721,7 +3721,10 @@
     "voice4Feedback": "التغذية الراجعة للصوت 4",
     "voice4FeedbackCut": "قطع التغذية الراجعة للصوت 4",
     "voice4OctaveDown": "أوكتاف أدنى للصوت 4",
-    "cleanDrive": "الدفع النظيف"
+    "cleanDrive": "الدفع النظيف",
+    "key": "المقام",
+    "retuneSpeed": "سرعة التصحيح",
+    "flex": "المرونة"
   },
   "controls": {
     "clearClip": "مسح مؤشّر التشويه في {{channel}}",
@@ -5243,7 +5246,8 @@
       "yourCode": "رمز غرفتك",
       "yourAnswer": "ردّك",
       "media": "الصوت والفيديو"
-    }
+    },
+    "isTalking": "يتحدث"
   },
   "sessionCard": {
     "clips_few": "{{count}} مقاطع",
@@ -8705,7 +8709,8 @@
     "resonantSaw": "منشارية رنّانة",
     "subOctaves": "أوكتافات سفلية",
     "talkSweep": "مسح الكلام",
-    "tine": "لسان"
+    "tine": "لسان",
+    "tracking": "التسجيل"
   },
   "faceParts": {
     "bandN": "النطاق {{n}}"

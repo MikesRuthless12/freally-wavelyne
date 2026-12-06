@@ -3715,7 +3715,10 @@
     "voice4Feedback": "Feedback voce 4",
     "voice4FeedbackCut": "Taglio del feedback voce 4",
     "voice4OctaveDown": "Ottava sotto voce 4",
-    "cleanDrive": "Drive pulito"
+    "cleanDrive": "Drive pulito",
+    "key": "Tonalità",
+    "retuneSpeed": "Velocità di correzione",
+    "flex": "Margine"
   },
   "controls": {
     "clearClip": "Azzera l'indicatore di clipping di {{channel}}",
@@ -5198,7 +5201,8 @@
       "yourCode": "Il tuo codice stanza",
       "yourAnswer": "La tua risposta",
       "media": "Voce e video"
-    }
+    },
+    "isTalking": "parla"
   },
   "sessionCard": {
     "clips_many": "{{count}} clip",
@@ -8639,7 +8643,8 @@
     "resonantSaw": "Dente di sega risonante",
     "subOctaves": "Sub-ottave",
     "talkSweep": "Sweep parlato",
-    "tine": "Lamella"
+    "tine": "Lamella",
+    "tracking": "Registrazione"
   },
   "faceParts": {
     "bandN": "Banda {{n}}"

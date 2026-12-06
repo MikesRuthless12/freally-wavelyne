@@ -3711,7 +3711,10 @@
     "voice4Feedback": "声部4反馈",
     "voice4FeedbackCut": "声部4反馈低切",
     "voice4OctaveDown": "声部4降八度",
-    "cleanDrive": "纯净驱动"
+    "cleanDrive": "纯净驱动",
+    "key": "调",
+    "retuneSpeed": "校正速度",
+    "flex": "容差"
   },
   "controls": {
     "clearClip": "清除 {{channel}} 的削波指示",
@@ -5168,7 +5171,8 @@
       "yourCode": "你的房间码",
       "yourAnswer": "你的回应",
       "media": "语音和视频"
-    }
+    },
+    "isTalking": "正在说话"
   },
   "sessionCard": {
     "clips_other": "{{count}} 个片段",
@@ -8595,7 +8599,8 @@
     "resonantSaw": "共振锯齿",
     "subOctaves": "次八度",
     "talkSweep": "人声扫描",
-    "tine": "音叉"
+    "tine": "音叉",
+    "tracking": "录音"
   },
   "faceParts": {
     "bandN": "频段{{n}}"

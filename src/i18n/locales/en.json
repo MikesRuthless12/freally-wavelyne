@@ -3713,7 +3713,10 @@
     "voice4Feedback": "Voice 4 Feedback",
     "voice4FeedbackCut": "Voice 4 Feedback Cut",
     "voice4OctaveDown": "Voice 4 Octave Down",
-    "cleanDrive": "Clean Drive"
+    "cleanDrive": "Clean Drive",
+    "key": "Key",
+    "retuneSpeed": "Retune Speed",
+    "flex": "Flex"
   },
   "controls": {
     "clearClip": "Clear the clip indicator on {{channel}}",
@@ -5183,7 +5186,8 @@
       "yourCode": "Your room code",
       "yourAnswer": "Your answer",
       "media": "Voice and video"
-    }
+    },
+    "isTalking": "talking"
   },
   "sessionCard": {
     "clips_one": "{{count}} clip",
@@ -8617,7 +8621,8 @@
     "resonantSaw": "Resonant Saw",
     "subOctaves": "Sub Octaves",
     "talkSweep": "Talk Sweep",
-    "tine": "Tine"
+    "tine": "Tine",
+    "tracking": "Tracking"
   },
   "faceParts": {
     "bandN": "Band {{n}}"

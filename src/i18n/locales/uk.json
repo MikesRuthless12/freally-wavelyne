@@ -3717,7 +3717,10 @@
     "voice4Feedback": "Зворотний зв’язок голосу 4",
     "voice4FeedbackCut": "Зріз зворотного зв’язку голосу 4",
     "voice4OctaveDown": "Октава вниз голосу 4",
-    "cleanDrive": "Чистий драйв"
+    "cleanDrive": "Чистий драйв",
+    "key": "Тональність",
+    "retuneSpeed": "Швидкість корекції",
+    "flex": "Свобода"
   },
   "controls": {
     "clearClip": "Очистити індикатор перевантаження на: {{channel}}",
@@ -5213,7 +5216,8 @@
       "yourCode": "Ваш код кімнати",
       "yourAnswer": "Ваша відповідь",
       "media": "Голос і відео"
-    }
+    },
+    "isTalking": "говорить"
   },
   "sessionCard": {
     "clips_few": "{{count}} кліпи",
@@ -8661,7 +8665,8 @@
     "resonantSaw": "Резонансна пилка",
     "subOctaves": "Суб-октави",
     "talkSweep": "Мовний свіп",
-    "tine": "Язичок"
+    "tine": "Язичок",
+    "tracking": "Запис"
   },
   "faceParts": {
     "bandN": "Смуга {{n}}"

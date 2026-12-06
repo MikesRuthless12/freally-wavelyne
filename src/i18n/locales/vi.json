@@ -3711,7 +3711,10 @@
     "voice4Feedback": "Feedback giọng 4",
     "voice4FeedbackCut": "Cắt feedback giọng 4",
     "voice4OctaveDown": "Hạ quãng tám giọng 4",
-    "cleanDrive": "Drive sạch"
+    "cleanDrive": "Drive sạch",
+    "key": "Giọng",
+    "retuneSpeed": "Tốc độ chỉnh",
+    "flex": "Độ linh hoạt"
   },
   "controls": {
     "clearClip": "Xoá chỉ báo méo tiếng trên {{channel}}",
@@ -5168,7 +5171,8 @@
       "yourCode": "Mã phòng của bạn",
       "yourAnswer": "Câu trả lời của bạn",
       "media": "Giọng nói và video"
-    }
+    },
+    "isTalking": "đang nói"
   },
   "sessionCard": {
     "clips_other": "{{count}} đoạn",
@@ -8595,7 +8599,8 @@
     "resonantSaw": "Răng cưa cộng hưởng",
     "subOctaves": "Quãng tám trầm",
     "talkSweep": "Quét giọng nói",
-    "tine": "Thanh rung"
+    "tine": "Thanh rung",
+    "tracking": "Thu âm"
   },
   "faceParts": {
     "bandN": "Dải {{n}}"

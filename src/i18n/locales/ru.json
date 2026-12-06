@@ -3717,7 +3717,10 @@
     "voice4Feedback": "Обратная связь голоса 4",
     "voice4FeedbackCut": "Срез обратной связи голоса 4",
     "voice4OctaveDown": "Октава вниз голоса 4",
-    "cleanDrive": "Чистый драйв"
+    "cleanDrive": "Чистый драйв",
+    "key": "Тональность",
+    "retuneSpeed": "Скорость коррекции",
+    "flex": "Свобода"
   },
   "controls": {
     "clearClip": "Сбросить индикатор перегрузки на: {{channel}}",
@@ -5213,7 +5216,8 @@
       "yourCode": "Ваш код комнаты",
       "yourAnswer": "Ваш ответ",
       "media": "Голос и видео"
-    }
+    },
+    "isTalking": "говорит"
   },
   "sessionCard": {
     "clips_few": "{{count}} клипа",
@@ -8661,7 +8665,8 @@
     "resonantSaw": "Резонансная пила",
     "subOctaves": "Суб-октавы",
     "talkSweep": "Речевой свип",
-    "tine": "Язычок"
+    "tine": "Язычок",
+    "tracking": "Запись"
   },
   "faceParts": {
     "bandN": "Полоса {{n}}"

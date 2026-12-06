@@ -3713,7 +3713,10 @@
     "voice4Feedback": "Stem 4 feedback",
     "voice4FeedbackCut": "Stem 4 feedbackfilter",
     "voice4OctaveDown": "Stem 4 octaaf omlaag",
-    "cleanDrive": "Schone drive"
+    "cleanDrive": "Schone drive",
+    "key": "Toonsoort",
+    "retuneSpeed": "Correctiesnelheid",
+    "flex": "Speling"
   },
   "controls": {
     "clearClip": "De clipindicator van {{channel}} wissen",
@@ -5183,7 +5186,8 @@
       "yourCode": "Je ruimtecode",
       "yourAnswer": "Je antwoord",
       "media": "Spraak en video"
-    }
+    },
+    "isTalking": "praat"
   },
   "sessionCard": {
     "clips_one": "{{count}} clip",
@@ -8617,7 +8621,8 @@
     "resonantSaw": "Resonante zaagtand",
     "subOctaves": "Suboctaven",
     "talkSweep": "Spraak-sweep",
-    "tine": "Tand"
+    "tine": "Tand",
+    "tracking": "Opname"
   },
   "faceParts": {
     "bandN": "Band {{n}}"

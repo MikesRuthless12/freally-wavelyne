@@ -3711,7 +3711,10 @@
     "voice4Feedback": "보이스 4 피드백",
     "voice4FeedbackCut": "보이스 4 피드백 컷",
     "voice4OctaveDown": "보이스 4 옥타브 다운",
-    "cleanDrive": "클린 드라이브"
+    "cleanDrive": "클린 드라이브",
+    "key": "조성",
+    "retuneSpeed": "보정 속도",
+    "flex": "허용 폭"
   },
   "controls": {
     "clearClip": "{{channel}} 의 클립 표시 지우기",
@@ -5168,7 +5171,8 @@
       "yourCode": "내 룸 코드",
       "yourAnswer": "내 응답",
       "media": "음성 및 영상"
-    }
+    },
+    "isTalking": "말하는 중"
   },
   "sessionCard": {
     "clips_other": "클립 {{count}}개",
@@ -8595,7 +8599,8 @@
     "resonantSaw": "공진 톱니",
     "subOctaves": "서브 옥타브",
     "talkSweep": "토크 스윕",
-    "tine": "타인"
+    "tine": "타인",
+    "tracking": "녹음"
   },
   "faceParts": {
     "bandN": "밴드 {{n}}"

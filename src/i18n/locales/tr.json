@@ -3713,7 +3713,10 @@
     "voice4Feedback": "Ses 4 feedback",
     "voice4FeedbackCut": "Ses 4 feedback kesimi",
     "voice4OctaveDown": "Ses 4 oktav aşağı",
-    "cleanDrive": "Temiz drive"
+    "cleanDrive": "Temiz drive",
+    "key": "Ton",
+    "retuneSpeed": "Düzeltme hızı",
+    "flex": "Esneklik"
   },
   "controls": {
     "clearClip": "{{channel}} kanalındaki kırpılma göstergesini temizle",
@@ -5183,7 +5186,8 @@
       "yourCode": "Oda kodun",
       "yourAnswer": "Yanıtın",
       "media": "Ses ve görüntü"
-    }
+    },
+    "isTalking": "konuşuyor"
   },
   "sessionCard": {
     "clips_one": "{{count}} klip",
@@ -8617,7 +8621,8 @@
     "resonantSaw": "Rezonanslı testere",
     "subOctaves": "Alt oktavlar",
     "talkSweep": "Konuşma taraması",
-    "tine": "Diş"
+    "tine": "Diş",
+    "tracking": "Kayıt"
   },
   "faceParts": {
     "bandN": "Band {{n}}"

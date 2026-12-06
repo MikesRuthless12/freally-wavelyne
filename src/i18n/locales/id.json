@@ -3711,7 +3711,10 @@
     "voice4Feedback": "Suara 4 Feedback",
     "voice4FeedbackCut": "Suara 4 Potong Feedback",
     "voice4OctaveDown": "Suara 4 Oktaf Turun",
-    "cleanDrive": "Drive bersih"
+    "cleanDrive": "Drive bersih",
+    "key": "Kunci nada",
+    "retuneSpeed": "Kecepatan koreksi",
+    "flex": "Kelonggaran"
   },
   "controls": {
     "clearClip": "Bersihkan indikator klip pada {{channel}}",
@@ -5168,7 +5171,8 @@
       "yourCode": "Kode ruangmu",
       "yourAnswer": "Jawabanmu",
       "media": "Suara dan video"
-    }
+    },
+    "isTalking": "berbicara"
   },
   "sessionCard": {
     "clips_other": "{{count}} klip",
@@ -8595,7 +8599,8 @@
     "resonantSaw": "Gergaji resonan",
     "subOctaves": "Sub-oktaf",
     "talkSweep": "Sapuan bicara",
-    "tine": "Bilah"
+    "tine": "Bilah",
+    "tracking": "Perekaman"
   },
   "faceParts": {
     "bandN": "Band {{n}}"

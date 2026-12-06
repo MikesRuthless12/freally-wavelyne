@@ -3713,7 +3713,10 @@
     "voice4Feedback": "वॉइस 4 फ़ीडबैक",
     "voice4FeedbackCut": "वॉइस 4 फ़ीडबैक कट",
     "voice4OctaveDown": "वॉइस 4 ऑक्टेव नीचे",
-    "cleanDrive": "क्लीन ड्राइव"
+    "cleanDrive": "क्लीन ड्राइव",
+    "key": "स्केल की कुंजी",
+    "retuneSpeed": "सुधार की गति",
+    "flex": "छूट"
   },
   "controls": {
     "clearClip": "{{channel}} का क्लिप संकेतक साफ़ करें",
@@ -5183,7 +5186,8 @@
       "yourCode": "आपका रूम कोड",
       "yourAnswer": "आपका उत्तर",
       "media": "आवाज़ और वीडियो"
-    }
+    },
+    "isTalking": "बोल रहे हैं"
   },
   "sessionCard": {
     "clips_one": "{{count}} क्लिप",
@@ -8617,7 +8621,8 @@
     "resonantSaw": "रेज़ोनेंट सॉ",
     "subOctaves": "सब ऑक्टेव",
     "talkSweep": "टॉक स्वीप",
-    "tine": "टाइन"
+    "tine": "टाइन",
+    "tracking": "रिकॉर्डिंग"
   },
   "faceParts": {
     "bandN": "बैंड {{n}}"

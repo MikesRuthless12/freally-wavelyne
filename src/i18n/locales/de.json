@@ -3713,7 +3713,10 @@
     "voice4Feedback": "Stimme 4 Feedback",
     "voice4FeedbackCut": "Stimme 4 Feedback-Hochpass",
     "voice4OctaveDown": "Stimme 4 Oktave tiefer",
-    "cleanDrive": "Sauberer Drive"
+    "cleanDrive": "Sauberer Drive",
+    "key": "Tonart",
+    "retuneSpeed": "Retune-Geschwindigkeit",
+    "flex": "Spielraum"
   },
   "controls": {
     "clearClip": "Übersteuerungsanzeige von {{channel}} zurücksetzen",
@@ -5183,7 +5186,8 @@
       "yourCode": "Dein Raumcode",
       "yourAnswer": "Deine Antwort",
       "media": "Sprache und Video"
-    }
+    },
+    "isTalking": "spricht"
   },
   "sessionCard": {
     "clips_one": "{{count}} Clip",
@@ -8617,7 +8621,8 @@
     "resonantSaw": "Resonanter Sägezahn",
     "subOctaves": "Sub-Oktaven",
     "talkSweep": "Sprach-Sweep",
-    "tine": "Zinke"
+    "tine": "Zinke",
+    "tracking": "Aufnahme"
   },
   "faceParts": {
     "bandN": "Band {{n}}"

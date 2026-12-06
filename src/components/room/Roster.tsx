@@ -31,6 +31,7 @@ import { useTranslation } from 'react-i18next';
 import { displayName, peerColour } from '../../lib/room/cursor';
 import { useRoom } from '../../state/room';
 import { mutePeer, useCapture } from '../../state/capture';
+import { useTalking } from '../../lib/room/talking';
 import { IconToggle } from '../kit/IconButton';
 
 import type { LinkState } from '../../lib/room/peer';
@@ -54,6 +55,8 @@ export function Roster({ members }: { readonly members: readonly Member[] }) {
   // a button that does nothing, which is worse than no button.
   const media = useRoom((state) => state.media);
   const muted = useCapture((state) => state.muted);
+  // ⛔ TASK-1343 (4): who is talking, measured here from what this machine receives.
+  const talking = useTalking((state) => state.talking);
 
   return (
     <div className="wavelyne-roster" data-testid="room-roster">
@@ -101,6 +104,13 @@ export function Roster({ members }: { readonly members: readonly Member[] }) {
 
               ⚠ Index 0 is this machine, which has no connection to itself.
             */}
+            {/* ⛔ TASK-1343 (4): a voice seen as well as heard — a WORD beside the name, never
+                colour alone; never against this machine (index 0), whose own voice is its meter. */}
+            {index > 0 && talking.has(member.id) ? (
+              <span className="wavelyne-roster-talking" data-testid={`room-talking-${member.id}`}>
+                {t('room.isTalking')}
+              </span>
+            ) : null}
             {index > 0 && member.link !== 'open' ? (
               <span
                 className="wavelyne-roster-link"

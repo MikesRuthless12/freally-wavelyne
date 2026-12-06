@@ -27,6 +27,7 @@ import { displayName, peerColour } from '../../lib/room/cursor';
 
 import type { PeerColour } from '../../lib/room/cursor';
 import { useRoom } from '../../state/room';
+import { listenFor } from '../../lib/room/talking';
 
 import type { MediaSlot } from '../../lib/room/peer';
 import type { Member } from '../../state/room';
@@ -115,6 +116,9 @@ function VoiceOf({ track, peer }: { readonly track: MediaStreamTrack; readonly p
       audio.srcObject = null;
     };
   }, [track]);
+
+  // ⛔ TASK-1343 (4): the same voice watched, so the roster can show who is talking.
+  useEffect(() => listenFor(peer, track), [peer, track]);
 
   return <audio ref={element} autoPlay data-testid={`room-voice-${peer}`} hidden />;
 }
