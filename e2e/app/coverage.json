@@ -4163,6 +4163,18 @@
       "name": "The vocal chains (TASK-679H): about eighty on the Chains shelf grouped by Rap, Singing, Backing, Spoken and Effect voices, each named in the producer's language, found by its words or any device, and loaded onto the selected audio track as one undo step",
       "specs": [],
       "tasks": ["TASK-679H"]
+    },
+    {
+      "id": "shell.a11y-settings",
+      "name": "Settings ▸ Accessibility: Colour vision (red-green, blue-yellow, monochrome), Contrast (system, normal, high; Windows' forced colours), Text size 100–200 % and Reduce motion, staged under OK, Apply and Cancel; the axe sweep in every colour-vision mode and both themes",
+      "specs": [],
+      "tasks": ["TASK-1343"]
+    },
+    {
+      "id": "shell.a11y-said",
+      "name": "What changes is said to a screen reader: the transport (Playing, Counting in, Recording, Stopped), a clip added, and the selection in the arrangement and the piano roll",
+      "specs": [],
+      "tasks": ["TASK-1343"]
     }
   ]
 }

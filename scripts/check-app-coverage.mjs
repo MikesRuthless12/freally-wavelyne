@@ -121,8 +121,9 @@ export const AREAS = [
  */
 const ID = /^([a-z][a-z0-9]*)\.([a-z0-9]+(?:-[a-z0-9]+)*(?:\.[a-z0-9]+(?:-[a-z0-9]+)*)*)$/;
 
-/** A roadmap task (`TASK-319A`) or an owner's register item (`OWNER-B5`, `OWNER-B2b`). */
-const TASK_ID = String.raw`TASK-\d{3}[A-Z]?|OWNER-[A-Z]\d+[a-z]?`;
+/** A roadmap task (`TASK-319A`, and since TASK-1320 four digits: `TASK-1343`) or an owner's
+ *  register item (`OWNER-B5`, `OWNER-B2b`). */
+const TASK_ID = String.raw`TASK-\d{3,4}[A-Z]?|OWNER-[A-Z]\d+[a-z]?`;
 const TASK = new RegExp(`^(?:${TASK_ID})$`);
 
 /** Every task id the roadmap writes, as a whole word (`TASK-045`, never `TASK-045A`'s first part). */

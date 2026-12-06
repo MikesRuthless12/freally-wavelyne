@@ -123,6 +123,20 @@ describe('check-app-coverage', () => {
     }
   });
 
+  it('passes a four-digit task the roadmap has (TASK-1343, the roadmap past TASK-999)', () => {
+    const roadmap = `${ROADMAP}
+- [ ] **TASK-1343** — Accessibility, really good.
+`;
+    expect(
+      problemsOf(
+        tree(
+          with_((f) => ({ ...f, tasks: ['TASK-1343'] })),
+          roadmap,
+        ),
+      ).problems,
+    ).toEqual([]);
+  });
+
   it('⛔ fails a task that is no task id, or one the roadmap does not have', () => {
     expect(problemsOf(tree(with_((f) => ({ ...f, tasks: ['T-45'] })))).problems).toContain(
       `${FEATURES[3].id}: "T-45" is not a task id`,
