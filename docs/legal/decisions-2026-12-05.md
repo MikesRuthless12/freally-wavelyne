@@ -108,7 +108,8 @@ as a stock plugin. "Wavelyne" in an entry means both.
   Single notes and a line's legato keep today's search.
 - How it will be different: no rating of a chord's fingering is computed, and no chord is chosen by comparing ratings.
 - Decision: the owner chose **"Fixed rules until 2029 (Recommended)"** (2026-12-05 night, in chat).
-- **Why it is held as a task until done:** the change is next in this session's task list (task 16), and the register's *Patents* row stays *flagged* for it until its commit lands. This file and the roadmap's TASK-1320 record it.
+- **Done (2026-12-06):** `crates/wavelyne-score/src/frets/search.rs` — a chord's ways carry no price (a lesson's written chord, the table's shape — the first in table order — and every other placement, the lowest position first), and the search takes ONE way per path for a chord: the one at the position the hand holds, else the first. A line's single notes keep the search.
+- **Measured against what it replaced:** every fretting suite (`fret_fixtures`, `guitar_lessons`, `guitar_sweep`, `song_hands`, `bass_fixtures`, `bass_lessons`) chose exactly the placements it chose before: the fixed rules lose nothing on the course's own material. ⚠ So no test could be watched failing first: no fixture changed.
 
 ## 5. Every reverb's Size control — a room-size patent
 
@@ -233,7 +234,7 @@ server. Each finding went to the owner with several workarounds, his recommended
 his answers are below in his words. **Each workaround's measured cost against what it replaces** (the
 owner's *"as good as theirs, or close, and measured"*) is written once it is built: ⏳ marks one not built.
 
-## 12. MIDI Master's pitch generators — Mixed In Key's melody patent (⏳ being changed)
+## 12. MIDI Master's pitch generators — Mixed In Key's melody patent (⏳ written, HELD for the owner)
 
 **Theirs.**
 - Type: utility patents, granted.
@@ -251,6 +252,7 @@ owner's *"as good as theirs, or close, and measured"*) is written once it is bui
 - How it will be different: no pitch is drawn from a distribution over candidate pitches.
 - Measured once built ⏳: the same style and coherence tests the generators pass today, and how many distinct melodies a hundred Generates give.
 - Decision: the owner chose **"Fixed-rule pitches (Recommended)"** (2026-12-05 night). Held as TASK-LEGAL4 (a) until done.
+- **Written, not merged — held for the owner (2026-12-06):** the change is on the branch `legal/fixed-rule-pitches` (`516055fc`). Measured against what it replaced, it loses most of MIDI Master's variety: 18 tests that pin it fail — a different melody, bassline, harmony and counter for practically every seed; every mood's variety floor; no part collapsing to a handful of outputs; two artists never writing the same part; a second Chords press drawing another progression; the copy guard redrawing a part that copies a known hook. By his rule *"as good as theirs, or close, and measured"*, he is told the gap before it lands. Options for him: (1) land it as is, MIDI Master's Generate giving nearly the same notes each time for a style; (2) vary by rule rather than by draw — the seed choosing among a few fixed contour plans and progression families, which is a construction question (is choosing a stored plan by seed a "distribution of candidate pitches"?); (3) leave MIDI Master's pitched generators out until 2039; (4) a licence, for later, if money allows. Until he chooses, the current generators stay as they are and the register's *Patents* row stays flagged for them.
 
 ## 13. Mix it for me across tracks — Landr's multitrack patent (⏳ being changed)
 

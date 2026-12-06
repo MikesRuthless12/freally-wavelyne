@@ -1,3 +1,11 @@
+//! ⛔⛔ **A chord is placed by fixed rules, with no difficulty measure** (2026-12-05 night, the owner's
+//! *"Fixed rules until 2029"*): Apple's US 8,759,658 B2 (in force to 2029-07-20) claims a difficulty
+//! rating of a chord's fingering from physical criteria and the strings' tuning, and pricing each
+//! way of placing a chord by stretch, open strings and position was that. Now a chord (two notes or
+//! more) is the table's shape, the first in table order; else the placement at the position the
+//! hand already holds; else the lowest position — never priced. A line's single notes keep the
+//! search (`docs/legal/decisions-2026-12-05.md` § 4).
+//!
 //! The fretting search: the song walked slice by slice, keeping the [`BEAM`] cheapest ways to
 //! have played it so far — each way the hand's position, what still rings on each string and
 //! the last note of a line — and every way a slice's notes can be placed tried after each.
@@ -272,7 +280,8 @@ fn ways(
             }
         }
         let pos = position(&spots, reach);
-        let cost = price(&spots, pos, style, costs, reach);
+        // ⛔ A chord is never priced (Apple US 8,759,658 B2): only a single note is.
+        let cost = if spots.len() >= 2 { 0.0 } else { price(&spots, pos, style, costs, reach) };
         return vec![Way { spots, pos, cost }];
     }
     let mut out: Vec<Way> = Vec::new();
@@ -318,7 +327,8 @@ fn ways(
                     continue;
                 }
                 let pos = position(&spots, reach);
-                let cost = price(&spots, pos, style, costs, reach) + costs.shape;
+                // ⛔ No price for a chord (Apple US 8,759,658 B2): the first shape in table order.
+                let cost = 0.0;
                 if !out.iter().any(|w| w.spots == spots) {
                     out.push(Way { spots, pos, cost });
                 }
@@ -329,6 +339,7 @@ fn ways(
     // the shape the arranger wrote it from, never the same notes fretted another way — unless
     // a lesson writes other fingers.
     if !out.is_empty() {
+        out.truncate(1);
         return out;
     }
     // Every placement on distinct strings, each fingered from each position it allows.
@@ -416,7 +427,16 @@ fn ways(
             }
         }
     });
-    generic.sort_by(|a, b| a.cost.total_cmp(&b.cost));
+    if pitches.len() >= 2 {
+        // ⛔ A chord: no price (Apple US 8,759,658 B2) — the lowest position first, open strings
+        // lowest of all, in the order they were found on a tie.
+        for way in &mut generic {
+            way.cost = 0.0;
+        }
+        generic.sort_by_key(|way| way.pos.map_or(0, |p| u16::from(p) + 1));
+    } else {
+        generic.sort_by(|a, b| a.cost.total_cmp(&b.cost));
+    }
     for way in generic {
         if out.len() >= WAYS {
             break;
@@ -539,7 +559,21 @@ pub(super) fn search(
                     *r = None;
                 }
             }
+            // ⛔ A chord takes ONE way, by rule (Apple US 8,759,658 B2): the placement at the
+            // position this path's hand holds, else the first (the table's shape, else the lowest).
+            let chord = found.first().is_some_and(|way| way.spots.len() >= 2);
+            let held_at = if chord {
+                found
+                    .iter()
+                    .position(|way| way.pos.is_some() && way.pos == path.pos)
+                    .unwrap_or(0)
+            } else {
+                0
+            };
             for (wi, way) in found.iter().enumerate() {
+                if chord && wi != held_at {
+                    continue;
+                }
                 let mut cost = path.cost + way.cost;
                 let mut rings = ringing;
                 let mut lifted: Vec<usize> = Vec::new();
