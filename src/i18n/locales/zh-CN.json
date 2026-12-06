@@ -4185,6 +4185,10 @@
     "pointSaid": {
       "none": "没有点",
       "one": "第 {{index}} 个点，共 {{total}} 个，第 {{bar}} 小节第 {{beat}} 拍，{{value}} %"
+    },
+    "spanSaid": {
+      "none": "未选择任何内容",
+      "span": "已选择第 {{fromBar}} 小节第 {{fromBeat}} 拍至第 {{toBar}} 小节第 {{toBeat}} 拍"
     }
   },
   "eula": {

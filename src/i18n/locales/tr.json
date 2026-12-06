@@ -4194,6 +4194,10 @@
     "pointSaid": {
       "none": "Nokta yok",
       "one": "Nokta {{index}} / {{total}}, ölçü {{bar}} vuruş {{beat}}, %{{value}}"
+    },
+    "spanSaid": {
+      "none": "Hiçbir şey seçilmedi",
+      "span": "{{fromBar}}. ölçü {{fromBeat}}. vuruştan {{toBar}}. ölçü {{toBeat}}. vuruşa seçildi"
     }
   },
   "eula": {

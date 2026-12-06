@@ -4185,6 +4185,10 @@
     "pointSaid": {
       "none": "Tidak ada titik",
       "one": "Titik {{index}} dari {{total}}, birama {{bar}} ketukan {{beat}}, {{value}} %"
+    },
+    "spanSaid": {
+      "none": "Tidak ada yang dipilih",
+      "span": "Dipilih dari birama {{fromBar}} ketukan {{fromBeat}} hingga birama {{toBar}} ketukan {{toBeat}}"
     }
   },
   "eula": {

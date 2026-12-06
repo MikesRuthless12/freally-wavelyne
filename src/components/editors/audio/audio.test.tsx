@@ -400,3 +400,71 @@ describe('the audio clip editor', () => {
     expect(option.textContent).toBe('Stretch (keeps the pitch)');
   });
 });
+
+describe('⛔ TASK-1343 (1): the waveform from the keyboard, its span said', () => {
+  beforeEach(() => {
+    sent.length = 0;
+    asked.length = 0;
+    resetAudioEditorForTest();
+  });
+
+  it('is reached by Tab and says nothing is selected', () => {
+    open();
+    render(<AudioClipEditor />);
+    expect(screen.getByTestId('audio-editor-canvas').getAttribute('tabindex')).toBe('0');
+    expect(screen.getByTestId('audio-span-said').textContent).toBe('Nothing selected');
+  });
+
+  it('the arrows select a beat at a time, Shift stretches the span, Home and End jump', () => {
+    // ⚠ A four-beat clip at bar 2 (4/4, 960 a beat): its first beat is bar 2 beat 1.
+    open({ startTick: 3840 });
+    render(<AudioClipEditor />);
+    const canvas = screen.getByTestId('audio-editor-canvas');
+    const said = () => screen.getByTestId('audio-span-said').textContent;
+    fireEvent.keyDown(canvas, { key: 'ArrowRight' });
+    expect(useAudioEditor.getState().selection).toEqual({ fromTick: 0, toTick: 960 });
+    expect(said()).toBe('Selected from bar 2 beat 1 to bar 2 beat 2');
+    fireEvent.keyDown(canvas, { key: 'ArrowRight' });
+    expect(useAudioEditor.getState().selection).toEqual({ fromTick: 960, toTick: 1920 });
+    fireEvent.keyDown(canvas, { key: 'ArrowRight', shiftKey: true });
+    expect(useAudioEditor.getState().selection).toEqual({ fromTick: 960, toTick: 2880 });
+    fireEvent.keyDown(canvas, { key: 'ArrowLeft', shiftKey: true });
+    fireEvent.keyDown(canvas, { key: 'ArrowLeft', shiftKey: true });
+    // ⚠ Never shrunk below one beat.
+    expect(useAudioEditor.getState().selection).toEqual({ fromTick: 960, toTick: 1920 });
+    fireEvent.keyDown(canvas, { key: 'End' });
+    expect(useAudioEditor.getState().selection).toEqual({ fromTick: 2880, toTick: 3840 });
+    expect(said()).toBe('Selected from bar 2 beat 4 to bar 3 beat 1');
+    fireEvent.keyDown(canvas, { key: 'Home' });
+    expect(useAudioEditor.getState().selection).toEqual({ fromTick: 0, toTick: 960 });
+    fireEvent.keyDown(canvas, { key: 'Escape' });
+    expect(useAudioEditor.getState().selection).toBeUndefined();
+    expect(said()).toBe('Nothing selected');
+    // ⚠ Selecting edits nothing.
+    expect(sent).toEqual([]);
+  });
+
+  it('a span chosen by keys is what Silence acts on', () => {
+    open();
+    render(<AudioClipEditor />);
+    const canvas = screen.getByTestId('audio-editor-canvas');
+    expect(screen.getByTestId('audio-silence')).toBeDisabled();
+    fireEvent.keyDown(canvas, { key: 'ArrowRight' });
+    expect(screen.getByTestId('audio-silence')).not.toBeDisabled();
+  });
+
+  it('leaves Ctrl, Alt and the keys it does not use to the rest of the app', () => {
+    open();
+    render(<AudioClipEditor />);
+    const canvas = screen.getByTestId('audio-editor-canvas');
+    const ctrlArrow = new KeyboardEvent('keydown', {
+      key: 'ArrowRight',
+      ctrlKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    canvas.dispatchEvent(ctrlArrow);
+    expect(ctrlArrow.defaultPrevented).toBe(false);
+    expect(useAudioEditor.getState().selection).toBeUndefined();
+  });
+});

@@ -63,6 +63,8 @@ import { Toggle } from '../../controls/Toggle';
 import { signed } from '../../mixer/pan';
 import { mergeByTick, spanBetween, tracedTick } from '../ticks';
 import { paintWave } from './draw';
+import { spanKey, spanSaid } from './spanKeys';
+import { useArrangement } from '../../../state/seam';
 import { IconButton } from '../../kit/IconButton';
 import { gripAt, gripOutcome, xToTick, type WaveGrip } from './layout';
 
@@ -132,6 +134,8 @@ export function AudioClipEditor() {
   const view = useAudioEditor((state) => state.view);
   const problem = useAudioEditor((state) => state.problem);
   const selection = useAudioEditor((state) => state.selection);
+  // ⛔ TASK-1343 (1): the song's metre, so the span is said in bars and beats.
+  const signatures = useArrangement((state) => state.view?.timeSigMap);
   const read = useAudioEditor((state) => state.window);
   const scrollTicks = useAudioEditor((state) => state.scrollTicks);
   const shownTicks = useAudioEditor((state) => state.shownTicks);
@@ -683,6 +687,20 @@ export function AudioClipEditor() {
         role="application"
         aria-label={t('editor.waveform', { name: view.name })}
         data-hint={t('hints.audioEditor')}
+        tabIndex={0}
+        onKeyDown={(event) => {
+          // ⛔ TASK-1343 (1): the span from the keyboard — see `spanKeys.ts`.
+          const result = spanKey(
+            event.key,
+            { shift: event.shiftKey, ctrl: event.ctrlKey, alt: event.altKey, meta: event.metaKey },
+            selection,
+            view.ppq,
+            view.lengthTicks,
+          );
+          if (result === null) return;
+          event.preventDefault();
+          select(result.span);
+        }}
         onPointerDown={(event) => {
           if (event.button !== 0) return;
           event.currentTarget.setPointerCapture(event.pointerId);
@@ -751,6 +769,13 @@ export function AudioClipEditor() {
       >
         <canvas ref={canvas} className="wavelyne-roll-surface" />
       </div>
+      {/* ⛔ TASK-1343 (1): the span, said — a polite live region by its role. */}
+      <output className="wavelyne-visually-hidden" data-testid="audio-span-said">
+        {(() => {
+          const said = spanSaid(selection, view.startTick, view.ppq, signatures ?? []);
+          return 'params' in said ? t(said.key, said.params) : t(said.key);
+        })()}
+      </output>
     </div>
   );
 }

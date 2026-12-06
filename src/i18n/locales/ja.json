@@ -4185,6 +4185,10 @@
     "pointSaid": {
       "none": "ポイントなし",
       "one": "ポイント {{index}}/{{total}}、{{bar}} 小節 {{beat}} 拍、{{value}} %"
+    },
+    "spanSaid": {
+      "none": "何も選択されていません",
+      "span": "{{fromBar}} 小節 {{fromBeat}} 拍から {{toBar}} 小節 {{toBeat}} 拍までを選択"
     }
   },
   "eula": {

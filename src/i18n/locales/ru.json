@@ -4212,6 +4212,10 @@
     "pointSaid": {
       "none": "Нет точки",
       "one": "Точка {{index}} из {{total}}, такт {{bar}} доля {{beat}}, {{value}} %"
+    },
+    "spanSaid": {
+      "none": "Ничего не выделено",
+      "span": "Выделено с такта {{fromBar}} доли {{fromBeat}} до такта {{toBar}} доли {{toBeat}}"
     }
   },
   "eula": {

@@ -4185,6 +4185,10 @@
     "pointSaid": {
       "none": "포인트 없음",
       "one": "포인트 {{index}}/{{total}}, {{bar}}마디 {{beat}}박, {{value}} %"
+    },
+    "spanSaid": {
+      "none": "선택된 것 없음",
+      "span": "{{fromBar}}마디 {{fromBeat}}박부터 {{toBar}}마디 {{toBeat}}박까지 선택됨"
     }
   },
   "eula": {

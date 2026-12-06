@@ -4230,6 +4230,10 @@
     "pointSaid": {
       "none": "لا توجد نقطة",
       "one": "النقطة {{index}} من {{total}}، المازورة {{bar}} النبضة {{beat}}، {{value}} %"
+    },
+    "spanSaid": {
+      "none": "لم يُحدَّد شيء",
+      "span": "محدد من المازورة {{fromBar}} النبضة {{fromBeat}} إلى المازورة {{toBar}} النبضة {{toBeat}}"
     }
   },
   "eula": {

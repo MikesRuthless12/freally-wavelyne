@@ -4185,6 +4185,10 @@
     "pointSaid": {
       "none": "Không có điểm",
       "one": "Điểm {{index}} trên {{total}}, ô nhịp {{bar}} phách {{beat}}, {{value}} %"
+    },
+    "spanSaid": {
+      "none": "Chưa chọn gì",
+      "span": "Đã chọn từ ô nhịp {{fromBar}} phách {{fromBeat}} đến ô nhịp {{toBar}} phách {{toBeat}}"
     }
   },
   "eula": {

@@ -33,6 +33,8 @@ verified but not published.
   optical, Clean, Fast). **Headphone correction loads your own curve file**; Wavelyne downloads nothing.
 - **Your masters are numbers you set** (loudness, ceiling, tolerance, file), the platforms' figures shown
   for reference. **Mix it for me sets the cards; Land the master is its own press**, on your first master.
+- **The audio editor's span is chosen from the keyboard**: arrows select a beat at a time, Shift stretches
+  it, and what is selected is said aloud.
 - **The automation lane works from the keyboard**: arrows walk its points and move them, Delete takes
   one away, and the point is said aloud and ringed on screen.
 - **A screen reader hears what changes**: Playing, Counting in, Recording, Stopped and Clip added are said

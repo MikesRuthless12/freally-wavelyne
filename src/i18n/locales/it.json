@@ -4203,6 +4203,10 @@
     "pointSaid": {
       "none": "Nessun punto",
       "one": "Punto {{index}} di {{total}}, battuta {{bar}} movimento {{beat}}, {{value}} %"
+    },
+    "spanSaid": {
+      "none": "Nessuna selezione",
+      "span": "Selezionato dalla battuta {{fromBar}} movimento {{fromBeat}} alla battuta {{toBar}} movimento {{toBeat}}"
     }
   },
   "eula": {

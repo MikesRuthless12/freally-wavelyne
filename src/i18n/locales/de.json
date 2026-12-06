@@ -4194,6 +4194,10 @@
     "pointSaid": {
       "none": "Kein Punkt",
       "one": "Punkt {{index}} von {{total}}, Takt {{bar}} Schlag {{beat}}, {{value}} %"
+    },
+    "spanSaid": {
+      "none": "Nichts ausgewählt",
+      "span": "Ausgewählt von Takt {{fromBar}} Schlag {{fromBeat}} bis Takt {{toBar}} Schlag {{toBeat}}"
     }
   },
   "eula": {

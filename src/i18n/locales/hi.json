@@ -4194,6 +4194,10 @@
     "pointSaid": {
       "none": "कोई बिंदु नहीं",
       "one": "बिंदु {{index}} / {{total}}, बार {{bar}} बीट {{beat}}, {{value}} %"
+    },
+    "spanSaid": {
+      "none": "कुछ भी चुना नहीं गया",
+      "span": "बार {{fromBar}} बीट {{fromBeat}} से बार {{toBar}} बीट {{toBeat}} तक चुना गया"
     }
   },
   "eula": {

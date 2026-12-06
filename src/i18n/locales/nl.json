@@ -4194,6 +4194,10 @@
     "pointSaid": {
       "none": "Geen punt",
       "one": "Punt {{index}} van {{total}}, maat {{bar}} tel {{beat}}, {{value}} %"
+    },
+    "spanSaid": {
+      "none": "Niets geselecteerd",
+      "span": "Geselecteerd van maat {{fromBar}} tel {{fromBeat}} tot maat {{toBar}} tel {{toBeat}}"
     }
   },
   "eula": {

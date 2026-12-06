@@ -4203,6 +4203,10 @@
     "pointSaid": {
       "none": "Nenhum ponto",
       "one": "Ponto {{index}} de {{total}}, compasso {{bar}} tempo {{beat}}, {{value}} %"
+    },
+    "spanSaid": {
+      "none": "Nada selecionado",
+      "span": "Selecionado do compasso {{fromBar}} tempo {{fromBeat}} ao compasso {{toBar}} tempo {{toBeat}}"
     }
   },
   "eula": {

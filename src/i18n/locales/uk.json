@@ -4212,6 +4212,10 @@
     "pointSaid": {
       "none": "Немає точки",
       "one": "Точка {{index}} з {{total}}, такт {{bar}} доля {{beat}}, {{value}} %"
+    },
+    "spanSaid": {
+      "none": "Нічого не виділено",
+      "span": "Виділено з такту {{fromBar}} долі {{fromBeat}} до такту {{toBar}} долі {{toBeat}}"
     }
   },
   "eula": {
