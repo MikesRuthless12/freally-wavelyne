@@ -7801,6 +7801,8 @@ const NOTE_LENGTH_PARAMS: &[ParamSpec] = &[
 /// the pitch leaves the timing byte-identical, which is what makes this usable
 /// to fix one thing.
 const RANDOMIZER_PARAMS: &[ParamSpec] = &[
+    // ⛔ Retired 2026-12-06 (the owner's "Retire its pitch axis"; Mixed In Key US 11,640,815 B2):
+    // no pitch is drawn. The places are kept; an old project's value is read past.
     ParamSpec::new(
         "pitch",
         "Pitch Amount",
@@ -7810,7 +7812,8 @@ const RANDOMIZER_PARAMS: &[ParamSpec] = &[
         0.0,
         Taper::Linear,
         1,
-    ),
+    )
+    .retired(),
     ParamSpec::new(
         "pitch_bias",
         "Pitch Bias",
@@ -7820,7 +7823,8 @@ const RANDOMIZER_PARAMS: &[ParamSpec] = &[
         0.0,
         Taper::Linear,
         0,
-    ),
+    )
+    .retired(),
     ParamSpec::new(
         "velocity",
         "Velocity Amount",
