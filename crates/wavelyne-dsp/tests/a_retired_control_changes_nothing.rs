@@ -38,6 +38,9 @@ use wavelyne_dsp::testing::{host_signal, render_stereo, GATE_RATE};
 
 /// ⛔ **Every retired control on the roster**, by device and id, and why.
 const RETIRED: &[(&str, &str)] = &[
+    // The Randomizer's pitch axis (US 11,640,815 B2; the owner, 2026-12-06).
+    ("randomizer", "pitch"),
+    ("randomizer", "pitch_bias"),
     // The room-size controls (US 10,559,295 B1, claims 1, 8, 10).
     ("reverb", "size"),
     ("reverb", "early_size"),

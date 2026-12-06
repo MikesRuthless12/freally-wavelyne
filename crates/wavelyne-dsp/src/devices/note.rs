@@ -1443,9 +1443,11 @@ impl StockDevice for NoteLength {
 
 /// `Wavelyne Randomizer`'s control indices, in panel order.
 mod randomizer {
-    /// How far the pitch may move, in semitones.
+    /// How far the pitch may move, in semitones. ⛔ Retired 2026-12-06: read only by the tests.
+    #[cfg(test)]
     pub(super) const PITCH: usize = 0;
-    /// Which way it leans.
+    /// Which way it leans. ⛔ Retired 2026-12-06: read only by the tests.
+    #[cfg(test)]
     pub(super) const PITCH_BIAS: usize = 1;
     /// How far the velocity may move.
     pub(super) const VELOCITY: usize = 2;
@@ -1527,8 +1529,7 @@ impl StockDevice for Randomizer {
         }
         self.emitted.begin_block();
 
-        let pitch_amount = self.params.get(randomizer::PITCH);
-        let pitch_bias = self.params.get(randomizer::PITCH_BIAS) / 100.0;
+        // ⛔ TASK-LEGAL6 (b): the pitch axis is retired — `PITCH` and `PITCH_BIAS` are read by nothing.
         let velocity_amount = self.params.get(randomizer::VELOCITY) / 127.0;
         let timing_ms = self.params.get(randomizer::TIMING);
         let timing_frames = timing_ms / 1_000.0 * stream.context.sample_rate;
@@ -1539,16 +1540,16 @@ impl StockDevice for Randomizer {
             // ⚠ Every axis is drawn for every note whether or not it is used,
             // so turning one control to zero does not change what the others
             // do — which is the same promise as three streams, one block down.
-            let pitch_roll = self.pitch.bipolar();
+            // ⚠ Still drawn, never applied: the thin roll after it stays where it was.
+            let _pitch_roll = self.pitch.bipolar();
             let velocity_roll = self.velocity.bipolar();
             let timing_roll = self.timing.gaussian();
             let thin_roll = self.pitch.unit();
 
             let moved = match event.message {
                 NoteMessage::On { note, velocity, .. } if !(thin > 0.0 && thin_roll < thin) => {
-                    let moved = f64::from(note) + (pitch_roll + pitch_bias) * pitch_amount;
-                    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-                    let moved = moved.round().clamp(0.0, 127.0) as u8;
+                    // ⛔ The note keeps its pitch (no pitch drawn from a distribution).
+                    let moved = note;
                     #[allow(clippy::cast_possible_truncation)]
                     let shifted = (f64::from(velocity) + velocity_roll * velocity_amount)
                         .clamp(1.0 / 127.0, 1.0) as f32;
@@ -5576,6 +5577,30 @@ mod tests {
             let b = run(second.as_mut(), &input, 512, context);
             assert_eq!(a, b, "{type_id} answered differently under one seed");
         }
+    }
+
+    #[test]
+    fn the_randomizer_never_moves_a_pitch() {
+        // ⛔⛔ TASK-LEGAL6 (b), the owner's *"Retire its pitch axis"* (2026-12-06): no pitch is
+        // drawn from a distribution (Mixed In Key US 11,640,815 B2) — the old Pitch Amount and Bias,
+        // set as far as they went, change no note.
+        let input: Vec<TimedNote> = (0..16).map(|index| on(index * 32, 60, 0.7)).collect();
+        let context = Context {
+            seed: 7,
+            ..context()
+        };
+        let mut device = device("randomizer");
+        device.set_param(randomizer::PITCH, 24.0);
+        device.set_param(randomizer::PITCH_BIAS, 100.0);
+        let out = run(device.as_mut(), &input, 4_096, context);
+        let mut played = 0;
+        for note in &out {
+            if let NoteMessage::On { note: pitch, .. } = note.message {
+                played += 1;
+                assert_eq!(pitch, 60, "a note moved to {pitch}");
+            }
+        }
+        assert!(played > 0, "nothing played");
     }
 
     #[test]
