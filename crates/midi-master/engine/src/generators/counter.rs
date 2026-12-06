@@ -216,6 +216,11 @@ pub fn generate(
         notes.retain(|note| !melody_attacks_near(melody, note.start_tick));
     }
 
+    // ⛔ A counter answers the melody; it never doubles it. By fixed rule (2026-12-06, the
+    // fixed-rule pitches): a note on the melody's own pitch at the same moment steps to the nearest
+    // note of the key below it, else above, in the register, that the melody is not playing then.
+    step_off_the_melody(&mut notes, melody, ctx, degrees, low, high);
+
     // Thinned after the gap rule for the echoes and before nothing else, so
     // `densityRatio` is the last word on how many notes there are.
     thin(&mut notes, wanted, &mut place_rng);
@@ -304,6 +309,48 @@ fn counter_register(melody: Option<&Value>, offset: i32) -> (u8, u8) {
 ///
 /// The melody's *onsets* rather than its sustain — see the module comment for
 /// why the sustain reading is unusable against a legato line.
+/// How near, in ticks, a melody note's start counts as *the same moment* (half a beat at 480).
+const SAME_MOMENT: u32 = 240;
+
+/// ⛔ **No counter note on the melody's own pitch at the same moment** — by fixed rule: the
+/// nearest pitch of the key below, else above, within the register, that no melody note starting
+/// near it plays. Nothing is drawn.
+fn step_off_the_melody(
+    notes: &mut [Note],
+    melody: &LaneTrack,
+    ctx: &SessionContext,
+    degrees: &[u8],
+    low: u8,
+    high: u8,
+) {
+    let in_key = |pitch: i32| {
+        let class = (pitch - i32::from(ctx.key_root)).rem_euclid(12);
+        degrees.iter().any(|&degree| i32::from(degree) == class)
+    };
+    for note in notes.iter_mut() {
+        let taken = |pitch: i32| {
+            melody.notes.iter().any(|lead| {
+                i32::from(lead.pitch) == pitch && lead.start_tick.abs_diff(note.start_tick) < SAME_MOMENT
+            })
+        };
+        let here = i32::from(note.pitch);
+        if !taken(here) {
+            continue;
+        }
+        let found = (1..=12)
+            .flat_map(|step| [here - step, here + step])
+            .find(|&pitch| {
+                pitch >= i32::from(low) && pitch <= i32::from(high) && in_key(pitch) && !taken(pitch)
+            });
+        if let Some(pitch) = found {
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            {
+                note.pitch = pitch as u8;
+            }
+        }
+    }
+}
+
 pub(crate) fn melody_attacks_near(melody: &LaneTrack, tick: u32) -> bool {
     melody
         .notes
@@ -366,7 +413,7 @@ fn arp_notes(
     low: u8,
     high: u8,
     on: &[u32],
-    rng: &mut impl Rng,
+    _rng: &mut impl Rng,
 ) -> Vec<Note> {
     let step = grid::SIXTEENTH * 2;
     let mut notes = Vec::new();
@@ -384,7 +431,10 @@ fn arp_notes(
         let pitch = if tones.is_empty() {
             // No harmony authored: walk the scale instead of going silent, since
             // rage states its chords through the lead and still wants a bell.
-            let degree = rng.random_range(1..=degrees.len() as i32);
+            // ⛔ By fixed rule, never drawn (Mixed In Key US 11,640,815 B2; 2026-12-05): the
+            // scale walked in order.
+            let degree = 1 + (index % degrees.len().max(1)) as i32;
+            index += 1;
             theory::fold_into_register(
                 (60 + i32::from(ctx.key_root) + theory::degree_semitone(degrees, degree)) as i16,
                 low,
@@ -427,7 +477,7 @@ fn lick_notes(
     low: u8,
     high: u8,
     on: &[u32],
-    rng: &mut impl Rng,
+    _rng: &mut impl Rng,
 ) -> Vec<Note> {
     let bar = ctx.ticks_per_bar();
     let step = grid::SIXTEENTH;
@@ -438,7 +488,9 @@ fn lick_notes(
     let mut bar_start = 0;
     while bar_start < ctx.total_ticks() {
         let from = bar_start + bar.saturating_sub(grid::ticks_per_beat(ctx));
-        let mut degree = rng.random_range(1..=degrees.len() as i32);
+        // ⛔ By fixed rule, never drawn (US 11,640,815 B2; 2026-12-05): an answer starts on the
+        // fifth, the degree a call-and-response turns on.
+        let mut degree = 5.min(degrees.len().max(1) as i32);
 
         // Only the allowed ticks inside that last beat, so the answer lands in
         // the melody's gaps by construction rather than being filtered later.
@@ -552,7 +604,8 @@ fn pad_notes(
                 let tone = if playable.is_empty() {
                     event.root
                 } else {
-                    playable[rng.random_range(0..playable.len())]
+                    // ⛔ By fixed rule (US 11,640,815 B2): the chord's tones stacked in order.
+                    playable[voice % playable.len()]
                 };
                 // Which octave the voicing sits in, rather than always the lowest
                 // one the register allows. `pitch_class_in_register` answers with
@@ -563,7 +616,8 @@ fn pad_notes(
                 if places.is_empty() {
                     continue;
                 }
-                let pitch = places[rng.random_range(0..places.len())];
+                // ⛔ By fixed rule (US 11,640,815 B2): the middle of the register.
+                let pitch = places[places.len() / 2];
                 if used.contains(&pitch) {
                     continue;
                 }

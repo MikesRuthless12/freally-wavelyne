@@ -190,3 +190,16 @@ pub const DISTINCT_SHARE: f64 = 0.98;
 /// it still has to offer a producer five hundred different patterns before it
 /// starts repeating itself.
 pub const MIN_DISTINCT: usize = 500;
+
+/// ⛔⛔ **The fixed rules' floors** (the owner's "Fixed rules, musical moods", 2026-12-06; Mixed In Key
+/// US 11,640,815 B2): a style now writes nearly the same notes for every seed — its pitches are
+/// placed by rule, its variety comes from rhythm, velocity and timing. He was told the cost before he
+/// chose. Each part's floor over 1,000 seeds sits under what the fixed rules measured that day
+/// (melodies at least 59, counters 320, basslines 8, harmonies 5), so a further fall is red.
+pub const MELODY_FLOOR: usize = 40;
+/// See [`MELODY_FLOOR`].
+pub const COUNTER_FLOOR: usize = 250;
+/// See [`MELODY_FLOOR`].
+pub const BASS_FLOOR: usize = 5;
+/// See [`MELODY_FLOOR`].
+pub const HARMONY_FLOOR: usize = 3;

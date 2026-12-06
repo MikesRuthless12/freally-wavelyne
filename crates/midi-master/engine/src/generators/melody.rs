@@ -44,17 +44,6 @@ const DEFAULT_REGISTER: (u8, u8) = (60, 84);
 /// Onsets per bar when the model says nothing.
 const DEFAULT_DENSITY: (f64, f64) = (4.0, 7.0);
 
-/// The least chord-tone bias a melody carrying the harmony may have.
-///
-/// ⚠ **Applies only where the model says both things**: `chords.impliedByRiff`,
-/// so no pad states the changes, *and* a melody that loops verbatim over a fixed
-/// `motifPitchCount`, so the lead is a riff rather than a line. Then the lead is
-/// the only thing saying what the harmony is, and a wandering line would leave
-/// the progression unstated rather than being a stylistic choice.
-///
-/// `impliedByRiff` on its own is not that claim — see the read site.
-const IMPLIED_HARMONY_BIAS: f64 = 0.85;
-
 /// Every parameter under `melody` this generator reads, as dotted paths.
 ///
 /// A prefix covers everything under it: `"intervals"` covers `intervals.step`,
@@ -244,19 +233,15 @@ pub fn generate(
     // `engine/tests/counter.rs::narrow_lead` reads, for the same property.
     let implied = flag(model.block("chords"), "impliedByRiff", false);
     let states_harmony = implied && loop_verbatim && motif.is_some();
-    let authored_bias = number(melody, "chordToneBias", 0.6, &mut param_rng);
-    let chord_tone_bias = if states_harmony {
-        authored_bias.max(IMPLIED_HARMONY_BIAS)
-    } else {
-        authored_bias
-    };
+    // ⛔⛔ The pitches are placed by fixed rules since 2026-12-05 (`Walk::pitches` says why), so
+    // the model's chord-tone bias, half-steps and octave jumps no longer move a note: a strong
+    // beat always takes its chord tone. They are still read, so every number drawn after them
+    // (the monophonic bias, the rhythm) is what it was and only the pitches changed.
+    let _ = (states_harmony, number(melody, "chordToneBias", 0.6, &mut param_rng));
+    let _ = number(melody, "halfStepDissonance", 0.0, &mut param_rng);
+    let _ = number(melody, "octaveJumpProb", 0.0, &mut param_rng);
 
     let walk = Walk {
-        chord_tone_bias,
-        half_step: number(melody, "halfStepDissonance", 0.0, &mut param_rng),
-        octave_jump: number(melody, "octaveJumpProb", 0.0, &mut param_rng),
-        colour_tones: colour_degrees(melody),
-        intervals: interval_weights(melody),
         contour_weights: contour_weights(melody),
         motif,
     };
@@ -286,8 +271,6 @@ pub fn generate(
             low,
             high,
             offset,
-            &mut rng::stream(seed, "melody/pitch"),
-            &mut rng::stream(seed, "melody/colour"),
         )
     };
 
@@ -571,29 +554,6 @@ fn rhythm(
     onsets
 }
 
-/// The interval classes and their weights, normalised.
-fn interval_weights(melody: Option<&Value>) -> [f64; 3] {
-    let intervals = block(melody, "intervals");
-    let step = intervals
-        .and_then(|b| b.get("step"))
-        .and_then(Value::as_f64)
-        .unwrap_or(0.6);
-    let third = intervals
-        .and_then(|b| b.get("third"))
-        .and_then(Value::as_f64)
-        .unwrap_or(0.25);
-    let leap = intervals
-        .and_then(|b| b.get("leap"))
-        .and_then(Value::as_f64)
-        .unwrap_or(0.15);
-
-    let total = step + third + leap;
-    if total <= 0.0 {
-        return [1.0, 0.0, 0.0];
-    }
-    [step / total, third / total, leap / total]
-}
-
 /// The contour weights, normalised.
 fn contour_weights(melody: Option<&Value>) -> [f64; 3] {
     let contour = block(melody, "contour");
@@ -617,34 +577,21 @@ fn contour_weights(melody: Option<&Value>) -> [f64; 3] {
     [riff / total, descend / total, arch / total]
 }
 
-/// The scale degrees a model names as colour, one-based as authored.
-fn colour_degrees(melody: Option<&Value>) -> Vec<i32> {
-    melody
-        .and_then(|b| b.get("colorTones"))
-        .and_then(Value::as_array)
-        .map(|values| {
-            values
-                .iter()
-                .filter_map(Value::as_i64)
-                .map(|value| value as i32)
-                .collect()
-        })
-        .unwrap_or_default()
-}
-
 /// Everything the pitch walk needs that came out of the model.
 struct Walk {
-    chord_tone_bias: f64,
-    half_step: f64,
-    octave_jump: f64,
-    colour_tones: Vec<i32>,
-    intervals: [f64; 3],
     contour_weights: [f64; 3],
     motif: Option<usize>,
 }
 
 impl Walk {
-    /// One pitch per onset.
+    /// One pitch per onset — ⛔⛔ **by fixed rules, never drawn** (2026-12-05 night, the owner's
+    /// *"Fixed-rule pitches"*): Mixed In Key's US 11,640,815 B2 (in force to 2039-10-09) claims
+    /// assigning a pitch from a probability distribution of candidate pitches set by a pitch
+    /// constraint, which is what the walk did (a step, a third or a leap drawn by weight, chord
+    /// tones, colour tones and half-steps at random). Now: the contour is **planned** (the
+    /// model's heaviest shape), every note moves **one scale degree** in its direction (a
+    /// passing note), and a **strong beat takes its nearest chord tone**. Randomness stays in
+    /// the rhythm, the velocity and the timing (`docs/legal/decisions-2026-12-05.md` § 12).
     #[allow(clippy::too_many_arguments)]
     fn pitches(
         &self,
@@ -655,10 +602,8 @@ impl Walk {
         low: u8,
         high: u8,
         offset: u32,
-        rng: &mut impl Rng,
-        colour: &mut impl Rng,
     ) -> Vec<u8> {
-        let contour = self.contour(rng);
+        let contour = self.contour();
 
         // Start on a chord tone near the middle of the register, so a phrase
         // has room to move in both directions before it has to fold.
@@ -669,8 +614,8 @@ impl Walk {
         for (index, onset) in onsets.iter().enumerate() {
             if index > 0 {
                 let direction = match contour {
+                    // Away from the pivot, then back.
                     Contour::Riff => {
-                        // Wavelyne: away from the pivot, then back.
                         if pitches.len() % 2 == 0 {
                             1
                         } else {
@@ -686,52 +631,28 @@ impl Walk {
                         }
                     }
                 };
-
-                degree += direction * self.interval(rng);
-
-                if self.octave_jump > 0.0 && rng.random_bool(self.octave_jump.clamp(0.0, 1.0)) {
-                    degree += if direction > 0 {
-                        degrees.len() as i32
-                    } else {
-                        -(degrees.len() as i32)
-                    };
-                }
+                // ⛔ One scale degree: a passing note, never a drawn interval.
+                degree += direction;
             }
 
-            // Chord-tone bias applies where a wrong note is audible: on the
-            // beat. Off the beat the walk is free, which is what makes the line
-            // move rather than arpeggiate.
-            let mut chosen = degree;
-            if onset.strong && colour.random_bool(self.chord_tone_bias.clamp(0.0, 1.0)) {
+            // ⛔ A strong beat takes its nearest chord tone, every time: a rule, never a bias.
+            if onset.strong {
                 if let Some(snapped) =
                     nearest_chord_degree(ctx, degrees, chords, offset + onset.tick, degree)
                 {
-                    chosen = snapped;
                     degree = snapped;
                 }
-            } else if !self.colour_tones.is_empty() && colour.random_bool(0.5) {
-                // A colour tone is a *scale* degree the model names as fair
-                // game off the beat — 2, 4 and 6 in trap. It moves the note
-                // inside the key rather than out of it.
-                let pick = self.colour_tones[colour.random_range(0..self.colour_tones.len())];
-                chosen = nearest_degree_with_class(degrees, degree, pick);
             }
 
-            let mut pitch = pitch_of(ctx, degrees, chosen);
-
-            // The only device allowed out of the scale, and it says so.
-            if self.half_step > 0.0 && colour.random_bool(self.half_step.clamp(0.0, 1.0)) {
-                pitch += if colour.random_bool(0.5) { 1 } else { -1 };
-            }
-
+            let pitch = pitch_of(ctx, degrees, degree);
             let folded = theory::fold_into_register(pitch as i16, low, high)
                 .unwrap_or_else(|| low.saturating_add((high - low) / 2));
             pitches.push(folded);
         }
 
         // A motif is a *pitch* restriction, applied after the walk: rage's two
-        // or three notes are the whole hook, and generating a free line and then
-        // reducing it keeps the rhythm the model asked for.
+        // or three notes are the whole hook, and reducing the line keeps the
+        // rhythm the model asked for.
         if let Some(count) = self.motif {
             reduce_to_motif(&mut pitches, count);
         }
@@ -739,26 +660,16 @@ impl Walk {
         pitches
     }
 
-    fn contour(&self, rng: &mut impl Rng) -> Contour {
-        let roll = rng.random_range(0.0..1.0);
-        if roll < self.contour_weights[0] {
+    /// ⛔ The contour, **planned**: the model's heaviest shape (riff, then descend, then arch on a
+    /// tie), never drawn.
+    fn contour(&self) -> Contour {
+        let [riff, descend, arch] = self.contour_weights;
+        if riff >= descend && riff >= arch {
             Contour::Riff
-        } else if roll < self.contour_weights[0] + self.contour_weights[1] {
+        } else if descend >= arch {
             Contour::Descend
         } else {
             Contour::Arch
-        }
-    }
-
-    /// How far the next note moves, in scale degrees.
-    fn interval(&self, rng: &mut impl Rng) -> i32 {
-        let roll = rng.random_range(0.0..1.0);
-        if roll < self.intervals[0] {
-            1
-        } else if roll < self.intervals[0] + self.intervals[1] {
-            2
-        } else {
-            rng.random_range(3..=5)
         }
     }
 }
@@ -792,28 +703,6 @@ fn nearest_chord_degree(
             // class 10, and `130 % 128` is 2).
             event.has_tone(pitch_of(ctx, degrees, *candidate).rem_euclid(12) as u8)
         })
-}
-
-/// The nearest degree to `from` whose position in the scale is `class`.
-///
-/// `class` is one-based as the dataset authors it, so `2` is the scale's second
-/// degree in whichever octave is closest.
-fn nearest_degree_with_class(degrees: &[u8], from: i32, class: i32) -> i32 {
-    if degrees.is_empty() {
-        return from;
-    }
-    let count = degrees.len() as i32;
-    let wanted = (class - 1).rem_euclid(count);
-    let octave = (from - 1).div_euclid(count);
-    // Two candidates: the wanted class in this octave and in the next one up,
-    // whichever is nearer.
-    let here = octave * count + wanted + 1;
-    let above = here + count;
-    let below = here - count;
-    [here, above, below]
-        .into_iter()
-        .min_by_key(|candidate| (candidate - from).abs())
-        .unwrap_or(from)
 }
 
 /// Where the phrase starts: a chord tone nearest the register's middle.

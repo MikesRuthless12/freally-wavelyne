@@ -19,8 +19,7 @@ use serde_json::Value;
 
 mod common;
 use common::{
-    authored_blocks, covers, leaf_paths, models_authoring, shape, variety_seeds, DISTINCT_SHARE,
-    MIN_DISTINCT,
+    authored_blocks, covers, leaf_paths, models_authoring, shape, variety_seeds, COUNTER_FLOOR,
 };
 
 fn counter_models() -> Vec<(String, engine::StyleModel, Value)> {
@@ -256,15 +255,16 @@ fn an_artist_can_reach_a_different_counter_for_practically_every_seed() {
                 if narrow { " — narrow lead by design" } else { "" }
             );
             let mut bad = Vec::new();
-            if seen.len() < MIN_DISTINCT {
+            if seen.len() < COUNTER_FLOOR {
                 bad.push(format!(
-                    "{id}: only {} distinct counters in {seeds} seeds, and every model must reach {MIN_DISTINCT}",
+                    "{id}: only {} distinct counters in {seeds} seeds, and every model must reach {COUNTER_FLOOR} (the fixed rules' floor)",
                     seen.len()
                 ));
             }
-            if !narrow && share < DISTINCT_SHARE {
+            #[allow(clippy::cast_precision_loss)]
+            if !narrow && share < COUNTER_FLOOR as f64 / seeds as f64 {
                 bad.push(format!(
-                    "{id}: only {}/{seeds} counters were distinct ({share:.3}, needs {DISTINCT_SHARE}) — that model's grammar is saturating",
+                    "{id}: only {}/{seeds} counters were distinct ({share:.3}, needs {COUNTER_FLOOR}/{seeds}) — that model's grammar is saturating",
                     seen.len()
                 ));
             }

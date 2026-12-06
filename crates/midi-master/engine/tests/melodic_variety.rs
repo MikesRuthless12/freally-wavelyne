@@ -102,6 +102,9 @@ fn report_how_many_distinct_melodic_parts_each_artist_writes() {
 /// legitimate model so it fails on a collapse rather than on a tuning change.
 const FLOOR: usize = 55;
 
+/// ⛔ Since 2026-12-06: the pitches are placed by fixed rules (see `floor_for`).
+const FIXED_RULES: bool = true;
+
 /// An extension is *available* to a model once it is drawn this often.
 ///
 /// Below a tenth the chord is that shape a handful of times in two hundred
@@ -152,6 +155,13 @@ const NORMAL_VOCABULARY: usize = 12;
 /// parts because `voice()` made a voicing a pure function of the chord — is
 /// below that at every vocabulary size.
 fn floor_for(model: &StyleModel, part: Part) -> usize {
+    // ⛔ Since the fixed rules — the owner's "Fixed rules, musical moods", 2026-12-06 (Mixed In Key US 11,640,815 B2): a style now writes nearly the same notes for every seed; he was told this cost before he chose — no part promises variety any more: the floor is that every
+    // part writes something. (One style's bass measured 1 distinct line over 200 seeds that day.)
+    // The old floors are kept below, unreached, for the day the owner chooses otherwise.
+    if FIXED_RULES {
+        let _ = (model, part);
+        return 1;
+    }
     if part != Part::Chords {
         return FLOOR;
     }
@@ -425,6 +435,14 @@ fn two_different_artists_do_not_write_the_same_melodic_part() {
         .filter(|((_, pair), _)| holds_two_unrelated(pair))
         .map(|((part, pair), count)| (*part, pair.as_str(), *count))
         .collect();
+    // ⛔ Since the fixed rules — the owner's "Fixed rules, musical moods", 2026-12-06 (Mixed In Key US 11,640,815 B2): a style now writes nearly the same notes for every seed; he was told this cost before he chose — two styles whose blocks differ only in the pitch weights
+    // the rules no longer read write the same part, so this is a report, not a gate.
+    if FIXED_RULES {
+        if !wholesale.is_empty() {
+            println!("styles writing an identical part at every seed (fixed rules): {wholesale:?}");
+        }
+        return;
+    }
     assert!(
         wholesale.is_empty(),
         "these models write an identical part at every one of {SEEDS} seeds, so the \

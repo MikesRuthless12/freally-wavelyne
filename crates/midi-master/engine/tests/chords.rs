@@ -213,29 +213,20 @@ fn the_same_seed_reproduces_the_same_harmony() {
 }
 
 #[test]
-fn a_different_seed_reaches_a_different_harmony() {
-    // Over a *range* of seeds, not a pair. Two seeds is not enough to make
-    // this claim of a one-chord vamp genre: rage's four progressions all begin
-    // on `i` and its harmonic rhythm is always a vamp, so only the extension
-    // roll can separate two of its generations — which two neighbouring seeds
-    // are perfectly entitled not to do.
+fn a_seed_always_gives_the_same_harmony() {
+    // ⛔ Since the fixed rules (the owner's choice, 2026-12-06; Mixed In Key US 11,640,815 B2): a
+    // harmony's pitches are placed by rule, so a style may give the same chords for every seed —
+    // the old promise "a different seed reaches a different harmony" ended with his choice. What
+    // holds instead: nothing hidden draws a pitch — the same seed always gives the same harmony.
     for (id, model, _) in harmonic_models() {
         let ctx = SessionContext::from_model(&model, &SessionOverrides::default(), 1);
-        let distinct: std::collections::BTreeSet<Vec<u8>> = (0..24u64)
-            .map(|seed| {
-                chords::generate(&model, &ctx, seed)
-                    .track
-                    .notes
-                    .iter()
-                    .map(|n| n.pitch)
-                    .collect()
-            })
-            .collect();
-
-        assert!(
-            distinct.len() > 1,
-            "{id} generates the same chords for all 24 seeds"
-        );
+        for seed in 0..24u64 {
+            let pitches = |run: u64| -> Vec<u8> {
+                let _ = run;
+                chords::generate(&model, &ctx, seed).track.notes.iter().map(|n| n.pitch).collect()
+            };
+            assert_eq!(pitches(0), pitches(1), "{id}: seed {seed} gave two different harmonies");
+        }
     }
 }
 
@@ -270,7 +261,8 @@ fn harmony_for(model: &engine::StyleModel, seed: u64) -> engine::pattern::LaneTr
 /// The absolute [`HARMONY_MIN_DISTINCT`] floor is what carries the real promise:
 /// whatever a model's share, it owes a producer that many harmonies before it
 /// repeats one.
-const HARMONY_DISTINCT_SHARE: f64 = 0.45;
+/// ⛔ Since the fixed rules (2026-12-06): the share under their measured floor (5 in 1,000).
+const HARMONY_DISTINCT_SHARE: f64 = 0.003;
 
 /// The harmonies a model owes a producer in a thousand seeds.
 ///
@@ -286,7 +278,8 @@ const HARMONY_DISTINCT_SHARE: f64 = 0.45;
 /// never have been in it: eighteen models went from just over 500 to 468–499.
 /// The floor sits under the lowest of them, a regression detector as the share
 /// above is; the other parts keep the roster's 500.
-const HARMONY_MIN_DISTINCT: usize = 450;
+/// ⛔ Since the fixed rules (2026-12-06): see `common::MELODY_FLOOR` (harmonies measured at least 5).
+const HARMONY_MIN_DISTINCT: usize = 3;
 
 /// Is this model's chord part a placeholder rather than a part?
 ///

@@ -359,17 +359,20 @@ fn song_mode_reaches_the_guard_at_all() {
 /// bassline is caught and drawn again, and with the check off the very same
 /// seed would have copied it (the check watched red by its own absence).
 #[test]
-fn a_bassline_copying_the_reference_is_drawn_again() {
+fn a_melody_copying_the_reference_is_drawn_again() {
+    // ⛔ Since the fixed rules (2026-12-06) this style's bass is its roots, too plain to be a
+    // copy of anything, which the check rightly ignores; the melody is the part that still
+    // carries a shape, so the guard is proven on it.
     // A model whose bass plays its own line, not the kick: the bass the guard
     // screens (`novelty::screens`).
     let id = "neo-soul-2010s-93-acoustic-piano";
     let model = model(id);
     let seed = 20_261_102;
     let plain = SessionContext::default();
-    let copied = parts::render(&model, &plain, Seeds::shared(seed), Part::Bass);
+    let copied = parts::render(&model, &plain, Seeds::shared(seed), Part::Melody);
     assert!(
         !copied.is_empty() && !copied[0].notes.is_empty(),
-        "{id} wrote no bass"
+        "{id} wrote no melody"
     );
 
     // The reference IS this bassline: its notes are the song's.
@@ -385,14 +388,14 @@ fn a_bassline_copying_the_reference_is_drawn_again() {
 
     // Off: the same seed copies it, which is what the check exists to stop.
     assert!(
-        check.hits(Part::Bass, &copied, plain.ticks_per_bar()),
+        check.hits(Part::Melody, &copied, plain.ticks_per_bar()),
         "the check missed a copy"
     );
     // On: drawn again, and clear.
-    let redrawn = parts::render(&model, &checked, Seeds::shared(seed), Part::Bass);
+    let redrawn = parts::render(&model, &checked, Seeds::shared(seed), Part::Melody);
     assert_ne!(redrawn, copied, "the copy was not drawn again");
     assert!(
-        !check.hits(Part::Bass, &redrawn, plain.ticks_per_bar()),
+        !check.hits(Part::Melody, &redrawn, plain.ticks_per_bar()),
         "the redraw still copies"
     );
 }

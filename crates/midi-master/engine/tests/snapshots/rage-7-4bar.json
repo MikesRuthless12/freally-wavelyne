@@ -531,7 +531,7 @@
           "pitch": 24,
           "vel": 93,
           "modelVel": 100,
-          "slideToPitch": 31,
+          "slideToPitch": 25,
           "articulation": "legato"
         },
         {
@@ -545,10 +545,9 @@
         {
           "startTick": 8419,
           "lenTicks": 3101,
-          "pitch": 23,
+          "pitch": 24,
           "vel": 99,
           "modelVel": 100,
-          "slideToPitch": 24,
           "articulation": "legato"
         },
         {
@@ -557,7 +556,7 @@
           "pitch": 24,
           "vel": 109,
           "modelVel": 100,
-          "slideToPitch": 36,
+          "slideToPitch": 25,
           "articulation": "legato"
         },
         {
@@ -566,7 +565,7 @@
           "pitch": 24,
           "vel": 113,
           "modelVel": 100,
-          "slideToPitch": 36,
+          "slideToPitch": 31,
           "articulation": "legato"
         },
         {

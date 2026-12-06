@@ -924,7 +924,7 @@
           "pitch": 24,
           "vel": 112,
           "modelVel": 100,
-          "slideToPitch": 31,
+          "slideToPitch": 36,
           "slideOverlapTicks": 240,
           "articulation": "legato"
         },
@@ -950,7 +950,7 @@
           "pitch": 24,
           "vel": 90,
           "modelVel": 100,
-          "slideToPitch": 36,
+          "slideToPitch": 31,
           "slideOverlapTicks": 240,
           "articulation": "legato"
         },

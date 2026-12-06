@@ -506,8 +506,6 @@ fn parse_edit(text: &str) -> Option<(Numeral, Option<Extension>)> {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Colour {
     None,
-    /// The third replaced by the step above the root.
-    Sus2,
     /// The third replaced by the step below the fifth.
     Sus4,
     /// The middle voice dropped a semitone — drill's device (PRD FR-004).
@@ -672,6 +670,7 @@ pub fn generate(model: &StyleModel, ctx: &SessionContext, seed: u64) -> Chords {
             key,
             &mut colour_rng,
             adjacent_second > 0.0,
+            index,
         );
         if let Some(extension) = extension {
             extend(&mut tones, &numeral, ctx, extension);
@@ -728,7 +727,9 @@ pub fn generate(model: &StyleModel, ctx: &SessionContext, seed: u64) -> Chords {
         // chord's tones: it is a *voicing* decision, and calling it a chord
         // tone would let the melody land on it as if it were consonant.
         let mut voiced = voiced;
-        if adjacent_second > 0.0 && voicing_rng.random_bool(adjacent_second.clamp(0.0, 1.0)) {
+        // ⛔ By fixed rule, never drawn (Mixed In Key US 11,640,815 B2; the owner's "Fixed-rule pitches", 2026-12-05): 
+        // the added second when the style asks for it at least half the time.
+        if adjacent_second >= 0.5 {
             if let Some(colour) = adjacent_colour(&voiced, ctx, high) {
                 voiced.push(colour);
             }
@@ -786,7 +787,7 @@ fn register(chords: Option<&Value>) -> (u8, u8) {
 /// family **as authored**: `maxChords` and `avoid` cut it short afterwards, and
 /// a minor key's `V i` kept to its first chord is still a minor progression,
 /// never a major one because `V` alone looks like it.
-fn sample_family(chords: Option<&Value>, rng: &mut impl Rng) -> (Vec<String>, Option<Kind>) {
+fn sample_family(chords: Option<&Value>, _rng: &mut impl Rng) -> (Vec<String>, Option<Kind>) {
     let families = chords
         .and_then(|c| c.get("progressionFamilies"))
         .and_then(Value::as_array)
@@ -815,14 +816,13 @@ fn sample_family(chords: Option<&Value>, rng: &mut impl Rng) -> (Vec<String>, Op
     let chosen = if total <= 0.0 || !total.is_finite() {
         0
     } else {
-        let mut point = rng.random_range(0.0..total);
+        // ⛔ By fixed rule, never drawn (Mixed In Key US 11,640,815 B2; the owner's "Fixed-rule pitches", 2026-12-05): 
+        // the style's heaviest family (the first on a tie).
         weights
             .iter()
-            .position(|w| {
-                point -= w;
-                point < 0.0
-            })
-            .unwrap_or(0)
+            .enumerate()
+            .fold((0, f64::MIN), |best, (at, w)| if *w > best.1 { (at, *w) } else { best })
+            .0
     };
 
     let mut roman: Vec<String> = families[chosen]
@@ -963,6 +963,7 @@ fn realize(
     ctx: &SessionContext,
     rng: &mut impl Rng,
     _colour_ready: bool,
+    position: usize,
 ) -> Vec<i32> {
     let degrees = theory::harmonic_degrees(ctx.scale);
     let key = i32::from(ctx.key_root);
@@ -1010,10 +1011,25 @@ fn realize(
     let total = triad + seventh + ninth;
     // ⚠ Finite too: three authored shares near `f64::MAX` sum to infinity.
     if total > 0.0 && total.is_finite() {
-        let point = rng.random_range(0.0..total);
-        if point >= triad {
+        // ⛔⛔ **By a fixed schedule, never drawn** (Mixed In Key US 11,640,815 B2; the owner's
+        // "Fixed rules, musical moods", 2026-12-06): the model's shares laid out in order across
+        // the progression. Chord `position` is extended when the running share of extended chords
+        // crosses a whole number — as a straight line is drawn pixel by pixel — and an extended
+        // chord is a ninth on the same rule among the extended ones. So a genre keeps its share of
+        // sevenths and ninths over a song (lo-fi richer than boom bap) with nothing drawn.
+        #[allow(clippy::cast_precision_loss)]
+        // ⚠ Centred (rounded, not floored): a floored schedule never extends a progression's
+        // first chord, which left a 4-chord loop at 85 % with only 3 of 4.
+        let crossed = |at: usize, share: f64| {
+            ((at + 1) as f64 * share + 0.5).floor() > (at as f64 * share + 0.5).floor()
+        };
+        let extended = (seventh + ninth) / total;
+        if crossed(position, extended) {
             tones.push(stacked(6));
-            if point >= triad + seventh {
+            // The extended chords before this one, and the ninths' share among them.
+            #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            let before = (position as f64 * extended + 0.5).floor() as usize;
+            if crossed(before, ninth / (seventh + ninth)) {
                 tones.push(stacked(8));
             }
         }
@@ -1023,7 +1039,6 @@ fn realize(
         Colour::None => {}
         // Sus chords replace the third with a scale step, which is what makes
         // them 0-2-7 and 0-5-7 rather than an arbitrary cluster.
-        Colour::Sus2 => tones[1] = stacked(1),
         Colour::Sus4 => tones[1] = stacked(3),
         // Drill's "middle note drop": the third alone falls a semitone, which
         // is a colour rather than a change of chord — the root and fifth are
@@ -1081,7 +1096,7 @@ fn borrow<'a>(
     numeral: &Numeral,
     authored: &'a str,
     chords: Option<&Value>,
-    rng: &mut impl Rng,
+    _rng: &mut impl Rng,
 ) -> (Numeral, std::borrow::Cow<'a, str>) {
     let Some(borrowed) = chords
         .and_then(|c| c.get("borrowed"))
@@ -1101,7 +1116,9 @@ fn borrow<'a>(
             continue;
         }
         let probability = probability.as_f64().unwrap_or(0.0).clamp(0.0, 1.0);
-        if rng.random_bool(probability) {
+        // ⛔ By fixed rule, never drawn (Mixed In Key US 11,640,815 B2; the owner's "Fixed-rule pitches", 2026-12-05): 
+        // borrowed when the style says so at least half the time.
+        if probability >= 0.5 {
             return (candidate, std::borrow::Cow::Owned(symbol.clone()));
         }
     }
@@ -1110,7 +1127,7 @@ fn borrow<'a>(
 }
 
 /// Which colour, if any, this chord takes.
-fn colour(chords: Option<&Value>, rng: &mut impl Rng) -> Colour {
+fn colour(chords: Option<&Value>, _rng: &mut impl Rng) -> Colour {
     // Two spellings in the dataset for two different devices: trap authors
     // `susSubstitutionProb` (sus only), drill authors `susOrDimProb` (sus or
     // the middle-note drop). Both are read; a model authoring neither takes no
@@ -1128,14 +1145,14 @@ fn colour(chords: Option<&Value>, rng: &mut impl Rng) -> Colour {
         (None, None) => return Colour::None,
     };
 
-    if !rng.random_bool(probability.clamp(0.0, 1.0)) {
+    // ⛔ By fixed rule, never drawn (Mixed In Key US 11,640,815 B2; the owner's "Fixed-rule pitches", 2026-12-05): 
+    // a colour when the style asks for one at least half the time: a dropped middle where it
+    // may, else a sus4.
+    if probability < 0.5 {
         return Colour::None;
     }
-    if with_dim && rng.random_bool(0.5) {
-        return Colour::MiddleDrop;
-    }
-    if rng.random_bool(0.5) {
-        Colour::Sus2
+    if with_dim {
+        Colour::MiddleDrop
     } else {
         Colour::Sus4
     }
@@ -1350,7 +1367,7 @@ mod tests {
         };
         let mut rng = rng::root_stream(1);
         let mut triad = |text: &str| {
-            let tones = realize(&Numeral::parse(text).unwrap(), None, &ctx, &mut rng, false);
+            let tones = realize(&Numeral::parse(text).unwrap(), None, &ctx, &mut rng, false, 0);
             tones
                 .iter()
                 .take(3)
@@ -1377,8 +1394,8 @@ mod tests {
         };
         let mut rng = rng::root_stream(2);
 
-        let minor = realize(&Numeral::parse("v").unwrap(), None, &ctx, &mut rng, false);
-        let major = realize(&Numeral::parse("V").unwrap(), None, &ctx, &mut rng, false);
+        let minor = realize(&Numeral::parse("v").unwrap(), None, &ctx, &mut rng, false, 0);
+        let major = realize(&Numeral::parse("V").unwrap(), None, &ctx, &mut rng, false, 0);
         assert_eq!(minor[1] - minor[0], 3);
         assert_eq!(major[1] - major[0], 4);
         assert_eq!(major[0], minor[0], "same root, different third");
@@ -1404,6 +1421,7 @@ mod tests {
                     &ctx,
                     &mut rng,
                     false,
+                    0,
                 );
                 for tone in &tones {
                     let relative = (tone - i32::from(ctx.key_root)).rem_euclid(12);
@@ -1551,36 +1569,22 @@ mod tests {
     }
 
     #[test]
-    fn sus_replaces_the_third_with_a_scale_step() {
-        // 0-2-7 and 0-5-7, which is what a sus chord is. Read off the C minor
-        // tonic so the numbers are the textbook ones.
+    fn sus_replaces_the_third_with_the_fourth_by_rule() {
+        // ⛔ Fixed rules (2026-12-06, Mixed In Key US 11,640,815 B2): a sus chord is the sus4 form,
+        // 0-5-7, every time — never one of two forms drawn by the seed. Read off the C minor tonic so
+        // the numbers are the textbook ones.
         let ctx = SessionContext {
             key_root: 0,
             scale: Scale::NaturalMinor,
             ..Default::default()
         };
-        let mut rng = rng::root_stream(6);
         let numeral = Numeral::parse("i").unwrap();
         let chords = json!({ "susSubstitutionProb": 1.0, "extensions": { "triad": 1.0 } });
-
-        let mut sus2 = 0;
-        let mut sus4 = 0;
         for seed in 0..40u64 {
             let mut rng = rng::root_stream(seed);
-            let tones = realize(&numeral, Some(&chords), &ctx, &mut rng, false);
-            let interval = tones[1] - tones[0];
-            assert!(
-                interval == 2 || interval == 5,
-                "got {interval} from {tones:?}"
-            );
-            if interval == 2 {
-                sus2 += 1;
-            } else {
-                sus4 += 1;
-            }
+            let tones = realize(&numeral, Some(&chords), &ctx, &mut rng, false, 0);
+            assert_eq!(tones[1] - tones[0], 5, "seed {seed}: got {tones:?}");
         }
-        assert!(sus2 > 0 && sus4 > 0, "both forms should occur");
-        let _ = &mut rng;
     }
 
     /// A model that authors one four-chord family, for the edit tests below.

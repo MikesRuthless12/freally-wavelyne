@@ -1576,7 +1576,7 @@
           "pitch": 24,
           "vel": 91,
           "modelVel": 100,
-          "slideToPitch": 26,
+          "slideToPitch": 36,
           "slideOverlapTicks": 240,
           "articulation": "legato"
         },
@@ -1628,7 +1628,7 @@
           "pitch": 24,
           "vel": 95,
           "modelVel": 100,
-          "slideToPitch": 31,
+          "slideToPitch": 26,
           "slideOverlapTicks": 240,
           "articulation": "legato"
         },
@@ -1638,7 +1638,7 @@
           "pitch": 24,
           "vel": 96,
           "modelVel": 100,
-          "slideToPitch": 31,
+          "slideToPitch": 36,
           "slideOverlapTicks": 240,
           "articulation": "legato"
         },
@@ -1648,7 +1648,7 @@
           "pitch": 24,
           "vel": 105,
           "modelVel": 100,
-          "slideToPitch": 26,
+          "slideToPitch": 36,
           "slideOverlapTicks": 240,
           "articulation": "legato"
         },
@@ -1658,7 +1658,7 @@
           "pitch": 24,
           "vel": 109,
           "modelVel": 100,
-          "slideToPitch": 26,
+          "slideToPitch": 36,
           "slideOverlapTicks": 240,
           "articulation": "legato"
         },
@@ -1692,7 +1692,7 @@
           "pitch": 24,
           "vel": 90,
           "modelVel": 100,
-          "slideToPitch": 26,
+          "slideToPitch": 31,
           "slideOverlapTicks": 240,
           "articulation": "legato"
         },

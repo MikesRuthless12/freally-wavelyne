@@ -720,8 +720,25 @@ const MODE_CONVERGE: usize = 2;
 /// In the order they were pressed. ⚠ Which the held table does not keep, so it
 /// is the same as `Up` — said out loud rather than pretended.
 const MODE_ORDER: usize = 3;
-/// Seeded random.
+/// Scatter: a fixed order that steps through the held notes by a stride (was a seeded random
+/// pick until 2026-12-05; see `scatter_stride`).
 const MODE_RANDOM: usize = 4;
+
+/// ⛔ The stride *Scatter* steps by: the one nearest half the count that shares no factor with
+/// it, so every held note plays once before any repeats (1 for one or two notes).
+fn scatter_stride(span: usize) -> usize {
+    fn gcd(a: usize, b: usize) -> usize {
+        if b == 0 { a } else { gcd(b, a % b) }
+    }
+    if span <= 2 {
+        return 1;
+    }
+    let mut stride = span / 2 + 1;
+    while gcd(stride, span) != 1 {
+        stride += 1;
+    }
+    stride % span
+}
 
 /// ⛔ **How many pattern notes may overlap.** A 400 % gate on the shortest
 /// swung step reaches seven steps ahead; the eighth slot is the margin, and a
@@ -798,11 +815,12 @@ impl Arpeggiator {
                     cycle - at
                 }
             }
-            MODE_RANDOM => {
-                #[allow(clippy::cast_possible_truncation)]
-                let pick = self.dice.below(span as u64) as usize;
-                pick
-            }
+            // ⛔⛔ **Scatter, by fixed rule, never drawn** (2026-12-05 night, the owner's
+            // *"Fixed-rule pitches"*: Mixed In Key US 11,640,815 B2 claims a pitch assigned from a
+            // probability distribution of candidates). It was a seeded random pick among the held
+            // notes; now it steps through them by a stride that shares no factor with their count,
+            // so every note plays once before any repeats, in an order that sounds scattered.
+            MODE_RANDOM => (index * scatter_stride(span)) % span,
             // ⚠ `Up` and `Order` are the same here — see `MODE_ORDER`.
             MODE_UP | MODE_ORDER => index % span,
             _ => index % span,
