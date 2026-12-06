@@ -1,0 +1,45 @@
+# The owner's decisions, 2026-12-06 morning
+
+The owner came back to the questions the night left for him (`docs/legal/decisions-2026-12-05.md`, § 12 and *Still to read*) and chose, in the session's chat. Each record says **theirs first** (what it is, its number, its owner, its dates and status, the claim that came near), **then ours** (what Freally Wavelyne's code does instead, how it differs, and his words). Not legal advice: the session's reading, kept so anyone can see what was found, what he chose and why.
+
+## 1. MIDI Master's Generate: fixed rules, and moods named by music
+
+**Theirs.**
+
+- **Patent:** US 11,640,815 B2, Mixed In Key LLC; in force to about 2039-10-09 (read 2026-12-05). The claim that came near: a pitch assigned from a probability distribution of candidate pitches set by a pitch constraint.
+- **Patent:** US 10,163,429 B2, *Automated music composition and generation system driven by emotion-type and style-type musical experience descriptors*, Shutterstock, Inc. (Amper Music); priority 2015-09-29, in force to about 2035-09-29 (read 2026-12-06, claims 1 and 18). The claim that came near: a user interface where the user picks emotion-type and style-type descriptors and time parameters, and an engine with rhythmic-landscape and pitch-landscape subsystems composing music that carries those emotional and stylistic characteristics.
+
+**Ours.**
+
+- *Freally MIDI Master*, inside *Freally Wavelyne*, by Freally. **Generate places every pitch by fixed rules**: the contour planned (the style's heaviest shape), a passing step of one scale degree, a strong beat on its nearest chord tone; the bass on its roots by rule; the chords' family and extension the heaviest; the drum slides through their written intervals in order; the Arpeggiator's old *Random* order a fixed *Scatter*. Nothing is drawn from a distribution of candidate pitches. Rhythm, velocity and timing still vary. The code: `crates/midi-master/engine/src/generators/{melody,counter,bass,chords,drums}.rs`, `crates/wavelyne-dsp/src/devices/note.rs` (branch `legal/fixed-rule-pitches`, `516055fc`, merged with this decision).
+- **The moods are named by what they are musically** (a feel, a scale, a density, an era or a place), never by an emotion, and nothing says the music carries an emotion: so no emotion-type descriptor is ever chosen, the element of Amper's claims MIDI Master lacks.
+- **How it differs:** no probability distribution of candidate pitches (Mixed In Key); no emotion-type descriptor (Amper).
+- **The cost, measured and told to him before he chose:** 18 tests that pinned MIDI Master's variety (a different melody, bass, harmony and counter for practically every seed) no longer hold; for one style, Generate writes nearly the same notes each time.
+- **His decision:** *"Fixed rules, musical moods (Recommended)"* (2026-12-06).
+
+## 2. The Sheets reader: it follows the notes played, underlined
+
+**Theirs.**
+
+- **Patent:** US 7,790,975 B2, *Synchronizing a musical score with a source of time-based information*, Avid Technology Europe Ltd. (Sibelius); priority 2006-06-30, in force to 2028-12-12 (read 2026-12-06; independent claims 1, 13, 17, 26). The claim that came near: a mapping derived between rhythmic positions in the score and a reference time base by the specified tempos, and the score's playback synchronised with time-based media through it.
+
+**Ours.**
+
+- *Freally Wavelyne*'s **Sheets reader follows the notes the engine actually plays**: the engine reports the note ids it has just started and stopped (its own note events, as a MIDI monitor shows them), the reader **underlines** exactly those notes, and **turns the page when the page's last note has been played**. The reader holds no tempo and no clock, and maps nothing to time; it can only follow what really sounds. The section navigator still moves the playhead.
+- **How it differs:** the sheet derives no mapping between rhythmic positions and a time base and synchronises nothing; it reacts to note events. The engine's own playback of notes with audio by the tempo map is what every DAW has done since about 1990, recorded as read outside.
+- **Searched first** (Google Patents, in his Chrome, 2026-12-06): nothing in force found claiming a sheet that follows played note events. Texas Instruments' US 7,579,541 B2 (*automatic page sequencing*, by **analysing the audio of a live performance**) ends 2026-12-28 and is not what the reader does. Qualcomm's US 8,445,766 B2 (sheet-music display): expired, fees. A search can say only that nothing was found.
+- **His words:** *"is there another way to follow the notes, not lit but underlined or any other way to tell where you are, and to turn the pages … i would also love to have a workaround that is not patented at all"*; then *"Follow the played notes (Recommended)"* and *"Underline the note (Recommended)"* (2026-12-06).
+
+## 3. Wavelyne Randomizer: its pitch axis retired
+
+**Theirs.** US 11,640,815 B2 (Mixed In Key), as in § 1.
+
+**Ours.**
+
+- *Wavelyne Randomizer*, a note device of *Freally Wavelyne*. **Its pitch axis is retired**: no random semitone offset is drawn for any note. Its places are kept (`ParamSpec::retired`: no panel draws them, the device reads nothing from them, an old project's value is read past), as with the room-size controls of 2026-12-05. Its timing and velocity randomness stay.
+- **How it differs:** no pitch is drawn from any distribution.
+- **His decision:** *"Retire its pitch axis (Recommended)"* (2026-12-06).
+
+## 4. The three files overwritten at 05:44
+
+Not a patent. `TrackHeader.tsx` and `pdf.test.ts` had been overwritten by their own `*.recovered-stale-2026-11-26` copies, and `masters.rs` by an older version matching no commit, by something other than the night's session. **His decision:** *"Put committed versions back (Recommended)"*. Each overwritten copy was kept beside its file as `<name>.recovered-0544` first; nothing was lost.
