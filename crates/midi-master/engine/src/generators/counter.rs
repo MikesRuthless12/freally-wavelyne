@@ -366,7 +366,7 @@ fn arp_notes(
     low: u8,
     high: u8,
     on: &[u32],
-    rng: &mut impl Rng,
+    _rng: &mut impl Rng,
 ) -> Vec<Note> {
     let step = grid::SIXTEENTH * 2;
     let mut notes = Vec::new();
@@ -430,7 +430,7 @@ fn lick_notes(
     low: u8,
     high: u8,
     on: &[u32],
-    rng: &mut impl Rng,
+    _rng: &mut impl Rng,
 ) -> Vec<Note> {
     let bar = ctx.ticks_per_bar();
     let step = grid::SIXTEENTH;

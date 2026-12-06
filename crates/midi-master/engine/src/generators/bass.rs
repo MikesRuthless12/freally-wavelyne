@@ -235,7 +235,6 @@ pub fn generate(
 
     let mut param_rng = rng::stream(seed, "bass/params");
     let mut place_rng = rng::stream(seed, "bass/place");
-    let mut pitch_rng = rng::stream(seed, "bass/pitch");
 
     // ⛔ **Plain → busy for TASK-125, and `text` is kept as the fallback.** Almost
     // every model authors one rhythm as a bare string, which `string_spec_leaning`
@@ -878,24 +877,10 @@ fn held_to_next(ticks: Vec<u32>, total: u32) -> Vec<(u32, u32)> {
 /// 62.81% of measures are exactly four quarter notes.
 const FOUR_QUARTER_MEASURES: f64 = 0.6281;
 
-/// 67.9% of chord-CHANGE onsets carry the root of the chord arriving.
+/// 67.9% of chord-CHANGE onsets carry the root of the chord arriving. ⚠ Since the fixed rules
+/// (2026-12-06) a change onset always takes its root; the measured share stays as the test's bar.
+#[cfg(test)]
 const ROOT_AT_A_CHANGE: f64 = 0.679;
-
-/// ...against **32.7% of all notes**, which is what this leaves everywhere else.
-///
-/// ⚠ **Derived, and the arithmetic is here so it can be checked:** at four
-/// quarters to a chord one note in four is a change onset, so
-/// `0.25 × 0.679 + 0.75 × x = 0.327` gives `x ≈ 0.21`. A model whose harmony
-/// moves faster than a chord a bar shifts the overall share up, which is what
-/// the corpus would say too — more changes is more roots.
-const ROOT_ELSEWHERE: f64 = 0.21;
-
-/// 47.5% of all motion is stepwise. Applied to the notes that are neither a
-/// root nor an approach note, which is where the line has a choice left.
-const STEPWISE: f64 = 0.475;
-
-/// The line reverses direction every 2.46 notes.
-const REVERSAL: f64 = 1.0 / 2.46;
 
 /// The interval **into** a chord change, and how often the corpus plays it.
 ///
@@ -924,7 +909,7 @@ fn walking_classes(
     ctx: &SessionContext,
     chords: &Chords,
     degrees: &[u8],
-    rng: &mut impl Rng,
+    _rng: &mut impl Rng,
 ) -> Vec<i32> {
     let event_start = |tick: u32| chords.at(tick).map(|event| event.start_tick);
     let root_at = |tick: u32| {

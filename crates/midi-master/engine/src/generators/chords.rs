@@ -506,8 +506,6 @@ fn parse_edit(text: &str) -> Option<(Numeral, Option<Extension>)> {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Colour {
     None,
-    /// The third replaced by the step above the root.
-    Sus2,
     /// The third replaced by the step below the fifth.
     Sus4,
     /// The middle voice dropped a semitone — drill's device (PRD FR-004).
@@ -788,7 +786,7 @@ fn register(chords: Option<&Value>) -> (u8, u8) {
 /// family **as authored**: `maxChords` and `avoid` cut it short afterwards, and
 /// a minor key's `V i` kept to its first chord is still a minor progression,
 /// never a major one because `V` alone looks like it.
-fn sample_family(chords: Option<&Value>, rng: &mut impl Rng) -> (Vec<String>, Option<Kind>) {
+fn sample_family(chords: Option<&Value>, _rng: &mut impl Rng) -> (Vec<String>, Option<Kind>) {
     let families = chords
         .and_then(|c| c.get("progressionFamilies"))
         .and_then(Value::as_array)
@@ -1025,7 +1023,6 @@ fn realize(
         Colour::None => {}
         // Sus chords replace the third with a scale step, which is what makes
         // them 0-2-7 and 0-5-7 rather than an arbitrary cluster.
-        Colour::Sus2 => tones[1] = stacked(1),
         Colour::Sus4 => tones[1] = stacked(3),
         // Drill's "middle note drop": the third alone falls a semitone, which
         // is a colour rather than a change of chord — the root and fifth are
@@ -1083,7 +1080,7 @@ fn borrow<'a>(
     numeral: &Numeral,
     authored: &'a str,
     chords: Option<&Value>,
-    rng: &mut impl Rng,
+    _rng: &mut impl Rng,
 ) -> (Numeral, std::borrow::Cow<'a, str>) {
     let Some(borrowed) = chords
         .and_then(|c| c.get("borrowed"))

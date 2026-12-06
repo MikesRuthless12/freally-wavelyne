@@ -705,28 +705,6 @@ fn nearest_chord_degree(
         })
 }
 
-/// The nearest degree to `from` whose position in the scale is `class`.
-///
-/// `class` is one-based as the dataset authors it, so `2` is the scale's second
-/// degree in whichever octave is closest.
-fn nearest_degree_with_class(degrees: &[u8], from: i32, class: i32) -> i32 {
-    if degrees.is_empty() {
-        return from;
-    }
-    let count = degrees.len() as i32;
-    let wanted = (class - 1).rem_euclid(count);
-    let octave = (from - 1).div_euclid(count);
-    // Two candidates: the wanted class in this octave and in the next one up,
-    // whichever is nearer.
-    let here = octave * count + wanted + 1;
-    let above = here + count;
-    let below = here - count;
-    [here, above, below]
-        .into_iter()
-        .min_by_key(|candidate| (candidate - from).abs())
-        .unwrap_or(from)
-}
-
 /// Where the phrase starts: a chord tone nearest the register's middle.
 fn start_degree(
     ctx: &SessionContext,
