@@ -57,6 +57,12 @@ The owner, verbatim:
 
 The rule in full is in `~/.claude/CLAUDE.md` › *The local CI runner stays, always*. Where an older section of this roadmap says otherwise (the WebKit leg only in the local container; `ci:linux` at every closeout), **this section governs**.
 
+- ⛔⛔ **Changed 2026-12-06: GitHub's free public runners first** (the owner, now in `~/.claude/CLAUDE.md` › *GitHub's free public runners first*: *"github does the ci runners and only if githubs free public runners cannot be run, then do my own local runners"*; confirmed *"Yes, that's it"*). It supersedes *Windows stays on the owner's laptop* below **for CI**:
+  - **Wavelyne is private today, so its CI stays on the local runners** (`ci:local`, `ci:linux`); **the day it goes public** (#12, his word), CI moves to GitHub's **standard** runners — **Windows, macOS and Linux on every push** — and the local runners run only when GitHub's can't (down, or a gate GitHub can't run), kept complete for that day.
+  - **Never his money:** standard runners only (`ubuntu-latest`, `windows-latest`, `macos-*`), never larger runners or anything billed; the Actions budget stays $0. A workflow's runners are checked against this before it is added.
+  - **Still on his laptop:** the guided pass, the CDP/Playwright app leg on the release build in his Windows 11, his own testing. A gate that needs a signing key takes no key to GitHub (a throwaway test key per run).
+- **The 200 GB free before a release build is for projects of 500,000+ lines** (the owner, 2026-12-06: *"i meant 200GB free for bigger projects"*). **Wavelyne counts about 1.41 million** (Rust, TypeScript, scripts and styles, bindings left out; 2026-12-06), so the 200 GB rule holds for its release builds.
+
 - **On every push, hosted on GitHub:**
   - **Linux** (`ubuntu-latest`): the build, the tests, the WebKit leg;
   - **macOS** (`macos-latest`): the build and every test macOS can run.
