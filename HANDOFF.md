@@ -1,3 +1,14 @@
+## ▶ FOR THE OWNER WHEN HE IS BACK (2026-12-06 morning) — his choices, most important first
+
+1. **MIDI Master's generators** (TASK-LEGAL4 (a) + Amper): fixed-rule pitches cost 18 variety tests (branch `legal/fixed-rule-pitches`); and Amper's US 10,163,429 B2 reads close to *genre + mood* Generate. Options in `docs/legal/decisions-2026-12-05.md` § 12 and *Still to read* (2026-12-06). Recommended there: moods renamed by musical facts (no emotion words); for the pitches, his pick of the four.
+2. **The Sheets reader vs Avid's US 7,790,975 B2** (to 2028-12-12): recommended, the reader stops following playback until then.
+3. **Publishing `docs/legal/decisions-2026-12-05.md`** on the docs site (the next `publish.py` run would include it).
+4. **Three files changed at 05:44 by something else** (`masters.rs`, `TrackHeader.tsx`, `pdf.test.ts`; older copies, they break `tsc` and a style test): his word to put HEAD's back.
+5. **The Wavelyne Randomizer**'s random semitone offset: left as it is (not in his fixed-rule option).
+6. Still waiting from before: #12 (the second history rewrite, `main`, going public).
+
+**Done tonight without needing him** (each committed and pushed): the fretting by fixed rules; accessibility — announcements, the automation lane and audio editor from the keyboard, who is talking in a room (claims read first); the patent register's open list read in Chrome (about 40 patents: fallen away, not read with their design rules D15–D23, or his decision above); TASK-LEGAL5 found (the wavetable's Tiny Room, changed in code, built with Tune). ⏳ **Built when the heavy slot frees:** Wavelyne Tune (the stock device) and the Tiny Room change.
+
 ## ▶ UNATTENDED WORK, 2026-12-06 night (the owner: *"keep going until i come back in a few hours … complete all tasks!"*)
 
 - ✅ `63fd3296`: the legal checkpoint (chords/key/Reference out, Tune without Auto Key, plain names, credits, compressor styles, headphones from your own file, ducker reads no other track).
