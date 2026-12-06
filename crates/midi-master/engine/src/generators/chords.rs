@@ -1018,15 +1018,17 @@ fn realize(
         // chord is a ninth on the same rule among the extended ones. So a genre keeps its share of
         // sevenths and ninths over a song (lo-fi richer than boom bap) with nothing drawn.
         #[allow(clippy::cast_precision_loss)]
+        // ⚠ Centred (rounded, not floored): a floored schedule never extends a progression's
+        // first chord, which left a 4-chord loop at 85 % with only 3 of 4.
         let crossed = |at: usize, share: f64| {
-            ((at + 1) as f64 * share).floor() > (at as f64 * share).floor()
+            ((at + 1) as f64 * share + 0.5).floor() > (at as f64 * share + 0.5).floor()
         };
         let extended = (seventh + ninth) / total;
         if crossed(position, extended) {
             tones.push(stacked(6));
             // The extended chords before this one, and the ninths' share among them.
             #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-            let before = (position as f64 * extended).floor() as usize;
+            let before = (position as f64 * extended + 0.5).floor() as usize;
             if crossed(before, ninth / (seventh + ninth)) {
                 tones.push(stacked(8));
             }

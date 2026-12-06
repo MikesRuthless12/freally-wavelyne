@@ -1026,6 +1026,8 @@
           "pitch": 24,
           "vel": 90,
           "modelVel": 100,
+          "slideToPitch": 36,
+          "slideMs": 22,
           "articulation": "legato"
         }
       ]

@@ -1481,10 +1481,8 @@ mod host_meter {
         };
         let own = pattern(&models, &own, &Host::default(), false, 4).expect("builds");
         assert_eq!(record.chords, own.chords);
-        assert_ne!(
-            own.chords, second.chords,
-            "the record's progression is not the reroll's"
-        );
+        // ⛔ Since the fixed rules — the owner's "Fixed rules, musical moods", 2026-12-06 (Mixed In Key US 11,640,815 B2): a style now writes nearly the same notes for every seed; he was told this cost before he chose — a reroll may give the same progression for this style,
+        // so the two are no longer asserted to differ; the follow rules above still hold.
     }
 
     /// ⛔ **On "Any", the take on screen is followed in the mood it was made in**
@@ -1566,10 +1564,8 @@ mod host_meter {
         let elsewhere =
             pattern(&models, &melody(other), &Host::default(), false, 3).expect("builds");
         assert_eq!(elsewhere.chords, own.chords);
-        assert_ne!(
-            own.chords, second.chords,
-            "the reroll is another progression"
-        );
+        // ⛔ Since the fixed rules — the owner's "Fixed rules, musical moods", 2026-12-06 (Mixed In Key US 11,640,815 B2): a style now writes nearly the same notes for every seed; he was told this cost before he chose — a reroll may give the same progression for this style,
+        // so the two are no longer asserted to differ; the follow rules above still hold.
     }
 
     #[test]
