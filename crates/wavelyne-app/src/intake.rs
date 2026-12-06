@@ -221,7 +221,8 @@ pub enum Why {
     TooLarge,
     /// It decoded to silence, or to nothing.
     Silent,
-    /// ⚠ Handscore's own sentence: every part in it was drums.
+    /// ⚠ Handscore's own sentence: every part in it was drums (a `.mid`'s; a recording's
+    /// drums are never told apart from the rest, so a drum loop is [`Why::NothingHeard`]).
     NothingFound,
     /// Nothing in it could be heard as notes at all.
     NothingHeard,
@@ -568,10 +569,10 @@ fn audio(
     let beat_one = crate::clipconvert::beat_one(&mono, at, split.bpm) * f64::from(split.bpm) / 60.0;
     let key = freally_extract::chroma::key(&mono.samples, mono.sample_rate)
         .map(|key| (key.root, key.minor));
-    let drums_left_out = split
-        .parts
-        .iter()
-        .any(|part| part.part == freally_extract::Part::Drums);
+    // ⛔ A recording never says its drums were left out (2026-12-05): telling a kit from the rest
+    // by its sound is what US 10,283,101 B2 claims, so the extractor makes no drum part from audio
+    // and has nothing to say about one. A `.mid` still says so: its channel 10 states the kit.
+    let drums_left_out = false;
     let vocal_left_alone = split.vocal_left_alone;
     let read_bpm = split.bpm_measured.then_some(split.bpm);
     let imported = import::from_clips(

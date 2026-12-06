@@ -569,9 +569,10 @@ fn a_rendered_phrase_comes_in_as_its_melody_chords_and_bass_and_no_drums() {
 }
 
 #[test]
-fn a_beat_led_loop_keeps_its_bassline_and_says_its_drums_were_left_out() {
-    // ⛔ A loop led by its kit, a short bass on every eighth under it: the kit
-    // is heard as drums and left out, the bassline kept — and said so.
+fn a_beat_led_loop_keeps_its_bassline() {
+    // ⛔ A loop led by its kit, a short bass on every eighth under it: the bassline kept.
+    // ⛔ And nothing said about drums: a recording's kit is never told apart from the rest
+    // by its sound (US 10,283,101 B2; the extractor makes no drum part from audio).
     let dir = scratch("beatled");
     let mut out = beat(frame_of(BEATS as f64));
     for (bar, root) in BASS.iter().enumerate() {
@@ -590,14 +591,11 @@ fn a_beat_led_loop_keeps_its_bassline_and_says_its_drums_were_left_out() {
     wav(&file, &out);
     let made = read(&file);
     assert!(
-        made.drums_left_out,
-        "⛔ the kit leading the loop was not heard and left out"
+        !made.drums_left_out,
+        "⛔ a recording claimed to have told its drums apart"
     );
     let said = intake::plan(&a_project(), &made, 0, &names()).said;
-    assert!(
-        said.drums_left_out,
-        "⛔ the result does not say the drums were left out"
-    );
+    assert!(!said.drums_left_out);
     assert!(
         said.found.contains(&Role::Bass),
         "⛔ the bassline was lost with the drums: {:?}",
@@ -762,14 +760,14 @@ fn a_format_this_build_cannot_bring_in_is_refused_by_its_name() {
 }
 
 #[test]
-fn a_drum_loop_alone_is_refused_as_all_drums() {
+fn a_drum_loop_alone_is_refused_as_nothing_heard() {
     let dir = scratch("drums");
     let file = dir.join("Beat.wav");
     wav(&file, &beat(frame_of(BEATS as f64)));
     match intake::read(&file, heard_at(), &|_| true) {
         Ok(made) => panic!("⛔ a drum loop came in as {:?}", made.imported.found),
-        // ⛔ Handscore's own sentence for it: nothing to play, it is all drums.
-        Err(refused) => assert_eq!(refused.why, Why::NothingFound, "{refused:?}"),
+        // ⛔ Nothing in it heard as notes: its kit is never named by its sound (US 10,283,101 B2).
+        Err(refused) => assert_eq!(refused.why, Why::NothingHeard, "{refused:?}"),
     }
     let _ = std::fs::remove_dir_all(dir);
 }

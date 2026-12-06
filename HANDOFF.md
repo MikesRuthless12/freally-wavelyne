@@ -126,8 +126,12 @@
    (the role table's). Nothing imports them; the `bindings` gate deletes such files on its next run, so the
    full `ci:local` waits for his yes to that.
 5. **For his eyes:** *Mix it for me* now leaves every fader where he set it (only the cards and the master
-   move): the balance is his. The site's changelog line for it (and for the Dolby retirements) is left for
-   the next site build, since it needs all 18 languages.
+   move): the balance is his. ⚠ **The docs site still says the old thing** and is fixed at the next site build
+   (each line in all 18 languages, the catalogues re-keyed BEFORE `site:build` — memory `site-build-prunes-stale-keys`):
+   `docs.80cd4454f137` (*Mix it for me* … "each part's level by what it is" → the cards and the master only, every
+   fader left as set), `docs.41d09f811435` (*Listen* … "the strokes of a drum kit" → the timing of a drum kit's
+   strokes, on one piece), and a CHANGELOG `[Unreleased]` *Changed* section for tonight's patent changes (the
+   role table, the first play scored, the kit by onsets, no drum part from audio, the 17 Dolby controls).
 6. **For his ear:** the six re-voiced presets (Transient Shaper: *Snare Body Ring Longer*, *Room Bloom*, *Click
    Lift Up Top*, *Smear Softener*, *Mid Tails Cut, Sides Kept*; Reverb: *Gated Drum Burst*), with the morning's
    list below.
