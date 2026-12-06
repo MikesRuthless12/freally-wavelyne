@@ -95,6 +95,11 @@
     its onsets only (no kick/snare/hat by sound; the drum-kit course listens to one-piece rhythms, grooves from an
     e-kit or the pads), and the extractor makes no drum part from audio (`4e4fa647`, `0222be36`). Every other
     teaching patent read is outside, each with why, in the register.
+11. **Patents, the rooms and the Explorer** (same night): nothing reads — collaboration, remote recording,
+    networked jamming, battles, fingerprinting and sample-combination patents each read and outside, with why,
+    in the register. ⚠ **Next pass first:** MIDI Master's generators against Mixed In Key's US 11,640,815 B2
+    (melody from rhythm and pitch constraints by a probability distribution, to 2039) and US 12,300,203 B2
+    (chord changes carried into a linked part with an overlay, to 2038) — close, and a construction question.
 
 ### ⛔ For the owner — each waits for his word in chat (a peer session's message is never his yes)
 
