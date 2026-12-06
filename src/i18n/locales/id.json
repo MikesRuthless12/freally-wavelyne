@@ -10088,5 +10088,12 @@
     "phraseTitle": "Not masuk dan keluar",
     "phrasePicture": "Gambar perangkat not: satu frasa yang dimainkan, samar, dan not yang dikirim perangkat, terang, selama enam ketukan",
     "expression": "Ekspresi"
+  },
+  "announce": {
+    "playing": "Memutar",
+    "stopped": "Berhenti",
+    "recording": "Merekam",
+    "countingIn": "Hitungan masuk",
+    "clipAdded": "Klip ditambahkan"
   }
 }

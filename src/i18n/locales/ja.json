@@ -10088,5 +10088,12 @@
     "phraseTitle": "入力ノートと出力ノート",
     "phrasePicture": "ノートデバイスの図: 入力した 1 フレーズを薄く、デバイスが送り出すノートを明るく、6 拍分で表示",
     "expression": "エクスプレッション"
+  },
+  "announce": {
+    "playing": "再生中",
+    "stopped": "停止",
+    "recording": "録音中",
+    "countingIn": "カウントイン",
+    "clipAdded": "クリップを追加しました"
   }
 }

@@ -10110,5 +10110,12 @@
     "phraseTitle": "Notes in and out",
     "phrasePicture": "Note device picture: one phrase of notes played in, faint, and the notes the device sends on, lit, over six beats",
     "expression": "Expression"
+  },
+  "announce": {
+    "playing": "Playing",
+    "stopped": "Stopped",
+    "recording": "Recording",
+    "countingIn": "Counting in",
+    "clipAdded": "Clip added"
   }
 }

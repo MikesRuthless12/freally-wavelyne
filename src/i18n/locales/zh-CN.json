@@ -10088,5 +10088,12 @@
     "phraseTitle": "输入与输出的音符",
     "phrasePicture": "音符设备图示：输入的一段乐句（淡色）与设备送出的音符（亮色），共六拍",
     "expression": "表情"
+  },
+  "announce": {
+    "playing": "正在播放",
+    "stopped": "已停止",
+    "recording": "正在录音",
+    "countingIn": "预备拍",
+    "clipAdded": "已添加片段"
   }
 }

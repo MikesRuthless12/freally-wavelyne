@@ -3910,6 +3910,8 @@ const CHOICE_KEYS: readonly string[] = Object.keys(
  * a prefix on its own cannot.
  */
 const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
+  // ⛔ TASK-1343 (2): what changes, said to a screen reader (`Announcer.tsx`).
+  announce: ['playing', 'stopped', 'recording', 'countingIn'],
   // ⛔ TASK-679H, the Chains shelf: a chain's group, and a vocal chain's words.
   'chains.group': ['guitars', 'rap', 'singing', 'backing', 'spoken', 'effects'],
   'chains.role': [

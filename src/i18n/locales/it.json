@@ -10132,5 +10132,12 @@
     "phraseTitle": "Note in entrata e in uscita",
     "phrasePicture": "Immagine del dispositivo di note: una frase suonata, tenue, e le note che il dispositivo invia, accese, su sei battiti",
     "expression": "Espressione"
+  },
+  "announce": {
+    "playing": "In riproduzione",
+    "stopped": "Fermo",
+    "recording": "In registrazione",
+    "countingIn": "Conto alla rovescia",
+    "clipAdded": "Clip aggiunta"
   }
 }

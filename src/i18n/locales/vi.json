@@ -10088,5 +10088,12 @@
     "phraseTitle": "Nốt vào và nốt ra",
     "phrasePicture": "Hình của thiết bị nốt: một câu nhạc được chơi vào, mờ, và các nốt thiết bị gửi đi, sáng, trong sáu phách",
     "expression": "Biểu cảm"
+  },
+  "announce": {
+    "playing": "Đang phát",
+    "stopped": "Đã dừng",
+    "recording": "Đang ghi",
+    "countingIn": "Đếm vào",
+    "clipAdded": "Đã thêm clip"
   }
 }

@@ -10088,5 +10088,12 @@
     "phraseTitle": "들어온 노트와 나간 노트",
     "phrasePicture": "노트 장치 그림: 연주한 한 프레이즈는 흐리게, 장치가 내보내는 노트는 밝게, 여섯 박자에 걸쳐 표시",
     "expression": "익스프레션"
+  },
+  "announce": {
+    "playing": "재생 중",
+    "stopped": "정지됨",
+    "recording": "녹음 중",
+    "countingIn": "카운트인",
+    "clipAdded": "클립 추가됨"
   }
 }

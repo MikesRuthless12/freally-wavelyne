@@ -10154,5 +10154,12 @@
     "phraseTitle": "Nuty na wejściu i wyjściu",
     "phrasePicture": "Obraz urządzenia nutowego: jedna zagrana fraza, blado, i nuty, które urządzenie wysyła dalej, jasno, przez sześć uderzeń",
     "expression": "Ekspresja"
+  },
+  "announce": {
+    "playing": "Odtwarzanie",
+    "stopped": "Zatrzymano",
+    "recording": "Nagrywanie",
+    "countingIn": "Odliczanie",
+    "clipAdded": "Dodano klip"
   }
 }

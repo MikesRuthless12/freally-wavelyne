@@ -33,6 +33,8 @@ verified but not published.
   optical, Clean, Fast). **Headphone correction loads your own curve file**; Wavelyne downloads nothing.
 - **Your masters are numbers you set** (loudness, ceiling, tolerance, file), the platforms' figures shown
   for reference. **Mix it for me sets the cards; Land the master is its own press**, on your first master.
+- **A screen reader hears what changes**: Playing, Counting in, Recording, Stopped and Clip added are said
+  aloud as they happen, in your language.
 - **The guitar and bass courses place a chord by fixed rules**: the chart's shape, else where your hand
   already is, else the lowest position (every lesson chose the same frets as before).
 - **Waiting on your choice** (the roadmap's TASK-LEGAL4 (a)): MIDI Master's pitches by fixed rules, which

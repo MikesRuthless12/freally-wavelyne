@@ -32,6 +32,7 @@ import { Timelapse } from './components/share/Timelapse';
 import { Settings } from './components/settings/Settings';
 import { CutSweep } from './components/motion/Cut';
 import { StatusBar } from './components/status/StatusBar';
+import { Announcer } from './components/a11y/Announcer';
 import { useStatusHints } from './components/status/hints';
 import { Titlebar } from './components/titlebar/Titlebar';
 import { RetroIndicator } from './components/retro/RetroIndicator';
@@ -140,6 +141,8 @@ export default function App() {
           runs the full width of the window. Inside the frame it would be
           squeezed by a splitter drag and would stop short of both edges. */}
         <StatusBar />
+        {/* ⛔ TASK-1343 (2): what changes, said to a screen reader. */}
+        <Announcer />
       </ErrorBoundary>
       {/* ⛔⛔ **Retro Record's indicator, outside every boundary and above every layer** —
           TASK-482: while it captures or holds, it cannot be hidden. */}

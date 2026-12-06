@@ -10110,5 +10110,12 @@
     "phraseTitle": "Giren ve çıkan notalar",
     "phrasePicture": "Nota cihazı resmi: çalınan bir cümle, soluk, ve cihazın ilettiği notalar, parlak, altı vuruş boyunca",
     "expression": "İfade"
+  },
+  "announce": {
+    "playing": "Çalıyor",
+    "stopped": "Durdu",
+    "recording": "Kaydediyor",
+    "countingIn": "Sayım",
+    "clipAdded": "Klip eklendi"
   }
 }
