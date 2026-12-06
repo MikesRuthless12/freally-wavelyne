@@ -219,7 +219,7 @@ pub fn generate(
     // ⛔ A counter answers the melody; it never doubles it. By fixed rule (2026-12-06, the
     // fixed-rule pitches): a note on the melody's own pitch at the same moment steps to the nearest
     // note of the key below it, else above, in the register, that the melody is not playing then.
-    step_off_the_melody(&mut notes, melody, ctx, &degrees, low, high);
+    step_off_the_melody(&mut notes, melody, ctx, degrees, low, high);
 
     // Thinned after the gap rule for the echoes and before nothing else, so
     // `densityRatio` is the last word on how many notes there are.
