@@ -406,6 +406,91 @@ for (const file of files) {
   }
 }
 
+// ── 4. Somebody else's app or feature name, used for one of ours ──────────
+//
+// ⛔ The owner, 2026-12-07, on a phone-memo feature: *"i know not to keep another companys app
+// name, and we need to ensure we check for that as well throughout my journey"*. The marks above
+// are other companies' PRODUCTS, allowed as plain facts; these are their APPS and FEATURES' own
+// names, which never name anything of ours. ⚠ Checked where a name would BE ours: the app's own
+// words (every catalogue under `src/i18n/`) and the device registry's names. Plain facts
+// elsewhere (a drum map laid out like another product's, a comment saying what a behaviour is
+// measured against) are the product-mark rule's business above, and stay allowed.
+// ⚠ Case-sensitive, so ordinary words written in lower case ("a voice memo") never trip it.
+// A factual mention that must stand in the app's own words goes in OTHERS_NAMES_FACTUAL with why.
+const OTHERS_NAMES = [
+  'Voice Memos',
+  'Logic Remote',
+  'Ableton Note',
+  'BandLab',
+  'Point Mode',
+  'Pointer Mode',
+  'Flex Time',
+  'Flex Pitch',
+  'Smart Tempo',
+  'Live Loops',
+  'Session View',
+  'Melodyne',
+  'Auto-Tune',
+  'VariAudio',
+  'Elastic Audio',
+  'Beat Detective',
+  'Gross Beat',
+  'Channel Rack',
+  'Drum Rack',
+  'Capture MIDI',
+  'Groove Pool',
+  'AudioWarp',
+];
+/** `file:name` pairs that are plain facts in the app's own words, each with its reason. */
+const OTHERS_NAMES_FACTUAL = new Map([]);
+const OTHERS_NAMES_PATTERN = new RegExp(
+  `(?<![A-Za-z])(${OTHERS_NAMES.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![A-Za-z])`,
+  'g',
+);
+const OUR_WORDS = (file) => {
+  const path = repoPath(file);
+  return (
+    (path.startsWith('src/i18n/') && path.endsWith('.json')) ||
+    path === 'crates/wavelyne-dsp/src/registry.rs'
+  );
+};
+// ⛔ The rule proves itself on every run, as the holder exemption does: two lines that must pass,
+// two that must fail.
+{
+  const hits = (line) => [...line.matchAll(OTHERS_NAMES_PATTERN)].map((m) => m[1]);
+  for (const line of [
+    '"Record a voice memo on your phone"',
+    '"Send the phone memo to the project"',
+  ]) {
+    if (hits(line).length > 0)
+      fail('scripts/check-product-names.mjs', 0, `section 4 flags an ordinary line: ${line}`);
+  }
+  for (const line of ['"Open Voice Memos on your phone"', '"Point Mode: draw by clicking"']) {
+    if (hits(line).length === 0)
+      fail(
+        'scripts/check-product-names.mjs',
+        0,
+        `⛔ section 4 misses another company's name in: ${line}`,
+      );
+  }
+}
+for (const file of files.filter(OUR_WORDS)) {
+  const lines = readFileSync(file, 'utf8').split(/\r?\n/);
+  for (const [index, line] of lines.entries()) {
+    for (const match of line.matchAll(OTHERS_NAMES_PATTERN)) {
+      if (OTHERS_NAMES_FACTUAL.has(`${repoPath(file)}:${match[1]}`)) continue;
+      fail(
+        file,
+        index + 1,
+        `⛔ "${match[1]}" is another company's app or feature name: give ours a name of our own`,
+      );
+    }
+  }
+}
+if (!files.some((f) => repoPath(f) === 'src/i18n/locales/en.json')) {
+  fail('scripts/check-product-names.mjs', 0, 'section 4 did not reach src/i18n/locales/en.json');
+}
+
 // ── The gate's own canary ───────────────────────────────────────────────────
 // If the file walk or the ignore filter ever silently returns nothing, every
 // check above passes over an empty list and this gate reports success forever.
