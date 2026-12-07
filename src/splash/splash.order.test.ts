@@ -88,23 +88,26 @@ describe('the intro first, then the app', () => {
   });
 
   it('⛔ the intro hands over only once its fade is over', () => {
-    const finish = /const finish = \(\) => \{[\s\S]*?\n {4}\};/.exec(SPLASH_TSX)?.[0];
-    expect(finish, 'Splash.tsx has no finish').toBeDefined();
-    const leaving = finish?.indexOf('setLeaving(true)') ?? -1;
-    const called = finish?.indexOf("callBackend('splash_finished')") ?? -1;
+    // The scan's hold (its sweeps, or the still under reduced motion), then the fade, then the call.
+    const hold = /const hold = setTimeout\([\s\S]*?scanLength\(/.exec(SPLASH_TSX)?.[0];
+    expect(hold, 'Splash.tsx has no hold before its hand-over').toBeDefined();
+    const leaving = hold?.indexOf('setLeaving(true)') ?? -1;
+    const called = hold?.indexOf("callBackend('splash_finished')") ?? -1;
     expect(leaving).toBeGreaterThan(-1);
     expect(called).toBeGreaterThan(leaving);
-    expect(finish).toMatch(/\}, LEAVE_MS\);/);
+    expect(hold).toMatch(/\}, LEAVE_MS\);/);
     // ⚠ The one call: nothing else in the page hands over early.
     expect(SPLASH_TSX.match(/callBackend\('splash_finished'\)/g)).toHaveLength(1);
   });
 
-  it('⛔ Skip is the app’s own preference, read before any intro window opens', () => {
+  it('⛔ whether the intro plays is the app’s own record (first run only), read before any intro window opens', () => {
+    // The fleet's intro of 2026-12-04: it plays once, on the very first start, and never again;
+    // there is no Skip setting any more (`prefs::splash_plays`, the `splashSeen` record).
     const decide = rustFn('should_play_splash');
     expect(decide).toContain('store::read_document(store::PREFERENCES_FILE)');
-    expect(decide).toContain('SKIP_SPLASH');
-    expect(decide).not.toMatch(/localStorage|get_webview_window/);
-    // ⚠ And it is asked before the intro's window is made: a skipped start opens none.
+    expect(decide).toContain('splash_plays');
+    expect(decide).not.toMatch(/localStorage|get_webview_window|SKIP_SPLASH/);
+    // ⚠ And it is asked before the intro's window is made: a start that skips it opens none.
     expect(MAIN_RS).toMatch(/should_play_splash\(\)\.then\(\|\| open_splash\(&handle\)\)/);
   });
 });

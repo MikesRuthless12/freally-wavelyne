@@ -537,15 +537,13 @@ fn each_piano_stands_for_its_own_instrument() {
 fn any_other_instrument_and_none_stand_the_grand() {
     // ⛔ The grand is the stage's piano for every other melodic track: one
     // with no instrument (it sounds the default grand, `clipconvert::voice_for`),
-    // a cello, a piano of the expansions the stage has no model for (the
-    // Starlight Piano), and an upright switched off — which sounds nothing, so
-    // it is not the instrument (`clipconvert::instrument_of`).
-    for (type_id, enabled) in [
-        (None, true),
-        (Some("factory.cello"), true),
-        (Some("factory.pianostarlight"), true),
-        (Some("factory.uprightpiano"), false),
-    ] {
+    // and an upright switched off — which sounds nothing, so it is not the
+    // instrument (`clipconvert::instrument_of`). ⚠ A cello and the expansions'
+    // Starlight Piano stood the grand until Phase M14.2: since TASK-950 every
+    // acoustic instrument stands its own model, and since TASK-951 every synth
+    // sound, keys included, the synth keyboard (`a_cello_stands_its_own_model`,
+    // `a_synth_keys_sound_stands_the_synth`, below).
+    for (type_id, enabled) in [(None, true), (Some("factory.uprightpiano"), false)] {
         let mut session = session();
         let keys = midi_track(&mut session, "Keys", false, 0, &[(0, 60)]);
         if let Some(type_id) = type_id {
@@ -557,6 +555,32 @@ fn any_other_instrument_and_none_stand_the_grand() {
             "{type_id:?}, on: {enabled}"
         );
     }
+}
+
+#[test]
+fn a_synth_keys_sound_stands_the_synth() {
+    // ⛔ Phase M14.2 (TASK-951): an expansion's keys sound, which no modelled engine
+    // plays, stands the synth keyboard, never the grand.
+    let mut session = session();
+    let keys = midi_track(&mut session, "Keys", false, 0, &[(0, 60)]);
+    instrument(&mut session, keys, "factory.pianostarlight", true);
+    assert_eq!(
+        follow(&mut session, keys, None)["song"]["stand"],
+        json!({ "kind": "piano", "piano": "synth" })
+    );
+}
+
+#[test]
+fn a_cello_stands_its_own_model() {
+    // ⛔ Phase M14.2 (TASK-950, TASK-957): every acoustic instrument stands its own
+    // model, a bowed string held and played by its family's touch planner.
+    let mut session = session();
+    let keys = midi_track(&mut session, "Cello", false, 0, &[(0, 48)]);
+    instrument(&mut session, keys, "factory.cello", true);
+    assert_eq!(
+        follow(&mut session, keys, None)["song"]["stand"],
+        json!({ "kind": "touch", "model": "cello", "family": "strings" })
+    );
 }
 
 #[test]
@@ -610,11 +634,17 @@ fn the_producers_instrument_stands_over_the_tracks() {
             json!({ "kind": "kit", "leftHanded": false })
         );
     }
+    // ⛔ Phase M14.2's keys family stands on the stage: a harpsichord is chosen,
+    // a keyboard on the piano path (TASK-952).
+    assert_eq!(
+        follow_as(&mut session, keys, "harpsichord")["song"]["stand"],
+        json!({ "kind": "piano", "piano": "harpsichord" })
+    );
     // ⛔ An instrument the stage has no model for is refused, never guessed —
     // and `rock` is a model, not an instrument (its two are `overdriven` and
     // `distortion`), nor is `piano` (TASK-373's argument, now `instrument`) taken.
     for asked in [
-        json!({ "instrument": "harpsichord" }),
+        json!({ "instrument": "theremin" }),
         json!({ "instrument": "Grand" }),
         json!({ "instrument": "honky-tonk" }),
         json!({ "instrument": "rock" }),

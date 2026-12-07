@@ -3122,7 +3122,7 @@
     },
     {
       "id": "mixer.headphone-correction",
-      "name": "Headphone correction on the master (TASK-868, the owner's on master, a headphones toggle for picking the headphones you own): a Headphones key on the master strip, lit while a correction plays, with a badge that says it is on the monitoring path only; its dialog loads a curve file of the producer's own (the published text, or a frequency/gain list fitted to the equaliser's bands) with no network, and offers no model list and downloads nothing (the owner's choice of 2026-12-05 night, Sonarworks US 10,021,484 B2); the curve is Wavelyne EQ's own bands, zero latency or linear phase; what is heard is corrected and an export, a bounce or a stem never is; a malformed file is refused with its line",
+      "name": "Headphone correction on the master (TASK-868, the owner's on master, a headphones toggle for picking the headphones you own): a Headphones key on the master strip, lit while a correction plays, with a badge that says it is on the monitoring path only; its dialog loads a curve file of the producer's own (the published text, or a frequency/gain list fitted to the equaliser's bands) with no network, and offers no model list and downloads nothing (the owner's choice of 2026-12-05 night, a headphone-curve patent; docs/legal/decisions-2026-12-05.md); the curve is Wavelyne EQ's own bands, zero latency or linear phase; what is heard is corrected and an export, a bounce or a stem never is; a malformed file is refused with its line",
       "specs": [],
       "tasks": ["TASK-868"]
     },

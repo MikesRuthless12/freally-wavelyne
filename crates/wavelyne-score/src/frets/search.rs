@@ -281,7 +281,11 @@ fn ways(
         }
         let pos = position(&spots, reach);
         // ⛔ A chord is never priced (Apple US 8,759,658 B2): only a single note is.
-        let cost = if spots.len() >= 2 { 0.0 } else { price(&spots, pos, style, costs, reach) };
+        let cost = if spots.len() >= 2 {
+            0.0
+        } else {
+            price(&spots, pos, style, costs, reach)
+        };
         return vec![Way { spots, pos, cost }];
     }
     let mut out: Vec<Way> = Vec::new();
