@@ -4231,6 +4231,18 @@
       "tasks": ["TASK-950", "TASK-962"]
     },
     {
+      "id": "stage.instruments",
+      "name": "Every library instrument stands its own model: the acoustic families on their own (the keys, the free reeds, the folk strings, the harp, the mallets and tuned percussion, the bowed strings, the woodwinds, the brass, the hand percussion), every synth sound on the synth keyboard, a section on its lead instrument, voices, effects and drum one-shots as before; the stand's model, its moving parts by node name and its hand poses loaded for the family",
+      "specs": [],
+      "tasks": ["TASK-950"]
+    },
+    {
+      "id": "stage.views",
+      "name": "Front, above and side for every new family's stand, each shot framing the hands at work on the model (the camera never closer than the stand)",
+      "specs": [],
+      "tasks": ["TASK-950"]
+    },
+    {
       "id": "lessons.keys",
       "name": "The Keys & Organ course (TASK-961): its map and a Day walked — the exercise on the course's first instrument on the stage, played in Wait mode and in time, judged",
       "specs": [],
