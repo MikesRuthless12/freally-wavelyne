@@ -1536,7 +1536,11 @@ mod host_meter {
             .mood
             .clone()
             .expect("the record picked a mood");
-        let other = if picked == "bright" { "minor-key" } else { "bright" };
+        let other = if picked == "bright" {
+            "minor-key"
+        } else {
+            "bright"
+        };
         let melody = |mood: &str| Request {
             part: Some(Part::Melody),
             chords_seed: Some(second.pattern.seed.to_string()),

@@ -1096,7 +1096,21 @@ pub(super) fn follow(reading: &Reading<'_>, args: Option<&Value>) -> Result<Valu
         Stand::Piano(_) => band_of(project, track, !notes.is_empty(), &ticked),
         Stand::Fretted(_) | Stand::Pads | Stand::Kit => Vec::new(),
     };
-    let revision = revision_of(project, track, (stand, playing), &notes, &band);
+    // ⛔⛔ Step 4: the tags its notes are played under — the stand follows the notes played —
+    // the followed track's and each band member's; in the revision too, as the sheet's are.
+    let mut tags = tags_on(project, track, &stand.keys());
+    for (member, _) in &band {
+        tags.extend(tags_on(project, member, &(0..=127)));
+    }
+    let revision = {
+        let mut hash = DefaultHasher::new();
+        (
+            revision_of(project, track, (stand, playing), &notes, &band),
+            &tags,
+        )
+            .hash(&mut hash);
+        hash.finish()
+    };
     let named = revision.to_string();
     if asked.known.as_deref() == Some(named.as_str()) {
         return Ok(json!({ "revision": named, "song": null }));
@@ -1150,6 +1164,7 @@ pub(super) fn follow(reading: &Reading<'_>, args: Option<&Value>) -> Result<Valu
             "arrangement": arrangement,
             "handPlan": hand_plan,
             "stand": stand.to_json(playing),
+            "tags": tags,
         },
     }))
 }

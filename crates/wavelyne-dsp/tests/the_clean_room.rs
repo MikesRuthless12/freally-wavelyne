@@ -29,8 +29,8 @@ use ts_rs as _;
 use wavelyne_amp as _;
 use wavelyne_drumsynth as _;
 use wavelyne_studio as _;
-use wavelyne_wavetable as _;
 use wavelyne_tune as _;
+use wavelyne_wavetable as _;
 
 /// Where a text sits, which decides which marks reach it.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]

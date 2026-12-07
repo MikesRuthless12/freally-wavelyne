@@ -45,7 +45,7 @@ import { IconMenu } from '../kit/IconMenu';
 import { VRule } from '../kit/Panel';
 import type { Engraving } from './engraving';
 import { pageEnds, playedOn, standAt, type TaggedNote } from './sounding';
-import { readHeard, SILENT, startedSince, type Heard } from '../../lib/notesBridge';
+import { HeardFeed, readHeard } from '../../lib/notesBridge';
 import { cancelFrame, requestFrame } from '../../lib/frameClock';
 
 /** The share of the reader's height above the line being played, once it has scrolled to it. */
@@ -275,22 +275,7 @@ export function SheetReader({
     // it asks the engine which notes of the song it is playing (`notesBridge.ts`), underlines
     // those, and stands at the score position of the last one — the next page once that note is
     // its page's last.
-    let heardNow: Heard = SILENT;
-    let heardBefore: Heard = SILENT;
-    let reading = 0;
-    let asking = false;
-    const ask = () => {
-      if (asking) return;
-      asking = true;
-      void readHeard().then((heard) => {
-        asking = false;
-        if (heard === null) return;
-        // ⚠ The first reading of a run is where the counts stand: nothing in it is news.
-        heardBefore = heardNow === SILENT ? heard : heardNow;
-        heardNow = heard;
-        reading += 1;
-      });
-    };
+    const feed = new HeardFeed(readHeard);
     const ends = pageEnds(engraving.tagged, desk.engraved);
     /** The last note of this sheet the engine started: what the reader stands at. */
     let last: TaggedNote | null = null;
@@ -302,25 +287,15 @@ export function SheetReader({
     const step = () => {
       frame = requestFrame(step);
       const now = performance.now();
-      if (scoreClock.running) ask();
-      else if (heardNow !== SILENT) {
-        // Stopped: nothing sounds; the reader stays where the last note left it.
-        heardNow = SILENT;
-        heardBefore = SILENT;
-        reading += 1;
-      }
+      // Stopped: nothing sounds; the reader stays where the last note left it.
+      if (scoreClock.running) feed.ask();
+      else feed.hush();
       const pages = repainted.current;
-      if (reading === drawnAt && ear === drawnFor && !pages) return;
-      drawnAt = reading;
+      if (feed.reading === drawnAt && ear === drawnFor && !pages) return;
+      drawnAt = feed.reading;
       drawnFor = ear;
       repainted.current = false;
-      const played = playedOn(
-        engraving.tagged,
-        heardNow.playing,
-        startedSince(heardBefore, heardNow),
-        last,
-        heard,
-      );
+      const played = playedOn(engraving.tagged, feed.now.playing, feed.started(), last, heard);
       last = played.last;
       const tick = standAt(desk.engraved, ends, last);
       // ⚠ The same notes sounding keep the same set: nothing below reads them as news.

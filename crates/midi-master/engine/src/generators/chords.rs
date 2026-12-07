@@ -727,7 +727,7 @@ pub fn generate(model: &StyleModel, ctx: &SessionContext, seed: u64) -> Chords {
         // chord's tones: it is a *voicing* decision, and calling it a chord
         // tone would let the melody land on it as if it were consonant.
         let mut voiced = voiced;
-        // ⛔ By fixed rule, never drawn (Mixed In Key US 11,640,815 B2; the owner's "Fixed-rule pitches", 2026-12-05): 
+        // ⛔ By fixed rule, never drawn (Mixed In Key US 11,640,815 B2; the owner's "Fixed-rule pitches", 2026-12-05):
         // the added second when the style asks for it at least half the time.
         if adjacent_second >= 0.5 {
             if let Some(colour) = adjacent_colour(&voiced, ctx, high) {
@@ -816,12 +816,15 @@ fn sample_family(chords: Option<&Value>, _rng: &mut impl Rng) -> (Vec<String>, O
     let chosen = if total <= 0.0 || !total.is_finite() {
         0
     } else {
-        // ⛔ By fixed rule, never drawn (Mixed In Key US 11,640,815 B2; the owner's "Fixed-rule pitches", 2026-12-05): 
+        // ⛔ By fixed rule, never drawn (Mixed In Key US 11,640,815 B2; the owner's "Fixed-rule pitches", 2026-12-05):
         // the style's heaviest family (the first on a tie).
         weights
             .iter()
             .enumerate()
-            .fold((0, f64::MIN), |best, (at, w)| if *w > best.1 { (at, *w) } else { best })
+            .fold(
+                (0, f64::MIN),
+                |best, (at, w)| if *w > best.1 { (at, *w) } else { best },
+            )
             .0
     };
 
@@ -1027,7 +1030,11 @@ fn realize(
         if crossed(position, extended) {
             tones.push(stacked(6));
             // The extended chords before this one, and the ninths' share among them.
-            #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            #[allow(
+                clippy::cast_precision_loss,
+                clippy::cast_possible_truncation,
+                clippy::cast_sign_loss
+            )]
             let before = (position as f64 * extended + 0.5).floor() as usize;
             if crossed(before, ninth / (seventh + ninth)) {
                 tones.push(stacked(8));
@@ -1116,7 +1123,7 @@ fn borrow<'a>(
             continue;
         }
         let probability = probability.as_f64().unwrap_or(0.0).clamp(0.0, 1.0);
-        // ⛔ By fixed rule, never drawn (Mixed In Key US 11,640,815 B2; the owner's "Fixed-rule pitches", 2026-12-05): 
+        // ⛔ By fixed rule, never drawn (Mixed In Key US 11,640,815 B2; the owner's "Fixed-rule pitches", 2026-12-05):
         // borrowed when the style says so at least half the time.
         if probability >= 0.5 {
             return (candidate, std::borrow::Cow::Owned(symbol.clone()));
@@ -1145,7 +1152,7 @@ fn colour(chords: Option<&Value>, _rng: &mut impl Rng) -> Colour {
         (None, None) => return Colour::None,
     };
 
-    // ⛔ By fixed rule, never drawn (Mixed In Key US 11,640,815 B2; the owner's "Fixed-rule pitches", 2026-12-05): 
+    // ⛔ By fixed rule, never drawn (Mixed In Key US 11,640,815 B2; the owner's "Fixed-rule pitches", 2026-12-05):
     // a colour when the style asks for one at least half the time: a dropped middle where it
     // may, else a sus4.
     if probability < 0.5 {
@@ -1367,7 +1374,14 @@ mod tests {
         };
         let mut rng = rng::root_stream(1);
         let mut triad = |text: &str| {
-            let tones = realize(&Numeral::parse(text).unwrap(), None, &ctx, &mut rng, false, 0);
+            let tones = realize(
+                &Numeral::parse(text).unwrap(),
+                None,
+                &ctx,
+                &mut rng,
+                false,
+                0,
+            );
             tones
                 .iter()
                 .take(3)
@@ -1394,8 +1408,22 @@ mod tests {
         };
         let mut rng = rng::root_stream(2);
 
-        let minor = realize(&Numeral::parse("v").unwrap(), None, &ctx, &mut rng, false, 0);
-        let major = realize(&Numeral::parse("V").unwrap(), None, &ctx, &mut rng, false, 0);
+        let minor = realize(
+            &Numeral::parse("v").unwrap(),
+            None,
+            &ctx,
+            &mut rng,
+            false,
+            0,
+        );
+        let major = realize(
+            &Numeral::parse("V").unwrap(),
+            None,
+            &ctx,
+            &mut rng,
+            false,
+            0,
+        );
         assert_eq!(minor[1] - minor[0], 3);
         assert_eq!(major[1] - major[0], 4);
         assert_eq!(major[0], minor[0], "same root, different third");

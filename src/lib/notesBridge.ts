@@ -55,9 +55,50 @@ export function startedSince(before: Heard, now: Heard): number[] {
   const started: number[] = [];
   now.rings.forEach((ring, i) => {
     const was = before.rings[i];
-    if (ring.last !== 0 && (was === undefined || ring.started !== was.started)) started.push(ring.last);
+    if (ring.last !== 0 && (was === undefined || ring.started !== was.started))
+      started.push(ring.last);
   });
   return started;
+}
+
+/**
+ * ⛔ **The readings of one follower** (the reader, the stage): [`HeardFeed.ask`] each frame while
+ * the song plays — one question in flight at a time — and [`HeardFeed.hush`] once it stops, so
+ * nothing is asked while idle. `reading` moves with every answer, so a follower draws only news.
+ */
+export class HeardFeed {
+  now: Heard = SILENT;
+  before: Heard = SILENT;
+  reading = 0;
+  private asking = false;
+
+  constructor(private readonly read: () => Promise<Heard | null>) {}
+
+  ask(): void {
+    if (this.asking) return;
+    this.asking = true;
+    void this.read().then((heard) => {
+      this.asking = false;
+      if (heard === null) return;
+      // ⚠ The first reading of a run is where the counts stand: nothing in it is news.
+      this.before = this.now === SILENT ? heard : this.now;
+      this.now = heard;
+      this.reading += 1;
+    });
+  }
+
+  /** Stopped: nothing sounds. */
+  hush(): void {
+    if (this.now === SILENT) return;
+    this.now = SILENT;
+    this.before = SILENT;
+    this.reading += 1;
+  }
+
+  /** The notes started since the reading before, last first. */
+  started(): number[] {
+    return startedSince(this.before, this.now);
+  }
 }
 
 /** One reading from the engine, or `null` when there is none (no backend, or a failed read). */

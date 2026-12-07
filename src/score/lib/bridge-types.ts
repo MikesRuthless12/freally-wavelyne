@@ -150,6 +150,9 @@ export interface StageSongAnswer {
    * kit's (`handPlan.kit`). */
   handPlan: HandPlan;
   stand: StageStand;
+  /** ⛔⛔ Its notes as `[tick, pitch, tag]`: the tags the engine plays them under — what the
+   * stand underlines and turns on (step 4). */
+  tags?: [number, number, number][];
 }
 
 /**

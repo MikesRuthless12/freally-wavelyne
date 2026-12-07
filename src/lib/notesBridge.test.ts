@@ -23,8 +23,19 @@ function bytes(rings: [number, number][], playing: number[]): ArrayBuffer {
 describe('⛔⛔ what the engine says it is playing (step 4)', () => {
   it('reads the bank’s bytes: each ring’s count and last, and the tags playing', () => {
     // The same buffer the Rust test writes: two rings, the second playing tag 5.
-    const heard = decodeHeard(bytes([[0, 0], [1, 5]], [5]))!;
-    expect(heard.rings).toEqual([{ started: 0, last: 0 }, { started: 1, last: 5 }]);
+    const heard = decodeHeard(
+      bytes(
+        [
+          [0, 0],
+          [1, 5],
+        ],
+        [5],
+      ),
+    )!;
+    expect(heard.rings).toEqual([
+      { started: 0, last: 0 },
+      { started: 1, last: 5 },
+    ]);
     expect([...heard.playing]).toEqual([5]);
   });
 
@@ -39,8 +50,24 @@ describe('⛔⛔ what the engine says it is playing (step 4)', () => {
   });
 
   it('⛔ a note started between two readings is seen started, even if it already ended', () => {
-    const before = decodeHeard(bytes([[3, 7], [0, 0]], []))!;
-    const now = decodeHeard(bytes([[4, 9], [0, 0]], []))!;
+    const before = decodeHeard(
+      bytes(
+        [
+          [3, 7],
+          [0, 0],
+        ],
+        [],
+      ),
+    )!;
+    const now = decodeHeard(
+      bytes(
+        [
+          [4, 9],
+          [0, 0],
+        ],
+        [],
+      ),
+    )!;
     expect(startedSince(before, now)).toEqual([9]);
     expect(startedSince(now, now)).toEqual([]);
     expect(startedSince(SILENT, now)).toEqual([9]);

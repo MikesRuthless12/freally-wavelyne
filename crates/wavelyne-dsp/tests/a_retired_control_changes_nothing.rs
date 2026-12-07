@@ -30,8 +30,8 @@ use ts_rs as _;
 use wavelyne_amp as _;
 use wavelyne_drumsynth as _;
 use wavelyne_studio as _;
-use wavelyne_wavetable as _;
 use wavelyne_tune as _;
+use wavelyne_wavetable as _;
 
 use wavelyne_dsp::registry;
 use wavelyne_dsp::testing::{host_signal, render_stereo, GATE_RATE};

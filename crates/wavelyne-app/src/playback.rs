@@ -1573,7 +1573,10 @@ impl Playback {
                         }
                         if (from..to).contains(&off) {
                             // ⛔ TASK-437T: let go as hard as it says — see [`released`].
-                            keyed.push((OnTick::Release(pitch), released(off, pitch, note).tagged(tag)));
+                            keyed.push((
+                                OnTick::Release(pitch),
+                                released(off, pitch, note).tagged(tag),
+                            ));
                             ended.push(held);
                         }
                     }
@@ -3796,8 +3799,14 @@ mod tests {
             .map(|(on, _, tag)| (on, tag))
             .collect();
         assert_eq!(played.len(), 2, "{played:?}");
-        assert_eq!(played, sheet, "the sheet's tags are the ones the worker plays");
-        assert_ne!(played[0].1, played[1].1, "one note placed twice is two notes");
+        assert_eq!(
+            played, sheet,
+            "the sheet's tags are the ones the worker plays"
+        );
+        assert_ne!(
+            played[0].1, played[1].1,
+            "one note placed twice is two notes"
+        );
         assert!(played
             .iter()
             .all(|&(_, tag)| tag != wavelyne_audio::notes::NO_TAG));

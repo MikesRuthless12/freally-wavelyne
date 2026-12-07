@@ -728,7 +728,11 @@ const MODE_RANDOM: usize = 4;
 /// it, so every held note plays once before any repeats (1 for one or two notes).
 fn scatter_stride(span: usize) -> usize {
     fn gcd(a: usize, b: usize) -> usize {
-        if b == 0 { a } else { gcd(b, a % b) }
+        if b == 0 {
+            a
+        } else {
+            gcd(b, a % b)
+        }
     }
     if span <= 2 {
         return 1;

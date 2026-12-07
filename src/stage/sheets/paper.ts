@@ -22,7 +22,6 @@ import { sheetPlaces, type SheetPlaces } from './poses';
 // engraver, which comes through its own door (`src/sheets/open.ts`). The types are erased.
 import type { SheetKind } from '../../sheets/engrave';
 import type { Rect, SheetView } from '../../sheets/highlight';
-import { PAGE_H, PAGE_W } from '../../sheets/page';
 
 /** A sheet of paper, in metres. */
 export const SHEET_W = 0.205;
@@ -35,8 +34,6 @@ export const TOP_GAP = 0.01;
 const DIMMED = 0.45;
 /** How far the paper's side edges curl toward the player. */
 const CURL = 0.004;
-/** How far the playhead stands off the paper: in front of it, under no depth fight. */
-const LINE_LIFT = 0.0003;
 /** The playhead's quad, a unit square scaled to its strip (one for every sheet). */
 const LINE = new THREE.PlaneGeometry(1, 1);
 
@@ -286,15 +283,8 @@ export class SheetsLayer {
           sheet.texture.needsUpdate = true;
         changed = true;
       }
-      // The playhead's strip, from page units onto the paper.
-      const at = sheet.view.playheadAt();
-      const { line } = sheet;
-      line.visible = at !== null;
-      if (at) {
-        const x = ((at.x + at.w / 2) / PAGE_W - 0.5) * SHEET_W;
-        line.position.set(x, (1 - (at.y + at.h / 2) / PAGE_H) * SHEET_H, curlAt(x) + LINE_LIFT);
-        line.scale.set((at.w / PAGE_W) * SHEET_W, (at.h / PAGE_H) * SHEET_H, 1);
-      }
+      // ⛔⛔ No playhead strip (step 4): the stand follows the notes played, underlined.
+      sheet.line.visible = false;
     }
     return changed;
   }

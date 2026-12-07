@@ -31,6 +31,7 @@ import type { Shot } from './camera/shots';
 import type * as ThreeModule from 'three';
 import type * as PianoLoadModule from './pianos/load';
 import type * as HandRigModule from './hands/rig';
+import type * as NotesBridge from '../lib/notesBridge';
 
 /** jsdom has no WebGL: a renderer that draws nothing. */
 vi.mock('three', async (importOriginal) => {
@@ -54,6 +55,64 @@ vi.mock('three', async (importOriginal) => {
   }
   return { ...three, WebGLRenderer };
 });
+// ⛔⛔ Step 4 (the owner's "Follow the played notes", 2026-12-06): the stand follows what the
+// engine says it plays. Here the engine is faked, synchronously: it plays whatever lies under the
+// test's clock — the stage's own `soundingAt` — and says it under each note's tag (its id + 1).
+const engine = vi.hoisted(() => ({
+  song: null as null | { arrangement: unknown },
+  clock: null as null | { tick(now: number): number },
+  now: 0,
+}));
+vi.mock('../lib/notesBridge', async (importOriginal) => {
+  const real = await importOriginal<typeof NotesBridge>();
+  const { soundingAt } = await import('./sounding');
+  type Arrangement = Parameters<typeof soundingAt>[0];
+  class HeardFeed {
+    now = real.SILENT;
+    before = real.SILENT;
+    reading = 0;
+    ask(): void {
+      if (engine.song === null || engine.clock === null) return;
+      const arrangement = engine.song.arrangement as Arrangement;
+      const tick = engine.clock.tick(engine.now);
+      const notes = [
+        ...arrangement.parts.flatMap((part) => part.notes),
+        ...(arrangement.drums?.notes ?? []),
+      ].filter((note) => note.startTick <= tick);
+      const lastNote = notes.reduce<(typeof notes)[number] | null>(
+        (best, note) =>
+          best === null ||
+          note.startTick > best.startTick ||
+          (note.startTick === best.startTick && note.id > best.id)
+            ? note
+            : best,
+        null,
+      );
+      this.before = this.now;
+      this.now = {
+        playing: new Set([...soundingAt(arrangement, tick)].map((id) => id + 1)),
+        rings: [{ started: notes.length, last: lastNote === null ? 0 : lastNote.id + 1 }],
+      };
+      this.reading += 1;
+    }
+    hush(): void {}
+    started(): number[] {
+      return real.startedSince(this.before, this.now);
+    }
+  }
+  return { ...real, HeardFeed };
+});
+
+/** A song's notes as the engine plays them: each under its id + 1. */
+function tagged<T extends StageSong>(song: T): T {
+  const a = song.arrangement;
+  song.tags = [...a.parts.flatMap((part) => part.notes), ...(a.drums?.notes ?? [])].map(
+    (note) => [note.startTick, note.pitch, note.id + 1] as [number, number, number],
+  );
+  engine.song = song;
+  return song;
+}
+
 vi.mock('./studio', async () => {
   const three = await import('three');
   return {
@@ -111,7 +170,7 @@ function sixteenths(): StageSong {
   };
   halve(passage);
   passage.arrangement.bpm = 120;
-  return passage;
+  return tagged(passage);
 }
 
 /** A sheet that keeps what it was last lit with. */
@@ -123,6 +182,7 @@ interface Recorder {
   takeChanged(): 'all';
   paintsPlayhead(on: boolean): void;
   playheadAt(): null;
+  engraved: { heads: Map<number, { page: number }[]>; measures: { page: number; start: number }[] };
   playheadColour: string;
 }
 
@@ -139,6 +199,8 @@ function sheet(): Recorder {
     paintsPlayhead() {},
     playheadAt: () => null,
     playheadColour: '#000',
+    // An engraving with nothing on it: the stand stands at the last note played's own place.
+    engraved: { heads: new Map(), measures: [] },
   };
   return view;
 }
@@ -188,7 +250,7 @@ function turningPages(): Setup {
     );
   }
   return {
-    loaded: { arrangement, handPlan },
+    loaded: tagged({ arrangement, handPlan }),
     views,
     read: () => [...views.values()].map((v) => [v.shown(), v.turning, v.highlighted()]),
   };
@@ -240,6 +302,8 @@ async function run(
     0,
   );
   stage.setClock(clock);
+  engine.clock = clock;
+  engine.song = loaded;
   internals.running = true;
   const frames: string[] = [];
   const seen = new Set<string>();
@@ -249,6 +313,7 @@ async function run(
     if (moving && next < ROUTE.length && now >= next * (MOVE_MS + 100)) {
       stage.setView(ROUTE[next++]!, 'normal', now);
     }
+    engine.now = now;
     internals.tick(now);
     const keys = [...internals.piano.keys.values()].map((k) => k.rotation.x.toFixed(9));
     const names = Array.from({ length: 88 }, (_, i) => stage.labelOpacity(21 + i).toFixed(6));
@@ -344,6 +409,8 @@ describe('a sheet read up close and the views (PRD FR-029, FR-030, TASK-378)', (
       0,
     );
     stage.setClock(clock);
+    engine.clock = clock;
+    engine.song = loaded;
     let read = '';
     stage.setReader('score', (tick, sounding) => {
       read = `${tick.toFixed(3)}:${[...sounding].sort((a, b) => a - b).join(',')}`;
@@ -351,14 +418,17 @@ describe('a sheet read up close and the views (PRD FR-029, FR-030, TASK-378)', (
     const seen = new Set<string>();
     let last = 0;
     for (let now = 0; now < 2000; now += FRAME_MS) {
+      engine.now = now;
       internals.tick(now);
       // ⛔ Under the reader the stage is not drawn: the desk it covers is not lit either.
       expect(desk.shown).toBe('');
       seen.add(read);
       last = now;
     }
-    // The song moved under it: many moments, notes lit and let go.
-    expect(seen.size).toBeGreaterThan(50);
+    // The song moved under it: a moment for every note played, notes underlined and let go.
+    // ⛔ Step 4: one a note, never one a frame — the reader holds no clock (sixteenths at 120 BPM:
+    // about sixteen in these two seconds).
+    expect(seen.size).toBeGreaterThan(12);
     // The reader's moment is the desk's own: closed at that very frame, the desk lights it.
     stage.setReader(null);
     internals.tick(last);

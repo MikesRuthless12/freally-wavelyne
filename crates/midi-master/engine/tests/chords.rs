@@ -223,9 +223,18 @@ fn a_seed_always_gives_the_same_harmony() {
         for seed in 0..24u64 {
             let pitches = |run: u64| -> Vec<u8> {
                 let _ = run;
-                chords::generate(&model, &ctx, seed).track.notes.iter().map(|n| n.pitch).collect()
+                chords::generate(&model, &ctx, seed)
+                    .track
+                    .notes
+                    .iter()
+                    .map(|n| n.pitch)
+                    .collect()
             };
-            assert_eq!(pitches(0), pitches(1), "{id}: seed {seed} gave two different harmonies");
+            assert_eq!(
+                pitches(0),
+                pitches(1),
+                "{id}: seed {seed} gave two different harmonies"
+            );
         }
     }
 }

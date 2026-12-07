@@ -330,7 +330,8 @@ fn step_off_the_melody(
     for note in notes.iter_mut() {
         let taken = |pitch: i32| {
             melody.notes.iter().any(|lead| {
-                i32::from(lead.pitch) == pitch && lead.start_tick.abs_diff(note.start_tick) < SAME_MOMENT
+                i32::from(lead.pitch) == pitch
+                    && lead.start_tick.abs_diff(note.start_tick) < SAME_MOMENT
             })
         };
         let here = i32::from(note.pitch);
@@ -340,7 +341,10 @@ fn step_off_the_melody(
         let found = (1..=12)
             .flat_map(|step| [here - step, here + step])
             .find(|&pitch| {
-                pitch >= i32::from(low) && pitch <= i32::from(high) && in_key(pitch) && !taken(pitch)
+                pitch >= i32::from(low)
+                    && pitch <= i32::from(high)
+                    && in_key(pitch)
+                    && !taken(pitch)
             });
         if let Some(pitch) = found {
             #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]

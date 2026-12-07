@@ -118,8 +118,10 @@ import type { Tone } from './hands/rig';
 import { SHEET_H, SheetsLayer } from './sheets/paper';
 import type { SheetKind } from '../sheets/engrave';
 import type { SheetView } from '../sheets/highlight';
-import { silencesOthers, soundingAt, type Plays } from './sounding';
-import { msAt, songMsAt, stageTick } from './time';
+import { silencesOthers, stageTagged, type Plays } from './sounding';
+import { HeardFeed, readHeard } from '../lib/notesBridge';
+import { pageEnds, playedOn, standAt, type TaggedNote } from '../sheets/played';
+import { msAt, songMsAt } from './time';
 import { cancelFrame, requestFrame } from '../lib/frameClock';
 
 /**
@@ -330,6 +332,18 @@ export class Stage {
   private guitarFrom: readonly unknown[] = [];
   /** What the instrument plays (PRD FR-063): with Backing off, the other parts are silent and dimmed. */
   private plays: Plays | null = null;
+  /** ⛔⛔ Step 4: what the engine says it is playing, asked while the song plays. */
+  private readonly heard = new HeardFeed(readHeard);
+  /** The song's notes by tag, for the song and the parts played they were found for. */
+  private tagged: {
+    song: StageSong;
+    plays: Plays | null;
+    notes: Map<number, TaggedNote>;
+    view: SheetView | null;
+    ends: Map<number, number>;
+  } | null = null;
+  /** The last note of the song the engine started: where the stand stands. */
+  private lastPlayed: TaggedNote | null = null;
   /** Notes played on the guitar by hand (a click, MIDI), on the page's clock. */
   private liveFrets: LiveFret[] = [];
   private readonly hostFrets = new Map<number, LiveFret>();
@@ -1336,6 +1350,48 @@ export class Stage {
   }
 
   /**
+   * ⛔⛔ **What the stand and its reader show: the notes the engine plays** (step 4, the owner's
+   * "Follow the played notes", 2026-12-06; Avid US 7,790,975 B2) — underlined, at the score
+   * position of the last one started (the next page once it is its page's last); never the
+   * clock's tick. The hands still play from the clock: they are not a score.
+   */
+  private played(): { tick: number; sounding: Set<number> } | null {
+    const song = this.song;
+    if (!song) return null;
+    if (this.clock?.running === true) this.heard.ask();
+    else this.heard.hush();
+    let tagged = this.tagged;
+    if (tagged === null || tagged.song !== song.loaded || tagged.plays !== this.plays) {
+      const notes = stageTagged(song.loaded.arrangement, song.loaded.tags ?? [], this.plays);
+      tagged = {
+        song: song.loaded,
+        plays: this.plays,
+        notes,
+        view: null,
+        ends: new Map<number, number>(),
+      };
+      this.tagged = tagged;
+      this.lastPlayed = null;
+    }
+    const played = playedOn(
+      tagged.notes,
+      this.heard.now.playing,
+      this.heard.started(),
+      this.lastPlayed,
+      () => true,
+    );
+    this.lastPlayed = played.last;
+    const first = this.sheets.kinds()[0];
+    const view = first === undefined ? null : this.sheets.view(first);
+    if (view !== tagged.view) {
+      tagged.view = view;
+      tagged.ends = view ? pageEnds(tagged.notes, view.engraved) : new Map<number, number>();
+    }
+    const tick = view ? standAt(view.engraved, tagged.ends, played.last) : (played.last?.tick ?? 0);
+    return { tick, sounding: played.sounding };
+  }
+
+  /**
    * Read sheet `kind` up close in the sheet reader (PRD FR-029, TASK-378), or stop (`null`):
    * `draw` is given every frame's tick and sounding notes — the paper on the desk's — while
    * the stage under the reader is neither drawn nor timed. The camera does not move. A sheet
@@ -1976,10 +2032,8 @@ export class Stage {
     // reader's moment and its notes lit — the scene catches up from the clock once it closes.
     if (this.reading) {
       this.last = now;
-      const tick = stageTick(this.clock, now);
-      if (this.song && tick !== null) {
-        this.reading.draw(tick, soundingAt(this.song.loaded.arrangement, tick, this.plays), now);
-      }
+      const shown = this.played();
+      if (shown) this.reading.draw(shown.tick, shown.sounding, now);
       this.idle = this.clock?.running !== true;
       if (!this.idle) this.invalidate();
       return;
@@ -2031,13 +2085,10 @@ export class Stage {
     // The guitar's strings, its pick and its dots (PRD FR-065); its hand-played strings ring on.
     if (this.stand === 'guitar' && this.guitar.update(songAt, now, this.reduced) > now)
       moving = true;
-    // The sheets: each note head lit while its note sounds, the playhead
-    // moving through its measure (FR-027) — from the clock the keys read.
-    const tick = stageTick(this.clock, now);
-    if (this.song && tick !== null) {
-      const sounding = soundingAt(this.song.loaded.arrangement, tick, this.plays);
-      this.sheets.update(tick, sounding, now);
-    }
+    // ⛔⛔ The sheets: each note head underlined while the engine plays it, the page at the last
+    // note played (step 4) — never the clock's tick, which the hands alone read.
+    const shown = this.played();
+    if (shown) this.sheets.update(shown.tick, shown.sounding, now);
     if (this.spikeHands) for (const hand of this.spikeHands) pose(hand, now / 1000);
     else if (!moving && !this.live.empty && this.mouseHeld.size === 0 && this.hostHeld.size === 0) {
       // Nothing held and everything settled: the record of past notes is let go.

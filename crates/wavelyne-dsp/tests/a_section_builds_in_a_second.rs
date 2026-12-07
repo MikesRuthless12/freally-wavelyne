@@ -64,8 +64,8 @@ use ts_rs as _;
 use wavelyne_amp as _;
 use wavelyne_drumsynth as _;
 use wavelyne_studio as _;
-use wavelyne_wavetable as _;
 use wavelyne_tune as _;
+use wavelyne_wavetable as _;
 
 /// The rate a project plays at here.
 const RATE: f64 = 48_000.0;

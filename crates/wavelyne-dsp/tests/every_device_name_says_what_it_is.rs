@@ -32,8 +32,8 @@ use ts_rs as _;
 use wavelyne_amp as _;
 use wavelyne_drumsynth as _;
 use wavelyne_studio as _;
-use wavelyne_wavetable as _;
 use wavelyne_tune as _;
+use wavelyne_wavetable as _;
 
 /// ⛔ **The fourteen instrument codenames, and the one effect name that
 /// collided.** ▶ Retired 2026-09-16. ⚠ Listed so a revert is a failing test

@@ -518,7 +518,10 @@ impl NoteRing {
     /// note started between two polls by the count moving.
     #[must_use]
     pub fn last_started(&self) -> (u64, u64) {
-        (self.starts.load(Ordering::Relaxed), self.last.load(Ordering::Relaxed))
+        (
+            self.starts.load(Ordering::Relaxed),
+            self.last.load(Ordering::Relaxed),
+        )
     }
 
     /// Writes the owed note-offs into `out`, at subtick 0, as many as fit.
@@ -663,8 +666,16 @@ impl NoteBank {
             ring.playing(&mut playing);
         }
         let mut out = Vec::with_capacity(8 + self.rings.len() * 16 + playing.len() * 8);
-        out.extend_from_slice(&u32::try_from(self.rings.len()).unwrap_or(u32::MAX).to_le_bytes());
-        out.extend_from_slice(&u32::try_from(playing.len()).unwrap_or(u32::MAX).to_le_bytes());
+        out.extend_from_slice(
+            &u32::try_from(self.rings.len())
+                .unwrap_or(u32::MAX)
+                .to_le_bytes(),
+        );
+        out.extend_from_slice(
+            &u32::try_from(playing.len())
+                .unwrap_or(u32::MAX)
+                .to_le_bytes(),
+        );
         #[allow(clippy::cast_precision_loss)]
         for (started, last) in self.rings.iter().map(NoteRing::last_started) {
             out.extend_from_slice(&(started as f64).to_le_bytes());
@@ -715,7 +726,10 @@ mod tests {
         let mut playing = Vec::new();
         ring.playing(&mut playing);
         assert!(playing.is_empty());
-        ring.push(&[NoteEvent::on(10, 62, 100).tagged(11), NoteEvent::all_off(20)]);
+        ring.push(&[
+            NoteEvent::on(10, 62, 100).tagged(11),
+            NoteEvent::all_off(20),
+        ]);
         ring.drain_until(20, &mut out);
         ring.playing(&mut playing);
         assert!(playing.is_empty());
@@ -726,7 +740,11 @@ mod tests {
         let (clip, a, b) = ([1u8; 16], [2u8; 16], [3u8; 16]);
         assert_eq!(note_tag(&clip, &a), note_tag(&clip, &a));
         assert_ne!(note_tag(&clip, &a), note_tag(&clip, &b));
-        assert_ne!(note_tag(&a, &clip), note_tag(&clip, &a), "the clip and the note are not interchangeable");
+        assert_ne!(
+            note_tag(&a, &clip),
+            note_tag(&clip, &a),
+            "the clip and the note are not interchangeable"
+        );
         for tag in [note_tag(&clip, &a), note_tag(&[], &[])] {
             assert_ne!(tag, NO_TAG);
             assert!(tag < 1 << 53, "the page holds it exactly");
@@ -736,7 +754,9 @@ mod tests {
     #[test]
     fn the_bank_says_what_it_plays_as_the_page_reads_it() {
         let bank = NoteBank::new(2);
-        bank.ring(1).unwrap().push(&[NoteEvent::on(0, 60, 100).tagged(5)]);
+        bank.ring(1)
+            .unwrap()
+            .push(&[NoteEvent::on(0, 60, 100).tagged(5)]);
         let mut out = [NoteEvent::off(0, 0); 8];
         bank.ring(1).unwrap().drain_until(0, &mut out);
         let bytes = bank.heard();
