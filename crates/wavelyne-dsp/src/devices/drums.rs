@@ -93,7 +93,7 @@ const OFF_GRID: usize = PADS;
 /// other sounds while the hats fall off the grid, and an off-grid closed hat
 /// choked whatever pad 7 held. ⚠ Off the grid the hats still choke each other.
 const OFF_GRID_CHOKE: u8 = 16;
-/// ⛔ **Where a note's turn counter wraps** — S2-2 (TASK-387): a multiple of
+/// ⛔ **Where the machine's turn wraps** — S2-2 (TASK-387): a multiple of
 /// every cycle a hit walks, so the order carries straight across the wrap.
 ///
 /// ▶ A sound walks its [`drumkits::ROBINS`] takes, and a pad in turn its
@@ -707,9 +707,11 @@ pub(crate) struct DrumMachine {
     native: SampleRack,
     /// The voices, shared across the pads.
     pool: sampler::Pool,
-    /// ⛔ Each note's turn: which take an own sound plays next, and which layer
-    /// a pad in turn does — wrapping at [`TURNS`].
-    turns: [u8; 128],
+    /// ⛔⛔ **The machine's one round-robin cycle** ([`super::robin`]): which take
+    /// an own sound plays, and which layer a pad in turn does, read by every pad —
+    /// never a turn kept per note (Fable Sounds US 8,404,958 B2, to 2028-01-17;
+    /// `docs/legal/decisions-2026-12-07.md` § 1). Wrapped at [`TURNS`] when read.
+    robin: super::robin::SharedRobin,
     /// ⛔ The track's wheels — TASK-381: a pad is a sample read at a rate, so it
     /// bends like any other.
     wheels: Wheels,
@@ -743,7 +745,7 @@ impl DrumMachine {
             native: SampleRack::new(rack.len()),
             rack,
             pool: sampler::Pool::new(VOICES, 48_000.0),
-            turns: [0; 128],
+            robin: super::robin::SharedRobin::default(),
             wheels: Wheels::default(),
             output: Smoothed::glide(1.0),
             sample_rate: 48_000.0,
@@ -807,15 +809,14 @@ impl DrumMachine {
     /// read from the sound as recorded, its tuning folded into the one ratio
     /// like the wheel's (`sampler::Strike::place`).
     fn strike(&mut self, note: u8, velocity: f32, place: Place) {
-        // ⚠ A note past the 128 a byte of MIDI holds has no turn, and no pad.
-        let Some(&turn) = self.turns.get(usize::from(note)) else {
+        // ⚠ A note past the 128 a byte of MIDI holds has no pad.
+        if usize::from(note) >= 128 {
             return;
-        };
-        let turn = usize::from(turn);
-        #[allow(clippy::cast_possible_truncation)]
-        {
-            self.turns[usize::from(note)] = ((turn + 1) % TURNS) as u8;
         }
+        // ⛔ The machine's one cycle: every pad's start moves it on; a hit at the
+        // same instant as another shares its step (`super::robin`).
+        #[allow(clippy::cast_possible_truncation)]
+        let turn = (self.robin.turn(note) % TURNS as u64) as usize;
         // ⛔ R2-8: a velocity that is not a number is the softest hit, the
         // one `drumkits::midi_velocity` reads it as.
         let velocity = if velocity.is_finite() {
@@ -1077,7 +1078,7 @@ impl StockDevice for DrumMachine {
 
     fn reset(&mut self) {
         self.pool.reset();
-        self.turns = [0; 128];
+        self.robin.reset();
     }
 
     fn process(&mut self, block: &mut Block<'_>) {
@@ -1128,6 +1129,8 @@ impl StockDevice for DrumMachine {
                 }
                 next += 1;
             }
+            // ⛔ The next frame is another instant for the round robin.
+            self.robin.close();
             let (left, right) = self.pool.render();
             let gain = self.output.advance();
             block.lanes[0][frame] = left * gain;

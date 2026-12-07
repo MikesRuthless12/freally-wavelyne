@@ -164,6 +164,8 @@ mod percussion;
 /// face reads.
 pub mod resonance;
 mod resonant;
+// ⛔ One round-robin cycle per device (Fable Sounds US 8,404,958 B2): `docs/legal/decisions-2026-12-07.md` § 1.
+pub(crate) mod robin;
 // ⛔ TASK-645: `Wavelyne Filter`'s choice lists, which the roster shows.
 pub(crate) use resonant::lists as resonant_lists;
 mod reverb;

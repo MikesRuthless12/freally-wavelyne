@@ -624,6 +624,35 @@ fn a_note_plays_its_nearest_zone_at_its_own_pitch_and_the_takes_alternate() {
 }
 
 #[test]
+fn every_zone_reads_the_kinds_one_cycle() {
+    // ⛔⛔ **One round-robin cycle for the oscillator, not one a zone group** (Fable Sounds US
+    // 8,404,958 B2, to 2028-01-17; `devices::robin`, `docs/legal/decisions-2026-12-07.md` § 1).
+    // D4, then D5 (the other root), then D4: D5 moved the one counter on, so the second D4 is
+    // step 2, its group's first take (0.5) again, where a cycle of its own gave the second (0.25).
+    let mut kind = MultisampleKind::default();
+    kind.prepare(RATE, 4);
+    drop(kind.set_multisample(Some(sines())));
+    let plain = controls(false, &[]);
+    let d4 = 293.664_767_917_4;
+    let level = |kind: &mut MultisampleKind, note: u8, hz: f64| {
+        let take = Take {
+            note,
+            ..Take::new(&plain, hz, 8_192)
+        };
+        let (left, _) = play_kind(kind, &take);
+        crate::testing::magnitude_at(&left[1_000..8_000], hz, RATE)
+    };
+    let first = level(&mut kind, 62, d4);
+    level(&mut kind, 74, 2.0 * d4);
+    let again = level(&mut kind, 62, d4);
+    assert!((first - 0.5).abs() < 0.02, "{first}");
+    assert!(
+        (again - 0.5).abs() < 0.02,
+        "the second D4 played {again:.3}: its zone group kept a cycle of its own"
+    );
+}
+
+#[test]
 fn a_library_instrument_becomes_a_multisample_whose_takes_differ() {
     // ⛔ "Multisamples from MIDI Master's library": an instrument rendered into zones by the
     // library's own note renderer, a take past the first its voices seeded again.

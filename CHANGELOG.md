@@ -12,6 +12,19 @@ verified but not published.
 
 ## [Unreleased]
 
+### Legal: the next two phases checked before their code (2026-12-07)
+
+- **Round robins are one cycle for the instrument.** Wavelyne Drums, the Multisampler and the
+  wavetable synth's Multisample oscillator walk their alternate takes on one counter for the whole
+  device, stepped once each time notes start (a chord is one step), instead of a counter for each
+  note. A patent in force covers keeping each note's cycle on its own. A repeated note or chord
+  sounds as before; notes that alternate with each other now share the walk.
+- **Planned, changed before any code:** no separate list of sections that moves the arrangement's
+  view (sections are picked in their own lane and by keys); ten new design rules keep other live
+  patents outside the stage, the lessons, the engine and the editors; the instruments a user sees
+  carry plain names (*Tine Electric Piano*, *Reed Electric Piano*, *Clav*), never a maker's.
+  The record: `docs/legal/decisions-2026-12-07.md`.
+
 ### Legal: nothing of anyone else's (2026-12-05)
 
 - **Chords and keys are never named from a recording.** Listening shows the notes it heard, from the

@@ -2383,8 +2383,10 @@ pub(crate) struct Multisampler {
     wheels: Wheels,
     /// ⛔ The flat map, `[key][velocity]`, rebuilt when the layout moves.
     map: Box<[Cell]>,
-    /// ⛔ Where each zone's round robin has got to.
-    cursor: [u8; MULTISAMPLER_ZONES],
+    /// ⛔⛔ **The instrument's one round-robin cycle** ([`super::robin`]), read by every
+    /// zone — never a cursor kept per zone (Fable Sounds US 8,404,958 B2, to 2028-01-17;
+    /// `docs/legal/decisions-2026-12-07.md` § 1).
+    robin: super::robin::SharedRobin,
     /// How many key bands and velocity layers the current layout has.
     bands: (usize, usize),
     /// Output, smoothed.
@@ -2405,7 +2407,7 @@ impl Multisampler {
             // indexes it — § 2's *"zero allocation across 10,000 blocks with 64
             // voices sounding"*.
             map: vec![Cell::default(); MULTISAMPLER_AXIS * MULTISAMPLER_AXIS].into_boxed_slice(),
-            cursor: [0; MULTISAMPLER_ZONES],
+            robin: super::robin::SharedRobin::default(),
             bands: (MULTISAMPLER_ZONES, 1),
             // ⛔ SD13: per SAMPLE, in seconds — see `ModelledSynth::process`.
             output: Smoothed::glide(1.0),
@@ -2564,23 +2566,17 @@ impl Multisampler {
         centre
     }
 
-    /// ⛔ **Take the next alternate of `zone`**, and move its cursor on.
+    /// ⛔ **`zone`'s alternate at the instrument's step `turn`** ([`super::robin`]).
     ///
-    /// ⚠ **Per zone, not one cursor for the instrument.** A shared cursor means
-    /// playing a chord advances the round robin by four, so the next chord uses
-    /// a different set of alternates than the last — which is exactly the
-    /// mechanical-sounding artefact round robins exist to remove.
-    fn next_alternate(&mut self, zone: usize) -> usize {
+    /// ⚠ **One cycle for the instrument, stepped once per instant**: a chord's notes
+    /// share one step, so a repeated chord walks each zone's alternates one at a time
+    /// as a repeated note does — never four steps for a four-note chord.
+    fn next_alternate(&self, zone: usize, turn: u64) -> usize {
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let count = (self.params.get(multisampler::ROUND_ROBIN) as usize)
             .clamp(1, MULTISAMPLER_ROUND_ROBINS);
-        let Some(cursor) = self.cursor.get_mut(zone) else {
-            return zone * MULTISAMPLER_ROUND_ROBINS;
-        };
-        let taken = usize::from(*cursor) % count;
         #[allow(clippy::cast_possible_truncation)]
-        let next = ((taken + 1) % count) as u8;
-        *cursor = next;
+        let taken = (turn % count as u64) as usize;
         zone * MULTISAMPLER_ROUND_ROBINS + taken
     }
 
@@ -2677,7 +2673,7 @@ impl StockDevice for Multisampler {
     fn prepare(&mut self, sample_rate: f64, _max_block: usize) {
         self.sample_rate = sample_rate;
         self.pool.prepare(MAX_SAMPLER_VOICES, sample_rate);
-        self.cursor = [0; MULTISAMPLER_ZONES];
+        self.robin.reset();
         self.output.prepare(sample_rate);
         self.output
             .jump(level::from_db(self.params.get(multisampler::LEVEL)));
@@ -2724,7 +2720,7 @@ impl StockDevice for Multisampler {
 
     fn reset(&mut self) {
         self.pool.reset();
-        self.cursor = [0; MULTISAMPLER_ZONES];
+        self.robin.reset();
     }
 
     fn process(&mut self, block: &mut Block<'_>) {
@@ -2771,7 +2767,8 @@ impl StockDevice for Multisampler {
                         let upper = f64::from(cell.mix);
                         let lower = (1.0 - upper * upper).max(0.0).sqrt();
                         let primary = usize::from(cell.a);
-                        let slot = self.next_alternate(primary);
+                        let turn = self.robin.turn(note);
+                        let slot = self.next_alternate(primary, turn);
                         if let Some(strike) =
                             self.strike(slot, primary, note, velocity, lower, place)
                         {
@@ -2779,7 +2776,7 @@ impl StockDevice for Multisampler {
                         }
                         if cell.b != cell.a && upper > 1e-6 {
                             let secondary = usize::from(cell.b);
-                            let slot = self.next_alternate(secondary);
+                            let slot = self.next_alternate(secondary, turn);
                             if let Some(strike) =
                                 self.strike(slot, secondary, note, velocity, upper, place)
                             {
@@ -2808,6 +2805,8 @@ impl StockDevice for Multisampler {
                     }
                 }
             }
+            // ⛔ The next frame is another instant for the round robin.
+            self.robin.close();
 
             let (left, right) = self.pool.render();
             let gain = self.output.advance();
@@ -4846,6 +4845,31 @@ mod tests {
         assert!(
             (once - again).abs() < 1e-9,
             "Round Robin at one still moved the cursor"
+        );
+    }
+
+    #[test]
+    fn interleaved_notes_share_the_devices_one_cycle() {
+        // ⛔⛔ **One cycle for the device, not one a zone** (Fable Sounds US 8,404,958 B2, to
+        // 2028-01-17: a position kept for each note's cycle, moved only by its own note, is the
+        // claim; `devices::robin`, `docs/legal/decisions-2026-12-07.md` § 1). A note in another
+        // band moves the counter on too, so band A's second hit is the third alternate.
+        let mut device = multisampler();
+        device.set_param(multisampler::ROUND_ROBIN, 8.0);
+        device.set_param(multisampler::ZONE_MAP, 0.0);
+        for zone in 0..MULTISAMPLER_ZONES {
+            round_robin_kit(device.as_mut(), zone);
+        }
+        // ⚠ Each hit rings out (its 8,192-frame sample) before the next, so no tail is measured.
+        let first = rms(&play(device.as_mut(), &[hit(8, 0.5)], 4_096));
+        play(device.as_mut(), &[], 8_192);
+        play(device.as_mut(), &[hit(24, 0.5)], 4_096);
+        play(device.as_mut(), &[], 8_192);
+        let second = rms(&play(device.as_mut(), &[hit(8, 0.5)], 4_096));
+        let step = 20.0 * (second / first).log10();
+        assert!(
+            (step - 1.6).abs() < 0.05,
+            "band A's second hit moved {step:.3} dB: its zone kept a cycle of its own"
         );
     }
 

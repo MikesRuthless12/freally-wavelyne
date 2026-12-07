@@ -216,6 +216,29 @@ fn round_robin_plays_the_takes_in_turn() {
 }
 
 #[test]
+fn every_pad_reads_the_machines_one_cycle() {
+    // ⛔⛔ **One round-robin cycle for the machine, not one a note** (Fable Sounds US 8,404,958
+    // B2, to 2028-01-17: a position kept for each note's cycle, moved only by its own note;
+    // `devices::robin`, `docs/legal/decisions-2026-12-07.md` § 1). Snare, kick, snare, each rung
+    // out: the kick moved the one counter on, so the second snare is step 2 — the snare's first
+    // take again (two takes) — where a cycle of its own gave it the second.
+    const GAP: usize = 5 * 48_000;
+    let mut device = machine();
+    let played = play(
+        device.as_mut(),
+        &[(0, 38, 1.0), (GAP, 36, 1.0), (2 * GAP, 38, 1.0)],
+        2 * GAP + 4_800,
+    );
+    let third = &played[2 * GAP..];
+    let first_take = gap(third, SETTLED, &take(0, 38, 2, 0), 1.0, 4_000);
+    let second_take = gap(third, SETTLED, &take(0, 38, 2, 1), 1.0, 4_000);
+    assert!(
+        first_take < 1e-6,
+        "the second snare was not step 2's take (off by {first_take:.2e}; the second take: {second_take:.2e})"
+    );
+}
+
+#[test]
 fn a_choke_cuts_inside_its_fade() {
     // ⛔ The open hat rings; the closed hat — here a silent file on its pad,
     // so all that is heard is the open one going — cuts it. The hats choke each
@@ -721,7 +744,22 @@ fn a_hat_off_the_grid_chokes_only_hats_off_the_grid() {
     let at = 2_400;
     let both = play(rooted().as_mut(), &[(0, 66, 1.0), (at, 42, 1.0)], 9_600);
     let pad = play(rooted().as_mut(), &[(0, 66, 1.0)], 9_600);
-    let hat = play(rooted().as_mut(), &[(at, 42, 1.0)], 9_600);
+    // ⚠ The hat alone, after the same first hit on a silent pad: the machine has one
+    // round-robin cycle (`devices::robin`, Fable Sounds US 8,404,958 B2), so a hat that is
+    // the second start reads the second step, and the reference must be the second start too.
+    let hat = {
+        let mut device = machine();
+        device.set_param(0, 60.0);
+        device.load_sample(
+            6,
+            Some(Arc::new(SampleData::from_lanes(
+                vec![0.0; 48_000],
+                vec![0.0; 48_000],
+                RATE,
+            ))),
+        );
+        play(device.as_mut(), &[(0, 66, 1.0), (at, 42, 1.0)], 9_600)
+    };
     let worst = (at + 300..9_600)
         .map(|i| (both[i] - pad[i] - hat[i]).abs())
         .fold(0.0, f64::max);

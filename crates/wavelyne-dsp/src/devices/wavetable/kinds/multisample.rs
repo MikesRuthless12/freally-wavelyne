@@ -33,6 +33,7 @@ use wavelyne_wavetable::state::sample::Layout;
 
 use super::player::{Player, Sound};
 use crate::devices::grain_layers::grain::LayerData;
+use crate::devices::robin::SharedRobin;
 use crate::sample::SampleData;
 
 /// ⛔ **A multisample**: zones by root, velocity layer and take.
@@ -260,6 +261,8 @@ struct Voice {
     velocity: f64,
     /// Its seed.
     seed: u64,
+    /// ⛔ Its step of the kind's one round-robin cycle, taken when it started.
+    turn: u64,
 }
 
 /// ⛔ The Multisample kind, for every voice of one oscillator.
@@ -271,8 +274,10 @@ pub struct MultisampleKind {
     player: Player,
     /// Each voice's zone.
     voices: Vec<Voice>,
-    /// Each zone group's round-robin cursor.
-    cursors: Vec<u8>,
+    /// ⛔⛔ **The oscillator's one round-robin cycle** (`crate::devices::robin`), read by every
+    /// zone group — never a cursor kept per group (Fable Sounds US 8,404,958 B2, to 2028-01-17;
+    /// `docs/legal/decisions-2026-12-07.md` § 1).
+    robin: SharedRobin,
 }
 
 impl MultisampleKind {
@@ -286,7 +291,7 @@ impl MultisampleKind {
         for voice in &mut self.voices {
             *voice = Voice::default();
         }
-        self.cursors = vec![0; multisample.as_ref().map_or(0, |m| m.groups())];
+        self.robin.reset();
         std::mem::replace(&mut self.multisample, multisample)
     }
 
@@ -312,12 +317,9 @@ impl MultisampleKind {
         let mode = frame.control_now(fields::ROUND_ROBIN, 0.0).round().max(0.0) as usize;
         let take = match mode {
             0 => {
-                let cursor = self.cursors.get_mut(group);
-                cursor.map_or(0, |cursor| {
-                    let take = usize::from(*cursor) % takes;
-                    *cursor = u8::try_from((take + 1) % takes).unwrap_or(0);
-                    take
-                })
+                #[allow(clippy::cast_possible_truncation)]
+                let take = (state.turn % takes as u64) as usize;
+                take
             }
             1 => {
                 let mut draw = Random::new(state.seed ^ 0x0D15_EA5E_B0BA_CAFE);
@@ -347,7 +349,7 @@ impl OscKind for MultisampleKind {
         for voice in &mut self.voices {
             *voice = Voice::default();
         }
-        self.cursors.fill(0);
+        self.robin.reset();
     }
 
     fn start(&mut self, voice: usize, start: &Start) {
@@ -362,12 +364,18 @@ impl OscKind for MultisampleKind {
                     note: start.note,
                     velocity: start.velocity,
                     seed: start.seed,
+                    // ⛔ Notes started before the next render share one instant's step.
+                    turn: self.robin.turn(start.note),
                 };
             }
         }
     }
 
     fn render(&mut self, voice: usize, frame: &OscFrame<'_>, left: &mut [f64], right: &mut [f64]) {
+        // ⛔ Sound moving on: the next start is another instant for the round robin.
+        if !left.is_empty() {
+            self.robin.close();
+        }
         if self.voices.get(voice).is_some_and(|state| state.pending) {
             self.choose(voice, frame);
         }
