@@ -26,60 +26,61 @@ Every feature idea researched for Wavelyne, in our own words, with what has been
 | Round | Date | Picked | For | Phases |
 |---|---|---|---|---|
 | 1 | 2026-12-07 | 100 | `v1.0.0` | M20 (`v0.26.0`), M21 (`v0.27.0`), M22 (`v0.28.0`) |
+| 2 | 2026-12-07 | 414 picked (400 tagged, 14 placed by the coding session) | `v2.0.0`–`v5.0.0` | Phases: written by the coding session |
 
 Each later round of 100 (for `v2.0.0`, `v3.0.0` and on) marks its picks in this same file and adds its row here.
 
 ## By area
 
-| Area | Candidates | Picked in round 1 |
-|---|---|---|
-| [Arrangement](#arrangement) | 25 | 16 |
-| [Clips](#clips) | 13 | 13 |
-| [Piano roll](#piano-roll) | 18 | 18 |
-| [Steps](#steps) | 7 | 6 |
-| [Drums](#drums) | 9 | 9 |
-| [Sampling](#sampling) | 11 | 5 |
-| [Recording](#recording) | 12 | 6 |
-| [Mixing](#mixing) | 32 | 13 |
-| [Routing](#routing) | 4 | 4 |
-| [Effects](#effects) | 14 | 10 |
-| [Instruments](#instruments) | 7 | 0 |
-| [Library](#library) | 24 | 0 |
-| [Projects](#projects) | 15 | 0 |
-| [Export](#export) | 9 | 0 |
-| [Live](#live) | 12 | 0 |
-| [Collaboration](#collaboration) | 11 | 0 |
-| [Learning](#learning) | 26 | 0 |
-| [Accessibility](#accessibility) | 4 | 0 |
-| [Wellbeing](#wellbeing) | 5 | 0 |
-| [Interface](#interface) | 18 | 0 |
-| [Hardware](#hardware) | 20 | 0 |
-| [Engine](#engine) | 8 | 0 |
-| [Mastering](#mastering) | 7 | 0 |
-| [Stage](#stage) | 9 | 0 |
-| [Sheets](#sheets) | 8 | 0 |
-| [Lessons](#lessons) | 4 | 0 |
-| [Rooms](#rooms) | 11 | 0 |
-| [Identity](#identity) | 2 | 0 |
-| [MIDI Master link](#midi-master-link) | 2 | 0 |
-| [Editing](#editing) | 34 | 0 |
-| [Transport](#transport) | 4 | 0 |
-| [Modulation](#modulation) | 14 | 0 |
-| [Hosting](#hosting) | 4 | 0 |
-| [Analysis](#analysis) | 11 | 0 |
-| [Delivery](#delivery) | 21 | 0 |
-| [Courses](#courses) | 7 | 0 |
-| [Devices](#devices) | 23 | 0 |
-| [Vocals](#vocals) | 6 | 0 |
-| [Editors](#editors) | 5 | 0 |
-| [Safety](#safety) | 5 | 0 |
-| [Onboarding](#onboarding) | 5 | 0 |
-| [Rights](#rights) | 4 | 0 |
-| [Workflow](#workflow) | 8 | 0 |
-| [Writing](#writing) | 9 | 0 |
-| [Speed](#speed) | 2 | 0 |
-| [Finishing](#finishing) | 5 | 0 |
-| **All** | **514** | **100** |
+| Area | Candidates | Picked in round 1 | Picked in round 2 |
+|---|---|---|---|
+| [Arrangement](#arrangement) | 25 | 16 | 9 |
+| [Clips](#clips) | 13 | 13 | 0 |
+| [Piano roll](#piano-roll) | 18 | 18 | 0 |
+| [Steps](#steps) | 7 | 6 | 1 |
+| [Drums](#drums) | 9 | 9 | 0 |
+| [Sampling](#sampling) | 11 | 5 | 6 |
+| [Recording](#recording) | 12 | 6 | 6 |
+| [Mixing](#mixing) | 32 | 13 | 19 |
+| [Routing](#routing) | 4 | 4 | 0 |
+| [Effects](#effects) | 14 | 10 | 4 |
+| [Instruments](#instruments) | 7 | 0 | 7 |
+| [Library](#library) | 24 | 0 | 24 |
+| [Projects](#projects) | 15 | 0 | 15 |
+| [Export](#export) | 9 | 0 | 9 |
+| [Live](#live) | 12 | 0 | 12 |
+| [Collaboration](#collaboration) | 11 | 0 | 11 |
+| [Learning](#learning) | 26 | 0 | 26 |
+| [Accessibility](#accessibility) | 4 | 0 | 4 |
+| [Wellbeing](#wellbeing) | 5 | 0 | 5 |
+| [Interface](#interface) | 18 | 0 | 18 |
+| [Hardware](#hardware) | 20 | 0 | 20 |
+| [Engine](#engine) | 8 | 0 | 8 |
+| [Mastering](#mastering) | 7 | 0 | 7 |
+| [Stage](#stage) | 9 | 0 | 9 |
+| [Sheets](#sheets) | 8 | 0 | 8 |
+| [Lessons](#lessons) | 4 | 0 | 4 |
+| [Rooms](#rooms) | 11 | 0 | 11 |
+| [Identity](#identity) | 2 | 0 | 2 |
+| [MIDI Master link](#midi-master-link) | 2 | 0 | 2 |
+| [Editing](#editing) | 34 | 0 | 34 |
+| [Transport](#transport) | 4 | 0 | 4 |
+| [Modulation](#modulation) | 14 | 0 | 14 |
+| [Hosting](#hosting) | 4 | 0 | 4 |
+| [Analysis](#analysis) | 11 | 0 | 11 |
+| [Delivery](#delivery) | 21 | 0 | 21 |
+| [Courses](#courses) | 7 | 0 | 7 |
+| [Devices](#devices) | 23 | 0 | 23 |
+| [Vocals](#vocals) | 6 | 0 | 6 |
+| [Editors](#editors) | 5 | 0 | 5 |
+| [Safety](#safety) | 5 | 0 | 5 |
+| [Onboarding](#onboarding) | 5 | 0 | 5 |
+| [Rights](#rights) | 4 | 0 | 4 |
+| [Workflow](#workflow) | 8 | 0 | 8 |
+| [Writing](#writing) | 9 | 0 | 9 |
+| [Speed](#speed) | 2 | 0 | 2 |
+| [Finishing](#finishing) | 5 | 0 | 5 |
+| **All** | **514** | **100** | **414** |
 
 Pre-screen: Low 443, Watch 38, Held 33. Size: S 372, M 131, L 11.
 
@@ -263,7 +264,7 @@ A track that holds both audio clips and note clips, so a vocal and its guide mel
 
 ### W-371 · Section snippets
 
-**Area:** Arrangement · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Arrangement · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Save a whole section (every track's clips and automation in that span) as a snippet, and drop it into another song.
 
@@ -273,7 +274,7 @@ Save a whole section (every track's clips and automation in that span) as a snip
 
 ### W-372 · Your transition kit
 
-**Area:** Arrangement · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Arrangement · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Save your own transitions (a riser, a fill, a filter sweep, a reverse) with their automation, and drop them between any two sections.
 
@@ -283,7 +284,7 @@ Save your own transitions (a riser, a fill, a filter sweep, a reverse) with thei
 
 ### W-373 · Song map print
 
-**Area:** Arrangement · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Arrangement · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 A one-page printable song map: sections, bar counts, chords, tempo and key, for sessions and rehearsals.
 
@@ -293,7 +294,7 @@ A one-page printable song map: sections, bar counts, chords, tempo and key, for 
 
 ### W-374 · Where am I in the section
 
-**Area:** Arrangement · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Arrangement · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 A large readout while recording or playing: *Verse 1 · bar 3 of 8*, readable from across the room.
 
@@ -303,7 +304,7 @@ A large readout while recording or playing: *Verse 1 · bar 3 of 8*, readable fr
 
 ### W-375 · Section-by-track play grid
 
-**Area:** Arrangement · **Size:** M · **Legal pre-screen:** Watch · **Status:** not picked yet
+**Area:** Arrangement · **Size:** M · **Legal pre-screen:** Watch · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 A grid of sections against tracks. Click a cell to mute or unmute that track's clips in that section, as a fast arrangement sketch.
 
@@ -313,7 +314,7 @@ A grid of sections against tracks. Click a cell to mute or unmute that track's c
 
 ### W-376 · Loop to song length
 
-**Area:** Arrangement · **Size:** S · **Legal pre-screen:** Watch · **Status:** not picked yet
+**Area:** Arrangement · **Size:** S · **Legal pre-screen:** Watch · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Copy a loop out to a song length you choose, with section markers placed every 8 or 16 bars, ready for you to arrange by muting.
 
@@ -323,7 +324,7 @@ Copy a loop out to a song length you choose, with section markers placed every 8
 
 ### W-493 · Count bars between two points
 
-**Area:** Arrangement · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Arrangement · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Drag between two points on the ruler to see the bars, beats and seconds between them.
 
@@ -333,7 +334,7 @@ Drag between two points on the ruler to see the bars, beats and seconds between 
 
 ### W-494 · Insert bars at a section start
 
-**Area:** Arrangement · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Arrangement · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Add or remove bars at the start of any section across every track, with automation and markers kept in time.
 
@@ -343,7 +344,7 @@ Add or remove bars at the start of any section across every track, with automati
 
 ### W-495 · Arrangement thumbnails in the project list
 
-**Area:** Arrangement · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Arrangement · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Recent projects show a tiny picture of their arrangement (track colours and sections) so you can recognise songs.
 
@@ -766,7 +767,7 @@ Chain patterns in the Pattern Rack as A×2 B×1 A×2 C×4, and play the chain as
 
 ### W-502 · Step input from the typing keyboard with chords
 
-**Area:** Steps · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Steps · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 In the Pattern Rack and roll, type notes or whole chords from the computer keyboard into steps, advancing automatically.
 
@@ -901,7 +902,7 @@ Render a sound, effects and tail included, straight onto an empty pad of the dru
 
 ### W-065 · Scratch a sample
 
-**Area:** Sampling · **Size:** M · **Legal pre-screen:** Watch · **Status:** not picked yet
+**Area:** Sampling · **Size:** M · **Legal pre-screen:** Watch · **Status:** picked, round 2, 2026-12-07 → v2.0.0–v5.0.0 (placed by the coding session)
 
 Move a sample back and forth with the mouse, a controller wheel or a jog wheel like a record, and record the result as a clip.
 
@@ -944,7 +945,7 @@ Import loops that carry tempo and slice metadata in their file chunks, with the 
 
 ### W-345 · Chop recorder
 
-**Area:** Sampling · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Sampling · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Play chops on pads and record the performance straight to a new audio clip (not only MIDI), effects included.
 
@@ -954,7 +955,7 @@ Play chops on pads and record the performance straight to a new audio clip (not 
 
 ### W-346 · Sample flip view
 
-**Area:** Sampling · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Sampling · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 A focused view for flipping one sample: the waveform on top, pads below, slices, key and tempo, and a quick arrange strip.
 
@@ -964,7 +965,7 @@ A focused view for flipping one sample: the waveform on top, pads below, slices,
 
 ### W-347 · Half-time and double-time buttons
 
-**Area:** Sampling · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Sampling · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Buttons on a clip or pad that halve or double its speed (with or without pitch), synced to the tempo.
 
@@ -974,7 +975,7 @@ Buttons on a clip or pad that halve or double its speed (with or without pitch),
 
 ### W-348 · Duplicate cleanup report
 
-**Area:** Sampling · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Sampling · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Find exact duplicate files (same audio, different names or folders) across your libraries, and free the space safely.
 
@@ -984,7 +985,7 @@ Find exact duplicate files (same audio, different names or folders) across your 
 
 ### W-503 · Sample start finder
 
-**Area:** Sampling · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Sampling · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0–v5.0.0 (placed by the coding session)
 
 Snaps a sample's start to just before its first sound, so pads trigger tight with no silent lead-in.
 
@@ -1062,7 +1063,7 @@ Click a line in the Lyric Lane and the loop and punch range jump to that line, w
 
 ### W-441 · Vocal booth view
 
-**Area:** Recording · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Recording · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 A big, simple recording screen for the singer: lyrics, a countdown, a take counter, input meters and a single record button, on a second screen or tablet.
 
@@ -1072,7 +1073,7 @@ A big, simple recording screen for the singer: lyrics, a countdown, a take count
 
 ### W-442 · Take counter and take notes
 
-**Area:** Recording · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Recording · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Each take shows its number and a one-tap note (*good energy*, *pitchy end*) written while recording.
 
@@ -1082,7 +1083,7 @@ Each take shows its number and a one-tap note (*good energy*, *pitchy end*) writ
 
 ### W-443 · Latency-safe monitoring warning
 
-**Area:** Recording · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Recording · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Warns when monitoring through plugins adds noticeable delay, and offers the low-latency path in one click.
 
@@ -1092,7 +1093,7 @@ Warns when monitoring through plugins adds noticeable delay, and offers the low-
 
 ### W-444 · Silence-skipping record
 
-**Area:** Recording · **Size:** S · **Legal pre-screen:** Watch · **Status:** not picked yet
+**Area:** Recording · **Size:** S · **Legal pre-screen:** Watch · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 An option to record only while sound is present (above a level you set), with a pre-roll buffer, for long jam sessions.
 
@@ -1102,7 +1103,7 @@ An option to record only while sound is present (above a level you set), with a 
 
 ### W-500 · Input monitoring per take lane
 
-**Area:** Recording · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Recording · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Hear a chosen earlier take while recording a new one (for doubles), on a take lane, without un-muting the track.
 
@@ -1112,7 +1113,7 @@ Hear a chosen earlier take while recording a new one (for doubles), on a take la
 
 ### W-501 · Record a reference guide first
 
-**Area:** Recording · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Recording · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 One click records a quick guide take on a dedicated guide track, which is muted automatically in exports.
 
@@ -1212,7 +1213,7 @@ One action: delete empty tracks, park muted ones, number unnamed tracks by their
 
 ### W-083 · Mix stage map
 
-**Area:** Mixing · **Size:** M · **Legal pre-screen:** Watch · **Status:** not picked yet
+**Area:** Mixing · **Size:** M · **Legal pre-screen:** Watch · **Status:** picked, round 2, 2026-12-07 → v2.0.0–v5.0.0 (placed by the coding session)
 
 Every track shown as a dot on a pan-by-depth stage. Drag a dot to set pan and level, with a hint for front and back.
 
@@ -1233,7 +1234,7 @@ A control-room panel: speaker set A/B, sub on or off, dim, mono, left or right o
 
 ### W-085 · Effects that are never printed
 
-**Area:** Mixing · **Size:** S · **Legal pre-screen:** Held · **Status:** not picked yet
+**Area:** Mixing · **Size:** S · **Legal pre-screen:** Held · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 A place in the monitor path for effects you hear but never export (a room correction or a check filter).
 
@@ -1287,7 +1288,7 @@ Bypassing any device crossfades over a few milliseconds, so there are never clic
 
 ### W-377 · Bus starter set
 
-**Area:** Mixing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Mixing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 One click adds a drum bus, a music bus, a vocal bus and two reverb and one delay returns, routed and named, with an undo.
 
@@ -1297,7 +1298,7 @@ One click adds a drum bus, a music bus, a vocal bus and two reverb and one delay
 
 ### W-378 · Returns named by their effect
 
-**Area:** Mixing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Mixing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 New return tracks take the name of their first device (*Plate*, *1/4 Delay*) unless you rename them.
 
@@ -1307,7 +1308,7 @@ New return tracks take the name of their first device (*Plate*, *1/4 Delay*) unl
 
 ### W-379 · Mute groups
 
-**Area:** Mixing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Mixing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Group tracks so that muting one mutes or unmutes the others (or mutes its opposites), for A/B arrangements.
 
@@ -1317,7 +1318,7 @@ Group tracks so that muting one mutes or unmutes the others (or mutes its opposi
 
 ### W-402 · Insert slots without a limit
 
-**Area:** Mixing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Mixing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Add as many device slots per track as you need, with the default count for new tracks set in Settings.
 
@@ -1327,7 +1328,7 @@ Add as many device slots per track as you need, with the default count for new t
 
 ### W-403 · Gain-reduction history on every compressor
 
-**Area:** Mixing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Mixing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Every dynamics device shows a scrolling history of gain reduction against the input, with a pause.
 
@@ -1337,7 +1338,7 @@ Every dynamics device shows a scrolling history of gain reduction against the in
 
 ### W-404 · Clip gain from fader moves
 
-**Area:** Mixing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Mixing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Convert a track's volume automation into clip gain (or back again), so the fader is free for mixing.
 
@@ -1347,7 +1348,7 @@ Convert a track's volume automation into clip gain (or back again), so the fader
 
 ### W-405 · Upward compression mode
 
-**Area:** Mixing · **Size:** S · **Legal pre-screen:** Watch · **Status:** not picked yet
+**Area:** Mixing · **Size:** S · **Legal pre-screen:** Watch · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 A compressor mode that raises quiet passages below the threshold (upward), separately from or together with downward compression.
 
@@ -1357,7 +1358,7 @@ A compressor mode that raises quiet passages below the threshold (upward), separ
 
 ### W-429 · Mix notes per section
 
-**Area:** Mixing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Mixing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Attach mix notes to sections (*chorus: lift vocal 1 dB*) that show in the mixer while that section plays.
 
@@ -1367,7 +1368,7 @@ Attach mix notes to sections (*chorus: lift vocal 1 dB*) that show in the mixer 
 
 ### W-430 · Revision list
 
-**Area:** Mixing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Mixing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 A checklist of mix revisions requested by a client or collaborator, each linked to a moment and a track, ticked as you fix them.
 
@@ -1377,7 +1378,7 @@ A checklist of mix revisions requested by a client or collaborator, each linked 
 
 ### W-458 · Shoot-out slot
 
-**Area:** Mixing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Mixing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Load two different devices or plugins in one slot and switch between them at matched loudness, to pick the better one.
 
@@ -1387,7 +1388,7 @@ Load two different devices or plugins in one slot and switch between them at mat
 
 ### W-459 · Blind A/B test
 
-**Area:** Mixing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Mixing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Wavelyne randomly assigns two mixes or two devices to A and B. You pick the one you prefer, then see which it was. Results are kept for you.
 
@@ -1397,7 +1398,7 @@ Wavelyne randomly assigns two mixes or two devices to A and B. You pick the one 
 
 ### W-460 · Loudness readout per track
 
-**Area:** Mixing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Mixing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Each mixer strip can show its short-term loudness, so you balance by loudness as well as peaks.
 
@@ -1407,7 +1408,7 @@ Each mixer strip can show its short-term loudness, so you balance by loudness as
 
 ### W-461 · Analyser snapshots to compare
 
-**Area:** Mixing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Mixing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Freeze a moment of any analyser as a snapshot and overlay it later (chorus against verse, before against after).
 
@@ -1417,7 +1418,7 @@ Freeze a moment of any analyser as a snapshot and overlay it later (chorus again
 
 ### W-496 · Return effects that mute with the song
 
-**Area:** Mixing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Mixing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Returns can be set to fade out when the song stops or is soloed elsewhere, so tails don't hang over edits.
 
@@ -1427,7 +1428,7 @@ Returns can be set to fade out when the song stops or is soloed elsewhere, so ta
 
 ### W-497 · Sends that follow the fader option
 
-**Area:** Mixing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Mixing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Per send, choose whether it follows the fader (post), ignores it (pre) or follows it only partly, with a curve.
 
@@ -1437,7 +1438,7 @@ Per send, choose whether it follows the fader (post), ignores it (pre) or follow
 
 ### W-498 · Colour by signal path
 
-**Area:** Mixing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Mixing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Colour each strip by where it is routed (to the drum bus, to the music bus…), so routing is visible at a glance.
 
@@ -1447,7 +1448,7 @@ Colour each strip by where it is routed (to the drum bus, to the music bus…), 
 
 ### W-499 · Mixer zoom to a group
 
-**Area:** Mixing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Mixing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Double-click a group's strip to show only its members in the mixer, then go back.
 
@@ -1615,7 +1616,7 @@ A formant filter that morphs between vowels (a, e, i, o, u), with modulation and
 
 ### W-104 · Scale-snapped echoes
 
-**Area:** Effects · **Size:** S · **Legal pre-screen:** Held · **Status:** not picked yet
+**Area:** Effects · **Size:** S · **Legal pre-screen:** Held · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 A delay whose repeats are repitched along a scale or arpeggio you choose, so echoes walk up or down in key.
 
@@ -1625,7 +1626,7 @@ A delay whose repeats are repitched along a scale or arpeggio you choose, so ech
 
 ### W-105 · Test signal generator
 
-**Area:** Effects · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Effects · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Sine, sweep, pink and white noise, a polarity pulse and left/right channel ID, at set levels, for checking speakers and routing.
 
@@ -1635,7 +1636,7 @@ Sine, sweep, pink and white noise, a polarity pulse and left/right channel ID, a
 
 ### W-106 · Looper
 
-**Area:** Effects · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Effects · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 A live looper device: record, overdub, multiply, undo the last layer, reverse and half speed, synced to the tempo, controllable by footswitch.
 
@@ -1645,7 +1646,7 @@ A live looper device: record, overdub, multiply, undo the last layer, reverse an
 
 ### W-107 · Momentary performance effects
 
-**Area:** Effects · **Size:** M · **Legal pre-screen:** Watch · **Status:** not picked yet
+**Area:** Effects · **Size:** M · **Legal pre-screen:** Watch · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 A pad of effects that work only while held (filter sweep, echo freeze, beat repeat, brake, noise rise) and snap back on release.
 
@@ -1657,7 +1658,7 @@ A pad of effects that work only while held (filter sweep, echo freeze, beat repe
 
 ### W-108 · Six-operator FM synth
 
-**Area:** Instruments · **Size:** L · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Instruments · **Size:** L · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 A 6-operator FM synth with selectable routings, feedback, per-operator envelopes, ratios and fixed frequencies. Bells, electric pianos and basses.
 
@@ -1667,7 +1668,7 @@ A 6-operator FM synth with selectable routings, feedback, per-operator envelopes
 
 ### W-109 · Additive synth
 
-**Area:** Instruments · **Size:** L · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Instruments · **Size:** L · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Up to 256 partials, drawn or from a formula, with spectral envelopes and morphing between snapshots.
 
@@ -1677,7 +1678,7 @@ Up to 256 partials, drawn or from a formula, with spectral envelopes and morphin
 
 ### W-110 · Retro game sound chip synth
 
-**Area:** Instruments · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Instruments · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Pulse, triangle and noise voices with the stepped volume, arpeggio and vibrato tables of old game consoles, including channel limits for authenticity.
 
@@ -1687,7 +1688,7 @@ Pulse, triangle and noise voices with the stepped volume, arpeggio and vibrato t
 
 ### W-111 · String machine
 
-**Area:** Instruments · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Instruments · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 A 1970s-style divide-down string ensemble: violin, cello and brass registers, a lush chorus ensemble, and phaser.
 
@@ -1697,7 +1698,7 @@ A 1970s-style divide-down string ensemble: violin, cello and brass registers, a 
 
 ### W-112 · Ribbon instrument
 
-**Area:** Instruments · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Instruments · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 A continuous-pitch instrument you play by dragging across a ribbon (mouse, touch or pen) with snap-to-scale strength, plus vibrato and volume from height.
 
@@ -1707,7 +1708,7 @@ A continuous-pitch instrument you play by dragging across a ribbon (mouse, touch
 
 ### W-113 · Riser maker
 
-**Area:** Instruments · **Size:** S · **Legal pre-screen:** Watch · **Status:** not picked yet
+**Area:** Instruments · **Size:** S · **Legal pre-screen:** Watch · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Builds a riser or downlifter over N bars from noise, a sweep tone and a filter, with curve, pitch range and stereo spread, synced to the tempo.
 
@@ -1717,7 +1718,7 @@ Builds a riser or downlifter over N bars from noise, a sweep tone and a filter, 
 
 ### W-114 · Build your own device from blocks
 
-**Area:** Instruments · **Size:** L · **Legal pre-screen:** Watch · **Status:** not picked yet
+**Area:** Instruments · **Size:** L · **Legal pre-screen:** Watch · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 A no-code patching space: connect oscillators, filters, envelopes, delays and logic blocks with cables, then save the result as your own instrument or effect.
 
@@ -1729,7 +1730,7 @@ A no-code patching space: connect oscillators, filters, envelopes, delays and lo
 
 ### W-115 · Sound map
 
-**Area:** Library · **Size:** M · **Legal pre-screen:** Watch · **Status:** not picked yet
+**Area:** Library · **Size:** M · **Legal pre-screen:** Watch · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Every sample or preset placed on a 2-D map by measured traits you choose (bright to dark, short to long). Hover to hear, then drag out. Like a timbre atlas.
 
@@ -1739,7 +1740,7 @@ Every sample or preset placed on a 2-D map by measured traits you choose (bright
 
 ### W-116 · Find loops by tapping a rhythm
 
-**Area:** Library · **Size:** M · **Legal pre-screen:** Watch · **Status:** not picked yet
+**Area:** Library · **Size:** M · **Legal pre-screen:** Watch · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Tap a rhythm on a key or pad and the library lists loops whose onsets match it best.
 
@@ -1749,7 +1750,7 @@ Tap a rhythm on a key or pad and the library lists loops whose onsets match it b
 
 ### W-117 · Hear as the pointer passes
 
-**Area:** Library · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Library · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 An optional mode where samples preview as the pointer moves over them, at a level you set.
 
@@ -1759,7 +1760,7 @@ An optional mode where samples preview as the pointer moves over them, at a leve
 
 ### W-118 · Where is this sample used
 
-**Area:** Library · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Library · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Right-click a sample to see every project that uses it, then open one or replace the sample across them.
 
@@ -1769,7 +1770,7 @@ Right-click a sample to see every project that uses it, then open one or replace
 
 ### W-119 · Pack shelf with licence notes
 
-**Area:** Library · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Library · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Each sample pack you own gets a cover, the source it came from, its licence text or a note, and the date you got it, all kept with the pack.
 
@@ -1779,7 +1780,7 @@ Each sample pack you own gets a cover, the source it came from, its licence text
 
 ### W-120 · Sample clearance report
 
-**Area:** Library · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Library · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 For any project, export a report listing every sample used, the pack it came from, its licence note, and where it plays in the song.
 
@@ -1789,7 +1790,7 @@ For any project, export a report listing every sample used, the pack it came fro
 
 ### W-121 · Favourites everywhere
 
-**Area:** Library · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Library · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 One star marks favourites on samples, presets, devices, plugins and projects, with a Favourites view in every browser.
 
@@ -1799,7 +1800,7 @@ One star marks favourites on samples, presets, devices, plugins and projects, wi
 
 ### W-122 · The browser follows the track
 
-**Area:** Library · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Library · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Select a track and the browser jumps to what fits it: its instrument's presets, or the samples in its sampler's folder.
 
@@ -1809,7 +1810,7 @@ Select a track and the browser jumps to what fits it: its instrument's presets, 
 
 ### W-123 · Hear plugin presets without loading them
 
-**Area:** Library · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Library · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Wavelyne renders a short demo phrase through each hosted plugin preset once, in the background, so you can audition presets instantly from the browser.
 
@@ -1819,7 +1820,7 @@ Wavelyne renders a short demo phrase through each hosted plugin preset once, in 
 
 ### W-124 · Plugin folders and subcategories
 
-**Area:** Library · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Library · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Organise plugins into your own folders and subfolders, hide ones you never use, rename how they show, and see recently used and most used.
 
@@ -1829,7 +1830,7 @@ Organise plugins into your own folders and subfolders, hide ones you never use, 
 
 ### W-125 · Load part of a saved track
 
-**Area:** Library · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Library · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 When loading a saved track or preset, choose only its instrument, only its effects, or both.
 
@@ -1839,7 +1840,7 @@ When loading a saved track or preset, choose only its instrument, only its effec
 
 ### W-126 · Save any clip to your library
 
-**Area:** Library · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Library · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Drag a clip or a pad to the browser to save it as a loop or one-shot, with its tempo, key and tags written into the file.
 
@@ -1849,7 +1850,7 @@ Drag a clip or a pad to the browser to save it as a loop or one-shot, with its t
 
 ### W-127 · Batch converter for your samples
 
-**Area:** Library · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Library · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Convert, resample, normalise, trim and rename many files at once, into new copies, with a preview of the names.
 
@@ -1859,7 +1860,7 @@ Convert, resample, normalise, trim and rename many files at once, into new copie
 
 ### W-128 · Read free-instrument formats
 
-**Area:** Library · **Size:** M · **Legal pre-screen:** Watch · **Status:** not picked yet
+**Area:** Library · **Size:** M · **Legal pre-screen:** Watch · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Load free sampled instruments made in popular open XML-based sampler formats (zones, velocities, round robins), alongside the SFZ already planned.
 
@@ -1869,7 +1870,7 @@ Load free sampled instruments made in popular open XML-based sampler formats (zo
 
 ### W-387 · Preview through the track's effects
 
-**Area:** Library · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Library · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Audition samples through the selected track's devices, in the song's key and tempo, before committing.
 
@@ -1879,7 +1880,7 @@ Audition samples through the selected track's devices, in the song's key and tem
 
 ### W-388 · Preview in context
 
-**Area:** Library · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Library · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Samples preview with the song playing from the playhead, locked to the next bar, so you hear them in the mix.
 
@@ -1889,7 +1890,7 @@ Samples preview with the song playing from the playhead, locked to the next bar,
 
 ### W-389 · Recently used sounds
 
-**Area:** Library · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Library · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 A list of the last 100 sounds and presets you used, across projects.
 
@@ -1899,7 +1900,7 @@ A list of the last 100 sounds and presets you used, across projects.
 
 ### W-390 · Previews at equal loudness
 
-**Area:** Library · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Library · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 All previews play at matched loudness, so a loud sample doesn't sound better just because it's louder.
 
@@ -1909,7 +1910,7 @@ All previews play at matched loudness, so a loud sample doesn't sound better jus
 
 ### W-431 · Sample folders on external drives
 
-**Area:** Library · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Library · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Remember sample folders on drives that come and go, mark them offline when unplugged, and relink when they return.
 
@@ -1919,7 +1920,7 @@ Remember sample folders on drives that come and go, mark them offline when unplu
 
 ### W-432 · Pack previews from a demo loop
 
-**Area:** Library · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Library · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Each pack in your shelf can have a demo loop you choose, played with one click to remember what the pack sounds like.
 
@@ -1929,7 +1930,7 @@ Each pack in your shelf can have a demo loop you choose, played with one click t
 
 ### W-466 · Read karaoke MIDI files with their lyrics
 
-**Area:** Library · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Library · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Import karaoke-style MIDI files with their embedded lyrics placed into the Lyric Lane on the right notes.
 
@@ -1939,7 +1940,7 @@ Import karaoke-style MIDI files with their embedded lyrics placed into the Lyric
 
 ### W-481 · Missing plugin stand-in
 
-**Area:** Library · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Library · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 When a project needs a plugin you don't have, map it to one you do (for example any EQ), keeping the original's state stored for later.
 
@@ -1949,7 +1950,7 @@ When a project needs a plugin you don't have, map it to one you do (for example 
 
 ### W-504 · Tag many files at once
 
-**Area:** Library · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Library · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0–v5.0.0 (placed by the coding session)
 
 Select many samples and add or remove tags, colours and ratings in one step.
 
@@ -1959,7 +1960,7 @@ Select many samples and add or remove tags, colours and ratings in one step.
 
 ### W-505 · Browser history
 
-**Area:** Library · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Library · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0–v5.0.0 (placed by the coding session)
 
 Back and forward through the folders and searches you visited, like a web browser.
 
@@ -1971,7 +1972,7 @@ Back and forward through the folders and searches you visited, like a web browse
 
 ### W-129 · Timed backups you can browse
 
-**Area:** Projects · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Projects · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Keep the last N backups (every X minutes and on each save), with dates in their names, then browse and restore any one in a list.
 
@@ -1981,7 +1982,7 @@ Keep the last N backups (every X minutes and on each save), with dates in their 
 
 ### W-130 · Choose what marks the project unsaved
 
-**Area:** Projects · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Projects · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 In Settings, choose which changes count as unsaved (for example, ignore zooming and scrolling but count a mixer move).
 
@@ -1991,7 +1992,7 @@ In Settings, choose which changes count as unsaved (for example, ignore zooming 
 
 ### W-131 · Project health report
 
-**Area:** Projects · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Projects · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 One report covering missing files, missing plugins, sample-rate mismatches, unused tracks and devices, the heaviest tracks, and files kept outside the project folder, each with a one-click fix.
 
@@ -2001,7 +2002,7 @@ One report covering missing files, missing plugins, sample-rate mismatches, unus
 
 ### W-132 · Send-ready copy for a collaborator
 
-**Area:** Projects · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Projects · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Make a copy for someone who lacks your plugins: tracks with plugins they don't have are printed to audio, everything else stays editable, and all files are collected.
 
@@ -2011,7 +2012,7 @@ Make a copy for someone who lacks your plugins: tracks with plugins they don't h
 
 ### W-133 · Time spent on each project
 
-**Area:** Projects · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Projects · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Wavelyne counts active time per project and per day, kept only on this machine, and shows it on the project card.
 
@@ -2021,7 +2022,7 @@ Wavelyne counts active time per project and per day, kept only on this machine, 
 
 ### W-134 · Project board
 
-**Area:** Projects · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Projects · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 All your projects as cards (cover, tempo, key, status from idea to done, due date) on a board you drag between columns.
 
@@ -2031,7 +2032,7 @@ All your projects as cards (cover, tempo, key, status from idea to done, due dat
 
 ### W-135 · Lock a project with a password
 
-**Area:** Projects · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Projects · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Encrypt a project and its files with a password you choose, for unreleased work on shared machines.
 
@@ -2041,7 +2042,7 @@ Encrypt a project and its files with a password you choose, for unreleased work 
 
 ### W-136 · Clean up old temporary files
 
-**Area:** Projects · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Projects · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Wavelyne removes leftover temporary and preview files from earlier sessions, with a size report.
 
@@ -2051,7 +2052,7 @@ Wavelyne removes leftover temporary and preview files from earlier sessions, wit
 
 ### W-137 · Project inventory
 
-**Area:** Projects · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Projects · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 A list of every sample, plugin, preset and device a song uses, with replace, locate and *used where* for each.
 
@@ -2061,7 +2062,7 @@ A list of every sample, plugin, preset and device a song uses, with replace, loc
 
 ### W-138 · One-file project
 
-**Area:** Projects · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Projects · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Save a project as a single portable file with every sample inside, easy to email or back up, and open it anywhere.
 
@@ -2071,7 +2072,7 @@ Save a project as a single portable file with every sample inside, easy to email
 
 ### W-391 · Idea inbox
 
-**Area:** Projects · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Projects · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 A quick-capture window that saves a voice note, a hummed idea or a MIDI phrase to an inbox without opening a project. Turn any idea into a project later.
 
@@ -2081,7 +2082,7 @@ A quick-capture window that saves a voice note, a hummed idea or a MIDI phrase t
 
 ### W-392 · Shrink a project
 
-**Area:** Projects · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Projects · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Make a project smaller: unused takes to FLAC, renders and caches deleted, unused samples removed. You see a preview and can undo.
 
@@ -2091,7 +2092,7 @@ Make a project smaller: unused takes to FLAC, renders and caches deleted, unused
 
 ### W-482 · Save as next version
 
-**Area:** Projects · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Projects · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Save a new numbered version of the project (Song v2, v3) in one key, with a note of what changed.
 
@@ -2101,7 +2102,7 @@ Save a new numbered version of the project (Song v2, v3) in one key, with a note
 
 ### W-483 · Rename a project everywhere
 
-**Area:** Projects · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Projects · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Rename a project and its folder, its backups and its rendered files consistently in one step.
 
@@ -2111,7 +2112,7 @@ Rename a project and its folder, its backups and its rendered files consistently
 
 ### W-484 · Shared-folder collaboration with locks
 
-**Area:** Projects · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Projects · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Work on a project inside a synced folder you already use. Wavelyne writes a lock file so two people don't edit at once, and shows who has it.
 
@@ -2123,7 +2124,7 @@ Work on a project inside a synced folder you already use. Wavelyne writes a lock
 
 ### W-139 · Tagged preview export
 
-**Area:** Export · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Export · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Export a preview with your producer voice tag laid every N bars, ducking the music under it. The untagged master is never touched.
 
@@ -2133,7 +2134,7 @@ Export a preview with your producer voice tag laid every N bars, ducking the mus
 
 ### W-140 · Beat-seller bundle
 
-**Area:** Export · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Export · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 One click exports a lease bundle: untagged WAV, tagged preview, stems, MIDI, and a text card with the tempo, key and credits, all named from a pattern.
 
@@ -2143,7 +2144,7 @@ One click exports a lease bundle: untagged WAV, tagged preview, stems, MIDI, and
 
 ### W-141 · Release checklist
 
-**Area:** Export · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Export · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Before export, a checklist covers loudness, true peak, sample rate and bit depth, silence at the ends, the metadata fields, and the explicit flag, with pass or fix for each.
 
@@ -2153,7 +2154,7 @@ Before export, a checklist covers loudness, true peak, sample rate and bit depth
 
 ### W-142 · Social clip export
 
-**Area:** Export · **Size:** M · **Legal pre-screen:** Held · **Status:** not picked yet
+**Area:** Export · **Size:** M · **Legal pre-screen:** Held · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Export a 15–60 second vertical or square video of a chosen span, with the cover art, a live waveform or the stage, and the song title.
 
@@ -2163,7 +2164,7 @@ Export a 15–60 second vertical or square video of a chosen span, with the cove
 
 ### W-143 · Render matrix
 
-**Area:** Export · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Export · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 A grid of sections against tracks: tick which tracks go into which section's file, then render them all.
 
@@ -2173,7 +2174,7 @@ A grid of sections against tracks: tick which tracks go into which section's fil
 
 ### W-144 · Rehearsal pack
 
-**Area:** Export · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Export · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Export each part as *song minus my part* plus a click and a guide track, for band members to practise with.
 
@@ -2183,7 +2184,7 @@ Export each part as *song minus my part* plus a click and a guide track, for ban
 
 ### W-145 · Game-ready loops
 
-**Area:** Export · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Export · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Export loops with their loop points and markers written into the WAV, plus seamless loop tails, ready for game engines.
 
@@ -2193,7 +2194,7 @@ Export loops with their loop points and markers written into the WAV, plus seaml
 
 ### W-146 · Tempo and key written into exported files
 
-**Area:** Export · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Export · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Exports carry the tempo, key and beat length in the file, so other software sees them on import.
 
@@ -2203,7 +2204,7 @@ Exports carry the tempo, key and beat length in the file, so other software sees
 
 ### W-147 · Leak trace for shared copies
 
-**Area:** Export · **Size:** S · **Legal pre-screen:** Held · **Status:** not picked yet
+**Area:** Export · **Size:** S · **Legal pre-screen:** Held · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 When you send copies to several people, each file gets the recipient's name in its metadata, and Wavelyne logs each file's fingerprint (hash) for you.
 
@@ -2215,7 +2216,7 @@ When you send copies to several people, each file gets the recipient's name in i
 
 ### W-148 · Live view: clips over faders
 
-**Area:** Live · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Live · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 A performance screen with the clip grid on top and faders, mutes and sends below, sized for a stage laptop.
 
@@ -2225,7 +2226,7 @@ A performance screen with the clip grid on top and faders, mutes and sends below
 
 ### W-149 · Pre-listen in headphones
 
-**Area:** Live · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Live · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Hear a clip, sample or track in your headphones before it plays to the room, like a DJ's cue.
 
@@ -2235,7 +2236,7 @@ Hear a clip, sample or track in your headphones before it plays to the room, lik
 
 ### W-150 · Nudge the tempo like a turntable
 
-**Area:** Live · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Live · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Hold keys to push or drag the tempo a little, to stay locked with a live drummer or another device.
 
@@ -2245,7 +2246,7 @@ Hold keys to push or drag the tempo a little, to stay locked with a live drummer
 
 ### W-151 · Stage rig mode
 
-**Area:** Live · **Size:** L · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Live · **Size:** L · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Play an instrument or a vocal live through effect presets that change per song from a set list, at the lowest latency, with a big-text display.
 
@@ -2255,7 +2256,7 @@ Play an instrument or a vocal live through effect presets that change per song f
 
 ### W-152 · Visualiser to a second screen
 
-**Area:** Live · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Live · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Send a full-screen visualiser (waveform, spectrum, the stage, or lyric slides) to a second display or projector during a set.
 
@@ -2265,7 +2266,7 @@ Send a full-screen visualiser (waveform, spectrum, the stage, or lyric slides) t
 
 ### W-153 · Song-change countdown
 
-**Area:** Live · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Live · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 During a set list, show how long until the song ends and what comes next, big enough to read from across the stage.
 
@@ -2275,7 +2276,7 @@ During a set list, show how long until the song ends and what comes next, big en
 
 ### W-154 · Scene crossfader
 
-**Area:** Live · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Live · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Morph the mix between two stored mixer scenes with one crossfader, live or automated.
 
@@ -2285,7 +2286,7 @@ Morph the mix between two stored mixer scenes with one crossfader, live or autom
 
 ### W-359 · Performance lock
 
-**Area:** Live · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Live · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Lock the interface during a show so only chosen controls (scenes, faders, effects) respond and nothing can be deleted by accident.
 
@@ -2295,7 +2296,7 @@ Lock the interface during a show so only chosen controls (scenes, faders, effect
 
 ### W-360 · Program changes switch songs
 
-**Area:** Live · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Live · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 A foot controller's program change loads the next song in the set list or jumps to a scene.
 
@@ -2305,7 +2306,7 @@ A foot controller's program change loads the next song in the set list or jumps 
 
 ### W-361 · Backing-track mode
 
-**Area:** Live · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Live · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Play stems to separate outputs (click and cues to the in-ears, music to the front of house), with song-by-song mutes for the parts played live.
 
@@ -2315,7 +2316,7 @@ Play stems to separate outputs (click and cues to the in-ears, music to the fron
 
 ### W-401 · One-button looping
 
-**Area:** Live · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Live · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 One footswitch or key records into the next empty clip slot on the armed track, then plays it and arms the next one, for live layering.
 
@@ -2325,7 +2326,7 @@ One footswitch or key records into the next empty clip slot on the armed track, 
 
 ### W-490 · Beat-matched set transitions
 
-**Area:** Live · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Live · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Between songs in a set list, glide the tempo and crossfade on the bar, DJ-style, with a length you choose.
 
@@ -2337,7 +2338,7 @@ Between songs in a set list, glide the tempo and crossfade on the bar, DJ-style,
 
 ### W-155 · Timeline comments for collaborators
 
-**Area:** Collaboration · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Collaboration · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Leave comments at moments in the song that every peer in a room sees, reply to them, and mark them done. They are saved with the project.
 
@@ -2347,7 +2348,7 @@ Leave comments at moments in the song that every peer in a room sees, reply to t
 
 ### W-156 · Send only what changed
 
-**Area:** Collaboration · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Collaboration · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Share a change file containing only the edits since a shared version. The other person applies it to their copy, with no whole project to send.
 
@@ -2357,7 +2358,7 @@ Share a change file containing only the edits since a shared version. The other 
 
 ### W-157 · Compare two versions of the song
 
-**Area:** Collaboration · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Collaboration · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Load a collaborator's version beside yours and A/B them at matched loudness, with a list of what differs (tracks, devices, sections).
 
@@ -2367,7 +2368,7 @@ Load a collaborator's version beside yours and A/B them at matched loudness, wit
 
 ### W-158 · Listener notes
 
-**Area:** Collaboration · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Collaboration · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 A tiny player page (in Wavelyne or MixSir) where a listener taps a reaction at moments (love it, fix this, too long). Their notes come back as markers.
 
@@ -2377,7 +2378,7 @@ A tiny player page (in Wavelyne or MixSir) where a listener taps a reaction at m
 
 ### W-159 · Shared clipboard in a room
 
-**Area:** Collaboration · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Collaboration · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Copy a clip, pattern or device setting in your Wavelyne and paste it into a peer's project in the same room.
 
@@ -2387,7 +2388,7 @@ Copy a clip, pattern or device setting in your Wavelyne and paste it into a peer
 
 ### W-160 · Challenge cards
 
-**Area:** Collaboration · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Collaboration · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Draw a challenge card: a tempo, a key, a sample pack limit, a time limit or a banned sound. Pick it on your own or for a whole battle room.
 
@@ -2397,7 +2398,7 @@ Draw a challenge card: a tempo, a key, a sample pack limit, a time limit or a ba
 
 ### W-349 · Pass-the-beat relay
 
-**Area:** Collaboration · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Collaboration · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Send a project to the next producer in a chain with a turn log (who added what, in which round), then pass it on, offline.
 
@@ -2407,7 +2408,7 @@ Send a project to the next producer in a chain with a turn log (who added what, 
 
 ### W-350 · Hear the mix on your real phone
 
-**Area:** Collaboration · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Collaboration · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Stream the master to your own phone over the local network (through MixSir) to check it on the phone's speaker live.
 
@@ -2417,7 +2418,7 @@ Stream the master to your own phone over the local network (through MixSir) to c
 
 ### W-351 · Phone as a wireless mic
 
-**Area:** Collaboration · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Collaboration · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Use your phone's mic (through MixSir) as a recording input over the local network, for quick ideas without an interface.
 
@@ -2427,7 +2428,7 @@ Use your phone's mic (through MixSir) as a recording input over the local networ
 
 ### W-352 · Session notes for each collaborator
 
-**Area:** Collaboration · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Collaboration · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Each room peer can keep private notes on the song that only they see, alongside shared comments.
 
@@ -2437,7 +2438,7 @@ Each room peer can keep private notes on the song that only they see, alongside 
 
 ### W-353 · Who-did-what timeline
 
-**Area:** Collaboration · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Collaboration · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 A timeline view of the room session showing who added or changed what and when, colour-coded by person, with jump-to.
 
@@ -2449,7 +2450,7 @@ A timeline view of the room session showing who added or changed what and when, 
 
 ### W-161 · Learn a part by ear
 
-**Area:** Learning · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Learning · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Loop any span, slow it down without changing pitch, solo a frequency band to hear the bass or a line, and transcribe it into the roll beside the audio.
 
@@ -2459,7 +2460,7 @@ Loop any span, slow it down without changing pitch, solo a frequency band to hea
 
 ### W-162 · Practice speed
 
-**Area:** Learning · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Learning · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Play the whole song or a loop at 50–100 % speed without changing pitch, for practising a part, with a count-in each pass.
 
@@ -2469,7 +2470,7 @@ Play the whole song or a loop at 50–100 % speed without changing pitch, for pr
 
 ### W-163 · Learn your own song
 
-**Area:** Learning · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Learning · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Turn any MIDI track you wrote into a practice lesson: the stage shows the hands, the sheet scrolls, and it listens and grades like the courses do.
 
@@ -2479,7 +2480,7 @@ Turn any MIDI track you wrote into a practice lesson: the stage shows the hands,
 
 ### W-164 · Make your own lesson
 
-**Area:** Learning · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Learning · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Teachers record a short walkthrough (steps, highlighted controls, a voice note, a target result) and share it as a lesson file other Wavelyne users can open.
 
@@ -2489,7 +2490,7 @@ Teachers record a short walkthrough (steps, highlighted controls, a voice note, 
 
 ### W-165 · Theory pocket reference
 
-**Area:** Learning · **Size:** S · **Legal pre-screen:** Watch · **Status:** not picked yet
+**Area:** Learning · **Size:** S · **Legal pre-screen:** Watch · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 An interactive panel with the circle of fifths, scales, chord formulas and intervals. Click to hear, and drag a chord into the roll.
 
@@ -2499,7 +2500,7 @@ An interactive panel with the circle of fifths, scales, chord formulas and inter
 
 ### W-166 · Shortcut coach
 
-**Area:** Learning · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Learning · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 After you do something by mouse a few times, a small hint shows the key that does it. You can turn it off.
 
@@ -2509,7 +2510,7 @@ After you do something by mouse a few times, a small hint shows the key that doe
 
 ### W-167 · Your own notes on any control
 
-**Area:** Learning · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Learning · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Add your own note to any knob, device or plugin (*I like 30 % here on vocals*). It shows in the help pane under that control.
 
@@ -2519,7 +2520,7 @@ Add your own note to any knob, device or plugin (*I like 30 % here on vocals*). 
 
 ### W-168 · Mixdown checklist
 
-**Area:** Learning · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Learning · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 A step-by-step checklist for finishing a mix (gain staging, mono check, low end, references, loudness, exports), linked to the right tools.
 
@@ -2529,7 +2530,7 @@ A step-by-step checklist for finishing a mix (gain staging, mono check, low end,
 
 ### W-169 · Counterpoint checker
 
-**Area:** Learning · **Size:** M · **Legal pre-screen:** Watch · **Status:** not picked yet
+**Area:** Learning · **Size:** M · **Legal pre-screen:** Watch · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 For learners writing in parts: flags parallel fifths and octaves, voice crossings and range problems between the voices you choose, with explanations.
 
@@ -2539,7 +2540,7 @@ For learners writing in parts: flags parallel fifths and octaves, voice crossing
 
 ### W-170 · Singer range check
 
-**Area:** Learning · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Learning · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Pick a voice type or type a singer's range, and notes outside it are shaded on the melody track, with transpose suggestions.
 
@@ -2549,7 +2550,7 @@ Pick a voice type or type a singer's range, and notes outside it are shaded on t
 
 ### W-171 · Transpose the whole song
 
-**Area:** Learning · **Size:** M · **Legal pre-screen:** Held · **Status:** not picked yet
+**Area:** Learning · **Size:** M · **Legal pre-screen:** Held · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Move every note and every audio clip up or down by semitones in one step, with formant-safe audio shifting, to fit a singer.
 
@@ -2559,7 +2560,7 @@ Move every note and every audio clip up or down by semitones in one step, with f
 
 ### W-172 · Transposing instrument display
 
-**Area:** Learning · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Learning · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Sheets and the roll can show written pitch for B-flat, E-flat and F instruments (trumpet, sax, horn) while the sound stays at concert pitch.
 
@@ -2569,7 +2570,7 @@ Sheets and the roll can show written pitch for B-flat, E-flat and F instruments 
 
 ### W-173 · Nashville numbers on the chord lane
 
-**Area:** Learning · **Size:** S · **Legal pre-screen:** Watch · **Status:** not picked yet
+**Area:** Learning · **Size:** S · **Legal pre-screen:** Watch · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Show the chord lane in Nashville numbers or Roman numerals as well as chord names, relative to the key.
 
@@ -2579,7 +2580,7 @@ Show the chord lane in Nashville numbers or Roman numerals as well as chord name
 
 ### W-174 · Genre reference cards
 
-**Area:** Learning · **Size:** S · **Legal pre-screen:** Held · **Status:** not picked yet
+**Area:** Learning · **Size:** S · **Legal pre-screen:** Held · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Short cards written by us for each genre: typical tempo range, common song forms and sound palette. Information only.
 
@@ -2589,7 +2590,7 @@ Short cards written by us for each genre: typical tempo range, common song forms
 
 ### W-315 · Quick quizzes
 
-**Area:** Learning · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Learning · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Short quizzes at the end of course days (theory, ear, mixing terms) with explanations, saved to your progress.
 
@@ -2599,7 +2600,7 @@ Short quizzes at the end of course days (theory, ear, mixing terms) with explana
 
 ### W-316 · Glossary with sound examples
 
-**Area:** Learning · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Learning · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Every audio term in the help (compression, saturation, phase…) with a short before-and-after sound example made by us.
 
@@ -2609,7 +2610,7 @@ Every audio term in the help (compression, saturation, phase…) with a short be
 
 ### W-317 · See inside a device
 
-**Area:** Learning · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Learning · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 An animated signal-flow view of any stock device, showing where the sound goes and what each knob changes, with the signal moving live.
 
@@ -2619,7 +2620,7 @@ An animated signal-flow view of any stock device, showing where the sound goes a
 
 ### W-318 · Before and after on presets
 
-**Area:** Learning · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Learning · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Each factory preset can play a short before-and-after so you hear what it does before using it.
 
@@ -2629,7 +2630,7 @@ Each factory preset can play a short before-and-after so you hear what it does b
 
 ### W-319 · Practice journal
 
-**Area:** Learning · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Learning · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 A local practice diary: minutes practised, what you worked on, a recording and a note per session, with a weekly view.
 
@@ -2639,7 +2640,7 @@ A local practice diary: minutes practised, what you worked on, a recording and a
 
 ### W-320 · Gap click
 
-**Area:** Learning · **Size:** S · **Legal pre-screen:** Held · **Status:** not picked yet
+**Area:** Learning · **Size:** S · **Legal pre-screen:** Held · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 The metronome drops out for some bars (you choose how many) to test whether you hold the tempo, then shows how far you drifted.
 
@@ -2649,7 +2650,7 @@ The metronome drops out for some bars (you choose how many) to test whether you 
 
 ### W-321 · Polyrhythm trainer
 
-**Area:** Learning · **Size:** S · **Legal pre-screen:** Held · **Status:** not picked yet
+**Area:** Learning · **Size:** S · **Legal pre-screen:** Held · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Hear and tap two rhythms at once (3 against 2, 4 against 3, 5 against 4) with visuals, slowed down and sped up.
 
@@ -2659,7 +2660,7 @@ Hear and tap two rhythms at once (3 against 2, 4 against 3, 5 against 4) with vi
 
 ### W-322 · Note-reading flashcards
 
-**Area:** Learning · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Learning · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Quick flashcards for notes on the staff and the keyboard, in treble, bass and alto clefs, with spaced review.
 
@@ -2669,7 +2670,7 @@ Quick flashcards for notes on the staff and the keyboard, in treble, bass and al
 
 ### W-409 · Your own help pages
 
-**Area:** Learning · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Learning · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Add your own help pages (text, links, a video or screenshot) for plugins you own and for your own workflows, searchable in help.
 
@@ -2679,7 +2680,7 @@ Add your own help pages (text, links, a video or screenshot) for plugins you own
 
 ### W-464 · Practice video recorder
 
-**Area:** Learning · **Size:** M · **Legal pre-screen:** Held · **Status:** not picked yet
+**Area:** Learning · **Size:** M · **Legal pre-screen:** Held · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Record yourself practising with the webcam and the stage side by side, to watch your hands later. Saved only on your machine.
 
@@ -2689,7 +2690,7 @@ Record yourself practising with the webcam and the stage side by side, to watch 
 
 ### W-506 · Course certificates you print
 
-**Area:** Learning · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Learning · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0–v5.0.0 (placed by the coding session)
 
 Finish a course and print a certificate of completion with your name and the date, made locally.
 
@@ -2699,7 +2700,7 @@ Finish a course and print a certificate of completion with your name and the dat
 
 ### W-507 · Explain this project
 
-**Area:** Learning · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Learning · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0–v5.0.0 (placed by the coding session)
 
 Opens a read-only walk-through of any project: its tracks, routing, devices and sections, described in plain words for learning from other people's projects.
 
@@ -2711,7 +2712,7 @@ Opens a read-only walk-through of any project: its tracks, routing, devices and 
 
 ### W-175 · Large-target mode
 
-**Area:** Accessibility · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Accessibility · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Bigger click targets, fewer drags (click-to-set instead), and longer double-click times, for motor impairments and touch screens.
 
@@ -2721,7 +2722,7 @@ Bigger click targets, fewer drags (click-to-set instead), and longer double-clic
 
 ### W-176 · Dyslexia-friendly font option
 
-**Area:** Accessibility · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Accessibility · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 An optional dyslexia-friendly typeface for the whole interface and the sheets' text.
 
@@ -2731,7 +2732,7 @@ An optional dyslexia-friendly typeface for the whole interface and the sheets' t
 
 ### W-177 · Meters you can hear
 
-**Area:** Accessibility · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Accessibility · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 For blind and low-vision producers: an optional tone or spoken readout of levels, peaks and gain reduction on request.
 
@@ -2741,7 +2742,7 @@ For blind and low-vision producers: an optional tone or spoken readout of levels
 
 ### W-178 · Browse and add sounds by keyboard alone
 
-**Area:** Accessibility · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Accessibility · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Arrow keys, type-to-find, Enter to add at the playhead, with screen-reader names for every result.
 
@@ -2753,7 +2754,7 @@ Arrow keys, type-to-find, Enter to add at the playhead, with screen-reader names
 
 ### W-179 · Ear safety
 
-**Area:** Wellbeing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Wellbeing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Tracks listening time and level against hearing-safety guidance, warns before damage risk, and offers a safe-volume limiter on the monitors.
 
@@ -2763,7 +2764,7 @@ Tracks listening time and level against hearing-safety guidance, warns before da
 
 ### W-180 · Break reminders
 
-**Area:** Wellbeing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Wellbeing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Optional gentle reminders to rest your ears and eyes after long sessions, with a fresh-ears check.
 
@@ -2773,7 +2774,7 @@ Optional gentle reminders to rest your ears and eyes after long sessions, with a
 
 ### W-181 · Your making stats
 
-**Area:** Wellbeing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Wellbeing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Local stats: songs started and finished, hours, streaks, most-used sounds. Kept on your machine only.
 
@@ -2783,7 +2784,7 @@ Local stats: songs started and finished, hours, streaks, most-used sounds. Kept 
 
 ### W-491 · Night warmth
 
-**Area:** Wellbeing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Wellbeing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 An optional warmer, dimmer interface after a time you set, to rest your eyes in late sessions.
 
@@ -2793,7 +2794,7 @@ An optional warmer, dimmer interface after a time you set, to rest your eyes in 
 
 ### W-492 · Focus session
 
-**Area:** Wellbeing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Wellbeing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Start a focus session: notifications quiet, a timer runs, and a summary at the end shows what you did.
 
@@ -2805,7 +2806,7 @@ Start a focus session: notifications quiet, a timer runs, and a summary at the e
 
 ### W-182 · Build your own toolbar
 
-**Area:** Interface · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Interface · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Drag any command, device or macro onto a toolbar of your own, with icons and labels, and keep several toolbars for different tasks.
 
@@ -2815,7 +2816,7 @@ Drag any command, device or macro onto a toolbar of your own, with icons and lab
 
 ### W-183 · Your own mouse actions
 
-**Area:** Interface · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Interface · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Choose what a drag, an Alt-drag or a Ctrl-click does in each editor (move, copy, slip, stretch, select…).
 
@@ -2825,7 +2826,7 @@ Choose what a drag, an Alt-drag or a Ctrl-click does in each editor (move, copy,
 
 ### W-184 · Plugin windows as tabs
 
-**Area:** Interface · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Interface · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Open several plugin windows as tabs in one floating window, or tile them, so the screen stays tidy.
 
@@ -2835,7 +2836,7 @@ Open several plugin windows as tabs in one floating window, or tile them, so the
 
 ### W-185 · Project colour palette
 
-**Area:** Interface · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Interface · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 A colour picker with a palette saved in the project, a live preview, and built-in palettes, so a song's colours stay consistent.
 
@@ -2845,7 +2846,7 @@ A colour picker with a palette saved in the project, a live preview, and built-i
 
 ### W-186 · Sort tracks
 
-**Area:** Interface · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Interface · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Sort tracks by type, colour, name or creation order, and undo the sort.
 
@@ -2855,7 +2856,7 @@ Sort tracks by type, colour, name or creation order, and undo the sort.
 
 ### W-187 · Tab to the next name
 
-**Area:** Interface · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Interface · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 While renaming a track, Tab moves to the next track's name, so you can name a session quickly.
 
@@ -2865,7 +2866,7 @@ While renaming a track, Tab moves to the next track's name, so you can name a se
 
 ### W-188 · Remember my choice
 
-**Area:** Interface · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Interface · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Every *are you sure?* dialog gets a *remember my choice* box, and all choices can be reset in Settings.
 
@@ -2875,7 +2876,7 @@ Every *are you sure?* dialog gets a *remember my choice* box, and all choices ca
 
 ### W-189 · Print your shortcuts
 
-**Area:** Interface · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Interface · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Export your current keyboard shortcuts as a tidy one-page PDF cheat sheet, in your language.
 
@@ -2885,7 +2886,7 @@ Export your current keyboard shortcuts as a tidy one-page PDF cheat sheet, in yo
 
 ### W-190 · Computer-keyboard letters on the keys
 
-**Area:** Interface · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Interface · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 When typing-to-play is on, every on-screen key and pad shows the computer key that plays it.
 
@@ -2895,7 +2896,7 @@ When typing-to-play is on, every on-screen key and pad shows the computer key th
 
 ### W-362 · Detachable panels on a second screen
 
-**Area:** Interface · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Interface · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Every panel (mixer, browser, stage, sheets, lessons) can live on a second monitor, and the layout is remembered per screen setup.
 
@@ -2905,7 +2906,7 @@ Every panel (mixer, browser, stage, sheets, lessons) can live on a second monito
 
 ### W-363 · Quick colours by number keys
 
-**Area:** Interface · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Interface · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 With clips or tracks selected, number keys apply palette colours instantly.
 
@@ -2915,7 +2916,7 @@ With clips or tracks selected, number keys apply palette colours instantly.
 
 ### W-364 · Undo by area
 
-**Area:** Interface · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Interface · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Undo the last change in the mixer, the arrangement or the open editor only, chosen by where the pointer is.
 
@@ -2925,7 +2926,7 @@ Undo the last change in the mixer, the arrangement or the open editor only, chos
 
 ### W-365 · Zoom memory per view
 
-**Area:** Interface · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Interface · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Each view remembers its zoom and scroll for each section, and keys jump between saved zooms.
 
@@ -2935,7 +2936,7 @@ Each view remembers its zoom and scroll for each section, and keys jump between 
 
 ### W-366 · Notification centre
 
-**Area:** Interface · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Interface · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 A quiet panel listing background events (exports finished, scans done, problems found), instead of pop-ups.
 
@@ -2945,7 +2946,7 @@ A quiet panel listing background events (exports finished, scans done, problems 
 
 ### W-407 · Mixer track names you can always edit
 
-**Area:** Interface · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Interface · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Every mixer strip and bus can be renamed, recoloured and given a default colour, with no auto-names locked in place.
 
@@ -2955,7 +2956,7 @@ Every mixer strip and bus can be renamed, recoloured and given a default colour,
 
 ### W-408 · Detached plugin windows stay open
 
-**Area:** Interface · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Interface · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Plugin windows you detach stay open and in place when you click other clips or tracks, as an option.
 
@@ -2965,7 +2966,7 @@ Plugin windows you detach stay open and in place when you click other clips or t
 
 ### W-510 · Panel presets for tasks
 
-**Area:** Interface · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Interface · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0–v5.0.0 (placed by the coding session)
 
 One click arranges the panels for a task (write, record, mix, learn) and remembers your tweaks to each.
 
@@ -2975,7 +2976,7 @@ One click arranges the panels for a task (write, record, mix, learn) and remembe
 
 ### W-511 · Hover hints for empty areas
 
-**Area:** Interface · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Interface · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0–v5.0.0 (placed by the coding session)
 
 Empty tracks, slots and lanes show a short hint of what you can drop or do there (for beginners), and can be turned off.
 
@@ -2987,7 +2988,7 @@ Empty tracks, slots and lanes show a short hint of what you can drop or do there
 
 ### W-191 · Velocity curve for your keyboard
 
-**Area:** Hardware · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Hardware · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Draw or pick a velocity curve per input device so a stiff or light keyboard plays right.
 
@@ -2997,7 +2998,7 @@ Draw or pick a velocity curve per input device so a stiff or light keyboard play
 
 ### W-192 · Hardware patch librarian
 
-**Area:** Hardware · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Hardware · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Back up, name and recall a hardware synth's patches by system-exclusive messages, saved with the project.
 
@@ -3007,7 +3008,7 @@ Back up, name and recall a hardware synth's patches by system-exclusive messages
 
 ### W-193 · Control voltage out
 
-**Area:** Hardware · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Hardware · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Send pitch, gate, envelopes and LFOs as control voltage through a DC-coupled interface to modular synths, with calibration.
 
@@ -3017,7 +3018,7 @@ Send pitch, gate, envelopes and LFOs as control voltage through a DC-coupled int
 
 ### W-194 · XY pad for any two parameters
 
-**Area:** Hardware · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Hardware · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 A big XY surface (mouse, touch, pen or controller) that drives any two parameters, records them as automation, and springs back if you like.
 
@@ -3027,7 +3028,7 @@ A big XY surface (mouse, touch, pen or controller) that drives any two parameter
 
 ### W-195 · New controller, set up in one step
 
-**Area:** Hardware · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Hardware · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 When a MIDI controller is plugged in, a card offers to enable it and pick a mapping.
 
@@ -3037,7 +3038,7 @@ When a MIDI controller is plugged in, a card offers to enable it and pick a mapp
 
 ### W-196 · Open Sound Control in and out
 
-**Area:** Hardware · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Hardware · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Control and read Wavelyne over Open Sound Control from tablets, visual software and custom controllers on your network.
 
@@ -3047,7 +3048,7 @@ Control and read Wavelyne over Open Sound Control from tablets, visual software 
 
 ### W-197 · LV2 plugins on Linux
 
-**Area:** Hardware · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Hardware · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Host LV2 plugins on Linux, alongside VST3 and CLAP.
 
@@ -3057,7 +3058,7 @@ Host LV2 plugins on Linux, alongside VST3 and CLAP.
 
 ### W-331 · System media keys run the transport
 
-**Area:** Hardware · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Hardware · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 The keyboard's play, pause, next and previous keys control Wavelyne's transport and markers when you enable it.
 
@@ -3067,7 +3068,7 @@ The keyboard's play, pause, next and previous keys control Wavelyne's transport 
 
 ### W-332 · Project thumbnails in your file explorer
 
-**Area:** Hardware · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Hardware · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Wavelyne project files show their cover, tempo, key and length as a thumbnail or preview in the OS file browser.
 
@@ -3077,7 +3078,7 @@ Wavelyne project files show their cover, tempo, key and length as a thumbnail or
 
 ### W-333 · Open a project's audio preview from the OS
 
-**Area:** Hardware · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Hardware · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Each saved project carries a small rendered preview so you can hear it from the file browser without opening it.
 
@@ -3087,7 +3088,7 @@ Each saved project carries a small rendered preview so you can hear it from the 
 
 ### W-334 · Footswitch actions
 
-**Area:** Hardware · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Hardware · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Map footswitch presses (single, double, hold) to record, punch, undo the last take, next marker or loop on and off.
 
@@ -3097,7 +3098,7 @@ Map footswitch presses (single, double, hold) to record, punch, undo the last ta
 
 ### W-335 · Split and layer the keyboard
 
-**Area:** Hardware · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Hardware · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Split your controller keyboard into zones (bass on the left, piano on the right) or layer sounds, saved per project, without building a rack.
 
@@ -3107,7 +3108,7 @@ Split your controller keyboard into zones (bass on the left, piano on the right)
 
 ### W-336 · Clock out with per-device offset
 
-**Area:** Hardware · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Hardware · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Send MIDI clock to each hardware device with its own offset in milliseconds, so slow devices land in time.
 
@@ -3117,7 +3118,7 @@ Send MIDI clock to each hardware device with its own offset in milliseconds, so 
 
 ### W-337 · Hardware synth editor pages
 
-**Area:** Hardware · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Hardware · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Build a simple on-screen panel of knobs for a hardware synth's controllers, saved and shared as a file.
 
@@ -3127,7 +3128,7 @@ Build a simple on-screen panel of knobs for a hardware synth's controllers, save
 
 ### W-338 · Accessible controls for any plugin
 
-**Area:** Hardware · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Hardware · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Any hosted plugin can be shown as an accessible list of named sliders and switches, for screen readers and keyboard use.
 
@@ -3137,7 +3138,7 @@ Any hosted plugin can be shown as an accessible list of named sliders and switch
 
 ### W-398 · Expression and breath controllers set up
 
-**Area:** Hardware · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Hardware · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Calibrate expression pedals and breath controllers (range, curve, invert), and map them to sensible defaults per instrument.
 
@@ -3147,7 +3148,7 @@ Calibrate expression pedals and breath controllers (range, curve, invert), and m
 
 ### W-437 · Pads that light by track colour
 
-**Area:** Hardware · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Hardware · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Controller pads and buttons take the colours of their tracks or clips where the controller supports colour feedback.
 
@@ -3157,7 +3158,7 @@ Controller pads and buttons take the colours of their tracks or clips where the 
 
 ### W-480 · Button boxes
 
-**Area:** Hardware · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Hardware · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Use programmable button boxes (MIDI or HID) as macro keypads for commands, with labels you print or show on screen.
 
@@ -3167,7 +3168,7 @@ Use programmable button boxes (MIDI or HID) as macro keypads for commands, with 
 
 ### W-513 · Drum kit e-pad mapping presets
 
-**Area:** Hardware · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Hardware · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0–v5.0.0 (placed by the coding session)
 
 Ready mappings for electronic drum kits' MIDI notes, including hi-hat pedal openness, so e-drums play the drum devices right.
 
@@ -3177,7 +3178,7 @@ Ready mappings for electronic drum kits' MIDI notes, including hi-hat pedal open
 
 ### W-514 · Hi-hat pedal openness
 
-**Area:** Hardware · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Hardware · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0–v5.0.0 (placed by the coding session)
 
 Drum devices respond to a hi-hat pedal controller with continuous open-to-closed sounds and pedal chicks.
 
@@ -3189,7 +3190,7 @@ Drum devices respond to a hi-hat pedal controller with continuous open-to-closed
 
 ### W-198 · Draft and final quality
 
-**Area:** Engine · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Engine · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 One switch runs every device at draft quality while you work and at full quality when you export.
 
@@ -3199,7 +3200,7 @@ One switch runs every device at draft quality while you work and at full quality
 
 ### W-199 · Battery saver mode
 
-**Area:** Engine · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Engine · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 On laptops: a larger buffer, the stage paused, idle devices asleep, and a lower meter frame rate, all with one switch.
 
@@ -3209,7 +3210,7 @@ On laptops: a larger buffer, the stage paused, idle devices asleep, and a lower 
 
 ### W-200 · Plugin safe-mode per plugin
 
-**Area:** Engine · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Engine · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Mark a crashing plugin to open bypassed next time, with its state kept and a report of what happened.
 
@@ -3219,7 +3220,7 @@ Mark a crashing plugin to open bypassed next time, with its state kept and a rep
 
 ### W-438 · Plugin load in the background
 
-**Area:** Engine · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Engine · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Heavy plugins load in the background while the project opens, and their tracks show as loading instead of freezing the window.
 
@@ -3229,7 +3230,7 @@ Heavy plugins load in the background while the project opens, and their tracks s
 
 ### W-439 · Undo for plugin parameter changes made in the plugin's window
 
-**Area:** Engine · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Engine · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Changes made inside a hosted plugin's own window become undo steps in Wavelyne.
 
@@ -3239,7 +3240,7 @@ Changes made inside a hosted plugin's own window become undo steps in Wavelyne.
 
 ### W-487 · Why did it open slowly
 
-**Area:** Engine · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Engine · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 After a slow project load, a small report shows what took the time (plugins, samples, scans) and suggests fixes.
 
@@ -3249,7 +3250,7 @@ After a slow project load, a small report shows what took the time (plugins, sam
 
 ### W-488 · Dropout log
 
-**Area:** Engine · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Engine · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 When playback glitches, Wavelyne logs when it happened and which track or plugin spiked, so you can fix the cause.
 
@@ -3259,7 +3260,7 @@ When playback glitches, Wavelyne logs when it happened and which track or plugin
 
 ### W-512 · Plugin crash report for the maker
 
-**Area:** Engine · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Engine · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0–v5.0.0 (placed by the coding session)
 
 When a hosted plugin crashes, Wavelyne prepares a local report (plugin, version, what happened) that you can send to its maker yourself.
 
@@ -3271,7 +3272,7 @@ When a hosted plugin crashes, Wavelyne prepares a local report (plugin, version,
 
 ### W-201 · Album assembly
 
-**Area:** Mastering · **Size:** L · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Mastering · **Size:** L · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 Line up several songs on one timeline with gaps and crossfades, match their loudness, add track marks and metadata, and export the album as one file plus each track.
 
@@ -3281,7 +3282,7 @@ Line up several songs on one timeline with gaps and crossfades, match their loud
 
 ### W-202 · List of overs
 
-**Area:** Mastering · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Mastering · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0
 
 A list of every true-peak over in the song, by time. Click one to jump there.
 
@@ -3291,7 +3292,7 @@ A list of every true-peak over in the song, by time. Click one to jump there.
 
 ### W-203 · List of phase trouble spots
 
-**Area:** Mastering · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Mastering · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 A list of moments where the stereo correlation drops below a threshold, so you can fix mono-compatibility problems.
 
@@ -3301,7 +3302,7 @@ A list of moments where the stereo correlation drops below a threshold, so you c
 
 ### W-204 · More meter scales
 
-**Area:** Mastering · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Mastering · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Meter scales and reference marks for −20, −14 and −12 dB reference systems, and broadcast-style PPM ballistics.
 
@@ -3311,7 +3312,7 @@ Meter scales and reference marks for −20, −14 and −12 dB reference systems
 
 ### W-205 · Tonal balance tilt line
 
-**Area:** Mastering · **Size:** S · **Legal pre-screen:** Held · **Status:** not picked yet
+**Area:** Mastering · **Size:** S · **Legal pre-screen:** Held · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 On the analyser, a reference slope line (pink-noise tilt) you can move, to judge balance by eye. Never a genre target.
 
@@ -3321,7 +3322,7 @@ On the analyser, a reference slope line (pink-noise tilt) you can move, to judge
 
 ### W-206 · Your own tonal snapshots
 
-**Area:** Mastering · **Size:** S · **Legal pre-screen:** Held · **Status:** not picked yet
+**Area:** Mastering · **Size:** S · **Legal pre-screen:** Held · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Save the averaged spectrum of your own finished masters, then overlay them later as a reference picture. Display only.
 
@@ -3331,7 +3332,7 @@ Save the averaged spectrum of your own finished masters, then overlay them later
 
 ### W-207 · Mid/side and per-band loudness view
 
-**Area:** Mastering · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Mastering · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Shows the loudness of the mid and side signals and of the low, mid and high bands over time.
 
@@ -3343,7 +3344,7 @@ Shows the loudness of the mid and side signals and of the low, mid and high band
 
 ### W-208 · Export the stage as a video
 
-**Area:** Stage · **Size:** M · **Legal pre-screen:** Held · **Status:** not picked yet
+**Area:** Stage · **Size:** M · **Legal pre-screen:** Held · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Render the 3D stage playing your song (chosen camera shots, the sheet underneath if you like) to a video file for sharing.
 
@@ -3353,7 +3354,7 @@ Render the 3D stage playing your song (chosen camera shots, the sheet underneath
 
 ### W-209 · Slow-motion replay
 
-**Area:** Stage · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Stage · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Replay any bar of the stage at quarter or half speed with the sound slowed (pitch kept), so a learner can see the fingering.
 
@@ -3363,7 +3364,7 @@ Replay any bar of the stage at quarter or half speed with the sound slowed (pitc
 
 ### W-210 · Camera moves you set
 
-**Area:** Stage · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Stage · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Key camera angles on a timeline (a close-up at the chorus, wide at the drop) that the stage follows during playback and video export.
 
@@ -3373,7 +3374,7 @@ Key camera angles on a timeline (a close-up at the chorus, wide at the drop) tha
 
 ### W-211 · Stage backgrounds
 
-**Area:** Stage · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Stage · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Choose a stage setting (studio, small club, living room, plain dark), all drawn or rendered by us.
 
@@ -3383,7 +3384,7 @@ Choose a stage setting (studio, small club, living room, plain dark), all drawn 
 
 ### W-212 · Fingering numbers you can edit
 
-**Area:** Stage · **Size:** M · **Legal pre-screen:** Held · **Status:** not picked yet
+**Area:** Stage · **Size:** M · **Legal pre-screen:** Held · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Show the planner's finger numbers on the sheet and stage, and change any of them. The hands then follow your choice.
 
@@ -3393,7 +3394,7 @@ Show the planner's finger numbers on the sheet and stage, and change any of them
 
 ### W-213 · Mirror view
 
-**Area:** Stage · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Stage · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Flip the stage left to right so a learner facing a screen can copy it like a mirror.
 
@@ -3403,7 +3404,7 @@ Flip the stage left to right so a learner facing a screen can copy it like a mir
 
 ### W-214 · Visual click
 
-**Area:** Stage · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Stage · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 A flashing beat light on the stage and transport, for deaf and hard-of-hearing players or for silent practice.
 
@@ -3413,7 +3414,7 @@ A flashing beat light on the stage and transport, for deaf and hard-of-hearing p
 
 ### W-424 · Split-screen cameras
 
-**Area:** Stage · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Stage · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Show two or four stage camera angles at once (hands close-up plus wide) during playback and video export.
 
@@ -3423,7 +3424,7 @@ Show two or four stage camera angles at once (hands close-up plus wide) during p
 
 ### W-425 · Young learners mode
 
-**Area:** Stage · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Stage · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Simpler words, bigger buttons, coloured notes and friendlier feedback for children, chosen per profile.
 
@@ -3435,7 +3436,7 @@ Simpler words, bigger buttons, coloured notes and friendlier feedback for childr
 
 ### W-215 · Chord chart export
 
-**Area:** Sheets · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Sheets · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Export a one-page chord chart (chords over lyrics, with section labels) from the chord lane and the Lyric Lane, for singers and guitarists.
 
@@ -3445,7 +3446,7 @@ Export a one-page chord chart (chords over lyrics, with section labels) from the
 
 ### W-216 · Lyric sheet export
 
-**Area:** Sheets · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Sheets · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Export a clean lyric sheet with section headings and credits, in the project's language.
 
@@ -3455,7 +3456,7 @@ Export a clean lyric sheet with section headings and credits, in the project's l
 
 ### W-217 · Extract parts
 
-**Area:** Sheets · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Sheets · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Make individual printable parts for each player from the full score, each with its own transposition, cues and page turns at rests.
 
@@ -3465,7 +3466,7 @@ Make individual printable parts for each player from the full score, each with i
 
 ### W-218 · Transpose a sheet for any key
 
-**Area:** Sheets · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Sheets · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Print a sheet in any key without changing the song (for a singer's key or a transposing instrument).
 
@@ -3475,7 +3476,7 @@ Print a sheet in any key without changing the song (for a singer's key or a tran
 
 ### W-219 · Drum notation key
 
-**Area:** Sheets · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Sheets · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Drum sheets get a printed legend of which line or space is which drum, in a common standard layout, with a choice of conventions.
 
@@ -3485,7 +3486,7 @@ Drum sheets get a printed legend of which line or space is which drum, in a comm
 
 ### W-220 · Large-print and colour-note sheets
 
-**Area:** Sheets · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Sheets · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Sheets in large print for low vision, or with colour-coded noteheads for young beginners.
 
@@ -3495,7 +3496,7 @@ Sheets in large print for low vision, or with colour-coded noteheads for young b
 
 ### W-477 · Write on the sheet
 
-**Area:** Sheets · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Sheets · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Add your own marks on a sheet (fingerings, breath marks, circles, text) on a layer above the read-only engraving. Print them, or hide them.
 
@@ -3505,7 +3506,7 @@ Add your own marks on a sheet (fingerings, breath marks, circles, text) on a lay
 
 ### W-478 · Bookmarks in lessons and sheets
 
-**Area:** Sheets · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Sheets · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Bookmark any lesson day, bar or sheet page and jump back to it from a list.
 
@@ -3517,7 +3518,7 @@ Bookmark any lesson day, bar or sheet page and jump back to it from a list.
 
 ### W-221 · Sight-reading drills
 
-**Area:** Lessons · **Size:** M · **Legal pre-screen:** Watch · **Status:** not picked yet
+**Area:** Lessons · **Size:** M · **Legal pre-screen:** Watch · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Short sight-reading exercises in the Reading course, drawn from rules written by us at graded levels, played once and checked.
 
@@ -3527,7 +3528,7 @@ Short sight-reading exercises in the Reading course, drawn from rules written by
 
 ### W-222 · Rhythm tap game
 
-**Area:** Lessons · **Size:** M · **Legal pre-screen:** Held · **Status:** not picked yet
+**Area:** Lessons · **Size:** M · **Legal pre-screen:** Held · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Tap along to a rhythm on a key or pad, see each hit early, late or on time, and level up through rhythm patterns.
 
@@ -3537,7 +3538,7 @@ Tap along to a rhythm on a key or pad, see each hit early, late or on time, and 
 
 ### W-223 · Duet mode
 
-**Area:** Lessons · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Lessons · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Play one hand or part while Wavelyne plays the other, in a lesson or on any song, with each part's level set.
 
@@ -3547,7 +3548,7 @@ Play one hand or part while Wavelyne plays the other, in a lesson or on any song
 
 ### W-224 · Teacher's class files
 
-**Area:** Lessons · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Lessons · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 A teacher exports an assignment (a song, a passage, a target tempo, notes). Students open it, practise, and send back a local progress file.
 
@@ -3559,7 +3560,7 @@ A teacher exports an assignment (a song, a passage, a target tempo, notes). Stud
 
 ### W-225 · Battle brackets
 
-**Area:** Rooms · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Rooms · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Run a beat-battle tournament: a bracket of rounds between room members, with a winner advancing.
 
@@ -3569,7 +3570,7 @@ Run a beat-battle tournament: a bracket of rounds between room members, with a w
 
 ### W-226 · Battle judging sheet
 
-**Area:** Rooms · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Rooms · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Judges score each round on criteria you set (drums, melody, mix, flip). Scores are shown at the end and saved with the battle.
 
@@ -3579,7 +3580,7 @@ Judges score each round on criteria you set (drums, melody, mix, flip). Scores a
 
 ### W-227 · Beat cypher mode
 
-**Area:** Rooms · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Rooms · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 A circle mode where each producer adds one element (drums, then bass, then melody…) on a timer, and the beat grows around the room.
 
@@ -3589,7 +3590,7 @@ A circle mode where each producer adds one element (drums, then bass, then melod
 
 ### W-228 · Room recording of the session
 
-**Area:** Rooms · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Rooms · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Record the whole room session (the project's playback, voice and chat) to a file for later review, with everyone's consent shown.
 
@@ -3599,7 +3600,7 @@ Record the whole room session (the project's playback, voice and chat) to a file
 
 ### W-229 · Room setlist of ideas
 
-**Area:** Rooms · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Rooms · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 A shared idea list in a room. Each peer adds a sketch link or a clip, and the room votes on which to develop.
 
@@ -3609,7 +3610,7 @@ A shared idea list in a room. Each peer adds a sketch link or a clip, and the ro
 
 ### W-386 · Personal monitor mix in a room
 
-**Area:** Rooms · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Rooms · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Each peer can set their own listening balance (louder drums for the drummer) without changing the shared mix.
 
@@ -3619,7 +3620,7 @@ Each peer can set their own listening balance (louder drums for the drummer) wit
 
 ### W-426 · Reactions on the timeline
 
-**Area:** Rooms · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Rooms · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Peers in a room can drop quick reactions (fire, fix, love) at moments during playback, shown as small icons on the ruler.
 
@@ -3629,7 +3630,7 @@ Peers in a room can drop quick reactions (fire, fix, love) at moments during pla
 
 ### W-427 · Battle rules presets
 
-**Area:** Rooms · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Rooms · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Save battle setups (round length, turn bars, allowed sounds, a timer, judging criteria) and load them for the next event.
 
@@ -3639,7 +3640,7 @@ Save battle setups (round length, turn bars, allowed sounds, a timer, judging cr
 
 ### W-428 · Battle highlight reel
 
-**Area:** Rooms · **Size:** S · **Legal pre-screen:** Held · **Status:** not picked yet
+**Area:** Rooms · **Size:** S · **Legal pre-screen:** Held · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 After a battle, export every round back to back as one audio file (and a video, if the stage or timelapse is on), with round titles.
 
@@ -3649,7 +3650,7 @@ After a battle, export every round back to back as one audio file (and a video, 
 
 ### W-475 · Room listening queue
 
-**Area:** Rooms · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Rooms · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Peers queue their bounces in a room, and everyone listens to them in order, in sync, with reactions.
 
@@ -3659,7 +3660,7 @@ Peers queue their bounces in a room, and everyone listens to them in order, in s
 
 ### W-476 · Pointer you can show peers
 
-**Area:** Rooms · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Rooms · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Hold a key to show your pointer as a highlighted dot on every peer's screen, to point at a spot in the song or the mixer.
 
@@ -3671,7 +3672,7 @@ Hold a key to show your pointer as a highlighted dot on every peer's screen, to 
 
 ### W-230 · Producer share card
 
-**Area:** Identity · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Identity · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Make a share card image of a finished song (cover, title, tempo, key, credits, a waveform) for socials.
 
@@ -3681,7 +3682,7 @@ Make a share card image of a finished song (cover, title, tempo, key, credits, a
 
 ### W-231 · Credits sheet export
 
-**Area:** Identity · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Identity · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Export the song's full credits (writers, producers, players, engineers, samples used and their packs) as a tidy PDF.
 
@@ -3693,7 +3694,7 @@ Export the song's full credits (writers, producers, players, engineers, samples 
 
 ### W-232 · Send a selection to MIDI Master as a seed
 
-**Area:** MIDI Master link · **Size:** M · **Legal pre-screen:** Held · **Status:** not picked yet
+**Area:** MIDI Master link · **Size:** M · **Legal pre-screen:** Held · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Select notes in the roll and send them to the bundled MIDI Master as the starting idea it should build around; its result comes back as a new clip.
 
@@ -3703,7 +3704,7 @@ Select notes in the roll and send them to the bundled MIDI Master as the startin
 
 ### W-233 · Generated parts kept as drafts
 
-**Area:** MIDI Master link · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** MIDI Master link · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Every result MIDI Master drops into the song lands as a draft (alternate) of the track, so you can compare generations without losing your edits.
 
@@ -3715,7 +3716,7 @@ Every result MIDI Master drops into the song lands as a draft (alternate) of the
 
 ### W-234 · Select every clip of the same sample
 
-**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Right-click a clip and select every clip on every track that plays the same file.
 
@@ -3725,7 +3726,7 @@ Right-click a clip and select every clip on every track that plays the same file
 
 ### W-235 · Relative grid snap
 
-**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Moving a clip keeps its offset from the grid (a clip 10 ms late stays 10 ms late on its new beat).
 
@@ -3735,7 +3736,7 @@ Moving a clip keeps its offset from the grid (a clip 10 ms late stays 10 ms late
 
 ### W-236 · Repeat N times
 
-**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Repeat the selection a number of times you type, end to end, optionally as linked copies.
 
@@ -3745,7 +3746,7 @@ Repeat the selection a number of times you type, end to end, optionally as linke
 
 ### W-237 · Colour clips by source file
 
-**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Every clip made from the same recording or sample gets the same colour automatically (optional).
 
@@ -3755,7 +3756,7 @@ Every clip made from the same recording or sample gets the same colour automatic
 
 ### W-238 · Jump to the next clip edge
 
-**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Keys move the playhead to the previous or next clip start or end on the selected tracks.
 
@@ -3765,7 +3766,7 @@ Keys move the playhead to the previous or next clip start or end on the selected
 
 ### W-239 · Split at every marker
 
-**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Split the selected clips at every marker inside them in one step.
 
@@ -3775,7 +3776,7 @@ Split the selected clips at every marker inside them in one step.
 
 ### W-240 · Heal a split
 
-**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Rejoin two clips split from the same source back into one, with no crossfade, if they still line up.
 
@@ -3785,7 +3786,7 @@ Rejoin two clips split from the same source back into one, with no crossfade, if
 
 ### W-241 · Copy automation to another parameter
 
-**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Copy one lane's automation onto a different parameter or track, scaled to the new range.
 
@@ -3795,7 +3796,7 @@ Copy one lane's automation onto a different parameter or track, scaled to the ne
 
 ### W-242 · Preview an automation value before writing
 
-**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Move a control to hear a value without writing it, then write it across a span or the whole song.
 
@@ -3805,7 +3806,7 @@ Move a control to hear a value without writing it, then write it across a span o
 
 ### W-243 · Write the current value across a range
 
-**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Write a control's current value to the selected time range, to the end, or to the next breakpoint.
 
@@ -3815,7 +3816,7 @@ Write a control's current value to the selected time range, to the end, or to th
 
 ### W-244 · Snapshot automation
 
-**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Write every changed control's current value as automation at the playhead (or across the selection) in one step.
 
@@ -3825,7 +3826,7 @@ Write every changed control's current value as automation at the playhead (or ac
 
 ### W-245 · Clip info on hover
 
-**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Hovering a clip shows its source file, format, sample rate, length, tempo and key in a small card.
 
@@ -3835,7 +3836,7 @@ Hovering a clip shows its source file, format, sample rate, length, tempo and ke
 
 ### W-246 · Use one channel of a clip
 
-**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Play only the left or right channel of a stereo clip, swap them, or sum to mono, per clip.
 
@@ -3845,7 +3846,7 @@ Play only the left or right channel of a stereo clip, swap them, or sum to mono,
 
 ### W-247 · Flip polarity on one clip
 
-**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Invert one clip's polarity without touching the rest of the track.
 
@@ -3855,7 +3856,7 @@ Invert one clip's polarity without touching the rest of the track.
 
 ### W-248 · Normalise clips to a loudness
 
-**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Normalise selected clips to a target loudness (LUFS) rather than to their peak.
 
@@ -3865,7 +3866,7 @@ Normalise selected clips to a target loudness (LUFS) rather than to their peak.
 
 ### W-249 · Import stems lined up at bar 1
 
-**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Drop many files at once and they land on new tracks, all starting at the same bar, named after their files.
 
@@ -3875,7 +3876,7 @@ Drop many files at once and they land on new tracks, all starting at the same ba
 
 ### W-250 · Copy notes as text
 
-**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Copy selected notes as readable text (note names, lengths, positions), and paste such text back as notes, for sharing ideas in chat.
 
@@ -3885,7 +3886,7 @@ Copy selected notes as readable text (note names, lengths, positions), and paste
 
 ### W-251 · Jog and shuttle
 
-**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Scrub with the mouse wheel or a jog wheel at variable speed, forwards and back, with audio.
 
@@ -3895,7 +3896,7 @@ Scrub with the mouse wheel or a jog wheel at variable speed, forwards and back, 
 
 ### W-252 · Quick-split tool modes
 
-**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 The split tool can split at the pointer, at the nearest hit, or at the nearest beat, chosen by a modifier key.
 
@@ -3905,7 +3906,7 @@ The split tool can split at the pointer, at the nearest hit, or at the nearest b
 
 ### W-253 · Fill the loop with copies
 
-**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Copy a clip as many times as fits inside the loop range.
 
@@ -3915,7 +3916,7 @@ Copy a clip as many times as fits inside the loop range.
 
 ### W-254 · Bar numbers inside long clips
 
-**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Long clips show bar numbers along their top edge, so you can find places inside them.
 
@@ -3925,7 +3926,7 @@ Long clips show bar numbers along their top edge, so you can find places inside 
 
 ### W-255 · Swap two tracks' contents
 
-**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Swap the clips (and optionally devices) of two tracks in one step.
 
@@ -3935,7 +3936,7 @@ Swap the clips (and optionally devices) of two tracks in one step.
 
 ### W-256 · Merge tracks
 
-**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Merge the clips of several tracks onto one track, as layers or lanes, keeping their positions.
 
@@ -3945,7 +3946,7 @@ Merge the clips of several tracks onto one track, as layers or lanes, keeping th
 
 ### W-257 · Explode a multi-channel file
 
-**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Split a multi-channel recording (e.g. 8 channels from an interface) into one track per channel, named by channel.
 
@@ -3955,7 +3956,7 @@ Split a multi-channel recording (e.g. 8 channels from an interface) into one tra
 
 ### W-258 · Explode a MIDI track by note or channel
 
-**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Split one MIDI track into several tracks by note number (each drum to its own track) or by MIDI channel.
 
@@ -3965,7 +3966,7 @@ Split one MIDI track into several tracks by note number (each drum to its own tr
 
 ### W-406 · Loop recording that groups takes per pass
 
-**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 When loop-recording several inputs, takes are grouped by pass (all mics of pass 3 together), not by input.
 
@@ -3975,7 +3976,7 @@ When loop-recording several inputs, takes are grouped by pass (all mics of pass 
 
 ### W-433 · Note colour by velocity, pitch or channel
 
-**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Colour notes in the roll by velocity, pitch class, MIDI channel or source clip, switched from the toolbar.
 
@@ -3985,7 +3986,7 @@ Colour notes in the roll by velocity, pitch class, MIDI channel or source clip, 
 
 ### W-434 · Draw velocities with a line
 
-**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Draw a straight line or curve across the velocity lane to set a ramp in one stroke.
 
@@ -3995,7 +3996,7 @@ Draw a straight line or curve across the velocity lane to set a ramp in one stro
 
 ### W-435 · Audio to grid in one action
 
-**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Slice a loose audio performance at its hits and snap each slice to the grid in one action, with a strength setting and an undo.
 
@@ -4005,7 +4006,7 @@ Slice a loose audio performance at its hits and snap each slice to the grid in o
 
 ### W-436 · Snap to the song's chords
 
-**Area:** Editing · **Size:** S · **Legal pre-screen:** Held · **Status:** not picked yet
+**Area:** Editing · **Size:** S · **Legal pre-screen:** Held · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 In the roll, an optional snap that keeps dragged notes on the current chord's tones from the chord lane.
 
@@ -4015,7 +4016,7 @@ In the roll, an optional snap that keeps dragged notes on the current chord's to
 
 ### W-455 · See the hidden parts of a trimmed clip
 
-**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 While dragging a trimmed clip's edge, the hidden audio or notes beyond it show faintly, so you know what you will reveal.
 
@@ -4025,7 +4026,7 @@ While dragging a trimmed clip's edge, the hidden audio or notes beyond it show f
 
 ### W-456 · Paste clip settings only
 
-**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Copy one clip's settings (gain, fades, pitch, stretch mode, colour) and paste them onto other clips without moving their audio.
 
@@ -4035,7 +4036,7 @@ Copy one clip's settings (gain, fades, pitch, stretch mode, colour) and paste th
 
 ### W-457 · Enter notes by scale degree
 
-**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Type scale-degree numbers (1–7, with sharp or flat) to enter notes in the song's key, for writers who think in numbers.
 
@@ -4045,7 +4046,7 @@ Type scale-degree numbers (1–7, with sharp or flat) to enter notes in the song
 
 ### W-489 · Alternate on every Nth loop
 
-**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Editing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 A looped clip can play an alternate clip of your own every 2nd, 4th or 8th repeat, for variation without copying.
 
@@ -4057,7 +4058,7 @@ A looped clip can play an alternate clip of your own every 2nd, 4th or 8th repea
 
 ### W-259 · Play from the mouse position
 
-**Area:** Transport · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Transport · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 A key plays from wherever the pointer is on the timeline, without moving the saved play start.
 
@@ -4067,7 +4068,7 @@ A key plays from wherever the pointer is on the timeline, without moving the sav
 
 ### W-260 · Loop playback count
 
-**Area:** Transport · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Transport · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Loop a range N times and then stop or carry on, for practice and auditioning.
 
@@ -4077,7 +4078,7 @@ Loop a range N times and then stop or carry on, for practice and auditioning.
 
 ### W-261 · Tempo-change audition
 
-**Area:** Transport · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Transport · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Hear the song at a trial tempo without changing it. Keep it when you like it.
 
@@ -4087,7 +4088,7 @@ Hear the song at a trial tempo without changing it. Keep it when you like it.
 
 ### W-262 · Click that changes to a shaker after the count-in
 
-**Area:** Transport · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Transport · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 The click can turn into a quieter or softer sound after the count-in, or mute in chosen sections.
 
@@ -4099,7 +4100,7 @@ The click can turn into a quieter or softer sound after the count-in, or mute in
 
 ### W-263 · Macro curves
 
-**Area:** Modulation · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Modulation · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Each macro mapping gets its own response curve (linear, ease, S-curve, steps, drawn), so one knob moves different things differently.
 
@@ -4109,7 +4110,7 @@ Each macro mapping gets its own response curve (linear, ease, S-curve, steps, dr
 
 ### W-264 · Toggle macros
 
-**Area:** Modulation · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Modulation · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Macros can be on/off buttons or multi-position switches, not only knobs, and can be reordered by dragging.
 
@@ -4119,7 +4120,7 @@ Macros can be on/off buttons or multi-position switches, not only knobs, and can
 
 ### W-265 · State morph
 
-**Area:** Modulation · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Modulation · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Store two (or four) complete states of a device or rack and morph between them with one knob or an XY pad.
 
@@ -4129,7 +4130,7 @@ Store two (or four) complete states of a device or rack and morph between them w
 
 ### W-266 · Dice a device's sound
 
-**Area:** Modulation · **Size:** S · **Legal pre-screen:** Watch · **Status:** not picked yet
+**Area:** Modulation · **Size:** S · **Legal pre-screen:** Watch · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Randomise a device's settings within ranges you set, with locks on the controls you want to keep. Seeded, undoable, and sound design only.
 
@@ -4139,7 +4140,7 @@ Randomise a device's settings within ranges you set, with locks on the controls 
 
 ### W-267 · Sample-and-hold modulator
 
-**Area:** Modulation · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Modulation · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Picks a new value at each step or note (from noise, an LFO or another track's level) and holds it, with glide.
 
@@ -4149,7 +4150,7 @@ Picks a new value at each step or note (from noise, an LFO or another track's le
 
 ### W-268 · Random-walk modulator
 
-**Area:** Modulation · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Modulation · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 A slowly drifting value that wanders within limits at a speed you set. Seeded.
 
@@ -4159,7 +4160,7 @@ A slowly drifting value that wanders within limits at a speed you set. Seeded.
 
 ### W-269 · Math modulator
 
-**Area:** Modulation · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Modulation · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Combine two modulation sources: add, multiply, min, max, crossfade, or quantise to steps.
 
@@ -4169,7 +4170,7 @@ Combine two modulation sources: add, multiply, min, max, crossfade, or quantise 
 
 ### W-270 · Note-triggered envelope on any parameter
 
-**Area:** Modulation · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Modulation · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 An envelope modulator retriggered by the notes on a chosen track, applied to any parameter on any track.
 
@@ -4179,7 +4180,7 @@ An envelope modulator retriggered by the notes on a chosen track, applied to any
 
 ### W-271 · Shared song LFO
 
-**Area:** Modulation · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Modulation · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 One LFO at song level that many parameters on many tracks can follow, so movement stays in phase across the mix.
 
@@ -4189,7 +4190,7 @@ One LFO at song level that many parameters on many tracks can follow, so movemen
 
 ### W-272 · Macros that change per section
 
-**Area:** Modulation · **Size:** M · **Legal pre-screen:** Held · **Status:** not picked yet
+**Area:** Modulation · **Size:** M · **Legal pre-screen:** Held · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 A macro can hold a different value in each song section (verse, chorus, drop) and glide between them at the section line.
 
@@ -4199,7 +4200,7 @@ A macro can hold a different value in each song section (verse, chorus, drop) an
 
 ### W-273 · Pitch follower modulator
 
-**Area:** Modulation · **Size:** S · **Legal pre-screen:** Watch · **Status:** not picked yet
+**Area:** Modulation · **Size:** S · **Legal pre-screen:** Watch · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Turns the pitch of an audio track into a modulation source for any parameter (a filter follows a singer's notes).
 
@@ -4209,7 +4210,7 @@ Turns the pitch of an audio track into a modulation source for any parameter (a 
 
 ### W-274 · Key-tracking curves for any parameter
 
-**Area:** Modulation · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Modulation · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Map the played note to any parameter with a curve you draw (brighter high notes, longer low-note decays).
 
@@ -4219,7 +4220,7 @@ Map the played note to any parameter with a curve you draw (brighter high notes,
 
 ### W-275 · Sound history for each device
 
-**Area:** Modulation · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Modulation · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Every device keeps a list of its recent sounds. Step back through them or star one as a snapshot, separately from the project's undo.
 
@@ -4229,7 +4230,7 @@ Every device keeps a list of its recent sounds. Step back through them or star o
 
 ### W-276 · Blend two presets of any plugin
 
-**Area:** Modulation · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Modulation · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 For any hosted plugin, store two presets and blend between them with one knob (the parameters are interpolated).
 
@@ -4241,7 +4242,7 @@ For any hosted plugin, store two presets and blend between them with one knob (t
 
 ### W-277 · Run any plugin oversampled
 
-**Area:** Hosting · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Hosting · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Wrap any hosted plugin to run at 2x, 4x or 8x the project rate, to reduce aliasing in older plugins.
 
@@ -4251,7 +4252,7 @@ Wrap any hosted plugin to run at 2x, 4x or 8x the project rate, to reduce aliasi
 
 ### W-278 · Run any plugin on mid or side only
 
-**Area:** Hosting · **Size:** M · **Legal pre-screen:** Held · **Status:** not picked yet
+**Area:** Hosting · **Size:** M · **Legal pre-screen:** Held · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Wrap any hosted plugin so it processes only the mid, only the side, or left and right separately.
 
@@ -4261,7 +4262,7 @@ Wrap any hosted plugin so it processes only the mid, only the side, or left and 
 
 ### W-279 · Hear only what a device changes
 
-**Area:** Hosting · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Hosting · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Listen to the difference a device makes (its output minus its input), at matched delay and level, on any stock device or plugin.
 
@@ -4271,7 +4272,7 @@ Listen to the difference a device makes (its output minus its input), at matched
 
 ### W-280 · Override a plugin's reported latency
 
-**Area:** Hosting · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Hosting · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Set a plugin's latency by hand when it reports wrongly, with a ping test that measures it for you.
 
@@ -4283,7 +4284,7 @@ Set a plugin's latency by hand when it reports wrongly, with a ping test that me
 
 ### W-281 · Note heat view of audio
 
-**Area:** Analysis · **Size:** M · **Legal pre-screen:** Watch · **Status:** not picked yet
+**Area:** Analysis · **Size:** M · **Legal pre-screen:** Watch · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Above an audio clip, a strip shows which pitch classes are strong over time, to help you find the notes by ear.
 
@@ -4293,7 +4294,7 @@ Above an audio clip, a strip shows which pitch classes are strong over time, to 
 
 ### W-282 · Timing drift graph
 
-**Area:** Analysis · **Size:** S · **Legal pre-screen:** Held · **Status:** not picked yet
+**Area:** Analysis · **Size:** S · **Legal pre-screen:** Held · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 For a recorded performance, a graph of how far each hit sits from the grid over time, to spot rushing and dragging.
 
@@ -4303,7 +4304,7 @@ For a recorded performance, a graph of how far each hit sits from the grid over 
 
 ### W-283 · How tight was that take
 
-**Area:** Analysis · **Size:** S · **Legal pre-screen:** Held · **Status:** not picked yet
+**Area:** Analysis · **Size:** S · **Legal pre-screen:** Held · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 For a MIDI performance, a summary of average early or late timing and the spread, per drum or per hand.
 
@@ -4313,7 +4314,7 @@ For a MIDI performance, a summary of average early or late timing and the spread
 
 ### W-284 · Overlay two takes
 
-**Area:** Analysis · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Analysis · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Draw two takes' waveforms on top of each other, offset by colour, to compare timing and dynamics by eye.
 
@@ -4323,7 +4324,7 @@ Draw two takes' waveforms on top of each other, offset by colour, to compare tim
 
 ### W-285 · Low-end mono check
 
-**Area:** Analysis · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Analysis · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 A meter of how much the bass below a frequency you set is in mono, with an alert when it isn't.
 
@@ -4333,7 +4334,7 @@ A meter of how much the bass below a frequency you set is in mono, with an alert
 
 ### W-286 · Range summary per track
 
-**Area:** Analysis · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Analysis · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 For each MIDI track, the lowest and highest notes and the most-used range, shown in the header.
 
@@ -4343,7 +4344,7 @@ For each MIDI track, the lowest and highest notes and the most-used range, shown
 
 ### W-287 · Project stats
 
-**Area:** Analysis · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Analysis · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Counts of tracks, devices, notes, clips, samples, length and CPU peak, with a printable summary.
 
@@ -4353,7 +4354,7 @@ Counts of tracks, devices, notes, clips, samples, length and CPU peak, with a pr
 
 ### W-288 · Frequency-to-note readout everywhere
 
-**Area:** Analysis · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Analysis · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Every frequency control and analyser can show note names (A4 = 440 Hz) and cents beside Hz, set globally.
 
@@ -4363,7 +4364,7 @@ Every frequency control and analyser can show note names (A4 = 440 Hz) and cents
 
 ### W-289 · Instrument range overlay on the EQ
 
-**Area:** Analysis · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Analysis · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Shade where common instruments' fundamentals and harmonics sit on any EQ or analyser, as a guide.
 
@@ -4373,7 +4374,7 @@ Shade where common instruments' fundamentals and harmonics sit on any EQ or anal
 
 ### W-290 · Tempo note-length calculator
 
-**Area:** Analysis · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Analysis · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 A small panel: the song's tempo turned into milliseconds and hertz for every note value (dotted and triplet), to set delays and releases.
 
@@ -4383,7 +4384,7 @@ A small panel: the song's tempo turned into milliseconds and hertz for every not
 
 ### W-410 · Multi-band spectrum and stereo meter on the master
 
-**Area:** Analysis · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Analysis · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 A master meter showing per-band levels, stereo width per band, and phase correlation at once.
 
@@ -4395,7 +4396,7 @@ A master meter showing per-band levels, stereo width per band, and phase correla
 
 ### W-291 · Press kit folder
 
-**Area:** Delivery · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Delivery · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Export a press kit folder: cover art, a short bio you write, credits, the track list, the lyrics, a high-quality master, a preview, and a links text file.
 
@@ -4405,7 +4406,7 @@ Export a press kit folder: cover art, a short bio you write, credits, the track 
 
 ### W-292 · Your catalogue
 
-**Area:** Delivery · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Delivery · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 A catalogue view of every finished song: cover, tempo, key, mood tags you set, release status, versions and stems, each opening its project.
 
@@ -4415,7 +4416,7 @@ A catalogue view of every finished song: cover, tempo, key, mood tags you set, r
 
 ### W-293 · Registration data export
 
-**Area:** Delivery · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Delivery · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Export each song's writers, splits, ISRC and length as a spreadsheet you can use to fill in rights registrations. Data only, with a note that it isn't legal advice.
 
@@ -4425,7 +4426,7 @@ Export each song's writers, splits, ISRC and length as a spreadsheet you can use
 
 ### W-294 · Cover art checker
 
-**Area:** Delivery · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Delivery · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Checks cover art against the size, squareness, format and resolution you set for a release, and offers a resized copy.
 
@@ -4435,7 +4436,7 @@ Checks cover art against the size, squareness, format and resolution you set for
 
 ### W-295 · DJ tool pack
 
-**Area:** Delivery · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Delivery · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Export a DJ pack: an extended mix, an intro-outro edit, an acapella and an instrumental (from your own tracks, not separation), plus drum and bass loops, all named and tempo-tagged.
 
@@ -4445,7 +4446,7 @@ Export a DJ pack: an extended mix, an intro-outro edit, an acapella and an instr
 
 ### W-296 · Remix pack
 
-**Area:** Delivery · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Delivery · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Export a remix-contest pack: stems from bar 1, MIDI for every part, the tempo map, a readme with the key and tempo, and your own licence note text.
 
@@ -4455,7 +4456,7 @@ Export a remix-contest pack: stems from bar 1, MIDI for every part, the tempo ma
 
 ### W-297 · Cue sheet export
 
-**Area:** Delivery · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Delivery · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 For film, TV or game placements, export a cue sheet listing each cue's start, length, title, writers and use, from your markers.
 
@@ -4465,7 +4466,7 @@ For film, TV or game placements, export a cue sheet listing each cue's start, le
 
 ### W-298 · Cutdown versions
 
-**Area:** Delivery · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Delivery · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Make 60-, 30- and 15-second cutdowns of a song by choosing sections. Each is rendered with a clean ending made from your own tail.
 
@@ -4475,7 +4476,7 @@ Make 60-, 30- and 15-second cutdowns of a song by choosing sections. Each is ren
 
 ### W-299 · Delivery naming presets
 
-**Area:** Delivery · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Delivery · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Naming patterns for exports that match common label, library and distributor conventions, which you can edit and save.
 
@@ -4485,7 +4486,7 @@ Naming patterns for exports that match common label, library and distributor con
 
 ### W-300 · Sample pack builder
 
-**Area:** Delivery · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Delivery · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Build a full sample pack: pick loops and one-shots from your songs, render them with tails, tag them with tempo and key, add a demo track, and export a tidy folder tree.
 
@@ -4495,7 +4496,7 @@ Build a full sample pack: pick loops and one-shots from your songs, render them 
 
 ### W-301 · Seamless loop render
 
-**Area:** Delivery · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Delivery · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Render a loop so its reverb and delay tails wrap back to the start, giving a loop that repeats with no gap or jump.
 
@@ -4505,7 +4506,7 @@ Render a loop so its reverb and delay tails wrap back to the start, giving a loo
 
 ### W-302 · Preset pack export
 
-**Area:** Delivery · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Delivery · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v3.0.0
 
 Bundle your own presets for Wavelyne's devices into a shareable pack file, with names, tags and an optional demo.
 
@@ -4515,7 +4516,7 @@ Bundle your own presets for Wavelyne's devices into a shareable pack file, with 
 
 ### W-303 · Upload text template
 
-**Area:** Delivery · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Delivery · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Fill-in text templates for upload descriptions (title, tempo, key, credits, links), filled from the song's data and copied in one click.
 
@@ -4525,7 +4526,7 @@ Fill-in text templates for upload descriptions (title, tempo, key, credits, link
 
 ### W-304 · Beat tape order
 
-**Area:** Delivery · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Delivery · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Order finished beats into a tape with skits between them, tags and transitions, then export as one long file plus a track list with times.
 
@@ -4535,7 +4536,7 @@ Order finished beats into a tape with skits between them, tags and transitions, 
 
 ### W-305 · Loudness-matched client preview
 
-**Area:** Delivery · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Delivery · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Export a preview for a client at a chosen loudness, with your contact details in the metadata, without touching the master.
 
@@ -4545,7 +4546,7 @@ Export a preview for a client at a chosen loudness, with your contact details in
 
 ### W-306 · Spoken cue click track
 
-**Area:** Delivery · **Size:** S · **Legal pre-screen:** Watch · **Status:** not picked yet
+**Area:** Delivery · **Size:** S · **Legal pre-screen:** Watch · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Export a click track for live players with section names spoken in the OS's own voice (*Verse*, *Chorus*) a bar before each section.
 
@@ -4555,7 +4556,7 @@ Export a click track for live players with section names spoken in the OS's own 
 
 ### W-307 · Hit-point tempo finder
 
-**Area:** Delivery · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Delivery · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Type the times of important moments (cuts, hits, a logo) and Wavelyne suggests tempos that land them on beats, then writes the tempo map.
 
@@ -4565,7 +4566,7 @@ Type the times of important moments (cuts, hits, a logo) and Wavelyne suggests t
 
 ### W-411 · Game-audio markers export
 
-**Area:** Delivery · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Delivery · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Export markers and loop regions as a text or CSV list for game engines and middleware, with names and times.
 
@@ -4575,7 +4576,7 @@ Export markers and loop regions as a text or CSV list for game engines and middl
 
 ### W-465 · Subtitle file from lyrics
 
-**Area:** Delivery · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Delivery · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Export the Lyric Lane's timed lines as a subtitle file (SRT) for video editors and lyric videos.
 
@@ -4585,7 +4586,7 @@ Export the Lyric Lane's timed lines as a subtitle file (SRT) for video editors a
 
 ### W-485 · Vinyl pre-check
 
-**Area:** Delivery · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Delivery · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Checks a master for vinyl problems: lows in the sides, harsh sibilance, extreme highs and phase issues, with plain advice.
 
@@ -4595,7 +4596,7 @@ Checks a master for vinyl problems: lows in the sides, harsh sibilance, extreme 
 
 ### W-486 · Stem loudness report
 
-**Area:** Delivery · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Delivery · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 With a stem export, write a text report of each stem's loudness, peak and length.
 
@@ -4607,7 +4608,7 @@ With a stem export, write a text report of each stem's loudness, peak and length
 
 ### W-308 · New course: Sound design and synthesis
 
-**Area:** Courses · **Size:** L · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Courses · **Size:** L · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 A course on making sounds with Wavelyne's synths: oscillators, filters, envelopes, LFOs and FM, with live wave and spectrum views and set targets to match.
 
@@ -4617,7 +4618,7 @@ A course on making sounds with Wavelyne's synths: oscillators, filters, envelope
 
 ### W-309 · New course: Beat making
 
-**Area:** Courses · **Size:** L · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Courses · **Size:** L · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 A course from first drum pattern to a finished beat: drums, 808s, chops, arrangement and a mixdown, in Wavelyne's own tools.
 
@@ -4627,7 +4628,7 @@ A course from first drum pattern to a finished beat: drums, 808s, chops, arrange
 
 ### W-310 · New course: Singing
 
-**Area:** Courses · **Size:** L · **Legal pre-screen:** Held · **Status:** not picked yet
+**Area:** Courses · **Size:** L · **Legal pre-screen:** Held · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Breath, pitch-matching, range and phrasing exercises that listen through the mic and show the pitch line, with no score from timbre.
 
@@ -4637,7 +4638,7 @@ Breath, pitch-matching, range and phrasing exercises that listen through the mic
 
 ### W-311 · New course: Recording at home
 
-**Area:** Courses · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Courses · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Mic placement, gain staging, rooms and headphones, taught with Wavelyne's meters and the rehearsal check.
 
@@ -4647,7 +4648,7 @@ Mic placement, gain staging, rooms and headphones, taught with Wavelyne's meters
 
 ### W-312 · New course: Mastering
 
-**Area:** Courses · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Courses · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Loudness, tonal balance, dynamics and delivery targets, using Wavelyne Master and the checks.
 
@@ -4657,7 +4658,7 @@ Loudness, tonal balance, dynamics and delivery targets, using Wavelyne Master an
 
 ### W-313 · New course: Music business basics
 
-**Area:** Courses · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Courses · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Splits, credits, registrations, metadata, sample clearance and release steps, explained in plain words, with a note that it is not legal advice.
 
@@ -4667,7 +4668,7 @@ Splits, credits, registrations, metadata, sample clearance and release steps, ex
 
 ### W-314 · New course: Scoring for picture and games
 
-**Area:** Courses · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Courses · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Hit points, tempo maps, loops, stingers and cue sheets, taught with Wavelyne's tools.
 
@@ -4679,7 +4680,7 @@ Hit points, tempo maps, loops, stingers and cue sheets, taught with Wavelyne's t
 
 ### W-323 · Oscilloscope
 
-**Area:** Devices · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Devices · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 A tempo-synced oscilloscope device that draws a stable waveform per beat or per cycle, for seeing kick shapes, phase and clipping.
 
@@ -4689,7 +4690,7 @@ A tempo-synced oscilloscope device that draws a stable waveform per beat or per 
 
 ### W-324 · LFO to MIDI controller
 
-**Area:** Devices · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Devices · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 A device that sends an LFO or envelope as MIDI controller messages to hardware synths or plugins.
 
@@ -4699,7 +4700,7 @@ A device that sends an LFO or envelope as MIDI controller messages to hardware s
 
 ### W-325 · MIDI channel router
 
-**Area:** Devices · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Devices · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Route, filter or merge MIDI by channel, note range or message type between tracks.
 
@@ -4709,7 +4710,7 @@ Route, filter or merge MIDI by channel, note range or message type between track
 
 ### W-326 · Program change sender
 
-**Area:** Devices · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Devices · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Send program and bank changes at the start of a clip or a section, to recall sounds on hardware.
 
@@ -4719,7 +4720,7 @@ Send program and bank changes at the start of a clip or a section, to recall sou
 
 ### W-327 · Stereo balance fixer
 
-**Area:** Devices · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Devices · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Measures a lopsided stereo recording and offers a fixed balance offset to centre it, which you can then tweak.
 
@@ -4729,7 +4730,7 @@ Measures a lopsided stereo recording and offers a fixed balance offset to centre
 
 ### W-328 · Note length limiter
 
-**Area:** Devices · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Devices · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 A MIDI device that clamps note lengths to a minimum and maximum, or forces every note to a fixed length, for one-shots and plucks.
 
@@ -4739,7 +4740,7 @@ A MIDI device that clamps note lengths to a minimum and maximum, or forces every
 
 ### W-329 · Velocity to sample start
 
-**Area:** Devices · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Devices · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Harder hits start the sample a little earlier (more attack) and softer hits later, set per pad.
 
@@ -4749,7 +4750,7 @@ Harder hits start the sample a little earlier (more attack) and softer hits late
 
 ### W-330 · Sidechain from MIDI notes
 
-**Area:** Devices · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Devices · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Any ducker or compressor can be keyed by a MIDI track's notes (with a set envelope) instead of audio, so a muted ghost kick can drive the pump.
 
@@ -4759,7 +4760,7 @@ Any ducker or compressor can be keyed by a MIDI track's notes (with a set envelo
 
 ### W-380 · Stereo rotator
 
-**Area:** Devices · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Devices · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Rotates the stereo image (left–right balance against width) without changing the low end, as a mastering touch-up.
 
@@ -4769,7 +4770,7 @@ Rotates the stereo image (left–right balance against width) without changing t
 
 ### W-381 · Frequency panner
 
-**Area:** Devices · **Size:** M · **Legal pre-screen:** Held · **Status:** not picked yet
+**Area:** Devices · **Size:** M · **Legal pre-screen:** Held · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Pan different frequency bands to different places (hats right, shakers left) inside one sound, drawn as a curve.
 
@@ -4779,7 +4780,7 @@ Pan different frequency bands to different places (hats right, shakers left) ins
 
 ### W-382 · Capture a reverb tail as a sample
 
-**Area:** Devices · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Devices · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Freeze any reverb or delay tail and save it as a sample on a pad or clip, for pads and textures.
 
@@ -4789,7 +4790,7 @@ Freeze any reverb or delay tail and save it as a sample on a pad or clip, for pa
 
 ### W-383 · Pad maker
 
-**Area:** Devices · **Size:** M · **Legal pre-screen:** Watch · **Status:** not picked yet
+**Area:** Devices · **Size:** M · **Legal pre-screen:** Watch · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Turn any short sound into an endless, evolving pad by sustaining its spectrum, with motion, blur and tone controls.
 
@@ -4799,7 +4800,7 @@ Turn any short sound into an endless, evolving pad by sustaining its spectrum, w
 
 ### W-384 · Note looper
 
-**Area:** Devices · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Devices · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Record MIDI loops live with overdub, undo the last layer and clear, synced to the tempo, on any instrument track.
 
@@ -4809,7 +4810,7 @@ Record MIDI loops live with overdub, undo the last layer and clear, synced to th
 
 ### W-385 · Extreme stretch mode for clips
 
-**Area:** Devices · **Size:** M · **Legal pre-screen:** Watch · **Status:** not picked yet
+**Area:** Devices · **Size:** M · **Legal pre-screen:** Watch · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 A spectral time-stretch mode for audio clips that stays clean at 10–100x, for ambient textures from any sound.
 
@@ -4819,7 +4820,7 @@ A spectral time-stretch mode for audio clips that stays clean at 10–100x, for 
 
 ### W-412 · Cycle through chains on each note
 
-**Area:** Devices · **Size:** S · **Legal pre-screen:** Held · **Status:** not picked yet
+**Area:** Devices · **Size:** S · **Legal pre-screen:** Held · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 A rack can send each new note to its next chain (A, B, C, A…) for round-robin layers of whole instruments or effects.
 
@@ -4829,7 +4830,7 @@ A rack can send each new note to its next chain (A, B, C, A…) for round-robin 
 
 ### W-413 · Doppler fly-by
 
-**Area:** Devices · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Devices · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Makes a sound pass by the listener: the pitch bends, the pan sweeps and the level and tone change, with speed, distance and direction set or automated.
 
@@ -4839,7 +4840,7 @@ Makes a sound pass by the listener: the pitch bends, the pan sweeps and the leve
 
 ### W-414 · Distance control
 
-**Area:** Devices · **Size:** S · **Legal pre-screen:** Held · **Status:** not picked yet
+**Area:** Devices · **Size:** S · **Legal pre-screen:** Held · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Moves a sound nearer or farther away: level, high-frequency loss with distance, and the dry-to-early-reflection balance, with no room size.
 
@@ -4849,7 +4850,7 @@ Moves a sound nearer or farther away: level, high-frequency loss with distance, 
 
 ### W-415 · Preset change automation
 
-**Area:** Devices · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Devices · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Automate a device or plugin switching between saved presets at chosen moments, with a short crossfade.
 
@@ -4859,7 +4860,7 @@ Automate a device or plugin switching between saved presets at chosen moments, w
 
 ### W-416 · Batch process files through a chain
 
-**Area:** Devices · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Devices · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Run a folder of audio files through a device chain offline (normalise, EQ, trim, convert), saving new copies.
 
@@ -4869,7 +4870,7 @@ Run a folder of audio files through a device chain offline (normalise, EQ, trim,
 
 ### W-417 · Merge chosen stems back into one clip
 
-**Area:** Devices · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Devices · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 After separating a clip, merge any chosen stems back into a single clip (for example everything but the vocal).
 
@@ -4879,7 +4880,7 @@ After separating a clip, merge any chosen stems back into a single clip (for exa
 
 ### W-462 · Find a control by name
 
-**Area:** Devices · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Devices · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Type *cutoff* or *release* to find matching controls across every device and plugin on the track or in the project, then jump to them.
 
@@ -4889,7 +4890,7 @@ Type *cutoff* or *release* to find matching controls across every device and plu
 
 ### W-463 · Pinned controls on the track header
 
-**Area:** Devices · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Devices · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Pin any device's control to the track header and mixer strip, so you can reach your favourite knobs without opening devices.
 
@@ -4899,7 +4900,7 @@ Pin any device's control to the track header and mixer strip, so you can reach y
 
 ### W-479 · Proximity control
 
-**Area:** Devices · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Devices · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Add or remove the bass build-up of a close mic with one knob, to fix a boomy vocal or warm a thin one.
 
@@ -4911,7 +4912,7 @@ Add or remove the bass build-up of a close mic with one knob, to fix a boomy voc
 
 ### W-339 · Vocal stack starter
 
-**Area:** Vocals · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Vocals · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 One click makes a lead, two doubles, an ad-lib track and a harmony track, with routing to a vocal bus, pans, colours and Takelight on the lead.
 
@@ -4921,7 +4922,7 @@ One click makes a lead, two doubles, an ad-lib track and a harmony track, with r
 
 ### W-340 · Double-tracking guide lines
 
-**Area:** Vocals · **Size:** S · **Legal pre-screen:** Held · **Status:** not picked yet
+**Area:** Vocals · **Size:** S · **Legal pre-screen:** Held · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 On a double, faint lines show where the lead's syllables start, so you can line the double up by hand quickly.
 
@@ -4931,7 +4932,7 @@ On a double, faint lines show where the lead's syllables start, so you can line 
 
 ### W-341 · Lyric drafts
 
-**Area:** Vocals · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Vocals · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Keep alternative verses or lines in the Lyric Lane as drafts, and switch which one shows and sings.
 
@@ -4941,7 +4942,7 @@ Keep alternative verses or lines in the Lyric Lane as drafts, and switch which o
 
 ### W-342 · Line timing check
 
-**Area:** Vocals · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Vocals · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Shows how long each lyric line takes at the song's tempo against the bars it has, so you can fit words before recording.
 
@@ -4951,7 +4952,7 @@ Shows how long each lyric line takes at the song's tempo against the bars it has
 
 ### W-343 · Lyric spellcheck
 
-**Area:** Vocals · **Size:** S · **Legal pre-screen:** Watch · **Status:** not picked yet
+**Area:** Vocals · **Size:** S · **Legal pre-screen:** Watch · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Spellcheck in the Lyric Lane, per language, with slang words you can add to your own list.
 
@@ -4961,7 +4962,7 @@ Spellcheck in the Lyric Lane, per language, with slang words you can add to your
 
 ### W-344 · Ad-lib pad
 
-**Area:** Vocals · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Vocals · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 A pad bank of your recorded ad-libs and vocal one-shots for this song, to play or drag in quickly.
 
@@ -4973,7 +4974,7 @@ A pad bank of your recorded ad-libs and vocal one-shots for this song, to play o
 
 ### W-354 · Tracker view for any note clip
 
-**Area:** Editors · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Editors · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Show any note clip as a vertical tracker list (rows of notes, velocities and effect columns) for fast keyboard-only editing.
 
@@ -4983,7 +4984,7 @@ Show any note clip as a vertical tracker list (rows of notes, velocities and eff
 
 ### W-355 · Event list editor
 
-**Area:** Editors · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Editors · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 A table of every MIDI event in a clip (notes, controllers, program changes), sortable and editable by typing.
 
@@ -4993,7 +4994,7 @@ A table of every MIDI event in a clip (notes, controllers, program changes), sor
 
 ### W-356 · Drum editor with note-off view
 
-**Area:** Editors · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Editors · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 A drum-grid option that shows hits as diamonds (no length) with velocity as size, as classic drum editors do.
 
@@ -5003,7 +5004,7 @@ A drum-grid option that shows hits as diamonds (no length) with velocity as size
 
 ### W-357 · Two editors side by side
 
-**Area:** Editors · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Editors · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Open the piano roll for two tracks side by side, synced in time, to write a bass against a melody.
 
@@ -5013,7 +5014,7 @@ Open the piano roll for two tracks side by side, synced in time, to write a bass
 
 ### W-358 · Audio editor with spectral repair brushes
 
-**Area:** Editors · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Editors · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 A brush in the clip editor to paint out a cough or squeak on the spectrogram, using the planned repair engine.
 
@@ -5025,7 +5026,7 @@ A brush in the clip editor to paint out a cough or squeak on the spectrogram, us
 
 ### W-367 · Safe disk space check
 
-**Area:** Safety · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Safety · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Before recording or exporting, Wavelyne estimates the space needed and warns early if the drive is too small.
 
@@ -5035,7 +5036,7 @@ Before recording or exporting, Wavelyne estimates the space needed and warns ear
 
 ### W-368 · Export check before overwrite
 
-**Area:** Safety · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Safety · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 When an export would overwrite a file, show its date and size and offer to keep both.
 
@@ -5045,7 +5046,7 @@ When an export would overwrite a file, show its date and size and offer to keep 
 
 ### W-369 · Sample relink by fingerprint
 
-**Area:** Safety · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Safety · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Find moved samples by their audio fingerprint (not only their name), even if they were renamed.
 
@@ -5055,7 +5056,7 @@ Find moved samples by their audio fingerprint (not only their name), even if the
 
 ### W-370 · Project restore points before big actions
 
-**Area:** Safety · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Safety · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Before risky actions (tidy, bulk replace, history rewrite), Wavelyne saves a named restore point automatically.
 
@@ -5065,7 +5066,7 @@ Before risky actions (tidy, bulk replace, history rewrite), Wavelyne saves a nam
 
 ### W-440 · Auto-save of plugin states
 
-**Area:** Safety · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Safety · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Hosted plugin states are saved with each autosave, so a crash never loses a synth patch you tweaked.
 
@@ -5077,7 +5078,7 @@ Hosted plugin states are saved with each autosave, so a crash never loses a synt
 
 ### W-393 · Setup assistant
 
-**Area:** Onboarding · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Onboarding · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 First run (or any time): choose the audio device, test it with a tone, find MIDI devices, choose your sound folders, and set the theme and language.
 
@@ -5087,7 +5088,7 @@ First run (or any time): choose the audio device, test it with a tone, find MIDI
 
 ### W-394 · Beginner mode
 
-**Area:** Onboarding · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Onboarding · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 A simpler first screen showing only the browser, Pattern Rack, arrangement and mixer, with more panels opening as you need them.
 
@@ -5097,7 +5098,7 @@ A simpler first screen showing only the browser, Pattern Rack, arrangement and m
 
 ### W-395 · Switch access for the whole app
 
-**Area:** Onboarding · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Onboarding · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Control Wavelyne with one or two switches that scan through controls, for producers with limited movement.
 
@@ -5107,7 +5108,7 @@ Control Wavelyne with one or two switches that scan through controls, for produc
 
 ### W-396 · Visual alerts for sounds
 
-**Area:** Onboarding · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Onboarding · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Every sound the app makes (an alert, the click, an error) can also show as a flash or a caption.
 
@@ -5117,7 +5118,7 @@ Every sound the app makes (an alert, the click, an error) can also show as a fla
 
 ### W-397 · Shortcut conflict finder
 
-**Area:** Onboarding · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Onboarding · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Lists keyboard shortcuts that clash or are missing, and fixes them in one place.
 
@@ -5129,7 +5130,7 @@ Lists keyboard shortcuts that clash or are missing, and fixes them in one place.
 
 ### W-399 · Title clash check
 
-**Area:** Rights · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Rights · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 When you name a song, Wavelyne checks your own catalogue for the same or very similar titles and warns you.
 
@@ -5139,7 +5140,7 @@ When you name a song, Wavelyne checks your own catalogue for the same or very si
 
 ### W-400 · Sound origin on every clip
 
-**Area:** Rights · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Rights · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v4.0.0
 
 Each clip remembers where its audio came from (recorded here, a pack, made by MIDI Master, a stem split) and shows it on hover and in reports.
 
@@ -5149,7 +5150,7 @@ Each clip remembers where its audio came from (recorded here, a pack, made by MI
 
 ### W-508 · Licence badge on loaded sounds
 
-**Area:** Rights · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Rights · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0–v5.0.0 (placed by the coding session)
 
 When you load a sample from a pack with a licence note, a small badge on the clip shows its licence status (noted, unknown).
 
@@ -5159,7 +5160,7 @@ When you load a sample from a pack with a licence note, a small badge on the cli
 
 ### W-509 · Credits prompt on finish
 
-**Area:** Rights · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Rights · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v2.0.0–v5.0.0 (placed by the coding session)
 
 When you mark a song as finished, Wavelyne asks for any missing credits (writers, players, samples) before you export.
 
@@ -5171,7 +5172,7 @@ When you mark a song as finished, Wavelyne asks for any missing credits (writers
 
 ### W-418 · Start from a song
 
-**Area:** Workflow · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Workflow · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 A start-screen option: load an audio file of your own, separate it into stems, find its tempo and lay its bar grid, ready to remix or study.
 
@@ -5181,7 +5182,7 @@ A start-screen option: load an audio file of your own, separate it into stems, f
 
 ### W-419 · Voice notes on the timeline
 
-**Area:** Workflow · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Workflow · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Record a spoken note pinned to a moment in the song (*double this line*). It plays when you click it and never plays in the mix.
 
@@ -5191,7 +5192,7 @@ Record a spoken note pinned to a moment in the song (*double this line*). It pla
 
 ### W-420 · Recall sheet for hardware settings
 
-**Area:** Workflow · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Workflow · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Print or save a sheet of your outboard gear's knob settings per track (typed or photographed), kept with the project.
 
@@ -5201,7 +5202,7 @@ Print or save a sheet of your outboard gear's knob settings per track (typed or 
 
 ### W-421 · Waveform image export
 
-**Area:** Workflow · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Workflow · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Export a clean picture of the song's waveform (colours of your choice) for artwork and social posts.
 
@@ -5211,7 +5212,7 @@ Export a clean picture of the song's waveform (colours of your choice) for artwo
 
 ### W-422 · Text tab export
 
-**Area:** Workflow · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Workflow · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Export guitar, bass and drum parts as plain-text tab you can paste into forums and messages.
 
@@ -5221,7 +5222,7 @@ Export guitar, bass and drum parts as plain-text tab you can paste into forums a
 
 ### W-423 · Preview from any point
 
-**Area:** Workflow · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Workflow · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Click anywhere on a file's preview waveform to hear from that point.
 
@@ -5231,7 +5232,7 @@ Click anywhere on a file's preview waveform to hear from that point.
 
 ### W-467 · Track type quick bar
 
-**Area:** Workflow · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Workflow · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 A small bar of your most-used track types and instruments for one-click new tracks.
 
@@ -5241,7 +5242,7 @@ A small bar of your most-used track types and instruments for one-click new trac
 
 ### W-468 · Recent colours row
 
-**Area:** Workflow · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Workflow · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 The colour picker shows your recently used colours first.
 
@@ -5253,7 +5254,7 @@ The colour picker shows your recently used colours first.
 
 ### W-445 · Songwriting board
 
-**Area:** Writing · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Writing · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 A board for a song in progress: title ideas, lyric fragments, chord ideas, reference notes and voice memos, linked to the project.
 
@@ -5263,7 +5264,7 @@ A board for a song in progress: title ideas, lyric fragments, chord ideas, refer
 
 ### W-446 · Title and hook bank
 
-**Area:** Writing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Writing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 A personal bank of title and hook ideas with tags, searchable across projects.
 
@@ -5273,7 +5274,7 @@ A personal bank of title and hook ideas with tags, searchable across projects.
 
 ### W-447 · Co-write session timer
 
-**Area:** Writing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Writing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 A shared timer and agenda for writing sessions (write, listen back, break), visible to every peer in a room.
 
@@ -5283,7 +5284,7 @@ A shared timer and agenda for writing sessions (write, listen back, break), visi
 
 ### W-469 · Song mood board
 
-**Area:** Writing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Writing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 A board per song for images, colours, reference notes and words that set its mood, kept with the project.
 
@@ -5293,7 +5294,7 @@ A board per song for images, colours, reference notes and words that set its moo
 
 ### W-470 · Your progression notebook
 
-**Area:** Writing · **Size:** S · **Legal pre-screen:** Watch · **Status:** not picked yet
+**Area:** Writing · **Size:** S · **Legal pre-screen:** Watch · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Save chord progressions you wrote (from the chord lane) with names and notes, and drop them into new songs.
 
@@ -5303,7 +5304,7 @@ Save chord progressions you wrote (from the chord lane) with names and notes, an
 
 ### W-471 · Hear your lyrics at tempo
 
-**Area:** Writing · **Size:** S · **Legal pre-screen:** Watch · **Status:** not picked yet
+**Area:** Writing · **Size:** S · **Legal pre-screen:** Watch · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 The OS voice reads a lyric section in rhythm with the click, to test how the words fit before anyone sings.
 
@@ -5313,7 +5314,7 @@ The OS voice reads a lyric section in rhythm with the click, to test how the wor
 
 ### W-472 · Two-language lyric view
 
-**Area:** Writing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Writing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Show the lyrics beside your own translation line by line, for bilingual songs and for sharing meaning.
 
@@ -5323,7 +5324,7 @@ Show the lyrics beside your own translation line by line, for bilingual songs an
 
 ### W-473 · Compare lyric drafts
 
-**Area:** Writing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Writing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Show what changed between two lyric drafts, line by line.
 
@@ -5333,7 +5334,7 @@ Show what changed between two lyric drafts, line by line.
 
 ### W-474 · Scale finder
 
-**Area:** Writing · **Size:** S · **Legal pre-screen:** Watch · **Status:** not picked yet
+**Area:** Writing · **Size:** S · **Legal pre-screen:** Watch · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Pick notes on a keyboard or from a clip and see which scales and modes contain them, then set the song's scale in one click.
 
@@ -5345,7 +5346,7 @@ Pick notes on a keyboard or from a clip and see which scales and modes contain t
 
 ### W-448 · Quick sketch mode
 
-**Area:** Speed · **Size:** M · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Speed · **Size:** M · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 A mode where new tracks, sounds and patterns are one tap each, with big pads and no menus, for catching an idea in 60 seconds.
 
@@ -5355,7 +5356,7 @@ A mode where new tracks, sounds and patterns are one tap each, with big pads and
 
 ### W-449 · Undo-safe experiments
 
-**Area:** Speed · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Speed · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Mark a point, experiment freely, then keep or throw away everything since the mark in one step.
 
@@ -5367,7 +5368,7 @@ Mark a point, experiment freely, then keep or throw away everything since the ma
 
 ### W-450 · Finish line checklist per song
 
-**Area:** Finishing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Finishing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Per-song stages (idea, arranged, recorded, mixed, mastered, released) with what's left, shown on the project board.
 
@@ -5377,7 +5378,7 @@ Per-song stages (idea, arranged, recorded, mixed, mastered, released) with what'
 
 ### W-451 · Fresh-ears playback
 
-**Area:** Finishing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Finishing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Plays your song after a break at the level you mixed it, with the master chain and meters hidden, as a listening check.
 
@@ -5387,7 +5388,7 @@ Plays your song after a break at the level you mixed it, with the master chain a
 
 ### W-452 · Reference playlist
 
-**Area:** Finishing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Finishing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Keep a playlist of your own past songs and reference files per project, and switch to them at matched loudness from the transport.
 
@@ -5397,7 +5398,7 @@ Keep a playlist of your own past songs and reference files per project, and swit
 
 ### W-453 · Mono, sides and band solo on the master
 
-**Area:** Finishing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Finishing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 Master-strip buttons to hear mono, only the sides, or only the lows, mids or highs, for checking. Monitoring only.
 
@@ -5407,7 +5408,7 @@ Master-strip buttons to hear mono, only the sides, or only the lows, mids or hig
 
 ### W-454 · Loudness journey
 
-**Area:** Finishing · **Size:** S · **Legal pre-screen:** Low · **Status:** not picked yet
+**Area:** Finishing · **Size:** S · **Legal pre-screen:** Low · **Status:** picked, round 2, 2026-12-07 → v5.0.0
 
 A graph of the song's short-term loudness under the waveform, with section names, so you can see the energy shape.
 
